@@ -1,6 +1,6 @@
-import {parseWeightedEdgeList} from './graph-edge-list.js?v=104';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=108';
-import {graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=108';
+import {parseWeightedEdgeList} from './graph-edge-list.js?v=109';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=109';
+import {graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=109';
 
 const $=id=>document.getElementById(id);
 const key='erdene.graph-studio.v1';
@@ -99,12 +99,28 @@ save.onclick=()=>void store();
 copy.onclick=()=>void store(true);
 name.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();void store();}});
 const edgeDialog=$('gs-edge-list-dialog'),edgeText=$('gs-edge-list-text'),edgeNote=$('gs-edge-list-feedback');
-$('gs-edge-list').onclick=()=>{edgeNote.textContent='Графыг нээхээс өмнө оролтыг шалгана.';edgeDialog.showModal();edgeText.focus();};
+const edgeBase=$('gs-edge-list-base'),edgeDirected=$('gs-edge-list-directed'),edgeCustom=$('gs-edge-list-custom');
+const readEdgeList=()=>parseWeightedEdgeList(edgeText.value,{base:Number(edgeBase.value),directed:edgeDirected.checked,custom:edgeCustom.value});
+let edgeSummaryTimer;
+function updateEdgeSummary(){
+ clearTimeout(edgeSummaryTimer);
+ if(!edgeDialog.open)return;
+ if(!edgeText.value.trim()){edgeNote.textContent='Графыг нээхээс өмнө оролтыг шалгана.';return;}
+ try{
+  const doc=readEdgeList();
+  const notes=doc.nodes.filter(n=>n.annotation).length,weights=doc.edgeStyles?.filter(s=>s.label).length??0;
+  edgeNote.textContent=doc.nodes.length+' орой, '+doc.edges.length+' ирмэг'+(notes?' · '+notes+' оройн утга':'')+(weights?' · '+weights+' ирмэгийн жин/шошго':'')+'.';
+ }catch(e){edgeNote.textContent=e.message;}
+}
+edgeText.addEventListener('input',()=>{clearTimeout(edgeSummaryTimer);edgeSummaryTimer=setTimeout(updateEdgeSummary,180);});
+for(const option of [edgeBase,edgeDirected,edgeCustom])option.addEventListener('change',updateEdgeSummary);
+$('gs-edge-list').onclick=()=>{edgeCustom.value='auto';edgeDialog.showModal();edgeText.focus();updateEdgeSummary();};
 $('gs-edge-list-close').onclick=()=>edgeDialog.close();
 $('gs-edge-list-open').onclick=()=>{
  try{
+  clearTimeout(edgeSummaryTimer);
   if(job)throw Error('Өмнөх үйлдэл дуусахыг хүлээнэ үү.');
-  const doc=parseWeightedEdgeList(edgeText.value,{base:Number($('gs-edge-list-base').value),directed:$('gs-edge-list-directed').checked});
+  const doc=readEdgeList();
   if(mode==='local'){
    if(!window.confirm('Шинэ графыг нээвэл энэ хөтчийн одоогийн ноорог солигдоно. Үргэлжлүүлэх үү?'))return;
    studio.replace(doc);

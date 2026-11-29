@@ -2,28 +2,62 @@
 const integer = value => /^\d{1,3}$/.test(value) ? Number(value) : NaN;
 const round = value => Math.round(value * 100) / 100;
 const MAX_CHARS = 16000;
+const split = line => line.split(/\s+/);
 
-export function parseWeightedEdgeList(text, {base=1,directed=false}={}) {
+export function parseWeightedEdgeList(text, {base=1,directed=false,custom='auto'}={}) {
  if(typeof text!=='string'||text.length>MAX_CHARS)throw Error('Оролтын хэмжээ хэтэрсэн.');
  if(base!==0&&base!==1)throw Error('Дугаарлалтыг 0 эсвэл 1-ээс эхлүүлнэ.');
- const lines=text.trim().split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
- const header=lines.shift()?.split(/\s+/)??[],n=integer(header[0]),m=integer(header[1]);
- if(header.length!==2||!Number.isInteger(n)||n<1||n>30||!Number.isInteger(m)||m<0||m>100){
-  throw Error('Эхний мөрөнд n m бичнэ. n: 1–30, m: 0–100.');
+ if(!['auto','vertices','weights','ignore'].includes(custom))throw Error('Утгын мөрийн тохиргоо буруу.');
+ const lines=[];
+ for(const [i,raw] of text.split(/\r\n?|\n/).entries()){
+  const comment=raw.indexOf('//');
+  const body=(comment<0?raw:raw.slice(0,comment)).trim();
+  if(body)lines.push({body,number:i+1,custom:comment>=0&&/^\s*custom(?:[\s:]|$)/i.test(raw.slice(comment+2))});
  }
- if(lines.length!==m)throw Error('Ирмэгийн мөрийн тоо m-тэй тэнцүү байна.');
+ const header=lines.length?split(lines.shift().body):[];
+ const n=integer(header[0]),m=header.length===1?null:integer(header[1]);
+ if(![1,2].includes(header.length)||!Number.isInteger(n)||n<1||n>30||(m!==null&&(!Number.isInteger(m)||m<0||m>100))){
+  throw Error('Эхний мөрөнд n эсвэл n m бичнэ. n: 1–30, m: 0–100.');
+ }
+ const endpoints=(fields)=>{
+  const a=integer(fields[0]),b=integer(fields[1]);
+  return fields.length>=2&&fields.length<=3&&a>=base&&a<base+n&&b>=base&&b<base+n?[a,b]:null;
+ };
+ // Infer only with an extra row that cannot itself be an edge. Otherwise keep strict m.
+ const unambiguous=m!==null&&lines.length===m+1&&!endpoints(split(lines[0].body));
+ const expectsValues=lines[0]?.custom||custom!=='auto'||unambiguous;
+ const use=custom==='auto'?'vertices':custom;
+ let values=[];
+ if(expectsValues){
+  if(m===null)throw Error('Утгын мөр ашиглах бол эхний мөрөнд n m бичнэ.');
+  if(lines.length!==m+1)throw Error('n m-ийн дараа нэг утгын мөр, дараа нь яг m ирмэгийн мөр оруулна.');
+  const row=lines.shift();
+  if(use!=='ignore'){
+   values=split(row.body);
+   if(use==='vertices'&&values.length>n)throw Error(row.number+'-р мөр: оройн утга n-ээс олон байж болохгүй.');
+   if(use==='weights'&&values.length!==m)throw Error(row.number+'-р мөр: ирмэгийн жингийн тоо m-тэй тэнцүү байна.');
+   if(values.some(x=>x.length>100))throw Error(row.number+'-р мөр: нэг утга 100 тэмдэгтээс урт байна.');
+  }
+ }else if(m!==null&&lines.length!==m){
+  const hint=lines.length===m+1?' Хэрэв эхнийх нь утгын мөр бол ард нь // custom бичих эсвэл доорх тохиргооноос сонгоно уу.':'';
+  throw Error('Ирмэгийн мөрийн тоо m-тэй тэнцүү байна.'+hint);
+ }else if(lines.length>100){
+  throw Error('Нэг графд 100 хүртэл ирмэг оруулна.');
+ }
  const nodes=Array.from({length:n},(_,i)=>{
   const a=2*Math.PI*i/n-Math.PI/2,r=n>1?38:0,id=String(i+base);
-  return {id,label:id,x:round(50+r*Math.cos(a)),y:round(50+r*Math.sin(a))};
+  return {id,label:id,x:round(50+r*Math.cos(a)),y:round(50+r*Math.sin(a)),...(use==='vertices'&&i<values.length?{annotation:values[i]}:{})};
  });
  const edges=[],edgeStyles=[];
- for(const [i,line] of lines.entries()){
-  const fields=line.split(/\s+/),a=integer(fields[0]),b=integer(fields[1]);
-  if(fields.length<2||fields.length>3||!Number.isInteger(a)||!Number.isInteger(b)||a<base||a>=base+n||b<base||b>=base+n){
-   throw Error((i+2)+'-р мөр: '+base+'–'+(base+n-1)+' дугаартай хоёр орой, сонголтоор жин оруулна.');
+ for(const [i,{body,number}] of lines.entries()){
+  const fields=split(body),pair=endpoints(fields);
+  if(!pair){
+   throw Error(number+'-р мөр: '+base+'–'+(base+n-1)+' дугаартай хоёр орой, сонголтоор жин оруулна.');
   }
-  const label=fields[2];if(label?.length>100)throw Error((i+2)+'-р мөр: жин эсвэл шошго хэт урт.');
-  edges.push([String(a),String(b)]);edgeStyles.push(label?{label}:{});
+  if(use==='weights'&&fields.length===3)throw Error(number+'-р мөр: жинг утгын мөрөнд эсвэл ирмэг бүрийн ард бичнэ, хоёуланд нь бичихгүй.');
+  const label=use==='weights'?values[i]:fields[2];
+  if(label?.length>100)throw Error(number+'-р мөр: жин эсвэл шошго хэт урт.');
+  edges.push(pair.map(String));edgeStyles.push(label?{label}:{});
  }
  return {type:'diagram',kind:'graph',nodes,edges,...(edgeStyles.some(e=>e.label)?{edgeStyles}:{}),...(directed===true?{directed:true}:{})};
 }

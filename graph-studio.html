@@ -5,8 +5,8 @@
   <title>Graph Visualizer Studio · Erdene Club</title>
   <meta name="description" content="Граф зурж, орой, ирмэгийн өнгө, бичиг, байрлалыг засах бие даасан самбар.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="graph-studio.css?v=108" data-graph-studio-css>
-  <link rel="stylesheet" href="graph-library.css?v=104">
+  <link rel="stylesheet" href="graph-studio.css?v=109" data-graph-studio-css>
+  <link rel="stylesheet" href="graph-library.css?v=109">
 </head>
 <body class="gs-page">
   <main class="gs-shell">
@@ -40,17 +40,45 @@
   <script src="config.js?v=102"></script>
   <dialog class="graph-library-picker gs-edge-list-dialog" id="gs-edge-list-dialog" aria-labelledby="gs-edge-list-title">
     <h2 id="gs-edge-list-title">Ирмэгийн жагсаалтаас граф үүсгэх</h2>
-    <p>Эхний мөр: <code>n m</code>. Дараагийн мөр бүр: <code>u v</code> эсвэл <code>u v жин</code>. Холбоогүй оройнуудыг ч үүсгэнэ.</p>
-    <label>Оролт<textarea id="gs-edge-list-text" rows="7" maxlength="16000" spellcheck="false" placeholder="4 3&#10;1 2 7&#10;2 3 4&#10;1 4 2"></textarea></label>
+    <p id="gs-edge-list-format">Эхний мөрөнд <code>n</code> эсвэл <code>n m</code>, дараа нь <code>u v</code> эсвэл <code>u v жин</code> бичнэ. <code>m</code> байхгүй бол ирмэгийн тоог мөрөөс тооцно. Холбоогүй орой ч үүснэ.</p>
+    <details class="gs-edge-list-examples">
+      <summary>Оролтын 3 жишээ</summary>
+      <div><figure><figcaption>Зөвхөн n</figcaption><pre><code>5
+1 2
+2 3
+2 4
+1 5</code></pre></figure>
+      <figure><figcaption>n ба m</figcaption><pre><code>5 3
+1 2
+2 3
+1 3</code></pre></figure>
+      <figure><figcaption>Утгын мөртэй</figcaption><pre><code>5 3
+5 9 10 //custom утгууд
+1 2
+2 3
+3 5</code></pre></figure></div>
+    </details>
+    <label for="gs-edge-list-text">Оролт</label>
+    <textarea id="gs-edge-list-text" rows="6" maxlength="16000" spellcheck="false" aria-describedby="gs-edge-list-format" placeholder="5 3&#10;1 2&#10;2 3&#10;1 3"></textarea>
     <div class="gs-edge-list-options">
-      <label>Дугаарлалт<select id="gs-edge-list-base"><option value="1">1-ээс</option><option value="0">0-ээс</option></select></label>
+      <div><label for="gs-edge-list-base">Дугаарлалт</label> <select id="gs-edge-list-base"><option value="1">1-ээс</option><option value="0">0-ээс</option></select></div>
       <label><input type="checkbox" id="gs-edge-list-directed"> Чиглэлтэй</label>
     </div>
+    <div class="gs-edge-list-custom">
+      <label for="gs-edge-list-custom">Утгын мөр</label>
+      <select id="gs-edge-list-custom" aria-describedby="gs-edge-list-custom-help">
+        <option value="auto">Автомат → оройн тэмдэглэгээ</option>
+        <option value="vertices">Хоёр дахь мөр → оройн утга</option>
+        <option value="weights">Хоёр дахь мөр → ирмэгийн жин</option>
+        <option value="ignore">Хоёр дахь мөрийг алгасах</option>
+      </select>
+    </div>
+    <p id="gs-edge-list-custom-help">Утгын мөрийг <code>n m</code>-ийн яг дараа оруулна. Утгууд эхний оройгоос дугаарын дарааллаар тусдаа тэмдэглэгдэнэ. Мөр нь ирмэгтэй адил байвал <code>// custom</code> гэж тэмдэглэх эсвэл дээрээс сонгоно. Бусад <code>//</code> тайлбарыг алгасна.</p>
     <p id="gs-edge-list-feedback" role="status">Графыг нээхээс өмнө оролтыг шалгана.</p>
     <div class="graph-library-picker-actions">
       <button id="gs-edge-list-open" type="button">Граф үүсгэх</button><button id="gs-edge-list-close" type="button">Болих</button>
     </div>
   </dialog>
-  <script type="module" src="graph-studio-page.js?v=108"></script>
+  <script type="module" src="graph-studio-page.js?v=109"></script>
 </body>
 </html>

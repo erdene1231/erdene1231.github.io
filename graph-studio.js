@@ -2,7 +2,7 @@
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=103';
 import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=108';
 import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=108';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=108';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=109';
 
 const clone = value => structuredClone(value);
 const bounded = p => Math.round(Math.min(100, Math.max(0,p))*100)/100;
@@ -608,7 +608,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
 export function openTutorialGraph(block, apply, opener) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=108',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=109',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
   const dialog=tag('dialog','gs-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
   const head=tag('header','gs-heading'),title=tag('div');
