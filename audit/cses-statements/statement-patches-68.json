@@ -1,0 +1,1056 @@
+[
+  {
+    "id": "cses-1161",
+    "number": 673,
+    "ref": "1161",
+    "title": "Stick Divisions",
+    "source_url": "https://cses.fi/problemset/task/1161",
+    "source_html_sha256": "1576ae96124e78cc26a088308730cce4c15f16a40dabf2e1297fd6990ba2419a",
+    "statement": {
+      "id": "statement-cses-1161",
+      "levelKey": "beginner",
+      "order": 673,
+      "category": "Problem statement",
+      "title": "Саваа хуваах",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$x$ урттай нэг савааг өгсөн уртуудтай $n$ саваа болгон хуваана. Хүссэн хэсгүүдийн уртын нийлбэр $x$ байна. Нэг үйлдлээр байгаа аль нэг савааг хоёр хэсэг болгон хувааж болно. Үйлдлийн өртөг нь хуваахаас өмнөх савааны урттай тэнцүү. Шаардлагатай хэсгүүдийг гаргах нийт өртгийг хамгийн бага болго."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд эхний савааны урт $x$, гаргах хэсгийн тоо $n$ өгөгдөнө. Дараагийн мөрийн $n$ бүхэл тоо $d_1,d_2,\\ldots,d_n$ нь гаргах саваануудын урт юм."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос унш."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хуваах бүх үйлдлийн хамгийн бага нийт өртгийг нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le x\\le10^9$, $1\\le n\\le2\\cdot10^5$, $\\sum_i d_i=x$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 3\n2 3 3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "13\n"
+            },
+            {
+              "type": "p",
+              "text": "Эхлээд $8$ урттай савааг $3$ ба $5$ урттай хэсэг болгон хуваахад $8$-ын өртөг гарна. Дараа нь $5$ урттай хэсгийг $2$ ба $3$ болгон хуваахад $5$-ын өртөг гарна. Нийт өртөг $8+5=13$."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Stick Divisions",
+                  "href": "https://cses.fi/problemset/task/1161"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Stick Divisions",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Start with one stick of length $x$. The target is $n$ sticks with the specified lengths, which add up to $x$. A move splits one existing stick into two and costs the length of the stick before the split. Find the minimum total cost to obtain the required pieces."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the original length $x$ and the number of pieces $n$. The next line contains $n$ integers $d_1,d_2,\\ldots,d_n$, the required lengths."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one integer: the smallest total cost of the splits."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le x\\le10^9$, $1\\le n\\le2\\cdot10^5$, $\\sum_i d_i=x$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 3\n2 3 3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "13\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Split the length-$8$ stick into lengths $3$ and $5$, paying $8$. Then split the length-$5$ piece into lengths $2$ and $3$, paying $5$. The total is $8+5=13$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Stick Divisions",
+                      "href": "https://cses.fi/problemset/task/1161"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1161",
+      "sourceSha256": "1576ae96124e78cc26a088308730cce4c15f16a40dabf2e1297fd6990ba2419a",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3401",
+    "number": 674,
+    "ref": "3401",
+    "title": "Stick Difference",
+    "source_url": "https://cses.fi/problemset/task/3401",
+    "source_html_sha256": "d7ee9f4928e59f69d05812bacc79d04c2ad24973159a1f094f54ee2f9e053499",
+    "statement": {
+      "id": "statement-cses-3401",
+      "levelKey": "beginner",
+      "order": 674,
+      "category": "Problem statement",
+      "title": "Савааны уртын зөрүү",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Анх $a_1,a_2,\\ldots,a_n$ урттай $n$ саваа байна. Нэг зүсэлтээр нэг савааг хоёр эерэг бүхэл урттай хэсэг болгоно. Яг $k$ зүсэлтийн дараа $n+k$ саваа үлдэнэ. Тэр үед хамгийн урт савааны уртаас хамгийн богино савааны уртыг хассан зөрүүг аль болох бага болго. $k=1,2,\\ldots,m$ бүрийн хариуг тус тусад нь ол. Нийт $m$ удаа зүсэх боломжтой нь баталгаатай."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд савааны тоо $n$, зүсэлтийн хамгийн их тоо $m$ өгөгдөнө. Дараагийн мөрөнд саваануудын урт болох $n$ бүхэл тоо $a_1,a_2,\\ldots,a_n$ байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос унш."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Нэг мөрөнд $m$ бүхэл тоо хэвлэ. $k$-р тоо нь яг $k$ удаа зүсэхэд хүрч болох хамгийн бага зөрүү байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 3\n7 3 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2 1 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Яг нэг зүсэлт хийхэд эхний савааг $3$ ба $4$ урттай хоёр хэсэгт хувааж болно. Үүссэн уртууд $[3,4,3,2]$ тул хамгийн урт, богино хоёрын зөрүү $2$ байна."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Stick Difference",
+                  "href": "https://cses.fi/problemset/task/3401"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Stick Difference",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "There are initially $n$ sticks of lengths $a_1,a_2,\\ldots,a_n$. Each cut splits one stick into two pieces of positive integer lengths. Exactly $k$ cuts leave $n+k$ sticks. Minimize the difference between their greatest and least lengths, separately for every $k=1,2,\\ldots,m$. It is guaranteed that $m$ cuts are possible."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives $n$, the number of sticks, and $m$, the maximum number of cuts. The second line gives the $n$ integer lengths $a_1,a_2,\\ldots,a_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $m$ integers on a single line. Entry $k$ is the minimum difference possible after exactly $k$ cuts."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 3\n7 3 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2 1 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "For exactly one cut, split the first stick into a $3$ and a $4$. The resulting lengths are $[3,4,3,2]$, so the longest exceeds the shortest by $2$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Stick Difference",
+                      "href": "https://cses.fi/problemset/task/3401"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3401",
+      "sourceSha256": "d7ee9f4928e59f69d05812bacc79d04c2ad24973159a1f094f54ee2f9e053499",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1665",
+    "number": 675,
+    "ref": "1665",
+    "title": "Coding Company",
+    "source_url": "https://cses.fi/problemset/task/1665",
+    "source_html_sha256": "c63d5b8ce5bc8963f20ebfce32a20f2014aa1b0aed18f75629633694864ee51b",
+    "statement": {
+      "id": "statement-cses-1665",
+      "levelKey": "beginner",
+      "order": 675,
+      "category": "Problem statement",
+      "title": "Программистуудын баг",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Компанийн $n$ программистыг багуудад хуваа. Хүн бүр яг нэг багт орно. Багийн торгууль нь гишүүдийнх нь хамгийн өндөр болон хамгийн бага ур чадварын түвшний зөрүү байна. Бүх багийн торгуулийн нийлбэр $x$-ээс ихгүй байх хуваалтын тоог ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд программистын тоо $n$, зөвшөөрөх нийт торгуулийн дээд хязгаар $x$ өгөгдөнө. Дараагийн мөрийн $n$ бүхэл тоо $t_1,t_2,\\ldots,t_n$ нь хүн бүрийн ур чадварын түвшин юм."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос унш."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Шаардлага хангасан хуваалтын тоог $10^9+7$-д хувааж, үлдэгдлийг нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le100$, $0\\le x\\le5000$, $0\\le t_i\\le100$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 2\n2 5 3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Coding Company",
+                  "href": "https://cses.fi/problemset/task/1665"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Coding Company",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Partition the company’s $n$ coders into teams, with each coder in exactly one team. A team costs the difference between its highest and lowest skill levels. Count the partitions for which the sum of all team costs is at most $x$."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line provides the number of coders $n$ and the total penalty limit $x$. The second provides the $n$ integer skill levels $t_1,t_2,\\ldots,t_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Output one integer: the number of valid partitions modulo $10^9+7$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le100$, $0\\le x\\le5000$, $0\\le t_i\\le100$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 2\n2 5 3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Coding Company",
+                      "href": "https://cses.fi/problemset/task/1665"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1665",
+      "sourceSha256": "c63d5b8ce5bc8963f20ebfce32a20f2014aa1b0aed18f75629633694864ee51b",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2402",
+    "number": 676,
+    "ref": "2402",
+    "title": "Two Stacks Sorting",
+    "source_url": "https://cses.fi/problemset/task/2402",
+    "source_html_sha256": "848d6227e431fea0a31e9ecd802683518ee1d29d9ff763bb7b2106ac5196af4e",
+    "statement": {
+      "id": "statement-cses-2402",
+      "levelKey": "beginner",
+      "order": 676,
+      "category": "Problem statement",
+      "title": "Хоёр стекээр эрэмбэлэх",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролтын дараалалд $1$-ээс $n$ хүртэлх бүхэл тоо бүр яг нэг удаа орсон. Хоёр стек ашиглан эдгээр тоог өсөх дарааллаар гаралтад байрлуул. Хоёр стек болон гаралтын дараалал эхэндээ хоосон байна. Үйлдэл бүрд доорх хоёрын аль нэгийг хий."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Оролтын дарааллын хамгийн эхний тоог авч аль нэг стекийн оройд нэм.",
+                "Аль нэг стекийн орой дээрх тоог авч гаралтын дарааллын төгсгөлд нэм."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд бүхэл тоо $n$ өгөгдөнө. Хоёр дахь мөрөнд оролтын дарааллын $n$ бүхэл тоо өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос унш."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролтын тоо бүрийн хувьд аль стек рүү оруулахыг $1$ эсвэл $2$ гэж заасан $n$ бүхэл тоо хэвлэ. Эрэмбэлэх боломжтой дурын зөв сонголт байж болно. Хэрэв боломжгүй бол IMPOSSIBLE гэж хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n2 3 1 5 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1 2 1 1 2\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Two Stacks Sorting",
+                  "href": "https://cses.fi/problemset/task/2402"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Two Stacks Sorting",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The input sequence contains each integer from $1$ through $n$ exactly once. Use two stacks to produce an output sequence in increasing order. Both stacks and the output start empty. Each move is one of the following."
+                },
+                {
+                  "type": "list",
+                  "items": [
+                    "Remove the first value from the input and push it onto either stack.",
+                    "Pop the top value from either stack and append it to the output."
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the integer $n$. The second line gives the $n$ integers of the input sequence."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $n$ integers, each specifying which stack receives a number from the input: $1$ or $2$. Any assignment that permits sorting is valid. If sorting is not possible, print IMPOSSIBLE."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n2 3 1 5 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1 2 1 1 2\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Two Stacks Sorting",
+                      "href": "https://cses.fi/problemset/task/2402"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2402",
+      "sourceSha256": "848d6227e431fea0a31e9ecd802683518ee1d29d9ff763bb7b2106ac5196af4e",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
