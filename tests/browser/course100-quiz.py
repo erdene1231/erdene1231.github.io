@@ -75,8 +75,42 @@ try:
   }'''))
   page.wait_for_selector('#course-lazy-math-probe mjx-container svg')
   assert page.locator('script[src*="vendor/mathjax/tex-svg.js"]').count()==1
-  assert not errors,errors
   checks.append('no eager runtime on formula-free day; explicitly rendering math loads one matching runtime')
+  # Status changes must round-trip through the same problem ID in all four native views.
+  lesson_day=plan['days'][2];required=lesson_day['required'][0];problem=next(p for p in problems if str(p['number'])==required)
+  pid=problem['id']
+  def jump(route):
+   page.evaluate('(route)=>location.hash=route',route)
+  def check_progress_views(status,total):
+   jump('#library')
+   page.locator('#search').fill(problem['title'])
+   row=page.locator('#problems article.problem').filter(has=page.locator(f'[data-problem-id="{pid}"]'))
+   row.locator('.badge.'+status).wait_for()
+   jump('#tutorial/'+lesson_day['tutorials'][0])
+   page.locator(f'#tutorial-learning-extras [data-problem-id="{pid}"] .badge.{status}').wait_for()
+   jump('#plan/'+str(lesson_day['day']))
+   root.locator(f'[data-problem-id="{pid}"] .badge.{status}').first.wait_for()
+   assert f'{total}/1' in root.locator('.plan-detail .learning-note').last.text_content()
+   jump('#profile')
+   stats=page.locator('#learning-profile-body .learning-stat').filter(has=page.get_by_text('Нийт бодсон',exact=True))
+   stats.get_by_text(str(total),exact=True).wait_for()
+   tile=page.locator('.profile-activity [data-date]').last
+   assert tile.get_attribute('data-solved')==str(total)
+  check_progress_views('new',0)
+  jump('#problem/'+pid)
+  status=page.locator('#problem-status')
+  status.select_option('solved')
+  check_progress_views('solved',1)
+  page.reload(wait_until='networkidle')
+  check_progress_views('solved',1)
+  jump('#problem/'+pid)
+  status.select_option('trying')
+  check_progress_views('trying',0)
+  jump('#problem/'+pid)
+  status.select_option('solved')
+  check_progress_views('solved',1)
+  assert not errors,errors
+  checks.append('one real problem status flows through catalog, tutorial, course day and profile, with reload/unsolve/re-solve and no double count')
   browser.close()
 finally:server.shutdown()
 report={'status':'passed','checks':checks,'limits':'Actual app/editor/MathJax with synthetic read-only SDK/Auth. No production save, Windows installation or IOI VM claim.'};(out/'native-browser.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
