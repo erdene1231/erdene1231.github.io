@@ -1,4 +1,4 @@
-// Native disclosures and checkboxes work the same with a mouse, touch or keyboard.
+// The catalog and shared problem-selection dialog use the same floating multi-picker.
 const fieldText={
   source:{label:'Эх сурвалж',all:'Бүх эх сурвалж',help:'Сонгосон эх сурвалжийн аль нэгээс авсан бодлогыг харуулна.'},
   tag:{label:'Tag',all:'Бүх tag',help:'Сонгосон tag-ийн аль нэгтэй бодлогыг харуулна.'}
@@ -9,10 +9,80 @@ function element(tag,cls,text){
   if(text!==undefined)node.textContent=text;
   return node;
 }
+let facetId=0,closeActive=null;
+function attachPopup(trigger,panel) {
+  panel.id='catalog-facet-popup-'+(++facetId);
+  panel.setAttribute('role','group');
+  trigger.setAttribute('aria-controls',panel.id);trigger.setAttribute('aria-expanded','false');
+  const native=typeof panel.showPopover==='function';
+  let listeners,frame=0;
+  function close(){
+    if(native&&panel.matches(':popover-open'))panel.hidePopover();
+    else end();
+  }
+  function end(){
+    listeners?.abort();listeners=null;cancelAnimationFrame(frame);frame=0;
+    if(closeActive===close)closeActive=null;
+    delete panel.dataset.open;trigger.setAttribute('aria-expanded','false');
+  }
+  function place(){
+    frame=0;
+    if(!listeners)return;
+    const r=trigger.getBoundingClientRect(),v=window.visualViewport,
+      left=v?.offsetLeft??0,top=v?.offsetTop??0,
+      right=left+Math.min(v?.width??Infinity,document.documentElement.clientWidth),
+      bottom=top+(v?.height??document.documentElement.clientHeight);
+    // Keep a picker inside the viewport (and inside its parent modal, if any).
+    const dialog=trigger.closest('dialog')?.getBoundingClientRect();
+    const x0=Math.max(left,dialog?.left??left)+8,x1=Math.min(right,dialog?.right??right)-8,
+      y0=Math.max(top,dialog?.top??top)+8,y1=Math.min(bottom,dialog?.bottom??bottom)-8;
+    if(!trigger.getClientRects().length||r.bottom<y0||r.top>y1||r.right<x0||r.left>x1){close();return;}
+    const w=Math.min(x1-x0,Math.max(256,Math.min(352,r.width)));
+    panel.style.width=w+'px';panel.style.left=Math.max(x0,Math.min(x1-w,r.left))+'px';
+    const gap=5,below=Math.max(0,y1-r.bottom-gap),above=Math.max(0,r.top-gap-y0);
+    const height=Math.min(336,panel.scrollHeight+2);
+    const flip=below<height&&above>below;
+    panel.style.maxHeight=Math.min(336,flip?above:below)+'px';
+    panel.style.top=(flip?r.top-gap-panel.offsetHeight:r.bottom+gap)+'px';
+  }
+  function schedule(event){
+    // Scrolling options never moves the anchor.
+    if(!listeners||event?.target===panel||frame)return;
+    frame=requestAnimationFrame(place);
+  }
+  function begin(){
+    closeActive?.();closeActive=close;
+    panel.dataset.open='';trigger.setAttribute('aria-expanded','true');
+    listeners=new AbortController();const opts={signal:listeners.signal};
+    window.addEventListener('resize',schedule,opts);
+    document.addEventListener('scroll',schedule,{...opts,capture:true,passive:true});
+    window.visualViewport?.addEventListener('resize',schedule,opts);
+    window.visualViewport?.addEventListener('scroll',schedule,opts);
+    window.addEventListener('hashchange',close,opts);
+    trigger.closest('dialog')?.addEventListener('close',close,opts);
+    const inside=e=>trigger.contains(e.target)||panel.contains(e.target);
+    document.addEventListener('focusin',e=>{if(!inside(e))close();},opts);
+    if(!native)document.addEventListener('pointerdown',e=>{if(!inside(e))close();},{...opts,capture:true});
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&inside(e)){
+        e.preventDefault();e.stopPropagation();close();trigger.focus({preventScroll:true});
+      }
+    },{...opts,capture:true});
+    // Native beforetoggle fires just before display; measure once the popup is visible.
+    schedule();
+  }
+  if(native){
+    panel.setAttribute('popover','auto');trigger.setAttribute('popovertarget',panel.id);
+    panel.addEventListener('beforetoggle',e=>e.newState==='open'?begin():end());
+  }else{
+    trigger.addEventListener('click',()=>listeners?close():begin());
+  }
+  return schedule;
+}
 export function createCatalogFacet(container,kind,onChange){
   const {label,all,help}=fieldText[kind],isTag=kind==='tag';
   container.classList.add('catalog-facet');
-  const heading=element('span','facet-heading',label),details=element('details'),summary=element('summary'),
+  const heading=element('span','facet-heading',label),summary=element('button','facet-trigger'),
     body=element('div','facet-body'),hint=element('p','facet-hint',help),search=element('input'),
     list=element('div','facet-options'),empty=element('p','facet-hint','Тохирох сонголт олдсонгүй.'),
     chips=element('div','facet-chips');
@@ -24,7 +94,9 @@ export function createCatalogFacet(container,kind,onChange){
     mode.append(allBox,element('span','','Сонгосон бүх tag-ийг шаардах'));body.append(mode);
     allBox.onchange=()=>{updateSummary();onChange();};
   }
-  body.append(hint,search,list,empty);details.append(summary,body);container.append(heading,details,chips);
+  summary.type='button';body.setAttribute('aria-label',label);
+  body.append(hint,search,list,empty);container.append(heading,summary,body,chips);
+  const reposition=attachPopup(summary,body);
   let options=[],selected=new Set();
   const values=()=>options.filter(value=>selected.has(value));
   function updateSummary(){
@@ -46,7 +118,7 @@ export function createCatalogFacet(container,kind,onChange){
   function searchOptions(){
     const query=search.value.trim().toLowerCase();let visible=0;
     for(const row of list.children){row.hidden=!row.firstChild.value.toLowerCase().includes(query);if(!row.hidden)visible++;}
-    empty.hidden=visible!==0;
+    empty.hidden=visible!==0;reposition();
   }
   function renderOptions(){
     list.replaceChildren();search.hidden=options.length<7;
@@ -59,9 +131,6 @@ export function createCatalogFacet(container,kind,onChange){
     searchOptions();
   }
   search.oninput=searchOptions;
-  details.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&details.open){e.stopPropagation();e.preventDefault();details.open=false;summary.focus();}
-  });
   const canon=s=>kind==='source'?s.toLowerCase():s;
   function setValues(items){
     // Accept old one-value problem return history; ignore removed catalog options.
