@@ -1,3 +1,16 @@
+// Unset styles inherit the graph-wide setting used by legacy documents.
+export const edgeModes=Object.freeze({
+  forward:{label:'Нэг чиглэлтэй (→)',symbol:'→',start:false,end:true},
+  reverse:{label:'Эсрэг чиглэлтэй (←)',symbol:'←',start:true,end:false},
+  both:{label:'Хоёр чиглэлтэй (↔)',symbol:'↔',start:true,end:true},
+  none:{label:'Чиглэлгүй (—)',symbol:'—',start:false,end:false},
+});
+export function edgeMode(graph,i){
+  const direction=graph.edgeStyles?.[i]?.direction;
+  return typeof direction==='string'&&Object.hasOwn(edgeModes,direction)?edgeModes[direction]:edgeModes[graph.directed?'forward':'none'];
+}
+export const edgeTitle=(graph,i)=>graph.edges[i].join(' '+edgeMode(graph,i).symbol+' ');
+
 // Screen-space curves shared by the editor and tutorial reader. Canonical endpoint
 // ordering separates reverse edges as well as parallel edges, without changing IDs.
 export function edgeRoutes(graph,pts) {
@@ -9,7 +22,7 @@ export function edgeRoutes(graph,pts) {
     if (u===v) {
       const ry=a.ry||18, r=a.rx+14+10*rank, span=a.rx*.6,side=a.y>75?-1:1,sy=a.y+side*(ry+2),cy=sy+side*(28+10*rank);
       return {d:`M ${a.x-span} ${sy} C ${a.x-r} ${cy} ${a.x+r} ${cy} ${a.x+span} ${sy}`,
-        x:a.x,y:(sy+3*cy)/4,tip:{x:a.x+span,y:sy},angle:Math.atan2(sy-cy,span-r)};
+        x:a.x,y:(sy+3*cy)/4,startTip:{x:a.x-span,y:sy},startAngle:Math.atan2(sy-cy,r-span),tip:{x:a.x+span,y:sy},angle:Math.atan2(sy-cy,span-r)};
     }
     const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
     const offset=(rank-(list.length-1)/2)*32*(u<v?1:-1);
@@ -20,6 +33,6 @@ export function edgeRoutes(graph,pts) {
       return {x:p.x+xx/scale,y:p.y+yy/scale};};
     const start=boundary(a,cx,cy),end=boundary(b,cx,cy);
     return {d:`M ${start.x} ${start.y} Q ${cx} ${cy} ${end.x} ${end.y}`,
-      x:(start.x+2*cx+end.x)/4,y:(start.y+2*cy+end.y)/4,tip:end,angle:Math.atan2(end.y-cy,end.x-cx)};
+      x:(start.x+2*cx+end.x)/4,y:(start.y+2*cy+end.y)/4,startTip:start,startAngle:Math.atan2(start.y-cy,start.x-cx),tip:end,angle:Math.atan2(end.y-cy,end.x-cx)};
   });
 }

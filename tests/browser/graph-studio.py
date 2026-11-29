@@ -147,6 +147,82 @@ def standalone(page, base):
             'reload persistence and JSON download / invalid import', 'mobile no horizontal overflow']
 
 
+def mixed_selection(page, base):
+    page.goto(base + '/graph-studio.html')
+    fixture = {
+        'type': 'diagram', 'kind': 'graph', 'directed': True,
+        'nodes': [{'id':'a','label':'A','x':20,'y':25}, {'id':'b','label':'B','x':60,'y':25},
+                  {'id':'c','label':'C','x':40,'y':72}, {'id':'d','label':'D','x':80,'y':72}],
+        'edges': [['a','b'],['b','c'],['c','d'],['d','a']],
+        'edgeStyles': [{'direction':'both'},{'direction':'none'},{'direction':'reverse'},{}],
+    }
+    upload_json(page, fixture)
+    work = page.locator('.gs-workspace')
+    canvas = work.locator('.gs-canvas')
+    edge = lambda i: canvas.locator(f'[data-edge="{i}"]')
+    expect(edge(0).locator('[data-arrow-end]')).to_have_count(2)
+    expect(edge(1).locator('[data-arrow-end]')).to_have_count(0)
+    expect(edge(2).locator('[data-arrow-end="start"]')).to_have_count(1)
+    expect(edge(3).locator('[data-arrow-end="end"]')).to_have_count(1)
+    canvas.locator('[data-node="a"] rect').click()
+    x = work.get_by_label('X', exact=True)
+    y = work.get_by_label('Y', exact=True)
+    expect(x).to_have_value('20')
+    expect(y).to_have_value('25')
+    box = canvas.locator('[data-node="a"] rect').bounding_box()
+    start = box['x'] + box['width']/2, box['y'] + box['height']/2
+    page.mouse.move(*start)
+    page.mouse.down()
+    page.mouse.move(start[0]+38, start[1]+20, steps=4)
+    expect(x).not_to_have_value('20')
+    expect(y).not_to_have_value('25')
+    page.mouse.up()
+    x.fill('24.79')
+    x.press('Tab')
+    expect(x).to_have_value('24.79')
+    assert save_json(page)['nodes'][0]['x']==24.79
+    x.fill('120')
+    x.press('Tab')
+    expect(x).to_have_value('24.79')
+    canvas.locator('[data-node="b"] rect').click(modifiers=['Shift'])
+    expect(canvas.locator('.gs-node.gs-active')).to_have_count(2)
+    before = [coordinates(canvas, n) for n in ('a','b')]
+    drag(page, canvas.locator('[data-node="a"] rect'), 42, 28)
+    after = [coordinates(canvas, n) for n in ('a','b')]
+    assert all(abs(old[0]+42-new[0]) < 1 and abs(old[1]+28-new[1]) < 1
+               for old,new in zip(before,after))
+    expect(work.get_by_label('X хүрээ', exact=True)).to_be_visible()
+    color(work, 'Оройн өнгө', '#e34183')
+    for n in ('a','b'):
+        expect(canvas.locator(f'[data-node="{n}"] rect')).to_have_attribute('fill','#e34183')
+
+    page.set_viewport_size({'width':375,'height':830})
+    work.get_by_role('button',name='Олон сонгох',exact=True).click()
+    # Tab/Space can use native checkboxes; the same controls also work by touch.
+    work.get_by_role('checkbox',name='Орой · A',exact=True).press('Space')
+    work.get_by_role('checkbox',name='Орой · B',exact=True).uncheck()
+    work.get_by_role('checkbox',name=re.compile('Ирмэг 1 ·')).check()
+    work.get_by_role('checkbox',name=re.compile('Ирмэг 2 ·')).check()
+    expect(canvas.locator('.gs-edge.gs-active')).to_have_count(2)
+    expect(work.get_by_label('Ирмэгийн чиглэл',exact=True)).to_have_value('mixed')
+    work.get_by_label('Ирмэгийн чиглэл',exact=True).select_option('forward')
+    expect(edge(0).locator('[data-arrow-end="end"]')).to_have_count(1)
+    expect(edge(1).locator('[data-arrow-end="end"]')).to_have_count(1)
+    color(work, 'Ирмэгийн өнгө', '#e34183')
+    saved=save_json(page)
+    assert saved['edgeStyles'][:2]==[{'direction':'forward','color':'#e34183'}]*2
+    expect(work.get_by_role('button',name='Сонгосныг устгах')).to_be_enabled()
+    work.get_by_role('button',name='Сонгосныг устгах').click()
+    assert save_json(page)['edgeStyles']==saved['edgeStyles'][2:]
+    work.get_by_role('button',name='Буцаах',exact=True).click()
+    assert save_json(page)==saved
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.reload()
+    expect(edge(0).locator('[data-arrow-end="end"]')).to_have_count(1)
+    return ['live and validated coordinates, group drag and node styling',
+            'mixed edge modes, mobile/keyboard multiselect, edge styling and atomic undo']
+
+
 def tutorial(page, base):
     page.goto(base + '/index.html')
     page.evaluate('''async () => {
@@ -213,7 +289,7 @@ def reader_curves(page):
       renderExtendedBlock({type:'diagram',kind:'graph',directed:true,
         nodes:[{id:'a',label:'A',x:25,y:60},{id:'b',label:'B',x:75,y:60}],
         edges:[['a','a'],['a','b'],['b','a']],
-        edgeStyles:[{label:'loop'},{label:'forward',color:'#ff4499'},{label:'back'}]},article);
+        edgeStyles:[{label:'loop',direction:'both'},{label:'forward',color:'#ff4499',direction:'none'},{label:'back',direction:'reverse'}]},article);
     }""")
     for width in [1000,375]:
         page.set_viewport_size({'width':width,'height':760})
@@ -222,6 +298,8 @@ def reader_curves(page):
           const labels=[...canvas.querySelectorAll('.graph-edge-label')].map(el=>el.getBoundingClientRect());
           return paths.length===3 && paths.every(p=>p.getTotalLength()>5) &&
             new Set(paths.map(p=>p.getAttribute('d'))).size===3 &&
+            canvas.querySelectorAll('.graph-arrow[data-arrow-end="start"]').length===2 &&
+            canvas.querySelectorAll('.graph-arrow[data-arrow-end="end"]').length===1 &&
             [...canvas.querySelectorAll('.graph-arrow')].every(p=>p.points.numberOfItems===3) &&
             labels.length===3 && Math.abs(labels[1].top-labels[2].top)>5;
         }""")
@@ -247,6 +325,8 @@ def main():
                        route.request.url.startswith(base) and '/app.js?' not in route.request.url
                        else route.abort())
             cases = standalone(page, base)
+            page.set_viewport_size({'width': 1200, 'height': 860})
+            cases += mixed_selection(page, base)
             page.set_viewport_size({'width': 1200, 'height': 860})
             cases += tutorial(page, base)
             cases += reader_curves(page)

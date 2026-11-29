@@ -1,0 +1,17 @@
+.gs-library {padding:12px 14px;margin:0 0 12px;border:1px solid var(--gs-line);border-radius:12px;background:var(--gs-panel)}
+.gs-library summary {cursor:pointer;font-weight:700;color:var(--gs-ink)}
+.gs-library-toolbar {display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-block:8px}
+.gs-library-toolbar label {display:grid;gap:4px;flex:1 1 180px;min-width:0;color:var(--gs-dim);font-size:.82rem}
+.gs-library input,.gs-library select {min-width:0;width:100%;min-height:36px;padding:6px 8px;font:inherit;border:1px solid var(--gs-line);border-radius:7px;color:var(--gs-ink);background:#21303e}
+.gs-library button:disabled {opacity:.5;cursor:not-allowed}
+.gs-library p {margin:6px 0;color:var(--gs-dim);overflow-wrap:anywhere}
+.gs-library p:empty,.gs-library [hidden] {display:none}
+.gs-library-login {color:var(--gs-accent)}
+.graph-library-picker {color:var(--ink);background:var(--block-surface);width:min(530px,94vw);max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:16px;padding:clamp(12px,4vw,24px)}
+.graph-library-picker::backdrop {background:#0a1718b9}
+.graph-library-picker h2 {margin:0;font-size:1.4rem;letter-spacing:-.025em}
+.graph-library-picker p {color:var(--muted);overflow-wrap:anywhere}
+.graph-library-picker p:empty {display:none}
+.graph-library-picker-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+.graph-library-picker-actions :first-child:not(:disabled) {border-color:var(--green)}
+@media(max-width:600px){.gs-library-toolbar button,.graph-library-picker button {min-height:44px}}

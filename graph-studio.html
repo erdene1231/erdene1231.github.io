@@ -5,7 +5,8 @@
   <title>Graph Visualizer Studio · Erdene Club</title>
   <meta name="description" content="Граф зурж, орой, ирмэгийн өнгө, бичиг, байрлалыг засах бие даасан самбар.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="graph-studio.css?v=102" data-graph-studio-css>
+  <link rel="stylesheet" href="graph-studio.css?v=103" data-graph-studio-css>
+  <link rel="stylesheet" href="graph-library.css?v=103">
 </head>
 <body class="gs-page">
   <main class="gs-shell">
@@ -13,10 +14,30 @@
       <div><a class="gs-back" href="index.html#home">← Erdene Club</a><h1>Graph Visualizer <span>Studio</span></h1></div>
       <div class="gs-io"><button id="gs-import" type="button">JSON оруулах</button><input hidden type="file" accept="application/json,.json" id="gs-file" aria-label="Граф JSON оруулах"><button id="gs-export" type="button">JSON татах</button></div>
     </header>
+    <details class="gs-library" id="gs-library" open>
+      <summary>Миний графын сан</summary>
+      <p id="gs-account-status" role="status">Нэвтрэлтийг шалгаж байна…</p>
+      <a href="index.html#home" class="gs-library-login" id="gs-login" hidden>Erdene Club-д нэвтрэх ↗</a>
+      <div id="gs-account-controls" hidden>
+        <div class="gs-library-toolbar gs-io">
+          <label>Хадгалсан графууд<select id="gs-saved-graphs"></select></label>
+          <button id="gs-open-graph" type="button">Нээх</button>
+          <button id="gs-refresh-graphs" type="button">Жагсаалт шинэчлэх</button>
+          <button id="gs-new-graph" type="button">+ Шинэ граф</button>
+          <button id="gs-local-graph" type="button" hidden>Хөтчийн ноорог руу</button>
+        </div>
+        <div class="gs-library-toolbar gs-io">
+          <label>Графын нэр<input id="gs-graph-name" type="text" maxlength="100" autocomplete="off" placeholder="Жишээ: Dijkstra-ийн жишээ"></label>
+          <button id="gs-save-graph" type="button">Санд хадгалах</button>
+          <button id="gs-copy-graph" type="button" hidden>Хуулбар хадгалах</button>
+        </div>
+      </div>
+    </details>
     <div id="gs-app"></div>
     <p class="gs-storage" id="gs-storage" role="status">Энэ хөтөч дээр нооргийг автоматаар хадгална.</p>
     <noscript>Графын студи ажиллахад JavaScript шаардлагатай.</noscript>
   </main>
-  <script type="module" src="graph-studio-page.js?v=102"></script>
+  <script src="config.js?v=102"></script>
+  <script type="module" src="graph-studio-page.js?v=103"></script>
 </body>
 </html>
