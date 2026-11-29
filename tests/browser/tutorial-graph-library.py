@@ -1,0 +1,201 @@
+"""Native Tutorial Studio Graph Studio import with authenticated private RPC fixtures."""
+import functools
+import http.server
+import json
+import os
+from pathlib import Path
+import threading
+
+from playwright.sync_api import expect, sync_playwright
+
+
+root = Path(__file__).resolve().parents[2]
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args): pass
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(root)))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+base = f'http://127.0.0.1:{server.server_port}'
+fixture = json.loads((root / 'tutorials.json').read_text())['tutorials'][0]
+fixture.update(id='studio-sample', title='Studio sample', prerequisiteIds=[], related=[], learningRelations=None,
+               sections=[{'title':'Overview', 'blocks':[{'type':'p', 'text':'Overview text'}]},
+                         {'title':'Graphs', 'blocks':[{'type':'p', 'text':'Graph explanation'}]}],
+               translations={'en':{'title':'English Studio sample', 'summary':'Graph examples in English.',
+                  'prerequisites':'Use Graph Studio first.', 'sections':[
+                      {'title':'English graphs', 'blocks':[]},
+                      {'title':'Full section', 'blocks':[{'type':'divider'} for _ in range(100)]}]}})
+sdk = """
+let user={id:'user-A',email:'author@example.invalid'},listen;
+const key=()=> 'fixture-cloud-'+user?.id;
+const rows=()=>JSON.parse(localStorage.getItem(key())??'[]');
+window.fixtureAuth=id=>{user=id?{id,email:'author@example.invalid'}:null;listen?.('SIGNED_IN',user?{user}:null);};
+export function createClient(){return {
+ auth:{getSession:async()=>({data:{session:{user}}}),onAuthStateChange:fn=>listen=fn},
+ from(){return {select:()=>({eq:()=>Object.assign(Promise.resolve({data:[]}),{maybeSingle:async()=>({data:null})})})};},
+ async rpc(name,args={}){
+   window.calls.push(name);
+   const current={body:window.lesson,revision:1,published:true};
+   if(name==='is_admin')return {data:!!user};
+   if(name==='get_catalog')return {data:{problems:[],knownIds:[]}};
+   if(name==='get_tutorials')return {data:[current]};
+   if(name==='admin_tutorial_workspace')return {data:{catalog:[{id:window.lesson.id,title:window.lesson.title,published:true}],drafts:[]}};
+   if(name==='admin_tutorial_document')return {data:{current,draft:null}};
+   if(name==='admin_save_tutorial_draft'){window.saved=args.p_body;return {data:{body:args.p_body,base_revision:1,revision:1}};}
+   if(name==='list_my_studio_graphs')return window.missingRpc?{error:{code:'PGRST202'}}:{data:rows().map(({id,name})=>({id,name}))};
+   if(name==='get_my_studio_graph'){
+    const found=rows().find(r=>r.id===args.p_id);
+    if(window.delayOpen){window.finishOpen=null;await new Promise(resolve=>window.finishOpen=resolve);}
+    return found?{data:found}:{error:{message:'Граф олдсонгүй'}};
+   }
+   if(name==='save_my_studio_graph'){
+    const all=rows(),old=all.find(r=>r.id===args.p_id);
+    if(old&&old.revision!==args.p_revision)return {error:{code:'40001'}};
+    const row={id:old?.id??crypto.randomUUID(),name:args.p_name,document:args.p_document,revision:(old?.revision??0)+1};
+    localStorage.setItem(key(),JSON.stringify([row,...all.filter(r=>r.id!==row.id)]));return {data:row};
+   }
+   return {data:[]};
+ }
+};}
+"""
+
+def run():
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),args=['--no-sandbox'])
+        context=browser.new_context(viewport={'width':375,'height':850})
+        errors=[]
+        def route(r):
+            if '@supabase/supabase-js' in r.request.url:
+                r.fulfill(content_type='text/javascript',body=sdk)
+            elif r.request.url.startswith(base):
+                r.continue_()
+            else:
+                r.abort()
+        context.route('**/*',route)
+        context.add_init_script('window.calls=[];window.lesson='+json.dumps(fixture)+';delete window.lesson.learningRelations;')
+        def page():
+            p=context.new_page();p.set_default_timeout(8000)
+            p.on('pageerror',lambda e:errors.append(str(e)))
+            return p
+        graph=page()
+        graph.goto(base+'/graph-studio.html')
+        name=graph.locator('#gs-graph-name')
+        expect(name).to_be_visible()
+        graph.locator('.gs-canvas [data-node="0"]').click()
+        graph.get_by_label('Оройн текст',exact=True).fill('Хувийн граф')
+        name.fill('Дейкстра')
+        graph.locator('#gs-save-graph').click()
+        expect(graph.locator('#gs-account-status')).to_contain_text('«Дейкстра» граф хадгалагдлаа')
+        assert graph.evaluate('document.documentElement.scrollWidth<=innerWidth')
+
+        edit=page()
+        edit.goto(base+'/index.html#admin-tutorials')
+        expect(edit.locator('#tutorial-admin-title')).to_have_value('Studio sample',timeout=18000)
+        # Select the second section via the Studio outline; the graph action sits
+        # above its existing paragraph, not in the block dropdown at the bottom.
+        tree=edit.locator('#tutorial-studio-outline')
+        tree.locator('summary').click()
+        tree.get_by_role('button',name='2. Graphs').click()
+        section=edit.locator('.editor-section').nth(1)
+        add=section.get_by_role('button',name='Граф оруулах',exact=True)
+        expect(add).to_be_visible()
+        assert add.evaluate("b=>b.closest('.editor-graph-entry').nextElementSibling.matches('.editor-block')")
+        assert section.locator('.editor-insert [data-insert-graph]').count()==0
+        assert section.locator('.editor-insert select option[value=diagram]').inner_text()=='Шинэ зураглал (Diagram)'
+        picker=edit.get_by_role('dialog',name='Graph Studio-гийн граф оруулах')
+        original=edit.evaluate("localStorage.getItem('fixture-cloud-user-A')")
+        add.click()
+        expect(picker).to_contain_text('Оруулах хэсэг: 2. Graphs')
+        expect(picker.locator('select option')).to_have_text('Дейкстра')
+        assert picker.evaluate('d=>d.scrollWidth<=d.clientWidth')
+        picker.get_by_role('button',name='Болих').click()
+        expect(add).to_be_focused();expect(section.locator('.editor-block')).to_have_count(1)
+        add.click()
+        picker.get_by_role('button',name='Хичээлд хуулж оруулах').click()
+        expect(picker).to_have_count(0);expect(section.locator('.editor-block')).to_have_count(2)
+        expect(section.locator('.editor-block').last.locator('strong').first).to_be_focused()
+        expect(edit.locator('#tutorial-save-feedback')).to_contain_text('«Дейкстра» графыг ноорогт хууллаа. Нийтлэгдээгүй.')
+        assert 'admin_save_tutorial_draft' not in edit.evaluate('calls')
+        edit.get_by_role('button',name='↶ Undo').click()
+        expect(section.locator('.editor-block')).to_have_count(1)
+        edit.get_by_role('button',name='↷ Redo').click()
+        expect(section.locator('.editor-block')).to_have_count(2)
+        edit.locator('#tutorial-admin-save').click()
+        edit.wait_for_function("""() => {
+         const block=window.saved?.sections[1]?.blocks[1];
+         return block?.kind==='graph'&&block.nodes[0].label==='Хувийн граф'
+          &&block.edges.length===4&&block.key&& !('owner_id' in block)&&!('revision' in block);
+        }""")
+        assert edit.evaluate("saved.sections[0].blocks.length===1&&saved.translations.en.sections[0].blocks.length===0")
+        snapshot=edit.evaluate('saved.sections[1].blocks[1]')
+        source_document=json.loads(original)[0]['document']
+        assert {k:v for k,v in snapshot.items() if k!='key'}==source_document,(snapshot,source_document)
+        assert edit.evaluate("localStorage.getItem('fixture-cloud-user-A')")==original
+        assert not any(n.startswith('admin_publish') or n=='save_my_studio_graph' for n in edit.evaluate('calls'))
+        assert edit.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        # On desktop, join a Graph Studio graph only to the English section.
+        desktop=page();desktop.set_viewport_size({'width':1440,'height':900})
+        desktop.goto(base+'/index.html#admin-tutorials')
+        expect(desktop.locator('#tutorial-admin-title')).to_have_value('Studio sample',timeout=18000)
+        blank=desktop.locator('.editor-section').first
+        blank.get_by_label('Нэмэх block төрөл').select_option('diagram')
+        blank.get_by_role('button',name='+ Block нэмэх',exact=True).click()
+        expect(blank.get_by_label('Diagram төрөл')).to_have_value('array')
+        assert 'list_my_studio_graphs' not in desktop.evaluate('calls')
+        desktop.get_by_role('button',name='↶ Undo').click()
+        expect(blank.locator('.editor-block')).to_have_count(1)
+        desktop.locator('#tutorial-admin-language').select_option('en')
+        english=desktop.locator('.editor-section').first
+        en_add=english.get_by_role('button',name='Граф оруулах',exact=True)
+        en_picker=desktop.get_by_role('dialog',name='Graph Studio-гийн граф оруулах')
+        en_choose=en_picker.get_by_role('button',name='Хичээлд хуулж оруулах')
+        full=desktop.locator('.editor-section').nth(1);full.locator('summary').click()
+        expect(full.get_by_role('button',name='Граф оруулах',exact=True)).to_be_disabled()
+        assert full.locator('.editor-block').count()==100
+        full.locator('summary').click()
+        # Cancel a request mid-flight by changing language. It cannot append
+        # to the original language or land in its newly mounted replacement.
+        en_add.click();expect(en_choose).to_be_enabled()
+        desktop.evaluate('delayOpen=true');en_choose.click()
+        desktop.wait_for_function('typeof finishOpen==="function"')
+        desktop.locator('#tutorial-admin-language').evaluate("e=>{e.value='mn';e.dispatchEvent(new Event('change',{bubbles:true}))}")
+        expect(en_picker).to_be_hidden();desktop.evaluate('finishOpen();delayOpen=false')
+        expect(english.locator('.editor-block')).to_have_count(1)
+        desktop.locator('#tutorial-admin-language').select_option('en')
+        expect(english.locator('.editor-block')).to_have_count(0)
+        # Browser navigation dismisses the picker, with no stale copy.
+        en_add.click();expect(en_choose).to_be_enabled()
+        desktop.evaluate("location.hash='#library'")
+        expect(en_picker).to_be_hidden()
+        desktop.evaluate("location.hash='#admin-tutorials'")
+        expect(en_add).to_be_visible()
+        en_add.click();expect(en_picker).to_contain_text('Оруулах хэсэг: 1. English graphs')
+        en_choose.click();expect(english.locator('.editor-block')).to_have_count(1)
+        desktop.locator('#tutorial-admin-save').click()
+        desktop.wait_for_function("saved?.translations.en.sections[0].blocks[0]?.nodes[0].label==='Хувийн граф'")
+        assert desktop.evaluate("saved.sections[0].blocks.length===1&&saved.sections[1].blocks.length===1")
+        # Sign-in changes cancel in-flight read. The new owner sees an empty
+        # library, not the previous user's graph name or an enabled import.
+        en_add.click();expect(en_choose).to_be_enabled()
+        desktop.evaluate('delayOpen=true');en_choose.click()
+        desktop.wait_for_function('typeof finishOpen==="function"')
+        desktop.evaluate("fixtureAuth('user-B')")
+        expect(en_picker).to_be_hidden();desktop.evaluate('finishOpen();delayOpen=false')
+        expect(desktop.locator('#tutorial-admin-title')).to_have_value('Studio sample',timeout=18000)
+        desktop.locator('.editor-section').first.get_by_role('button',name='Граф оруулах',exact=True).click()
+        expect(en_picker).to_contain_text('Хадгалсан граф байхгүй байна.')
+        expect(en_picker.locator('select option')).to_have_count(0);expect(en_choose).to_be_disabled()
+        expect(en_picker.get_by_role('link',name='Graph Studio нээх ↗')).to_have_attribute('href','graph-studio.html')
+        desktop.keyboard.press('Escape')
+        expect(desktop.locator('.editor-section').first.get_by_role('button',name='Граф оруулах',exact=True)).to_be_focused()
+        desktop.close()
+        graph.evaluate("""() => {
+         const all=JSON.parse(localStorage.getItem('fixture-cloud-user-A'));all[0].revision++;
+         all[0].document.nodes[0].label='Сангийн шинэ хувилбар';
+         localStorage.setItem('fixture-cloud-user-A',JSON.stringify(all));
+        }""")
+        assert edit.evaluate('saved.sections[1].blocks[1].nodes[0].label')=='Хувийн граф'
+        assert not errors, errors
+        browser.close()
+    print('PASS: private Graph Studio save to named tutorial import, mobile/desktop, target section and language, draft-only snapshot, focus/undo, full section, auth/navigation/language races, empty library')
+
+try: run()
+finally: server.shutdown()

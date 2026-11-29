@@ -2,7 +2,7 @@
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=103';
 import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=111';
 import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=111';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=111';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=112';
 
 const clone = value => structuredClone(value);
 const bounded = p => Math.round(Math.min(100, Math.max(0,p))*100)/100;
@@ -388,8 +388,6 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
       el.checked=key[0]==='n'?selectedNodes.has(graph.nodes[i]?.id):selectedEdges.has(i);
     }
     ins.replaceChildren();
-    const sw=tag('label','gs-switch');const dir=tag('input');dir.type='checkbox';dir.checked=!!graph.directed;
-    dir.onchange=()=>{record();graph.directed=dir.checked;renderList();inspect();commit();};sw.append(dir,tag('span','','Чиглэлтэй граф'));ins.append(sw);
     const field=(title,value,set,{type='text',max=100}={})=>{
       const lab=tag('label','gs-field',title),input=tag('input');input.type=type;input.value=value??'';input.maxLength=max;
       input.oninput=()=>{record(input);set(input.value);commit();};lab.append(input);ins.append(lab);return input;

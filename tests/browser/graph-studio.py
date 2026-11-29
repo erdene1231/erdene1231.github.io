@@ -95,7 +95,8 @@ def standalone(page, base):
     expect(canvas.locator('[data-edge]')).to_have_count(5)
     work.get_by_label('Жин / ирмэгийн текст', exact=True).fill('w = 17')
     color(work, 'Ирмэгийн өнгө', '#ff594f')
-    work.get_by_label('Чиглэлтэй граф', exact=True).check()
+    expect(work.get_by_label('Чиглэлтэй граф', exact=True)).to_have_count(0)
+    work.get_by_label('Ирмэгийн чиглэл', exact=True).select_option('forward')
     expect(canvas.locator('[data-edge="4"] path')).to_have_count(3)
     expect(canvas.locator('[data-edge="4"] .gs-edge-line')).to_have_attribute('stroke', '#ff594f')
 
@@ -124,9 +125,9 @@ def standalone(page, base):
     expect(canvas.locator('[data-node="5"] title')).to_have_text(HTML_TEXT)
     assert coordinates(canvas, '5') == after
     exported = save_json(page)
-    assert exported['directed'] is True
+    assert not exported.get('directed')
     assert exported['edges'][-1] == ['5', '2']
-    assert exported['edgeStyles'][-1] == {'label': 'w = 17', 'color': '#ff594f', 'labelDx': 22, 'labelDy': -33}
+    assert exported['edgeStyles'][-1] == {'label': 'w = 17', 'color': '#ff594f', 'labelDx': 22, 'labelDy': -33, 'direction':'forward'}
     assert exported['nodes'][-1]['annotationColor'] == '#ffce73'
     assert exported['nodes'][-1]['label'] == HTML_TEXT
 

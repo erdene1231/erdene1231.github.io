@@ -103,11 +103,13 @@ def run():
   expect(dialog).to_be_hidden()
   expect(board.locator('[data-edge-label="0"] title')).to_have_text('13')
   expect(page.locator('#gs-graph-name')).to_have_value('')
-  expect(page.locator('#gs-copy-graph')).to_be_hidden()
+  expect(page.locator('#gs-copy-graph')).to_have_count(0)
+  expect(page.locator('#gs-save-graph')).to_be_hidden()
+  expect(page.locator('#gs-delete-graph')).to_be_hidden()
   assert page.evaluate('writes.length')==0
   assert page.evaluate("localStorage.getItem('erdene.graph-studio.v1')")==local_after
   page.locator('#gs-graph-name').fill('Imported separately')
-  page.locator('#gs-save-graph').click()
+  page.locator('#gs-save-new-graph').click()
   expect(page.locator('#gs-account-status')).to_contain_text('Imported separately')
   assert page.evaluate("writes.length===1&&writes[0].p_id===null&&writes[0].p_revision===0&&library[0].name==='Анхны граф'&&library[0].document.nodes[0].id==='S'")
   assert page.evaluate("localStorage.getItem('erdene.graph-studio.v1')")==local_after

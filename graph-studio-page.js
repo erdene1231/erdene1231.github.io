@@ -1,13 +1,17 @@
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=109';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=111';
-import {graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=111';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=112';
+import {deleteGraph,graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=112';
 
 const $=id=>document.getElementById(id);
 const key='erdene.graph-studio.v1';
 const storage=$('gs-storage'),status=$('gs-account-status'),select=$('gs-saved-graphs'),name=$('gs-graph-name');
-const open=$('gs-open-graph'),refresh=$('gs-refresh-graphs'),create=$('gs-new-graph'),home=$('gs-local-graph'),save=$('gs-save-graph'),copy=$('gs-copy-graph');
+const open=$('gs-open-graph'),refresh=$('gs-refresh-graphs'),create=$('gs-new-graph'),home=$('gs-local-graph');
+const save=$('gs-save-graph'),saveNew=$('gs-save-new-graph'),remove=$('gs-delete-graph');
+const saveDialog=$('gs-save-as-dialog'),newName=$('gs-save-as-name'),newStatus=$('gs-save-as-feedback');
+const newSubmit=$('gs-save-as-submit'),newCancel=$('gs-save-as-cancel');
 const file=$('gs-file');
 const msg=s=>{status.textContent=s;};
+const comparableName=text=>text.trim().normalize('NFC').toLocaleLowerCase('mn');
 let studio,client,actor=null,epoch=0,version=0,job=null,listTurn=0,listing=false;
 let mode='local',record=null,savedVersion=0;
 const dirty=()=>mode==='account'&&(!record||version!==savedVersion||name.value.trim()!==record.name);
@@ -22,10 +26,13 @@ function updateStorage(){
 }
 function updateControls(){
  $('gs-account-controls').hidden=!actor;$('gs-login').hidden=!!actor;
- home.hidden=mode==='local';copy.hidden=!record;
+ home.hidden=mode==='local';save.hidden=remove.hidden=!record;
  select.disabled=!select.options.length||listing||!!job;
  open.disabled=select.disabled;refresh.disabled=listing||!!job;
- for(const input of [create,home,save,copy])input.disabled=!!job;
+ for(const input of [create,home,saveNew,newSubmit,newCancel])input.disabled=!!job;
+ save.disabled=remove.disabled=!record||!!job;
+ newName.readOnly=!!job;
+ $('gs-app').inert=job?.kind==='delete';
  $('gs-import').disabled=!!job;
 }
 function localSave(){
@@ -40,10 +47,10 @@ function mount(doc){
 function openLocal(){
  try{mount(readLocal());storage.textContent='Энэ хөтөч дээр нооргийг автоматаар хадгална.';}
  catch{mount(sampleGraph());storage.textContent='Хадгалсан нооргийг уншиж чадсангүй. Жишээ граф нээлээ.';}
- mode='local';record=null;name.value='';updateControls();
+ mode='local';record=null;name.value='';name.removeAttribute('aria-invalid');updateControls();
 }
 function openAccount(doc,row){
- mount(doc);mode='account';record=row;name.value=row?.name??'';updateStorage();updateControls();
+ mount(doc);mode='account';record=row;name.value=row?.name??'';name.removeAttribute('aria-invalid');updateStorage();updateControls();
 }
 async function loadList(preferred,quiet=false){
  if(!actor)return;
@@ -55,10 +62,10 @@ async function loadList(preferred,quiet=false){
   const old=preferred||select.value;select.replaceChildren(...graphOptions(rows));
   if(rows.some(r=>r.id===old))select.value=old;
   if(!quiet)msg(rows.length?'Графууд зөвхөн таны бүртгэлд харагдана.':'Таны санд граф алга. Нэр өгөөд одоо зурж буй графаа хадгалах боломжтой.');
- }catch(e){if(current())msg(e.message);}
+ }catch(e){if(current())msg(quiet?status.textContent+' Жагсаалтыг шинэчилж чадсангүй: '+e.message:e.message);}
  finally{if(current()){listing=false;updateControls();}}
 }
-function begin(){if(job||!actor)return null;const turn={epoch,actor};job=turn;updateControls();return turn;}
+function begin(kind){if(job||!actor)return null;const turn={epoch,actor,kind};job=turn;updateControls();return turn;}
 const current=turn=>job===turn&&turn.epoch===epoch&&turn.actor===actor;
 function finish(turn){if(current(turn)){job=null;updateControls();}}
 refresh.onclick=()=>void loadList();
@@ -80,24 +87,65 @@ create.onclick=()=>{
 home.onclick=()=>{
  if(!actor||job||!mayLeave())return;openLocal();msg('Энэ хөтчийн ноорог нээгдлээ.');
 };
-name.addEventListener('input',updateStorage);
-async function store(asCopy=false){
- const turn=begin();if(!turn)return;
+name.addEventListener('input',()=>{name.removeAttribute('aria-invalid');updateStorage();});
+async function store(kind,fromDialog=false){
+ if(kind==='update'&&!record)return;
+ const turn=begin(kind);if(!turn)return;
+ let nameError=false;
  try{
-  const providedName=graphName(name.value),document=studio.value(),edited=version,ref=asCopy?null:record;
+  const input=fromDialog?newName:name;
+  let providedName;
+  try{
+   providedName=graphName(input.value);
+   if(kind==='new'&&record&&comparableName(providedName)===comparableName(record.name))throw Error('Одоогийн графаас өөр нэр оруулна уу.');
+  }catch(e){nameError=true;throw e;}
+  const document=studio.value(),edited=version,ref=kind==='update'?record:null;
   msg('Графыг санд хадгалж байна…');
+  if(fromDialog)newStatus.textContent='Шинэ графыг хадгалж байна…';
   const row=await saveGraph(client,{id:ref?.id,name:providedName,document,revision:ref?.revision});
   if(!current(turn))return;
   // Edits made while the RPC was pending are still unsaved; never rewind the canvas.
   mode='account';record=row;savedVersion=edited;
-  if(name.value.trim()===providedName)name.value=row.name;
+  if(fromDialog||name.value.trim()===providedName)name.value=row.name;
+  if(fromDialog)saveDialog.close();
   updateStorage();msg('«'+row.name+'» граф хадгалагдлаа.');void loadList(row.id,true);
- }catch(e){if(current(turn))msg(e.message);}
- finally{finish(turn);}
+ }catch(e){if(current(turn)){
+  msg(e.message);
+  if(fromDialog)newStatus.textContent=e.message;
+  if(nameError)(fromDialog?newName:name).setAttribute('aria-invalid','true');
+ }}
+ finally{if(current(turn)){
+  finish(turn);
+  if(nameError)(fromDialog?newName:name).focus();
+  else if(fromDialog&&!saveDialog.open)saveNew.focus();
+ }}
 }
-save.onclick=()=>void store();
-copy.onclick=()=>void store(true);
-name.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();void store();}});
+save.onclick=()=>void store('update');
+saveNew.onclick=()=>{
+ if(!actor||job)return;
+ if(!record){void store('new');return;}
+ newStatus.textContent='';newName.removeAttribute('aria-invalid');
+ newName.value=comparableName(name.value)===comparableName(record.name)?'':name.value.trim();
+ saveDialog.showModal();newName.focus();newName.select();
+};
+newName.oninput=()=>{newStatus.textContent='';newName.removeAttribute('aria-invalid');};
+newCancel.onclick=()=>{if(!job)saveDialog.close();};
+saveDialog.oncancel=event=>{if(job)event.preventDefault();};
+$('gs-save-as-form').onsubmit=event=>{event.preventDefault();if(record&&saveDialog.open)void store('new',true);};
+name.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();void store(record?'update':'new');}});
+remove.onclick=async()=>{
+ if(!actor||job||!record)return;
+ const target=record;
+ if(!window.confirm('«'+target.name+'» графыг бүрмөсөн устгах уу? Хадгалаагүй засвар алга болно. Хичээлд өмнө нь оруулсан граф өөрчлөгдөхгүй.'))return;
+ const turn=begin('delete');if(!turn)return;
+ msg('Графыг устгаж байна…');
+ try{
+  await deleteGraph(client,target);if(!current(turn))return;
+  for(const option of select.options)if(option.value===target.id){option.remove();break;}
+  openLocal();msg('«'+target.name+'» графыг устгалаа.');void loadList(undefined,true);
+ }catch(e){if(current(turn))msg(e.message);}
+ finally{if(current(turn)){finish(turn);(record?remove:saveNew).focus({preventScroll:true});}}
+};
 const edgeDialog=$('gs-edge-list-dialog'),edgeText=$('gs-edge-list-text'),edgeNote=$('gs-edge-list-feedback');
 const edgeBase=$('gs-edge-list-base'),edgeDirected=$('gs-edge-list-directed'),edgeCustom=$('gs-edge-list-custom');
 const readEdgeList=()=>parseWeightedEdgeList(edgeText.value,{base:Number(edgeBase.value),directed:edgeDirected.checked,custom:edgeCustom.value});
@@ -161,7 +209,8 @@ function authChanged(session){
  if(authKnown&&uid===actor)return;
  authKnown=true;const previousDirty=dirty();
  actor=uid;epoch++;job=null;listTurn++;listing=false;select.replaceChildren();
- if(mode==='account')openLocal();else name.value='';
+ if(saveDialog.open)saveDialog.close();newName.value='';newStatus.textContent='';
+ if(mode==='account')openLocal();else{name.value='';name.removeAttribute('aria-invalid');}
  updateControls();
  if(uid){void loadList(undefined,previousDirty);if(previousDirty)msg('Бүртгэл солигдсон тул өмнөх графын хадгалаагүй засварыг хаалаа.');}
  else msg(previousDirty?'Бүртгэлээс гарсан тул онлайн графын хадгалаагүй засварыг хаалаа.':'Санд хадгалахын тулд нэвтэрнэ үү. Зурах, JSON болон хөтчийн ноорог нэвтрэхгүйгээр ажиллана.');
