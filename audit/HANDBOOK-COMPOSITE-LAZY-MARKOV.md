@@ -1,0 +1,6 @@
+# Merge split Handbook figures without changing the examples
+
+- In the lazy-segment-tree lesson, section `lazy`, replace the five panels depicting the single range-update state with one native figure as printed on page 260 of the July 3, 2018 draft. It preserves all fifteen internal labels, sixteen stored array values, the nine directed update traversals and the half-open range [5,14). Neighboring initial, query and propagation states remain separate.
+- In the probability lesson, replace the two views of the same five-floor Markov chain with one curve-separated diagram as printed on page 231. All eight directed probabilities and original floor identifiers/labels are preserved.
+- Both languages are changed in one transaction on the audited exact revisions. All other blocks and metadata remain equal, and complete history is retained. Existing drafts are not changed. The new Segment Tree figure requires the v128 frontend.
+- The source is Antti Laaksonen's *Competitive Programmer’s Handbook*, July 3, 2018 draft, [official source](https://cses.fi/book/index.php). These redrawn adaptations are covered by [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The site-wide Handbook acknowledgement still covers the figures. No supplied book screenshot is published.
