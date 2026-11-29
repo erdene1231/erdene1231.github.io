@@ -14,3 +14,7 @@ This batch adds two-language statements to four **existing** active problem reco
 - Native JavaScript and the deployed SQL statement/problem validators passed on each exact document, and independent bounded models checked official samples. See the retained review receipts.
 - Local tests protect the exact four IDs, native readiness, matching samples, and narrow change/history behavior.
 - The publication guard will abort on any different target ID, reference, title, revision, body hash or an already-present statement. **Do not replay migration 047 after a successful commit.** Live publication and final anonymous readback are separate from this preflight receipt.
+
+## Second publication candidate
+
+Ovenmasters (900) and Fox Families (903), both by Tomohisa Hachiya and Yuki Tanaka, use the same organizer CC BY basis and the exact official PDFs. An independent review checked all nine printed sample pairs, confirmed the two official language PDFs and judge samples agree, and verified Ovenmasters' checker partial-credit conditions. See the exact review receipt in this folder. The new bounded migration 048 combines these two with the separately licensed noncommercial CSES pilot; each task keeps its own explicit license and credit. Census and Seating Plan remain unpublished; their judge dialogues cannot be presented as fictitious standard-I/O samples.
