@@ -1,0 +1,1546 @@
+[
+  {
+    "id": "cses-2136",
+    "number": 511,
+    "ref": "2136",
+    "title": "Hamming Distance",
+    "source_url": "https://cses.fi/problemset/task/2136",
+    "source_html_sha256": "f8effd7b06538a326e91d8079642411b60996baea85f5bd6a3629ae223f983a4",
+    "statement": {
+      "id": "statement-cses-2136",
+      "levelKey": "beginner",
+      "order": 511,
+      "category": "Problem statement",
+      "title": "Хэммингийн хамгийн бага зай",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ижил урттай хоёр мөрийн Хэммингийн зай нь тэмдэгтүүд нь ялгаатай байрлалын тоо. Тус бүр $k$ биттэй $n$ мөрөөс хоёр өөр мөрийн дугаар сонгоход гарах хамгийн бага Хэммингийн зайг ол. Хоёр мөрийн агуулга ижил бол тэдгээрийн зай $0$."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд битийн мөрийн тоо $n$, мөр тус бүрийн урт $k$ өгөгдөнө. Дараагийн $n$ мөр бүр $0$, $1$ тэмдэгтээс бүрдэх $k$ урттай нэг мөр байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёр мөрийн хооронд байж болох хамгийн бага Хэммингийн зайг нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$2\\le n\\le2\\cdot10^4$, $1\\le k\\le30$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 6\n110111\n001000\n100001\n101000\n101110\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1\n"
+            },
+            {
+              "type": "p",
+              "text": "$\\mathtt{101000}$ болон $\\mathtt{001000}$ мөрүүд зөвхөн эхний байрлалд ялгаатай."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Hamming Distance",
+                  "href": "https://cses.fi/problemset/task/2136"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Hamming Distance",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The Hamming distance between two equal-length strings is the number of positions where their characters differ. Given $n$ strings of $k$ bits each, find the minimum distance between any two different input entries. Two entries with the same text have distance $0$."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of bit strings $n$ and their length $k$. Each of the next $n$ lines contains one length-$k$ string using only $0$ and $1$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the minimum Hamming distance as one integer."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$2\\le n\\le2\\cdot10^4$, $1\\le k\\le30$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 6\n110111\n001000\n100001\n101000\n101110\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "The strings $\\mathtt{101000}$ and $\\mathtt{001000}$ differ only at their first position."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Hamming Distance",
+                      "href": "https://cses.fi/problemset/task/2136"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2136",
+      "sourceSha256": "f8effd7b06538a326e91d8079642411b60996baea85f5bd6a3629ae223f983a4",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3360",
+    "number": 512,
+    "ref": "3360",
+    "title": "Corner Subgrid Check",
+    "source_url": "https://cses.fi/problemset/task/3360",
+    "source_html_sha256": "8e9ae73451174d60a328c16d631537d5606b661024de5d16a335c6be83fd5aeb",
+    "statement": {
+      "id": "statement-cses-3360",
+      "levelKey": "beginner",
+      "order": 512,
+      "category": "Problem statement",
+      "title": "Ижил үсэгтэй булан бүхий дэд хүснэгт",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Үсгүүдээр дүүргэсэн $n\\times n$ хүснэгтийн тэгш өнцөгт дэд хүснэгтүүдийг авч үзнэ. Өндөр, өргөн нь тус бүр дор хаяж хоёр нүдтэй бөгөөд дөрвөн буланд нь ижил үсэг байвал тохирно. Булангаас бусад нүдний үсэг хамаарахгүй. Үсэг бүрийн хувьд, булангууд нь тэр үсэгтэй ядаж нэг дэд хүснэгт байгаа эсэхийг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хүснэгтийн талын урт $n$, хэрэглэж болох үсгийн тоо $k$ өгөгдөнө. Цагаан толгойн $\\mathtt{A}$-аас эхэлсэн эхний $k$ том латин үсгийг хэрэглэнэ. Дараагийн $n$ мөр тус бүр $n$ үсэгтэй."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цагаан толгойн дарааллаар үсэг тус бүрд нэг, нийт $k$ мөр хэвлэ. Тэр үсэгтэй дөрвөн булан бүхий дэд хүснэгт байвал $\\mathtt{YES}$, байхгүй бол $\\mathtt{NO}$ гэж хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le3000$, $1\\le k\\le26$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 5\nAAAA\nCBBC\nCBBE\nAAAA\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "YES\nYES\nNO\nNO\nNO\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Corner Subgrid Check",
+                  "href": "https://cses.fi/problemset/task/3360"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Corner Subgrid Check",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Consider rectangular subgrids of the $n\\times n$ letter grid, with height and width both at least two cells. A rectangle qualifies if its four corner cells contain the same letter; all other cells are unrestricted. For each letter, determine whether at least one qualifying rectangle has that letter at its corners."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the side length $n$ and the number $k$ of available letters. They are the first $k$ uppercase English letters, starting at $\\mathtt{A}$. Each of the next $n$ lines contains $n$ letters."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $k$ lines, one per letter in alphabetic order: $\\mathtt{YES}$ if a rectangle exists for that letter and $\\mathtt{NO}$ otherwise."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le3000$, $1\\le k\\le26$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 5\nAAAA\nCBBC\nCBBE\nAAAA\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "YES\nYES\nNO\nNO\nNO\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Corner Subgrid Check",
+                      "href": "https://cses.fi/problemset/task/3360"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3360",
+      "sourceSha256": "8e9ae73451174d60a328c16d631537d5606b661024de5d16a335c6be83fd5aeb",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2137",
+    "number": 513,
+    "ref": "2137",
+    "title": "Corner Subgrid Count",
+    "source_url": "https://cses.fi/problemset/task/2137",
+    "source_html_sha256": "a0b069c04bab9a239371bed37df8e2cfd6c35555156edc54dfe24e38bd713320",
+    "statement": {
+      "id": "statement-cses-2137",
+      "levelKey": "beginner",
+      "order": 513,
+      "category": "Problem statement",
+      "title": "Хар булантай дэд хүснэгтүүдийн тоо",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n\\times n$ хүснэгтийн нүд бүр хар эсвэл цагаан. Өндөр, өргөн нь тус бүр дор хаяж хоёр нүдтэй, дөрвөн булан нь хар тэгш өнцөгт дэд хүснэгтүүдийг тоол. Булангаас бусад нүд хар эсвэл цагаан байж болно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хүснэгтийн талын урт $n$ өгөгдөнө. Дараагийн $n$ мөр тус бүр $n$ тэмдэгттэй. $\\mathtt{1}$ нь хар, $\\mathtt{0}$ нь цагаан нүдийг заана."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Дөрвөн хар булантай шаардлага хангасан бүх дэд хүснэгтийн тоог нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le3000$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n00010\n11111\n00110\n11001\n00010\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Corner Subgrid Count",
+                  "href": "https://cses.fi/problemset/task/2137"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Corner Subgrid Count",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Every cell in an $n\\times n$ grid is black or white. Count all rectangular subgrids with height and width both at least two cells and with all four corner cells black. Non-corner cells may be either color."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the grid side length $n$. Each of the next $n$ lines contains $n$ characters: $\\mathtt{1}$ denotes a black cell and $\\mathtt{0}$ denotes a white cell."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the total number of qualifying subgrids."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le3000$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n00010\n11111\n00110\n11001\n00010\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Corner Subgrid Count",
+                      "href": "https://cses.fi/problemset/task/2137"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2137",
+      "sourceSha256": "a0b069c04bab9a239371bed37df8e2cfd6c35555156edc54dfe24e38bd713320",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2138",
+    "number": 514,
+    "ref": "2138",
+    "title": "Reachable Nodes",
+    "source_url": "https://cses.fi/problemset/task/2138",
+    "source_html_sha256": "5a4966993d4e7559594d0640a248d24531857df3b09d5f33d8499f6d58a8b18d",
+    "statement": {
+      "id": "statement-cses-2138",
+      "levelKey": "beginner",
+      "order": 514,
+      "category": "Problem statement",
+      "title": "Орой бүрээс хүрч болох оройн тоо",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Циклгүй чиглэлтэй графын орой бүрээс ирмэгүүдийн чиглэлийг дагаад хэдэн ялгаатай оройд хүрч болохыг ол. Эхэлсэн орой өөрөө тоонд орно. Нэг оройд олон замаар хүрч болох ч нэг л удаа тоолно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд оройн тоо $n$, ирмэгийн тоо $m$ өгөгдөнө. Оройнууд $1$-ээс $n$ хүртэл дугаартай. Дараагийн $m$ мөр бүрд ялгаатай $a$, $b$ өгөгдөх ба $a$-аас $b$ рүү чиглэсэн нэг ирмэгийг заана."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Орой бүрээс хүрч болох оройн тоог $1$-ээс $n$ хүртэлх оройн дугаарын дарааллаар нэг мөрөнд зайгаар тусгаарлан хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le5\\cdot10^4$, $1\\le m\\le10^5$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 6\n1 2\n1 3\n1 4\n2 3\n3 5\n4 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 3 2 2 1\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Reachable Nodes",
+                  "href": "https://cses.fi/problemset/task/2138"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Reachable Nodes",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each vertex of a directed acyclic graph, count the distinct vertices reachable by following directed edges. Include the starting vertex itself. If several paths reach the same vertex, count it only once."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of vertices $n$ and edges $m$. Vertices are numbered from $1$ through $n$. Each of the next $m$ lines gives two different vertices $a$ and $b$, indicating an edge directed from $a$ to $b$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $n$ reachability counts in vertex order from $1$ to $n$, separated by spaces."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le5\\cdot10^4$, $1\\le m\\le10^5$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 6\n1 2\n1 3\n1 4\n2 3\n3 5\n4 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 3 2 2 1\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Reachable Nodes",
+                      "href": "https://cses.fi/problemset/task/2138"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2138",
+      "sourceSha256": "5a4966993d4e7559594d0640a248d24531857df3b09d5f33d8499f6d58a8b18d",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2143",
+    "number": 515,
+    "ref": "2143",
+    "title": "Reachability Queries",
+    "source_url": "https://cses.fi/problemset/task/2143",
+    "source_html_sha256": "d37a523e898a9f018642956f71ec6fa85f395167210336a1b6f138ad7fb633a3",
+    "statement": {
+      "id": "statement-cses-2143",
+      "levelKey": "beginner",
+      "order": 515,
+      "category": "Problem statement",
+      "title": "Хүрч болох эсэхийн асуулгууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Чиглэлтэй граф өгөгдөнө. Асуулга бүрд $a$ оройгоос эхлээд ирмэгүүдийн чиглэлийг даган $b$ оройд хүрч болох эсэхийг ол. Граф циклтэй байж болно. $a=b$ бол эхлэл нь өөрөө хүрэх орой тул хариу эерэг."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд оройн тоо $n$, ирмэгийн тоо $m$, асуулгын тоо $q$ өгөгдөнө. Оройнууд $1$-ээс $n$ хүртэл дугаартай. Дараагийн $m$ мөр бүрийн ялгаатай $a$, $b$ нь $a$-аас $b$ рүү чиглэсэн ирмэгийг заана. Үлдсэн $q$ мөр бүрд асуух эхлэх орой $a$, хүрэх орой $b$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Асуулга бүрийн хариуг өгсөн дарааллаар тус тусын мөрөнд хэвлэ. Хүрч болох бол $\\mathtt{YES}$, үгүй бол $\\mathtt{NO}$ гэж бич."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le5\\cdot10^4$, $1\\le m,q\\le10^5$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 4 3\n1 2\n2 3\n3 1\n4 3\n1 3\n1 4\n4 1\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "YES\nNO\nYES\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Reachability Queries",
+                  "href": "https://cses.fi/problemset/task/2143"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Reachability Queries",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each query on a directed graph, determine whether you can reach vertex $b$ starting at vertex $a$ by following edges in their given direction. The graph may contain cycles. If $a=b$, you are already at the destination."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the vertex count $n$, edge count $m$ and query count $q$. Vertices are numbered from $1$ through $n$. Each of the next $m$ lines contains two different vertices $a$ and $b$, specifying an edge from $a$ to $b$. Each of the final $q$ lines gives a start vertex $a$ and a target vertex $b$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $\\mathtt{YES}$ for a reachable target or $\\mathtt{NO}$ otherwise, one answer per line in query order."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le5\\cdot10^4$, $1\\le m,q\\le10^5$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 4 3\n1 2\n2 3\n3 1\n4 3\n1 3\n1 4\n4 1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "YES\nNO\nYES\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Reachability Queries",
+                      "href": "https://cses.fi/problemset/task/2143"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2143",
+      "sourceSha256": "d37a523e898a9f018642956f71ec6fa85f395167210336a1b6f138ad7fb633a3",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2072",
+    "number": 516,
+    "ref": "2072",
+    "title": "Cut and Paste",
+    "source_url": "https://cses.fi/problemset/task/2072",
+    "source_html_sha256": "ec8bf97bfb5cccc0311771981cf81185b0d023f55463b2bc3891ae952b48a78d",
+    "statement": {
+      "id": "statement-cses-2072",
+      "levelKey": "beginner",
+      "order": 516,
+      "category": "Problem statement",
+      "title": "Дэд мөрийг тасалж төгсгөлд залгах",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Өгсөн үйлдлүүдийг дарааллаар нь гүйцэтгэ. Үйлдэл бүрд одоогийн мөрийн $a$-аас $b$ хүртэлх залгаа хэсгийг хоёр захыг нь багтаан таслаад, үлдсэн мөрийн төгсгөлд залгана. Тасалсан хэсэг доторх болон үлдсэн тэмдэгтүүдийн дарааллыг өөрчлөхгүй. Дараагийн үйлдлийн байрлал нь шинээр үүссэн мөрөнд хамаарна."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд тэмдэгт мөрийн урт $n$, үйлдлийн тоо $m$ өгөгдөнө. Байрлалыг $1$-ээс $n$ хүртэл дугаарлана. Хоёр дахь мөрөнд $\\mathtt{A}$-аас $\\mathtt{Z}$ хүртэлх том латин үсгээс бүрдэх $n$ урттай анхны мөр байна. Дараагийн $m$ мөр бүрд таслах хэсгийн хоёр зах $a$, $b$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Бүх үйлдлийн дараах тэмдэгт мөрийг хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,m\\le2\\cdot10^5$, $1\\le a\\le b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "7 2\nAYBABTU\n3 5\n3 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "AYABTUB\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Cut and Paste",
+                  "href": "https://cses.fi/problemset/task/2072"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Cut and Paste",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Process the operations in input order. In each operation cut the contiguous substring from position $a$ through position $b$ of the current string, including both ends, and append it at the end of what remains. Preserve the relative order within the removed part and within the remainder. The next operation uses positions in the resulting string."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the string length $n$ and the number of operations $m$. Positions are numbered from $1$ to $n$. The second line contains the initial length-$n$ string of uppercase letters $\\mathtt{A}$ through $\\mathtt{Z}$. Each of the next $m$ lines gives the endpoints $a$ and $b$ of the part to cut."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the final string after all operations."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,m\\le2\\cdot10^5$, $1\\le a\\le b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "7 2\nAYBABTU\n3 5\n3 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "AYABTUB\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Cut and Paste",
+                      "href": "https://cses.fi/problemset/task/2072"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2072",
+      "sourceSha256": "ec8bf97bfb5cccc0311771981cf81185b0d023f55463b2bc3891ae952b48a78d",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
