@@ -1,0 +1,2794 @@
+[
+  {
+    "id": "cses-3194",
+    "number": 559,
+    "ref": "3194",
+    "title": "Xor Pyramid Diagonal",
+    "source_url": "https://cses.fi/problemset/task/3194",
+    "source_html_sha256": "a9a40b947e23119e384e9955b86ddf7ea7b9dbfce8ff257d14e1db3fc4537923",
+    "statement": {
+      "id": "statement-cses-3194",
+      "levelKey": "beginner",
+      "order": 559,
+      "category": "Problem statement",
+      "title": "XOR пирамидын зүүн диагональ",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "XOR пирамидын доод мөр өгөгдөнө. Дээрх мөр бүрийг үүсгэхдээ доорх мөрийн хөрш хоёр тооны битийн XOR-ыг авч нэг тоо болгоно. Энэ хоёр тоо нь үүссэн тооны зүүн доод, баруун доод талд байрлана. Пирамидын мөр бүрийн хамгийн зүүн талын тоог ол."
+            },
+            {
+              "type": "diagram",
+              "kind": "graph",
+              "artboard": {
+                "width": 330,
+                "height": 330,
+                "font": "sans",
+                "fontSize": 22
+              },
+              "nodes": [
+                {
+                  "id": "r1c1",
+                  "label": "9",
+                  "form": "square",
+                  "size": 40,
+                  "x": 50.0,
+                  "y": 7.57575758
+                },
+                {
+                  "id": "r2c1",
+                  "label": "15",
+                  "form": "square",
+                  "size": 40,
+                  "x": 43.93939394,
+                  "y": 19.6969697
+                },
+                {
+                  "id": "r2c2",
+                  "label": "6",
+                  "form": "square",
+                  "size": 40,
+                  "x": 56.06060606,
+                  "y": 19.6969697
+                },
+                {
+                  "id": "r3c1",
+                  "label": "4",
+                  "form": "square",
+                  "size": 40,
+                  "x": 37.87878788,
+                  "y": 31.81818182
+                },
+                {
+                  "id": "r3c2",
+                  "label": "11",
+                  "form": "square",
+                  "size": 40,
+                  "x": 50.0,
+                  "y": 31.81818182
+                },
+                {
+                  "id": "r3c3",
+                  "label": "13",
+                  "form": "square",
+                  "size": 40,
+                  "x": 62.12121212,
+                  "y": 31.81818182
+                },
+                {
+                  "id": "r4c1",
+                  "label": "11",
+                  "form": "square",
+                  "size": 40,
+                  "x": 31.81818182,
+                  "y": 43.93939394
+                },
+                {
+                  "id": "r4c2",
+                  "label": "15",
+                  "form": "square",
+                  "size": 40,
+                  "x": 43.93939394,
+                  "y": 43.93939394
+                },
+                {
+                  "id": "r4c3",
+                  "label": "4",
+                  "form": "square",
+                  "size": 40,
+                  "x": 56.06060606,
+                  "y": 43.93939394
+                },
+                {
+                  "id": "r4c4",
+                  "label": "9",
+                  "form": "square",
+                  "size": 40,
+                  "x": 68.18181818,
+                  "y": 43.93939394
+                },
+                {
+                  "id": "r5c1",
+                  "label": "1",
+                  "form": "square",
+                  "size": 40,
+                  "x": 25.75757576,
+                  "y": 56.06060606
+                },
+                {
+                  "id": "r5c2",
+                  "label": "10",
+                  "form": "square",
+                  "size": 40,
+                  "x": 37.87878788,
+                  "y": 56.06060606
+                },
+                {
+                  "id": "r5c3",
+                  "label": "5",
+                  "form": "square",
+                  "size": 40,
+                  "x": 50.0,
+                  "y": 56.06060606
+                },
+                {
+                  "id": "r5c4",
+                  "label": "1",
+                  "form": "square",
+                  "size": 40,
+                  "x": 62.12121212,
+                  "y": 56.06060606
+                },
+                {
+                  "id": "r5c5",
+                  "label": "8",
+                  "form": "square",
+                  "size": 40,
+                  "x": 74.24242424,
+                  "y": 56.06060606
+                },
+                {
+                  "id": "r6c1",
+                  "label": "7",
+                  "form": "square",
+                  "size": 40,
+                  "x": 19.6969697,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r6c2",
+                  "label": "6",
+                  "form": "square",
+                  "size": 40,
+                  "x": 31.81818182,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r6c3",
+                  "label": "12",
+                  "form": "square",
+                  "size": 40,
+                  "x": 43.93939394,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r6c4",
+                  "label": "9",
+                  "form": "square",
+                  "size": 40,
+                  "x": 56.06060606,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r6c5",
+                  "label": "8",
+                  "form": "square",
+                  "size": 40,
+                  "x": 68.18181818,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r6c6",
+                  "label": "0",
+                  "form": "square",
+                  "size": 40,
+                  "x": 80.3030303,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r7c1",
+                  "label": "8",
+                  "form": "square",
+                  "size": 40,
+                  "x": 13.63636364,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c2",
+                  "label": "15",
+                  "form": "square",
+                  "size": 40,
+                  "x": 25.75757576,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c3",
+                  "label": "9",
+                  "form": "square",
+                  "size": 40,
+                  "x": 37.87878788,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c4",
+                  "label": "5",
+                  "form": "square",
+                  "size": 40,
+                  "x": 50.0,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c5",
+                  "label": "12",
+                  "form": "square",
+                  "size": 40,
+                  "x": 62.12121212,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c6",
+                  "label": "4",
+                  "form": "square",
+                  "size": 40,
+                  "x": 74.24242424,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c7",
+                  "label": "4",
+                  "form": "square",
+                  "size": 40,
+                  "x": 86.36363636,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r8c1",
+                  "label": "2",
+                  "form": "square",
+                  "size": 40,
+                  "x": 7.57575758,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c2",
+                  "label": "10",
+                  "form": "square",
+                  "size": 40,
+                  "x": 19.6969697,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c3",
+                  "label": "5",
+                  "form": "square",
+                  "size": 40,
+                  "x": 31.81818182,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c4",
+                  "label": "12",
+                  "form": "square",
+                  "size": 40,
+                  "x": 43.93939394,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c5",
+                  "label": "9",
+                  "form": "square",
+                  "size": 40,
+                  "x": 56.06060606,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c6",
+                  "label": "5",
+                  "form": "square",
+                  "size": 40,
+                  "x": 68.18181818,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c7",
+                  "label": "1",
+                  "form": "square",
+                  "size": 40,
+                  "x": 80.3030303,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c8",
+                  "label": "5",
+                  "form": "square",
+                  "size": 40,
+                  "x": 92.42424242,
+                  "y": 92.42424242
+                }
+              ],
+              "edges": [],
+              "edgeStyles": [],
+              "caption": "XOR пирамидын жишээ"
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд пирамидын хэмжээ $n$ өгөгдөнө. Дараагийн мөрөнд доод мөрийн $n$ тоо болох $a_1,a_2,\\ldots,a_n$ зүүнээс баруун тийш өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Доод мөрөөс орой хүртэл мөр бүрийн хамгийн зүүн талын тоог өгсөн дарааллаар хэвлэ. Нийт $n$ бүхэл тоо гарна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $1\\le a_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8\n2 10 5 12 9 5 1 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2 8 7 1 11 4 15 9\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Xor Pyramid Diagonal",
+                  "href": "https://cses.fi/problemset/task/3194"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Эхийн XOR пирамидыг засварлах боломжтой графаар дахин дүрслэв. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                },
+                {
+                  "text": " Эх зураг: "
+                },
+                {
+                  "text": "CSES",
+                  "href": "https://cses.fi/file/382652cc16953396bbaeeabf0e98daec74a4bda09afb8db8da0e67870205fc76"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Xor Pyramid Diagonal",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "An XOR pyramid is built from its bottom row. Each entry on the next row is the bitwise XOR of the adjacent entries immediately below it, one on its lower left and one on its lower right. Find the leftmost entry of every row."
+                },
+                {
+                  "type": "diagram",
+                  "kind": "graph",
+                  "artboard": {
+                    "width": 330,
+                    "height": 330,
+                    "font": "sans",
+                    "fontSize": 22
+                  },
+                  "nodes": [
+                    {
+                      "id": "r1c1",
+                      "label": "9",
+                      "form": "square",
+                      "size": 40,
+                      "x": 50.0,
+                      "y": 7.57575758
+                    },
+                    {
+                      "id": "r2c1",
+                      "label": "15",
+                      "form": "square",
+                      "size": 40,
+                      "x": 43.93939394,
+                      "y": 19.6969697
+                    },
+                    {
+                      "id": "r2c2",
+                      "label": "6",
+                      "form": "square",
+                      "size": 40,
+                      "x": 56.06060606,
+                      "y": 19.6969697
+                    },
+                    {
+                      "id": "r3c1",
+                      "label": "4",
+                      "form": "square",
+                      "size": 40,
+                      "x": 37.87878788,
+                      "y": 31.81818182
+                    },
+                    {
+                      "id": "r3c2",
+                      "label": "11",
+                      "form": "square",
+                      "size": 40,
+                      "x": 50.0,
+                      "y": 31.81818182
+                    },
+                    {
+                      "id": "r3c3",
+                      "label": "13",
+                      "form": "square",
+                      "size": 40,
+                      "x": 62.12121212,
+                      "y": 31.81818182
+                    },
+                    {
+                      "id": "r4c1",
+                      "label": "11",
+                      "form": "square",
+                      "size": 40,
+                      "x": 31.81818182,
+                      "y": 43.93939394
+                    },
+                    {
+                      "id": "r4c2",
+                      "label": "15",
+                      "form": "square",
+                      "size": 40,
+                      "x": 43.93939394,
+                      "y": 43.93939394
+                    },
+                    {
+                      "id": "r4c3",
+                      "label": "4",
+                      "form": "square",
+                      "size": 40,
+                      "x": 56.06060606,
+                      "y": 43.93939394
+                    },
+                    {
+                      "id": "r4c4",
+                      "label": "9",
+                      "form": "square",
+                      "size": 40,
+                      "x": 68.18181818,
+                      "y": 43.93939394
+                    },
+                    {
+                      "id": "r5c1",
+                      "label": "1",
+                      "form": "square",
+                      "size": 40,
+                      "x": 25.75757576,
+                      "y": 56.06060606
+                    },
+                    {
+                      "id": "r5c2",
+                      "label": "10",
+                      "form": "square",
+                      "size": 40,
+                      "x": 37.87878788,
+                      "y": 56.06060606
+                    },
+                    {
+                      "id": "r5c3",
+                      "label": "5",
+                      "form": "square",
+                      "size": 40,
+                      "x": 50.0,
+                      "y": 56.06060606
+                    },
+                    {
+                      "id": "r5c4",
+                      "label": "1",
+                      "form": "square",
+                      "size": 40,
+                      "x": 62.12121212,
+                      "y": 56.06060606
+                    },
+                    {
+                      "id": "r5c5",
+                      "label": "8",
+                      "form": "square",
+                      "size": 40,
+                      "x": 74.24242424,
+                      "y": 56.06060606
+                    },
+                    {
+                      "id": "r6c1",
+                      "label": "7",
+                      "form": "square",
+                      "size": 40,
+                      "x": 19.6969697,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r6c2",
+                      "label": "6",
+                      "form": "square",
+                      "size": 40,
+                      "x": 31.81818182,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r6c3",
+                      "label": "12",
+                      "form": "square",
+                      "size": 40,
+                      "x": 43.93939394,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r6c4",
+                      "label": "9",
+                      "form": "square",
+                      "size": 40,
+                      "x": 56.06060606,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r6c5",
+                      "label": "8",
+                      "form": "square",
+                      "size": 40,
+                      "x": 68.18181818,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r6c6",
+                      "label": "0",
+                      "form": "square",
+                      "size": 40,
+                      "x": 80.3030303,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r7c1",
+                      "label": "8",
+                      "form": "square",
+                      "size": 40,
+                      "x": 13.63636364,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c2",
+                      "label": "15",
+                      "form": "square",
+                      "size": 40,
+                      "x": 25.75757576,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c3",
+                      "label": "9",
+                      "form": "square",
+                      "size": 40,
+                      "x": 37.87878788,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c4",
+                      "label": "5",
+                      "form": "square",
+                      "size": 40,
+                      "x": 50.0,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c5",
+                      "label": "12",
+                      "form": "square",
+                      "size": 40,
+                      "x": 62.12121212,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c6",
+                      "label": "4",
+                      "form": "square",
+                      "size": 40,
+                      "x": 74.24242424,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c7",
+                      "label": "4",
+                      "form": "square",
+                      "size": 40,
+                      "x": 86.36363636,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r8c1",
+                      "label": "2",
+                      "form": "square",
+                      "size": 40,
+                      "x": 7.57575758,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c2",
+                      "label": "10",
+                      "form": "square",
+                      "size": 40,
+                      "x": 19.6969697,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c3",
+                      "label": "5",
+                      "form": "square",
+                      "size": 40,
+                      "x": 31.81818182,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c4",
+                      "label": "12",
+                      "form": "square",
+                      "size": 40,
+                      "x": 43.93939394,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c5",
+                      "label": "9",
+                      "form": "square",
+                      "size": 40,
+                      "x": 56.06060606,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c6",
+                      "label": "5",
+                      "form": "square",
+                      "size": 40,
+                      "x": 68.18181818,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c7",
+                      "label": "1",
+                      "form": "square",
+                      "size": 40,
+                      "x": 80.3030303,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c8",
+                      "label": "5",
+                      "form": "square",
+                      "size": 40,
+                      "x": 92.42424242,
+                      "y": 92.42424242
+                    }
+                  ],
+                  "edges": [],
+                  "edgeStyles": [],
+                  "caption": "Example XOR pyramid"
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the pyramid size $n$. The next line contains the $n$ bottom-row entries $a_1,a_2,\\ldots,a_n$ in left-to-right order."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $n$ integers: the leftmost entry of each row, starting at the bottom and ending at the peak."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $1\\le a_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8\n2 10 5 12 9 5 1 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2 8 7 1 11 4 15 9\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Xor Pyramid Diagonal",
+                      "href": "https://cses.fi/problemset/task/3194"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. The source XOR pyramid was redrawn as an editable graph. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    },
+                    {
+                      "text": " Original figure: "
+                    },
+                    {
+                      "text": "CSES",
+                      "href": "https://cses.fi/file/382652cc16953396bbaeeabf0e98daec74a4bda09afb8db8da0e67870205fc76"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3194",
+      "sourceSha256": "a9a40b947e23119e384e9955b86ddf7ea7b9dbfce8ff257d14e1db3fc4537923",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. The original XOR pyramid illustration is redrawn as an editable native graph.",
+      "sourceFigureUrl": "https://cses.fi/file/382652cc16953396bbaeeabf0e98daec74a4bda09afb8db8da0e67870205fc76",
+      "sourceFigureSha256": "382652cc16953396bbaeeabf0e98daec74a4bda09afb8db8da0e67870205fc76"
+    }
+  },
+  {
+    "id": "cses-3195",
+    "number": 560,
+    "ref": "3195",
+    "title": "Xor Pyramid Row",
+    "source_url": "https://cses.fi/problemset/task/3195",
+    "source_html_sha256": "e781ba169009d5a507dccff3a6aa762042747c7db3ecca31f244a491f5a8e364",
+    "statement": {
+      "id": "statement-cses-3195",
+      "levelKey": "beginner",
+      "order": 560,
+      "category": "Problem statement",
+      "title": "XOR пирамидын мөр",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "XOR пирамидын доод мөр өгөгдөнө. Дээрх мөр бүрийг үүсгэхдээ доорх мөрийн хөрш хоёр тооны битийн XOR-ыг авч нэг тоо болгоно. Энэ хоёр тоо нь үүссэн тооны зүүн доод, баруун доод талд байрлана. Оройг $1$-р мөр гэж тоолоод дээрээс $k$-р мөрийн бүх тоог ол."
+            },
+            {
+              "type": "diagram",
+              "kind": "graph",
+              "artboard": {
+                "width": 330,
+                "height": 330,
+                "font": "sans",
+                "fontSize": 22
+              },
+              "nodes": [
+                {
+                  "id": "r1c1",
+                  "label": "9",
+                  "form": "square",
+                  "size": 40,
+                  "x": 50.0,
+                  "y": 7.57575758
+                },
+                {
+                  "id": "r2c1",
+                  "label": "15",
+                  "form": "square",
+                  "size": 40,
+                  "x": 43.93939394,
+                  "y": 19.6969697
+                },
+                {
+                  "id": "r2c2",
+                  "label": "6",
+                  "form": "square",
+                  "size": 40,
+                  "x": 56.06060606,
+                  "y": 19.6969697
+                },
+                {
+                  "id": "r3c1",
+                  "label": "4",
+                  "form": "square",
+                  "size": 40,
+                  "x": 37.87878788,
+                  "y": 31.81818182
+                },
+                {
+                  "id": "r3c2",
+                  "label": "11",
+                  "form": "square",
+                  "size": 40,
+                  "x": 50.0,
+                  "y": 31.81818182
+                },
+                {
+                  "id": "r3c3",
+                  "label": "13",
+                  "form": "square",
+                  "size": 40,
+                  "x": 62.12121212,
+                  "y": 31.81818182
+                },
+                {
+                  "id": "r4c1",
+                  "label": "11",
+                  "form": "square",
+                  "size": 40,
+                  "x": 31.81818182,
+                  "y": 43.93939394
+                },
+                {
+                  "id": "r4c2",
+                  "label": "15",
+                  "form": "square",
+                  "size": 40,
+                  "x": 43.93939394,
+                  "y": 43.93939394
+                },
+                {
+                  "id": "r4c3",
+                  "label": "4",
+                  "form": "square",
+                  "size": 40,
+                  "x": 56.06060606,
+                  "y": 43.93939394
+                },
+                {
+                  "id": "r4c4",
+                  "label": "9",
+                  "form": "square",
+                  "size": 40,
+                  "x": 68.18181818,
+                  "y": 43.93939394
+                },
+                {
+                  "id": "r5c1",
+                  "label": "1",
+                  "form": "square",
+                  "size": 40,
+                  "x": 25.75757576,
+                  "y": 56.06060606
+                },
+                {
+                  "id": "r5c2",
+                  "label": "10",
+                  "form": "square",
+                  "size": 40,
+                  "x": 37.87878788,
+                  "y": 56.06060606
+                },
+                {
+                  "id": "r5c3",
+                  "label": "5",
+                  "form": "square",
+                  "size": 40,
+                  "x": 50.0,
+                  "y": 56.06060606
+                },
+                {
+                  "id": "r5c4",
+                  "label": "1",
+                  "form": "square",
+                  "size": 40,
+                  "x": 62.12121212,
+                  "y": 56.06060606
+                },
+                {
+                  "id": "r5c5",
+                  "label": "8",
+                  "form": "square",
+                  "size": 40,
+                  "x": 74.24242424,
+                  "y": 56.06060606
+                },
+                {
+                  "id": "r6c1",
+                  "label": "7",
+                  "form": "square",
+                  "size": 40,
+                  "x": 19.6969697,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r6c2",
+                  "label": "6",
+                  "form": "square",
+                  "size": 40,
+                  "x": 31.81818182,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r6c3",
+                  "label": "12",
+                  "form": "square",
+                  "size": 40,
+                  "x": 43.93939394,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r6c4",
+                  "label": "9",
+                  "form": "square",
+                  "size": 40,
+                  "x": 56.06060606,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r6c5",
+                  "label": "8",
+                  "form": "square",
+                  "size": 40,
+                  "x": 68.18181818,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r6c6",
+                  "label": "0",
+                  "form": "square",
+                  "size": 40,
+                  "x": 80.3030303,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r7c1",
+                  "label": "8",
+                  "form": "square",
+                  "size": 40,
+                  "x": 13.63636364,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c2",
+                  "label": "15",
+                  "form": "square",
+                  "size": 40,
+                  "x": 25.75757576,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c3",
+                  "label": "9",
+                  "form": "square",
+                  "size": 40,
+                  "x": 37.87878788,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c4",
+                  "label": "5",
+                  "form": "square",
+                  "size": 40,
+                  "x": 50.0,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c5",
+                  "label": "12",
+                  "form": "square",
+                  "size": 40,
+                  "x": 62.12121212,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c6",
+                  "label": "4",
+                  "form": "square",
+                  "size": 40,
+                  "x": 74.24242424,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c7",
+                  "label": "4",
+                  "form": "square",
+                  "size": 40,
+                  "x": 86.36363636,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r8c1",
+                  "label": "2",
+                  "form": "square",
+                  "size": 40,
+                  "x": 7.57575758,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c2",
+                  "label": "10",
+                  "form": "square",
+                  "size": 40,
+                  "x": 19.6969697,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c3",
+                  "label": "5",
+                  "form": "square",
+                  "size": 40,
+                  "x": 31.81818182,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c4",
+                  "label": "12",
+                  "form": "square",
+                  "size": 40,
+                  "x": 43.93939394,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c5",
+                  "label": "9",
+                  "form": "square",
+                  "size": 40,
+                  "x": 56.06060606,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c6",
+                  "label": "5",
+                  "form": "square",
+                  "size": 40,
+                  "x": 68.18181818,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c7",
+                  "label": "1",
+                  "form": "square",
+                  "size": 40,
+                  "x": 80.3030303,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c8",
+                  "label": "5",
+                  "form": "square",
+                  "size": 40,
+                  "x": 92.42424242,
+                  "y": 92.42424242
+                }
+              ],
+              "edges": [],
+              "edgeStyles": [],
+              "caption": "XOR пирамидын жишээ"
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд пирамидын хэмжээ $n$, олох мөрийн дугаар $k$ өгөгдөнө. Дараагийн мөрөнд доод мөрийн $n$ тоо болох $a_1,a_2,\\ldots,a_n$ зүүнээс баруун тийш өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Дээрээс $k$-р мөрийн $k$ ширхэг тоог зүүнээс баруун тийш хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le k\\le n\\le2\\cdot10^5$, $1\\le a_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 5\n2 10 5 12 9 5 1 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1 10 5 1 8\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Xor Pyramid Row",
+                  "href": "https://cses.fi/problemset/task/3195"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Эхийн XOR пирамидыг засварлах боломжтой графаар дахин дүрслэв. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                },
+                {
+                  "text": " Эх зураг: "
+                },
+                {
+                  "text": "CSES",
+                  "href": "https://cses.fi/file/382652cc16953396bbaeeabf0e98daec74a4bda09afb8db8da0e67870205fc76"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Xor Pyramid Row",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "An XOR pyramid is built from its bottom row. Each entry on the next row is the bitwise XOR of the adjacent entries immediately below it, one on its lower left and one on its lower right. Find the whole $k$-th row counting from the top, with the peak as row $1$."
+                },
+                {
+                  "type": "diagram",
+                  "kind": "graph",
+                  "artboard": {
+                    "width": 330,
+                    "height": 330,
+                    "font": "sans",
+                    "fontSize": 22
+                  },
+                  "nodes": [
+                    {
+                      "id": "r1c1",
+                      "label": "9",
+                      "form": "square",
+                      "size": 40,
+                      "x": 50.0,
+                      "y": 7.57575758
+                    },
+                    {
+                      "id": "r2c1",
+                      "label": "15",
+                      "form": "square",
+                      "size": 40,
+                      "x": 43.93939394,
+                      "y": 19.6969697
+                    },
+                    {
+                      "id": "r2c2",
+                      "label": "6",
+                      "form": "square",
+                      "size": 40,
+                      "x": 56.06060606,
+                      "y": 19.6969697
+                    },
+                    {
+                      "id": "r3c1",
+                      "label": "4",
+                      "form": "square",
+                      "size": 40,
+                      "x": 37.87878788,
+                      "y": 31.81818182
+                    },
+                    {
+                      "id": "r3c2",
+                      "label": "11",
+                      "form": "square",
+                      "size": 40,
+                      "x": 50.0,
+                      "y": 31.81818182
+                    },
+                    {
+                      "id": "r3c3",
+                      "label": "13",
+                      "form": "square",
+                      "size": 40,
+                      "x": 62.12121212,
+                      "y": 31.81818182
+                    },
+                    {
+                      "id": "r4c1",
+                      "label": "11",
+                      "form": "square",
+                      "size": 40,
+                      "x": 31.81818182,
+                      "y": 43.93939394
+                    },
+                    {
+                      "id": "r4c2",
+                      "label": "15",
+                      "form": "square",
+                      "size": 40,
+                      "x": 43.93939394,
+                      "y": 43.93939394
+                    },
+                    {
+                      "id": "r4c3",
+                      "label": "4",
+                      "form": "square",
+                      "size": 40,
+                      "x": 56.06060606,
+                      "y": 43.93939394
+                    },
+                    {
+                      "id": "r4c4",
+                      "label": "9",
+                      "form": "square",
+                      "size": 40,
+                      "x": 68.18181818,
+                      "y": 43.93939394
+                    },
+                    {
+                      "id": "r5c1",
+                      "label": "1",
+                      "form": "square",
+                      "size": 40,
+                      "x": 25.75757576,
+                      "y": 56.06060606
+                    },
+                    {
+                      "id": "r5c2",
+                      "label": "10",
+                      "form": "square",
+                      "size": 40,
+                      "x": 37.87878788,
+                      "y": 56.06060606
+                    },
+                    {
+                      "id": "r5c3",
+                      "label": "5",
+                      "form": "square",
+                      "size": 40,
+                      "x": 50.0,
+                      "y": 56.06060606
+                    },
+                    {
+                      "id": "r5c4",
+                      "label": "1",
+                      "form": "square",
+                      "size": 40,
+                      "x": 62.12121212,
+                      "y": 56.06060606
+                    },
+                    {
+                      "id": "r5c5",
+                      "label": "8",
+                      "form": "square",
+                      "size": 40,
+                      "x": 74.24242424,
+                      "y": 56.06060606
+                    },
+                    {
+                      "id": "r6c1",
+                      "label": "7",
+                      "form": "square",
+                      "size": 40,
+                      "x": 19.6969697,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r6c2",
+                      "label": "6",
+                      "form": "square",
+                      "size": 40,
+                      "x": 31.81818182,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r6c3",
+                      "label": "12",
+                      "form": "square",
+                      "size": 40,
+                      "x": 43.93939394,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r6c4",
+                      "label": "9",
+                      "form": "square",
+                      "size": 40,
+                      "x": 56.06060606,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r6c5",
+                      "label": "8",
+                      "form": "square",
+                      "size": 40,
+                      "x": 68.18181818,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r6c6",
+                      "label": "0",
+                      "form": "square",
+                      "size": 40,
+                      "x": 80.3030303,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r7c1",
+                      "label": "8",
+                      "form": "square",
+                      "size": 40,
+                      "x": 13.63636364,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c2",
+                      "label": "15",
+                      "form": "square",
+                      "size": 40,
+                      "x": 25.75757576,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c3",
+                      "label": "9",
+                      "form": "square",
+                      "size": 40,
+                      "x": 37.87878788,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c4",
+                      "label": "5",
+                      "form": "square",
+                      "size": 40,
+                      "x": 50.0,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c5",
+                      "label": "12",
+                      "form": "square",
+                      "size": 40,
+                      "x": 62.12121212,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c6",
+                      "label": "4",
+                      "form": "square",
+                      "size": 40,
+                      "x": 74.24242424,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c7",
+                      "label": "4",
+                      "form": "square",
+                      "size": 40,
+                      "x": 86.36363636,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r8c1",
+                      "label": "2",
+                      "form": "square",
+                      "size": 40,
+                      "x": 7.57575758,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c2",
+                      "label": "10",
+                      "form": "square",
+                      "size": 40,
+                      "x": 19.6969697,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c3",
+                      "label": "5",
+                      "form": "square",
+                      "size": 40,
+                      "x": 31.81818182,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c4",
+                      "label": "12",
+                      "form": "square",
+                      "size": 40,
+                      "x": 43.93939394,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c5",
+                      "label": "9",
+                      "form": "square",
+                      "size": 40,
+                      "x": 56.06060606,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c6",
+                      "label": "5",
+                      "form": "square",
+                      "size": 40,
+                      "x": 68.18181818,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c7",
+                      "label": "1",
+                      "form": "square",
+                      "size": 40,
+                      "x": 80.3030303,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c8",
+                      "label": "5",
+                      "form": "square",
+                      "size": 40,
+                      "x": 92.42424242,
+                      "y": 92.42424242
+                    }
+                  ],
+                  "edges": [],
+                  "edgeStyles": [],
+                  "caption": "Example XOR pyramid"
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line specifies the pyramid size $n$ and the requested row number $k$. The next line contains the $n$ bottom-row entries $a_1,a_2,\\ldots,a_n$ in left-to-right order."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the $k$ entries on row $k$ from the top, in left-to-right order."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le k\\le n\\le2\\cdot10^5$, $1\\le a_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 5\n2 10 5 12 9 5 1 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1 10 5 1 8\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Xor Pyramid Row",
+                      "href": "https://cses.fi/problemset/task/3195"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. The source XOR pyramid was redrawn as an editable graph. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    },
+                    {
+                      "text": " Original figure: "
+                    },
+                    {
+                      "text": "CSES",
+                      "href": "https://cses.fi/file/382652cc16953396bbaeeabf0e98daec74a4bda09afb8db8da0e67870205fc76"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3195",
+      "sourceSha256": "e781ba169009d5a507dccff3a6aa762042747c7db3ecca31f244a491f5a8e364",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. The original XOR pyramid illustration is redrawn as an editable native graph.",
+      "sourceFigureUrl": "https://cses.fi/file/382652cc16953396bbaeeabf0e98daec74a4bda09afb8db8da0e67870205fc76",
+      "sourceFigureSha256": "382652cc16953396bbaeeabf0e98daec74a4bda09afb8db8da0e67870205fc76"
+    }
+  },
+  {
+    "id": "cses-1654",
+    "number": 561,
+    "ref": "1654",
+    "title": "SOS Bit Problem",
+    "source_url": "https://cses.fi/problemset/task/1654",
+    "source_html_sha256": "a6c0ac3c81f3c66e56e3ef26f2e58955a20c8f04e3de9b571cfa2e8794ecebf1",
+    "statement": {
+      "id": "statement-cses-1654",
+      "levelKey": "beginner",
+      "order": 561,
+      "category": "Problem statement",
+      "title": "SOS битийн тооллого",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Жагсаалтын элемент бүрийг $x$ гэж авч, жагсаалтаас $y$ сонгох гурван тоог ол: $x\\mid y=x$ байх тоо, $x\\mathrel{\\&}y=x$ байх тоо, $x\\mathrel{\\&}y\\ne0$ байх тоо. Энд $\\mid$ нь битийн OR, $\\mathrel{\\&}$ нь битийн AND үйлдэл. Нэг утга олон байрлалд байвал байрлал бүрийг тоолно. $y$ нь $x$-ийн өөрийн байрлалд байж болно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд жагсаалтын урт $n$ байна. Дараагийн мөрөнд $x_1,x_2,\\ldots,x_n$ бүхэл тоонууд өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Жагсаалтын элемент бүрд нэг мөр хэвлэ. Тухайн мөрөнд дээрх гурван тоог дурдсан дарааллаар бич. Мөрүүд оролтын дарааллыг дагана."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^6$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n3 7 2 9 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 2 5\n4 1 5\n2 4 4\n1 1 3\n2 4 4\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: SOS Bit Problem",
+                  "href": "https://cses.fi/problemset/task/1654"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "SOS Bit Problem",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each entry $x$, count the list entries $y$ satisfying each of three tests: $x\\mid y=x$, $x\\mathrel{\\&}y=x$, and $x\\mathrel{\\&}y\\ne0$. The symbols $\\mid$ and $\\mathrel{\\&}$ denote bitwise OR and AND. Count each occurrence separately, including the position of $x$ itself when it satisfies the test."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the list length $n$. The second line contains the integers $x_1,x_2,\\ldots,x_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one line for each entry in input order. Each line contains the three counts, in the order of the three tests above."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^6$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n3 7 2 9 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 2 5\n4 1 5\n2 4 4\n1 1 3\n2 4 4\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: SOS Bit Problem",
+                      "href": "https://cses.fi/problemset/task/1654"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1654",
+      "sourceSha256": "a6c0ac3c81f3c66e56e3ef26f2e58955a20c8f04e3de9b571cfa2e8794ecebf1",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3141",
+    "number": 562,
+    "ref": "3141",
+    "title": "And Subset Count",
+    "source_url": "https://cses.fi/problemset/task/3141",
+    "source_html_sha256": "d7dc5157b939f716f6ebb6306b45a046b952c0f3cada8e32b447e1686c09cd03",
+    "statement": {
+      "id": "statement-cses-3141",
+      "levelKey": "beginner",
+      "order": 562,
+      "category": "Problem statement",
+      "title": "AND утгаар дэд олонлог тоолох",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ бүхэл тоотой массивын байрлалуудаас хоосон биш дэд олонлог сонгоод, тэдгээр байрлал дахь утгуудын битийн AND-ыг авна. $k=0,1,\\ldots,n$ бүрд AND нь яг $k$ болох хэдэн сонголт байгааг ол. Ижил утгатай ч ялгаатай байрлалууд тусдаа сонголтод тооцогдоно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$, дараагийн мөрөнд массивын $a_1,a_2,\\ldots,a_n$ утгууд өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$k=0$-ээс $k=n$ хүртэлх хариуг дарааллаар нь хэвлэ. Нийт $n+1$ бүхэл тоо гарах ба тоо бүр нь харгалзах дүнг $10^9+7$-д хуваасан үлдэгдэл байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $0\\le a_i\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n3 1 3 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "7 4 0 3 1\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: And Subset Count",
+                  "href": "https://cses.fi/problemset/task/3141"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "And Subset Count",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Choose any nonempty subset of positions in an array of $n$ integers and take the bitwise AND of their values. For each $k=0,1,\\ldots,n$, count selections whose AND is exactly $k$. Equal values at different positions are separate choices."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$. The second line contains the entries $a_1,a_2,\\ldots,a_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the $n+1$ counts in order from $k=0$ through $k=n$, reducing each count modulo $10^9+7$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $0\\le a_i\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n3 1 3 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "7 4 0 3 1\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: And Subset Count",
+                      "href": "https://cses.fi/problemset/task/3141"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3141",
+      "sourceSha256": "d7dc5157b939f716f6ebb6306b45a046b952c0f3cada8e32b447e1686c09cd03",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2214",
+    "number": 563,
+    "ref": "2214",
+    "title": "Inverse Inversions",
+    "source_url": "https://cses.fi/problemset/task/2214",
+    "source_html_sha256": "3e62bfbfe89a637fe7b3b422e39421976b175e4437c5b33f8075b5899409ff15",
+    "statement": {
+      "id": "statement-cses-2214",
+      "levelKey": "beginner",
+      "order": 563,
+      "category": "Problem statement",
+      "title": "Өгсөн тооны инверстэй сэлгэмэл",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Яг $k$ инверстэй, $1,2,\\ldots,n$ тоонуудын сэлгэмэл байгуул. Сэлгэмлийн $i$-р утгыг $p_i$ гэвэл $a<b$, бас $p_a>p_b$ байх байрлалын хос $(a,b)$ нэг инверс болно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цорын ганц оролтын мөрөнд $n$, $k$ хоёр бүхэл тоо өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Шаардлага хангасан дурын сэлгэмлийг нэг мөрөнд хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^6$, $0\\le k\\le\\frac{n(n-1)}{2}$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1 5 2 4 3\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Inverse Inversions",
+                  "href": "https://cses.fi/problemset/task/2214"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Inverse Inversions",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Construct a permutation of $1,2,\\ldots,n$ with exactly $k$ inversions. If $p_i$ is the value at position $i$, an inversion is a pair of positions $(a,b)$ with $a<b$ and $p_a>p_b$."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only input line contains the integers $n$ and $k$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print a valid permutation on one line. Any valid one is accepted."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^6$, $0\\le k\\le\\frac{n(n-1)}{2}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1 5 2 4 3\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Inverse Inversions",
+                      "href": "https://cses.fi/problemset/task/2214"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2214",
+      "sourceSha256": "3e62bfbfe89a637fe7b3b422e39421976b175e4437c5b33f8075b5899409ff15",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2215",
+    "number": 564,
+    "ref": "2215",
+    "title": "Monotone Subsequences",
+    "source_url": "https://cses.fi/problemset/task/2215",
+    "source_html_sha256": "47b5c10c65b55943b45c504179803e4a382d0bcc24fad73ea77efb9b79261d89",
+    "statement": {
+      "id": "statement-cses-2215",
+      "levelKey": "beginner",
+      "order": 564,
+      "category": "Problem statement",
+      "title": "Монотон дэд дарааллууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1,2,\\ldots,n$ тоонуудын хамгийн урт монотон дэд дараалал нь яг $k$ элементтэй байх сэлгэмэл байгуул. Дэд дараалалд элементүүдийн анхны байрлалын дарааллыг хадгална, гэхдээ заавал залгаа байрлал сонгохгүй. Монотон дэд дараалал бүхэлдээ өсөх эсвэл бүхэлдээ буурна. Жишээ нь $[2,1,4,5,3]$ дотроос өсөх $[2,4,5]$, буурах $[4,3]$ дэд дарааллыг авч болно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд тестийн тоо $t$ байна. Дараагийн $t$ мөр тус бүрд $n$, $k$ бүхэл тоонууд өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тест бүрд нэг мөр хэвлэ. Шаардлага хангасан дурын сэлгэмлийг хэвлэ. Тийм сэлгэмэл байхгүй бол $\\mathtt{IMPOSSIBLE}$ гэж хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le t\\le1000$, $1\\le k\\le n\\le100$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n5 3\n5 2\n7 7\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2 1 4 5 3\nIMPOSSIBLE\n1 2 3 4 5 6 7\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Monotone Subsequences",
+                  "href": "https://cses.fi/problemset/task/2215"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Monotone Subsequences",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Construct a permutation of $1,2,\\ldots,n$ whose longest monotone subsequence has exactly $k$ entries. A subsequence keeps the original order but can skip positions. It is monotone if it is entirely increasing or entirely decreasing. For instance, $[2,1,4,5,3]$ contains the increasing subsequence $[2,4,5]$ and the decreasing subsequence $[4,3]$."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number $t$ of tests. Each of the following $t$ lines gives two integers, $n$ and $k$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one line per test. Output any permutation that satisfies the target. If none exists, output $\\mathtt{IMPOSSIBLE}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le t\\le1000$, $1\\le k\\le n\\le100$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n5 3\n5 2\n7 7\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2 1 4 5 3\nIMPOSSIBLE\n1 2 3 4 5 6 7\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Monotone Subsequences",
+                      "href": "https://cses.fi/problemset/task/2215"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2215",
+      "sourceSha256": "47b5c10c65b55943b45c504179803e4a382d0bcc24fad73ea77efb9b79261d89",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
