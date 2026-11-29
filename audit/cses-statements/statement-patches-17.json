@@ -1,0 +1,1450 @@
+[
+  {
+    "id": "cses-1671",
+    "number": 367,
+    "ref": "1671",
+    "title": "Shortest Routes I",
+    "source_url": "https://cses.fi/problemset/task/1671",
+    "source_html_sha256": "267c7cd26c38b5628478bdf0e8b635b052ff37e1c3c2f8308af98c4fe5cb1cb3",
+    "statement": {
+      "id": "statement-cses-1671",
+      "levelKey": "beginner",
+      "order": 367,
+      "category": "Problem statement",
+      "title": "Хамгийн богино замууд I",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ хотыг холбосон $m$ нэг чиглэлийн нислэг өгөгджээ. Сюрьялягаас хот бүрд хүрэх хамгийн богино замын уртыг ол. Замын урт нь түүгээр явахдаа ашиглах нислэгүүдийн уртын нийлбэр байна."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хотын тоо $n$, нислэгийн тоо $m$ өгөгдөнө. Хотууд $1$-ээс $n$ хүртэл дугаартай бөгөөд Сюрьяля нь $1$ дугаартай. Дараагийн $m$ мөр бүрийн $a$, $b$, $c$ тоонууд нь $a$ хотоос $b$ хот руу $c$ урттай нислэг байгааг заана. Сюрьялягаас бусад бүх хотод хүрэх боломжтой."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1$-ээс $n$ хүртэл хотын дугаарын дарааллаар хамгийн богино замын уртууд болох $n$ бүхэл тоог хэвлэ. Эхлэх хотын хариу $0$ байна."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$, $1\\le c\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 4\n1 2 6\n1 3 2\n3 2 3\n1 3 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "0 5 2\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Shortest Routes I",
+                  "href": "https://cses.fi/problemset/task/1671"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Shortest Routes I",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Find the shortest distance from Syrjälä to each of the $n$ cities. The $m$ flights are directed, and the length of a route is the sum of its flight lengths."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of cities $n$ and the number of flights $m$. The cities are labeled from $1$ to $n$, with Syrjälä labeled $1$. Each of the next $m$ lines gives integers $a$, $b$, and $c$, describing a flight from $a$ to $b$ of length $c$. Every city can be reached from Syrjälä."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $n$ integers in city order, from $1$ through $n$: the shortest distances from Syrjälä. The distance to the starting city is $0$."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$, $1\\le c\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 4\n1 2 6\n1 3 2\n3 2 3\n1 3 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "0 5 2\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Shortest Routes I",
+                      "href": "https://cses.fi/problemset/task/1671"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1671",
+      "sourceSha256": "267c7cd26c38b5628478bdf0e8b635b052ff37e1c3c2f8308af98c4fe5cb1cb3",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1672",
+    "number": 368,
+    "ref": "1672",
+    "title": "Shortest Routes II",
+    "source_url": "https://cses.fi/problemset/task/1672",
+    "source_html_sha256": "a24509f4ade746843d03d28e4c86c5dbaaad631b25cd76785334360f1734c382",
+    "statement": {
+      "id": "statement-cses-1672",
+      "levelKey": "beginner",
+      "order": 368,
+      "category": "Problem statement",
+      "title": "Хамгийн богино замууд II",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ хотын хооронд хоёр чиглэлд зорчиж болох, урт нь өгөгдсөн $m$ зам байна. Асуулга бүрд өгсөн хоёр хотыг холбох хамгийн богино замын нийт уртыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хотын тоо $n$, замын тоо $m$, асуулгын тоо $q$ өгөгдөнө. Дараагийн $m$ мөр бүрд $a$, $b$, $c$ өгөгдөнө: $a$ ба $b$ хотын хооронд хоёр чиглэлд зорчиж болох $c$ урттай зам бий. Дараагийн $q$ мөр бүрд асуулгын хоёр хотын дугаар $a$, $b$ байна."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Асуулга тус бүрийн хариуг дарааллаар нь тусдаа мөрөнд хэвлэ: хамгийн богино замын урт, эсвэл зам байхгүй бол $-1$. Нэг хотоос өөрт нь хүрэх хамгийн богино замын урт $0$."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le500$, $1\\le m\\le n^2$, $1\\le q\\le10^5$, $1\\le a,b\\le n$, $1\\le c\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 3 5\n1 2 5\n1 3 9\n2 3 3\n1 2\n2 1\n1 3\n1 4\n3 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n5\n8\n-1\n3\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Shortest Routes II",
+                  "href": "https://cses.fi/problemset/task/1672"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Shortest Routes II",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A network of $n$ cities contains $m$ two-way roads of given lengths. For each query, find the shortest total travel distance between its two cities."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line contains the numbers of cities $n$, roads $m$, and queries $q$. Each of the next $m$ lines gives $a$, $b$, and $c$, a two-way road of length $c$ between cities $a$ and $b$. Each of the final $q$ lines gives the two city labels $a$ and $b$ for a query."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the answers in query order, one per line. Give the shortest distance, or $-1$ if the two cities cannot be connected by a route. From a city to itself the distance is $0$."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le500$, $1\\le m\\le n^2$, $1\\le q\\le10^5$, $1\\le a,b\\le n$, $1\\le c\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 3 5\n1 2 5\n1 3 9\n2 3 3\n1 2\n2 1\n1 3\n1 4\n3 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n5\n8\n-1\n3\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Shortest Routes II",
+                      "href": "https://cses.fi/problemset/task/1672"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1672",
+      "sourceSha256": "a24509f4ade746843d03d28e4c86c5dbaaad631b25cd76785334360f1734c382",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1673",
+    "number": 369,
+    "ref": "1673",
+    "title": "High Score",
+    "source_url": "https://cses.fi/problemset/task/1673",
+    "source_html_sha256": "1af200508047e0e19179a9b1113004b88e7e79b95d3db54149b57f1a3fe6cbc0",
+    "statement": {
+      "id": "statement-cses-1673",
+      "levelKey": "beginner",
+      "order": 369,
+      "category": "Problem statement",
+      "title": "Хамгийн их оноо",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ өрөөтэй тоглоомд $1$ дугаар өрөөнөөс $0$ оноотой эхэлнэ. Нэг чиглэлийн хонгилоор гарах бүрд оноон дээр тухайн хонгилын $x$ утгыг нэмнэ. Энэ утга сөрөг, тэг эсвэл эерэг байж болно. Нэг хонгилоор хэдэн ч удаа явж болно. $n$ дугаар өрөөнд замаа дуусгахдаа авч болох хамгийн их оноог ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд өрөөний тоо $n$, хонгилын тоо $m$ өгөгдөнө. Дараагийн $m$ мөр бүрийн $a$, $b$, $x$ нь $a$ өрөөнөөс $b$ өрөө рүү явахад оноон дээр $x$ нэмэх хонгилыг заана. $1$-ээс $n$ дугаар өрөөнд хүрэх зам заавал бий."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хамгийн их боломжит оноог хэвлэ. Эцсийн өрөөнд хүрэх замын оноог хүссэн хэмжээнээсээ давуулан өсгөж болох буюу дээд хязгааргүй бол $-1$ гэж хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2500$, $1\\le m\\le5000$, $1\\le a,b\\le n$, $-10^9\\le x\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 5\n1 2 3\n2 4 -1\n1 3 -2\n3 4 7\n1 4 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: High Score",
+                  "href": "https://cses.fi/problemset/task/1673"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "High Score",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "You start in room $1$ with score $0$ and must finish in room $n$. Traversing a one-way tunnel adds its value $x$ to your score; $x$ may be negative, zero, or positive. You may use the same tunnel more than once. Maximize your score when you finish."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line contains the number of rooms $n$ and tunnels $m$. Each of the next $m$ lines contains $a$, $b$, and $x$, a tunnel from room $a$ to room $b$ whose traversal adds $x$. Room $n$ is reachable from room $1$."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the maximum attainable score. If the scores of walks that end at room $n$ are unbounded above, print $-1$ instead."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2500$, $1\\le m\\le5000$, $1\\le a,b\\le n$, $-10^9\\le x\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 5\n1 2 3\n2 4 -1\n1 3 -2\n3 4 7\n1 4 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: High Score",
+                      "href": "https://cses.fi/problemset/task/1673"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1673",
+      "sourceSha256": "1af200508047e0e19179a9b1113004b88e7e79b95d3db54149b57f1a3fe6cbc0",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1195",
+    "number": 370,
+    "ref": "1195",
+    "title": "Flight Discount",
+    "source_url": "https://cses.fi/problemset/task/1195",
+    "source_html_sha256": "5f400bc27e54253674cc456824bb85eca130762e04111aea5bba1fa7b69da202",
+    "statement": {
+      "id": "statement-cses-1195",
+      "levelKey": "beginner",
+      "order": 370,
+      "category": "Problem statement",
+      "title": "Нислэгийн хөнгөлөлт",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Сюрьялягаас Метсяля руу хамгийн бага нийт үнээр нисэх зам ол. Танд нэг купон бий. Купоныг замын зөвхөн нэг нислэгт нэг удаа хэрэглэж болно. $x$ үнэтэй нислэгт хэрэглэвэл тухайн нислэгийн үнэ $\\lfloor x/2\\rfloor$ болно: үнийг хоёрт хуваагаад бүхэл рүү доош тоймлоно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хотын тоо $n$, нислэгийн тоо $m$ өгөгдөнө. Хотууд $1$-ээс $n$ хүртэл дугаартай. Сюрьяля нь $1$, Метсяля нь $n$ дугаартай. Дараагийн $m$ мөр бүрийн $a$, $b$, $c$ нь $a$ хотоос $b$ хот руу $c$ үнэтэй нэг чиглэлийн нислэгийг заана. Сюрьялягаас Метсяляд хүрэх зам заавал бий."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хөнгөлөлтийг тооцсон хамгийн хямд замын нийт үнийг нэг бүхэл тоогоор хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$2\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$, $1\\le c\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 4\n1 2 3\n2 3 1\n1 3 7\n2 1 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Flight Discount",
+                  "href": "https://cses.fi/problemset/task/1195"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Flight Discount",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Find the least expensive route from Syrjälä to Metsälä. You have one coupon that may be applied to a single flight on the route. On a flight costing $x$, it replaces that fare with $\\lfloor x/2\\rfloor$, meaning half the price rounded down. No other flight on the route receives a discount."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the numbers of cities $n$ and flights $m$. City labels range from $1$ to $n$: Syrjälä is $1$, and Metsälä is $n$. Each of the next $m$ lines contains $a$, $b$, and $c$, giving a one-way flight from $a$ to $b$ at a fare of $c$. The destination is reachable from the start."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one integer: the minimum total fare after accounting for the coupon."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$2\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$, $1\\le c\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 4\n1 2 3\n2 3 1\n1 3 7\n2 1 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Flight Discount",
+                      "href": "https://cses.fi/problemset/task/1195"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1195",
+      "sourceSha256": "5f400bc27e54253674cc456824bb85eca130762e04111aea5bba1fa7b69da202",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1196",
+    "number": 371,
+    "ref": "1196",
+    "title": "Flight Routes",
+    "source_url": "https://cses.fi/problemset/task/1196",
+    "source_html_sha256": "f2ca1d97b6f7b8b5fae6ce07c1326d3491f4f21674bf58b958545b8c5c7e254a",
+    "statement": {
+      "id": "statement-cses-1196",
+      "levelKey": "beginner",
+      "order": 371,
+      "category": "Problem statement",
+      "title": "Нислэгийн замууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Сюрьялягаас Метсяля хүрэх ялгаатай замуудаас үнэ хамгийн багатай $k$ замыг авч үз. Нэг зам нэг хотоор хэд хэдэн удаа дайрч болно. Замын үнэ нь ашигласан нислэгүүдийн үнийн нийлбэр. Нийт үнэ нь ижил байсан ч ялгаатай зам бүрийг тусад нь тооцно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хотын тоо $n$, нислэгийн тоо $m$, олох замын тоо $k$ өгөгдөнө. Хотууд $1$-ээс $n$ хүртэл дугаартай. Сюрьяля нь $1$, Метсяля нь $n$ дугаартай. Дараагийн $m$ мөр бүрийн $a$, $b$, $c$ нь $a$ хотоос $b$ хот руу $c$ үнэтэй нэг чиглэлийн нислэгийг заана. Сюрьялягаас Метсяляд хүрэх дор хаяж $k$ ялгаатай зам бий."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хамгийн хямд $k$ замын үнийг багаас их рүү эрэмбэлэн $k$ бүхэл тоогоор хэвлэ. Сонгосон $k$ замын дунд үнэ давтагдвал тэр үнийг давтагдсан тоогоор нь хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$2\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$, $1\\le c\\le10^9$, $1\\le k\\le10$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 6 3\n1 2 1\n1 3 3\n2 3 2\n2 4 6\n3 2 8\n3 4 1\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 4 7\n"
+            },
+            {
+              "type": "p",
+              "text": "Хамгийн хямд гурван зам нь $1\\to3\\to4$ ($4$ үнэтэй), $1\\to2\\to3\\to4$ (мөн $4$ үнэтэй), $1\\to2\\to4$ ($7$ үнэтэй) юм."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Flight Routes",
+                  "href": "https://cses.fi/problemset/task/1196"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Flight Routes",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Find the $k$ least expensive distinct routes from Syrjälä to Metsälä. A route may visit a city more than once, and its cost is the sum of the fares for its flights. Distinct routes with equal total fares still count individually."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the numbers of cities $n$, flights $m$, and requested routes $k$. City labels range from $1$ to $n$: Syrjälä is $1$, and Metsälä is $n$. Each of the next $m$ lines gives $a$, $b$, and $c$, a one-way flight from $a$ to $b$ costing $c$. At least $k$ distinct routes reach Metsälä from Syrjälä."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $k$ integers: the fares of the $k$ cheapest routes in nondecreasing order. Keep repeated fares contributed by different routes."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$2\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$, $1\\le c\\le10^9$, $1\\le k\\le10$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 6 3\n1 2 1\n1 3 3\n2 3 2\n2 4 6\n3 2 8\n3 4 1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 4 7\n"
+                },
+                {
+                  "type": "p",
+                  "text": "The routes $1\\to3\\to4$ and $1\\to2\\to3\\to4$ each cost $4$. The next route, $1\\to2\\to4$, costs $7$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Flight Routes",
+                      "href": "https://cses.fi/problemset/task/1196"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1196",
+      "sourceSha256": "f2ca1d97b6f7b8b5fae6ce07c1326d3491f4f21674bf58b958545b8c5c7e254a",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1678",
+    "number": 372,
+    "ref": "1678",
+    "title": "Round Trip II",
+    "source_url": "https://cses.fi/problemset/task/1678",
+    "source_html_sha256": "f6d202e1398c25ff28df1a4372ef293955bac011c1670f891a4277481b901806",
+    "statement": {
+      "id": "statement-cses-1678",
+      "levelKey": "beginner",
+      "order": 372,
+      "category": "Problem statement",
+      "title": "Тойрч буцах аялал II",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Байтландын $n$ хотыг $m$ нэг чиглэлийн нислэг холбодог. Аль нэг хотоос гараад дор хаяж өөр нэг хотоор дайрч, эхэлсэн хотдоо буцах аяллын зам ол. Завсрын хотууд бүгд ялгаатай бөгөөд эхлэх хот зөвхөн аяллын эхлэл, төгсгөлд орно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хотын тоо $n$, нислэгийн тоо $m$ өгөгдөнө. Хотууд $1$-ээс $n$ хүртэл дугаартай. Дараагийн $m$ мөр бүрийн $a$, $b$ нь $a$ хотоос $b$ хот руу нэг чиглэлийн нислэг байгааг заана."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ийм аялал байвал эхний мөрөнд хэвлэх хотын дугаарын тоо $k$-г, дараагийн мөрөнд $k$ дугаарыг явах дарааллаар нь хэвлэ. Эхэлсэн хот эхэнд, төгсгөлд хоёул бичигдэнэ. Дурын зөв аяллын замыг хэвлэж болно. Ийм аялал байхгүй бол $\\mathtt{IMPOSSIBLE}$ гэж хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 5\n1 3\n2 1\n2 4\n3 2\n3 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n2 1 3 2\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Round Trip II",
+                  "href": "https://cses.fi/problemset/task/1678"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Round Trip II",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Byteland has $n$ cities joined by $m$ directed flights. Find a trip that leaves some city, visits at least one other city, and returns to the start. The intermediate cities must all be distinct; the starting city can appear only at the beginning and end."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of cities $n$ and flights $m$. Cities are labeled from $1$ to $n$. Each of the next $m$ lines contains labels $a$ and $b$, a one-way connection from $a$ to $b$."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "If such a trip exists, print its number of labels $k$ on the first line and the $k$ labels in visiting order on the second. List the starting city at both ends, and count both occurrences. Any valid trip is accepted. If none exists, print $\\mathtt{IMPOSSIBLE}$."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 5\n1 3\n2 1\n2 4\n3 2\n3 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n2 1 3 2\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Round Trip II",
+                      "href": "https://cses.fi/problemset/task/1678"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1678",
+      "sourceSha256": "f6d202e1398c25ff28df1a4372ef293955bac011c1670f891a4277481b901806",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
