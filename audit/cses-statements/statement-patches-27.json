@@ -1,0 +1,1538 @@
+[
+  {
+    "id": "cses-1135",
+    "number": 427,
+    "ref": "1135",
+    "title": "Distance Queries",
+    "source_url": "https://cses.fi/problemset/task/1135",
+    "source_html_sha256": "a653da530feeeb5713db0cdacf8a96675bbad3df1f54375524d4b1b9935dbb0f",
+    "statement": {
+      "id": "statement-cses-1135",
+      "levelKey": "beginner",
+      "order": 427,
+      "category": "Problem statement",
+      "title": "Модны орой хоорондын зай",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ оройтой мод өгөгдөнө. Асуулга бүрд $a$, $b$ оройг холбосон цорын ганц зам хэдэн ирмэгтэйг ол. Энэ нь хоёр оройн хоорондын зай юм. Нэг оройгоос өөрт нь хүрэх зай $0$."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд оройн тоо $n$, асуулгын тоо $q$ өгөгдөнө. Оройнууд $1$-ээс $n$ хүртэл дугаартай. Дараагийн $n-1$ мөр бүрд нэг чиглэлгүй ирмэгийн үзүүр болох $a$, $b$ өгөгдөнө. Үлдсэн $q$ мөр бүр зайг нь олох хоёр оройн дугаар $a$, $b$-г агуулна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Асуулга бүрийн зайг өгсөн дарааллаар тус тусын мөрөнд хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 3\n1 2\n1 3\n3 4\n3 5\n1 3\n2 5\n1 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1\n3\n2\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Distance Queries",
+                  "href": "https://cses.fi/problemset/task/1135"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Distance Queries",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each query on a tree of $n$ vertices, find the distance between vertices $a$ and $b$. The distance is the number of edges on their unique path. A vertex is at distance $0$ from itself."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of vertices $n$ and queries $q$. Vertices are numbered from $1$ to $n$. Each of the next $n-1$ lines gives the endpoints $a$ and $b$ of an undirected edge. Each of the final $q$ lines gives the two vertices $a$ and $b$ for a distance query."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one distance per line in query order."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 3\n1 2\n1 3\n3 4\n3 5\n1 3\n2 5\n1 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1\n3\n2\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Distance Queries",
+                      "href": "https://cses.fi/problemset/task/1135"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1135",
+      "sourceSha256": "a653da530feeeb5713db0cdacf8a96675bbad3df1f54375524d4b1b9935dbb0f",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1136",
+    "number": 428,
+    "ref": "1136",
+    "title": "Counting Paths",
+    "source_url": "https://cses.fi/problemset/task/1136",
+    "source_html_sha256": "a2d613844bebd5b43250666cd1518f1242a13a0a6e7ff03b49a1b42f40d836b0",
+    "statement": {
+      "id": "statement-cses-1136",
+      "levelKey": "beginner",
+      "order": 428,
+      "category": "Problem statement",
+      "title": "Орой бүрээр дайрах замын тоо",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ оройтой модонд $m$ зам өгөгдөнө. Орой бүрийн хувьд түүнийг агуулсан өгөгдсөн замын тоог ол. Замын эхлэл, төгсгөлийн орой хоёулаа тухайн замд багтана. Хоёр үзүүр нь ижил бол замд зөвхөн тэр орой орно. Ижил замыг хэд хэдэн удаа өгсөн бол бүрийг нь тусад нь тоолно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд оройн тоо $n$, замын тоо $m$ өгөгдөнө. Оройнууд $1$-ээс $n$ хүртэл дугаартай. Дараагийн $n-1$ мөр бүрд нэг чиглэлгүй ирмэгийн үзүүр болох $a$, $b$ өгөгдөнө. Үлдсэн $m$ мөр бүрд $a$, $b$ оройг холбосон цорын ганц замыг энэ хоёр дугаараар нь заана."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Орой бүрийг агуулсан замын тоог $1$-ээс $n$ хүртэлх оройн дугаарын дарааллаар нэг мөрөнд зайгаар тусгаарлан хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 3\n1 2\n1 3\n3 4\n3 5\n1 3\n2 5\n1 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 1 3 1 1\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Counting Paths",
+                  "href": "https://cses.fi/problemset/task/1136"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Counting Paths",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "You are given $m$ paths in a tree with $n$ vertices. For each vertex, count how many of the supplied paths contain it. Each path includes both endpoints, and a path whose endpoints coincide contains just that vertex. Count repeated path entries separately."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the numbers of vertices $n$ and paths $m$. Vertices are numbered from $1$ to $n$. Each of the next $n-1$ lines gives the endpoints $a$ and $b$ of an undirected edge. Each of the final $m$ lines gives $a$ and $b$, the endpoints of the unique path to count."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $n$ counts on one line, separated by spaces, in vertex order from $1$ through $n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 3\n1 2\n1 3\n3 4\n3 5\n1 3\n2 5\n1 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 1 3 1 1\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Counting Paths",
+                      "href": "https://cses.fi/problemset/task/1136"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1136",
+      "sourceSha256": "a2d613844bebd5b43250666cd1518f1242a13a0a6e7ff03b49a1b42f40d836b0",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1137",
+    "number": 429,
+    "ref": "1137",
+    "title": "Subtree Queries",
+    "source_url": "https://cses.fi/problemset/task/1137",
+    "source_html_sha256": "e7e43a7c1f70b3c9d20bc411680e832056d03b89ccdc3c6201c17582acadb99e",
+    "statement": {
+      "id": "statement-cses-1137",
+      "levelKey": "beginner",
+      "order": 429,
+      "category": "Problem statement",
+      "title": "Дэд модны нийлбэрийн асуулгууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ оройтой модны үндэс нь $1$ дугаар орой. Орой бүр утгатай бөгөөд үйлдлүүдийг өгсөн дарааллаар гүйцэтгэнэ. Нэгдүгээр төрлийн үйлдэл $s$ оройн утгыг $x$-ээр солино. Хоёрдугаар төрлийн үйлдэл $s$-ийн дэд модонд байгаа оройнуудын одоогийн утгын нийлбэрийг асууна. Дэд модонд $s$ өөрөө болон түүний бүх үр удам багтана."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд оройн тоо $n$, үйлдлийн тоо $q$ өгөгдөнө. Оройнууд $1$-ээс $n$ хүртэл дугаартай. Хоёр дахь мөрийн $v_1,v_2,\\ldots,v_n$ нь оройн анхны утгууд. Дараагийн $n-1$ мөр бүрд нэг чиглэлгүй ирмэгийн үзүүр болох $a$, $b$ өгөгдөнө. Үлдсэн $q$ мөр бүр $1\\ s\\ x$ эсвэл $2\\ s$ хэлбэртэй."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёрдугаар төрлийн үйлдэл бүрийн нийлбэрийг асуусан дарааллаар тус тусын мөрөнд хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le a,b,s\\le n$, $1\\le v_i,x\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 3\n4 2 5 2 1\n1 2\n1 3\n3 4\n3 5\n2 3\n1 5 3\n2 3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8\n10\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Subtree Queries",
+                  "href": "https://cses.fi/problemset/task/1137"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Subtree Queries",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Each vertex of a tree rooted at vertex $1$ has a value. Process the operations in order. Type 1 replaces the value at vertex $s$ with $x$. Type 2 asks for the sum of the current values in the subtree of $s$, consisting of $s$ and all of its descendants."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of vertices $n$ and operations $q$. Vertices are numbered from $1$ to $n$. The second line gives their initial values $v_1,v_2,\\ldots,v_n$. Each of the next $n-1$ lines gives the endpoints $a$ and $b$ of an undirected edge. Each of the remaining $q$ lines has the form $1\\ s\\ x$ or $2\\ s$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print each type-2 sum on a separate line, in query order."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le a,b,s\\le n$, $1\\le v_i,x\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 3\n4 2 5 2 1\n1 2\n1 3\n3 4\n3 5\n2 3\n1 5 3\n2 3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8\n10\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Subtree Queries",
+                      "href": "https://cses.fi/problemset/task/1137"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1137",
+      "sourceSha256": "e7e43a7c1f70b3c9d20bc411680e832056d03b89ccdc3c6201c17582acadb99e",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1138",
+    "number": 430,
+    "ref": "1138",
+    "title": "Path Queries",
+    "source_url": "https://cses.fi/problemset/task/1138",
+    "source_html_sha256": "a6e4c18392636c03ff809fb94dc8ef2290b3ec5b4e1d18fbaaa42547ffcf1fa0",
+    "statement": {
+      "id": "statement-cses-1138",
+      "levelKey": "beginner",
+      "order": 430,
+      "category": "Problem statement",
+      "title": "Үндэс хүртэлх замын нийлбэр",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ оройтой модны үндэс нь $1$ дугаар орой. Орой бүр утгатай бөгөөд үйлдлүүдийг өгсөн дарааллаар гүйцэтгэнэ. Нэгдүгээр төрлийн үйлдэл $s$ оройн утгыг $x$-ээр солино. Хоёрдугаар төрлийн үйлдэл үндсээс $s$ хүртэлх замын оройнуудын одоогийн утгын нийлбэрийг асууна. Үндэс болон $s$ оройн утга хоёулаа багтана. Хэрэв $s=1$ бол зөвхөн үндсийн утгыг авна."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд оройн тоо $n$, үйлдлийн тоо $q$ өгөгдөнө. Оройнууд $1$-ээс $n$ хүртэл дугаартай. Хоёр дахь мөрийн $v_1,v_2,\\ldots,v_n$ нь оройн анхны утгууд. Дараагийн $n-1$ мөр бүрд нэг чиглэлгүй ирмэгийн үзүүр болох $a$, $b$ өгөгдөнө. Үлдсэн $q$ мөр бүр $1\\ s\\ x$ эсвэл $2\\ s$ хэлбэртэй."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёрдугаар төрлийн үйлдэл бүрийн нийлбэрийг асуусан дарааллаар тус тусын мөрөнд хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le a,b,s\\le n$, $1\\le v_i,x\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 3\n4 2 5 2 1\n1 2\n1 3\n3 4\n3 5\n2 4\n1 3 2\n2 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "11\n8\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Path Queries",
+                  "href": "https://cses.fi/problemset/task/1138"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Path Queries",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "In a tree rooted at vertex $1$, each vertex has a value. Process the operations in order. Type 1 replaces the value at vertex $s$ with $x$. Type 2 sums the current vertex values along the path from the root to $s$, including both endpoints. When $s=1$, the sum is just the value at the root."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of vertices $n$ and operations $q$. Vertices are numbered from $1$ to $n$. The second line gives their initial values $v_1,v_2,\\ldots,v_n$. Each of the next $n-1$ lines gives the endpoints $a$ and $b$ of an undirected edge. Each of the remaining $q$ lines has the form $1\\ s\\ x$ or $2\\ s$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the sum for each type-2 operation, one per line in query order."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le a,b,s\\le n$, $1\\le v_i,x\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 3\n4 2 5 2 1\n1 2\n1 3\n3 4\n3 5\n2 4\n1 3 2\n2 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "11\n8\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Path Queries",
+                      "href": "https://cses.fi/problemset/task/1138"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1138",
+      "sourceSha256": "a6e4c18392636c03ff809fb94dc8ef2290b3ec5b4e1d18fbaaa42547ffcf1fa0",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2134",
+    "number": 431,
+    "ref": "2134",
+    "title": "Path Queries II",
+    "source_url": "https://cses.fi/problemset/task/2134",
+    "source_html_sha256": "3fd3d870231d329552308e6faf381834b6482701498bcca21f8a70c052d10226",
+    "statement": {
+      "id": "statement-cses-2134",
+      "levelKey": "beginner",
+      "order": 431,
+      "category": "Problem statement",
+      "title": "Замын хамгийн их утгын асуулгууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ оройтой модны орой бүр утгатай. Үйлдлүүдийг өгсөн дарааллаар гүйцэтгэ. Нэгдүгээр төрлийн үйлдэл $s$ оройн утгыг $x$-ээр солино. Хоёрдугаар төрлийн үйлдэл $a$, $b$ оройг холбосон цорын ганц зам дээрх оройнуудын одоогийн хамгийн их утгыг асууна. Замын хоёр үзүүр мөн багтана. Хэрэв $a=b$ бол тэр оройн утга хариу болно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд оройн тоо $n$, үйлдлийн тоо $q$ өгөгдөнө. Оройнууд $1$-ээс $n$ хүртэл дугаартай. Хоёр дахь мөрийн $v_1,v_2,\\ldots,v_n$ нь оройн анхны утгууд. Дараагийн $n-1$ мөр бүрд нэг чиглэлгүй ирмэгийн үзүүр болох $a$, $b$ өгөгдөнө. Үлдсэн $q$ мөр бүр $1\\ s\\ x$ эсвэл $2\\ a\\ b$ хэлбэртэй."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёрдугаар төрлийн үйлдэл бүрийн хамгийн их утгыг асуусан дарааллаар зайгаар тусгаарлан хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le a,b,s\\le n$, $1\\le v_i,x\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 3\n2 4 1 3 3\n1 2\n1 3\n2 4\n2 5\n2 3 5\n1 2 2\n2 3 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 3\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Path Queries II",
+                  "href": "https://cses.fi/problemset/task/2134"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Path Queries II",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Each vertex of a tree has a value. Process the operations in order. Type 1 replaces the value at vertex $s$ with $x$. Type 2 asks for the maximum current value of a vertex on the unique path from $a$ to $b$, including the endpoints. If $a=b$, the answer is the value of that vertex."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of vertices $n$ and operations $q$. Vertices are numbered from $1$ to $n$. The second line gives their initial values $v_1,v_2,\\ldots,v_n$. Each of the next $n-1$ lines gives the endpoints $a$ and $b$ of an undirected edge. Each of the remaining $q$ lines has the form $1\\ s\\ x$ or $2\\ a\\ b$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the maximum value for each type-2 operation in query order, separated by spaces."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le a,b,s\\le n$, $1\\le v_i,x\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 3\n2 4 1 3 3\n1 2\n1 3\n2 4\n2 5\n2 3 5\n1 2 2\n2 3 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 3\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Path Queries II",
+                      "href": "https://cses.fi/problemset/task/2134"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2134",
+      "sourceSha256": "3fd3d870231d329552308e6faf381834b6482701498bcca21f8a70c052d10226",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1139",
+    "number": 432,
+    "ref": "1139",
+    "title": "Distinct Colors",
+    "source_url": "https://cses.fi/problemset/task/1139",
+    "source_html_sha256": "b836782b1026b5ef089e2c434f59e2261e82ce1ddc245526f9f5c8437d5c0e28",
+    "statement": {
+      "id": "statement-cses-1139",
+      "levelKey": "beginner",
+      "order": 432,
+      "category": "Problem statement",
+      "title": "Дэд модны ялгаатай өнгөнүүд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ оройтой модны үндэс нь $1$ дугаар орой. Орой бүр нэг өнгөтэй. Орой бүрийн хувьд өөрийг нь болон бүх үр удмыг нь багтаасан дэд модонд хэдэн ялгаатай өнгө байгааг ол. Нэг өнгө хэдэн ч удаа давтагдсан нэг л удаа тооцно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд оройн тоо $n$ өгөгдөнө. Оройнууд $1$-ээс $n$ хүртэл дугаартай. Хоёр дахь мөрийн $c_1,c_2,\\ldots,c_n$ нь орой бүрийн өнгөний дугаар. Дараагийн $n-1$ мөр бүрд нэг чиглэлгүй ирмэгийн үзүүр болох $a$, $b$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Орой тус бүрийн дэд мод дахь ялгаатай өнгөний тоог $1$-ээс $n$ хүртэлх оройн дугаарын дарааллаар нэг мөрөнд зайгаар тусгаарлан хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $1\\le a,b\\le n$, $1\\le c_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n2 3 2 2 1\n1 2\n1 3\n3 4\n3 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 1 2 1 1\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Distinct Colors",
+                  "href": "https://cses.fi/problemset/task/1139"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Distinct Colors",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The tree is rooted at vertex $1$, and each vertex has a color. For every vertex, find how many distinct colors occur in its subtree, which includes the vertex itself and all its descendants. Count each color just once, even when multiple vertices share it."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of vertices $n$. Vertices are numbered from $1$ to $n$. The second line gives their color identifiers $c_1,c_2,\\ldots,c_n$. Each of the following $n-1$ lines gives the endpoints $a$ and $b$ of an undirected edge."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the number of distinct subtree colors for each vertex from $1$ through $n$, on one line separated by spaces."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $1\\le a,b\\le n$, $1\\le c_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n2 3 2 2 1\n1 2\n1 3\n3 4\n3 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 1 2 1 1\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Distinct Colors",
+                      "href": "https://cses.fi/problemset/task/1139"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1139",
+      "sourceSha256": "b836782b1026b5ef089e2c434f59e2261e82ce1ddc245526f9f5c8437d5c0e28",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
