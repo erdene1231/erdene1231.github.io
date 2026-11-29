@@ -1,4 +1,4 @@
-import {dateKey} from './learning-model.js?v=102';
+import {dateKey} from './learning-model.js?v=118';
 import {validActivityDay} from './profile-progress.js?v=117';
 const datedToday=(stamp,today)=>typeof stamp==='string'&&Number.isFinite(Date.parse(stamp))&&dateKey(stamp)===today;
 export function todayProblemItems(rows,problems,today,base){

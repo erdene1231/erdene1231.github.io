@@ -1,9 +1,9 @@
-import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=117';
+import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=118';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-editorial')));
 import {priorityLevel} from './priority.js?v=52';
 import {validateTutorial} from './tutorial-model.js?v=112';
-import {drawArticle,typeset} from './tutorials.js?v=117';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=112';
+import {drawArticle,typeset} from './tutorials.js?v=118';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=118';
 import {readProblemEditorial,problemBackend} from './problem-backend.js?v=86';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=112';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};

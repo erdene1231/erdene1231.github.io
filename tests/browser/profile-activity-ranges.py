@@ -76,7 +76,7 @@ try:
             expect(period).to_have_value('365')
             expect(cells).to_have_count(365)
             expect(year).to_be_hidden()
-            expect(activity).to_contain_text('Огноогүй хуучин бодлого: 1.')
+            expect(activity).to_contain_text('Баталгаатай огноогүй бодолт: 1.')
             assert activity.locator('.learning-stat').first.inner_text()=='2\nОдоогийн streak'
             assert activity.locator('.learning-stat').nth(1).inner_text()=='2\nХамгийн урт streak'
             assert cells.last.get_attribute('data-date')=='2026-11-08'

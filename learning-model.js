@@ -50,8 +50,12 @@ export function dayCompletion(day, index, records, progress, checks = []) {
   return {missing, solved, understood, total: required.length,
     complete: !missing && solved === required.length && understood && day.checklist.every((_, i) => checks.includes(i))};
 }
-export function dateKey(date, timeZone = 'Asia/Ulaanbaatar') {
-  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {timeZone, year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(new Date(date)).map(p => [p.type, p.value]));
+const activityTimeZone = 'Asia/Ulaanbaatar';
+const makeDayFormatter = timeZone => new Intl.DateTimeFormat('en-CA', {timeZone, year:'numeric', month:'2-digit', day:'2-digit'});
+const activityDayFormatter = makeDayFormatter(activityTimeZone);
+export function dateKey(date, timeZone = activityTimeZone) {
+  const formatter = timeZone === activityTimeZone ? activityDayFormatter : makeDayFormatter(timeZone);
+  const parts = Object.fromEntries(formatter.formatToParts(new Date(date)).map(p => [p.type, p.value]));
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 export function addDays(key, n) { const d = new Date(key + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
@@ -61,12 +65,31 @@ export function withArchivedProblems(problems, progress) {
   const archived=Object.entries(progress).filter(([id,row])=>!known.has(id)&&['trying','solved'].includes(row.status)).map(([id])=>({id,title:'Идэвхгүй бодлого · '+id,rating:null,ratingKind:'unrated',tags:[],archived:true}));
   return problems.concat(archived);
 }
+// Stored activity dates are instants. Never use timezone-less, invalid or future dates.
+function recordedActivityDay(stamp, today) {
+  if (typeof stamp !== 'string') return null;
+  const day = /^(\d{4}-\d{2}-\d{2})[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}(?::?\d{2})?)$/i.exec(stamp)?.[1];
+  if (!day) return null;
+  const calendarDay = new Date(day + 'T00:00:00Z');
+  if (!Number.isFinite(calendarDay.valueOf()) || calendarDay.toISOString().slice(0,10) !== day) return null;
+  const epoch = Date.parse(stamp);
+  if (!Number.isFinite(epoch)) return null;
+  const key = dateKey(epoch);
+  return key <= today ? key : null;
+}
 export function buildStatistics(problems, progress, dates = {}, today = dateKey(new Date())) {
-  const solved = problems.filter(p => progress[p.id]?.status === 'solved'), trying = problems.filter(p => progress[p.id]?.status === 'trying');
+  const solved = [], trying = [], seen = new Set();
+  for (const p of problems) {
+    if (seen.has(p.id)) continue;
+    seen.add(p.id);
+    const status = progress[p.id]?.status;
+    if (status === 'solved') solved.push(p);
+    else if (status === 'trying') trying.push(p);
+  }
   const activity = new Map(), ratings = new Map(), tags = new Map(); let unknownDate = 0, unrated = 0;
   for (const p of solved) {
-    const stamp = dates[p.id]?.first_solved_at;
-    if (stamp && !Number.isNaN(Date.parse(stamp))) { const key = dateKey(stamp); activity.set(key, (activity.get(key) || 0) + 1); } else unknownDate++;
+    const key = recordedActivityDay(dates[p.id]?.first_solved_at, today);
+    if (key) activity.set(key, (activity.get(key) || 0) + 1); else unknownDate++;
     if (Number.isFinite(p.rating) && p.ratingKind !== 'unrated') { const key = p.ratingKind + '|' + p.rating; ratings.set(key, (ratings.get(key) || 0) + 1); } else unrated++;
     for (const tag of new Set(p.tags || [])) tags.set(tag, (tags.get(tag) || 0) + 1);
   }
@@ -75,10 +98,11 @@ export function buildStatistics(problems, progress, dates = {}, today = dateKey(
   let current = 0, key = activity.has(today) ? today : addDays(today, -1);
   while (activity.has(key)) { current++; key = addDays(key, -1); }
   const within = n => keys.filter(k => k >= addDays(today, 1-n) && k <= today).reduce((sum,k) => sum + activity.get(k), 0);
-  return {solved, trying, activity, ratings, tags, unrated, unknownDate, current, longest, last7: within(7), last30: within(30), last365: within(365)};
+  return {solved, trying, activity, ratings, tags, unrated, unknownDate, today, current, longest, last7: within(7), last30: within(30), last365: within(365)};
 }
 export function weekStatistics(stats, dates, start) {
-  const end = addDays(start, 7), inWeek = s => s && !Number.isNaN(Date.parse(s)) && dateKey(s) >= start && dateKey(s) < end;
+  const end = addDays(start, 7), today = stats.today ?? dateKey(new Date());
+  const inWeek = stamp => { const day = recordedActivityDay(stamp, today); return day !== null && day >= start && day < end; };
   const solved = stats.solved.filter(p => inWeek(dates[p.id]?.first_solved_at));
   const attempted = [...stats.solved, ...stats.trying].filter(p => inWeek(dates[p.id]?.first_attempted_at));
   const rated = solved.filter(p => Number.isFinite(p.rating) && p.ratingKind !== 'unrated');
