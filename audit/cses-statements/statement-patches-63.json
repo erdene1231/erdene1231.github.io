@@ -1,0 +1,1580 @@
+[
+  {
+    "id": "cses-1147",
+    "number": 643,
+    "ref": "1147",
+    "title": "Maximum Building I",
+    "source_url": "https://cses.fi/problemset/task/1147",
+    "source_html_sha256": "ae1d845eac676428103e3121fce96e0841b7773ded0a8b49b3196f14f5165767",
+    "statement": {
+      "id": "statement-cses-1147",
+      "levelKey": "beginner",
+      "order": 643,
+      "category": "Problem statement",
+      "title": "Хамгийн том барилга I",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ойн газрын зураг торон хүснэгтээр өгөгдөнө. Нүд бүр хоосон эсвэл модтой. Нэг ч мод тайрахгүйгээр ойн дотор байрлуулж болох, торны мөр ба баганын дагуу хязгаарлагдсан тэгш өнцөгт барилгын хамгийн их талбайг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд газрын зургийн хэмжээ $n,m$ өгөгдөнө. Дараагийн $n$ мөр тус бүр $m$ тэмдэгттэй. Хоосон нүдийг цэг (.), модтой нүдийг од (*) тэмдэглэнэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Барилгын боломжит хамгийн их талбайг хэвлэ. Хоосон нүд байхгүй бол талбай $0$."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,m\\le1000$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 7\n...*.*.\n.*.....\n.......\n......*\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "12\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Maximum Building I",
+                  "href": "https://cses.fi/problemset/task/1147"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Maximum Building I",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A forest map is a grid of empty or tree-covered cells. Find the largest rectangle of grid cells that can be used for a building without cutting down any trees."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the map dimensions $n,m$. Each of the next $n$ lines has $m$ characters: a dot (.) for an empty cell and an asterisk (*) for a tree."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the maximum building area. If there are no empty cells, the area is $0$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,m\\le1000$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 7\n...*.*.\n.*.....\n.......\n......*\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "12\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Maximum Building I",
+                      "href": "https://cses.fi/problemset/task/1147"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1147",
+      "sourceSha256": "ae1d845eac676428103e3121fce96e0841b7773ded0a8b49b3196f14f5165767",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1162",
+    "number": 644,
+    "ref": "1162",
+    "title": "Sorting Methods",
+    "source_url": "https://cses.fi/problemset/task/1162",
+    "source_html_sha256": "52d4a863ae777cb1acf3fbf196b7b616a2f9eb1e14bc49abc62d8ef749b0d61a",
+    "statement": {
+      "id": "statement-cses-1162",
+      "levelKey": "beginner",
+      "order": 644,
+      "category": "Problem statement",
+      "title": "Эрэмбэлэх аргууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1,2,\\ldots,n$ тоонуудын сэлгэмэл өгөгдөнө. Доорх дөрвөн аргыг тус тусад нь хэрэглэж, өгсөн сэлгэмлийг өсөх дарааллаар эрэмбэлэхэд хамгийн багадаа хэдэн үйлдэл шаардлагатайг ол."
+            },
+            {
+              "type": "ordered",
+              "items": [
+                "Зэргэлдээ хоёр элементийг сонгож байрыг нь соль.",
+                "Дурын хоёр элементийг сонгож байрыг нь соль.",
+                "Дурын нэг элементийг авч өөр байрлалд оруул.",
+                "Дурын нэг элементийг авч массивын эхэнд оруул."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд сэлгэмлийн урт $n$ өгөгдөнө. Хоёр дахь мөрөнд сэлгэмлийг илэрхийлэх $n$ бүхэл тоо байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Аргуудыг дээр жагсаасан дарааллаар хамгийн бага үйлдлийн дөрвөн тоог хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8\n7 8 2 6 5 1 3 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "20 6 5 6\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Sorting Methods",
+                  "href": "https://cses.fi/problemset/task/1162"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Sorting Methods",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A permutation of $1,2,\\ldots,n$ must be sorted in increasing order. For each of the four methods below, starting again from the input permutation, find the fewest operations needed."
+                },
+                {
+                  "type": "ordered",
+                  "items": [
+                    "Swap two adjacent entries.",
+                    "Swap any two entries.",
+                    "Remove one entry and insert it in a different position.",
+                    "Remove one entry and insert it at the front."
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the permutation length $n$. The second line contains the $n$ entries of the permutation."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print four minimum operation counts in the order the methods are listed."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8\n7 8 2 6 5 1 3 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "20 6 5 6\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Sorting Methods",
+                      "href": "https://cses.fi/problemset/task/1162"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1162",
+      "sourceSha256": "52d4a863ae777cb1acf3fbf196b7b616a2f9eb1e14bc49abc62d8ef749b0d61a",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1191",
+    "number": 645,
+    "ref": "1191",
+    "title": "Cyclic Array",
+    "source_url": "https://cses.fi/problemset/task/1191",
+    "source_html_sha256": "86264d7c4e73f2fb328631237e71ba018eb5d59ffbf2af2d8e3f2bb3eea4090a",
+    "statement": {
+      "id": "statement-cses-1191",
+      "levelKey": "beginner",
+      "order": 645,
+      "category": "Problem statement",
+      "title": "Цагираг массив",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ эерэг элементтэй массивыг цагираг гэж үзнэ: сүүлийн болон эхний элемент зэргэлдээ. Массивыг нийлбэр нь тус бүр $k$-аас ихгүй залгаа, хоосон биш хэсгүүдэд хуваа. Хэсэг нь массивын төгсгөлөөс эхлэл рүү үргэлжилж болно. Бүх элемент яг нэг хэсэгт багтах ёстой. Хамгийн цөөндөө хэдэн хэсэг хэрэгтэйг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд $n,k$ хоёр бүхэл тоо өгөгдөнө. Дараагийн мөрөнд массивын $n$ элемент $x_1,x_2,\\ldots,x_n$ байна. Нэг ч элемент $k$-аас хэтрэхгүй тул хуваах боломж үргэлж бий."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хэсгийн хамгийн бага тоог нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$, $1\\le k\\le10^{18}$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 5\n2 2 2 1 3 1 2 1\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: Массив цагираг тул $[2,2,1]$, $[3,1]$, $[2,1,2]$ гэсэн гурван хэсэгт хувааж болно."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Cyclic Array",
+                  "href": "https://cses.fi/problemset/task/1191"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Cyclic Array",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "An array of $n$ positive values is cyclic: its last and first entries are neighbors. Partition it into non-empty contiguous subarrays of sum at most $k$. A part may cross from the end back to the beginning. Every entry must lie in exactly one part. Find the minimum number of parts."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line contains $n,k$. The next line gives the $n$ entries $x_1,x_2,\\ldots,x_n$. No entry exceeds $k$, so a valid partition always exists."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one integer: the minimum number of parts."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$, $1\\le k\\le10^{18}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 5\n2 2 2 1 3 1 2 1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: The cyclic array can be split into $[2,2,1]$, $[3,1]$, and $[2,1,2]$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Cyclic Array",
+                      "href": "https://cses.fi/problemset/task/1191"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1191",
+      "sourceSha256": "86264d7c4e73f2fb328631237e71ba018eb5d59ffbf2af2d8e3f2bb3eea4090a",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2414",
+    "number": 646,
+    "ref": "2414",
+    "title": "List of Sums",
+    "source_url": "https://cses.fi/problemset/task/2414",
+    "source_html_sha256": "71302fc51fb10a0040de5a9f225cf32c117541587977089625d1de3c84897c3c",
+    "statement": {
+      "id": "statement-cses-2414",
+      "levelKey": "beginner",
+      "order": 646,
+      "category": "Problem statement",
+      "title": "Хос нийлбэрүүдийн жагсаалт",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$A$ жагсаалт $n$ эерэг бүхэл тоотой. $B$ жагсаалтад $A$-ийн ялгаатай байрлалын эрэмбэгүй хос бүрийн нийлбэр байна. Ижил нийлбэр олон хосоос гарвал $B$-д тус бүрийг нь хадгална. Өгсөн $B$-г үүсгэх $A$ жагсаалтыг сэргээ."
+            },
+            {
+              "type": "p",
+              "text": "Жишээлбэл, $A=[1,2,3]$ бол $B=[3,4,5]$, харин $A=[1,3,3,3]$ бол $B=[4,4,4,6,6,6]$."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд $A$ жагсаалтын хэмжээ $n$ өгөгдөнө. Дараагийн мөрөнд $B$-ийн $\\frac{n(n-1)}{2}$ бүхэл тоо байна. $1$-ээс $k$ хүртэлх утгуудаас бүрдэх эх жагсаалт $A$ оршин байх нь баталгаатай. $k$ утгыг оролтоор тусад нь өгөхгүй."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$A$ жагсаалтын $n$ бүхэл тоог дурын дарааллаар хэвлэ. Олон зөв жагсаалт байвал алийг нь ч хэвлэж болно."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$3\\le n\\le100$, $1\\le k\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n4 4 4 6 6 6\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1 3 3 3\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: Энэ жишээнд $[1,3,3,3]$ болон $[2,2,2,4]$ жагсаалтын аль аль нь зөв."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: List of Sums",
+                  "href": "https://cses.fi/problemset/task/2414"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "List of Sums",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "List $A$ has $n$ positive integers. List $B$ contains one sum for each unordered pair of different positions in $A$. If several pairs give the same sum, all copies remain in $B$. Reconstruct an $A$ that yields the given $B$."
+                },
+                {
+                  "type": "p",
+                  "text": "For example, $A=[1,2,3]$ gives $B=[3,4,5]$, while $A=[1,3,3,3]$ gives $B=[4,4,4,6,6,6]$."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the size $n$ of $A$. The next line contains the $\\frac{n(n-1)}{2}$ integers in $B$. A corresponding list $A$ with all values from $1$ to $k$ is guaranteed to exist. The value $k$ is not a separate input field."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the $n$ entries of $A$ in any order. If multiple valid lists exist, any one is accepted."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$3\\le n\\le100$, $1\\le k\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n4 4 4 6 6 6\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1 3 3 3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: In the sample, either $[1,3,3,3]$ or $[2,2,2,4]$ is accepted."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: List of Sums",
+                      "href": "https://cses.fi/problemset/task/2414"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2414",
+      "sourceSha256": "71302fc51fb10a0040de5a9f225cf32c117541587977089625d1de3c84897c3c",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3215",
+    "number": 647,
+    "ref": "3215",
+    "title": "Bouncing Ball Steps",
+    "source_url": "https://cses.fi/problemset/task/3215",
+    "source_html_sha256": "ced5ec4ad409a54d841c868d18f417caeab21561b20c47d8782138d3d89b02c3",
+    "statement": {
+      "id": "statement-cses-3215",
+      "levelKey": "beginner",
+      "order": 647,
+      "category": "Problem statement",
+      "title": "Ойх бөмбөгийн алхмууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n\\times m$ торны зүүн дээд нүднээс бөмбөг баруун доош диагоналиар хөдөлж эхэлнэ. Мөрүүд $1,2,\\ldots,n$, баганууд $1,2,\\ldots,m$ дугаартай. Алхам бүрд бөмбөг нэг нүдээр диагоналиар шилжинэ. Хилд хүрмэгц тухайн хилд перпендикуляр чиглэлийн бүрэлдэхүүн нь эсрэг болно. Буланд хүрвэл хоёр бүрэлдэхүүн зэрэг эсрэг болно. Яг $k$ алхмын дараах мөр, багана болон нийт хэдэн удаа чиглэл өөрчлөгдсөнийг ол. Буланд ойхыг нэг чиглэл өөрчлөлт гэж тоолно. Эхлэх байрлалыг ойсон гэж тооцохгүй."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд тестийн тоо $t$ өгөгдөнө. Дараагийн $t$ мөр бүрд торны хэмжээ $n,m$ ба алхмын тоо $k$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тест бүрд бөмбөгийн мөр, багана, нийт чиглэл өөрчлөлтийн тоог энэ дарааллаар гурван бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le t\\le1000$, $2\\le n,m\\le10^9$, $0\\le k\\le10^{18}$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "6\n3 4 0\n3 4 1\n3 4 2\n3 4 3\n3 4 4\n42 1337 123456789\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1 1 0\n2 2 0\n3 3 1\n2 4 2\n1 3 3\n34 300 3101295\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Bouncing Ball Steps",
+                  "href": "https://cses.fi/problemset/task/3215"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Bouncing Ball Steps",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A ball starts in the top-left cell of an $n\\times m$ grid and heads diagonally down and right. Rows are numbered $1,2,\\ldots,n$ and columns $1,2,\\ldots,m$. Each step takes it one diagonal cell away. When it reaches a border, the direction perpendicular to that border reverses. At a corner, both components reverse together. Find the ball’s position and total direction changes after exactly $k$ steps. A corner bounce counts as one direction change. The starting position does not count as a bounce."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the test count $t$. Each of the next $t$ lines gives the grid dimensions $n,m$ and the step count $k$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each test, print three integers in order: the ball’s row, column, and the number of direction changes."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le t\\le1000$, $2\\le n,m\\le10^9$, $0\\le k\\le10^{18}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "6\n3 4 0\n3 4 1\n3 4 2\n3 4 3\n3 4 4\n42 1337 123456789\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1 1 0\n2 2 0\n3 3 1\n2 4 2\n1 3 3\n34 300 3101295\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Bouncing Ball Steps",
+                      "href": "https://cses.fi/problemset/task/3215"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3215",
+      "sourceSha256": "ced5ec4ad409a54d841c868d18f417caeab21561b20c47d8782138d3d89b02c3",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3216",
+    "number": 648,
+    "ref": "3216",
+    "title": "Bouncing Ball Cycle",
+    "source_url": "https://cses.fi/problemset/task/3216",
+    "source_html_sha256": "6a3e04959e32d03ca94335e4f1c0a35425cc1f54ab5c62e52700eca4e8e364bc",
+    "statement": {
+      "id": "statement-cses-3216",
+      "levelKey": "beginner",
+      "order": 648,
+      "category": "Problem statement",
+      "title": "Ойх бөмбөгийн бүтэн мөчлөг",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n\\times m$ торны зүүн дээд нүднээс бөмбөг баруун доош диагоналиар хөдөлж эхэлнэ. Мөрүүд $1,2,\\ldots,n$, баганууд $1,2,\\ldots,m$ дугаартай. Алхам бүрд бөмбөг нэг нүдээр диагоналиар шилжинэ. Хилд хүрмэгц тухайн хилд перпендикуляр чиглэлийн бүрэлдэхүүн нь эсрэг болно. Буланд хүрвэл хоёр бүрэлдэхүүн зэрэг эсрэг болно. Эхлэх нүдэндээ анх буцаж ирэх хүртэл хэдэн алхам хийхийг, энэ хугацаанд эхлэх нүдийг оролцуулаад хэдэн ялгаатай нүдээр дайрахыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд тестийн тоо $t$ өгөгдөнө. Дараагийн $t$ мөр бүрд торны хэмжээ $n,m$ байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тест бүрд эхлэх нүдэнд анх буцаж ирэх хүртэлх алхмын тоо болон дайрсан ялгаатай нүдний тоог хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le t\\le1000$, $2\\le n,m\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n3 4\n2 2\n19 18\n42 1337\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "12 6\n2 2\n612 171\n109552 28077\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Bouncing Ball Cycle",
+                  "href": "https://cses.fi/problemset/task/3216"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Bouncing Ball Cycle",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A ball starts in the top-left cell of an $n\\times m$ grid and heads diagonally down and right. Rows are numbered $1,2,\\ldots,n$ and columns $1,2,\\ldots,m$. Each step takes it one diagonal cell away. When it reaches a border, the direction perpendicular to that border reverses. At a corner, both components reverse together. Find the number of steps until its first return to the starting cell, and how many different cells it visits through that return, including the starting cell."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the test count $t$. Each of the next $t$ lines specifies grid dimensions $n,m$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each test, print the step count for the first return and the number of distinct cells visited."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le t\\le1000$, $2\\le n,m\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n3 4\n2 2\n19 18\n42 1337\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "12 6\n2 2\n612 171\n109552 28077\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Bouncing Ball Cycle",
+                      "href": "https://cses.fi/problemset/task/3216"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3216",
+      "sourceSha256": "6a3e04959e32d03ca94335e4f1c0a35425cc1f54ab5c62e52700eca4e8e364bc",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
