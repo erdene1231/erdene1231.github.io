@@ -11,7 +11,8 @@ import {loadLearningContent,bodyHash} from './learning-model.js?v=118';
 import {algorithmDemo} from './algorithm-demos.js?v=52';
 import {segmentTreeDemo} from './segment-tree-demo.js?v=52';
 import {levels,levelNames,validateTutorial,view} from './tutorial-model.js?v=112';
-import {setupTutorialEditor} from './tutorial-editor.js?v=121';
+import {setupTutorialEditor} from './tutorial-editor.js?v=123';
+import {mountPrerequisiteMap} from './tutorial-prerequisite-map.js?v=123';
 const $=id=>document.getElementById(id);
 export const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
 let mathLoader=null,mathQueue=Promise.resolve();
@@ -87,8 +88,9 @@ export function setupTutorials(ctx){
  const lessonSeed=requiresOnline?Promise.resolve([]):fetch('./tutorials.json?v=24').then(r=>{if(!r.ok)throw new Error('Tutorials ачаалсангүй.');return r.json();}).then(d=>d.tutorials);
  const contentReady=requiresOnline?Promise.resolve([fallbackContent,[]]):Promise.all([loadLearningContent().catch(()=>fallbackContent),lessonSeed]);let acceptTurn=0;
 
- let topics=[],current=null,renderTurn=0,resultTurn=0,loadTurn=0,lang=siteLanguage(),readingMode='full',activePart=0,requestedPart,onlineReady=false,hasLive=false,editor,mediaAccountId=ctx.user()?.id||null;
+ let topics=[],publicPrerequisiteTopics=[],current=null,renderTurn=0,resultTurn=0,loadTurn=0,lang=siteLanguage(),readingMode='full',activePart=0,requestedPart,onlineReady=false,hasLive=false,editor,mediaAccountId=ctx.user()?.id||null;
  try{const readLang=localStorage.getItem('erdene:tutorial-language');if(['mn','en'].includes(readLang))lang=readLang;}catch{}$('tutorial-language').value=lang;
+ const prerequisiteMap=mountPrerequisiteMap($('tutorial-source-credit'));prerequisiteMap(publicPrerequisiteTopics,lang);
  try{readingMode=localStorage.getItem('erdene:tutorial-reading-mode')==='step'?'step':'full';}catch{}$('tutorial-reading-mode').value=readingMode;
  const tr=(mn,en)=>lang==='en'?en:mn;
  // Compact and touch readers use an explicitly collapsible contents panel.
@@ -147,7 +149,10 @@ export function setupTutorials(ctx){
   const valid=await Promise.all(rows.map(async row=>{let body=row.body;const edition=content.editions.editions[body.id];if(edition&&body.contentEdition!==edition.body.contentEdition){try{if(edition.baseHashes.includes(await bodyHash(body)))body=edition.body;}catch{}}
    try{const t=validateTutorial(body);return {...t,revision:row.revision||0,searchText:JSON.stringify(t).toLowerCase()};}catch{return null;}
   }));if(turn!==acceptTurn)return;const input=valid.filter(Boolean);if(!input.length&&!authoritative)throw new Error('Published tutorial олдсонгүй.');
-  topics=orderTutorials(input,content.curriculum.order);ctx.learning()?.setTopics(topics);
+  topics=orderTutorials(input,content.curriculum.order);
+  const publishedIds=authoritative?new Set(rows.filter(row=>row.published!==false).map(row=>row.body.id)):null;
+  publicPrerequisiteTopics=publishedIds?topics.filter(t=>publishedIds.has(t.id)&&t.published!==false):[];
+  ctx.learning()?.setTopics(topics);
   const old=$('tutorial-category').value,all=node('option',tr('Бүх бүлэг','All categories'));all.value='';$('tutorial-category').replaceChildren(all);for(const c of new Set(topics.map(t=>t.category).filter(Boolean))){const option=node('option',categoryName(c));option.value=c;$('tutorial-category').append(option);}$('tutorial-category').value=[...$('tutorial-category').options].some(o=>o.value===old)?old:'';editor?.refresh();route();
  }
  const listActive=()=>!current&&/^#tutorial(?:s$|\/)/.test(location.hash);
@@ -155,6 +160,7 @@ export function setupTutorials(ctx){
   // Status/catalog refreshes also fire on the home page, problem details and reader.
   // The browser route rebuilds the current list when opened; never render it hidden.
   if(!listActive())return;
+  prerequisiteMap(publicPrerequisiteTopics,lang);
   const words=$('tutorial-search').value.trim().toLowerCase().split(/\s+/).filter(Boolean),category=$('tutorial-category').value,level=$('tutorial-level').value;
   const matches=topics.filter(t=>(!category||t.category===category)&&(!level||t.levelKey===level)&&(!$('tutorial-priority-filter').value||priorityLevel(t)===$('tutorial-priority-filter').value)&&words.every(w=>t.searchText.includes(w)));
   $('tutorial-count').textContent=matches.length+' / '+topics.length+tr(' хичээл',' tutorials');
