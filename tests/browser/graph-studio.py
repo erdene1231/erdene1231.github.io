@@ -773,6 +773,56 @@ def force_mode(page,base):
             'Force pins follow renumbering and undo, export flushes the displayed preview, manual mode stays still']
 
 
+def center_force_tree(page,base):
+    # Same branches and root as the user's screenshot, with the displayed
+    # vertices approximately reconstructed in the 0–100 coordinate frame.
+    page.goto(base+'/graph-studio.html')
+    points=[(38,53),(31,16),(17,40),(47,35),(46,66),(24,61),(34,64),
+            (62,47),(67,75),(45,80),(32,87),(57,88),(54,73)]
+    edges=[(1,2),(1,0),(0,6),(6,5),(1,3),(3,4),(4,9),(9,10),(3,7),(7,8),(8,11),(11,12)]
+    graph={'type':'diagram','kind':'tree','nodes':[{'id':str(i),'label':str(i),'x':x,'y':y}
+          for i,(x,y) in enumerate(points)],'edges':[[str(a),str(b)] for a,b in edges]}
+    graph['nodes'][1]['annotation']='Үндэс'
+    upload_json(page,graph)
+    work=page.locator('.gs-workspace')
+    canvas=work.locator('.gs-canvas')
+    btn=lambda name:work.get_by_role('button',name=name,exact=True)
+    pins=canvas.locator('[data-force-fixed]')
+    released=btn('Бүх оройг суллах')
+    expect(released).to_be_hidden()
+    btn('Force').click()
+    btn('+ Ирмэг').click()  # Freeze the asymmetrical preview as if drawn manually.
+    btn('Сонгох').click()
+    btn('Олон сонгох').click()
+    for i in range(len(points)):
+        work.locator(f'input[data-selection-key="n{i}"]').check()
+    btn('Байрлал тогтоох').click()
+    expect(pins).to_have_count(len(points))
+    expect(released).to_be_visible()
+    before=save_json(page)
+    start_center=min(n['x'] for n in before['nodes'])/2+max(n['x'] for n in before['nodes'])/2
+    assert abs(start_center-50)>2, start_center
+    released.click()
+    expect(work).to_have_attribute('data-force-running','true')
+    expect(work).not_to_have_attribute('data-force-running','true',timeout=3500)
+    expect(pins).to_have_count(0)
+    expect(released).to_be_hidden()
+    after=save_json(page)
+    for axis in ['x','y']:
+        vals=[n[axis] for n in after['nodes']]
+        assert abs((min(vals)+max(vals))/2-50)<0.03, vals
+    assert after['edges']==graph['edges']
+    assert after['nodes'][1]['annotation']=='Үндэс'
+    assert after['nodes']!=before['nodes']
+    canvas.press('Control+z')
+    assert save_json(page)==before
+    expect(pins).to_have_count(len(points))
+    canvas.press('Control+Shift+z')
+    assert save_json(page)==after
+    expect(pins).to_have_count(0)
+    return ['real screenshot tree centers after release all; Undo restores all pins and exact former positions']
+
+
 def main():
     server = http.server.ThreadingHTTPServer(
         ('127.0.0.1', 0), functools.partial(QuietServer, directory=str(REPO)))
@@ -807,6 +857,7 @@ def main():
             page.set_viewport_size({'width':1200,'height':860})
             cases += coordinate_domain(page,base)
             cases += force_mode(page,base)
+            cases += center_force_tree(page,base)
             assert not errors, errors
             browser.close()
             print(json.dumps(cases, ensure_ascii=False))

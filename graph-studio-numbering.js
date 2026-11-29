@@ -1,4 +1,4 @@
-import {graphPoint} from './graph-studio-layout.js?v=108';
+import {graphPoint} from './graph-studio-layout.js?v=111';
 
 const numericId = id => /^[0-9]+$/.test(id) ? BigInt(id) : null;
 

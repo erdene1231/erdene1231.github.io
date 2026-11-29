@@ -1,8 +1,8 @@
 // The public workspace and the tutorial dialog edit the same diagram document.
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=103';
-import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=108';
-import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=108';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=109';
+import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=111';
+import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=111';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=111';
 
 const clone = value => structuredClone(value);
 const bounded = p => Math.round(Math.min(100, Math.max(0,p))*100)/100;
@@ -84,8 +84,14 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
     renderList();inspect();paint();}
   const force=button('Force',()=>setForceMode(!forceMode));
   force.setAttribute('aria-pressed','false');
-  force.title='Оройнууд бие биеэ түлхэж, холбогдсон оройнууд таталцана. Чирж тавих эсвэл дарахад орой тогтоно.';
-  tools.append(force);
+  force.title='Графыг төвд, боломжтой үед тэгш хэмтэй байрлуулна. Орой дээр дарж тогтоох эсвэл суллана.';
+  const releaseAll=button('Бүх оройг суллах',()=>{
+    finishForce();const previous=snapshot();fixed.clear();paint();force.focus({preventScroll:true});startForce(true,false,previous);
+    say('Бүх оройн тогтоолтыг суллав. Force графыг дахин төвлөрүүлнэ.');
+  });
+  releaseAll.hidden=true;
+  releaseAll.title='Тогтоосон бүх оройг суллаж, графыг дахин төвлөрүүлэх';
+  tools.append(force,releaseAll);
   const layout=tag('select'),layoutLabel=tag('label','gs-layout');
   layoutLabel.append(tag('span','','Байрлал'),layout);tools.append(layoutLabel);
   layout.add(new Option('Сонгох…',''));layout.add(new Option('Тойргоор','circle'));layout.add(new Option('Модны түвшнээр','tree'));
@@ -169,8 +175,8 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   function say(s){status.textContent=s;}
   function choose(m){if(m==='edge'||m==='node')finishForce();mode=m;first=null;if(m!=='select'&&multi)setMulti(false);for(const [k,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(k===m));stage.dataset.mode=m;say(help[m]);paint();}
   function snapshot(){return {graph:clone(graph),fixed:[...fixed],forceSession};}
-  function remember(field=null){
-    const now=Date.now();if(!field||field!==lastField||now-lastTime>1200){past.push(snapshot());if(past.length>40)past.shift();}
+  function remember(field=null,previous=null){
+    const now=Date.now();if(!field||field!==lastField||now-lastTime>1200){past.push(previous??snapshot());if(past.length>40)past.shift();}
     lastTime=now;lastField=field;future=[];updateHistory();
   }
   function record(field=null){finishForce();remember(field);}
@@ -225,7 +231,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
     if(value&&mode!=='select')choose('select');
     inspect();paint();
     if(value)startForce();
-    say(value?'Force асаалттай. Орой дээр дарж тогтоох, дахин дарж суллах боломжтой. Чирж тавьсан орой тогтоно.':'Force унтарлаа. Одоогийн байрлалыг хэвээр үлдээлээ.');
+    say(value?'Force графыг төвд, боломжтой үед тэгш хэмтэй байрлуулна. Орой дээр дарж тогтоох эсвэл суллана. Чирж тавьсан орой тогтоно.':'Force унтарлаа. Одоогийн байрлалыг хэвээр үлдээлээ.');
   }
   function finishForce(notify=true){
     if(!motion)return;
@@ -236,14 +242,14 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
       const old=graphPoint(n,i,graph.nodes.length),at=state.preview[i],x=bounded(at.x),y=bounded(at.y);
       if(Math.hypot(at.x-old.x,at.y-old.y)>.005&&(x!==old.x||y!==old.y))updates.push([n,x,y]);
     });
-    if(updates.length&&state.independent)remember();
+    if(updates.length&&state.independent)remember(null,state.previous);
     updates.forEach(([n,x,y])=>Object.assign(n,{x,y}));
     if(notify&&updates.length)commit();else{updateHistory();if(notify)paint();}
   }
-  function startForce(independent=true,live=false){
+  function startForce(independent=true,live=false,previous=null){
     if(!forceMode||graph.nodes.length<2||graph.nodes.every(n=>fixed.has(n.id)))return;
-    const {w,h}=graphFrame(),sim=createForceLayout(graph,w,h);
-    motion={sim,preview:sim.read(),independent,live,steps:0,last:0,tail:0};
+    const {w,h}=graphFrame(),sim=createForceLayout(graph,w,h,{geometric:!live});
+    motion={sim,preview:sim.read(),independent,live,previous,steps:0,last:0,tail:0};
     root.dataset.forceRunning='true';updateHistory();
     forceFrame=requestAnimationFrame(tickForce);
   }
@@ -261,7 +267,11 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
         run.sim.step(pinned,heat);run.sim.step(pinned,heat);run.steps+=2;
         run.preview=run.sim.read();
       }else{
-        if(!run.tail){run.target=run.sim.uncross();run.origin=run.preview;}
+        if(!run.tail){
+          run.origin=run.preview;
+          const aim=run.sim.settledTarget();
+          if(aim.some((p,i)=>Math.hypot(p.x-run.origin[i].x,p.y-run.origin[i].y)>.01))run.target=aim;
+        }
         if(!run.target||run.tail===7){finishForce();return;}
         const t=++run.tail/7,p=t*t*(3-2*t);
         run.preview=run.origin.map(({x,y},i)=>({x:x+(run.target[i].x-x)*p,y:y+(run.target[i].y-y)*p}));
@@ -276,7 +286,8 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
     ids.forEach(id=>next?fixed.add(id):fixed.delete(id));
     paint();
     if(!next)startForce();
-    say(next?'Оройн байрлалыг тогтоолоо. Дахин дарахад суллана.':'Оройн байрлалыг суллалаа.');
+    say(next?(fixed.size===graph.nodes.length?'Бүх орой тогтсон. Төвлөрүүлэх бол «Бүх оройг суллах»-ыг дарна уу.':
+      'Оройн байрлалыг тогтоолоо. Дахин дарахад суллана.'):'Оройн байрлалыг суллалаа.');
   }
   function addAtView(x,y){
     if(x<-.008||y<-.008||x>1.008||y>1.008){say('Хүрээ дотор дарж орой нэмнэ үү (X, Y: 0–100).');return;}
@@ -391,7 +402,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
       const reset=button('↺',()=>apply(undefined));reset.setAttribute('aria-label',title+' анхны өнгө');lab.append(swatch);row.append(lab,hex,reset);ins.append(row);
     };
     const title=s=>ins.append(tag('h3','',s));
-    if(!total()){title('Граф зурах');ins.append(tag('p','gs-muted','Самбараас эсвэл жагсаалтаас сонгоорой. Олон элемент сонгоод өнгө, чиглэл, байрлалыг хамтад нь өөрчилж болно.'),tag('p','gs-muted','Force нь оройнуудыг түлхэж, холбогдсон оройнуудыг татан байрлуулна. Бүх огтлолцлыг арилгах боломжгүй байж болно.'));return;}
+    if(!total()){title('Граф зурах');ins.append(tag('p','gs-muted','Самбараас эсвэл жагсаалтаас сонгоорой. Олон элемент сонгоод өнгө, чиглэл, байрлалыг хамтад нь өөрчилж болно.'),tag('p','gs-muted','Force нь графыг төвд, боломжтой үед тэгш хэмтэй байрлуулна. Тогтоосон орой хөдөлдөггүй.'));return;}
     if(nodes.length){
       const n=nodes[0];title(nodes.length===1?'Орой · '+n.id:nodes.length+' оройн тохиргоо');coordinateFields(nodes);
       if(nodes.length===1){
@@ -465,6 +476,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
       nodeLayer.append(g);if(n.annotation)textLabel(labels,n.annotation,p.x+(n.annotationDx||0),p.y+(n.annotationDy??-35),n.annotationColor||'#9fcad8',{'data-note':n.id});
     });
     figure.replaceChildren(content,nodeLayer,labels);renderCamera();readCoordinates();
+    releaseAll.hidden=!forceMode||!fixed.size;
     ins.querySelector('[data-force-pin]')?.setAttribute('aria-pressed',String([...selectedNodes].every(id=>fixed.has(id))));
     count.textContent=graph.nodes.length+' орой · '+graph.edges.length+' ирмэг';
   }
