@@ -1,11 +1,11 @@
-import {MAX_GRAPH_NODES} from './graph-limits.js?v=129';
+import {MAX_GRAPH_NODES,MAX_ARTBOARD_NODES} from './graph-limits.js?v=130';
 // Contest input only; never evaluates code, never changes the open graph itself.
 const integer = value => /^\d{1,3}$/.test(value) ? Number(value) : NaN;
 const round = value => Math.round(value * 100) / 100;
 const MAX_CHARS = 16000;
 const split = line => line.split(/\s+/);
 
-export function parseWeightedEdgeList(text, {base=1,directed=false,custom='auto'}={}) {
+export function parseWeightedEdgeList(text, {base=1,directed=false,custom='auto',artboard=false}={}) {
  if(typeof text!=='string'||text.length>MAX_CHARS)throw Error('Оролтын хэмжээ хэтэрсэн.');
  if(base!==0&&base!==1)throw Error('Дугаарлалтыг 0 эсвэл 1-ээс эхлүүлнэ.');
  if(!['auto','vertices','weights','ignore'].includes(custom))throw Error('Утгын мөрийн тохиргоо буруу.');
@@ -16,9 +16,10 @@ export function parseWeightedEdgeList(text, {base=1,directed=false,custom='auto'
   if(body)lines.push({body,number:i+1,custom:comment>=0&&/^\s*custom(?:[\s:]|$)/i.test(raw.slice(comment+2))});
  }
  const header=lines.length?split(lines.shift().body):[];
- const n=integer(header[0]),m=header.length===1?null:integer(header[1]);
- if(![1,2].includes(header.length)||!Number.isInteger(n)||n<1||n>MAX_GRAPH_NODES||(m!==null&&(!Number.isInteger(m)||m<0||m>100))){
-  throw Error('Эхний мөрөнд n эсвэл n m бичнэ. n: 1–32, m: 0–100.');
+ const n=integer(header[0]),m=header.length===1?null:integer(header[1]),large=artboard===true;
+ const limit=large?MAX_ARTBOARD_NODES:MAX_GRAPH_NODES;
+ if(![1,2].includes(header.length)||!Number.isInteger(n)||n<1||n>limit||(m!==null&&(!Number.isInteger(m)||m<0||m>100))){
+  throw Error(large?'Эхний мөрөнд n эсвэл n m бичнэ. n: 1–64, m: 0–100.':'Эхний мөрөнд n эсвэл n m бичнэ. n: 1–32, m: 0–100.');
  }
  const endpoints=(fields)=>{
   const a=integer(fields[0]),b=integer(fields[1]);
@@ -45,9 +46,12 @@ export function parseWeightedEdgeList(text, {base=1,directed=false,custom='auto'
  }else if(lines.length>100){
   throw Error('Нэг графд 100 хүртэл ирмэг оруулна.');
  }
+ const cols=Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols);
+ const spread=(i,count)=>count===1?50:8+84*i/(count-1);
  const nodes=Array.from({length:n},(_,i)=>{
   const a=2*Math.PI*i/n-Math.PI/2,r=n>1?38:0,id=String(i+base);
-  return {id,label:id,x:round(50+r*Math.cos(a)),y:round(50+r*Math.sin(a)),...(use==='vertices'&&i<values.length?{annotation:values[i]}:{})};
+  const [x,y]=large&&n>MAX_GRAPH_NODES?[spread(i%cols,cols),spread(Math.floor(i/cols),rows)]:[50+r*Math.cos(a),50+r*Math.sin(a)];
+  return {id,label:id,x:round(x),y:round(y),...(use==='vertices'&&i<values.length?{annotation:values[i]}:{})};
  });
  const edges=[],edgeStyles=[];
  for(const [i,{body,number}] of lines.entries()){
@@ -60,5 +64,5 @@ export function parseWeightedEdgeList(text, {base=1,directed=false,custom='auto'
   if(label?.length>100)throw Error(number+'-р мөр: жин эсвэл шошго хэт урт.');
   edges.push(pair.map(String));edgeStyles.push(label?{label}:{});
  }
- return {type:'diagram',kind:'graph',nodes,edges,...(edgeStyles.some(e=>e.label)?{edgeStyles}:{}),...(directed===true?{directed:true}:{})};
+ return {type:'diagram',kind:'graph',nodes,edges,...(edgeStyles.some(e=>e.label)?{edgeStyles}:{}),...(directed===true?{directed:true}:{}),...(large?{artboard:{width:1200,height:800,fontSize:16}}:{})};
 }

@@ -1,11 +1,11 @@
-import {MAX_GRAPH_NODES} from './graph-limits.js?v=129';
+import {MAX_GRAPH_NODES,maxGraphNodes} from './graph-limits.js?v=130';
 import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=129';
 import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=129';
 // The public workspace and the tutorial dialog edit the same diagram document.
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=103';
 import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=111';
 import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=111';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=129';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=130';
 import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=129';
 import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=129';
 
@@ -269,7 +269,9 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   function startForce(independent=true,live=false,previous=null){
     if(graph.shapesOnly)return;
     if(!forceMode||graph.nodes.length<2||graph.nodes.every(n=>fixed.has(n.id)))return;
-    const {w,h}=graphFrame(),sim=createForceLayout(graph,w,h,{geometric:!live});
+    // Large, explicitly positioned artboards use the bounded live solver,
+    // not the more expensive search for a preset geometric arrangement.
+    const {w,h}=graphFrame(),sim=createForceLayout(graph,w,h,{geometric:!live&&graph.nodes.length<=MAX_GRAPH_NODES});
     motion={sim,preview:sim.read(),independent,live,previous,steps:0,last:0,tail:0};
     root.dataset.forceRunning='true';updateHistory();
     forceFrame=requestAnimationFrame(tickForce);
@@ -353,7 +355,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
     newNode(snapTo(bounded(x*100)),snapTo(bounded(y*100)));
   }
   function newNode(x,y) {
-    if(graph.nodes.length>=MAX_GRAPH_NODES){say('Нэг графд 32 хүртэл орой нэмж болно.');return;}
+    if(graph.nodes.length>=maxGraphNodes(graph)){say(graph.artboard?'Самбарт 64 хүртэл орой нэмж болно.':'Нэг графд 32 хүртэл орой нэмж болно.');return;}
     const id=nextGraphNodeId(graph.nodes);
     if(id===null){say('Дараагийн оройн дугаар 50 тэмдэгтээс хэтэрсэн тул нэмэх боломжгүй.');return;}
     record();graph.nodes.push({id,label:id,x:bounded(x),y:bounded(y)});
@@ -478,6 +480,10 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
     const title=s=>ins.append(tag('h3','',s));
     if(!total()){
       artboardControls(ins,graph.artboard?{...graph.artboard}:null,(value,control,rebuild)=>{
+        if(!value&&graph.nodes.length>MAX_GRAPH_NODES){
+          control.checked=true;
+          say('32-оос олон оройтой графт тогтмол харьцаатай самбар шаардлагатай.');return;
+        }
         record(control);
         setKey(graph,'artboard',value?{...value}:undefined);if(rebuild)inspect();commit();
         if(rebuild)ins.querySelector('.gs-artboard-fields input[type=checkbox]')?.focus();
