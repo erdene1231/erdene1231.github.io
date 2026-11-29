@@ -50,3 +50,7 @@
 .grid-controls .grid-selection-status {min-height:24px;margin:8px 0;color:var(--muted);}
 .grid-files label {max-width:100%;}
 .grid-files input {max-width:100%;}
+
+html[data-theme=dark] .editor-block :is(textarea,input,select),
+html[data-theme=dark] .block-rich-input {background:var(--dark-control)}
+html[data-theme=dark] :is(.inline-toolbar,.recovery-version) button[aria-pressed=true] {background:var(--green);color:var(--on-accent);border-color:var(--green)}
