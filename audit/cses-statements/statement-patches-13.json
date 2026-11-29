@@ -1,0 +1,1812 @@
+[
+  {
+    "id": "cses-1636",
+    "number": 343,
+    "ref": "1636",
+    "title": "Coin Combinations II",
+    "source_url": "https://cses.fi/problemset/task/1636",
+    "source_html_sha256": "b5c6cb85b127445ba2cad51adb0aedbeb4bb6b247508b7f72d41c28aebd194e8",
+    "statement": {
+      "id": "statement-cses-1636",
+      "levelKey": "beginner",
+      "order": 343,
+      "category": "Problem statement",
+      "title": "Зоосны хослолууд II",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ өөр эерэг бүхэл нэрлэсэн үнэтэй зоос өгөгдөнө. Төрөл бүрээс хүссэн тоогоор ашиглаж болно. Нийт үнэ нь яг $x$ болох зоосны сонголтуудыг тоол. Нэрлэсэн үнэ бүрээс авсан зоосны тоо ижил бол дараалал нь өөр байсан ч нэг сонголт гэж үзнэ."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд зоосны төрлийн тоо $n$, зорьсон нийлбэр $x$ өгөгдөнө. Хоёр дахь мөрөнд хоорондоо ялгаатай $c_1,c_2,\\ldots,c_n$ нэрлэсэн үнэ байна."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тохирох хослолын тоог $10^9+7$-д хуваасны үлдэгдлийг хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n \\le 100$, $1 \\le x \\le 10^6$ ба $1 \\le c_i \\le 10^6$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 9\n2 3 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n"
+            },
+            {
+              "type": "p",
+              "text": "$9$-ийг $2+2+5$, $3+3+3$, эсвэл $2+2+2+3$ гэсэн гурван хослолоор гаргаж болно. Жишээлбэл, $2+2+5$ ба $5+2+2$ нь нэг хослол."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Coin Combinations II",
+                  "href": "https://cses.fi/problemset/task/1636"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Coin Combinations II",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "You can use any number of coins of each of $n$ distinct positive denominations. Count the selections that have total value exactly $x$. Two selections are the same if they use the same number of coins of each denomination, even if the coins appear in a different order."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the denomination count $n$ and target $x$. The second lists the distinct denominations $c_1,c_2,\\ldots,c_n$."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the number of combinations modulo $10^9+7$."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n \\le 100$, $1 \\le x \\le 10^6$ and $1 \\le c_i \\le 10^6$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 9\n2 3 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "The target $9$ can be made with the denominations $2,2,5$, $3,3,3$, or $2,2,2,3$. For example, $2+2+5$ and $5+2+2$ are the same combination."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Coin Combinations II",
+                      "href": "https://cses.fi/problemset/task/1636"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1636",
+      "sourceSha256": "b5c6cb85b127445ba2cad51adb0aedbeb4bb6b247508b7f72d41c28aebd194e8",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. Clarifies that order is ignored, as shown by the authoritative example."
+    }
+  },
+  {
+    "id": "cses-1637",
+    "number": 344,
+    "ref": "1637",
+    "title": "Removing Digits",
+    "source_url": "https://cses.fi/problemset/task/1637",
+    "source_html_sha256": "1b17635dbd769a73f1a53f2d323a3fae83ef76c83a49f52f7099498d94a00ce8",
+    "statement": {
+      "id": "statement-cses-1637",
+      "levelKey": "beginner",
+      "order": 344,
+      "category": "Problem statement",
+      "title": "Цифр хасах",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ бүхэл тооноос эхэлнэ. Алхам бүрд одоогийн тооны аравтын бичлэгт байгаа нэг цифр сонгож, тухайн цифрийн утгыг тооноос хасна. Шинэ тооны цифрүүдийг дараагийн алхамд ашиглана. Тоог $0$ болгоход хэдэн алхам хамгийн багадаа хэрэгтэй вэ?"
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Нэг мөрөнд эхний тоо $n$ өгөгдөнө."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хамгийн цөөн алхмын тоог нэг бүхэл тоогоор хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n \\le 10^6$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "27\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n"
+            },
+            {
+              "type": "p",
+              "text": "Хамгийн богино нэг дараалал: $27\\to20\\to18\\to10\\to9\\to0$. Алхам бүрд тухайн үед тоонд байгаа цифрийг хассан."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Removing Digits",
+                  "href": "https://cses.fi/problemset/task/1637"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Removing Digits",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Start with the integer $n$. In one step, choose one digit of the current number’s decimal representation and subtract the value of that digit. The available digits for the next step come from the new number. Find the fewest steps needed to reach $0$."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only input line gives the starting number $n$."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one integer: the minimum step count."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n \\le 10^6$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "27\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "One minimum-length sequence is $27\\to20\\to18\\to10\\to9\\to0$. Each change subtracts a digit present in the number before that change."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Removing Digits",
+                      "href": "https://cses.fi/problemset/task/1637"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1637",
+      "sourceSha256": "1b17635dbd769a73f1a53f2d323a3fae83ef76c83a49f52f7099498d94a00ce8",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1638",
+    "number": 345,
+    "ref": "1638",
+    "title": "Grid Paths I",
+    "source_url": "https://cses.fi/problemset/task/1638",
+    "source_html_sha256": "87bf4d53213d812b90850686052397af94f160f46e8aebd2c978f70950358885",
+    "statement": {
+      "id": "statement-cses-1638",
+      "levelKey": "beginner",
+      "order": 345,
+      "category": "Problem statement",
+      "title": "Хүснэгт дээрх замууд I",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n\\times n$ хүснэгтийн зарим нүд хавхтай. Зүүн дээд нүднээс баруун доод нүд хүртэл зөвхөн баруун эсвэл доош нэг нүдээр алхах замуудыг тоол. Хавхтай нүдээр явж болохгүй. Эхлэх эсвэл дуусах нүд хавхтай бол тохирох зам байхгүй."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хүснэгтийн хэмжээ $n$. Дараагийн $n$ мөр бүрд $n$ тэмдэгт байна. Цэг (.) нь сул нүд, од (*) нь хавхтай нүдийг тэмдэглэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зөв замын тоог $10^9+7$-д хуваасны үлдэгдлийг хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n \\le 1000$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n....\n.*..\n...*\n*...\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Grid Paths I",
+                  "href": "https://cses.fi/problemset/task/1638"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Grid Paths I",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Count the routes across an $n\\times n$ grid from its top-left cell to its bottom-right cell. Every step moves one cell right or one cell down. A route cannot use a trap cell, including as its starting or ending cell."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the size $n$. The next $n$ lines each contain $n$ characters. A dot (.) marks an open cell; an asterisk (*) marks a trap."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Output the number of valid routes modulo $10^9+7$."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n \\le 1000$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n....\n.*..\n...*\n*...\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Grid Paths I",
+                      "href": "https://cses.fi/problemset/task/1638"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1638",
+      "sourceSha256": "87bf4d53213d812b90850686052397af94f160f46e8aebd2c978f70950358885",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1158",
+    "number": 346,
+    "ref": "1158",
+    "title": "Book Shop",
+    "source_url": "https://cses.fi/problemset/task/1158",
+    "source_html_sha256": "1bcbf52a9f415f6a006bc3b7766a006775f96faaacd9c02572e3609e82fbc9d3",
+    "statement": {
+      "id": "statement-cses-1158",
+      "levelKey": "beginner",
+      "order": 346,
+      "category": "Problem statement",
+      "title": "Номын дэлгүүр",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Дэлгүүрийн $n$ ном бүрийн үнэ, хуудасны тоо өгөгдөнө. Ном тус бүрээс хамгийн ихдээ нэгийг худалдаж авч болно. Нийт үнэ $x$-ээс хэтрэхгүй байх нөхцөлд авсан номнуудын нийт хуудасны тоог хамгийн их болго."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд номын тоо $n$, төсөв $x$. Хоёр дахь мөрөнд номнуудын үнэ $h_1,h_2,\\ldots,h_n$. Гурав дахь мөрөнд харгалзах хуудасны тоо $s_1,s_2,\\ldots,s_n$ байна."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Худалдаж авч болох хамгийн их нийт хуудасны тоог нэг бүхэл тоогоор хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n \\le 1000$, $1 \\le x \\le 10^5$ ба $1 \\le h_i,s_i \\le 1000$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 10\n4 8 5 3\n5 12 8 1\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "13\n"
+            },
+            {
+              "type": "p",
+              "text": "$1$ ба $3$ дугаартай номыг авбал үнэ нь $4+5=9$, хуудасны нийлбэр нь $5+8=13$ болно. Энэ нь төсөвт багтах хамгийн их хуудасны тоо."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Book Shop",
+                  "href": "https://cses.fi/problemset/task/1158"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Book Shop",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The shop has $n$ different books with known prices and page counts. You may buy each book at most once, and their total price must be at most $x$. Maximize the sum of the page counts of the books you buy."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the book count $n$ and budget $x$. The second line gives prices $h_1,h_2,\\ldots,h_n$. The third gives the corresponding page counts $s_1,s_2,\\ldots,s_n$."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one integer: the greatest total page count you can buy."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n \\le 1000$, $1 \\le x \\le 10^5$ and $1 \\le h_i,s_i \\le 1000$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 10\n4 8 5 3\n5 12 8 1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "13\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Buying books $1$ and $3$ costs $9$ in total and gets $13$ pages. No affordable choice has more pages."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Book Shop",
+                      "href": "https://cses.fi/problemset/task/1158"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1158",
+      "sourceSha256": "1bcbf52a9f415f6a006bc3b7766a006775f96faaacd9c02572e3609e82fbc9d3",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2413",
+    "number": 347,
+    "ref": "2413",
+    "title": "Counting Towers",
+    "source_url": "https://cses.fi/problemset/task/2413",
+    "source_html_sha256": "73b6a61beec23d71ab3249b2714fdbf0580b14dcf157daea8672a5d8cad4006c",
+    "statement": {
+      "id": "statement-cses-2413",
+      "levelKey": "beginner",
+      "order": 347,
+      "category": "Problem statement",
+      "title": "Цамхаг тоолох",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Өргөн нь $2$, өндөр нь $n$ байх тэгш өнцөгтийг өргөн, өндөр нь эерэг бүхэл тоо байх тэгш өнцөгт блокуудаар завсаргүй, давхцалгүй дүүргэ. Блок бүрийн хэмжээний хувьд нөөц хязгааргүй. Блокуудын байрлал, зааг өөр бол өөр цамхаг гэж тоолно. Толин тусгал эсвэл эргүүлсэн хэлбэр нь харагдах байдлаараа ялгаатай бол тусад нь тоолно."
+            },
+            {
+              "type": "diagram",
+              "kind": "array",
+              "rows": [
+                [
+                  "1",
+                  "2",
+                  "·",
+                  "1",
+                  "2"
+                ],
+                [
+                  "3",
+                  "4",
+                  "·",
+                  "3",
+                  "·"
+                ],
+                [
+                  "5",
+                  "6",
+                  "·",
+                  "4",
+                  "·"
+                ],
+                [
+                  "7",
+                  "8",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                [
+                  "9",
+                  "10",
+                  "·",
+                  "5",
+                  "·"
+                ],
+                [
+                  "11",
+                  "12",
+                  "·",
+                  "6",
+                  "·"
+                ]
+              ],
+              "gridPresentation": {
+                "merges": [
+                  {
+                    "row": 0,
+                    "col": 2,
+                    "rowSpan": 6,
+                    "colSpan": 1
+                  },
+                  {
+                    "row": 0,
+                    "col": 4,
+                    "rowSpan": 6,
+                    "colSpan": 1
+                  },
+                  {
+                    "row": 2,
+                    "col": 3,
+                    "rowSpan": 2,
+                    "colSpan": 1
+                  }
+                ],
+                "colors": [
+                  {
+                    "row": 0,
+                    "col": 2,
+                    "color": "#9eaebf"
+                  }
+                ]
+              },
+              "caption": "Өндөр 6: эх зургийн 1, 2-р цамхаг. Дугаар нь блокийг тэмдэглэнэ."
+            },
+            {
+              "type": "diagram",
+              "kind": "array",
+              "rows": [
+                [
+                  "1",
+                  "2",
+                  "·",
+                  "1",
+                  "2"
+                ],
+                [
+                  "3",
+                  "·",
+                  "·",
+                  "3",
+                  "4"
+                ],
+                [
+                  "·",
+                  "·",
+                  "·",
+                  "5",
+                  "·"
+                ],
+                [
+                  "4",
+                  "5",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                [
+                  "6",
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                [
+                  "7",
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ]
+              ],
+              "gridPresentation": {
+                "merges": [
+                  {
+                    "row": 0,
+                    "col": 2,
+                    "rowSpan": 6,
+                    "colSpan": 1
+                  },
+                  {
+                    "row": 1,
+                    "col": 0,
+                    "rowSpan": 2,
+                    "colSpan": 2
+                  },
+                  {
+                    "row": 3,
+                    "col": 1,
+                    "rowSpan": 2,
+                    "colSpan": 1
+                  },
+                  {
+                    "row": 5,
+                    "col": 0,
+                    "rowSpan": 1,
+                    "colSpan": 2
+                  },
+                  {
+                    "row": 2,
+                    "col": 3,
+                    "rowSpan": 4,
+                    "colSpan": 2
+                  }
+                ],
+                "colors": [
+                  {
+                    "row": 0,
+                    "col": 2,
+                    "color": "#9eaebf"
+                  }
+                ]
+              },
+              "caption": "Өндөр 6: эх зургийн 3, 4-р цамхаг. Дугаар нь блокийг тэмдэглэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд тестийн тоо $t$. Дараагийн $t$ мөр тус бүрд цамхгийн өндөр $n$ өгөгдөнө."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тест бүрд ялгаатай цамхгийн тоог $10^9+7$-д хуваасны үлдэгдлийг тусдаа мөрөнд хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le t \\le 100$ ба $1 \\le n \\le 10^6$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n2\n6\n1337\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8\n2864\n640403945\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Counting Towers",
+                  "href": "https://cses.fi/problemset/task/2413"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Эх зургийг хүртээмжтэй хүснэгт болгон дахин дүрслэв. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Counting Towers",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Fill a rectangle of width $2$ and height $n$ with rectangular blocks of positive integer width and height. Blocks are unlimited and must cover the rectangle without gaps or overlaps. Different block divisions count as different towers. A reflection or rotation counts separately when it produces a visibly different tower."
+                },
+                {
+                  "type": "diagram",
+                  "kind": "array",
+                  "rows": [
+                    [
+                      "1",
+                      "2",
+                      "·",
+                      "1",
+                      "2"
+                    ],
+                    [
+                      "3",
+                      "4",
+                      "·",
+                      "3",
+                      "·"
+                    ],
+                    [
+                      "5",
+                      "6",
+                      "·",
+                      "4",
+                      "·"
+                    ],
+                    [
+                      "7",
+                      "8",
+                      "·",
+                      "·",
+                      "·"
+                    ],
+                    [
+                      "9",
+                      "10",
+                      "·",
+                      "5",
+                      "·"
+                    ],
+                    [
+                      "11",
+                      "12",
+                      "·",
+                      "6",
+                      "·"
+                    ]
+                  ],
+                  "gridPresentation": {
+                    "merges": [
+                      {
+                        "row": 0,
+                        "col": 2,
+                        "rowSpan": 6,
+                        "colSpan": 1
+                      },
+                      {
+                        "row": 0,
+                        "col": 4,
+                        "rowSpan": 6,
+                        "colSpan": 1
+                      },
+                      {
+                        "row": 2,
+                        "col": 3,
+                        "rowSpan": 2,
+                        "colSpan": 1
+                      }
+                    ],
+                    "colors": [
+                      {
+                        "row": 0,
+                        "col": 2,
+                        "color": "#9eaebf"
+                      }
+                    ]
+                  },
+                  "caption": "Height 6: towers 1 and 2 from the source illustration. Numbers label blocks."
+                },
+                {
+                  "type": "diagram",
+                  "kind": "array",
+                  "rows": [
+                    [
+                      "1",
+                      "2",
+                      "·",
+                      "1",
+                      "2"
+                    ],
+                    [
+                      "3",
+                      "·",
+                      "·",
+                      "3",
+                      "4"
+                    ],
+                    [
+                      "·",
+                      "·",
+                      "·",
+                      "5",
+                      "·"
+                    ],
+                    [
+                      "4",
+                      "5",
+                      "·",
+                      "·",
+                      "·"
+                    ],
+                    [
+                      "6",
+                      "·",
+                      "·",
+                      "·",
+                      "·"
+                    ],
+                    [
+                      "7",
+                      "·",
+                      "·",
+                      "·",
+                      "·"
+                    ]
+                  ],
+                  "gridPresentation": {
+                    "merges": [
+                      {
+                        "row": 0,
+                        "col": 2,
+                        "rowSpan": 6,
+                        "colSpan": 1
+                      },
+                      {
+                        "row": 1,
+                        "col": 0,
+                        "rowSpan": 2,
+                        "colSpan": 2
+                      },
+                      {
+                        "row": 3,
+                        "col": 1,
+                        "rowSpan": 2,
+                        "colSpan": 1
+                      },
+                      {
+                        "row": 5,
+                        "col": 0,
+                        "rowSpan": 1,
+                        "colSpan": 2
+                      },
+                      {
+                        "row": 2,
+                        "col": 3,
+                        "rowSpan": 4,
+                        "colSpan": 2
+                      }
+                    ],
+                    "colors": [
+                      {
+                        "row": 0,
+                        "col": 2,
+                        "color": "#9eaebf"
+                      }
+                    ]
+                  },
+                  "caption": "Height 6: towers 3 and 4 from the source illustration. Numbers label blocks."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the test count $t$. Each of the following $t$ lines gives a tower height $n$."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each test, output the number of possible towers modulo $10^9+7$ on its own line."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le t \\le 100$ and $1 \\le n \\le 10^6$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n2\n6\n1337\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8\n2864\n640403945\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Counting Towers",
+                      "href": "https://cses.fi/problemset/task/2413"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. The source illustration was redrawn as an accessible table. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2413",
+      "sourceSha256": "73b6a61beec23d71ab3249b2714fdbf0580b14dcf157daea8672a5d8cad4006c",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. The source illustration was redrawn as a two native grid diagrams representing the four original block layouts.",
+      "sourceFigureUrl": "https://cses.fi/file/a2fc04205fb57157bd28c9a6041601fc284681929941470fdfb15fcd4a14b4f2",
+      "sourceFigureSha256": "a2fc04205fb57157bd28c9a6041601fc284681929941470fdfb15fcd4a14b4f2"
+    }
+  },
+  {
+    "id": "cses-1639",
+    "number": 348,
+    "ref": "1639",
+    "title": "Edit Distance",
+    "source_url": "https://cses.fi/problemset/task/1639",
+    "source_html_sha256": "48b69801f3469601cf3202a6d5b152ca3e420dc13c0f9c4b6de4bd02bfd46847",
+    "statement": {
+      "id": "statement-cses-1639",
+      "levelKey": "beginner",
+      "order": 348,
+      "category": "Problem statement",
+      "title": "Засварын зай",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёр тэмдэгт мөрийн нэгийг нөгөө болгон хувиргана. Нэг үйлдлээр дурын байрлалд нэг тэмдэгт нэмэх, нэг тэмдэгт устгах, эсвэл нэг тэмдэгтийг өөрөөр солих боломжтой. Эдгээрээс хэрэгтэй хамгийн цөөн үйлдлийн тоог засварын зай гэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд $n$ урттай тэмдэгт мөр, хоёр дахь мөрөнд $m$ урттай тэмдэгт мөр өгөгдөнө. Хоёулаа A-аас Z хүртэлх англи том үсгээс бүрдэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёр тэмдэгт мөрийн засварын зайг нэг бүхэл тоогоор хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n,m \\le 5000$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "LOVE\nMOVIE\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2\n"
+            },
+            {
+              "type": "p",
+              "text": "LOVE мөрийн $\\mathtt{L}$ үсгийг $\\mathtt{M}$-ээр сольж MOVE болгоно. Дараа нь $\\mathtt{V}$ ба $\\mathtt{E}$-ийн дунд $\\mathtt{I}$ үсэг нэмэхэд MOVIE болно. Ингэхэд хоёр үйлдэл хэрэгтэй."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Edit Distance",
+                  "href": "https://cses.fi/problemset/task/1639"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Edit Distance",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Transform one string into the other. A single operation may insert one character, delete one character, or replace one character with another. The minimum number of these operations is the edit distance."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line is a string of length $n$, and the second is a string of length $m$. Both consist only of uppercase English letters from A through Z."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one integer: the edit distance between the strings."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n,m \\le 5000$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "LOVE\nMOVIE\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Replace the first letter of LOVE to make MOVE, then insert $\\mathtt{I}$ between $\\mathtt{V}$ and $\\mathtt{E}$ to get MOVIE. This takes two operations."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Edit Distance",
+                      "href": "https://cses.fi/problemset/task/1639"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1639",
+      "sourceSha256": "48b69801f3469601cf3202a6d5b152ca3e420dc13c0f9c4b6de4bd02bfd46847",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
