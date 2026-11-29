@@ -1,0 +1,1562 @@
+[
+  {
+    "id": "cses-2106",
+    "number": 487,
+    "ref": "2106",
+    "title": "Repeating Substring",
+    "source_url": "https://cses.fi/problemset/task/2106",
+    "source_html_sha256": "f79e09ecce58853a473fbbe5e0d8e3d16b1a0d539894693f1d280a6948c4d49d",
+    "statement": {
+      "id": "statement-cses-2106",
+      "levelKey": "beginner",
+      "order": 487,
+      "category": "Problem statement",
+      "title": "Хамгийн урт давтагдах дэд мөр",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Нэг мөр дотор өөр өөр байрлалаас эхлэн хоёроос доошгүй удаа тохиолдох залгаа хэсгийг давтагдах дэд мөр гэнэ. Давталтууд давхцаж болно. Өгөгдсөн мөрийн хамгийн урт давтагдах дэд мөрийг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цорын ганц мөрөнд $\\mathtt{a}$-аас $\\mathtt{z}$ хүртэлх жижиг латин үсгээс бүрдэх $n$ урттай тэмдэгт мөр өгөгдөнө. $n$-ийг тусад нь өгөхгүй."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хамгийн урт давтагдах дэд мөрийг хэвлэ. Ижил хамгийн их урттай хэд хэдэн хариу байвал дурын нэгийг хэвлэж болно. Давтагдах хоосон биш дэд мөр байхгүй бол $-1$ гэж хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "cabababc\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "abab\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Repeating Substring",
+                  "href": "https://cses.fi/problemset/task/2106"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Repeating Substring",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A repeating substring is a contiguous part of a string that occurs at two or more different starting positions. These occurrences may overlap. Find a longest repeating substring of the given string."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only input line gives a string of length $n$ consisting of lowercase letters $\\mathtt{a}$ through $\\mathtt{z}$. The length is not given separately."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print a longest repeating substring itself. If there is a tie, print any of the longest choices. If no nonempty substring repeats, print $-1$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "cabababc\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "abab\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Repeating Substring",
+                      "href": "https://cses.fi/problemset/task/2106"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2106",
+      "sourceSha256": "f79e09ecce58853a473fbbe5e0d8e3d16b1a0d539894693f1d280a6948c4d49d",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2107",
+    "number": 488,
+    "ref": "2107",
+    "title": "String Functions",
+    "source_url": "https://cses.fi/problemset/task/2107",
+    "source_html_sha256": "08b98470cd92ea52d5e9256864b64aa185d558a66a075ea906ca45ec116c45fd",
+    "statement": {
+      "id": "statement-cses-2107",
+      "levelKey": "beginner",
+      "order": 488,
+      "category": "Problem statement",
+      "title": "Тэмдэгт мөрийн Z ба префиксийн функц",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ тэмдэгттэй мөрийн байрлалыг $1$-ээс $n$ хүртэл дугаарлая. $z(i)$ нь $i$-р байрлалаас эхэлж, бүтэн мөрийн эхний хэсэгтэй таарах хамгийн урт залгаа хэсгийн урт. Харин $z(1)=0$ гэж авна. $\\pi(i)$ нь $i$-р байрлалд төгсөж, бүтэн мөрийн эхний хэсэгтэй таарах хамгийн урт залгаа хэсгийн урт бөгөөд $i-1$-ээс ихгүй байна. Хоосон биш таарах хэсэг байхгүй бол тухайн утга $0$. $z$ функцийг Z алгоритмд, $\\pi$ функцийг KMP алгоритмд ашигладаг."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цорын ганц мөрөнд $\\mathtt{a}$-аас $\\mathtt{z}$ хүртэлх жижиг латин үсгээс бүрдэх $n$ урттай тэмдэгт мөр өгөгдөнө. $n$-ийг тусад нь өгөхгүй."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёр мөр хэвлэ. Эхний мөрөнд $z(1),z(2),\\ldots,z(n)$, хоёр дахь мөрөнд $\\pi(1),\\pi(2),\\ldots,\\pi(n)$ утгуудыг зайгаар тусгаарлан бич."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^6$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "abaabca\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "0 0 1 2 0 0 1\n0 0 1 1 2 0 1\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: String Functions",
+                  "href": "https://cses.fi/problemset/task/2107"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "String Functions",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Number the positions of a length-$n$ string from $1$ through $n$. For each position $i$, $z(i)$ is the longest length that matches the start of the full string when read forward from $i$, with the special convention $z(1)=0$. The function $\\pi(i)$ is the length of the longest prefix of the full string that also ends at $i$ and has length at most $i-1$. A match can be empty, giving length $0$. The Z algorithm uses $z$, and KMP uses $\\pi$."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only input line gives a string of length $n$ consisting of lowercase letters $\\mathtt{a}$ through $\\mathtt{z}$. The length is not given separately."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print two lines of space-separated values: $z(1),z(2),\\ldots,z(n)$ first, then $\\pi(1),\\pi(2),\\ldots,\\pi(n)$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^6$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "abaabca\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "0 0 1 2 0 0 1\n0 0 1 1 2 0 1\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: String Functions",
+                      "href": "https://cses.fi/problemset/task/2107"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2107",
+      "sourceSha256": "08b98470cd92ea52d5e9256864b64aa185d558a66a075ea906ca45ec116c45fd",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3225",
+    "number": 489,
+    "ref": "3225",
+    "title": "Inverse Suffix Array",
+    "source_url": "https://cses.fi/problemset/task/3225",
+    "source_html_sha256": "09434402e833b93e662b3fb738e1dd19148fe63c354a3127ecbf09a68a018fe0",
+    "statement": {
+      "id": "statement-cses-3225",
+      "levelKey": "beginner",
+      "order": 489,
+      "category": "Problem statement",
+      "title": "Суффикс массиваас мөр сэргээх",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ урттай тэмдэгт мөрийн суффикс массив гэдэг нь $1$-ээс $n$ хүртэлх эхлэх байрлалуудыг тэндээс эхэлсэн хоосон биш суффиксийнх нь толь бичгийн эрэмбээр жагсаасан сэлгэмэл юм. Байрлал бүрийн суффикс тэр байрлалаас мөрийн төгсгөл хүртэл үргэлжилнэ. Өгөгдсөн суффикс массивтай тохирох тэмдэгт мөрийг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд тэмдэгт мөрийн урт $n$ өгөгдөнө. Хоёр дахь мөрөнд суффикс массивын $n$ бүхэл тоо байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Өгөгдсөн суффикс массивтай тохирох $n$ урттай, $\\mathtt{a}$-аас $\\mathtt{z}$ хүртэлх жижиг латин үсгээс бүтсэн мөр хэвлэ. Олон боломж байвал дурын нэгийг хэвлэж болно. Ийм мөр байхгүй бол $-1$ гэж хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "7\n4 1 3 5 6 7 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "aybabtu\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Inverse Suffix Array",
+                  "href": "https://cses.fi/problemset/task/3225"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Inverse Suffix Array",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A suffix array is a permutation of the starting positions $1$ through $n$, listed in the lexicographic order of their nonempty suffixes. The suffix at a position extends from that position to the end of the string. Given this array, reconstruct a corresponding string."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the string length $n$. The second line gives the $n$ integers of its suffix array."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print a length-$n$ string of lowercase letters $\\mathtt{a}$ through $\\mathtt{z}$ with exactly the specified suffix array. If several strings are possible, any one is accepted. Print $-1$ if no such string exists."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "7\n4 1 3 5 6 7 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "aybabtu\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Inverse Suffix Array",
+                      "href": "https://cses.fi/problemset/task/3225"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3225",
+      "sourceSha256": "09434402e833b93e662b3fb738e1dd19148fe63c354a3127ecbf09a68a018fe0",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1113",
+    "number": 490,
+    "ref": "1113",
+    "title": "String Transform",
+    "source_url": "https://cses.fi/problemset/task/1113",
+    "source_html_sha256": "63d32d3ef814b8108aca9fe31a591ce56c771b1c7da20ac97437e6147f8905f0",
+    "statement": {
+      "id": "statement-cses-1113",
+      "levelKey": "beginner",
+      "order": 490,
+      "category": "Problem statement",
+      "title": "Хувиргасан мөрийг сэргээх",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эх мөрийн төгсгөлд бүх үсгээс толь бичгийн эрэмбээр өмнө орох $\\mathtt{\\#}$ тэмдэг нэмнэ. Үүссэн мөрийн бүх тойрог эргүүлэлтийг гаргаж, толь бичгийн эрэмбээр өсөхөөр байрлуулна. Дараа нь эргүүлэлт тус бүрийн сүүлийн тэмдэгтийг тэр дарааллаар залгаж шинэ мөр үүсгэнэ. Жишээ нь $\\mathtt{babc}$ нь эхлээд $\\mathtt{babc\\#}$ болно. Эрэмбэлсэн эргүүлэлтүүд нь $\\mathtt{\\#babc}$, $\\mathtt{abc\\#b}$, $\\mathtt{babc\\#}$, $\\mathtt{bc\\#ba}$, $\\mathtt{c\\#bab}$ бөгөөд тэдгээрийн сүүлийн тэмдэгтүүд $\\mathtt{cb\\#ab}$ мөрийг үүсгэнэ. Ийм хувиргасан мөрөөс эх мөрийг сэргээ."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цорын ганц мөрөнд хувиргасан $n+1$ урттай тэмдэгт мөр өгөгдөнө. Эх мөр нь зөвхөн $\\mathtt{a}$-аас $\\mathtt{z}$ хүртэлх жижиг латин үсгээс бүрдэнэ. $n$-ийг тусад нь өгөхгүй."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Нэмсэн $\\mathtt{\\#}$ тэмдэггүйгээр эх $n$ урттай мөрийг хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^6$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "cb#ab\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "babc\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: String Transform",
+                  "href": "https://cses.fi/problemset/task/1113"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "String Transform",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The transform first appends $\\mathtt{\\#}$, which sorts before every letter. It then sorts all cyclic rotations of the augmented string lexicographically. Reading the last character of each rotation in that order produces the transformed string. For example, $\\mathtt{babc}$ becomes $\\mathtt{babc\\#}$; its sorted rotations are $\\mathtt{\\#babc}$, $\\mathtt{abc\\#b}$, $\\mathtt{babc\\#}$, $\\mathtt{bc\\#ba}$, and $\\mathtt{c\\#bab}$. Their last characters form $\\mathtt{cb\\#ab}$. Recover the original string from its transform."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only input line contains the transformed string of length $n+1$. The original has lowercase letters $\\mathtt{a}$ through $\\mathtt{z}$. The length $n$ is not given separately."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the original string of length $n$, without the appended $\\mathtt{\\#}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^6$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "cb#ab\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "babc\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: String Transform",
+                      "href": "https://cses.fi/problemset/task/1113"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1113",
+      "sourceSha256": "63d32d3ef814b8108aca9fe31a591ce56c771b1c7da20ac97437e6147f8905f0",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2108",
+    "number": 491,
+    "ref": "2108",
+    "title": "Substring Order I",
+    "source_url": "https://cses.fi/problemset/task/2108",
+    "source_html_sha256": "f39dba10af25225fe352f2789e96fddca43c43206355ede8a2fbb5abdf940f10",
+    "statement": {
+      "id": "statement-cses-2108",
+      "levelKey": "beginner",
+      "order": 491,
+      "category": "Problem statement",
+      "title": "Дэд мөрийн эрэмбэ I",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Өгөгдсөн мөрийн бүх хоосон биш залгаа дэд мөрийг авч үзье. Ижил агуулгатай дэд мөрүүдээс нэгийг л үлдээгээд толь бичгийн эрэмбээр жагсаа. Энэ жагсаалтын $1$-ээс тоолсон $k$-р дэд мөрийг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд $\\mathtt{a}$-аас $\\mathtt{z}$ хүртэлх жижиг латин үсгээс бүрдэх $n$ урттай тэмдэгт мөр, хоёр дахь мөрөнд бүхэл тоо $k$ өгөгдөнө. $n$-ийг тусад нь өгөхгүй."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Толь бичгийн эрэмбээр $k$-р орох ялгаатай дэд мөрийг хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$, $1\\le k\\le\\frac{n(n+1)}{2}$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            },
+            {
+              "type": "p",
+              "text": "$k$ нь ялгаатай дэд мөрийн тооноос хэтрэхгүй."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "babaacbaab\n10\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "aba\n"
+            },
+            {
+              "type": "p",
+              "text": "Эхний арван ялгаатай дэд мөр дарааллаараа $\\mathtt{a}$, $\\mathtt{aa}$, $\\mathtt{aab}$, $\\mathtt{aac}$, $\\mathtt{aacb}$, $\\mathtt{aacba}$, $\\mathtt{aacbaa}$, $\\mathtt{aacbaab}$, $\\mathtt{ab}$, $\\mathtt{aba}$."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Substring Order I",
+                  "href": "https://cses.fi/problemset/task/2108"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Substring Order I",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "List the nonempty contiguous substrings of the given string, keeping each different text only once, and order the list lexicographically. Find its $k$-th entry, counting from $1$."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives a string of length $n$ made of lowercase letters $\\mathtt{a}$ through $\\mathtt{z}$. The second line gives the integer $k$. The length $n$ is not given separately."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the $k$-th smallest distinct substring in lexicographic order."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$, $1\\le k\\le\\frac{n(n+1)}{2}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                },
+                {
+                  "type": "p",
+                  "text": "The value of $k$ does not exceed the number of distinct substrings."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "babaacbaab\n10\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "aba\n"
+                },
+                {
+                  "type": "p",
+                  "text": "The first ten distinct substrings are $\\mathtt{a}$, $\\mathtt{aa}$, $\\mathtt{aab}$, $\\mathtt{aac}$, $\\mathtt{aacb}$, $\\mathtt{aacba}$, $\\mathtt{aacbaa}$, $\\mathtt{aacbaab}$, $\\mathtt{ab}$, $\\mathtt{aba}$, in that order."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Substring Order I",
+                      "href": "https://cses.fi/problemset/task/2108"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2108",
+      "sourceSha256": "f39dba10af25225fe352f2789e96fddca43c43206355ede8a2fbb5abdf940f10",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2109",
+    "number": 492,
+    "ref": "2109",
+    "title": "Substring Order II",
+    "source_url": "https://cses.fi/problemset/task/2109",
+    "source_html_sha256": "885864e24580a72f2ad9421b20099bc6082482fb4eb7e1d4c7e1ec591871d162",
+    "statement": {
+      "id": "statement-cses-2109",
+      "levelKey": "beginner",
+      "order": 492,
+      "category": "Problem statement",
+      "title": "Дэд мөрийн эрэмбэ II",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Өгөгдсөн мөрийн бүх хоосон биш залгаа дэд мөрийг толь бичгийн эрэмбээр жагсаа. Өөр байрлалд тохиолдсон ижил агуулгатай дэд мөрүүдийг тус тусад нь жагсаалтад оруулна. Энэ жагсаалтын $1$-ээс тоолсон $k$-р дэд мөрийг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд $\\mathtt{a}$-аас $\\mathtt{z}$ хүртэлх жижиг латин үсгээс бүрдэх $n$ урттай тэмдэгт мөр, хоёр дахь мөрөнд бүхэл тоо $k$ өгөгдөнө. $n$-ийг тусад нь өгөхгүй."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Давталт бүрийг тусад нь тооцсон толь бичгийн эрэмбийн $k$-р дэд мөрийг хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$, $1\\le k\\le\\frac{n(n+1)}{2}$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "baabaa\n10\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "ab\n"
+            },
+            {
+              "type": "p",
+              "text": "Эхний арван дэд мөр дарааллаараа $\\mathtt{a}$, $\\mathtt{a}$, $\\mathtt{a}$, $\\mathtt{a}$, $\\mathtt{aa}$, $\\mathtt{aa}$, $\\mathtt{aab}$, $\\mathtt{aaba}$, $\\mathtt{aabaa}$, $\\mathtt{ab}$."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Substring Order II",
+                  "href": "https://cses.fi/problemset/task/2109"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Substring Order II",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Sort all nonempty contiguous substring occurrences of the given string lexicographically. Occurrences in different intervals remain separate entries even if their text is identical. Find the $k$-th entry of this list, counting from $1$."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives a string of length $n$ made of lowercase letters $\\mathtt{a}$ through $\\mathtt{z}$. The second line gives the integer $k$. The length $n$ is not given separately."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the $k$-th smallest substring in lexicographic order, with repeated occurrences included."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$, $1\\le k\\le\\frac{n(n+1)}{2}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "baabaa\n10\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "ab\n"
+                },
+                {
+                  "type": "p",
+                  "text": "The first ten entries are $\\mathtt{a}$, $\\mathtt{a}$, $\\mathtt{a}$, $\\mathtt{a}$, $\\mathtt{aa}$, $\\mathtt{aa}$, $\\mathtt{aab}$, $\\mathtt{aaba}$, $\\mathtt{aabaa}$, $\\mathtt{ab}$, in that order."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Substring Order II",
+                      "href": "https://cses.fi/problemset/task/2109"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2109",
+      "sourceSha256": "885864e24580a72f2ad9421b20099bc6082482fb4eb7e1d4c7e1ec591871d162",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
