@@ -1,3 +1,5 @@
+import {preferredForceShape} from './graph-force-shapes.js?v=111';
+
 // Work in screen pixels so that "overlap" means the same thing on a tall phone
 // and a wide desktop. Only normalized positions leave the solver.
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -24,13 +26,15 @@ function forCrossings(p, edges, visit) {
 
 // Live spring/repulsion dynamics authored for the Studio. Coordinates are
 // evaluated in screen pixels, but all externally visible positions stay 0–100.
-export function createForceLayout(graph, width=800, height=480) {
+export function createForceLayout(graph, width=800, height=480, {geometric=true}={}) {
   const {nodes} = graph, n = nodes.length;
   const initial=nodes.map((node,i)=>graphPoint(node,i,n));
   const w=Number.isFinite(width)&&width>0?width:800;
   const h=Number.isFinite(height)&&height>0?height:480;
   const p=initial.map(({x,y})=>({x:x*w/100,y:y*h/100}));
   const pins=new Map(),velocity=p.map(()=>({x:0,y:0}));
+  const source=p.map(pt=>({...pt}));
+  let guide=null,guideKey;
   const radius=nodes.map(({label=''})=>Math.max(18,10+Math.min(14,[...label].length)*3.6));
   const index = new Map(nodes.map((v,i)=>[v.id,i]));
   // Parallel/reverse edges share one attraction; loops need no spring.
@@ -94,6 +98,31 @@ export function createForceLayout(graph, width=800, height=480) {
     if (!applyForces) forCrossings(points,edges,()=>{score+=24;});
     return score;
   }
+  function center(points){
+    const xs=points.map(v=>v.x),ys=points.map(v=>v.y);
+    return {x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2};
+  }
+  function crosses(points){let count=0;forCrossings(points,edges,()=>count++);return count;}
+  function clutter(points){
+    let score=0;
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+      const a=points[i],b=points[j];
+      const gap=Math.hypot((a.x-b.x)/(radius[i]+radius[j]+8),(a.y-b.y)/43);
+      score+=Math.max(0,1-gap)**2;
+    }
+    return score;
+  }
+  function retarget(){
+    if(!geometric)return;
+    const key=JSON.stringify([...pins.entries()]);
+    if(key===guideKey)return;
+    guideKey=key;
+    const pinned=new Map([...pins].map(([i,pt])=>[i,{x:pt.x*w/100,y:pt.y*h/100}]));
+    const candidate=preferredForceShape(nodes,edges,source,pinned,w,h,radius,target);
+    const box=candidate&&center(candidate);
+    const offCenter=box&&Math.hypot(box.x/w-.5,box.y/h-.5);
+    guide=candidate&&(!pins.size||offCenter<.14)&&crosses(candidate)<=crosses(p)&&clutter(candidate)<=Math.max(.12,clutter(p)*.82)?candidate:null;
+  }
   function applyPins(positions){
     // The caller provides current drag targets; they bypass all walls and
     // rounding, including exact 0/100 positions from imported documents.
@@ -107,14 +136,23 @@ export function createForceLayout(graph, width=800, height=480) {
   function step(positions,heat=1){
     applyPins(positions);
     if(n<2)return;
+    retarget();
+    const box=center(p),boxFactor=pins.size<2 ? .03 : .012;
     for(let i=0;i<n;i++){
-      force[i].x=(w*.5-p[i].x)*.022;force[i].y=(h*.5-p[i].y)*.022;
+      force[i].x=(w*.5-p[i].x)*.024+(w*.5-box.x)*boxFactor;
+      force[i].y=(h*.5-p[i].y)*.024+(h*.5-box.y)*boxFactor;
     }
     energy(p,true);
     const maxStep=Math.min(target*.17,1+16*heat);
     for(let i=0;i<n;i++){
       if(pins.has(i))continue;
       const f=force[i],v=velocity[i];
+      if(guide){
+        // Preserve the live physical response while leaning toward a geometric
+        // equilibrium. Finish the last few pixels in the existing easing phase.
+        f.x=f.x*.27+(guide[i].x-p[i].x)*.32;
+        f.y=f.y*.27+(guide[i].y-p[i].y)*.32;
+      }
       v.x=(v.x+.48*heat*f.x)*.72;v.y=(v.y+.48*heat*f.y)*.72;
       const scale=Math.min(1,maxStep/Math.max(.0001,Math.hypot(v.x,v.y)));
       const mx=Math.min(w*.22,radius[i]+5),my=Math.min(h*.22,23);
@@ -143,12 +181,39 @@ export function createForceLayout(graph, width=800, height=480) {
     }
     if(!choice)return null;
     const [i,j]=choice;[best[i],best[j]]=[best[j],best[i]];
+    return best;
+  }
+  function settledTarget(){
+    if(n<2)return read();
+    let best=guide&&crosses(guide)<=crosses(p)&&clutter(guide)<=Math.max(.12,clutter(p)+.08)?guide:uncross()||p;
+    // For a non-template graph, retain an already legible arrangement if the
+    // spring model would introduce extra crossings from a clear drawing.
+    if(!guide&&clutter(source)<.08&&crosses(best)>crosses(source)&&
+       [...pins].every(([i,at])=>Math.hypot(source[i].x-at.x*w/100,source[i].y-at.y*h/100)<.002))
+      best=source;
+    if(!pins.size&&best!==guide){
+      const box=center(best);
+      best=best.map(pt=>({x:pt.x+w/2-box.x,y:pt.y+h/2-box.y}));
+    }else if(pins.size===1&&best!==guide){
+      // A single locked node can break symmetry. Shift the free group
+      // together when it improves centering without adding clutter or crossings.
+      const initial=best,box=center(initial),initialClutter=clutter(initial),initialCrossings=crosses(initial);
+      const off=pts=>{const c=center(pts);return Math.hypot(c.x/w-.5,c.y/h-.5);};
+      let cost=off(initial);
+      for(const part of [.5,1,1.5,2]){
+        const moved=initial.map((pt,i)=>pins.has(i)?pt:{
+          x:pt.x+part*(w/2-box.x),y:pt.y+part*(h/2-box.y)});
+        const next=off(moved);
+        if(next>=cost||moved.some(({x,y},i)=>!pins.has(i)&&(x<0||x>w||y<0||y>h)))continue;
+        if(clutter(moved)<=initialClutter+.03&&crosses(moved)<=initialCrossings){best=moved;cost=next;}
+      }
+    }
     return read(best);
   }
   function read(points=p){
-    return points.map(({x,y},i)=>pins.has(i)?{...pins.get(i)}:{x:100*x/w,y:100*y/h});
+    return points.map(({x,y},i)=>pins.has(i)?{...pins.get(i)}:{x:clamp(100*x/w,0,100),y:clamp(100*y/h,0,100)});
   }
-  return {step,read:()=>read(),uncross};
+  return {step,read:()=>read(),settledTarget};
 }
 
 // Used by deterministic layout tests and nonanimated consumers.
@@ -157,7 +222,7 @@ export function settleGraph(graph,width=800,height=480,pinnedId=null){
   const ids=pinnedId instanceof Set?pinnedId:new Set([pinnedId]);
   graph.nodes.forEach((n,i)=>{if(ids.has(n.id))pins.set(n.id,graphPoint(n,i,graph.nodes.length));});
   for(let i=0;i<64;i++)sim.step(pins,1-i/80);
-  return sim.uncross()||sim.read();
+  return sim.settledTarget();
 }
 
 // Teaching layouts produce positions only; never reverse an edge or reorder the

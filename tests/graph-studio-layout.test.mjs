@@ -109,3 +109,86 @@ test('animated force separates vertices frame by frame and follows live 0/100 pi
   assert.deepEqual(a.read()[0],{x:100,y:0});
   assert.deepEqual(g.nodes[0],{id:'1',label:'V0',x:50,y:50});
 });
+
+const bboxCenter=points=>Object.fromEntries(['x','y'].map(k=>[
+  k,(Math.min(...points.map(p=>p[k]))+Math.max(...points.map(p=>p[k])))/2,
+]));
+const centroid=points=>Object.fromEntries(['x','y'].map(k=>[
+  k,points.reduce((sum,p)=>sum+p[k],0)/points.length,
+]));
+const pixelGap=(a,b,w,h)=>Math.hypot((a.x-b.x)*w/100,(a.y-b.y)*h/100);
+const edgeLengths=(graph,points,w,h)=>{
+  const idx=new Map(graph.nodes.map((n,i)=>[n.id,i]));
+  return graph.edges.map(([a,b])=>pixelGap(points[idx.get(a)],points[idx.get(b)],w,h));
+};
+function countCrossings(graph,points){
+  const idx=new Map(graph.nodes.map((n,i)=>[n.id,i]));
+  return graph.edges.reduce((sum,edge,i)=>sum+graph.edges.slice(i+1).filter(other=>{
+    const keys=[...edge,...other];
+    return new Set(keys).size===4&&crosses(keys.map(id=>points[idx.get(id)]));
+  }).length,0);
+}
+const equal=(a,b,tolerance=1e-8)=>Math.abs(a-b)<tolerance;
+
+test('Force turns an arbitrarily ordered cycle into a centered noncrossing regular polygon',()=>{
+  const g=fixture([[14,18],[25,60],[21,34],[65,67],[16,18]],[[1,4],[4,2],[2,5],[5,3],[3,1]]);
+  for(const [w,h] of [[860,390],[390,660]]){
+    const p=settleGraph(g,w,h),mid=centroid(p),lengths=edgeLengths(g,p,w,h);
+    assert.ok(equal(mid.x,50)&&equal(mid.y,50));
+    assert.ok(Math.max(...lengths)-Math.min(...lengths)<1e-6);
+    assert.equal(countCrossings(g,p),0);
+    assert.deepEqual(settleGraph(g,w,h),p);
+    const rerun=settleGraph({...g,nodes:g.nodes.map((n,i)=>({...n,...p[i]}))},w,h);
+    assert.ok(p.every((point,i)=>pixelGap(point,rerun[i],w,h)<.01));
+  }
+});
+
+test('Force centers the star hub and keeps evenly spaced leaves, with an exact movable leaf pin',()=>{
+  const g=fixture([[13,13],[61,27],[30,24],[26,34],[20,56],[16,24]],[[1,2],[1,3],[1,4],[1,5],[1,6]]);
+  const w=860,h=390,p=settleGraph(g,w,h,'2'),mid=centroid(p),lengths=edgeLengths(g,p,w,h);
+  assert.deepEqual(p[1],{x:61,y:27});
+  assert.ok(equal(p[0].x,50)&&equal(p[0].y,50)&&equal(mid.x,50)&&equal(mid.y,50));
+  assert.ok(Math.max(...lengths)-Math.min(...lengths)<1e-6);
+  const ang=p.slice(1).map(v=>Math.atan2((v.y-50)*h,(v.x-50)*w)).sort((a,b)=>a-b);
+  for(let i=0;i<ang.length;i++)
+    assert.ok(equal((ang[(i+1)%ang.length]-ang[i]+2*Math.PI)%(2*Math.PI),2*Math.PI/ang.length));
+});
+
+test('Force centers the screenshot’s asymmetric 13-node rooted tree on wide and phone canvases',()=>{
+  const g=fixture([[38,53],[31,16],[17,40],[47,35],[46,66],[24,61],[34,64],[62,47],[67,75],[45,80],[32,87],[57,88],[54,73]],
+    [[2,3],[2,1],[1,7],[7,6],[2,4],[4,5],[5,10],[10,11],[4,8],[8,9],[9,12],[12,13]]);
+  g.nodes[1].annotation='Үндэс';const original=structuredClone(g);
+  for(const [w,h] of [[860,390],[348,326]]){
+    const p=settleGraph(g,w,h),box=bboxCenter(p),mid=centroid(p);
+    const length=edgeLengths(g,p,w,h);
+    assert.ok(equal(box.x,50)&&equal(box.y,50));
+    assert.ok(Math.hypot(mid.x-50,mid.y-50)<6);
+    assert.equal(countCrossings(g,p),0);
+    assert.ok(Math.max(...length)/Math.min(...length)<1.40);
+    assert.ok(separation(p,w,h)>45);
+  }
+  const p=settleGraph(g,860,390,'2'),box=bboxCenter(p);
+  assert.deepEqual(p[1],{x:31,y:16});
+  assert.ok(Math.hypot(box.x-50,box.y-50)<9);
+  assert.deepEqual(g,original);
+});
+
+test('Force aligns a balanced binary tree and never trades a clear drawing for new crossings on a generic graph',()=>{
+  const tree=fixture([[4,9],[13,63],[83,8],[26,7],[16,19],[67,57],[43,56]],[[1,2],[1,3],[2,4],[2,5],[3,6],[3,7]]);
+  const p=settleGraph(tree,860,450),mid=bboxCenter(p);
+  assert.ok(equal(mid.x,50)&&equal(mid.y,50));
+  assert.ok(pixelGap(p[0],mid,860,450)<.01);
+  assert.ok(equal(pixelGap(p[0],p[1],860,450),pixelGap(p[0],p[2],860,450)));
+  assert.equal(countCrossings(tree,p),0);
+  const quad=fixture([[12,20],[76,22],[40,84],[43,42]],[[1,2],[2,3],[3,1],[1,4],[2,4],[3,4]]);
+  const q=settleGraph(quad,860,450),center=bboxCenter(q);
+  assert.ok(equal(center.x,50)&&equal(center.y,50));
+  assert.equal(countCrossings(quad,q),0);
+});
+
+test('Force respects multiple pinned coordinates, even exactly on the frame edges',()=>{
+  const g=fixture([[0,100],[41,20],[100,0],[38,87]],[[1,2],[2,3],[3,4],[4,1]]);
+  const p=settleGraph(g,400,340,new Set(['1','3']));
+  assert.deepEqual(p[0],{x:0,y:100});
+  assert.deepEqual(p[2],{x:100,y:0});
+});

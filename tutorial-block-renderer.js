@@ -1,9 +1,9 @@
 import {edgeMode} from './graph-edge-routes.js?v=103';
 import {renderQuiz} from './tutorial-quiz.js?v=95';
 import {renderGridRows,prepareGridTable} from './tutorial-grid.js?v=62';
-import {positionGraphLabels,positionGraphArrows} from './tutorial-graph.js?v=109';
-import {safeLink,validateExtendedBlock} from './tutorial-blocks.js?v=109';
-import {tutorialImageUrl} from './tutorial-media.js?v=109';
+import {positionGraphLabels,positionGraphArrows} from './tutorial-graph.js?v=111';
+import {safeLink,validateExtendedBlock} from './tutorial-blocks.js?v=111';
+import {tutorialImageUrl} from './tutorial-media.js?v=111';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 export function appendInline(parent,content){
  for(const run of content||[]){let e=document.createTextNode(run.text);for(const mark of run.marks||[]){const tag={bold:'strong',italic:'em',underline:'u',strike:'s',code:'code'}[mark];if(tag){const wrap=node(tag);wrap.append(e);e=wrap;}}
