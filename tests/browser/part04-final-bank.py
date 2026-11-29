@@ -33,7 +33,7 @@ try:
     for mode in ['comfortable','compact','minimalist']:
      start=time.perf_counter();page.locator('#problem-density').select_option(mode);timings[mode]=round((time.perf_counter()-start)*1000,2);assert page.locator('#problems .problem').count()==100;assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');assert page.locator('.hint-meter').count()==0
     if not page.locator('#catalog-filter-panel').evaluate('e=>e.open'):page.locator('#catalog-filter-panel > summary').click()
-    page.locator('#source summary').click();page.locator('#source').get_by_role('checkbox',name='Codeforces',exact=True).check();assert page.locator('#results-count').inner_text().startswith('378 / 1000');page.locator('#reset-filters').click()
+    page.locator('#source .facet-trigger').click();page.locator('#source').get_by_role('checkbox',name='Codeforces',exact=True).check();assert page.locator('#results-count').inner_text().startswith('378 / 1000');page.locator('#reset-filters').click()
     page.locator('#sort').select_option('number-asc')
     for i in range(9):page.locator('#problem-next').click()
     assert page.locator('#problems .problem').count()==100;assert page.locator('#problem-next').is_disabled();assert page.locator('#problem-prev').is_enabled()
