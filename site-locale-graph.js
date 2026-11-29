@@ -1,6 +1,11 @@
 // Graph Studio chrome only. Do not translate graph names, IDs, labels, annotations,
 // sample input, SVG text, or tutorial authors' content.
 export const graphLocale = {
+  "Самбар (64 хүртэл орой)": "Artboard (up to 64 vertices)",
+  "Самбарт 1–64 орой, 0–100 ирмэг оруулна.": "An artboard supports 1–64 vertices and 0–100 edges.",
+  "Самбарт 64 хүртэл орой нэмж болно.": "An artboard can have up to 64 vertices.",
+  "32-оос олон оройтой графт тогтмол харьцаатай самбар шаардлагатай.": "Graphs with more than 32 vertices require a fixed-aspect artboard.",
+  "Эхний мөрөнд n эсвэл n m бичнэ. n: 1–64, m: 0–100.": "Enter n or n m on the first line. n: 1–64, m: 0–100.",
   "Харьцаатай зургийн самбар": "Artboard",
   "Тогтмол харьцаатай самбар": "Fixed-aspect artboard",
   "Самбарын өргөн (px)": "Artboard width (px)",

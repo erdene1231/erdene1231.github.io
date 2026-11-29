@@ -1,7 +1,7 @@
-import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=129';
-import {parseWeightedEdgeList} from './graph-edge-list.js?v=129';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=129';
-import {deleteGraph,graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=129';
+import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=130';
+import {parseWeightedEdgeList} from './graph-edge-list.js?v=130';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=130';
+import {deleteGraph,graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=130';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=126';
 import {shapeElement} from './graph-shapes.js?v=129';
 
@@ -227,8 +227,8 @@ $('gs-template-form').onsubmit=event=>{
  }catch(e){templateStatus.textContent=translateUI(e.message,document.body);}
 };
 const edgeDialog=$('gs-edge-list-dialog'),edgeText=$('gs-edge-list-text'),edgeNote=$('gs-edge-list-feedback');
-const edgeBase=$('gs-edge-list-base'),edgeDirected=$('gs-edge-list-directed'),edgeCustom=$('gs-edge-list-custom');
-const readEdgeList=()=>parseWeightedEdgeList(edgeText.value,{base:Number(edgeBase.value),directed:edgeDirected.checked,custom:edgeCustom.value});
+const edgeBase=$('gs-edge-list-base'),edgeDirected=$('gs-edge-list-directed'),edgeCustom=$('gs-edge-list-custom'),edgeArtboard=$('gs-edge-list-artboard');
+const readEdgeList=()=>parseWeightedEdgeList(edgeText.value,{base:Number(edgeBase.value),directed:edgeDirected.checked,custom:edgeCustom.value,artboard:edgeArtboard.checked});
 let edgeSummaryTimer;
 function updateEdgeSummary(){
  clearTimeout(edgeSummaryTimer);
@@ -241,8 +241,8 @@ function updateEdgeSummary(){
  }catch(e){edgeNote.textContent=e.message;}
 }
 edgeText.addEventListener('input',()=>{clearTimeout(edgeSummaryTimer);edgeSummaryTimer=setTimeout(updateEdgeSummary,180);});
-for(const option of [edgeBase,edgeDirected,edgeCustom])option.addEventListener('change',updateEdgeSummary);
-$('gs-edge-list').onclick=()=>{edgeCustom.value='auto';edgeDialog.showModal();edgeText.focus();updateEdgeSummary();};
+for(const option of [edgeBase,edgeDirected,edgeCustom,edgeArtboard])option.addEventListener('change',updateEdgeSummary);
+$('gs-edge-list').onclick=()=>{edgeCustom.value='auto';edgeArtboard.checked=false;edgeDialog.showModal();edgeText.focus();updateEdgeSummary();};
 $('gs-edge-list-close').onclick=()=>edgeDialog.close();
 $('gs-edge-list-open').onclick=()=>{
  try{

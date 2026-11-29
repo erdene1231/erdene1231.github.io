@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {validateExtendedBlock} from '../tutorial-blocks.js';
 import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,validateArtboardStyle,
   artboardColor,artboardTextColor,artboardShapePresentation,renderGraphArtboard} from '../graph-artboard.js';
 import {splitGraphForLibrary,restoreTutorialGraph} from '../graph-format.js';
@@ -89,4 +90,24 @@ test('reader emits one aspect-correct, noninteractive accessible SVG with full e
     assert.ok(all.some(e=>e.attrs['data-shape-type']==='brace'));
     const shapesOnly=renderGraphArtboard({...g,shapesOnly:true});assert.ok(![...shapesOnly.walk()].some(e=>e.attrs['data-node-id']));
   }finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});
+
+test('intentional artboards round-trip 64 nodes and 100 edges without expanding the standard cap',()=>{
+ const nodes=Array.from({length:64},(_,i)=>({id:String(i),label:String(i),x:8+12*(i%8),y:8+12*Math.floor(i/8)}));
+ const edges=Array.from({length:100},(_,i)=>[String(i%64),String((i+1)%64)]);
+ const graph={type:'diagram',kind:'graph',artboard:{width:1200,height:800,fontSize:18},nodes,edges};
+ assert(validateExtendedBlock(graph));
+ const document=splitGraphForLibrary(graph).document;
+ assert.equal(document.nodes.length,64);
+ assert.equal(document.edges.length,100);
+ assert.deepEqual(document.nodes,nodes);
+ assert.deepEqual(document.edges,edges);
+ assert.deepEqual(document.artboard,graph.artboard);
+ const {artboard,...standard}=graph;
+ assert.throws(()=>validateExtendedBlock(standard));
+ assert(validateExtendedBlock({...standard,nodes:nodes.slice(0,32),edges:[]}));
+ assert.throws(()=>validateExtendedBlock({...standard,nodes:nodes.slice(0,33),edges:[]}));
+ assert.throws(()=>validateExtendedBlock({...graph,nodes:[...nodes,{id:'extra',label:'extra'}]}));
+ assert.throws(()=>validateExtendedBlock({...graph,edges:[...edges,['0','1']]}));
+ assert.throws(()=>validateExtendedBlock({...graph,artboard:{width:0,height:800}}));
 });
