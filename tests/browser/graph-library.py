@@ -83,6 +83,11 @@ def run():
             return p
         graph=page()
         graph.goto(base+'/graph-studio.html')
+        toggle=graph.locator('#gs-library-toggle')
+        expect(toggle).to_have_attribute('aria-expanded','false')
+        expect(graph.locator('#gs-library')).to_be_hidden()
+        toggle.click()
+        expect(toggle).to_have_attribute('aria-expanded','true')
         name=graph.locator('#gs-graph-name')
         save=graph.get_by_role('button',name='Хадгалах',exact=True)
         save_new=graph.locator('#gs-save-new-graph')

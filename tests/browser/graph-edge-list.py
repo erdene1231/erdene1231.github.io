@@ -44,16 +44,19 @@ def run():
   page.goto(base+'/graph-studio.html')
   work=page.locator('.gs-workspace')
   board=work.locator('.gs-canvas')
-  open_button=page.get_by_role('button',name='Ирмэгийн жагсаалт',exact=True)
+  file_toggle=page.locator('#gs-file-menu-toggle')
+  def open_edge_list():
+   file_toggle.click()
+   page.locator('#gs-edge-list').click()
   dialog=page.locator('#gs-edge-list-dialog')
   field=dialog.get_by_label('Оролт',exact=True)
   submit=dialog.get_by_role('button',name='Граф үүсгэх',exact=True)
-  open_button.click()
+  open_edge_list()
   expect(field).to_be_focused()
   layout=dialog.evaluate("""d=>{let b=d.getBoundingClientRect(),c=getComputedStyle(d);
   return {x:b.x,right:b.right,viewport:innerWidth,bg:c.backgroundColor,ink:c.color,border:c.borderColor,box:c.boxSizing};}""")
   print('mobile import dialog:',layout)
-  assert layout['x']>=0 and layout['right']<=layout['viewport'] and layout['bg']=='rgb(23, 34, 46)' and layout['box']=='border-box'
+  assert layout['x']>=0 and layout['right']<=layout['viewport'] and layout['bg']==page.evaluate("() => {const p=document.createElement('span');p.style.color='var(--gs-panel)';document.body.append(p);const value=getComputedStyle(p).color;p.remove();return value;}") and layout['box']=='border-box'
   orig_local=page.evaluate("localStorage.getItem('erdene.graph-studio.v1')")
   field.fill('7 2\n1 2')
   def unexpected_confirm(d):
@@ -82,14 +85,15 @@ def run():
   expect(board.locator('[data-arrow-end="end"]')).to_have_count(2)
   expect(board.locator('[data-edge-label="0"] title')).to_have_text('-7')
   expect(board.locator('[data-edge-label="1"] title')).to_have_text('trail')
-  expect(open_button).to_be_focused()
+  expect(file_toggle).to_be_focused()
   local_after=page.evaluate("localStorage.getItem('erdene.graph-studio.v1')")
   assert local_after!=orig_local
   # Use the existing account graph, dirty it, and refuse to leave it once.
+  page.locator('#gs-library-toggle').click()
   page.locator('#gs-open-graph').click()
   expect(board.locator('[data-node="S"] title')).to_have_text('Saved original')
   page.locator('#gs-graph-name').fill('Ignored edit')
-  open_button.click()
+  open_edge_list()
   field.fill('2 1\n1 2 13')
   dialog.locator('#gs-edge-list-base').select_option('1')
   page.once('dialog',lambda d:d.dismiss())
@@ -123,7 +127,7 @@ def run():
    ('5 3\n5 9 10 //custom утгууд\n1 2\n2 3\n3 5',3,375),
   ]:
    page.set_viewport_size({'width':width,'height':830})
-   open_button.click()
+   open_edge_list()
    dialog.get_by_label('Чиглэлтэй',exact=True).uncheck()
    page.evaluate('value=>navigator.clipboard.writeText(value)',value)
    field.press('Control+a')
@@ -140,7 +144,7 @@ def run():
   for id,value in [('1','5'),('2','9'),('3','10')]:
    expect(board.locator(f'[data-node="{id}"] title')).to_have_text(id)
    expect(board.locator(f'[data-note="{id}"] title')).to_have_text(value)
-  open_button.click()
+  open_edge_list()
   dialog.locator('details summary').click()
   expect(dialog.locator('figure')).to_have_count(3)
   expect(dialog.locator('figure').last).to_contain_text('//custom утгууд')
@@ -155,7 +159,7 @@ def run():
   submit.click()
   expect(board.locator('[data-note]')).to_have_count(0)
   expect(board.locator('[data-edge-label="2"] title')).to_have_text('3')
-  open_button.click()
+  open_edge_list()
   mode=dialog.get_by_label('Утгын мөр',exact=True)
   expect(mode).to_have_value('auto')
   mode.select_option('ignore')

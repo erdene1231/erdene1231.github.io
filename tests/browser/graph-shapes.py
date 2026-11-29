@@ -11,6 +11,7 @@ from pathlib import Path
 import threading
 
 from playwright.sync_api import expect, sync_playwright
+from graph_workbench_controls import layout as open_layout, advanced, board
 
 REPO = Path(__file__).resolve().parents[2]
 HTML_LABEL = '<img src=x onerror=alert(1)>'
@@ -56,6 +57,7 @@ def add_drag(page, work, canvas, tool, start, end):
 
 def save_json(page):
     with page.expect_download() as event:
+        page.locator('#gs-file-menu-toggle').click()
         button(page, 'JSON татах').click()
     return json.loads(Path(event.value.path()).read_text())
 
@@ -85,6 +87,7 @@ def studio(page, base):
     expect(shapes).to_have_count(1)
     expect(line).to_have_attribute('stroke-dasharray', '8 5')
     assert float(line.get_attribute('x2')) > float(line.get_attribute('x1'))
+    advanced(work,'shape')
     work.get_by_label('Зураасны хэлбэр', exact=True).select_option('dot')
     expect(line).to_have_attribute('stroke-dasharray', '0 5')
     expect(line).to_have_attribute('stroke-linecap', 'round')
@@ -112,8 +115,10 @@ def studio(page, base):
     assert after_resize['h'] > state_before_resize['h'] + 7
     assert abs(after_resize['x'] - state_before_resize['x']) < .05
     assert abs(after_resize['y'] - state_before_resize['y']) < .05
+    advanced(work,'shape')
     field(work, 'Булангийн радиус (%)', 20)
     assert float(rect.get_attribute('rx')) > 1
+    advanced(work,'shape')
     field(work, 'Булангийн радиус (%)', 51)
     expect(work.get_by_label('Булангийн радиус (%)', exact=True)).to_have_value('20')
     field(work, 'Дүүргэлтийн өнгө HEX', '#315889')
@@ -122,8 +127,8 @@ def studio(page, base):
     expect(shapes.locator('.graph-shape-label')).to_have_text(HTML_LABEL)
     expect(canvas.locator('img')).to_have_count(0)
 
-    shape_only.check()
-    expect(force).to_be_disabled()
+    board(work);shape_only.check()
+    open_layout(work);expect(force).to_be_disabled()
     expect(canvas.locator('[data-node], [data-edge]')).to_have_count(0)
     drag(page, on_board(canvas, 32, 56), on_board(canvas, 38, 62))
     moved = save_json(page)['shapes'][1]
@@ -159,12 +164,12 @@ def studio(page, base):
     button(work, 'Буцаах').click()
     expect(shapes).to_have_count(3)
 
-    shape_only.uncheck()
+    board(work);shape_only.uncheck()
     expect(canvas.locator('[data-node]')).to_have_count(5)
     decorations = save_json(page)['shapes']
-    force.click()
+    open_layout(work);force.click()
     expect(work).not_to_have_attribute('data-force-running', 'true', timeout=10000)
-    force.click()
+    open_layout(work);force.click()
     assert save_json(page)['shapes'] == decorations
 
     # The JSON import path must exercise the same validation and replace/undo
@@ -220,12 +225,14 @@ def tutorial(page, base):
 
     trigger.click()
     add_drag(page, work, canvas, '+ Тэгш өнцөгт', (11, 15), (45, 53))
+    advanced(work,'shape')
     field(work, 'Булангийн радиус (%)', 25)
     field(work, 'Дүрсний текст', TUTORIAL_LABEL)
     field(work, 'Дүүргэлтийн өнгө HEX', '#ddecff')
     add_drag(page, work, canvas, '+ Шугам', (12, 70), (60, 70))
+    advanced(work,'shape')
     work.get_by_label('Шугамын сум', exact=True).select_option('end')
-    work.get_by_label('Зөвхөн дүрс харуулах', exact=True).check()
+    board(work);work.get_by_label('Зөвхөн дүрс харуулах', exact=True).check()
     button(dialog, 'Хэрэглэх').click()
     expect(dialog).to_have_count(0)
     block = page.evaluate('shapeSections[0].blocks[0]')

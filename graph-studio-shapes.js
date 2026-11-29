@@ -56,7 +56,7 @@ const fields={
   text:[['x','X'],['y','Y'],['size','Бичгийн хэмжээ (px)',8,36,14]]
 };
 
-export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,remove}){
+export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,remove,more=()=>ins}){
   ins.append(tag('h3','',shapeTitle(shape,i)));
   const inputs=[];
   function validChange(key,val,input){
@@ -83,13 +83,13 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     lab.append(input);parent.append(lab);
     inputs.push(()=>{updateBounds();if(document.activeElement!==input)sync();});
   }
-  function choice(key,title,values,value){
+  function choice(key,title,values,value,parent=ins){
     const label=tag('label','gs-field',title),input=tag('select');
     input.setAttribute('aria-label',title);
     for(const [v,name] of values)input.add(new Option(name,v));
-    input.value=value;input.onchange=()=>validChange(key,input.value,input);label.append(input);ins.append(label);
+    input.value=value;input.onchange=()=>validChange(key,input.value,input);label.append(input);parent.append(label);
   }
-  const numeric=tag('div','gs-coordinates');fields[shape.type].forEach(args=>num(numeric,...args));ins.append(numeric);
+  const numeric=tag('div','gs-coordinates');fields[shape.type].filter(([key])=>key!=='radius'&&key!=='depth').forEach(args=>num(numeric,...args));ins.append(numeric);
   if(shape.type==='rect'||shape.type==='text'){
     const label=tag('label','gs-field','Дүрсний текст'),input=tag('input');input.maxLength=100;input.value=shape.text??'';
     input.onchange=()=>{validChange('text',input.value,input);input.value=read().text??'';};
@@ -102,13 +102,14 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     }
   }
   if(shape.type!=='text'){
-    num(ins,'width','Зураасны зузаан (px)',1,12,2);
-    if(shape.type!=='brace')choice('dash','Зураасны хэлбэр',[['solid','Үргэлжилсэн'],['dash','Тасархай'],['dot','Цэгэн']],shape.dash??'solid');
     color('Зураасны өнгө',shape.stroke,'#bacddf',value=>change('stroke',value));
-    if(shape.type==='rect'){
-      color('Дүүргэлтийн өнгө',shape.fill,'#375a84',value=>change('fill',value));
-      ins.append(tag('small','gs-muted','Дүүргэлтийн өнгийг ↺ товчоор арилгана. Булангийн радиус нь богино талын хувиар хэмжигдэнэ.'));
-    }else if(shape.type==='line')choice('arrow','Шугамын сум',[['none','Сумгүй'],['end','Төгсгөлд'],['both','Хоёр үзүүрт']],shape.arrow??'none');
+    if(shape.type==='rect')color('Дүүргэлтийн өнгө',shape.fill,'#375a84',value=>change('fill',value));
+    const advanced=more();
+    for(const args of fields[shape.type].filter(([key])=>key==='radius'||key==='depth'))num(advanced,...args);
+    num(advanced,'width','Зураасны зузаан (px)',1,12,2);
+    if(shape.type!=='brace')choice('dash','Зураасны хэлбэр',[['solid','Үргэлжилсэн'],['dash','Тасархай'],['dot','Цэгэн']],shape.dash??'solid',advanced);
+    if(shape.type==='rect')advanced.append(tag('small','gs-muted','Дүүргэлтийн өнгийг ↺ товчоор арилгана. Булангийн радиус нь богино талын хувиар хэмжигдэнэ.'));
+    else if(shape.type==='line')choice('arrow','Шугамын сум',[['none','Сумгүй'],['end','Төгсгөлд'],['both','Хоёр үзүүрт']],shape.arrow??'none',advanced);
   }
   const actions=tag('div','gs-tools gs-shape-actions');
   const back=button('Давхарга ↓',()=>reorder(-1)),front=button('Давхарга ↑',()=>reorder(1));

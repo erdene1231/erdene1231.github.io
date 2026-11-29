@@ -12,6 +12,7 @@ import re
 import threading
 
 from playwright.sync_api import expect, sync_playwright
+from graph_workbench_controls import layout as open_layout, advanced, inspector
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -47,6 +48,7 @@ def color(scope, name, value):
 
 def save_json(page):
     with page.expect_download() as download:
+        page.locator('#gs-file-menu-toggle').click()
         page.get_by_role('button', name=re.compile('JSON.*татах|татах.*JSON', re.I)).click()
     return json.loads(Path(download.value.path()).read_text())
 
@@ -79,6 +81,7 @@ def standalone(page, base):
     canvas.click(position={'x': 85, 'y': 64})
     expect(canvas.locator('[data-node]')).to_have_count(6)
     work.get_by_label('Оройн текст', exact=True).fill(HTML_TEXT)
+    advanced(work,'node')
     work.get_by_label('Гаднах тэмдэглэгээ', exact=True).fill('шинэ орой')
     color(work, 'Оройн өнгө', '#367ab5')
     color(work, 'Текстийн өнгө', '#f7e9a2')
@@ -107,6 +110,7 @@ def standalone(page, base):
     drag(page, lbl, 22, -24)
     assert abs(float(lbl.get_attribute('x')) - before - 22) < 2
 
+    open_layout(work)
     work.get_by_role('button', name='Force', exact=True).click()
     expect(work).not_to_have_attribute('data-force-running','true')
     before = coordinates(canvas, '5')
@@ -117,6 +121,7 @@ def standalone(page, base):
     after = coordinates(canvas, '5')
     assert abs(after[0] - before[0] - 34) < 2 and abs(after[1] - before[1] - 22) < 2
     assert coordinates(canvas, '4') != other
+    open_layout(work)
     work.get_by_role('button', name='Force', exact=True).click()
 
     page.reload()
@@ -396,11 +401,11 @@ def camera_and_layout(page, base):
     # Layout is one undoable document change and respects root selection.
     work.get_by_label('Засах элемент').select_option('n3')
     layout=work.get_by_label('Оройн байрлал')
-    layout.select_option('tree')
+    open_layout(work);layout.select_option('tree')
     tree=save_json(page)
     assert tree['nodes'][3]['y']==12 and tree['nodes'][0]['y']>12
     assert tree['edgeStyles']==added['edgeStyles'] and tree['edges']==added['edges']
-    layout.select_option('circle')
+    open_layout(work);layout.select_option('circle')
     circle=save_json(page)
     assert circle['nodes']!=tree['nodes'] and [n['id'] for n in circle['nodes']]==[n['id'] for n in tree['nodes']]
     btn('Буцаах').click()
@@ -599,7 +604,7 @@ def keyboard_history(browser, base):
         page.evaluate('document.activeElement.blur()')
         page.keyboard.press('Control+z')
         assert save_json(page)==before
-        work.get_by_label('Засах элемент', exact=True).focus()
+        inspector(work);work.get_by_label('Засах элемент', exact=True).focus()
         page.keyboard.press('Control+Shift+z')
         assert save_json(page)==edited
         # Non-Latin layouts still report the same physical key; Meta is macOS.
@@ -610,7 +615,7 @@ def keyboard_history(browser, base):
         assert save_json(page)==before
         canvas.press('Control+Shift+z')
         assert save_json(page)==edited
-        work.get_by_label('Засах элемент', exact=True).select_option('n0')
+        inspector(work);work.get_by_label('Засах элемент', exact=True).select_option('n0')
         label = work.get_by_label('Оройн текст', exact=True)
         page.evaluate("""() => window.addEventListener('keydown', e => {
           if(e.code==='KeyZ') window.lastUndoPrevented=e.defaultPrevented;
@@ -618,6 +623,7 @@ def keyboard_history(browser, base):
         label.press('Control+z')
         assert page.evaluate('window.lastUndoPrevented===false')
         assert save_json(page)==edited
+        page.locator('#gs-file-menu-toggle').click()
         page.get_by_role('button',name='Ирмэгийн жагсаалт',exact=True).click()
         page.locator('#gs-edge-list-text').press('Control+z')
         page.keyboard.press('Escape')
@@ -651,7 +657,7 @@ def fullscreen_view(browser, base):
             shrink=work.get_by_role('button',name='Хэвийн хэмжээ',exact=True)
             picker=work.get_by_label('Засах элемент',exact=True)
             title=lambda:work.get_by_label('Оройн текст',exact=True)
-            picker.select_option('n0')
+            inspector(work);picker.select_option('n0')
             before=save_json(page)
             zoom=work.get_by_role('button',name='Томруулах',exact=True)
             zoom.click()
@@ -714,7 +720,7 @@ def force_mode(page,base):
         }
       }).observe(world,{subtree:true,childList:true});
     }""")
-    btn('Force').click()
+    open_layout(work);btn('Force').click()
     expect(btn('Force')).to_have_attribute('aria-pressed','true')
     page.wait_for_function('forceFrames.size>=3')
     running()
@@ -763,7 +769,7 @@ def force_mode(page,base):
     unfixed=save_json(page)
     running()
     assert save_json(page)==unfixed
-    btn('Force').click()
+    open_layout(work);btn('Force').click()
     expect(at('1')).not_to_have_attribute('data-force-fixed','true')
     other=coordinates(canvas,'3')
     drag(page,at('17').locator('rect'),20,20)
@@ -791,7 +797,7 @@ def center_force_tree(page,base):
     pins=canvas.locator('[data-force-fixed]')
     released=btn('Бүх оройг суллах')
     expect(released).to_be_hidden()
-    btn('Force').click()
+    open_layout(work);btn('Force').click()
     btn('+ Ирмэг').click()  # Freeze the asymmetrical preview as if drawn manually.
     btn('Сонгох').click()
     btn('Олон сонгох').click()
@@ -799,11 +805,11 @@ def center_force_tree(page,base):
         work.locator(f'input[data-selection-key="n{i}"]').check()
     btn('Байрлал тогтоох').click()
     expect(pins).to_have_count(len(points))
-    expect(released).to_be_visible()
+    open_layout(work);expect(released).to_be_visible()
     before=save_json(page)
     start_center=min(n['x'] for n in before['nodes'])/2+max(n['x'] for n in before['nodes'])/2
     assert abs(start_center-50)>2, start_center
-    released.click()
+    open_layout(work);released.click()
     expect(work).to_have_attribute('data-force-running','true')
     expect(work).not_to_have_attribute('data-force-running','true',timeout=3500)
     expect(pins).to_have_count(0)

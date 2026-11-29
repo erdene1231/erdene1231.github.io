@@ -78,6 +78,7 @@ try:
    gchoice=g.locator('#site-language');expect(gchoice).to_have_value('en')
    expect(g.locator('#gs-edge-list')).to_have_text('Edge list')
    expect(g.locator('.gs-canvas')).to_have_attribute('aria-label','Graph canvas')
+   g.locator('#gs-file-menu-toggle').click()
    g.locator('#gs-edge-list').click()
    g.locator('#gs-edge-list-text').fill('2 1\n1 2')
    prompts=[]

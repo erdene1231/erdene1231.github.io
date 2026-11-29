@@ -10,6 +10,7 @@ from pathlib import Path
 import threading
 
 from playwright.sync_api import expect, sync_playwright
+from graph_workbench_controls import inspector
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -22,6 +23,7 @@ class QuietServer(http.server.SimpleHTTPRequestHandler):
 
 def save_json(page):
     with page.expect_download() as event:
+        page.locator('#gs-file-menu-toggle').click()
         page.get_by_role('button',name='JSON татах',exact=True).click()
     return json.loads(Path(event.value.path()).read_text())
 
@@ -115,6 +117,7 @@ def contest_numbering(page,base):
     canvas=work.locator('.gs-canvas')
     dialog=page.locator('#gs-edge-list-dialog')
     for base_id in [0,1]:
+        page.locator('#gs-file-menu-toggle').click()
         page.get_by_role('button',name='Ирмэгийн жагсаалт',exact=True).click()
         dialog.get_by_label('Оролт',exact=True).fill(f'3 1\n{base_id} {base_id+2} 29')
         dialog.locator('#gs-edge-list-base').select_option(str(base_id))
@@ -127,7 +130,7 @@ def contest_numbering(page,base):
         canvas.click(position={'x':85,'y':60})
         expect(canvas.locator(f'[data-node="{base_id+3}"] title')).to_have_text(str(base_id+3))
         btn('Сонгох').click()
-        work.get_by_label('Засах элемент',exact=True).select_option('n1')
+        inspector(work);work.get_by_label('Засах элемент',exact=True).select_option('n1')
         btn('Орой устгах').click()
         compacted=save_json(page)
         assert [n['id'] for n in compacted['nodes']]==['1','2','3']

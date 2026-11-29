@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import threading
 from playwright.sync_api import expect,sync_playwright
+from graph_workbench_controls import advanced
 
 ROOT=Path(__file__).resolve().parents[2]
 SDK="""export function createClient(){return {
@@ -87,6 +88,7 @@ def reader(page,base,row,doc,language):
 
 def export(page):
     with page.expect_download() as event:
+        page.locator('#gs-file-menu-toggle').click()
         page.locator('#gs-export').click()
     return json.loads(Path(event.value.path()).read_text())
 
@@ -109,6 +111,7 @@ def studio(page,base,graph):
     # The transparent interior is not a large hit target; the border is.
     box=outline.bounding_box()
     page.mouse.click(box['x']+1,box['y']+box['height']*.6)
+    advanced(work,'node')
     width=work.get_by_label('Хүрээний өргөн (px)',exact=True)
     expect(width).to_have_value(str(node['size']))
     old_height=float(outline.get_attribute('height'))
@@ -121,6 +124,7 @@ def studio(page,base,graph):
     assert export(page)==graph
 
     work.get_by_label('Засах элемент',exact=True).select_option('n'+str(i))
+    advanced(work,'node')
     work.get_by_label('Оройн дүрс',exact=True).select_option('circle')
     changed=export(page)['nodes'][i]
     assert changed['form']=='circle' and 'height' not in changed

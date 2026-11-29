@@ -12,6 +12,7 @@ from pathlib import Path
 import sys
 import threading
 from playwright.sync_api import expect, sync_playwright
+from graph_workbench_controls import advanced, inspector
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
@@ -101,9 +102,11 @@ def audit_studio(page,base):
     expect(canvas.locator('[data-shape-type=text] text[font-style=italic]')).to_have_count(2)
     expect(canvas.locator('[data-node="21"] rect.gs-artboard-node')).to_be_visible()
     expect(canvas.locator('[data-node="1"] circle.gs-artboard-node')).to_be_visible()
+    inspector(scope)
     picker=scope.get_by_label('Засах элемент',exact=True)
     picker.select_option('n0')
     current=float(canvas.locator('[data-node="1"] circle').get_attribute('r'))
+    advanced(scope,'node')
     edit_number(scope,'Оройн хэмжээ (px)',64)
     after=float(canvas.locator('[data-node="1"] circle').get_attribute('r'))
     assert math.isclose(after/current,64/87,rel_tol=.0001)
@@ -113,12 +116,14 @@ def audit_studio(page,base):
     expect(canvas.locator('[data-node="1"] circle.gs-artboard-node')).to_have_count(1)
     scope.get_by_role('button',name='Буцаах',exact=True).click()
     picker.select_option('e0')
+    advanced(scope,'edge')
     scope.get_by_label('Сумны үзүүр',exact=True).select_option('solid')
     arrow=canvas.locator('[data-edge="0"] [data-arrow-end]')
     expect(arrow).to_have_attribute('fill','#ed130e')
     scope.get_by_role('button',name='Буцаах',exact=True).click()
     expect(arrow).to_have_attribute('fill','none')
     picker.select_option('s0')
+    advanced(scope,'shape')
     edit_number(scope,'Хаалтын гүн (px)',12)
     scope.get_by_role('button',name='Буцаах',exact=True).click()
     expect(scope.get_by_label('Самбарын өргөн (px)',exact=True)).to_have_value('989')
@@ -126,6 +131,7 @@ def audit_studio(page,base):
     assert abs(canvas.locator('.gs-artboard-paper').evaluate('(e)=>e.width.baseVal.value/e.height.baseVal.value')-1000/571)<.01
     scope.get_by_role('button',name='Буцаах',exact=True).click()
     with page.expect_download() as event:
+        page.locator('#gs-file-menu-toggle').click()
         page.get_by_role('button',name='JSON татах',exact=True).click()
     assert json.loads(Path(event.value.path()).read_text())==expected
     page.reload()
@@ -148,8 +154,10 @@ def audit_tutorial_author(page,base):
     }''',native_graph('update'))
     page.locator('[data-open-graph-studio]').click()
     dialog=page.locator('dialog.gs-dialog')
+    inspector(dialog)
     picker=dialog.get_by_label('Засах элемент',exact=True)
     picker.select_option('n0')
+    advanced(dialog,'node')
     edit_number(dialog,'Оройн хэмжээ (px)',90)
     dialog.get_by_role('button',name='Хэрэглэх',exact=True).click()
     expect(dialog).to_have_count(0)

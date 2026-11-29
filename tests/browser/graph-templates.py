@@ -40,6 +40,7 @@ export function createClient(){return {
 
 def export(page):
     with page.expect_download() as event:
+        page.locator('#gs-file-menu-toggle').click()
         page.locator('#gs-export').click()
     return json.loads(Path(event.value.path()).read_text())
 
@@ -54,10 +55,13 @@ def tests(page,base):
     cells=canvas.locator('g[data-shape][data-shape-type="rect"]')
     nodes=canvas.locator('[data-node]')
     trigger=page.locator('#gs-template')
-    expect(page.locator('#gs-graph-name')).to_be_visible()
+    def open_templates():
+        page.locator('#gs-file-menu-toggle').click()
+        trigger.click()
+    expect(page.locator('#gs-library')).to_be_hidden()
     initial=export(page)
     initial_storage=page.evaluate("localStorage.getItem('erdene.graph-studio.v1')")
-    trigger.click()
+    open_templates()
     expect(chooser).to_be_visible()
     expect(select).to_be_focused()
     expect(select.locator('option')).to_have_count(6)
@@ -90,7 +94,7 @@ def tests(page,base):
 
     page.locator('#site-language').select_option('en')
     expect(trigger).to_have_text('Templates')
-    trigger.click()
+    open_templates()
     expect(chooser).to_have_accessible_name('Diagram templates')
     select.select_option('flowchart')
     expect(preview).to_have_accessible_name('Template preview: Flowchart')
@@ -108,10 +112,11 @@ def tests(page,base):
 
     # Declining discard from an edited account graph is a no-op. Accepting
     # only opens an unsaved independent account draft; it never overwrites.
+    page.locator('#gs-library-toggle').click()
     page.locator('#gs-open-graph').click()
     expect(nodes.locator('title')).to_have_text('Only my data')
     page.locator('#gs-graph-name').fill('Unsaved rename')
-    trigger.click()
+    open_templates()
     select.select_option('prefix-rectangle')
     page.once('dialog',lambda dialog:dialog.dismiss())
     apply.click()
