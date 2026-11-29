@@ -2,8 +2,8 @@ import {translateUI} from './site-i18n.js?v=132';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-section')));
 import {createProblemDocumentBases,problemMetadata,documentSavePayload} from './problem-document-actions.js?v=86';
 import {problemBackend,prepareProblemSave,requireProblemMetadataBackend,requireInlineStatementBackend,requireInlineEditorialBackend} from './problem-backend.js?v=86';
-import {assertProblemStatementReady} from './problem-statement-policy.js?v=132';
-import {setupProblemStatementEditor} from './problem-statement.js?v=132';
+import {assertProblemStatementReady} from './problem-statement-policy.js?v=133';
+import {setupProblemStatementEditor} from './problem-statement.js?v=133';
 import {problemUrlIdentity} from './problem-url.js?v=52';
 import {setupProblemEditorialEditor} from './problem-editorial.js?v=132';
 import {assertNewProblemRatingReady,assertProblemContentReady} from './problem-content-policy.js?v=132';
@@ -11,13 +11,13 @@ import {priorityLevel} from './priority.js?v=52';
 import {openProblemSelection} from './problem-selection-dialog.js?v=118';
 import {setAdminRoute} from './navigation.js?v=52';
 import {rpc,accountError} from './accounts.js?v=52';
-import {validateProblem,parseProblemImport,validateSource,getSources} from './problem-store.js?v=132';
+import {validateProblem,parseProblemImport,validateSource,getSources} from './problem-store.js?v=133';
 export function setupAdmin(ctx) {
  const capabilities=problemBackend();const $=id=>document.getElementById(id);let rows=[],selected=null,admin=false,accountId=null,token=0,busy=false,pendingImport=[],grantTarget=null,fileToken=0,documentTurn=0,metadataDirty=false;
  const documentBases=createProblemDocumentBases();
  const provenance=document.createElement('fieldset');provenance.className='admin-rating-provenance';const legend=document.createElement('legend');legend.textContent='Rating-ийн эх сурвалж ба үндэслэл';provenance.append(legend);for(const[id,label,type,max]of[['admin-rating-basis','Алгоритм, ажиглалт, хэрэгжүүлэлтийн хүндрэлээр тайлбарласан үндэслэл','text',500],['admin-rating-source','Тулгасан эх сурвалжийн HTTPS URL','url',500],['admin-rating-date','Тулгасан / баримжаалсан огноо','date',10],['admin-rating-confidence','Баримжааны итгэлцэл (rough гэх мэт)','text',500]]){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.id=id;input.type=type;input.maxLength=max;l.append(input);provenance.append(l);}$('admin-rating-kind').closest('label').after(provenance);
  const editorialRoot=document.createElement('div');editorialRoot.id='admin-editorial-document';$('admin-editorial').closest('label').after(editorialRoot);const editorialEditor=setupProblemEditorialEditor(editorialRoot,{locked:()=>busy||!admin||!capabilities.editorial,user:ctx.user,client:ctx.client,problems:()=>rows,progress:()=>ctx.progress?.()||{},requireBackend:()=>requireEditorialBackend()});
- const statementRoot=document.createElement('div');statementRoot.id='admin-statement-document';editorialRoot.before(statementRoot);const statementEditor=setupProblemStatementEditor(statementRoot,{locked:()=>busy||!admin||!capabilities.statement,user:ctx.user,client:ctx.client,problems:()=>rows,progress:()=>ctx.progress?.()||{},requireBackend:()=>requireStatementBackend()});
+ const statementRoot=document.createElement('div');statementRoot.id='admin-statement-document';editorialRoot.before(statementRoot);const statementEditor=setupProblemStatementEditor(statementRoot,{locked:()=>busy||!admin||!capabilities.statement,user:ctx.user,client:ctx.client,problems:()=>rows,progress:()=>ctx.progress?.()||{},requireBackend:()=>requireStatementBackend(),statementProblem:()=>selected||{level:$('admin-level').value,tags:$('admin-tags').value.split(',')}});
  async function requireStatementBackend(){if(!capabilities.statement)throw Error('Statement backend шинэчлэл идэвхжээгүй.');if(capabilities.inlineStatement){await requireInlineStatementBackend(ctx.client());return;}try{await rpc(ctx.client(),'get_problem_statement',{p_problem_id:selected?.id||'__package4_capability_probe__'});}catch{throw Error('Statement backend шинэчлэл идэвхжээгүй. Өөрчлөлт хадгалагдаагүй.');}}
  async function requireEditorialBackend(){if(!capabilities.editorial)throw Error('Editorial backend шинэчлэл идэвхжээгүй.');if(capabilities.inlineEditorial){await requireInlineEditorialBackend(ctx.client());return;}try{await rpc(ctx.client(),'get_problem_editorial',{p_problem_id:selected?.id||'__package4_capability_probe__'});}catch{throw Error('Багц 4-ийн бодлогын backend шинэчлэл идэвхжээгүй байна. Засвар хадгалагдаагүй; админдаа мэдэгдээрэй.');}}
  const documentEditors={statement:statementEditor,editorial:editorialEditor},documentRoots={statement:statementRoot,editorial:editorialRoot},documentActions={};
@@ -39,8 +39,8 @@ export function setupAdmin(ctx) {
   }catch(e){if(uid===ctx.user()?.id&&turn===documentTurn)view.status.textContent=accountError(e);}finally{if(uid===ctx.user()?.id&&turn===documentTurn)setBusy(false);}
  }
  function metadataValidity(){return[...$('admin-form').elements].filter(e=>!statementRoot.contains(e)&&!editorialRoot.contains(e)).every(e=>typeof e.reportValidity!=='function'||e.reportValidity());}
- $('admin-form').addEventListener('input',e=>{if(!statementRoot.contains(e.target)&&!editorialRoot.contains(e.target))metadataDirty=true;});
- $('admin-form').addEventListener('change',e=>{if(!statementRoot.contains(e.target)&&!editorialRoot.contains(e.target))metadataDirty=true;});
+ $('admin-form').addEventListener('input',e=>{if(!statementRoot.contains(e.target)&&!editorialRoot.contains(e.target))metadataDirty=true;if(['admin-level','admin-tags'].includes(e.target.id))statementEditor.refreshControls();});
+ $('admin-form').addEventListener('change',e=>{if(!statementRoot.contains(e.target)&&!editorialRoot.contains(e.target))metadataDirty=true;if(['admin-level','admin-tags'].includes(e.target.id))statementEditor.refreshControls();});
  function setBusy(value){busy=value;for(const el of $('admin-form').querySelectorAll('input,select,textarea,button'))el.disabled=value;$('admin-choose').disabled=value;$('admin-new').disabled=value;$('admin-reload').disabled=value;for(const id of ['admin-source-name','admin-source-add','admin-import-file','admin-grant-username','admin-grant-find','admin-grant-submit'])$(id).disabled=value;$('admin-import-submit').disabled=value||!pendingImport.length||!capabilities.bulkImport;applyCapabilities();}
  function refreshSources(chosen=$('admin-source').value){$('admin-source').replaceChildren();for(const name of getSources(rows,[...ctx.sources(),...(chosen?[chosen]:[])])){const option=document.createElement('option');option.value=name;option.textContent=name;$('admin-source').append(option);}$('admin-source').value=[...$('admin-source').options].some(o=>o.value===chosen)?chosen:'Codeforces';}
  function renderChoices(){const query=$('admin-search').value.trim().toLowerCase();$('admin-choose').replaceChildren();const option=(value,label)=>{const n=document.createElement('option');n.value=value;n.textContent=label;$('admin-choose').append(n);};option('','Шинэ бодлого нэмэх');
