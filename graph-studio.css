@@ -102,3 +102,24 @@
 @media(max-width:700px){.gs-view-group button {min-width:44px;min-height:44px}}
 .gs-canvas[data-space-pan=true],.gs-canvas[data-space-pan=true] * {cursor:grab}
 .gs-canvas[data-space-pan=true][data-panning=true],.gs-canvas[data-space-pan=true][data-panning=true] * {cursor:grabbing}
+
+/* Full-viewport editor, in place so switching views never reloads a graph. */
+html:has(.gs-workspace[data-fullscreen]) {overflow:hidden}
+.gs-workspace[data-fullscreen] {
+  position:fixed;inset:0;z-index:100;display:grid;
+  grid-template-rows:auto minmax(215px,1fr) auto;
+  width:100%;height:100vh;height:100dvh;margin:0;overflow:auto;overscroll-behavior:contain;
+  border:0;border-radius:0;
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px)
+    env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+}
+.gs-workspace[data-fullscreen] .gs-board {display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+.gs-workspace[data-fullscreen] .gs-main {grid-template-rows:minmax(0,1fr)}
+.gs-workspace[data-fullscreen] .gs-drawing {height:auto;min-height:0}
+.gs-workspace[data-fullscreen] .gs-inspector {max-height:none;min-height:0;overscroll-behavior:contain}
+.gs-workspace[data-fullscreen] .gs-toolbar {position:sticky;top:0;z-index:1}
+@media(max-width:700px){
+  .gs-workspace[data-fullscreen] {grid-template-rows:auto minmax(310px,1fr) auto}
+  .gs-workspace[data-fullscreen] .gs-main {grid-template-rows:minmax(210px,1fr) clamp(94px,13dvh,132px)}
+  .gs-workspace .gs-fullscreen {min-height:44px}
+}

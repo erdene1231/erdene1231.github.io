@@ -253,8 +253,16 @@ def tutorial(page, base):
     trigger.click()
     dialog.get_by_label('Засах элемент', exact=True).select_option('n0')
     dialog.get_by_label('Оройн текст', exact=True).fill('Applied text')
+    dialog.get_by_role('button', name='Бүтэн дэлгэц', exact=True).click()
+    assert_full_view(page, dialog.locator('.gs-workspace'))
+    page.keyboard.press('Escape')
+    expect(dialog).to_be_visible()
+    expect(dialog.get_by_label('Оройн текст', exact=True)).to_have_value('Applied text')
+    assert page.evaluate('changes===0')
+    dialog.get_by_role('button', name='Бүтэн дэлгэц', exact=True).click()
     dialog.get_by_role('button', name='Хэрэглэх', exact=True).click()
     expect(dialog).to_have_count(0)
+    assert page.evaluate("!document.body.querySelector('[inert]') && getComputedStyle(document.documentElement).overflow!=='hidden'")
     assert page.evaluate('''() => {
       const b=graphSections[0].blocks[0];
       return b.key==='original-graph-key' && b.caption==='Native graph' &&
@@ -497,6 +505,63 @@ def touch_navigation(browser,base):
         ctx.close()
 
 
+def assert_full_view(page, work):
+    box = work.bounding_box()
+    assert box and abs(box['x']) < 1 and abs(box['y']) < 1
+    assert abs(box['height'] - page.viewport_size['height']) <= 1, box
+    assert abs(box['width'] - page.viewport_size['width']) <= 1, box
+    expect(work.locator('.gs-canvas')).to_be_visible()
+    expect(work.locator('.gs-inspector')).to_be_visible()
+    expect(work.get_by_role('button', name='Хэвийн хэмжээ', exact=True)).to_be_focused()
+
+
+def fullscreen_view(browser, base):
+    validated = []
+    for width, height in [(1200,860),(390,844),(640,360)]:
+        mobile = width < 700
+        page = browser.new_page(accept_downloads=True, has_touch=mobile, viewport={'width':width,'height':height})
+        page.set_default_timeout(6500)
+        try:
+            page.goto(base+'/graph-studio.html')
+            work = page.locator('.gs-workspace')
+            canvas = work.locator('.gs-canvas')
+            expand=work.get_by_role('button',name='Бүтэн дэлгэц',exact=True)
+            shrink=work.get_by_role('button',name='Хэвийн хэмжээ',exact=True)
+            picker=work.get_by_label('Засах элемент',exact=True)
+            title=lambda:work.get_by_label('Оройн текст',exact=True)
+            picker.select_option('n0')
+            before=save_json(page)
+            zoom=work.get_by_role('button',name='Томруулах',exact=True)
+            zoom.click()
+            original=canvas.bounding_box()
+            expand.tap() if mobile else expand.click()
+            assert_full_view(page,work)
+            new=canvas.bounding_box()
+            assert new['width']>original['width'],(width,original,new)
+            if height>500:assert new['height']>original['height'],(width,original,new)
+            assert page.evaluate("document.querySelector('.gs-heading').inert && getComputedStyle(document.documentElement).overflow==='hidden'")
+            expect(picker).to_have_value('n0')
+            expect(work.get_by_role('button',name='Харагдацыг 100% болгох')).to_have_text('125%')
+            expect(work.get_by_role('button',name='Буцаах',exact=True)).to_be_disabled()
+            assert page.evaluate("localStorage.getItem('erdene.graph-studio.v1')===null")
+            title().fill('Full-screen draft')
+            if mobile:shrink.tap()
+            else:title().press('Escape')
+            expect(expand).to_be_focused()
+            expect(title()).to_have_value('Full-screen draft')
+            assert page.evaluate("!document.querySelector('.gs-heading').inert && getComputedStyle(document.documentElement).overflow!=='hidden'")
+            changed=save_json(page)
+            assert changed['nodes'][0]['label']=='Full-screen draft'
+            changed['nodes'][0]['label']=before['nodes'][0]['label']
+            assert changed==before
+            work.get_by_role('button',name='Буцаах',exact=True).click()
+            assert save_json(page)==before
+            validated.append(f'{width}×{height} full viewport, camera/selection/draft preservation and undo')
+        finally:
+            page.close()
+    return validated
+
+
 def main():
     server = http.server.ThreadingHTTPServer(
         ('127.0.0.1', 0), functools.partial(QuietServer, directory=str(REPO)))
@@ -526,6 +591,7 @@ def main():
             page.set_viewport_size({'width':1200,'height':860})
             cases += momentary_hand_and_wheel(page,base)
             cases += touch_navigation(browser,base)
+            cases += fullscreen_view(browser,base)
             assert not errors, errors
             browser.close()
             print(json.dumps(cases, ensure_ascii=False))
