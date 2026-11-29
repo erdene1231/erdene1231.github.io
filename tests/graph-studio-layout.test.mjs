@@ -66,3 +66,30 @@ test('gravity preserves all pinned positions during group moves',()=>{
   assert.deepEqual(out[1],{x:60,y:60});
   assert.notDeepEqual(out[2],{x:40,y:40});
 });
+
+test('circle uses equal pixel radii on wide and tall canvases, even at the native 30-node limit',async()=>{
+  const {teachingLayout}=await import('../graph-studio-layout.js');
+  for(const [w,h] of [[1030,480],[320,510]]){
+    const graph=fixture(Array.from({length:30},()=>[10,20]));
+    const result=teachingLayout(graph,'circle',w,h);
+    assert.equal(new Set(result.map(p=>p.x+','+p.y)).size,30);
+    for(const p of result){
+      assert.ok(p.x>=5&&p.x<=95&&p.y>=5&&p.y<=95);
+      assert.ok(Math.abs(Math.hypot((p.x-50)*w/100,(p.y-50)*h/100)-.37*Math.min(w,h))<.07);
+    }
+  }
+});
+
+test('BFS tree layout follows the selected root across a cycle, isolates components and preserves styled topology',async()=>{
+  const {teachingLayout}=await import('../graph-studio-layout.js');
+  const graph={...fixture(Array.from({length:7},()=>[10,20]),[[1,2],[2,3],[3,1],[3,3],[3,4],[5,6],[2,1]]),
+    directed:true,edgeStyles:[{direction:'both',label:'w'}],highlights:['2']};
+  const old=structuredClone(graph),r=teachingLayout(graph,'tree',900,500,'2');
+  assert.equal(r[1].y,12);
+  assert.ok(r[0].y===r[2].y&&r[0].y>r[1].y&&r[3].y>r[2].y);
+  assert.ok(r[4].x>Math.max(...r.slice(0,4).map(p=>p.x))&&r[6].x>r[5].x);
+  assert.deepEqual(graph,old);
+  assert.deepEqual(r,teachingLayout(graph,'tree',0,0,'2'));
+  assert.equal(new Set(r.map(p=>p.x+','+p.y)).size,7);
+  assert.deepEqual(teachingLayout(fixture([[8,9]]),'tree',1,2),[{x:50,y:50}]);
+});

@@ -1,7 +1,7 @@
 // The public workspace and the tutorial dialog edit the same diagram document.
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=103';
-import {graphPoint, settleGraph} from './graph-studio-layout.js?v=103';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=103';
+import {graphPoint, settleGraph, teachingLayout} from './graph-studio-layout.js?v=104';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=104';
 
 const clone = value => structuredClone(value);
 const bounded = p => Math.round(Math.min(95, Math.max(5,p))*100)/100;
@@ -33,8 +33,8 @@ export function sampleGraph() {
     edgeStyles:[{label:'2'},{label:'4'},{label:'7'},{label:'3'}]};
 }
 const short = (s,n) => [...s].length>n ? [...s].slice(0,n-1).join('')+'…' : s;
-const modes={select:'Сонгох',node:'+ Орой',edge:'+ Ирмэг'};
-const help={select:'Оройг чирж байрлуулна. Shift эсвэл Ctrl/⌘ дарж байгаад олон элемент сонгоно.',
+const modes={select:'Сонгох',pan:'Зөөж харах',node:'+ Орой',edge:'+ Ирмэг'};
+const help={pan:'Самбарыг чирж эсвэл сумтай товчоор зөөж харна. + / − томруулж, 0 дарж графыг бүхэлд нь харна.',select:'Оройг чирж байрлуулна. Shift эсвэл Ctrl/⌘: олон сонгох. Зай + чирэх: самбар зөөх. Дугуй: томруулах.',
   node:'Самбар дээр дарж орой нэмнэ. Гараас нэмэх бол самбарт Tab-аар очоод Enter дарна.',
   edge:'Холбох хоёр оройг дарааллаар нь сонгоно уу.'};
 
@@ -42,6 +42,9 @@ const help={select:'Оройг чирж байрлуулна. Shift эсвэл C
 export function mountGraphStudio(host, original, {onChange, footer}={}) {
   validate(original);
   let graph=clone(original),mode='select',first=null,gravity=false,drag=null,multi=false;
+  // The camera is per mounted workspace; navigation is never an edit, an
+  // undo step, a saved coordinate, or a reason to mark an account graph dirty.
+  let camera={x:.5,y:.5,z:1},showGrid=true,snap=false;
   const selectedNodes=new Set(),selectedEdges=new Set();
   const total=()=>selectedNodes.size+selectedEdges.size;
   const clear=()=>{selectedNodes.clear();selectedEdges.clear();};
@@ -58,10 +61,13 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   const rail=tag('div','gs-ins-header'),selection=tag('p','gs-selection'),list=tag('fieldset','gs-selection-list');
   selection.setAttribute('aria-live','polite');list.hidden=true;
   rail.append(tag('small','gs-kicker','INSPECTOR'),tag('h2','','Тохиргоо'),picker,selection,list);
-  aside.append(rail,ins);drawing.append(stage,count);grid.append(drawing,aside);
+  const board=tag('div','gs-board'),viewBar=tag('div','gs-viewbar'),world=svg('g',{class:'gs-world'});
+  stage.append(world);viewBar.setAttribute('role','group');viewBar.setAttribute('aria-label','Самбарын харагдац');
+  aside.append(rail,ins);drawing.append(stage,count);board.append(drawing,viewBar);grid.append(board,aside);
   const status=tag('p','gs-status');status.setAttribute('role','status');
   const foot=tag('div','gs-foot');foot.append(status);if(footer)foot.append(footer);
   root.append(bar,grid,foot);
+  stage.setAttribute('aria-description','Зай товчийг дарж байгаад самбарыг чирнэ. Хулганы дугуйгаар заагчийн байрлалд томруулж, жижигрүүлнэ.');
   const buttons={};
   for(const [id,title] of Object.entries(modes)){buttons[id]=button(title,()=>choose(id));tools.append(buttons[id]);}
   const multiButton=button('Олон сонгох',()=>{if(!multi&&mode!=='select')choose('select');setMulti(!multi);});
@@ -71,6 +77,30 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
     renderList();inspect();paint();}
   const grav=button('Gravity',()=>{gravity=!gravity;grav.setAttribute('aria-pressed',String(gravity));if(gravity){record();relax();commit();}say(gravity?'Gravity асаалттай. Орой, ирмэг өөрчлөгдөхөд байрлал автоматаар таарна.':'Gravity унтарлаа. Байрлалаа гараар өөрчилнө үү.');});
   grav.setAttribute('aria-pressed','false');grav.title='Давхцал, огтлолцлыг багасгаж автоматаар байрлуулах';tools.append(grav);
+  const layout=tag('select'),layoutLabel=tag('label','gs-layout');
+  layoutLabel.append(tag('span','','Байрлал'),layout);tools.append(layoutLabel);
+  layout.add(new Option('Сонгох…',''));layout.add(new Option('Тойргоор','circle'));layout.add(new Option('Модны түвшнээр','tree'));
+  layout.setAttribute('aria-label','Оройн байрлал');layout.title='Модны үндэс болгох оройг сонгож болно';
+  layout.onchange=()=>{
+    const kind=layout.value;layout.value='';if(!kind)return;
+    const {w,h}=extents(),rootId=selectedNodes.size===1?[...selectedNodes][0]:undefined;
+    const pts=teachingLayout(graph,kind,w,h,rootId);
+    if(pts.some((p,i)=>{const old=graphPoint(graph.nodes[i],i,pts.length);return p.x!==old.x||p.y!==old.y;})){
+      record();pts.forEach((p,i)=>Object.assign(graph.nodes[i],p));commit();
+    }
+    fit();
+    say(kind==='circle'?'Оройнуудыг тойргоор байрлууллаа.':('Оройнуудыг '+(rootId!==undefined?rootId+' оройноос эхлэн ':'')+'түвшнээр байрлууллаа. Бүх ирмэг хэвээр үлдсэн.'));
+  };
+  const minus=button('−',()=>zoom(1/1.25)),scale=button('100%',resetView),plus=button('+',()=>zoom(1.25)),fitButton=button('Багтаах',fit);
+  const title=(el,t)=>{el.title=t;el.setAttribute('aria-label',t);};
+  title(minus,'Жижигрүүлэх');title(plus,'Томруулах');title(scale,'Харагдацыг 100% болгох');title(fitButton,'Графыг бүхэлд нь багтаах');
+  const gridButton=button('Тор',()=>{showGrid=!showGrid;if(!showGrid)snap=false;renderCamera();});
+  const snapButton=button('Торонд тааруулах',()=>{snap=!snap;if(snap)showGrid=true;renderCamera();});
+  stage.dataset.spacePan='false';
+  viewBar.title='Зай + чирэх: самбар зөөх · Хулганы дугуй: заагч дээр томруулах / жижигрүүлэх';
+  gridButton.title='5 нэгж тутмын координатын тор';snapButton.title='Шинэ болон чирсэн оройг хамгийн ойрын торны цэгт байрлуулах';
+  const zoomTools=tag('div','gs-view-group'),gridTools=tag('div','gs-view-group');
+  zoomTools.append(minus,scale,plus,fitButton);gridTools.append(gridButton,snapButton);viewBar.append(zoomTools,gridTools);
   const back=button('↶',()=>travel(false)),forward=button('↷',()=>travel(true));
   back.setAttribute('aria-label','Буцаах');forward.setAttribute('aria-label','Сэргээх');history.append(back,forward);bar.append(tools,history);
   function say(s){status.textContent=s;}
@@ -84,7 +114,36 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   function travel(isForward){const src=isForward?future:past,dst=isForward?past:future;if(!src.length)return;
     dst.push(clone(graph));graph=src.pop();lastField=null;clear();first=null;renderList();inspect();commit();say(isForward?'Өөрчлөлтийг сэргээлээ.':'Өмнөх төлөвт буцаалаа.');}
   function extents(){return {w:stage.clientWidth||640,h:stage.clientHeight||460};}
+  function renderCamera(){
+    const {w,h}=extents(),{x,y,z}=camera,tx=w*(.5-x*z),ty=h*(.5-y*z);
+    world.setAttribute('transform',`translate(${tx} ${ty}) scale(${z})`);
+    // Grid and pointer math use the same world-space interval (5/100 on each axis).
+    drawing.dataset.grid=String(showGrid);
+    drawing.style.backgroundSize=`${w*z/4}px ${h*z/4}px, ${w*z/4}px ${h*z/4}px, ${w*z/20}px ${h*z/20}px, ${w*z/20}px ${h*z/20}px`;
+    drawing.style.backgroundPosition=`${tx}px ${ty}px`;
+    scale.textContent=Math.round(100*z)+'%';minus.disabled=z<=.5;plus.disabled=z>=2.5;
+    gridButton.setAttribute('aria-pressed',String(showGrid));snapButton.setAttribute('aria-pressed',String(snap));
+  }
+  function resetView(){camera={x:.5,y:.5,z:1};renderCamera();}
+  function zoom(factor,anchor){
+    const {w,h}=extents(),{x,y,z}=camera,nz=Math.max(.5,Math.min(2.5,z*factor));
+    const a=anchor||{x:w/2,y:h/2};
+    camera={x:x+(a.x/w-.5)*(1/z-1/nz),y:y+(a.y/h-.5)*(1/z-1/nz),z:nz};
+    renderCamera();
+  }
+  function fit(){
+    // Local SVG bounds include the rendered text, loops and routed edges, not
+    // just vertex centers. The group's own camera transform is excluded by SVG.
+    const b=world.getBBox(),{w,h}=extents();
+    camera={x:(b.x+b.width/2)/w,y:(b.y+b.height/2)/h,z:Math.max(.5,Math.min(2.5,(w-40)/Math.max(1,b.width),(h-40)/Math.max(1,b.height)))};
+    renderCamera();
+  }
+  const snapTo=v=>snap?Math.round(v/5)*5:v;
   function relax(pin=null){const {w,h}=extents();const pts=settleGraph(graph,w,h,pin);pts.forEach((p,i)=>Object.assign(graph.nodes[i],{x:bounded(p.x),y:bounded(p.y)}));}
+  function addAtView(x,y){
+    if(x<0||y<0||x>1||y>1){say('Графын 0–100 хүрээнээс гарсан байна. 100% товчоор самбарыг төвлөрүүлнэ үү.');return;}
+    newNode(snapTo(x*100),snapTo(y*100));
+  }
   function newNode(x,y) {
     if(graph.nodes.length>=30){say('Нэг графд 30 хүртэл орой нэмж болно.');return;}
     record();let i=0;while(graph.nodes.some(n=>n.id===String(i)))i++;
@@ -241,16 +300,53 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
       g.append(svg('rect',{x:-p.rx,y:-18,width:p.rx*2,height:36,rx:18,fill:n.color||'#e9f0f6'}),svg('text',{'text-anchor':'middle','dominant-baseline':'central',fill:n.textColor||'#152132'},p.label));
       nodeLayer.append(g);if(n.annotation)textLabel(labels,n.annotation,p.x+(n.annotationDx||0),p.y+(n.annotationDy??-35),n.annotationColor||'#9fcad8',{'data-note':n.id});
     });
-    stage.replaceChildren(content,nodeLayer,labels);readCoordinates();
+    world.replaceChildren(content,nodeLayer,labels);renderCamera();readCoordinates();
     count.textContent=graph.nodes.length+' орой · '+graph.edges.length+' ирмэг';
   }
   const xy=e=>{const r=stage.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height};};
   const found=(e,attr)=>e.target.closest('['+attr+']')?.getAttribute(attr)??null;
+  // Space is a momentary hand, not a new editing tool. In particular it must
+  // not clear a partial edge or selection, or steal a space from a text field.
+  let spaceHeld=false,pointerButton=null;
+  root.addEventListener('pointerdown',e=>{
+    if(!spaceHeld||!stage.contains(e.target))pointerButton=e.target.closest('button');
+  },true);
+  const isSpace=e=>e.code==='Space'||e.key===' ';
+  function spaceDown(e){
+    if(e.key==='Tab')pointerButton=null;
+    if(!isSpace(e)||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.defaultPrevented)return;
+    const target=e.target;
+    if(target instanceof Element&&(target.isContentEditable||target.closest('input,textarea,select,[role=textbox],a[href]')))return;
+    if(target!==stage&&!stage.matches(':hover'))return;
+    if(target instanceof Element&&target.closest('button')&&target.closest('button')!==pointerButton)return;
+    e.preventDefault();spaceHeld=true;stage.dataset.spacePan='true';
+  }
+  function releaseSpace(){
+    spaceHeld=false;stage.dataset.spacePan='false';
+    if(drag?.temporary){
+      const ptr=drag.ptr;drag=null;delete stage.dataset.panning;
+      if(stage.hasPointerCapture(ptr))stage.releasePointerCapture(ptr);
+    }
+  }
+  function spaceUp(e){if(spaceHeld&&isSpace(e)){e.preventDefault();releaseSpace();}}
+  function onVisibility(){if(document.hidden)releaseSpace();}
+  document.addEventListener('keydown',spaceDown);document.addEventListener('keyup',spaceUp);
+  window.addEventListener('blur',releaseSpace);document.addEventListener('visibilitychange',onVisibility);
+  stage.addEventListener('blur',releaseSpace);
+  // The board handles touch with Pointer Events. Cancel native gestures here
+  // only, so Chromium doesn't consume the next toolbar tap to stop a fling.
+  stage.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault();},{passive:false});
   stage.onpointerdown=e=>{
-    if(e.button!==0||!e.isPrimary)return;const p=xy(e),id=found(e,'data-node'),note=found(e,'data-note'),line=found(e,'data-edge'),edgeLabel=found(e,'data-edge-label');
-    stage.focus({preventScroll:true});
+    if((e.button!==0&&e.button!==1)||!e.isPrimary||drag)return;const p=xy(e),id=found(e,'data-node'),note=found(e,'data-note'),line=found(e,'data-edge'),edgeLabel=found(e,'data-edge-label');
+    if(!spaceHeld)stage.focus({preventScroll:true});
+    if(spaceHeld||mode==='pan'||e.button===1){
+      drag={kind:'pan',temporary:spaceHeld&&e.button===0,ptr:e.pointerId,p,start:{...camera}};stage.dataset.panning='true';stage.setPointerCapture(e.pointerId);e.preventDefault();return;
+    }
     if(mode==='edge'){if(id!==null)connect(id);else say('Ирмэгийн үзүүр болох орой дээр дарна уу.');return;}
-    if(mode==='node'){if(id===null&&note===null&&line===null&&edgeLabel===null)newNode(p.x/p.w*100,p.y/p.h*100);else say('Шинэ орой нэмэхдээ самбарын сул хэсэгт дарна уу.');return;}
+    if(mode==='node'){
+      if(id!==null||note!==null||line!==null||edgeLabel!==null){say('Шинэ орой нэмэхдээ самбарын сул хэсэгт дарна уу.');return;}
+      addAtView(camera.x+(p.x/p.w-.5)/camera.z,camera.y+(p.y/p.h-.5)/camera.z);return;
+    }
     const pick=id??note,edge=line??edgeLabel,s=pick!==null?{type:'node',id:pick}:edge!==null?{type:'edge',i:Number(edge)}:null;
     if(!s){if(!multi)select(null);return;}
     if(e.shiftKey||e.ctrlKey||e.metaKey){select(s,true);say(selection.textContent);return;}
@@ -264,19 +360,39 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
     stage.setPointerCapture(e.pointerId);e.preventDefault();
   };
   stage.onpointermove=e=>{
-    const d=drag;if(!d||e.pointerId!==d.ptr)return;const p=xy(e),dx=p.x-d.p.x,dy=p.y-d.p.y;
-    if(!d.moved){if(Math.hypot(dx,dy)<3)return;record();d.moved=true;}
+    const d=drag;if(!d||e.pointerId!==d.ptr)return;const p=xy(e),sx=p.x-d.p.x,sy=p.y-d.p.y;
+    if(d.kind==='pan'){
+      camera={...d.start,x:d.start.x-sx/(d.p.w*d.start.z),y:d.start.y-sy/(d.p.h*d.start.z)};renderCamera();return;
+    }
+    const dx=sx/camera.z,dy=sy/camera.z;
+    if(!d.moved){if(Math.hypot(sx,sy)<3)return;record();d.moved=true;}
     const n=d.id===null?null:graph.nodes.find(n=>n.id===d.id);
-    if(d.kind==='node'){moveGroup(d.group,dx/d.w*100,dy/d.h*100);}
+    if(d.kind==='node'){
+      const [,anchor]=d.group.find(([node])=>node===n);
+      moveGroup(d.group,snapTo(anchor.x+dx/d.w*100)-anchor.x,snapTo(anchor.y+dy/d.h*100)-anchor.y);
+    }
     else{const off=v=>Math.round(Math.max(-100,Math.min(100,v)));const obj=d.kind==='note'?n:edgeStyle(d.i),key=d.kind==='note'?'annotation':'label';obj[key+'Dx']=off(d.start.x+dx);obj[key+'Dy']=off(d.start.y+dy);}
     if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});
   };
   const done=e=>{if(!drag||e.pointerId!==drag.ptr)return;const d=drag;drag=null;if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);
+    if(d.kind==='pan'){delete stage.dataset.panning;return;}
     if(d.moved){if(gravity&&d.kind==='node')relax(selectedNodes);commit();}else if(e.type==='pointerup'&&d.existing&&(multi||total()>1))select(d.selected,multi);};
   stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=done;
+  stage.addEventListener('wheel',e=>{
+    if(!e.deltaY)return;
+    e.preventDefault();if(drag)return; // A concurrent zoom would distort an active drag.
+    const units=e.deltaMode===1?16:e.deltaMode===2?extents().h:1;
+    zoom(Math.exp(-.0022*Math.max(-160,Math.min(160,e.deltaY*units))),xy(e));
+  },{passive:false});
   stage.onkeydown=e=>{
+    if(drag||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(['+','=','-','0','1'].includes(e.key)){e.preventDefault();if(e.key==='0')fit();else if(e.key==='1')resetView();else zoom(e.key==='-'?1/1.25:1.25);return;}
     if(e.key==='Escape'){if(mode!=='select'||multi||total()){e.preventDefault();e.stopPropagation();choose('select');if(multi)setMulti(false);select(null);}return;}
-    if(mode==='node'&&e.key==='Enter'){e.preventDefault();newNode(50,50);return;}
+    if(mode==='pan'){
+      const pan={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+      if(pan){e.preventDefault();const k=(e.shiftKey ? .25 : .07)/camera.z;camera.x+=pan[0]*k;camera.y+=pan[1]*k;renderCamera();}return;
+    }
+    if(mode==='node'&&e.key==='Enter'){e.preventDefault();addAtView(camera.x,camera.y);return;}
     if(mode==='edge'&&e.key==='Enter'&&selectedNodes.size===1){e.preventDefault();connect(selectedNodes.values().next().value);return;}
     if((e.key==='Delete'||e.key==='Backspace')&&total()){e.preventDefault();removeSelected();return;}
     const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
@@ -285,17 +401,20 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
       moveGroup(groupPoints(),k*delta[0],k*delta[1]);if(gravity)relax(selectedNodes);commit();}
   };
   root.addEventListener('keydown',e=>{
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){e.preventDefault();travel(e.shiftKey);}
+    if(!drag&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){e.preventDefault();travel(e.shiftKey);}
   });
   const observer=new ResizeObserver(paint);observer.observe(stage);inspect();choose('select');updateHistory();
-  return {value(){validate(graph);return clone(graph);},replace(doc){validate(doc);record();graph=clone(doc);clear();first=null;renderList();inspect();commit();say('Граф орууллаа.');},
-    message:say,destroy(){disposed=true;observer.disconnect();cancelAnimationFrame(frame);root.remove();}};
+  return {value(){validate(graph);return clone(graph);},replace(doc){validate(doc);record();graph=clone(doc);clear();first=null;resetView();renderList();inspect();commit();say('Граф орууллаа.');},
+    message:say,destroy(){disposed=true;releaseSpace();
+      document.removeEventListener('keydown',spaceDown);document.removeEventListener('keyup',spaceUp);
+      window.removeEventListener('blur',releaseSpace);document.removeEventListener('visibilitychange',onVisibility);
+      observer.disconnect();cancelAnimationFrame(frame);root.remove();}};
 }
 
 export function openTutorialGraph(block, apply, opener) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=103',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=104',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
   const dialog=tag('dialog','gs-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
   const head=tag('header','gs-heading'),title=tag('div');

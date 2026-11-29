@@ -306,6 +306,197 @@ def reader_curves(page):
     return ['tutorial reader: loops and reverse/parallel paths, arrows and labels at both widths']
 
 
+def camera_and_layout(page, base):
+    page.goto(base + '/graph-studio.html')
+    page.evaluate("localStorage.removeItem('erdene.graph-studio.v1')")
+    page.reload()
+    work = page.locator('.gs-workspace')
+    canvas, world = work.locator('.gs-canvas'), work.locator('.gs-world')
+    btn = lambda label: work.get_by_role('button', name=label, exact=True)
+    at = lambda id_: canvas.locator(f'[data-node="{id_}"] rect')
+    center = lambda loc: loc.evaluate("""el=>{const b=el.getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]}""")
+    expect(at('0')).to_be_visible()
+    before = save_json(page)
+    box = canvas.bounding_box()
+    start = center(at('0'))
+    assert btn('Буцаах').is_disabled()
+    # View commands are not edits, including panning from a node.
+    btn('Зөөж харах').click()
+    drag(page, at('0'), 40, 25)
+    end = center(at('0'))
+    assert abs(end[0]-start[0]-40)<1 and abs(end[1]-start[1]-25)<1
+    canvas.press('ArrowRight')
+    assert abs(center(at('0'))[0] - end[0] + box['width']*.07)<1
+    for _ in range(12):
+        canvas.press('+')
+    expect(btn('Томруулах')).to_be_disabled()
+    expect(btn('Харагдацыг 100% болгох')).to_have_text('250%')
+    for _ in range(12):
+        canvas.press('-')
+    expect(btn('Жижигрүүлэх')).to_be_disabled()
+    expect(btn('Харагдацыг 100% болгох')).to_have_text('50%')
+    canvas.press('0')
+    # Bounds from local text and curves must fit on all four sides after fit.
+    box,visible = [el.evaluate("e=>e.getBoundingClientRect().toJSON()") for el in (canvas,world)]
+    assert visible['x'] >= box['x']+18 and visible['y'] >= box['y']+18, (box,visible,world.get_attribute('transform'))
+    assert visible['x']+visible['width'] <= box['x']+box['width']-18
+    assert visible['y']+visible['height'] <= box['y']+box['height']-18
+    canvas.press('1')
+    rel=center(at('0'))
+    assert abs(rel[0]-box['x']-box['width']*.25)<1 and abs(rel[1]-box['y']-box['height']*.38)<1
+    btn('Тор').click()
+    expect(work.locator('.gs-drawing')).to_have_attribute('data-grid','false')
+    btn('Торонд тааруулах').click()
+    expect(btn('Тор')).to_have_attribute('aria-pressed','true')
+    expect(btn('Буцаах')).to_be_disabled()
+    assert page.evaluate("localStorage.getItem('erdene.graph-studio.v1')") is None
+    assert save_json(page)==before
+    # World->screen conversion is tested by combining zoom, pan and create.
+    btn('Томруулах').click()
+    drag(page, at('0'), 20, 12)
+    btn('+ Орой').click()
+    def world_point(x,y):
+        return world.evaluate("""(el,p)=>{const b=el.ownerSVGElement.getBoundingClientRect();
+          const q=new DOMPoint(b.width*p[0]/100,b.height*p[1]/100).matrixTransform(el.getScreenCTM());return [q.x,q.y];}""",[x,y])
+    page.mouse.click(*world_point(33.9,16.8))
+    added = save_json(page)
+    assert (added['nodes'][-1]['x'],added['nodes'][-1]['y'])==(35,15), (added, work.locator('.gs-status').inner_text())
+    # Snap group drag by the grabbed anchor alone, keeping relative offsets.
+    btn('Сонгох').click()
+    at('0').click()
+    at('5').click(modifiers=['Shift'])
+    a = center(at('0'))
+    target = world_point(40.9,56)
+    page.mouse.move(*a);page.mouse.down();page.mouse.move(*target,steps=9);page.mouse.up()
+    moved=save_json(page)
+    assert (moved['nodes'][0]['x'],moved['nodes'][0]['y'])==(40,55)
+    assert (moved['nodes'][-1]['x'],moved['nodes'][-1]['y'])==(50,32)
+    btn('Буцаах').click()
+    assert save_json(page)==added
+    btn('Тор').click()
+    expect(btn('Торонд тааруулах')).to_have_attribute('aria-pressed','false')
+    # Layout is one undoable document change and respects root selection.
+    work.get_by_label('Засах элемент').select_option('n3')
+    layout=work.get_by_label('Оройн байрлал')
+    layout.select_option('tree')
+    tree=save_json(page)
+    assert tree['nodes'][3]['y']==12 and tree['nodes'][0]['y']>12
+    assert tree['edgeStyles']==added['edgeStyles'] and tree['edges']==added['edges']
+    layout.select_option('circle')
+    circle=save_json(page)
+    assert circle['nodes']!=tree['nodes'] and [n['id'] for n in circle['nodes']]==[n['id'] for n in tree['nodes']]
+    btn('Буцаах').click()
+    assert save_json(page)==tree
+    btn('Буцаах').click()
+    assert save_json(page)==added
+    page.set_viewport_size({'width':360,'height':800})
+    btn('Графыг бүхэлд нь багтаах').click()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    btn('Торонд тааруулах').scroll_into_view_if_needed()
+    expect(btn('Торонд тааруулах')).to_be_in_viewport()
+    assert save_json(page)==added
+    return ['camera-only mouse/keyboard navigation and bounded zoom without dirty state',
+            'fit includes rendered labels and edges; resize/reset/fit preserve graph JSON',
+            'transformed placement, grid toggle, group snap and relative-offset undo',
+            'selected-root BFS forest and circle one-step undo/redo; mobile controls fit']
+
+
+def momentary_hand_and_wheel(page,base):
+    page.goto(base+'/graph-studio.html')
+    page.evaluate("localStorage.removeItem('erdene.graph-studio.v1')")
+    page.reload()
+    work=page.locator('.gs-workspace');canvas=work.locator('.gs-canvas')
+    btn=lambda label:work.get_by_role('button',name=label,exact=True)
+    node=lambda i:canvas.locator(f'[data-node="{i}"] rect')
+    center=lambda loc:loc.evaluate("e=>{const b=e.getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]}")
+    expect(node(0)).to_be_visible()
+    before=save_json(page)
+    # Even when the drawing-mode button still has pointer focus, holding
+    # Space over the board must temporarily pan without adding a new vertex.
+    mode=btn('+ Орой');mode.click()
+    x,y=center(node(0));page.mouse.move(x,y);page.keyboard.down('Space')
+    expect(canvas).to_have_attribute('data-space-pan','true')
+    page.mouse.down();page.mouse.move(x+32,y+18,steps=4)
+    page.keyboard.up('Space');page.mouse.up()
+    expect(mode).to_be_focused()
+    expect(canvas).to_have_attribute('data-mode','node')
+    assert canvas.get_attribute('data-panning') is None
+    end=center(node(0));assert abs(end[0]-x-32)<1 and abs(end[1]-y-18)<1
+    # Hand mode nested in a two-click edge gesture must retain its first
+    # endpoint. A release after mouseup restores the tool as well.
+    btn('+ Ирмэг').click();node(0).click()
+    x,y=center(node(2));page.mouse.move(x,y);page.keyboard.down('Space')
+    page.mouse.down();page.mouse.move(x-15,y-9,steps=3);page.mouse.up();page.keyboard.up('Space')
+    expect(btn('Буцаах')).to_be_disabled()
+    assert save_json(page)==before
+    node(1).click()
+    assert save_json(page)['edges']==before['edges']+[['0','1']]
+    btn('Буцаах').click()
+    # Wheel zoom stays under the pointer and never scrolls the outer page.
+    btn('Харагдацыг 100% болгох').click()
+    node(2).scroll_into_view_if_needed()
+    anchor=center(node(2));page.mouse.move(*anchor);scroll=page.evaluate('scrollY')
+    page.mouse.wheel(0,-100)
+    expect(btn('Харагдацыг 100% болгох')).to_have_text('125%')
+    now=center(node(2));assert max(abs(now[i]-anchor[i]) for i in [0,1])<1
+    assert page.evaluate('scrollY')==scroll
+    page.mouse.wheel(0,100)
+    expect(btn('Харагдацыг 100% болгох')).to_have_text('100%')
+    assert save_json(page)==before
+    # Keep native typing (even if the cursor is over the board), keyboard
+    # activation of focused controls, and wheel scrolling outside the canvas.
+    btn('Сонгох').click();node(0).click()
+    label=work.get_by_label('Оройн текст',exact=True)
+    label.focus();label.press('End');page.mouse.move(*center(node(2)))
+    label.press('Space');expect(label).to_have_value('0 ')
+    expect(canvas).to_have_attribute('data-space-pan','false')
+    page.set_viewport_size({'width':1100,'height':660})
+    page.evaluate('window.scrollTo(0,0)');page.mouse.move(2,25);page.mouse.wheel(0,260)
+    page.wait_for_function('scrollY>0')
+    expect(btn('Харагдацыг 100% болгох')).to_have_text('100%')
+    canvas.focus();page.keyboard.down('Space')
+    expect(canvas).to_have_attribute('data-space-pan','true')
+    page.evaluate("window.dispatchEvent(new Event('blur'))")
+    expect(canvas).to_have_attribute('data-space-pan','false')
+    page.keyboard.up('Space')
+    return ['Space + primary drag from node and pending-edge tools, keyup and blur cleanup, focus intact',
+            'bare wheel cursor lock, reversible zoom, no JSON mutation, native form and page input preserved']
+
+
+def touch_navigation(browser,base):
+    # A narrow desktop viewport does not generate touch events; test a real
+    # Chromium mobile pointer stream independently of the mouse regressions.
+    ctx=browser.new_context(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
+    page=ctx.new_page()
+    page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base) and '/app.js?' not in route.request.url else route.abort())
+    try:
+        page.goto(base+'/graph-studio.html')
+        work=page.locator('.gs-workspace')
+        btn=lambda label:work.get_by_role('button',name=label,exact=True)
+        btn('Томруулах').tap()
+        expect(btn('Харагдацыг 100% болгох')).to_have_text('125%')
+        btn('Графыг бүхэлд нь багтаах').tap()
+        btn('Зөөж харах').tap()
+        canvas=work.locator('.gs-canvas')
+        canvas.scroll_into_view_if_needed()
+        node=canvas.locator('[data-node="0"]')
+        center=lambda:node.evaluate('e=>{const b=e.getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]}')
+        x,y=center()
+        cdp=ctx.new_cdp_session(page)
+        for name,points in [('touchStart',[{'x':x,'y':y}]),('touchMove',[{'x':x+24,'y':y+33}]),('touchEnd',[])]:
+            cdp.send('Input.dispatchTouchEvent',{'type':name,'touchPoints':points})
+        after=center()
+        assert abs(after[0]-x-24)<1 and abs(after[1]-y-33)<1
+        was=btn('Харагдацыг 100% болгох').text_content()
+        btn('Томруулах').tap()
+        expect(btn('Харагдацыг 100% болгох')).not_to_have_text(was)
+        expect(btn('Буцаах')).to_be_disabled()
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth && localStorage.getItem('erdene.graph-studio.v1')===null")
+        return ['390px touch pan from a node, tap zoom/fit without document mutation or overflow']
+    finally:
+        ctx.close()
+
+
 def main():
     server = http.server.ThreadingHTTPServer(
         ('127.0.0.1', 0), functools.partial(QuietServer, directory=str(REPO)))
@@ -330,6 +521,11 @@ def main():
             page.set_viewport_size({'width': 1200, 'height': 860})
             cases += tutorial(page, base)
             cases += reader_curves(page)
+            page.set_viewport_size({'width':1200,'height':860})
+            cases += camera_and_layout(page, base)
+            page.set_viewport_size({'width':1200,'height':860})
+            cases += momentary_hand_and_wheel(page,base)
+            cases += touch_navigation(browser,base)
             assert not errors, errors
             browser.close()
             print(json.dumps(cases, ensure_ascii=False))
