@@ -1,7 +1,7 @@
 // The public workspace and the tutorial dialog edit the same diagram document.
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=103';
 import {graphPoint, settleGraph, teachingLayout} from './graph-studio-layout.js?v=104';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=104';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=106';
 
 const clone = value => structuredClone(value);
 const bounded = p => Math.round(Math.min(95, Math.max(5,p))*100)/100;
@@ -102,7 +102,57 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   const zoomTools=tag('div','gs-view-group'),gridTools=tag('div','gs-view-group');
   zoomTools.append(minus,scale,plus,fitButton);gridTools.append(gridButton,snapButton);viewBar.append(zoomTools,gridTools);
   const back=button('↶',()=>travel(false)),forward=button('↷',()=>travel(true));
-  back.setAttribute('aria-label','Буцаах');forward.setAttribute('aria-label','Сэргээх');history.append(back,forward);bar.append(tools,history);
+  back.setAttribute('aria-label','Буцаах');forward.setAttribute('aria-label','Сэргээх');
+  const fullscreen=button('Бүтэн дэлгэц',()=>setFullscreen(!root.hasAttribute('data-fullscreen')),'gs-fullscreen');
+  fullscreen.title='Графын засварлагчийг бүтэн дэлгэцээр харах';
+  history.append(back,forward,fullscreen);bar.append(tools,history);
+  const background=[];
+  function setFullscreen(value,focus=true){
+    if(value===root.hasAttribute('data-fullscreen'))return;
+    // Expand this exact editor in place, including its canvas, toolbar and
+    // inspector. A viewport overlay also works inside the tutorial modal
+    // and on phones where element-level browser fullscreen is unavailable.
+    root.toggleAttribute('data-fullscreen',value);
+    fullscreen.textContent=value?'Хэвийн хэмжээ':'Бүтэн дэлгэц';
+    fullscreen.title=value?'Хэвийн хэмжээнд буцах (Esc)':'Графын засварлагчийг бүтэн дэлгэцээр харах';
+    if(value){
+      if(!root.closest('dialog[open]')){
+        root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');
+        root.setAttribute('aria-label','Графын засварлагч');
+      }
+      for(let el=root; el.parentElement&&el!==document.body; el=el.parentElement){
+        for(const sibling of el.parentElement.children){
+          if(sibling!==el&&sibling instanceof HTMLElement&&!sibling.inert){
+            sibling.inert=true;background.push(sibling);
+          }
+        }
+        if(el.parentElement.matches('dialog[open]'))break;
+      }
+      document.addEventListener('keydown',fullscreenKeys,true);
+    }else{
+      root.removeAttribute('role');root.removeAttribute('aria-modal');root.removeAttribute('aria-label');
+      for(const el of background.splice(0))el.inert=false;
+      document.removeEventListener('keydown',fullscreenKeys,true);
+    }
+    if(focus)fullscreen.focus({preventScroll:true});
+  }
+  function fullscreenKeys(event){
+    if(event.isComposing)return;
+    if(event.key==='Tab'){
+      const controls=[...root.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')]
+        .filter(el=>el.tabIndex>=0&&!el.matches(':disabled')&&el.getClientRects().length);
+      const first=controls[0],last=controls.at(-1);
+      const from=document.activeElement;
+      if(first&&(!root.contains(from)||from===(event.shiftKey?first:last))){
+        event.preventDefault();(event.shiftKey?last:first).focus();
+      }
+      return;
+    }
+    if(event.key!=='Escape')return;
+    // Exit the expanded view before Escape can reset graph selection or
+    // cancel the surrounding tutorial dialog.
+    event.preventDefault();event.stopPropagation();setFullscreen(false);
+  }
   function say(s){status.textContent=s;}
   function choose(m){mode=m;first=null;if(m!=='select'&&multi)setMulti(false);for(const [k,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(k===m));stage.dataset.mode=m;say(help[m]);paint();}
   function record(field=null) {
@@ -405,7 +455,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   });
   const observer=new ResizeObserver(paint);observer.observe(stage);inspect();choose('select');updateHistory();
   return {value(){validate(graph);return clone(graph);},replace(doc){validate(doc);record();graph=clone(doc);clear();first=null;resetView();renderList();inspect();commit();say('Граф орууллаа.');},
-    message:say,destroy(){disposed=true;releaseSpace();
+    message:say,destroy(){disposed=true;setFullscreen(false,false);releaseSpace();
       document.removeEventListener('keydown',spaceDown);document.removeEventListener('keyup',spaceUp);
       window.removeEventListener('blur',releaseSpace);document.removeEventListener('visibilitychange',onVisibility);
       observer.disconnect();cancelAnimationFrame(frame);root.remove();}};
@@ -414,7 +464,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
 export function openTutorialGraph(block, apply, opener) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=104',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=106',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
   const dialog=tag('dialog','gs-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
   const head=tag('header','gs-heading'),title=tag('div');
