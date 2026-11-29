@@ -29,3 +29,7 @@ The `dynamic-programming` replacement adapts complete chapter7 (printed65–76):
 ## Handbook diagram redraws, Batch G
 
 [Geometry and Sweep line](HANDBOOK-DIAGRAM-REDRAW-BATCH-G.md) adapt the visual presentation of examples from printed pages 265–279 of the July 3, 2018 draft. Colors, coordinates, and geometric guide lines were redrawn for Erdene Club's bilingual native reader. They are schematic illustrations and do not change the actual numeric examples. The figures retain the same author credit and CC BY-NC-SA 4.0 content license above.
+
+## Handbook diagram redraws, Batch H
+
+[Strings, square-root algorithms, and lazy segment trees](HANDBOOK-DIAGRAM-REDRAW-BATCH-H.md) adapt the visual presentation from printed chapters 26–28 of the July 3, 2018 draft, preserving the site's verified examples and text. The redrawn coordinates, table fills and propagation guide retain the same author credit and CC BY-NC-SA 4.0 content license above.
