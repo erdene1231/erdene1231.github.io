@@ -1,0 +1,1602 @@
+[
+  {
+    "id": "cses-3220",
+    "number": 535,
+    "ref": "3220",
+    "title": "Sliding Window Sum",
+    "source_url": "https://cses.fi/problemset/task/3220",
+    "source_html_sha256": "53f83e2707387309a74f699bf6727f824b36d35b5ef69294dd979d90af280570",
+    "statement": {
+      "id": "statement-cses-3220",
+      "levelKey": "beginner",
+      "order": 535,
+      "category": "Problem statement",
+      "title": "Гулсах цонхны нийлбэр",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Үүсгэгчээр өгөгдөх $n$ бүхэл тоотой массивын зүүн захаас баруун тийш, $k$ залгаа элементтэй цонх бүрийн нийлбэрийг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$, цонхны урт $k$ өгөгдөнө. Хоёр дахь мөрөнд өгөгдөл үүсгэгчийн $x$, $a$, $b$, $c$ параметрүүд байна. Массивын утгуудыг шууд өгөхгүй. Эхний утгыг $x_1=x$ гэж авна. Дараагийн утга бүрийг $x_i=(ax_{i-1}+b)\\bmod c$ томьёогоор $i=2,3,\\ldots,n$ дарааллаар үүсгэнэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Бүх цонхны нийлбэрүүдийг битийн XOR үйлдлээр нэгтгэн, гарсан ганц бүхэл тоог хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le k\\le n\\le10^7$, $0\\le x,a,b\\le10^9$, $1\\le c\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 5\n3 7 1 11\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "12\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: Үүсэх массив нь $[3,0,1,8,2,4,7,6]$. Урт $5$-тай дөрвөн цонхны эхлэх байрлал нь $1$, $2$, $3$, $4$."
+            },
+            {
+              "type": "p",
+              "text": "Эдгээр цонхны нийлбэрүүд дарааллаараа $14$, $15$, $22$, $27$. Тэдгээрийн XOR нь $14\\oplus 15\\oplus 22\\oplus 27=12$."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Sliding Window Sum",
+                  "href": "https://cses.fi/problemset/task/3220"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Sliding Window Sum",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "An array of $n$ integers is specified by a generator. Find the sum in each contiguous window of length $k$, scanning the windows from left to right."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$ and the window length $k$. The second line supplies the generator parameters $x$, $a$, $b$, and $c$ instead of the elements themselves. Start with $x_1=x$. For $i=2,3,\\ldots,n$, compute $x_i=(ax_{i-1}+b)\\bmod c$ from the preceding value."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one integer: the bitwise XOR of all the window sums."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le k\\le n\\le10^7$, $0\\le x,a,b\\le10^9$, $1\\le c\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 5\n3 7 1 11\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "12\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: The generator produces $[3,0,1,8,2,4,7,6]$. The four windows of length $5$ begin at positions $1$, $2$, $3$, and $4$."
+                },
+                {
+                  "type": "p",
+                  "text": "The window sums are $14$, $15$, $22$, $27$, in that order. Their combined XOR is $14\\oplus 15\\oplus 22\\oplus 27=12$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Sliding Window Sum",
+                      "href": "https://cses.fi/problemset/task/3220"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3220",
+      "sourceSha256": "53f83e2707387309a74f699bf6727f824b36d35b5ef69294dd979d90af280570",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3221",
+    "number": 536,
+    "ref": "3221",
+    "title": "Sliding Window Minimum",
+    "source_url": "https://cses.fi/problemset/task/3221",
+    "source_html_sha256": "2f613634a86fd089ee65e142fc0b65a298adede89e7b97c7b1fbf7c1e7451f32",
+    "statement": {
+      "id": "statement-cses-3221",
+      "levelKey": "beginner",
+      "order": 536,
+      "category": "Problem statement",
+      "title": "Гулсах цонхны хамгийн бага утга",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Үүсгэгчээр өгөгдөх $n$ бүхэл тоотой массивын зүүн захаас баруун тийш, $k$ залгаа элементтэй цонх бүрийн хамгийн бага утгыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$, цонхны урт $k$ өгөгдөнө. Хоёр дахь мөрөнд өгөгдөл үүсгэгчийн $x$, $a$, $b$, $c$ параметрүүд байна. Массивын утгуудыг шууд өгөхгүй. Эхний утгыг $x_1=x$ гэж авна. Дараагийн утга бүрийг $x_i=(ax_{i-1}+b)\\bmod c$ томьёогоор $i=2,3,\\ldots,n$ дарааллаар үүсгэнэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цонх бүрээс олсон хамгийн бага утгуудыг битийн XOR үйлдлээр нэгтгэн, гарсан ганц бүхэл тоог хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le k\\le n\\le10^7$, $0\\le x,a,b\\le10^9$, $1\\le c\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 5\n3 7 1 11\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: Үүсэх массив нь $[3,0,1,8,2,4,7,6]$. Урт $5$-тай дөрвөн цонхны эхлэх байрлал нь $1$, $2$, $3$, $4$."
+            },
+            {
+              "type": "p",
+              "text": "Эдгээр цонхны хамгийн бага утгууд дарааллаараа $0$, $0$, $1$, $2$. Тэдгээрийн XOR нь $0\\oplus 0\\oplus 1\\oplus 2=3$."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Sliding Window Minimum",
+                  "href": "https://cses.fi/problemset/task/3221"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Sliding Window Minimum",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "An array of $n$ integers is specified by a generator. For each contiguous window of length $k$, from left to right, determine its smallest element."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$ and the window length $k$. The second line supplies the generator parameters $x$, $a$, $b$, and $c$ instead of the elements themselves. Start with $x_1=x$. For $i=2,3,\\ldots,n$, compute $x_i=(ax_{i-1}+b)\\bmod c$ from the preceding value."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one integer: the bitwise XOR of the window minima."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le k\\le n\\le10^7$, $0\\le x,a,b\\le10^9$, $1\\le c\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 5\n3 7 1 11\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: The generator produces $[3,0,1,8,2,4,7,6]$. The four windows of length $5$ begin at positions $1$, $2$, $3$, and $4$."
+                },
+                {
+                  "type": "p",
+                  "text": "The window minima are $0$, $0$, $1$, $2$, in that order. Their combined XOR is $0\\oplus 0\\oplus 1\\oplus 2=3$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Sliding Window Minimum",
+                      "href": "https://cses.fi/problemset/task/3221"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3221",
+      "sourceSha256": "2f613634a86fd089ee65e142fc0b65a298adede89e7b97c7b1fbf7c1e7451f32",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3426",
+    "number": 537,
+    "ref": "3426",
+    "title": "Sliding Window Xor",
+    "source_url": "https://cses.fi/problemset/task/3426",
+    "source_html_sha256": "5f6f0b43df949d562dd49c9dfe43ed1ae52856c58fc04826b9920ec668b01e52",
+    "statement": {
+      "id": "statement-cses-3426",
+      "levelKey": "beginner",
+      "order": 537,
+      "category": "Problem statement",
+      "title": "Гулсах цонхны XOR",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Үүсгэгчээр өгөгдөх $n$ бүхэл тоотой массивын $k$ залгаа элементтэй цонх бүрийг зүүнээс баруун тийш авч үз. Цонх тус бүр дэх бүх элементийн битийн XOR-ыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$, цонхны урт $k$ өгөгдөнө. Хоёр дахь мөрөнд өгөгдөл үүсгэгчийн $x$, $a$, $b$, $c$ параметрүүд байна. Массивын утгуудыг шууд өгөхгүй. Эхний утгыг $x_1=x$ гэж авна. Дараагийн утга бүрийг $x_i=(ax_{i-1}+b)\\bmod c$ томьёогоор $i=2,3,\\ldots,n$ дарааллаар үүсгэнэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цонх тус бүрийн XOR үр дүнг дахин битийн XOR үйлдлээр нэгтгэн, гарсан ганц бүхэл тоог хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le k\\le n\\le10^7$, $0\\le x,a,b\\le10^9$, $1\\le c\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 5\n3 7 1 11\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "0\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: Үүсэх массив нь $[3,0,1,8,2,4,7,6]$. Урт $5$-тай дөрвөн цонхны эхлэх байрлал нь $1$, $2$, $3$, $4$."
+            },
+            {
+              "type": "p",
+              "text": "Эдгээр цонхны XOR үр дүнгүүд дарааллаараа $8$, $15$, $8$, $15$. Тэдгээрийн XOR нь $8\\oplus 15\\oplus 8\\oplus 15=0$."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Sliding Window Xor",
+                  "href": "https://cses.fi/problemset/task/3426"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Sliding Window Xor",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "An array of $n$ integers is specified by a generator. Examine each contiguous window of length $k$ from left to right and compute the bitwise XOR of the elements inside it."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$ and the window length $k$. The second line supplies the generator parameters $x$, $a$, $b$, and $c$ instead of the elements themselves. Start with $x_1=x$. For $i=2,3,\\ldots,n$, compute $x_i=(ax_{i-1}+b)\\bmod c$ from the preceding value."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Combine the individual window XORs with bitwise XOR again and print the resulting integer."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le k\\le n\\le10^7$, $0\\le x,a,b\\le10^9$, $1\\le c\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 5\n3 7 1 11\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "0\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: The generator produces $[3,0,1,8,2,4,7,6]$. The four windows of length $5$ begin at positions $1$, $2$, $3$, and $4$."
+                },
+                {
+                  "type": "p",
+                  "text": "The window XORs are $8$, $15$, $8$, $15$, in that order. Their combined XOR is $8\\oplus 15\\oplus 8\\oplus 15=0$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Sliding Window Xor",
+                      "href": "https://cses.fi/problemset/task/3426"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3426",
+      "sourceSha256": "5f6f0b43df949d562dd49c9dfe43ed1ae52856c58fc04826b9920ec668b01e52",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3405",
+    "number": 538,
+    "ref": "3405",
+    "title": "Sliding Window Or",
+    "source_url": "https://cses.fi/problemset/task/3405",
+    "source_html_sha256": "ff2c05e01cfab3a95abd726aa159dfb00b71f2b998ae4bf7a78d00cd8d7386f4",
+    "statement": {
+      "id": "statement-cses-3405",
+      "levelKey": "beginner",
+      "order": 538,
+      "category": "Problem statement",
+      "title": "Гулсах цонхны OR",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Үүсгэгчээр өгөгдөх $n$ бүхэл тоотой массивын $k$ залгаа элементтэй цонх бүрийг зүүнээс баруун тийш авч үз. Цонх тус бүр дэх бүх элементийн битийн OR-ыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$, цонхны урт $k$ өгөгдөнө. Хоёр дахь мөрөнд өгөгдөл үүсгэгчийн $x$, $a$, $b$, $c$ параметрүүд байна. Массивын утгуудыг шууд өгөхгүй. Эхний утгыг $x_1=x$ гэж авна. Дараагийн утга бүрийг $x_i=(ax_{i-1}+b)\\bmod c$ томьёогоор $i=2,3,\\ldots,n$ дарааллаар үүсгэнэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цонх тус бүрийн OR үр дүнг битийн XOR үйлдлээр нэгтгэн, гарсан ганц бүхэл тоог хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le k\\le n\\le10^7$, $0\\le x,a,b\\le10^9$, $1\\le c\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 5\n3 7 1 11\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: Үүсэх массив нь $[3,0,1,8,2,4,7,6]$. Урт $5$-тай дөрвөн цонхны эхлэх байрлал нь $1$, $2$, $3$, $4$."
+            },
+            {
+              "type": "p",
+              "text": "Эдгээр цонхны OR үр дүнгүүд дарааллаараа $11$, $15$, $15$, $15$. Тэдгээрийн XOR нь $11\\oplus 15\\oplus 15\\oplus 15=4$."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Sliding Window Or",
+                  "href": "https://cses.fi/problemset/task/3405"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Sliding Window Or",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "An array of $n$ integers is specified by a generator. Examine each contiguous window of length $k$ from left to right and compute the bitwise OR of the elements inside it."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$ and the window length $k$. The second line supplies the generator parameters $x$, $a$, $b$, and $c$ instead of the elements themselves. Start with $x_1=x$. For $i=2,3,\\ldots,n$, compute $x_i=(ax_{i-1}+b)\\bmod c$ from the preceding value."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Use bitwise XOR, not OR, to combine the individual window results. Print the resulting integer."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le k\\le n\\le10^7$, $0\\le x,a,b\\le10^9$, $1\\le c\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 5\n3 7 1 11\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: The generator produces $[3,0,1,8,2,4,7,6]$. The four windows of length $5$ begin at positions $1$, $2$, $3$, and $4$."
+                },
+                {
+                  "type": "p",
+                  "text": "The window ORs are $11$, $15$, $15$, $15$, in that order. Their combined XOR is $11\\oplus 15\\oplus 15\\oplus 15=4$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Sliding Window Or",
+                      "href": "https://cses.fi/problemset/task/3405"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3405",
+      "sourceSha256": "ff2c05e01cfab3a95abd726aa159dfb00b71f2b998ae4bf7a78d00cd8d7386f4",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3222",
+    "number": 539,
+    "ref": "3222",
+    "title": "Sliding Window Distinct Values",
+    "source_url": "https://cses.fi/problemset/task/3222",
+    "source_html_sha256": "0cc23b592a2435aeaa0723d28ec74d91ecc1dab28e74e2af3c81adeb0f325cdb",
+    "statement": {
+      "id": "statement-cses-3222",
+      "levelKey": "beginner",
+      "order": 539,
+      "category": "Problem statement",
+      "title": "Гулсах цонхны ялгаатай утгын тоо",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ бүхэл тоотой массивын $k$ залгаа элементтэй цонх бүрийг зүүнээс баруун тийш авч үз. Цонх бүрд хэдэн ялгаатай утга байгааг ол. Нэг утга олон давтагдсан ч тухайн цонхонд нэг удаа тоологдоно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$, цонхны урт $k$ өгөгдөнө. Дараа нь массивын $n$ бүхэл утга $x_1,x_2,\\ldots,x_n$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цонх бүрийн ялгаатай утгын тоог зүүнээс баруун тийших дарааллаар хэвлэ. Нийт $n-k+1$ тоо гарна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le k\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 3\n1 2 3 2 5 2 2 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 2 3 2 2 1\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Sliding Window Distinct Values",
+                  "href": "https://cses.fi/problemset/task/3222"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Sliding Window Distinct Values",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each contiguous window of $k$ elements in an array of length $n$, count the different values it contains. Multiple occurrences of the same value contribute only once to that window’s count."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives $n$, the number of elements, and $k$, the window length. It is followed by the $n$ array entries $x_1,x_2,\\ldots,x_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the $n-k+1$ counts in window order, starting at the left end of the array."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le k\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 3\n1 2 3 2 5 2 2 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 2 3 2 2 1\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Sliding Window Distinct Values",
+                      "href": "https://cses.fi/problemset/task/3222"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3222",
+      "sourceSha256": "0cc23b592a2435aeaa0723d28ec74d91ecc1dab28e74e2af3c81adeb0f325cdb",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3224",
+    "number": 540,
+    "ref": "3224",
+    "title": "Sliding Window Mode",
+    "source_url": "https://cses.fi/problemset/task/3224",
+    "source_html_sha256": "756b6b2871188d8e9a778f1fbdc44df4b8ffff940464a8de34f4d9dc131a4871",
+    "statement": {
+      "id": "statement-cses-3224",
+      "levelKey": "beginner",
+      "order": 540,
+      "category": "Problem statement",
+      "title": "Гулсах цонхонд хамгийн олон давтагдах утга",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ бүхэл тоотой массивын $k$ залгаа элементтэй цонх бүрд хамгийн олон удаа давтагдсан утгыг ол. Ижил хамгийн их давтамжтай хэд хэдэн утга байвал тоон утгаараа хамгийн багыг нь сонго."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$, цонхны урт $k$ өгөгдөнө. Дараа нь массивын $n$ бүхэл утга $x_1,x_2,\\ldots,x_n$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цонх бүрд сонгосон утгыг цонхны зүүнээс баруун тийших дарааллаар хэвлэ. Нийт $n-k+1$ тоо гарна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le k\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 3\n1 2 3 2 5 2 4 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1 2 2 2 2 4\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Sliding Window Mode",
+                  "href": "https://cses.fi/problemset/task/3224"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Sliding Window Mode",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Find the mode of each contiguous window of $k$ elements in an array of length $n$. The mode is the value that occurs most often in the window. If several values share the highest frequency, choose the smallest of those values."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives $n$, the number of elements, and $k$, the window length. It is followed by the $n$ array entries $x_1,x_2,\\ldots,x_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the $n-k+1$ modes in window order, starting at the left end of the array."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le k\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 3\n1 2 3 2 5 2 4 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1 2 2 2 2 4\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Sliding Window Mode",
+                      "href": "https://cses.fi/problemset/task/3224"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3224",
+      "sourceSha256": "756b6b2871188d8e9a778f1fbdc44df4b8ffff940464a8de34f4d9dc131a4871",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
