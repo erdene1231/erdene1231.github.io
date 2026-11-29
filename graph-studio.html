@@ -6,7 +6,7 @@
   <meta name="description" content="Граф зурж, орой, ирмэгийн өнгө, бичиг, байрлалыг засах бие даасан самбар.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="graph-studio.css?v=109" data-graph-studio-css>
-  <link rel="stylesheet" href="graph-library.css?v=109">
+  <link rel="stylesheet" href="graph-library.css?v=112">
 </head>
 <body class="gs-page">
   <main class="gs-shell">
@@ -27,9 +27,10 @@
           <button id="gs-local-graph" type="button" hidden>Хөтчийн ноорог руу</button>
         </div>
         <div class="gs-library-toolbar gs-io">
-          <label>Графын нэр<input id="gs-graph-name" type="text" maxlength="100" autocomplete="off" placeholder="Жишээ: Dijkstra-ийн жишээ"></label>
-          <button id="gs-save-graph" type="button">Санд хадгалах</button>
-          <button id="gs-copy-graph" type="button" hidden>Хуулбар хадгалах</button>
+          <label>Графын нэр<input id="gs-graph-name" type="text" maxlength="100" autocomplete="off" placeholder="Жишээ: Dijkstra-ийн жишээ" aria-describedby="gs-account-status"></label>
+          <button id="gs-save-graph" type="button" hidden>Хадгалах</button>
+          <button id="gs-save-new-graph" type="button">Шинээр хадгалах</button>
+          <button id="gs-delete-graph" class="gs-library-delete" type="button" hidden>Устгах</button>
         </div>
       </div>
     </details>
@@ -38,7 +39,19 @@
     <noscript>Графын студи ажиллахад JavaScript шаардлагатай.</noscript>
   </main>
   <script src="config.js?v=102"></script>
-  <dialog class="graph-library-picker gs-edge-list-dialog" id="gs-edge-list-dialog" aria-labelledby="gs-edge-list-title">
+  <dialog class="graph-library-picker gs-library-dialog" id="gs-save-as-dialog" aria-labelledby="gs-save-as-title">
+    <h2 id="gs-save-as-title">Шинээр хадгалах</h2>
+    <p>Өөр нэрээр тусдаа граф үүсгэнэ. Өмнөх граф өөрчлөгдөхгүй.</p>
+    <form id="gs-save-as-form">
+      <label for="gs-save-as-name">Шинэ графын нэр</label>
+      <input id="gs-save-as-name" type="text" maxlength="100" autocomplete="off" aria-describedby="gs-save-as-feedback">
+      <p id="gs-save-as-feedback" role="status"></p>
+      <div class="graph-library-picker-actions">
+        <button id="gs-save-as-submit" type="submit">Шинээр хадгалах</button><button id="gs-save-as-cancel" type="button">Болих</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="graph-library-picker gs-library-dialog gs-edge-list-dialog" id="gs-edge-list-dialog" aria-labelledby="gs-edge-list-title">
     <h2 id="gs-edge-list-title">Ирмэгийн жагсаалтаас граф үүсгэх</h2>
     <p id="gs-edge-list-format">Эхний мөрөнд <code>n</code> эсвэл <code>n m</code>, дараа нь <code>u v</code> эсвэл <code>u v жин</code> бичнэ. <code>m</code> байхгүй бол ирмэгийн тоог мөрөөс тооцно. Холбоогүй орой ч үүснэ.</p>
     <details class="gs-edge-list-examples">
@@ -79,6 +92,6 @@
       <button id="gs-edge-list-open" type="button">Граф үүсгэх</button><button id="gs-edge-list-close" type="button">Болих</button>
     </div>
   </dialog>
-  <script type="module" src="graph-studio-page.js?v=111"></script>
+  <script type="module" src="graph-studio-page.js?v=112"></script>
 </body>
 </html>

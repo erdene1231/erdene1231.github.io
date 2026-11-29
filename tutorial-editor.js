@@ -2,22 +2,22 @@ import {mountTutorialStudio} from './tutorial-studio.js?v=102';
 import {priorityLevel} from './priority.js?v=52';
 import {mountTutorialReset} from './tutorial-reset.js?v=52';
 import {sameEditorBody} from './tutorial-workflow.js?v=102';
-import {mountBackupImport} from './tutorial-backup.js?v=111';
+import {mountBackupImport} from './tutorial-backup.js?v=112';
 import {normalizeProblemReferences} from './learning-model.js?v=102';
 import {openProblemSelection} from './problem-selection-dialog.js?v=110';
 import {tutorialSlug} from './tutorial-slug.js?v=52';
 import {mountTutorialLifecycle} from './tutorial-lifecycle.js?v=52';
-import {createBlock} from './tutorial-blocks.js?v=111';
-import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=111';
-import {mountPublication} from './tutorial-publication.js?v=111';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=111';
+import {createBlock} from './tutorial-blocks.js?v=112';
+import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=112';
+import {mountPublication} from './tutorial-publication.js?v=112';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=112';
 import {mountDraftRecovery} from './tutorial-draft-recovery.js?v=52';
 import {createDraftSession} from './tutorial-drafts.js?v=52';
 import {editableVersion} from './tutorial-editor-compat.js?v=52';
 import {validateRelations} from './learning-model.js?v=102';
-import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=111';
-import {node,drawArticle,typeset} from './tutorials.js?v=111';
-import {openGraphLibraryPicker} from './graph-library-picker.js?v=111';
+import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=112';
+import {node,drawArticle,typeset} from './tutorials.js?v=112';
+import {openGraphLibraryPicker} from './graph-library-picker.js?v=112';
 const $=id=>document.getElementById(id);
 export function setupTutorialEditor(ctx){
  let allowed=false,token=0,draft=null,revision=0,lang='mn',busy=false,accountId,blockEditor,workspace=[],catalogCurrent=null;
@@ -124,8 +124,12 @@ export function setupTutorialEditor(ctx){
  }
  function paint(){if(!draft)return;prioritySelect.value=priorityLevel(draft);priorityReason.value=draft.priorityReason||'';draft=normalizeProblemReferences(draft,availableProblems());$('tutorial-admin-id').value=draft.id;$('tutorial-admin-aliases').value=draft.aliases||'';$('tutorial-admin-related').value=(draft.related||[]).join(', ');const v=editableVersion(draft,lang);$('tutorial-admin-title').value=v.title;$('tutorial-admin-summary').value=v.summary;$('tutorial-admin-prerequisites').value=v.prerequisites;$('tutorial-admin-prerequisite-ids').value=(draft.prerequisiteIds||[]).join(', ');const rel=draft.learningRelations;relationsInput.disabled=busy||!allowed;relationsInput.value=draft._draftRelationsText??JSON.stringify(rel?{variants:rel.variants,next:rel.next,practice:rel.practice}:{variants:[],next:null,practice:[]},null,2);$('tutorial-admin-sections').replaceChildren();
   blockEditor?.destroy();blockEditor=mountBlockEditor($('tutorial-admin-sections'),v.sections,{changed,message,outlineChanged:studio.outlineChanged,locked:()=>busy||!allowed,
-   openGraphLibrary:(opener,onChoose)=>{const actor=ctx.user()?.id,turn=token,client=ctx.client();if(!actor||!client||!allowed||busy)return;
-    return openGraphLibraryPicker({client,opener,onChoose,valid:()=>turn===token&&actor===ctx.user()?.id&&allowed&&!busy});},
+   openGraphLibrary:(opener,sectionLabel,onChoose)=>{
+    const actor=ctx.user()?.id,turn=token,client=ctx.client(),activeEditor=blockEditor;
+    const valid=()=>turn===token&&actor===ctx.user()?.id&&activeEditor===blockEditor&&allowed&&!busy&&!form.hidden&&!$('admin-tutorials').hidden;
+    if(!actor||!client||!valid())return;
+    return openGraphLibraryPicker({client,opener,sectionLabel,onChoose,valid});
+   },
    uploadImage:(file,blockCurrent)=>{const actor=ctx.user()?.id,turn=token,id=draft.id;return uploadTutorialImage(ctx.client(),id,file,actor,()=>turn===token&&actor===ctx.user()?.id&&draft?.id===id&&allowed&&!busy&&blockCurrent());},
    imageUrl:path=>tutorialImageUrl(ctx.client(),path,ctx.user()?.id,true),topics:ctx.topics,problems:availableProblems,progress:currentProgress});
  }
