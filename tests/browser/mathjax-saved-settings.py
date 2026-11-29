@@ -2,6 +2,7 @@
 Only the public RPC transport and injected network faults are intercepted. No fake typesetter.
 """
 import argparse,functools,http.server,json,pathlib,threading,urllib.request
+import os
 from playwright.sync_api import sync_playwright
 ap=argparse.ArgumentParser();ap.add_argument('--payload-dir',required=True);a=ap.parse_args()
 R=pathlib.Path(__file__).resolve().parents[2];W=pathlib.Path(a.payload_dir)
@@ -13,7 +14,7 @@ threading.Thread(target=s.serve_forever,daemon=True).start();base=f'http://127.0
 cases=[('default',{}),('chtml',{'renderer':'CHTML'}),('explorer',{'explorer':True}),('collapsible',{'collapsible':True}),('combined',{'renderer':'CHTML','explorer':True,'collapsible':True,'locale':'fr','scale':1.2}),('component-failure',{'renderer':'CHTML'}),('component-delay',{'explorer':True}),('menu-switch',{})]
 try:
  with sync_playwright() as pw:
-  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+  b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
   for mode,settings in cases:
    page=b.new_page(**pw.devices['Pixel 7'],color_scheme='dark' if mode in ['explorer','combined','component-delay'] else 'light');page.clock.install()
    saved=json.dumps(settings);page.add_init_script('localStorage.setItem("MathJax-Menu-Settings",'+json.dumps(saved)+');')
@@ -66,7 +67,7 @@ try:
    page.screenshot(path=str(W/('math-menu-'+mode+'.png')),full_page=False)
    page.locator('#tutorial-language').select_option('en');page.wait_for_function('document.querySelector("#tutorial-content").lang==="en" && document.querySelectorAll("#tutorial-content mjx-container").length>100 && document.querySelector("#tutorial-content").getAttribute("aria-busy")==="false"')
    page.evaluate('location.hash="#tutorial/complexity"');page.wait_for_function('document.querySelector("#tutorial-complexity-0") && document.querySelectorAll("#tutorial-content mjx-container").length>20 && document.querySelector("#tutorial-content").getAttribute("aria-busy")==="false"')
-   page.evaluate('''async()=>{const {renderBlock,typeset}=await import('./tutorials.js?v=115');const e=document.createElement('div');e.id='literal-sample-test';document.body.append(e);for(const language of ['Input','Output'])renderBlock({type:'code',language,text:'$n$\\n1  2\\n'},e,'mn');await typeset([e]);}''')
+   page.evaluate('''async()=>{const {renderBlock,typeset}=await import('./tutorials.js?v=117');const e=document.createElement('div');e.id='literal-sample-test';document.body.append(e);for(const language of ['Input','Output'])renderBlock({type:'code',language,text:'$n$\\n1  2\\n'},e,'mn');await typeset([e]);}''')
    assert page.locator('#literal-sample-test mjx-container').count()==0
    assert page.locator('#literal-sample-test code').all_text_contents()==['$n$\n1  2\n']*2
    if mode in ['chtml','combined']:

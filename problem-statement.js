@@ -1,8 +1,8 @@
-import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=115';
+import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=117';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-statement')));
 import {assertProblemStatementReady,STATEMENT_CHECKS} from './problem-statement-policy.js?v=112';
 import {validateTutorial} from './tutorial-model.js?v=112';
-import {drawArticle,typeset} from './tutorials.js?v=115';
+import {drawArticle,typeset} from './tutorials.js?v=117';
 import {mountBlockEditor} from './tutorial-block-editor.js?v=112';
 import {readProblemStatement,problemBackend} from './problem-backend.js?v=86';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=112';

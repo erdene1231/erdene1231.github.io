@@ -28,3 +28,23 @@ export function weeklyTutorialActivity(records,start,end,dateKey){
 export function averageSolvedRating(week){
  const rated=week.solved.filter(p=>Number.isFinite(p.rating)&&p.rating>=0&&p.ratingKind!=='unrated');return rated.length?Math.round(rated.reduce((sum,p)=>sum+p.rating,0)/rated.length):null;
 }
+
+// Date-only arithmetic: input dates already use the site's Ulaanbaatar day.
+const shiftActivityDay=(day,days)=>new Date(Date.parse(day+'T12:00:00Z')+days*86400000).toISOString().slice(0,10);
+export function activityWindow(activity,today,period,year){
+ const dated=new Map(),years=new Set();
+ let allSolved=0;
+ for(const [date,count] of activity){
+  if(!validActivityDay(date)||date>today||!Number.isSafeInteger(count)||count<1)continue;
+  dated.set(date,count);years.add(date.slice(0,4));allSolved+=count;
+ }
+ const yearOptions=[...years].sort().reverse();
+ const selectedYear=yearOptions.includes(year)?year:yearOptions[0]||today.slice(0,4);
+ const end=period==='all'&&selectedYear!==today.slice(0,4)?selectedYear+'-12-31':today;
+ const start=period==='all'?selectedYear+'-01-01':shiftActivityDay(today,1-([7,30,365].includes(Number(period))?Number(period):365));
+ const days=[];let visibleSolved=0;
+ for(let date=start;date<=end;date=shiftActivityDay(date,1)){
+  const count=dated.get(date)||0;days.push({date,count});visibleSolved+=count;if(date===end)break;
+ }
+ return {days,start,end,yearOptions,selectedYear,visibleSolved,total:period==='all'?allSolved:visibleSolved};
+}

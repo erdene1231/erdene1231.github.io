@@ -1,4 +1,4 @@
-import {translateUI} from './site-i18n.js?v=115';
+import {translateUI} from './site-i18n.js?v=117';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=109';
 import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=112';
 import {deleteGraph,graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=113';

@@ -1,0 +1,130 @@
+"""Native profile hash routes, synthetic dates and account, zero write path."""
+import functools
+import http.server
+import json
+import os
+from pathlib import Path
+import threading
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT=Path(__file__).resolve().parents[2]
+A='00000000-0000-0000-0000-000000000001'
+B='00000000-0000-0000-0000-000000000002'
+seed=json.loads((ROOT/'problems.json').read_text())['problems'][0]
+stamps={'now':'2026-11-07T16:00:00Z','yesterday':'2026-11-07T15:59:59Z',
+        'week':'2026-11-01T16:00:00Z','older':'2026-11-01T15:59:59Z',
+        'month':'2026-10-10T00:00:00Z','older-month':'2026-10-09T00:00:00Z',
+        'year':'2025-11-09T00:00:00Z','older-year':'2025-11-08T00:00:00Z',
+        'leap':'2020-02-29T00:00:00Z','unknown':None,'bob':'2023-07-13T00:00:00Z'}
+rows={k:{'problem_id':'task-'+k,'status':'solved','notes':'','first_solved_at':v} for k,v in stamps.items()}
+catalog={'problems':[{**seed,'id':'task-'+k,'number':i+1,'source':'Fixture','ratingKind':'estimated','ref':str(i+1),
+                      'title':'Problem '+k,'url':f'https://example.invalid/{k}'} for i,k in enumerate(stamps)],
+         'knownIds':['task-'+k for k in stamps]}
+fixture={'alice':A,'bob':B,'rows':rows,'catalog':catalog}
+sdk="""
+const {alice,bob,rows,catalog}=window.fixture;
+const makeProfile=id=>({user_id:id,full_name:id===alice?'Номин Эрдэнэ':'Бат Дорж',
+ username:id===alice?'alice':'bob',school:id===alice?'МУИС':'ШУТИС',bio:id===alice?'Бие даан бэлддэг.':''});
+export const createClient=()=>({
+ auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{user:{id:alice,email:'sample@example.invalid'}}}})},
+ from(table){return {select(){return {eq(_,id){
+  if(table==='learning_records')window.privateReads.push(id);
+  return Object.assign(Promise.resolve({data:table==='progress'?Object.entries(rows).filter(([k])=>k!=='bob').map(([,row])=>row):[]}),
+   {maybeSingle:async()=>({data:makeProfile(id)})});
+ }}},upsert(){window.writes++;throw Error('unexpected write');},update(){window.writes++;throw Error('unexpected write');}};},
+ async rpc(name,args={}){
+  window.calls.push(name);
+  const id=args.p_user_id;
+  if(name==='get_catalog')return {data:catalog};
+  if(name==='get_learning_profile')return {data:{profile:makeProfile(id),
+   progress:id===alice?Object.entries(rows).filter(([k])=>k!=='bob').map(([,row])=>row):[rows.bob],plan:{completedDays:0}}};
+  if(name==='is_admin')return {data:false};
+  return {data:[]};
+ }
+});
+"""
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*args):pass
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(ROOT)))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+base=f'http://127.0.0.1:{server.server_port}'
+
+try:
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
+        for width,theme in [(375,'dark'),(1360,'light')]:
+            page=browser.new_page(viewport={'width':width,'height':900},color_scheme=theme,has_touch=width<700,reduced_motion='reduce')
+            errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+            def route(r):
+                url=r.request.url
+                if '@supabase/supabase-js' in url:r.fulfill(content_type='text/javascript',body=sdk)
+                elif url.startswith(base):r.continue_()
+                else:r.abort()
+            page.route('**/*',route)
+            page.add_init_script('window.fixture='+json.dumps(fixture)+''';window.writes=0;window.calls=[];window.privateReads=[];
+                const RealDate=Date;window.Date=class extends RealDate{constructor(...a){super(...(a.length?a:['2026-11-07T16:00:10Z']));}
+                  static now(){return new RealDate('2026-11-07T16:00:10Z').getTime();}};
+            ''')
+            page.goto(base+'/#profile/'+A)
+            activity=page.locator('.profile-activity')
+            period=activity.get_by_role('combobox',name='Идэвхийн хугацаа',exact=True)
+            year=activity.get_by_role('combobox',name='Харах он',exact=True)
+            cells=activity.locator('.activity-grid [data-date]')
+            summary=activity.locator('.activity-total')
+            expect(summary).to_have_text('Сонгосон хугацаанд: 7 огноотой бодолт',timeout=15000)
+            expect(period).to_have_value('365')
+            expect(cells).to_have_count(365)
+            expect(year).to_be_hidden()
+            expect(activity).to_contain_text('Огноогүй хуучин бодлого: 1.')
+            assert activity.locator('.learning-stat').first.inner_text()=='2\nОдоогийн streak'
+            assert activity.locator('.learning-stat').nth(1).inner_text()=='2\nХамгийн урт streak'
+            assert cells.last.get_attribute('data-date')=='2026-11-08'
+            assert cells.last.get_attribute('data-solved')=='1'
+            for value,count,total,start in [('7',7,3,'2026-11-02'),('30',30,5,'2026-10-10')]:
+                period.select_option(value)
+                expect(cells).to_have_count(count)
+                expect(summary).to_have_text(f'Сонгосон хугацаанд: {total} огноотой бодолт')
+                assert cells.first.get_attribute('data-date')==start
+                assert cells.last.get_attribute('data-date')=='2026-11-08'
+            period.focus();page.keyboard.press('Tab')
+            expect(cells.last).to_be_focused();page.keyboard.press('ArrowUp')
+            expect(cells.nth(28)).to_be_focused()
+            expect(activity.locator('.activity-date')).to_have_text('2026-11-07 · 1 бодлого')
+            page.keyboard.press('Home');expect(cells.first).to_be_focused()
+            page.keyboard.press('End');expect(cells.last).to_be_focused()
+            period.select_option('all')
+            expect(summary).to_have_text('Бүх хугацаанд: 9 огноотой бодолт')
+            assert year.locator('option').all_text_contents()==['2026','2025','2020']
+            year.select_option('2020')
+            expect(cells).to_have_count(366)
+            expect(activity.locator('.activity-bounds')).to_contain_text('2020-01-01 – 2020-12-31')
+            expect(summary).to_have_text('Бүх хугацаанд: 9 огноотой бодолт')
+            leap=activity.locator('.activity-grid [data-date="2020-02-29"]')
+            expect(leap).to_have_attribute('title','2020-02-29 · 1 бодлого')
+            if width<700:leap.tap()
+            else:leap.click()
+            expect(activity.locator('.activity-date')).to_have_text('2020-02-29 · 1 бодлого')
+            assert page.evaluate('document.documentElement.scrollWidth<=document.documentElement.clientWidth')
+            page.locator('#site-language').select_option('en')
+            expect(activity.get_by_role('combobox',name='Activity period',exact=True)).to_have_value('all')
+            expect(activity.get_by_role('combobox',name='Display year',exact=True)).to_have_value('2020')
+            expect(summary).to_have_text('All time: 9 recorded solves')
+            expect(activity.locator('.activity-date')).to_have_text('2020-02-29 · 1 problem')
+            expect(leap).to_have_attribute('title','2020-02-29 · 1 problem')
+            expect(page.locator('.profile-page-head')).to_contain_text('МУИС')
+            expect(page.locator('.profile-page-head h2')).to_have_text('Номин Эрдэнэ')
+            assert page.evaluate('document.documentElement.scrollWidth<=document.documentElement.clientWidth')
+            assert page.evaluate('document.documentElement.dataset.theme')==theme
+            page.evaluate("(uid)=>location.hash='#profile/'+uid",B)
+            expect(page.locator('.profile-page-head h2')).to_have_text('Бат Дорж')
+            expect(summary).to_have_text('All time: 1 recorded solve')
+            assert activity.get_by_role('combobox',name='Display year',exact=True).locator('option').all_text_contents()==['2023']
+            expect(activity.locator('.activity-grid [data-date="2023-07-13"]')).to_have_attribute('data-solved','1')
+            assert page.evaluate('privateReads.every(x=>x===fixture.alice)&&writes===0')
+            assert not errors,errors
+            print(f'{width}px {theme} PASS: native account/profile isolation, four ranges, dated totals, leap/day boundaries, keyboard/touch and MN/EN',flush=True)
+            page.close()
+        browser.close()
+finally:
+    server.shutdown()
