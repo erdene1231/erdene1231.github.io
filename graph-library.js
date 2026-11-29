@@ -1,4 +1,4 @@
-import {splitGraphForLibrary} from './graph-format.js?v=113';
+import {splitGraphForLibrary} from './graph-format.js?v=126';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function graphSnapshot(document){
