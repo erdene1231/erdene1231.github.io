@@ -1,0 +1,2174 @@
+[
+  {
+    "id": "cses-1655",
+    "number": 553,
+    "ref": "1655",
+    "title": "Maximum Xor Subarray",
+    "source_url": "https://cses.fi/problemset/task/1655",
+    "source_html_sha256": "dc655c40ee9be0d2963c095dbc7e04e1708479989790f222c288fa2301541826",
+    "statement": {
+      "id": "statement-cses-1655",
+      "levelKey": "beginner",
+      "order": 553,
+      "category": "Problem statement",
+      "title": "Дэд массивын хамгийн их XOR",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Өгөгдсөн массивын хоосон биш залгаа дэд массив бүрийг авч үз. Дэд массивын утга нь доторх элементүүдэд битийн XOR үйлдлийг хэрэглэж гарсан тоо. Тийм дэд массивын XOR утга хамгийн ихдээ хэд болохыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$, хоёр дахь мөрөнд $x_1,x_2,\\ldots,x_n$ утгууд өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Дэд массивын хамгийн их XOR утгыг нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $0\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n5 1 5 9\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "13\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Maximum Xor Subarray",
+                  "href": "https://cses.fi/problemset/task/1655"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Maximum Xor Subarray",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Find the largest bitwise XOR of the entries in any nonempty contiguous subarray of the given array."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the length $n$ of the array. The second line contains its values $x_1,x_2,\\ldots,x_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the maximum subarray XOR as one integer."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $0\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n5 1 5 9\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "13\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Maximum Xor Subarray",
+                      "href": "https://cses.fi/problemset/task/1655"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1655",
+      "sourceSha256": "dc655c40ee9be0d2963c095dbc7e04e1708479989790f222c288fa2301541826",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3191",
+    "number": 554,
+    "ref": "3191",
+    "title": "Maximum Xor Subset",
+    "source_url": "https://cses.fi/problemset/task/3191",
+    "source_html_sha256": "4141b236b4172e35c937d05d894cf411c63f778a5e65dcfca60d36ee5dfc27fc",
+    "statement": {
+      "id": "statement-cses-3191",
+      "levelKey": "beginner",
+      "order": 554,
+      "category": "Problem statement",
+      "title": "Сонгосон элементүүдийн хамгийн их XOR",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Өгөгдсөн массивын байрлалуудаас дурын хэсгийг сонго. Сонгосон байрлалууд залгаа байх албагүй бөгөөд байрлал бүрийг ихдээ нэг удаа сонгоно. Сонгосон элементүүдийн битийн XOR хамгийн ихдээ хэд болохыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$, хоёр дахь мөрөнд $x_1,x_2,\\ldots,x_n$ утгууд өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Сонгосон элементүүдийн хамгийн их XOR утгыг нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $0\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n1 6 12 6\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "13\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Maximum Xor Subset",
+                  "href": "https://cses.fi/problemset/task/3191"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Maximum Xor Subset",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Choose any subset of positions of the given array to maximize the bitwise XOR of the chosen entries. The positions need not be adjacent, and each position is chosen at most once."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the length $n$ of the array. The second line contains its values $x_1,x_2,\\ldots,x_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the maximum subset XOR as one integer."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $0\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n1 6 12 6\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "13\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Maximum Xor Subset",
+                      "href": "https://cses.fi/problemset/task/3191"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3191",
+      "sourceSha256": "4141b236b4172e35c937d05d894cf411c63f778a5e65dcfca60d36ee5dfc27fc",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3211",
+    "number": 555,
+    "ref": "3211",
+    "title": "Number of Subset Xors",
+    "source_url": "https://cses.fi/problemset/task/3211",
+    "source_html_sha256": "60a8b9b6fa180cd6a9a8b18c2aff517264feb74b56c49f548a8314765bcea1e8",
+    "statement": {
+      "id": "statement-cses-3211",
+      "levelKey": "beginner",
+      "order": 555,
+      "category": "Problem statement",
+      "title": "Сонгосон элементүүдийн ялгаатай XOR утгуудын тоо",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Массивын байрлалуудаас дурын хэсгийг сонгож, сонгосон утгуудын битийн XOR-ийг олно. Юу ч сонгоогүй бол XOR утга $0$. Аль нэг сонголтоор гаргаж болох хоорондоо ялгаатай XOR утгуудыг тоол. Хэд хэдэн сонголтоор ижил тоо гарвал тэр утгыг нэг л удаа тооцно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$, хоёр дахь мөрөнд $x_1,x_2,\\ldots,x_n$ утгууд өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Гарч болох ялгаатай XOR утгуудын тоог нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $0\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n3 6 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гарч болох утгууд нь хоосон дэд олонлогийн $0$, ганц $3$-ыг сонгоход гарах $3$, $3\\oplus6=5$, $3\\oplus5=6$. Өөр XOR утга гарахгүй."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Number of Subset Xors",
+                  "href": "https://cses.fi/problemset/task/3211"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Number of Subset Xors",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Count the distinct bitwise XOR values obtainable from subsets of array positions. The empty subset has XOR $0$. Count a value just once even if many different subsets yield it."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the length $n$ of the array. The second line contains its values $x_1,x_2,\\ldots,x_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the number of distinct subset XORs as one integer."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $0\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n3 6 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "The obtainable values are $0$ from the empty subset, $3$ from selecting that entry alone, $3\\oplus6=5$, and $3\\oplus5=6$. No other XOR is possible."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Number of Subset Xors",
+                      "href": "https://cses.fi/problemset/task/3211"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3211",
+      "sourceSha256": "60a8b9b6fa180cd6a9a8b18c2aff517264feb74b56c49f548a8314765bcea1e8",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3192",
+    "number": 556,
+    "ref": "3192",
+    "title": "K Subset Xors",
+    "source_url": "https://cses.fi/problemset/task/3192",
+    "source_html_sha256": "ff39e93ed92ac1a40b88aa4c58d877ad1527f3ddc62e032ff3341bfcc232306a",
+    "statement": {
+      "id": "statement-cses-3192",
+      "levelKey": "beginner",
+      "order": 556,
+      "category": "Problem statement",
+      "title": "Хамгийн бага k ширхэг дэд олонлогийн XOR",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Массивын байрлалын бүх $2^n$ дэд олонлогийн битийн XOR утгыг авч үз. Хоосон дэд олонлогийн XOR утга $0$. Өөр өөр дэд олонлог ижил утга өгвөл давталт бүрийг жагсаалтад үлдээнэ. Энэ жагсаалтын хамгийн бага $k$ утгыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$, хэвлэх утгын тоо $k$ өгөгдөнө. Хоёр дахь мөрөнд $x_1,x_2,\\ldots,x_n$ гэсэн массивын утгууд байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хамгийн бага $k$ XOR утгыг багаас их рүү нэг мөрөнд зайгаар тусгаарлан хэвлэ. Ижил утгыг давтагдсан тоогоор нь хэвлэнэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $1\\le k\\le\\min(2^n,2\\cdot10^5)$, $0\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 9\n3 5 14 8\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "0 0 3 3 5 5 6 6 8\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: K Subset Xors",
+                  "href": "https://cses.fi/problemset/task/3192"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "K Subset Xors",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Compute a bitwise XOR for each of the $2^n$ subsets of array positions, including XOR $0$ for the empty subset. Keep a separate entry for every subset even if its XOR equals another one. Find the smallest $k$ entries."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line contains the array length $n$ and the requested count $k$. The second line gives the array values $x_1,x_2,\\ldots,x_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the $k$ smallest subset XORs on one line, separated by spaces, in nondecreasing order. Keep repeated values."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $1\\le k\\le\\min(2^n,2\\cdot10^5)$, $0\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 9\n3 5 14 8\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "0 0 3 3 5 5 6 6 8\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: K Subset Xors",
+                      "href": "https://cses.fi/problemset/task/3192"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3192",
+      "sourceSha256": "ff39e93ed92ac1a40b88aa4c58d877ad1527f3ddc62e032ff3341bfcc232306a",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3233",
+    "number": 557,
+    "ref": "3233",
+    "title": "All Subarray Xors",
+    "source_url": "https://cses.fi/problemset/task/3233",
+    "source_html_sha256": "337b64e52ea4798cd195dafd815bd5df1407c7b62d37d6d7d18b6b7de20f8b15",
+    "statement": {
+      "id": "statement-cses-3233",
+      "levelKey": "beginner",
+      "order": 557,
+      "category": "Problem statement",
+      "title": "Дэд массивын бүх ялгаатай XOR",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Массивын хоосон биш залгаа дэд массив бүрийн битийн XOR утгыг авч үз. Аль нэг дэд массиваас гарч болох бүх XOR утгыг ол. Ижил тоо хэд хэдэн дэд массиваас гарсан ч нэг л удаа жагсаана."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$, хоёр дахь мөрөнд $x_1,x_2,\\ldots,x_n$ утгууд өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд ялгаатай утгын тоо $k$-г хэвлэ. Дараагийн мөрөнд $k$ XOR утгыг өсөх дарааллаар зайгаар тусгаарлан хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $0\\le x_i\\le10^6$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n5 1 5 9\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "7\n1 4 5 8 9 12 13\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: All Subarray Xors",
+                  "href": "https://cses.fi/problemset/task/3233"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "All Subarray Xors",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Find every value that occurs as the bitwise XOR of at least one nonempty contiguous subarray. List each value once, regardless of how many subarrays produce it."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the length $n$ of the array. The second line contains its values $x_1,x_2,\\ldots,x_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "First print $k$, the number of distinct values. On the next line, print those $k$ XOR values in increasing order, separated by spaces."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $0\\le x_i\\le10^6$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n5 1 5 9\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "7\n1 4 5 8 9 12 13\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: All Subarray Xors",
+                      "href": "https://cses.fi/problemset/task/3233"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3233",
+      "sourceSha256": "337b64e52ea4798cd195dafd815bd5df1407c7b62d37d6d7d18b6b7de20f8b15",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2419",
+    "number": 558,
+    "ref": "2419",
+    "title": "Xor Pyramid Peak",
+    "source_url": "https://cses.fi/problemset/task/2419",
+    "source_html_sha256": "c6ffa3e1d0acf7a9a3756721f1579542d9baef4f0f97985c91dacee61505254e",
+    "statement": {
+      "id": "statement-cses-2419",
+      "levelKey": "beginner",
+      "order": 558,
+      "category": "Problem statement",
+      "title": "XOR пирамидын орой",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Пирамидын доод мөрөөс бусад тоо бүр өөрийн доор зүүн, баруун талд байрлах залгаа хоёр тооны битийн XOR юм. Ингээд дээшлэх бүрд нэгээр цөөн тоотой мөр үүсэж, оройд нэг тоо үлдэнэ. Доод мөрийг өгсөн бол оройн тоог ол. Жишээ пирамидыг доор харуулав."
+            },
+            {
+              "type": "diagram",
+              "kind": "graph",
+              "artboard": {
+                "width": 330,
+                "height": 330,
+                "font": "sans",
+                "fontSize": 22
+              },
+              "nodes": [
+                {
+                  "id": "r1c1",
+                  "label": "9",
+                  "form": "square",
+                  "size": 40,
+                  "x": 50.0,
+                  "y": 7.57575758
+                },
+                {
+                  "id": "r2c1",
+                  "label": "15",
+                  "form": "square",
+                  "size": 40,
+                  "x": 43.93939394,
+                  "y": 19.6969697
+                },
+                {
+                  "id": "r2c2",
+                  "label": "6",
+                  "form": "square",
+                  "size": 40,
+                  "x": 56.06060606,
+                  "y": 19.6969697
+                },
+                {
+                  "id": "r3c1",
+                  "label": "4",
+                  "form": "square",
+                  "size": 40,
+                  "x": 37.87878788,
+                  "y": 31.81818182
+                },
+                {
+                  "id": "r3c2",
+                  "label": "11",
+                  "form": "square",
+                  "size": 40,
+                  "x": 50.0,
+                  "y": 31.81818182
+                },
+                {
+                  "id": "r3c3",
+                  "label": "13",
+                  "form": "square",
+                  "size": 40,
+                  "x": 62.12121212,
+                  "y": 31.81818182
+                },
+                {
+                  "id": "r4c1",
+                  "label": "11",
+                  "form": "square",
+                  "size": 40,
+                  "x": 31.81818182,
+                  "y": 43.93939394
+                },
+                {
+                  "id": "r4c2",
+                  "label": "15",
+                  "form": "square",
+                  "size": 40,
+                  "x": 43.93939394,
+                  "y": 43.93939394
+                },
+                {
+                  "id": "r4c3",
+                  "label": "4",
+                  "form": "square",
+                  "size": 40,
+                  "x": 56.06060606,
+                  "y": 43.93939394
+                },
+                {
+                  "id": "r4c4",
+                  "label": "9",
+                  "form": "square",
+                  "size": 40,
+                  "x": 68.18181818,
+                  "y": 43.93939394
+                },
+                {
+                  "id": "r5c1",
+                  "label": "1",
+                  "form": "square",
+                  "size": 40,
+                  "x": 25.75757576,
+                  "y": 56.06060606
+                },
+                {
+                  "id": "r5c2",
+                  "label": "10",
+                  "form": "square",
+                  "size": 40,
+                  "x": 37.87878788,
+                  "y": 56.06060606
+                },
+                {
+                  "id": "r5c3",
+                  "label": "5",
+                  "form": "square",
+                  "size": 40,
+                  "x": 50.0,
+                  "y": 56.06060606
+                },
+                {
+                  "id": "r5c4",
+                  "label": "1",
+                  "form": "square",
+                  "size": 40,
+                  "x": 62.12121212,
+                  "y": 56.06060606
+                },
+                {
+                  "id": "r5c5",
+                  "label": "8",
+                  "form": "square",
+                  "size": 40,
+                  "x": 74.24242424,
+                  "y": 56.06060606
+                },
+                {
+                  "id": "r6c1",
+                  "label": "7",
+                  "form": "square",
+                  "size": 40,
+                  "x": 19.6969697,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r6c2",
+                  "label": "6",
+                  "form": "square",
+                  "size": 40,
+                  "x": 31.81818182,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r6c3",
+                  "label": "12",
+                  "form": "square",
+                  "size": 40,
+                  "x": 43.93939394,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r6c4",
+                  "label": "9",
+                  "form": "square",
+                  "size": 40,
+                  "x": 56.06060606,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r6c5",
+                  "label": "8",
+                  "form": "square",
+                  "size": 40,
+                  "x": 68.18181818,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r6c6",
+                  "label": "0",
+                  "form": "square",
+                  "size": 40,
+                  "x": 80.3030303,
+                  "y": 68.18181818
+                },
+                {
+                  "id": "r7c1",
+                  "label": "8",
+                  "form": "square",
+                  "size": 40,
+                  "x": 13.63636364,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c2",
+                  "label": "15",
+                  "form": "square",
+                  "size": 40,
+                  "x": 25.75757576,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c3",
+                  "label": "9",
+                  "form": "square",
+                  "size": 40,
+                  "x": 37.87878788,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c4",
+                  "label": "5",
+                  "form": "square",
+                  "size": 40,
+                  "x": 50.0,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c5",
+                  "label": "12",
+                  "form": "square",
+                  "size": 40,
+                  "x": 62.12121212,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c6",
+                  "label": "4",
+                  "form": "square",
+                  "size": 40,
+                  "x": 74.24242424,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r7c7",
+                  "label": "4",
+                  "form": "square",
+                  "size": 40,
+                  "x": 86.36363636,
+                  "y": 80.3030303
+                },
+                {
+                  "id": "r8c1",
+                  "label": "2",
+                  "form": "square",
+                  "size": 40,
+                  "x": 7.57575758,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c2",
+                  "label": "10",
+                  "form": "square",
+                  "size": 40,
+                  "x": 19.6969697,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c3",
+                  "label": "5",
+                  "form": "square",
+                  "size": 40,
+                  "x": 31.81818182,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c4",
+                  "label": "12",
+                  "form": "square",
+                  "size": 40,
+                  "x": 43.93939394,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c5",
+                  "label": "9",
+                  "form": "square",
+                  "size": 40,
+                  "x": 56.06060606,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c6",
+                  "label": "5",
+                  "form": "square",
+                  "size": 40,
+                  "x": 68.18181818,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c7",
+                  "label": "1",
+                  "form": "square",
+                  "size": 40,
+                  "x": 80.3030303,
+                  "y": 92.42424242
+                },
+                {
+                  "id": "r8c8",
+                  "label": "5",
+                  "form": "square",
+                  "size": 40,
+                  "x": 92.42424242,
+                  "y": 92.42424242
+                }
+              ],
+              "edges": [],
+              "edgeStyles": [],
+              "caption": "XOR пирамидын жишээ"
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд доод мөрийн урт $n$ өгөгдөнө. Хоёр дахь мөрөнд доод мөрийн $a_1,a_2,\\ldots,a_n$ утгууд зүүнээс баруун тийш байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Пирамидын оройн тоог нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $1\\le a_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8\n2 10 5 12 9 5 1 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "9\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Xor Pyramid Peak",
+                  "href": "https://cses.fi/problemset/task/2419"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                },
+                {
+                  "text": "Эх зураг: "
+                },
+                {
+                  "text": "CSES",
+                  "href": "https://cses.fi/file/382652cc16953396bbaeeabf0e98daec74a4bda09afb8db8da0e67870205fc76"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Xor Pyramid Peak",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Each number above the bottom row of an XOR pyramid is the bitwise XOR of the two adjacent numbers just below it, to its left and right. Every row therefore has one fewer entry than the row below, until just one number remains. Given the bottom row, find that top number. The figure shows an example."
+                },
+                {
+                  "type": "diagram",
+                  "kind": "graph",
+                  "artboard": {
+                    "width": 330,
+                    "height": 330,
+                    "font": "sans",
+                    "fontSize": 22
+                  },
+                  "nodes": [
+                    {
+                      "id": "r1c1",
+                      "label": "9",
+                      "form": "square",
+                      "size": 40,
+                      "x": 50.0,
+                      "y": 7.57575758
+                    },
+                    {
+                      "id": "r2c1",
+                      "label": "15",
+                      "form": "square",
+                      "size": 40,
+                      "x": 43.93939394,
+                      "y": 19.6969697
+                    },
+                    {
+                      "id": "r2c2",
+                      "label": "6",
+                      "form": "square",
+                      "size": 40,
+                      "x": 56.06060606,
+                      "y": 19.6969697
+                    },
+                    {
+                      "id": "r3c1",
+                      "label": "4",
+                      "form": "square",
+                      "size": 40,
+                      "x": 37.87878788,
+                      "y": 31.81818182
+                    },
+                    {
+                      "id": "r3c2",
+                      "label": "11",
+                      "form": "square",
+                      "size": 40,
+                      "x": 50.0,
+                      "y": 31.81818182
+                    },
+                    {
+                      "id": "r3c3",
+                      "label": "13",
+                      "form": "square",
+                      "size": 40,
+                      "x": 62.12121212,
+                      "y": 31.81818182
+                    },
+                    {
+                      "id": "r4c1",
+                      "label": "11",
+                      "form": "square",
+                      "size": 40,
+                      "x": 31.81818182,
+                      "y": 43.93939394
+                    },
+                    {
+                      "id": "r4c2",
+                      "label": "15",
+                      "form": "square",
+                      "size": 40,
+                      "x": 43.93939394,
+                      "y": 43.93939394
+                    },
+                    {
+                      "id": "r4c3",
+                      "label": "4",
+                      "form": "square",
+                      "size": 40,
+                      "x": 56.06060606,
+                      "y": 43.93939394
+                    },
+                    {
+                      "id": "r4c4",
+                      "label": "9",
+                      "form": "square",
+                      "size": 40,
+                      "x": 68.18181818,
+                      "y": 43.93939394
+                    },
+                    {
+                      "id": "r5c1",
+                      "label": "1",
+                      "form": "square",
+                      "size": 40,
+                      "x": 25.75757576,
+                      "y": 56.06060606
+                    },
+                    {
+                      "id": "r5c2",
+                      "label": "10",
+                      "form": "square",
+                      "size": 40,
+                      "x": 37.87878788,
+                      "y": 56.06060606
+                    },
+                    {
+                      "id": "r5c3",
+                      "label": "5",
+                      "form": "square",
+                      "size": 40,
+                      "x": 50.0,
+                      "y": 56.06060606
+                    },
+                    {
+                      "id": "r5c4",
+                      "label": "1",
+                      "form": "square",
+                      "size": 40,
+                      "x": 62.12121212,
+                      "y": 56.06060606
+                    },
+                    {
+                      "id": "r5c5",
+                      "label": "8",
+                      "form": "square",
+                      "size": 40,
+                      "x": 74.24242424,
+                      "y": 56.06060606
+                    },
+                    {
+                      "id": "r6c1",
+                      "label": "7",
+                      "form": "square",
+                      "size": 40,
+                      "x": 19.6969697,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r6c2",
+                      "label": "6",
+                      "form": "square",
+                      "size": 40,
+                      "x": 31.81818182,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r6c3",
+                      "label": "12",
+                      "form": "square",
+                      "size": 40,
+                      "x": 43.93939394,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r6c4",
+                      "label": "9",
+                      "form": "square",
+                      "size": 40,
+                      "x": 56.06060606,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r6c5",
+                      "label": "8",
+                      "form": "square",
+                      "size": 40,
+                      "x": 68.18181818,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r6c6",
+                      "label": "0",
+                      "form": "square",
+                      "size": 40,
+                      "x": 80.3030303,
+                      "y": 68.18181818
+                    },
+                    {
+                      "id": "r7c1",
+                      "label": "8",
+                      "form": "square",
+                      "size": 40,
+                      "x": 13.63636364,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c2",
+                      "label": "15",
+                      "form": "square",
+                      "size": 40,
+                      "x": 25.75757576,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c3",
+                      "label": "9",
+                      "form": "square",
+                      "size": 40,
+                      "x": 37.87878788,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c4",
+                      "label": "5",
+                      "form": "square",
+                      "size": 40,
+                      "x": 50.0,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c5",
+                      "label": "12",
+                      "form": "square",
+                      "size": 40,
+                      "x": 62.12121212,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c6",
+                      "label": "4",
+                      "form": "square",
+                      "size": 40,
+                      "x": 74.24242424,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r7c7",
+                      "label": "4",
+                      "form": "square",
+                      "size": 40,
+                      "x": 86.36363636,
+                      "y": 80.3030303
+                    },
+                    {
+                      "id": "r8c1",
+                      "label": "2",
+                      "form": "square",
+                      "size": 40,
+                      "x": 7.57575758,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c2",
+                      "label": "10",
+                      "form": "square",
+                      "size": 40,
+                      "x": 19.6969697,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c3",
+                      "label": "5",
+                      "form": "square",
+                      "size": 40,
+                      "x": 31.81818182,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c4",
+                      "label": "12",
+                      "form": "square",
+                      "size": 40,
+                      "x": 43.93939394,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c5",
+                      "label": "9",
+                      "form": "square",
+                      "size": 40,
+                      "x": 56.06060606,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c6",
+                      "label": "5",
+                      "form": "square",
+                      "size": 40,
+                      "x": 68.18181818,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c7",
+                      "label": "1",
+                      "form": "square",
+                      "size": 40,
+                      "x": 80.3030303,
+                      "y": 92.42424242
+                    },
+                    {
+                      "id": "r8c8",
+                      "label": "5",
+                      "form": "square",
+                      "size": 40,
+                      "x": 92.42424242,
+                      "y": 92.42424242
+                    }
+                  ],
+                  "edges": [],
+                  "edgeStyles": [],
+                  "caption": "Example XOR pyramid"
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the bottom row length $n$. The second line gives its values $a_1,a_2,\\ldots,a_n$ from left to right."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the single number at the top of the pyramid."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $1\\le a_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8\n2 10 5 12 9 5 1 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "9\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Xor Pyramid Peak",
+                      "href": "https://cses.fi/problemset/task/2419"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    },
+                    {
+                      "text": "Original illustration: "
+                    },
+                    {
+                      "text": "CSES",
+                      "href": "https://cses.fi/file/382652cc16953396bbaeeabf0e98daec74a4bda09afb8db8da0e67870205fc76"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2419",
+      "sourceSha256": "c6ffa3e1d0acf7a9a3756721f1579542d9baef4f0f97985c91dacee61505254e",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. The original XOR pyramid illustration is redrawn as an editable native graph.",
+      "sourceFigureUrl": "https://cses.fi/file/382652cc16953396bbaeeabf0e98daec74a4bda09afb8db8da0e67870205fc76",
+      "sourceFigureSha256": "382652cc16953396bbaeeabf0e98daec74a4bda09afb8db8da0e67870205fc76"
+    }
+  }
+]
