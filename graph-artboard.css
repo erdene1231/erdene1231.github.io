@@ -1,0 +1,14 @@
+/* The normalized scene is a single aspect-correct figure, not an inspector.
+   These settings apply only to graphs explicitly authored with an artboard. */
+.graph-artboard-view {
+  --graph-art-ink:#111111;
+  --graph-art-paper:#ffffff;
+  --graph-art-highlight:#c5c5c5;
+  display:block;width:100%;height:auto;max-width:100%;margin-inline:auto;background:var(--graph-art-paper);
+}
+html[data-theme=dark] .graph-artboard-view {
+  --graph-art-ink:#edf0f2;
+  --graph-art-paper:#1a2026;
+  --graph-art-highlight:#545f69;
+}
+.tutorial-diagram:has(>.graph-artboard-view) {padding:0;background:none;border:0;border-radius:0;}

@@ -1,4 +1,5 @@
-import {validateGraphShapes} from './graph-shapes.js?v=126';
+import {validateArtboardStyle} from './graph-artboard.js?v=129';
+import {validateGraphShapes} from './graph-shapes.js?v=129';
 import {edgeRoutes,edgeModes,edgeTitle} from './graph-edge-routes.js?v=103';
 // Optional structured graph presentation; legacy pair-array edges remain unchanged.
 export function validateGraphStyle(b) {
@@ -9,18 +10,19 @@ export function validateGraphStyle(b) {
  if(b.directed!==undefined&&typeof b.directed!=='boolean')throw Error('Чиглэлийн тохиргоо буруу.');
  for(const n of b.nodes){if(!color(n.color)||!color(n.textColor)||!color(n.annotationColor)||!label(n.annotation)||!offset(n.annotationDx)||!offset(n.annotationDy))throw Error('Оройн өнгө эсвэл тэмдэглэгээний тохиргоо буруу.');}
  if(b.edgeStyles!==undefined){if(!Array.isArray(b.edgeStyles)||b.edgeStyles.length>b.edges.length)throw Error('Ирмэгийн тохиргоо буруу.');for(const e of b.edgeStyles){if(!e||typeof e!=='object'||Array.isArray(e)||!color(e.color)||!label(e.label)||!offset(e.labelDx)||!offset(e.labelDy)||(e.direction!==undefined&&(typeof e.direction!=='string'||!Object.hasOwn(edgeModes,e.direction))))throw Error('Ирмэгийн өнгө эсвэл шошгоны тохиргоо буруу.');}}
+ validateArtboardStyle(b);
 }
 const expanded=new WeakSet();
 export function graphControls(root,b,change,validate,repaint) {
  const studio=document.createElement('button');studio.type='button';studio.dataset.openGraphStudio='';studio.textContent='Graph Visualizer Studio';studio.title='Графыг самбар дээр зурж засах';
  const studioError=document.createElement('span');studioError.setAttribute('role','status');root.append(studio,studioError);
  studio.onclick=async()=>{try{
-  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=128');
+  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=129');
   if(!studio.isConnected||studio.disabled)return;
   studioError.textContent='';
   openTutorialGraph(b,next=>{let applied=false;change(()=>{
    // Only replace fields the studio owns. Preserve identity and opaque metadata.
-   for(const key of ['nodes','edges','edgeStyles','highlights','directed','shapes','shapesOnly']){
+   for(const key of ['nodes','edges','edgeStyles','highlights','directed','shapes','shapesOnly','artboard']){
     if(Object.hasOwn(next,key))b[key]=next[key];else delete b[key];
    }
    applied=true;

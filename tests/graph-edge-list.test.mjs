@@ -17,7 +17,7 @@ test('zero-based and empty graphs build editable positions without forcing direc
  const single=parseWeightedEdgeList('1 0');assert.deepEqual(single.nodes[0],{id:'1',label:'1',x:50,y:50});
 });
 test('rejects counts, invalid endpoints, extra columns and oversized input without partial output',()=>{
- for(const example of ['31 0','0 0','2 101','2 1','2 1\n1 0','2 1\n1 3','2 1\n2 1 4 1','2 0\n1 2','2 1\n1.5 2','2 1\n1 2 '+'S'.repeat(101),'x'.repeat(16001)])
+ for(const example of ['33 0','0 0','2 101','2 1','2 1\n1 0','2 1\n1 3','2 1\n2 1 4 1','2 0\n1 2','2 1\n1.5 2','2 1\n1 2 '+'S'.repeat(101),'x'.repeat(16001)])
   assert.throws(()=>parseWeightedEdgeList(example),Error);
 });
 test('accepts all three contest examples and keeps IDs independent from custom annotations',()=>{
@@ -67,4 +67,11 @@ test('comments and blank lines do not change counts; errors identify source line
  assert.throws(()=>parseWeightedEdgeList(input.replace('2 3//','2 8//')),/6-р мөр/);
  assert.throws(()=>parseWeightedEdgeList('1 0\n3 4 // custom'),/n-ээс олон/);
  assert.throws(()=>parseWeightedEdgeList('1 0\n'+'a'.repeat(101)+' // custom'),/100 тэмдэгт/);
+});
+
+test('a 32-node graph remains fully editable; the 33rd exceeds the bound',()=>{
+ const parsed=parseWeightedEdgeList('32 1\n1 32');
+ assert.equal(parsed.nodes.length,32);
+ assert.deepEqual(parsed.edges,[['1','32']]);
+ assert.throws(()=>parseWeightedEdgeList('33 1\n1 33'));
 });

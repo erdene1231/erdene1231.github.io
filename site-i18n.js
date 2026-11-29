@@ -8,8 +8,8 @@ export const siteText=(mn,en)=>locale==='en'?en:mn;
 export const onSiteLanguage=fn=>window.addEventListener('erdene:site-language',e=>fn(e.detail));
 
 const localeGroups=[
- {scope:'.gs-page,.gs-dialog,.graph-library-picker',load:()=>import('./site-locale-graph.js?v=126'),names:['graphLocale','graphPatterns']},
- {scope:'#tutorials,#tutorial-admin,#admin-tutorials,#tutorial-preview,#detail-learning-links,#problem-statement,#problem-editorial,#admin,#admin-hub,#admin-section,#admin-users',load:()=>import('./site-locale-tutorial.js?v=115'),names:['tutorialLocale','tutorialPatterns']},
+ {scope:'.gs-page,.gs-dialog,.graph-library-picker',load:()=>import('./site-locale-graph.js?v=129'),names:['graphLocale','graphPatterns']},
+ {scope:'#tutorials,#tutorial-admin,#admin-tutorials,#tutorial-preview,#detail-learning-links,#problem-statement,#problem-editorial,#admin,#admin-hub,#admin-section,#admin-users',load:()=>import('./site-locale-tutorial.js?v=129'),names:['tutorialLocale','tutorialPatterns']},
  {scope:'#plan,#profile,#groups,#learning-admin,#admin-users,.learning-save,#tutorial-learning-extras,#public-profile,#community',load:()=>import('./site-locale-learning.js?v=121'),names:['learningLocale','learningPatterns']}
 ];
 let loadGroups;
