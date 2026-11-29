@@ -1,0 +1,7 @@
+# EGOI 2024: four native English/Mongolian adaptations
+
+Existing tasks 129 (Circle Passing), 849 (Infinite Race), 850 (Bouquet), and 851 (Bike Parking) retain catalog fields and add only previously absent statement/provenance. Garden Decorations and Light Bulbs remain excluded rather than representing interactive procedures as standard input/output.
+
+The four exact [organizer task packages](https://github.com/zehnsechs/egoi-2024-testdata/tree/47fefa0ff64124f7fd8421aa12b77ad689a0fb29) identify the original authors and CC Attribution–ShareAlike license. The [Kattis format](https://icpc.io/problem-package-format/spec/legacy.html) defines the applicable version as 4 or later. Each adaptation links its original author/source/PDF and is separately [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The federation PDFs match the pinned organizer package PDFs byte-for-byte, including the published Infinite Race package variant `infiniterace2`. The adaptations do not relicense unrelated site content.
+
+All 20 official examples were matched and checked independently. Native #333 routes passed both languages, desktop/mobile, and both themes (32 scenarios). Installed validator preflight passed all four raw rows. The exact transactional fixture verified matching original body hashes, preserved unrelated fields and history, including atomic rollback on last-row conflict and replay rejection. No released source PDFs or task packages are bundled in this repository.
