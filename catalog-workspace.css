@@ -8,3 +8,23 @@
 #tutorial-reset-review{padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--block-surface);margin:16px 0}#tutorial-reset-review button{margin:6px}#tutorial-lifecycle-state{font-weight:600;font-size:13px}#tutorial-admin-sections:empty{padding:20px;border:1px dashed var(--line);border-radius:10px}
 #problems .tag-chips{height:24px;min-height:24px;max-height:24px;overflow:hidden;flex-wrap:nowrap;white-space:nowrap}#problems .tag-chips.tags-concealed{visibility:hidden}#problems .problem h3{line-height:1.5}
 #problems .tag-chips{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#problems .tag-chips::-webkit-scrollbar{display:none}
+
+/* Search facets: no modifier keys, no overlay to clip in the mobile picker. */
+.catalog-facet{min-width:0;align-self:start;color:var(--ink);font-size:13px}
+.facet-heading{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.catalog-facet details{margin:6px 0 0;min-width:0;border:1px solid var(--line);border-radius:8px;background:var(--home-surface)}
+.catalog-facet summary{cursor:pointer;padding:10px 12px;min-height:42px;overflow-wrap:anywhere;font-weight:500}
+.catalog-facet summary::marker{color:var(--muted)}
+.catalog-facet details[open]>summary{border-bottom:1px solid var(--line)}
+.facet-body{padding:8px}
+.facet-body .facet-hint{margin:0 0 7px;color:var(--muted);font-size:12px;line-height:1.45}
+.facet-body input[type=search]{margin:0 0 6px;width:100%;min-width:0}
+.facet-options{max-height:13rem;overflow:auto;overscroll-behavior:contain}
+.catalog-facet .facet-option{display:flex;align-items:center;gap:8px;min-height:34px;padding:4px;margin:0;cursor:pointer;overflow-wrap:anywhere;font-size:13px;font-weight:400;color:var(--ink)}
+.catalog-facet .facet-option input{width:16px;height:16px;min-height:0;margin:0;flex:none;accent-color:var(--green)}
+.catalog-facet .facet-mode{font-weight:600;margin-bottom:4px}
+.facet-option:focus-within,.facet-option:hover{background:var(--home-soft);border-radius:4px}
+.facet-chips{display:flex;flex-wrap:wrap;gap:4px}
+.facet-chips:not(:empty){margin-top:6px}
+.catalog-facet .facet-chip{min-width:0;min-height:28px;max-width:100%;padding:3px 8px;border:1px solid var(--line);border-radius:12px;background:var(--home-soft);font-size:12px;overflow-wrap:anywhere;white-space:normal}
+@media(max-width:700px){.catalog-facet .facet-option{min-height:40px}}

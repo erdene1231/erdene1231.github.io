@@ -15,8 +15,24 @@ export function problemIndex(problems) {
   for (const p of problems) { index.set(p.id, p);if(Number.isSafeInteger(p.number)&&p.number>0)index.set(String(p.number),p); if (!index.has(canonicalKey(p))) index.set(canonicalKey(p), p); }
   return index;
 }
-export function resolvePractice(list, problems) {
-  const index = problemIndex(problems);
+// Build once per catalog identity; aliases resolve through the same source of truth as dayCompletion.
+export function planProblemDays(days, problemsByKey) {
+  const daysByProblem = new Map();
+  for (const day of days) {
+    const ids = new Set();
+    for (const key of day.required.concat(day.challenge)) {
+      const problem = problemsByKey.get(key);
+      if (problem) ids.add(problem.id);
+    }
+    for (const id of ids) {
+      if (!daysByProblem.has(id)) daysByProblem.set(id, []);
+      daysByProblem.get(id).push(day.day);
+    }
+  }
+  return daysByProblem;
+}
+export function resolvePractice(list, problems, prebuiltIndex) {
+  const index = prebuiltIndex ?? problemIndex(problems);
   return list.map(row => ({...row, problem: index.get(row.key) || index.get(row.problemId)}));
 }
 export function tutorialMastery(id, record, practice, progress) {
@@ -69,9 +85,9 @@ export function weekStatistics(stats, dates, start) {
   return {solved, attempted, highest: rated.length ? Math.max(...rated.map(p => p.rating)) : null,
     average: rated.length ? Math.round(rated.reduce((sum,p) => sum + p.rating, 0) / rated.length) : null};
 }
-export function validateRelations(value, topicId, topics, problems) {
+export function validateRelations(value, topicId, topics, problems, prebuiltIndex) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Relationship object шаардлагатай.');
-  const ids = new Set(topics.map(t => t.id)), index = problemIndex(problems), stages = ['Warm-up','Standard','Observation','Application','Challenge','Olympiad extension'];
+  const ids = new Set(topics.map(t => t.id)), index = prebuiltIndex ?? problemIndex(problems), stages = ['Warm-up','Standard','Observation','Application','Challenge','Olympiad extension'];
   const checkId = id => { if (id === topicId || !ids.has(id)) throw new Error('Published tutorial ID-гаа шалгана уу: ' + id); };
   if (!Array.isArray(value.variants) || value.variants.length > 20 || !Array.isArray(value.practice) || value.practice.length > 30) throw new Error('Variants 0–20, practice 0–30 байна.');
   for (const v of value.variants) { checkId(v.tutorialId); for (const field of ['description','descriptionEn']) if (v[field]!==undefined&&(typeof v[field] !== 'string' || v[field].length > 1000)) throw new Error('Variant-ийн хоёр хэлний тайлбар шаардлагатай.'); }

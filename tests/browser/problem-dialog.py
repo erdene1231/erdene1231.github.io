@@ -1,5 +1,6 @@
 """Real Chromium, synthetic catalog only; no production requests."""
 import functools,http.server,json,threading
+from os import environ
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[2]
@@ -9,7 +10,7 @@ server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,d
 threading.Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}'
 try:
  with sync_playwright() as p:
-  browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);page=browser.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  browser=p.chromium.launch(executable_path=environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox']);page=browser.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   def route(r):
    if not r.request.url.startswith(base):r.abort()
    elif '/app.js?' in r.request.url or '/navigation.js?' in r.request.url:r.fulfill(status=200,content_type='text/javascript',body='')
@@ -23,7 +24,7 @@ try:
    const open=()=>openProblemSelection({problems:()=>pool,progress:()=>progress,valid:()=>active,onSelect:r=>result=r});
    const check=(v,m)=>{if(!v)throw Error(m);};open();const root=document.querySelector('dialog[open]');
    check(root.querySelectorAll('[data-selection-available] input[type=checkbox]').length===748,'entire catalog');
-   const field=(key,value)=>{const el=root.querySelector('[data-filter='+key+']');el.value=value;el.dispatchEvent(new Event('input'));};
+   const field=(key,value)=>{const el=root.querySelector('[data-filter='+key+']');if(key==='source'||key==='tag'){for(const box of el.querySelectorAll('.facet-options input'))if(box.checked!==(box.value===value))box.click();}else{el.value=value;el.dispatchEvent(new Event('input'));}};
    field('query','#1');check(root.querySelectorAll('[data-selection-available] input[type=checkbox]').length===1&&root.querySelector('[data-selection-available] input[type=checkbox]').value==='1','exact numeric popup lookup');check(!root.querySelector('[data-filter=ratingBand]')&&!document.querySelector('#rating-filter'),'removed rating band');field('query','stable-747');check(root.querySelector('[data-selection-available]').textContent.includes('High priority'),'priority label');check(root.querySelectorAll('[data-selection-available] input[type=checkbox]').length===1,'stable ID search');
    field('status','solved');field('source','CSES');field('tag','dp');field('minRating','1500');field('maxRating','1600');
    check(root.querySelectorAll('[data-selection-available] input[type=checkbox]').length===1,'combined filters use progress');

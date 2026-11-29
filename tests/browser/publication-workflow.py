@@ -2,6 +2,7 @@
 import functools
 import http.server
 import json
+import os
 import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -15,7 +16,7 @@ base = f'http://127.0.0.1:{server.server_port}'
 report, failures = {}, []
 try:
  with sync_playwright() as p:
-  browser = p.chromium.launch(executable_path='/usr/bin/chromium', headless=True, args=['--no-sandbox'])
+  browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'), headless=True, args=['--no-sandbox'])
   def fresh():
    page = browser.new_page(viewport={'width':1200,'height':950})
    page.set_default_timeout(8000)
@@ -35,7 +36,7 @@ try:
     window.visibilityCalls=[];window.deleteCalls=[];window.saveCalls=[];window.publishCalls=[];window.docCalls=[];
     window.failSave=false;window.visibilityError='';window.deleteError='';window.delayVisibility=false;window.delayDelete=false;window.delayDocument=false;
     const original=structuredClone((await (await fetch('/tutorials.json')).json()).tutorials[0]);
-    window.lesson={...original,id:'complexity',title:'Public lifecycle lesson',prerequisiteIds:[],related:[],translations:undefined,
+    window.lesson={...original,id:'complexity',title:'Public lifecycle lesson',prerequisiteIds:[],related:[],learningRelations:undefined,translations:undefined,
       sections:[{title:'Lifecycle fixture',blocks:[{type:'rich',content:[{text:'Published paragraph',marks:[]}]}]}]};
     window.other={...structuredClone(lesson),id:'surviving-lesson',title:'Surviving lesson'};
     window.catalog=new Map([[lesson.id,{body:structuredClone(lesson),revision:7,published:true}],[other.id,{body:structuredClone(other),revision:12,published:true}]]);

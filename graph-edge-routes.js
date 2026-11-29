@@ -1,0 +1,25 @@
+// Screen-space curves shared by the editor and tutorial reader. Canonical endpoint
+// ordering separates reverse edges as well as parallel edges, without changing IDs.
+export function edgeRoutes(graph,pts) {
+  const groups=new Map(),indexOf=new Map(graph.nodes.map((n,i)=>[n.id,i]));
+  const keys=graph.edges.map(([a,b],i)=>{const u=indexOf.get(a),v=indexOf.get(b);
+    const key=Math.min(u,v)+':'+Math.max(u,v);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(i);return key;});
+  return graph.edges.map(([from,to],i)=>{
+    const u=indexOf.get(from),v=indexOf.get(to),a=pts[u],b=pts[v],list=groups.get(keys[i]),rank=list.indexOf(i);
+    if (u===v) {
+      const ry=a.ry||18, r=a.rx+14+10*rank, span=a.rx*.6,side=a.y>75?-1:1,sy=a.y+side*(ry+2),cy=sy+side*(28+10*rank);
+      return {d:`M ${a.x-span} ${sy} C ${a.x-r} ${cy} ${a.x+r} ${cy} ${a.x+span} ${sy}`,
+        x:a.x,y:(sy+3*cy)/4,tip:{x:a.x+span,y:sy},angle:Math.atan2(sy-cy,span-r)};
+    }
+    const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
+    const offset=(rank-(list.length-1)/2)*32*(u<v?1:-1);
+    const cx=(a.x+b.x)/2-offset*dy/len,cy=(a.y+b.y)/2+offset*dx/len;
+    const boundary=(p,qx,qy)=>{const xx=qx-p.x,yy=qy-p.y;
+      const ry=p.ry||18;
+      const scale=(p.boxed?Math.max(Math.abs(xx)/(p.rx+3),Math.abs(yy)/(ry+3)):Math.hypot(xx/p.rx,yy/ry))||1;
+      return {x:p.x+xx/scale,y:p.y+yy/scale};};
+    const start=boundary(a,cx,cy),end=boundary(b,cx,cy);
+    return {d:`M ${start.x} ${start.y} Q ${cx} ${cy} ${end.x} ${end.y}`,
+      x:(start.x+2*cx+end.x)/4,y:(start.y+2*cy+end.y)/4,tip:end,angle:Math.atan2(end.y-cy,end.x-cx)};
+  });
+}

@@ -1,12 +1,12 @@
 import {ratingColumns,highestSolvedProblem,averageSolvedRating,weeklyTutorialActivity} from './profile-progress.js?v=1';
-import {readState,tutorialActivity,sectionActivity} from './tutorial-activity.js?v=95';
+import {readState,tutorialActivity,sectionActivity} from './tutorial-activity.js?v=102';
 import {priorityLevel,priorityLabel} from './priority.js?v=52';
-import {CHECKS,canonicalKey,problemIndex,resolvePractice,tutorialMastery,dayCompletion,buildStatistics,weekStatistics,dateKey,addDays,monday,loadLearningContent,validateRelations,withArchivedProblems} from './learning-model.js?v=95';
+import {CHECKS,canonicalKey,problemIndex,planProblemDays,resolvePractice,tutorialMastery,dayCompletion,buildStatistics,weekStatistics,dateKey,addDays,monday,loadLearningContent,validateRelations,withArchivedProblems} from './learning-model.js?v=102';
 import {createLearningStore} from './learning-store.js?v=87';
-import {ratingLabel,difficultyLabel} from './catalog.js?v=52';
+import {ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {avatarUrl} from './accounts.js?v=52';
-import {typeset,drawArticle} from './tutorials.js?v=101';
-import {view} from './tutorial-model.js?v=95';
+import {typeset,drawArticle} from './tutorials.js?v=102';
+import {view} from './tutorial-model.js?v=102';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;};
 const button=(text,action,cls)=>{const x=el('button',text,cls);x.type='button';x.onclick=action;return x;};
@@ -19,6 +19,13 @@ export async function setupLearning(ctx) {
  const content=await loadLearningContent();let planLang='mn';try{planLang=localStorage.getItem('erdene:plan-language')==='en'?'en':'mn';}catch{}let topics=[],admin=ctx.isAdmin?.()===true,scheduled=false,importBusy=false,accountId,profileToken=0,profileData=null,viewed=null,profileLoading=false,weekOffset=0,tutorialStatusRefresh,lastTutorial;
  let indexedProblems,indexedMap;
  const index=()=>{const ps=ctx.problems();if(ps!==indexedProblems){indexedProblems=ps;indexedMap=problemIndex(ps);}return indexedMap;};
+ let indexedPlanCatalog,indexedPlanDays;
+ function planDaysFor(problem){
+  const current=index();
+  if(current!==indexedPlanCatalog){indexedPlanCatalog=current;indexedPlanDays=planProblemDays(content.plan.days,current);}
+  const id=typeof problem==='string'?current.get(problem)?.id:problem?.id;
+  return indexedPlanDays.get(id)?.slice()||[];
+ }
  const allProblems=()=>content.catalog.problems.concat(ctx.problems());
  const message=text=>{if($('learning-save-status'))$('learning-save-status').textContent=text;if($('learning-retry-save'))$('learning-retry-save').hidden=!ctx.user();};
  const store=ctx.learningStore||createLearningStore({...ctx,message},schedule),recordFor=id=>store.get('tutorial',id);
@@ -31,9 +38,9 @@ export async function setupLearning(ctx) {
   schedule();return true;
  }
  let relationTopics,relationProblems,relationMap,problemLessons;
- function ensureRelations(){if(relationTopics===topics&&relationProblems===ctx.problems())return;relationTopics=topics;relationProblems=ctx.problems();relationMap=new Map();problemLessons=new Map();const known=allProblems();
-  for(const[id,base]of Object.entries(content.curriculum.lessons)){let rel=base;const t=topics.find(t=>t.id===id);if(t?.learningRelations)try{rel={...base,...validateRelations(t.learningRelations,id,topics,known)};}catch{}relationMap.set(id,rel);
-   for(const row of rel.practice){const resolved=problemIndex(known).get(String(row.key)),linkKey=resolved?canonicalKey(resolved):row.key;const items=problemLessons.get(linkKey)||[];items.push({id,title:t?.title||id,primary:content.curriculum.primaryTopics?.[linkKey]===id});problemLessons.set(linkKey,items);}
+ function ensureRelations(){if(relationTopics===topics&&relationProblems===ctx.problems())return;relationTopics=topics;relationProblems=ctx.problems();relationMap=new Map();problemLessons=new Map();const known=allProblems(),knownIndex=problemIndex(known);
+  for(const[id,base]of Object.entries(content.curriculum.lessons)){let rel=base;const t=topics.find(t=>t.id===id);if(t?.learningRelations)try{rel={...base,...validateRelations(t.learningRelations,id,topics,known,knownIndex)};}catch{}relationMap.set(id,rel);
+   for(const row of rel.practice){const resolved=knownIndex.get(String(row.key)),linkKey=resolved?canonicalKey(resolved):row.key;const items=problemLessons.get(linkKey)||[];items.push({id,title:t?.title||id,primary:content.curriculum.primaryTopics?.[linkKey]===id});problemLessons.set(linkKey,items);}
   }for(const items of problemLessons.values())items.sort((a,b)=>Number(b.primary)-Number(a.primary));
  }
  function relationsFor(id){ensureRelations();return relationMap.get(id)||null;}
@@ -56,7 +63,7 @@ export async function setupLearning(ctx) {
   const variants=el('section',undefined,'learning-extras');variants.append(el('h3',en?'Variants and related techniques':'Хувилбарууд ба холбогдох аргууд'));
   for(const v of rel.variants){const other=topics.find(t=>t.id===v.tutorialId);if(!other)continue;const row=el('div',undefined,'learning-variant');row.append(link(view(other,lang).title,'#tutorial/'+other.id),el('p',en?v.descriptionEn:v.description));variants.append(row);}
   if(!rel.variants.length)variants.append(el('p',en?'Continue with the prerequisite and next-lesson links.':'Урьдчилсан болон дараагийн хичээлийн холбоосоор үргэлжлүүлээрэй.'));parent.append(variants);
-  const practice=resolvePractice(rel.practice,ctx.problems()),section=el('section',undefined,'learning-extras');section.append(el('h3',en?'Problems to master this topic':'Энэ сэдвийг эзэмших бодлогууд'),el('p',en?'Try before opening hints. Stars mark high-value practice for this lesson.':'Санамж нээхээс өмнө өөрөө оролд. ★ нь энэ хичээлд эхэлж бие даан бодох үндсэн дасгал.','muted'));
+  const practice=resolvePractice(rel.practice,ctx.problems(),index()),section=el('section',undefined,'learning-extras');section.append(el('h3',en?'Problems to master this topic':'Энэ сэдвийг эзэмших бодлогууд'),el('p',en?'Try before opening hints. Stars mark high-value practice for this lesson.':'Санамж нээхээс өмнө өөрөө оролд. ★ нь энэ хичээлд эхэлж бие даан бодох үндсэн дасгал.','muted'));
   for(const item of practice){const card=problemCard(item,lang);if(card)section.append(card);}
   if(admin){const detail=el('details');detail.dataset.adminReasons='true';detail.append(el('summary','Багшид · Дасгал сонгосон үндэслэл'));for(const item of practice.filter(x=>x.priority))detail.append(el('p',(item.problem?.title||item.key)+': '+item.reason));section.append(detail);}parent.append(section);
   const box=el('section',undefined,'learning-extras learning-checklist');box.append(el('h3',en?'Reading and understanding are different':'Унших ба эзэмших нь өөр'));box.dataset.tutorialId=t.id;const status=el('p',undefined,'muted');
@@ -141,10 +148,10 @@ export async function setupLearning(ctx) {
  return {store,content,activityEnabled,activityReady,markViewed:t=>markReading(t,'viewed'),markCompleted:t=>markReading(t,'completed'),markSection:(t,index)=>markReading(t,'viewed',index),readingState:t=>readState(recordFor(t.id),t.sections.length),render,storeChanged:schedule,accountChanged,relationsFor,problemsForRelations:()=>ctx.problems(),progressForPicker:()=>ctx.progress(),renderTutorial,lessonRecord:recordFor,
   renderEmbeddedProblem(key,parent,lang='mn'){const problem=index().get(key);if(problem)parent.append(problemCard({key,problem},lang));else parent.append(el('p',lang==='en'?'Linked problem is unavailable.':'Холбосон бодлого одоогоор боломжгүй.','learning-note'));},
   setTopics(value){topics=value;render();ctx.redraw?.();},
-  planDaysFor:p=>content.plan.days.filter(d=>d.required.concat(d.challenge).some(key=>{const target=index().get(key);return !!target&&target.id===(typeof p==='string'?index().get(p)?.id:p.id);})).map(d=>d.day),
+  planDaysFor,
   linksForProblem:p=>{ensureRelations();return problemLessons.get(canonicalKey(p))||[];},
-  renderProblemLinks(p,parent){for(const d of content.plan.days.filter(d=>d.required.concat(d.challenge).some(key=>index().get(key)?.id===p.id))){const a=link('Өдөр '+d.day,'#plan/'+d.day);parent.append(a);}parent.append(button(store.get('bookmark',p.id).saved?'Хадгалсан ✓':'Дараа бодох',()=>{store.set('bookmark',p.id,{saved:!store.get('bookmark',p.id).saved});ctx.refreshDetail?.();}));},
+  renderProblemLinks(p,parent){for(const day of planDaysFor(p)){const a=link('Өдөр '+day,'#plan/'+day);parent.append(a);}parent.append(button(store.get('bookmark',p.id).saved?'Хадгалсан ✓':'Дараа бодох',()=>{store.set('bookmark',p.id,{saved:!store.get('bookmark',p.id).saved});ctx.refreshDetail?.();}));},
   progressChanged(id,before,after){store.recordTransition(id,before,after);schedule();},profileUpdated(){if(location.hash.startsWith('#profile'))void loadProfile();},
-  mastery:t=>tutorialMastery(t.id,recordFor(t.id),resolvePractice(relationsFor(t.id)?.practice||[],ctx.problems()),ctx.progress())
+  mastery:t=>tutorialMastery(t.id,recordFor(t.id),resolvePractice(relationsFor(t.id)?.practice||[],ctx.problems(),index()),ctx.progress())
  };
 }

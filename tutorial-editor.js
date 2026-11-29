@@ -1,21 +1,22 @@
+import {mountTutorialStudio} from './tutorial-studio.js?v=102';
 import {priorityLevel} from './priority.js?v=52';
 import {mountTutorialReset} from './tutorial-reset.js?v=52';
-import {sameEditorBody} from './tutorial-workflow.js?v=95';
-import {mountBackupImport} from './tutorial-backup.js?v=95';
-import {normalizeProblemReferences} from './learning-model.js?v=95';
-import {openProblemSelection} from './problem-selection-dialog.js?v=95';
+import {sameEditorBody} from './tutorial-workflow.js?v=102';
+import {mountBackupImport} from './tutorial-backup.js?v=102';
+import {normalizeProblemReferences} from './learning-model.js?v=102';
+import {openProblemSelection} from './problem-selection-dialog.js?v=102';
 import {tutorialSlug} from './tutorial-slug.js?v=52';
 import {mountTutorialLifecycle} from './tutorial-lifecycle.js?v=52';
-import {createBlock} from './tutorial-blocks.js?v=95';
-import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=95';
-import {mountPublication} from './tutorial-publication.js?v=95';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=95';
+import {createBlock} from './tutorial-blocks.js?v=102';
+import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=102';
+import {mountPublication} from './tutorial-publication.js?v=102';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=102';
 import {mountDraftRecovery} from './tutorial-draft-recovery.js?v=52';
 import {createDraftSession} from './tutorial-drafts.js?v=52';
 import {editableVersion} from './tutorial-editor-compat.js?v=52';
-import {validateRelations} from './learning-model.js?v=95';
-import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=95';
-import {node,drawArticle,typeset} from './tutorials.js?v=101';
+import {validateRelations} from './learning-model.js?v=102';
+import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=102';
+import {node,drawArticle,typeset} from './tutorials.js?v=102';
 const $=id=>document.getElementById(id);
 export function setupTutorialEditor(ctx){
  let allowed=false,token=0,draft=null,revision=0,lang='mn',busy=false,accountId,blockEditor,workspace=[],catalogCurrent=null;
@@ -41,7 +42,7 @@ export function setupTutorialEditor(ctx){
  let recovery=null;
  function downloadBody(body){if(!body){message('Backup олдсонгүй.');return;}const url=URL.createObjectURL(new Blob([JSON.stringify(body,null,2)],{type:'application/json'}));const a=node('a');a.href=url;a.download=body.id+'-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
  backup.onclick=()=>downloadBody(recovery?.body||session.snapshot()?.body);
- form.prepend(node('p','Ноорог зөвхөн танд харагдана. Нийтлэгдсэн хичээлийг өөрчлөхгүй.'),backup);
+ form.prepend(backup);
  const recoveryNotice=node('section');recoveryNotice.className='recovery-notice';recoveryNotice.hidden=true;
  const resumeRecovery=node('button','Хувилбараа сонгоод засвараа үргэлжлүүлэх');resumeRecovery.type='button';resumeRecovery.dataset.recoveryResume='true';
  const recoveryBackup=node('button','Төхөөрөмжийн засварыг JSON backup татах');recoveryBackup.type='button';recoveryBackup.dataset.recoveryBackup='true';recoveryBackup.onclick=()=>downloadBody(recovery?.body);
@@ -89,13 +90,14 @@ export function setupTutorialEditor(ctx){
   accept(body,current){draft=normalizeProblemReferences(body,availableProblems());recovery=null;revision=current.baseRevision;lang='mn';session.open({...current,body:draft,unsynced:true});session.checkpoint();$('tutorial-admin-language').value=lang;$('tutorial-admin-level').value=draft.levelKey;$('tutorial-admin-order').value=draft.order;$('tutorial-admin-category').value=draft.category;paint();}
  });
  const advanced=node('details');advanced.className='tutorial-editor-settings';advanced.append(node('summary','ID, хайлтын түлхүүр үг ба холбоотой хичээлүүд'));for(const id of ['tutorial-admin-id','tutorial-admin-aliases','tutorial-admin-related'])advanced.append($(id).closest('label'));toolbar.after(advanced);
- $('tutorial-admin-sections').before(node('h3','Хичээлийн агуулга'));$('tutorial-admin-sections').after(lifecycleActions);
+ $('tutorial-admin-sections').after(lifecycleActions);
  const resetRoot=node('section');resetRoot.id='tutorial-reset-review';form.before(resetRoot);
  const resetter=mountTutorialReset(resetRoot,{client:ctx.client,user:ctx.user,allowed:()=>allowed,session,lock:setBusy,message,
   accept(result,actor,id){draft=normalizeProblemReferences(result.body,availableProblems());recovery=null;revision=result.revision;catalogCurrent=result;session.open({actor,id,body:draft,baseRevision:revision,draftRevision:0});session.checkpoint();try{localStorage.removeItem('erdene:tutorial-draft:v3:'+actor+':'+id+':before-rebase');}catch{}lang='mn';$('tutorial-admin-language').value=lang;$('tutorial-admin-level').value=draft.levelKey;$('tutorial-admin-order').value=draft.order;$('tutorial-admin-category').value=draft.category;paint();rememberCatalog(result);ctx.saved?.(result);}
  });
  const reset=node('button','Reset');reset.type='button';reset.id='tutorial-reset';reset.onclick=()=>void resetter.open();
  const savebar=$('tutorial-admin-preview').parentElement;savebar.classList.add('tutorial-editor-savebar');savebar.append(publish,reset,visibility,permanentDelete);const saveFeedback=node('span');saveFeedback.id='tutorial-save-feedback';saveFeedback.setAttribute('role','status');saveFeedback.setAttribute('aria-live','polite');savebar.append(saveFeedback);
+ const studio=mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPractice,lifecycleActions,savebar});
  function rememberCatalog(row){catalogCurrent=row;workspace=workspace.filter(t=>t.id!==row.body.id);workspace.push({id:row.body.id,title:row.body.title,revision:row.revision,published:row.published});void refresh();}
  function changed(){if(!draft||busy||!allowed)return;try{const body=collect(false);if(!sameEditorBody(body,session.snapshot()?.body,availableProblems()))session.changed(body);recovery=null;updateSave();}catch(e){message(e.message);}}
  form.addEventListener('input',event=>{if(event.target!==importInput&&!event.target.closest('#tutorial-admin-sections'))changed();});
@@ -120,7 +122,7 @@ export function setupTutorialEditor(ctx){
   }catch(e){if(turn===token){clearDocument();message(e.message);}}finally{if(turn===token)setBusy(false);}
  }
  function paint(){if(!draft)return;prioritySelect.value=priorityLevel(draft);priorityReason.value=draft.priorityReason||'';draft=normalizeProblemReferences(draft,availableProblems());$('tutorial-admin-id').value=draft.id;$('tutorial-admin-aliases').value=draft.aliases||'';$('tutorial-admin-related').value=(draft.related||[]).join(', ');const v=editableVersion(draft,lang);$('tutorial-admin-title').value=v.title;$('tutorial-admin-summary').value=v.summary;$('tutorial-admin-prerequisites').value=v.prerequisites;$('tutorial-admin-prerequisite-ids').value=(draft.prerequisiteIds||[]).join(', ');const rel=draft.learningRelations;relationsInput.disabled=busy||!allowed;relationsInput.value=draft._draftRelationsText??JSON.stringify(rel?{variants:rel.variants,next:rel.next,practice:rel.practice}:{variants:[],next:null,practice:[]},null,2);$('tutorial-admin-sections').replaceChildren();
-  blockEditor?.destroy();blockEditor=mountBlockEditor($('tutorial-admin-sections'),v.sections,{changed,message,locked:()=>busy||!allowed,
+  blockEditor?.destroy();blockEditor=mountBlockEditor($('tutorial-admin-sections'),v.sections,{changed,message,outlineChanged:studio.outlineChanged,locked:()=>busy||!allowed,
    uploadImage:(file,blockCurrent)=>{const actor=ctx.user()?.id,turn=token,id=draft.id;return uploadTutorialImage(ctx.client(),id,file,actor,()=>turn===token&&actor===ctx.user()?.id&&draft?.id===id&&allowed&&!busy&&blockCurrent());},
    imageUrl:path=>tutorialImageUrl(ctx.client(),path,ctx.user()?.id,true),topics:ctx.topics,problems:availableProblems,progress:currentProgress});
  }
@@ -132,7 +134,7 @@ export function setupTutorialEditor(ctx){
   if(ctx.learning()&&relationsInput.value.trim()){let rel;try{rel=JSON.parse(relationsInput.value);}catch{throw new Error('Сургалтын холбоосын JSON буруу байна.');}if(draft.learningRelations||rel.practice?.length||rel.variants?.length||rel.next)draft.learningRelations=validateRelations(rel,draft.id,published,ctx.learning().problemsForRelations());}
   return validateTutorial(draft);
  }
- function clearDocument(){blockEditor?.destroy();blockEditor=null;draft=null;catalogCurrent=null;
+ function clearDocument(){blockEditor?.destroy();blockEditor=null;draft=null;catalogCurrent=null;studio.clear();
   for(const id of ['id','title','summary','prerequisites','prerequisite-ids','aliases','related','category','order'])$('tutorial-admin-'+id).value='';
  }
  function setBusy(value){busy=value;form.hidden=!allowed||!draft;recoveryNotice.hidden=!allowed||!recovery||!comparisonRoot.hidden||busy;const editable=allowed&&!!draft&&!busy;
