@@ -1,0 +1,1152 @@
+[
+  {
+    "id": "cses-1070",
+    "number": 18,
+    "ref": "1070",
+    "title": "Permutations",
+    "source_url": "https://cses.fi/problemset/task/1070",
+    "source_html_sha256": "a4f73215ed62b8a84e792f399de99829dd39d271616f04e565f04bafdf58b0d1",
+    "statement": {
+      "id": "statement-cses-1070",
+      "levelKey": "beginner",
+      "order": 18,
+      "category": "Problem statement",
+      "title": "Гоё сэлгэмэл",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1$-ээс $n$ хүртэлх бүх тоог яг нэг удаа байрлуул. Зэргэлдээ байрлах ямар ч хоёр тооны ялгаврын абсолют утга $1$ байж болохгүй."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цорын ганц мөрөнд бүхэл тоо $n$ өгөгдөнө."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Боломжтой бол шаардлага хангасан дурын нэг сэлгэмлийг зайгаар тусгаарлан нэг мөрөнд хэвлэ. Ийм сэлгэмэл байхгүй бол NO SOLUTION гэж хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n \\le 10^6$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Жишээ 1"
+            },
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 2 5 3 1\n"
+            },
+            {
+              "type": "p",
+              "text": "Жишээ 2"
+            },
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "NO SOLUTION\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Permutations",
+                  "href": "https://cses.fi/problemset/task/1070"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Permutations",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Arrange the numbers $1$ through $n$, using each once, so that neighboring values never differ by exactly $1$ in absolute value."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The input consists of one integer $n$."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "If an arrangement is possible, output any such permutation on one line, with spaces between the values. If none exists, output NO SOLUTION."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n \\le 10^6$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Example 1"
+                },
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 2 5 3 1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Example 2"
+                },
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "NO SOLUTION\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Permutations",
+                      "href": "https://cses.fi/problemset/task/1070"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1070",
+      "sourceSha256": "a4f73215ed62b8a84e792f399de99829dd39d271616f04e565f04bafdf58b0d1",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1092",
+    "number": 19,
+    "ref": "1092",
+    "title": "Two Sets",
+    "source_url": "https://cses.fi/problemset/task/1092",
+    "source_html_sha256": "511db74e9aa70d38aa887c046e0f032b60475f96321c1dab165007eac479caf7",
+    "statement": {
+      "id": "statement-cses-1092",
+      "levelKey": "beginner",
+      "order": 19,
+      "category": "Problem statement",
+      "title": "Хоёр олонлог",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1$-ээс $n$ хүртэлх бүхэл тоо бүрийг яг нэг олонлогт оруулж, хоёр олонлогийн элементүүдийн нийлбэрийг тэнцүү болго."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Нэг мөрөнд бүхэл тоо $n$ өгөгдөнө."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хуваах боломжгүй бол зөвхөн NO гэж хэвлэ. Боломжтой бол эхний мөрөнд YES гэж хэвлээд, аль нэг зөв хуваалтыг гарга. Эхний олонлогийн элементийн тоог нэг мөрөнд, элементүүдийг дараагийн мөрөнд зайгаар тусгаарлан бич. Хоёр дахь олонлогийг мөн энэ хоёр мөрийн хэлбэрээр хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n \\le 10^6$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Жишээ 1"
+            },
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "7\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "YES\n4\n1 2 4 7\n3\n3 5 6\n"
+            },
+            {
+              "type": "p",
+              "text": "Жишээ 2"
+            },
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "6\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "NO\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Two Sets",
+                  "href": "https://cses.fi/problemset/task/1092"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Two Sets",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Put each integer from $1$ through $n$ in exactly one of two sets. The two sets must have the same sum."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Read the integer $n$ from the only input line."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "If no split exists, print only NO. Otherwise print YES on the first line and give any valid split. For the first set, print its size on one line and its space-separated members on the next. Use the same two-line format for the second set."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n \\le 10^6$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Example 1"
+                },
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "7\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "YES\n4\n1 2 4 7\n3\n3 5 6\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Example 2"
+                },
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "6\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "NO\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Two Sets",
+                      "href": "https://cses.fi/problemset/task/1092"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1092",
+      "sourceSha256": "511db74e9aa70d38aa887c046e0f032b60475f96321c1dab165007eac479caf7",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1072",
+    "number": 20,
+    "ref": "1072",
+    "title": "Two Knights",
+    "source_url": "https://cses.fi/problemset/task/1072",
+    "source_html_sha256": "9c7fc24167d8b925a6f716afb31ee1621285ead3a1edfbb879d45985c2102ff6",
+    "statement": {
+      "id": "statement-cses-1072",
+      "levelKey": "beginner",
+      "order": 20,
+      "category": "Problem statement",
+      "title": "Хоёр морь",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$k=1,2,\\ldots,n$ хэмжээ бүрд $k\\times k$ шатрын хөлгийн ялгаатай хоёр нүдэнд бие биеэ идэхгүй хоёр морь тавих аргын тоог ол. Морь нэг чигт хоёр, түүнд перпендикуляр чигт нэг нүдээр нүүдэг. Ижил хоёр нүдэнд морьдыг сольж тавих нь шинэ арга биш."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Нэг мөрөнд бүхэл тоо $n$ өгөгдөнө."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$k=1$-ээс $k=n$ хүртэлх хариуг хэмжээний өсөх дарааллаар, тус бүрийг тусдаа мөрөнд хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n \\le 10000$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "0\n6\n28\n96\n252\n550\n1056\n1848\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Two Knights",
+                  "href": "https://cses.fi/problemset/task/1072"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Two Knights",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each board size $k=1,2,\\ldots,n$, count the pairs of different squares of a $k\\times k$ chessboard that can hold two knights without either attacking the other. A knight moves two squares along one axis and one along the other. A pair of squares counts once, regardless of which knight occupies which square."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The input is a single integer $n$."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the counts for $k=1$ through $k=n$ in that order, one per line."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n \\le 10000$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "0\n6\n28\n96\n252\n550\n1056\n1848\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Two Knights",
+                      "href": "https://cses.fi/problemset/task/1072"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1072",
+      "sourceSha256": "9c7fc24167d8b925a6f716afb31ee1621285ead3a1edfbb879d45985c2102ff6",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "task-87",
+    "number": 87,
+    "ref": "1071",
+    "title": "Number Spiral",
+    "source_url": "https://cses.fi/problemset/task/1071",
+    "source_html_sha256": "455b09bddc8e9a31d71c1ff9d1239ec8009335d62175030aa8d2208becd78d92",
+    "statement": {
+      "id": "statement-task-87",
+      "levelKey": "beginner",
+      "order": 87,
+      "category": "Problem statement",
+      "title": "Тоон мушгиа",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Баруун болон доошоо хязгааргүй үргэлжлэх хүснэгтийн зүүн дээд нүдэнд $1$ байна. Дараагийн тоонууд түүнийг тойрсон дөрвөлжин давхаргуудыг ээлжлэн бөглөнө. $k$-р давхарга нь $k\\times k$ квадратын баруун багана ба доод мөрөөс тогтоно. $k$ тэгш бол баруун дээд нүднээс доош явж, булангаас зүүн тийш үргэлжилнэ. $k>1$ сондгой бол зүүн доод нүднээс баруун тийш явж, булангаас дээш үргэлжилнэ."
+            },
+            {
+              "type": "diagram",
+              "kind": "array",
+              "rows": [
+                [
+                  "1",
+                  "2",
+                  "9",
+                  "10",
+                  "25"
+                ],
+                [
+                  "4",
+                  "3",
+                  "8",
+                  "11",
+                  "24"
+                ],
+                [
+                  "5",
+                  "6",
+                  "7",
+                  "12",
+                  "23"
+                ],
+                [
+                  "16",
+                  "15",
+                  "14",
+                  "13",
+                  "22"
+                ],
+                [
+                  "17",
+                  "18",
+                  "19",
+                  "20",
+                  "21"
+                ]
+              ],
+              "caption": "Тоон мушгианы эхний таван давхарга"
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд асуултын тоо $t$ өгөгдөнө. Дараагийн $t$ мөр бүрд эхлээд мөрийн дугаар $y$, дараа нь баганын дугаар $x$ өгөгдөнө. Мөр, баганы дугаарлалт $1$-ээс эхэлнэ."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Асуулт бүрийн хувьд $y$-р мөр, $x$-р баганын нүдэн дэх тоог асуултын дарааллаар тусдаа мөрөнд хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le t \\le 10^5$ ба $1 \\le y,x \\le 10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n2 3\n1 1\n4 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8\n1\n15\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Number Spiral",
+                  "href": "https://cses.fi/problemset/task/1071"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Эх зургийг хүртээмжтэй хүснэгт болгон дахин дүрслэв. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Number Spiral",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "An infinite grid extends rightward and downward from $1$ in its top-left cell. Consecutive numbers fill successive square layers. Layer $k$ consists of the rightmost column and bottom row of the top-left $k\\times k$ square. For even $k$, fill that layer down the right side, then left along the bottom. For odd $k>1$, fill it right along the bottom, then up the right side."
+                },
+                {
+                  "type": "diagram",
+                  "kind": "array",
+                  "rows": [
+                    [
+                      "1",
+                      "2",
+                      "9",
+                      "10",
+                      "25"
+                    ],
+                    [
+                      "4",
+                      "3",
+                      "8",
+                      "11",
+                      "24"
+                    ],
+                    [
+                      "5",
+                      "6",
+                      "7",
+                      "12",
+                      "23"
+                    ],
+                    [
+                      "16",
+                      "15",
+                      "14",
+                      "13",
+                      "22"
+                    ],
+                    [
+                      "17",
+                      "18",
+                      "19",
+                      "20",
+                      "21"
+                    ]
+                  ],
+                  "caption": "First five layers of the number spiral"
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Read the query count $t$ on the first line. Each of the next $t$ lines gives a row $y$ followed by a column $x$. Rows and columns are numbered from $1$."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Output the entry in row $y$, column $x$ for each query, one answer per line in the input order."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le t \\le 10^5$ and $1 \\le y,x \\le 10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n2 3\n1 1\n4 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8\n1\n15\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Number Spiral",
+                      "href": "https://cses.fi/problemset/task/1071"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. The source illustration was redrawn as an accessible table. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1071",
+      "sourceSha256": "455b09bddc8e9a31d71c1ff9d1239ec8009335d62175030aa8d2208becd78d92",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. The source illustration was redrawn as a native five-layer table.",
+      "sourceFigureUrl": "https://cses.fi/file/bba36f2601b99c7edc15865aa2a49e680a271075f30e86aa0e4e18d00a779c21",
+      "sourceFigureSha256": "bba36f2601b99c7edc15865aa2a49e680a271075f30e86aa0e4e18d00a779c21"
+    }
+  }
+]
