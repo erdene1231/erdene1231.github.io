@@ -1,0 +1,3220 @@
+[
+  {
+    "id": "cses-3422",
+    "number": 565,
+    "ref": "3422",
+    "title": "Third Permutation",
+    "source_url": "https://cses.fi/problemset/task/3422",
+    "source_html_sha256": "4ae4c800090f1ca7f7e246032a268c633ff922dfdae87739868c98146c06fc45",
+    "statement": {
+      "id": "statement-cses-3422",
+      "levelKey": "beginner",
+      "order": 565,
+      "category": "Problem statement",
+      "title": "Гурав дахь сэлгэмэл",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1$-ээс $n$ хүртэлх тоо тус бүрийг нэг удаа агуулсан $a$, $b$ хоёр сэлгэмэл өгөгдөнө. Хоёр сэлгэмлийн аль ч байрлалд $a_i\\ne b_i$. Байрлал бүр дээрх $c_i$ нь $a_i$, $b_i$ хоёрын аль алинтай нь тэнцэхгүй байх гурав дахь сэлгэмэл $c$-г байгуул."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд сэлгэмлийн хэмжээ $n$ өгөгдөнө. Хоёр дахь мөрөнд $a_1,a_2,\\ldots,a_n$, гурав дахь мөрөнд $b_1,b_2,\\ldots,b_n$ байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Боломжтой бол дурын зөв сэлгэмлийн $c_1,c_2,\\ldots,c_n$ утгыг нэг мөрөнд зайгаар тусгаарлан хэвлэ. Шаардлага хангах сэлгэмэл байхгүй бол $\\mathtt{IMPOSSIBLE}$ гэж хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$2\\le n\\le10^5$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n1 3 2 5 4\n4 1 3 2 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 2 5 4 1\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Third Permutation",
+                  "href": "https://cses.fi/problemset/task/3422"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Third Permutation",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "You are given two permutations $a$ and $b$, each containing the integers from $1$ through $n$ once. At every position, $a_i\\ne b_i$. Construct a third permutation $c$ such that $c_i$ differs from both $a_i$ and $b_i$ at every position."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the permutation size $n$. The second line contains $a_1,a_2,\\ldots,a_n$, and the third contains $b_1,b_2,\\ldots,b_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "If a solution exists, print any valid sequence $c_1,c_2,\\ldots,c_n$ on one line. Otherwise, print $\\mathtt{IMPOSSIBLE}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$2\\le n\\le10^5$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n1 3 2 5 4\n4 1 3 2 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 2 5 4 1\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Third Permutation",
+                      "href": "https://cses.fi/problemset/task/3422"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3422",
+      "sourceSha256": "4ae4c800090f1ca7f7e246032a268c633ff922dfdae87739868c98146c06fc45",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3423",
+    "number": 566,
+    "ref": "3423",
+    "title": "Permutation Prime Sums",
+    "source_url": "https://cses.fi/problemset/task/3423",
+    "source_html_sha256": "2668cf7dc0f7f9d2d463dbd0d1bb0427353bf2b5d577f1c4c2333b8c5db381e8",
+    "statement": {
+      "id": "statement-cses-3423",
+      "levelKey": "beginner",
+      "order": 566,
+      "category": "Problem statement",
+      "title": "Анхны нийлбэртэй сэлгэмлүүд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1$-ээс $n$ хүртэлх бүхэл тоо тус бүрийг нэг удаа агуулсан $a$, $b$ гэсэн хоёр сэлгэмэл байгуул. Байрлал бүрийн $a_i+b_i$ нийлбэр анхны тоо байх ёстой."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цорын ганц мөрөнд сэлгэмлүүдийн хэмжээ $n$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Боломжтой бол шаардлага хангасан хоёр сэлгэмлийг тус тусад нь нэг мөрөнд зайгаар тусгаарлан хэвлэ. Дурын зөв хувилбар байж болно. Боломжгүй бол $\\mathtt{IMPOSSIBLE}$ хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2 1 3 5 4\n5 1 4 2 3  \n"
+            },
+            {
+              "type": "p",
+              "text": "Жишээний нийлбэрүүд нь $2+5=7$, $1+1=2$, $3+4=7$, $5+2=7$, $4+3=7$. Тэд бүгд анхны тоо."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Permutation Prime Sums",
+                  "href": "https://cses.fi/problemset/task/3423"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Permutation Prime Sums",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Construct two permutations $a$ and $b$ of the integers from $1$ through $n$, so that the sum $a_i+b_i$ at every position is prime."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only input line contains the permutation size $n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print any two valid permutations, one per line, with their entries separated by spaces. If no solution exists, print $\\mathtt{IMPOSSIBLE}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2 1 3 5 4\n5 1 4 2 3  \n"
+                },
+                {
+                  "type": "p",
+                  "text": "In the example the sums are $2+5=7$, $1+1=2$, $3+4=7$, $5+2=7$, and $4+3=7$, all of them prime."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Permutation Prime Sums",
+                      "href": "https://cses.fi/problemset/task/3423"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3423",
+      "sourceSha256": "2668cf7dc0f7f9d2d463dbd0d1bb0427353bf2b5d577f1c4c2333b8c5db381e8",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1697",
+    "number": 567,
+    "ref": "1697",
+    "title": "Chess Tournament",
+    "source_url": "https://cses.fi/problemset/task/1697",
+    "source_html_sha256": "be9b48c12944418d29a55a17a7eafa2d9b9f9ca1a05d2b412b6d5fa99a473dd7",
+    "statement": {
+      "id": "statement-cses-1697",
+      "levelKey": "beginner",
+      "order": 567,
+      "category": "Problem statement",
+      "title": "Шатрын тэмцээн",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Шатрын тэмцээнд $n$ тоглогч оролцоно. Тоглогч бүр хэдэн тоглолт хийхийг хүсэж байгаагаа хэлсэн. Хоёр өөр тоглогчийн хос ихдээ нэг тоглолт хийнэ. Тоглогч бүрийн тоглолтын тоо хүссэнтэй нь яг таарах хуваарь ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд тоглогчдын тоо $n$ өгөгдөнө. Тэд $1$-ээс $n$ хүртэл дугаартай. Хоёр дахь мөрөнд $x_1,x_2,\\ldots,x_n$ өгөгдөх ба $x_i$ нь $i$-р тоглогчийн хүссэн тоглолтын тоо."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Боломжтой бол эхний мөрөнд нийт тоглолтын тоо $k$-г хэвлэ. Дараагийн $k$ мөр бүрд тоглох хоёр хүний дугаарыг бич. Дурын зөв хуваарь байж болно. Боломжгүй бол $\\mathtt{IMPOSSIBLE}$ хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$, $\\sum_{i=1}^{n}x_i\\le2\\cdot10^5$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n1 3 2 0 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n1 2\n2 3\n2 5\n3 5\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Chess Tournament",
+                  "href": "https://cses.fi/problemset/task/1697"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Chess Tournament",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Each of the $n$ chess players requests a number of games. Two different players can play each other at most once. Find a schedule in which every player plays exactly their requested number of games."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of players $n$. Players are numbered from $1$ through $n$. The second line gives $x_1,x_2,\\ldots,x_n$, the requested game counts for the respective players."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "If a schedule exists, print the number of games $k$, then $k$ lines with the two player numbers for each game. Any valid schedule is accepted. Otherwise, print $\\mathtt{IMPOSSIBLE}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$, $\\sum_{i=1}^{n}x_i\\le2\\cdot10^5$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n1 3 2 0 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n1 2\n2 3\n2 5\n3 5\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Chess Tournament",
+                      "href": "https://cses.fi/problemset/task/1697"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1697",
+      "sourceSha256": "be9b48c12944418d29a55a17a7eafa2d9b9f9ca1a05d2b412b6d5fa99a473dd7",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3424",
+    "number": 568,
+    "ref": "3424",
+    "title": "Distinct Sums Grid",
+    "source_url": "https://cses.fi/problemset/task/3424",
+    "source_html_sha256": "85cddc9818c93509021e55ecf0f82829e5b2f258ab284c326765257a29aa80ef",
+    "statement": {
+      "id": "statement-cses-3424",
+      "levelKey": "beginner",
+      "order": 568,
+      "category": "Problem statement",
+      "title": "Ялгаатай нийлбэртэй хүснэгт",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n\\times n$ хэмжээтэй хүснэгтийг $1$-ээс $n$ хүртэлх тоогоор дүүргэ. Тоо бүр хүснэгтэд яг $n$ удаа орно. Бүх мөрийн нийлбэр болон бүх баганын нийлбэрийг хамтад нь авч үзэхэд $2n$ утга хоорондоо бүгд ялгаатай байх ёстой."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цорын ганц мөрөнд хүснэгтийн талын урт $n$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Боломжтой бол $n$ мөр бүрд $n$ бүхэл тоо зайгаар тусгаарлан хэвлэж, дурын зөв хүснэгт өг. Боломжгүй бол $\\mathtt{IMPOSSIBLE}$ хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le1000$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2 3 1 1 1 \n1 5 5 3 3 \n2 3 5 2 4 \n5 4 5 4 1 \n2 3 4 4 2\n"
+            },
+            {
+              "type": "p",
+              "text": "$1$-ээс $5$ хүртэлх тоо бүр $5$ удаа орсон. Мөр, баганын нийлбэрүүд нийлээд $\\{8,11,12,14,15,16,17,18,19,20\\}$."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Distinct Sums Grid",
+                  "href": "https://cses.fi/problemset/task/3424"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Distinct Sums Grid",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Fill an $n\\times n$ grid with the integers from $1$ through $n$, using each integer exactly $n$ times. The combined list of row and column sums must contain $2n$ distinct values."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only input line gives the grid size $n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print any valid grid as $n$ lines, each containing $n$ space-separated integers. If no grid satisfies the requirements, print $\\mathtt{IMPOSSIBLE}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le1000$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2 3 1 1 1 \n1 5 5 3 3 \n2 3 5 2 4 \n5 4 5 4 1 \n2 3 4 4 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Every integer from $1$ through $5$ occurs $5$ times. Together, the row and column sums form $\\{8,11,12,14,15,16,17,18,19,20\\}$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Distinct Sums Grid",
+                      "href": "https://cses.fi/problemset/task/3424"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3424",
+      "sourceSha256": "85cddc9818c93509021e55ecf0f82829e5b2f258ab284c326765257a29aa80ef",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2423",
+    "number": 569,
+    "ref": "2423",
+    "title": "Filling Trominos",
+    "source_url": "https://cses.fi/problemset/task/2423",
+    "source_html_sha256": "a0e4fe63cb7d447c889ef204bb7c1e302f40b36b71826186a1a712eb0264803a",
+    "statement": {
+      "id": "statement-cses-2423",
+      "levelKey": "beginner",
+      "order": 569,
+      "category": "Problem statement",
+      "title": "L хэлбэрийн троминогоор дүүргэх",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n\\times m$ хүснэгтийг $\\mathtt{L}$ хэлбэрийн троминонуудаар бүрэн дүүргэ. Нэг тромино нь $2\\times2$ квадратын нэг буланг авсны дараа үлдэх гурван нүдийг эзэлнэ. Троминонууд давхцахгүй, хоосон нүд үлдээхгүй. Доор $4\\times6$ хүснэгтийг дүүргэсэн жишээг үзүүлэв."
+            },
+            {
+              "type": "diagram",
+              "kind": "graph",
+              "artboard": {
+                "width": 240,
+                "height": 160
+              },
+              "nodes": [
+                {
+                  "id": "canvas",
+                  "label": "Canvas",
+                  "x": 50,
+                  "y": 50
+                }
+              ],
+              "edges": [],
+              "edgeStyles": [],
+              "shapesOnly": true,
+              "shapes": [
+                {
+                  "type": "rect",
+                  "x": 10.0,
+                  "y": 10.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#0000ff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 23.33333333,
+                  "y": 10.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#0000ff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 36.66666667,
+                  "y": 10.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffff00",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 50.0,
+                  "y": 10.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffff00",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 63.33333333,
+                  "y": 10.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ff0000",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 76.66666667,
+                  "y": 10.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ff0000",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 10.0,
+                  "y": 30.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#0000ff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 23.33333333,
+                  "y": 30.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#00ff00",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 36.66666667,
+                  "y": 30.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#00ff00",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 50.0,
+                  "y": 30.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffff00",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 63.33333333,
+                  "y": 30.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ff00ff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 76.66666667,
+                  "y": 30.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ff0000",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 10.0,
+                  "y": 50.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ff0000",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 23.33333333,
+                  "y": 50.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#00ff00",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 36.66666667,
+                  "y": 50.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#0000ff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 50.0,
+                  "y": 50.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ff00ff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 63.33333333,
+                  "y": 50.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ff00ff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 76.66666667,
+                  "y": 50.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#00ff00",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 10.0,
+                  "y": 70.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ff0000",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 23.33333333,
+                  "y": 70.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ff0000",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 36.66666667,
+                  "y": 70.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#0000ff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 50.0,
+                  "y": 70.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#0000ff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 63.33333333,
+                  "y": 70.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#00ff00",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 76.66666667,
+                  "y": 70.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#00ff00",
+                  "stroke": "#000000",
+                  "width": 1.6
+                }
+              ],
+              "caption": "4×6 хүснэгтэд найман L-тромино"
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд тестийн тоо $t$ өгөгдөнө. Дараагийн $t$ мөр бүрд тухайн хүснэгтийн мөрийн тоо $n$, баганын тоо $m$ байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тест бүрд дүүргэх боломжгүй бол $\\mathtt{NO}$, боломжтой бол $\\mathtt{YES}$ гэж хэвлэ. Боломжтой үед араас нь тус бүр $m$ том латин үсэгтэй $n$ мөр хэвлэ. Нийтлэг талтай хоёр нүдний үсэг ижил байх нь тэд нэг троминод багтахтай яг адил нөхцөл. Дурын зөв дүүргэлтийг хэвлэж болно."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le t\\le100$, $1\\le n,m\\le100$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2\n4 6\n4 7\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "YES\nAADDBB\nACCDEB\nBCAEEC\nBBAACC\nNO\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Filling Trominos",
+                  "href": "https://cses.fi/problemset/task/2423"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                },
+                {
+                  "text": "Эх зураг: "
+                },
+                {
+                  "text": "CSES",
+                  "href": "https://cses.fi/file/da3ce928fcf66fd793d582a1a5ad7f7f9cc37e68aa2aadacee90f99bc4271692"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Filling Trominos",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Tile the entire $n\\times m$ grid with $\\mathtt{L}$-trominoes, without overlap or uncovered cells. Each $\\mathtt{L}$-tromino covers three cells of a $2\\times2$ square with one corner missing. The figure shows a tiling of a $4\\times6$ grid."
+                },
+                {
+                  "type": "diagram",
+                  "kind": "graph",
+                  "artboard": {
+                    "width": 240,
+                    "height": 160
+                  },
+                  "nodes": [
+                    {
+                      "id": "canvas",
+                      "label": "Canvas",
+                      "x": 50,
+                      "y": 50
+                    }
+                  ],
+                  "edges": [],
+                  "edgeStyles": [],
+                  "shapesOnly": true,
+                  "shapes": [
+                    {
+                      "type": "rect",
+                      "x": 10.0,
+                      "y": 10.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#0000ff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 23.33333333,
+                      "y": 10.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#0000ff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 36.66666667,
+                      "y": 10.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffff00",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 50.0,
+                      "y": 10.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffff00",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 63.33333333,
+                      "y": 10.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ff0000",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 76.66666667,
+                      "y": 10.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ff0000",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 10.0,
+                      "y": 30.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#0000ff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 23.33333333,
+                      "y": 30.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#00ff00",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 36.66666667,
+                      "y": 30.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#00ff00",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 50.0,
+                      "y": 30.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffff00",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 63.33333333,
+                      "y": 30.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ff00ff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 76.66666667,
+                      "y": 30.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ff0000",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 10.0,
+                      "y": 50.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ff0000",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 23.33333333,
+                      "y": 50.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#00ff00",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 36.66666667,
+                      "y": 50.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#0000ff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 50.0,
+                      "y": 50.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ff00ff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 63.33333333,
+                      "y": 50.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ff00ff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 76.66666667,
+                      "y": 50.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#00ff00",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 10.0,
+                      "y": 70.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ff0000",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 23.33333333,
+                      "y": 70.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ff0000",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 36.66666667,
+                      "y": 70.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#0000ff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 50.0,
+                      "y": 70.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#0000ff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 63.33333333,
+                      "y": 70.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#00ff00",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 76.66666667,
+                      "y": 70.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#00ff00",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    }
+                  ],
+                  "caption": "Eight L-trominoes in a 4×6 grid"
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of test cases $t$. Each of the next $t$ lines gives the numbers of rows $n$ and columns $m$ of a grid."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each test case, print $\\mathtt{NO}$ if a tiling is impossible or $\\mathtt{YES}$ if it exists. After $\\mathtt{YES}$, print $n$ lines of $m$ uppercase letters each. Two cells sharing a side must have the same letter exactly when they belong to the same tromino. Any valid tiling is accepted."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le t\\le100$, $1\\le n,m\\le100$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2\n4 6\n4 7\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "YES\nAADDBB\nACCDEB\nBCAEEC\nBBAACC\nNO\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Filling Trominos",
+                      "href": "https://cses.fi/problemset/task/2423"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    },
+                    {
+                      "text": "Original illustration: "
+                    },
+                    {
+                      "text": "CSES",
+                      "href": "https://cses.fi/file/da3ce928fcf66fd793d582a1a5ad7f7f9cc37e68aa2aadacee90f99bc4271692"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2423",
+      "sourceSha256": "a0e4fe63cb7d447c889ef204bb7c1e302f40b36b71826186a1a712eb0264803a",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. The original figure is redrawn as a native diagram.",
+      "sourceFigureUrl": "https://cses.fi/file/da3ce928fcf66fd793d582a1a5ad7f7f9cc37e68aa2aadacee90f99bc4271692",
+      "sourceFigureSha256": "da3ce928fcf66fd793d582a1a5ad7f7f9cc37e68aa2aadacee90f99bc4271692"
+    }
+  },
+  {
+    "id": "cses-2418",
+    "number": 570,
+    "ref": "2418",
+    "title": "Grid Path Construction",
+    "source_url": "https://cses.fi/problemset/task/2418",
+    "source_html_sha256": "f6b68a08586d214070672efd50e6e8df80ee53e4d76e80e30e6293a424cbce09",
+    "statement": {
+      "id": "statement-cses-2418",
+      "levelKey": "beginner",
+      "order": 570,
+      "category": "Problem statement",
+      "title": "Хүснэгтийн бүх нүдээр дайрах зам",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n\\times m$ хүснэгтийн $a=(y_1,x_1)$ нүднээс $b=(y_2,x_2)$ нүд хүртэлх зам байгуул. Нэг алхмаар нийтлэг талтай хөрш нүд рүү шилжинэ. Эхлэл, төгсгөлийг оруулаад бүх нүдээр яг нэг удаа дайрах ёстой. Доор $4\\times7$ хүснэгтэд $(1,3)$-аас $(3,6)$ хүрэх нэг замыг үзүүлэв."
+            },
+            {
+              "type": "diagram",
+              "kind": "graph",
+              "artboard": {
+                "width": 240,
+                "height": 160
+              },
+              "nodes": [
+                {
+                  "id": "canvas",
+                  "label": "Canvas",
+                  "x": 50,
+                  "y": 50
+                }
+              ],
+              "edges": [],
+              "edgeStyles": [],
+              "shapesOnly": true,
+              "shapes": [
+                {
+                  "type": "rect",
+                  "x": 3.33333333,
+                  "y": 10.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 16.66666667,
+                  "y": 10.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 30.0,
+                  "y": 10.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 43.33333333,
+                  "y": 10.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 56.66666667,
+                  "y": 10.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 70.0,
+                  "y": 10.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 83.33333333,
+                  "y": 10.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 3.33333333,
+                  "y": 30.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 16.66666667,
+                  "y": 30.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 30.0,
+                  "y": 30.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 43.33333333,
+                  "y": 30.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 56.66666667,
+                  "y": 30.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 70.0,
+                  "y": 30.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 83.33333333,
+                  "y": 30.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 3.33333333,
+                  "y": 50.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 16.66666667,
+                  "y": 50.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 30.0,
+                  "y": 50.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 43.33333333,
+                  "y": 50.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 56.66666667,
+                  "y": 50.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 70.0,
+                  "y": 50.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 83.33333333,
+                  "y": 50.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 3.33333333,
+                  "y": 70.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 16.66666667,
+                  "y": 70.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 30.0,
+                  "y": 70.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 43.33333333,
+                  "y": 70.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 56.66666667,
+                  "y": 70.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 70.0,
+                  "y": 70.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "rect",
+                  "x": 83.33333333,
+                  "y": 70.0,
+                  "w": 13.33333333,
+                  "h": 20.0,
+                  "fill": "#ffffff",
+                  "stroke": "#000000",
+                  "width": 1.6
+                },
+                {
+                  "type": "line",
+                  "x1": 36.66666667,
+                  "y1": 20.0,
+                  "x2": 50.0,
+                  "y2": 20.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 50.0,
+                  "y1": 20.0,
+                  "x2": 63.33333333,
+                  "y2": 20.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 63.33333333,
+                  "y1": 20.0,
+                  "x2": 76.66666667,
+                  "y2": 20.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 76.66666667,
+                  "y1": 20.0,
+                  "x2": 90.0,
+                  "y2": 20.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 90.0,
+                  "y1": 20.0,
+                  "x2": 90.0,
+                  "y2": 40.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 90.0,
+                  "y1": 40.0,
+                  "x2": 90.0,
+                  "y2": 60.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 90.0,
+                  "y1": 60.0,
+                  "x2": 90.0,
+                  "y2": 80.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 90.0,
+                  "y1": 80.0,
+                  "x2": 76.66666667,
+                  "y2": 80.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 76.66666667,
+                  "y1": 80.0,
+                  "x2": 63.33333333,
+                  "y2": 80.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 63.33333333,
+                  "y1": 80.0,
+                  "x2": 50.0,
+                  "y2": 80.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 50.0,
+                  "y1": 80.0,
+                  "x2": 36.66666667,
+                  "y2": 80.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 36.66666667,
+                  "y1": 80.0,
+                  "x2": 23.33333333,
+                  "y2": 80.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 23.33333333,
+                  "y1": 80.0,
+                  "x2": 10.0,
+                  "y2": 80.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 10.0,
+                  "y1": 80.0,
+                  "x2": 10.0,
+                  "y2": 60.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 10.0,
+                  "y1": 60.0,
+                  "x2": 10.0,
+                  "y2": 40.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 10.0,
+                  "y1": 40.0,
+                  "x2": 10.0,
+                  "y2": 20.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 10.0,
+                  "y1": 20.0,
+                  "x2": 23.33333333,
+                  "y2": 20.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 23.33333333,
+                  "y1": 20.0,
+                  "x2": 23.33333333,
+                  "y2": 40.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 23.33333333,
+                  "y1": 40.0,
+                  "x2": 23.33333333,
+                  "y2": 60.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 23.33333333,
+                  "y1": 60.0,
+                  "x2": 36.66666667,
+                  "y2": 60.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 36.66666667,
+                  "y1": 60.0,
+                  "x2": 36.66666667,
+                  "y2": 40.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 36.66666667,
+                  "y1": 40.0,
+                  "x2": 50.0,
+                  "y2": 40.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 50.0,
+                  "y1": 40.0,
+                  "x2": 50.0,
+                  "y2": 60.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 50.0,
+                  "y1": 60.0,
+                  "x2": 63.33333333,
+                  "y2": 60.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 63.33333333,
+                  "y1": 60.0,
+                  "x2": 63.33333333,
+                  "y2": 40.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 63.33333333,
+                  "y1": 40.0,
+                  "x2": 76.66666667,
+                  "y2": 40.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                },
+                {
+                  "type": "line",
+                  "x1": 76.66666667,
+                  "y1": 40.0,
+                  "x2": 76.66666667,
+                  "y2": 60.0,
+                  "stroke": "#ff0000",
+                  "width": 2
+                }
+              ],
+              "caption": "4×7 хүснэгт: (1,3)-аас (3,6) хүрэх улаан зам"
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд тестийн тоо $t$ өгөгдөнө. Дараагийн $t$ мөр бүрд $n,m,y_1,x_1,y_2,x_2$ гэсэн зургаан бүхэл тоо байна. $y$ нь дээрээс доош тоолсон мөр, $x$ нь зүүнээс баруун тийш тоолсон багана. Дугаарлалт $1$-ээс эхэлнэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тест бүрд зам байхгүй бол $\\mathtt{NO}$, байвал $\\mathtt{YES}$ гэж хэвлэ. Зам байвал дараагийн мөрөнд алхмуудыг зайгүй бич: $\\mathtt{U}$ дээш, $\\mathtt{D}$ доош, $\\mathtt{L}$ зүүн, $\\mathtt{R}$ баруун. Хэд хэдэн зөв зам байвал дурын нэгийг хэвлэж болно."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le t\\le100$, $1\\le n,m\\le50$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            },
+            {
+              "type": "p",
+              "text": "$1\\le y_1,y_2\\le n$, $1\\le x_1,x_2\\le m$. Хоёр нүд ялгаатай: $y_1\\ne y_2$ эсвэл $x_1\\ne x_2$."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n1 3 1 1 1 3\n1 3 1 2 1 3\n2 2 1 1 2 2\n2 2 1 1 2 1\n4 7 1 3 3 6\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "YES\nRR\nNO\nNO\nYES\nRDL\nYES\nRRRRDDDLLLLLLUUURDDRURDRURD\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Grid Path Construction",
+                  "href": "https://cses.fi/problemset/task/2418"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                },
+                {
+                  "text": "Эх зураг: "
+                },
+                {
+                  "text": "CSES",
+                  "href": "https://cses.fi/file/944079e41a17eca6debb54a7d4da8f9124232206a1d80256432e8a2715c00055"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Grid Path Construction",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Construct a path in an $n\\times m$ grid from cell $a=(y_1,x_1)$ to cell $b=(y_2,x_2)$. Each step moves to a cell sharing a side, and every cell must be visited exactly once, including both endpoints. The figure shows one path from $(1,3)$ to $(3,6)$ on a $4\\times7$ grid."
+                },
+                {
+                  "type": "diagram",
+                  "kind": "graph",
+                  "artboard": {
+                    "width": 240,
+                    "height": 160
+                  },
+                  "nodes": [
+                    {
+                      "id": "canvas",
+                      "label": "Canvas",
+                      "x": 50,
+                      "y": 50
+                    }
+                  ],
+                  "edges": [],
+                  "edgeStyles": [],
+                  "shapesOnly": true,
+                  "shapes": [
+                    {
+                      "type": "rect",
+                      "x": 3.33333333,
+                      "y": 10.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 16.66666667,
+                      "y": 10.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 30.0,
+                      "y": 10.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 43.33333333,
+                      "y": 10.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 56.66666667,
+                      "y": 10.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 70.0,
+                      "y": 10.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 83.33333333,
+                      "y": 10.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 3.33333333,
+                      "y": 30.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 16.66666667,
+                      "y": 30.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 30.0,
+                      "y": 30.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 43.33333333,
+                      "y": 30.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 56.66666667,
+                      "y": 30.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 70.0,
+                      "y": 30.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 83.33333333,
+                      "y": 30.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 3.33333333,
+                      "y": 50.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 16.66666667,
+                      "y": 50.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 30.0,
+                      "y": 50.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 43.33333333,
+                      "y": 50.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 56.66666667,
+                      "y": 50.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 70.0,
+                      "y": 50.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 83.33333333,
+                      "y": 50.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 3.33333333,
+                      "y": 70.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 16.66666667,
+                      "y": 70.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 30.0,
+                      "y": 70.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 43.33333333,
+                      "y": 70.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 56.66666667,
+                      "y": 70.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 70.0,
+                      "y": 70.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "rect",
+                      "x": 83.33333333,
+                      "y": 70.0,
+                      "w": 13.33333333,
+                      "h": 20.0,
+                      "fill": "#ffffff",
+                      "stroke": "#000000",
+                      "width": 1.6
+                    },
+                    {
+                      "type": "line",
+                      "x1": 36.66666667,
+                      "y1": 20.0,
+                      "x2": 50.0,
+                      "y2": 20.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 50.0,
+                      "y1": 20.0,
+                      "x2": 63.33333333,
+                      "y2": 20.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 63.33333333,
+                      "y1": 20.0,
+                      "x2": 76.66666667,
+                      "y2": 20.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 76.66666667,
+                      "y1": 20.0,
+                      "x2": 90.0,
+                      "y2": 20.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 90.0,
+                      "y1": 20.0,
+                      "x2": 90.0,
+                      "y2": 40.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 90.0,
+                      "y1": 40.0,
+                      "x2": 90.0,
+                      "y2": 60.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 90.0,
+                      "y1": 60.0,
+                      "x2": 90.0,
+                      "y2": 80.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 90.0,
+                      "y1": 80.0,
+                      "x2": 76.66666667,
+                      "y2": 80.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 76.66666667,
+                      "y1": 80.0,
+                      "x2": 63.33333333,
+                      "y2": 80.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 63.33333333,
+                      "y1": 80.0,
+                      "x2": 50.0,
+                      "y2": 80.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 50.0,
+                      "y1": 80.0,
+                      "x2": 36.66666667,
+                      "y2": 80.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 36.66666667,
+                      "y1": 80.0,
+                      "x2": 23.33333333,
+                      "y2": 80.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 23.33333333,
+                      "y1": 80.0,
+                      "x2": 10.0,
+                      "y2": 80.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 10.0,
+                      "y1": 80.0,
+                      "x2": 10.0,
+                      "y2": 60.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 10.0,
+                      "y1": 60.0,
+                      "x2": 10.0,
+                      "y2": 40.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 10.0,
+                      "y1": 40.0,
+                      "x2": 10.0,
+                      "y2": 20.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 10.0,
+                      "y1": 20.0,
+                      "x2": 23.33333333,
+                      "y2": 20.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 23.33333333,
+                      "y1": 20.0,
+                      "x2": 23.33333333,
+                      "y2": 40.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 23.33333333,
+                      "y1": 40.0,
+                      "x2": 23.33333333,
+                      "y2": 60.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 23.33333333,
+                      "y1": 60.0,
+                      "x2": 36.66666667,
+                      "y2": 60.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 36.66666667,
+                      "y1": 60.0,
+                      "x2": 36.66666667,
+                      "y2": 40.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 36.66666667,
+                      "y1": 40.0,
+                      "x2": 50.0,
+                      "y2": 40.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 50.0,
+                      "y1": 40.0,
+                      "x2": 50.0,
+                      "y2": 60.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 50.0,
+                      "y1": 60.0,
+                      "x2": 63.33333333,
+                      "y2": 60.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 63.33333333,
+                      "y1": 60.0,
+                      "x2": 63.33333333,
+                      "y2": 40.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 63.33333333,
+                      "y1": 40.0,
+                      "x2": 76.66666667,
+                      "y2": 40.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    },
+                    {
+                      "type": "line",
+                      "x1": 76.66666667,
+                      "y1": 40.0,
+                      "x2": 76.66666667,
+                      "y2": 60.0,
+                      "stroke": "#ff0000",
+                      "width": 2
+                    }
+                  ],
+                  "caption": "4×7 grid: red path from (1,3) to (3,6)"
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of test cases $t$. Each of the next $t$ lines gives six integers $n,m,y_1,x_1,y_2,x_2$. The coordinate $y$ is the row from the top and $x$ is the column from the left, numbered from $1$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each test, print $\\mathtt{NO}$ if there is no qualifying path or $\\mathtt{YES}$ otherwise. If a path exists, print its moves on the next line without spaces, using $\\mathtt{U}$ for up, $\\mathtt{D}$ for down, $\\mathtt{L}$ for left, and $\\mathtt{R}$ for right. Any valid path is accepted."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le t\\le100$, $1\\le n,m\\le50$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                },
+                {
+                  "type": "p",
+                  "text": "$1\\le y_1,y_2\\le n$, $1\\le x_1,x_2\\le m$. The cells are distinct: $y_1\\ne y_2$ or $x_1\\ne x_2$."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n1 3 1 1 1 3\n1 3 1 2 1 3\n2 2 1 1 2 2\n2 2 1 1 2 1\n4 7 1 3 3 6\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "YES\nRR\nNO\nNO\nYES\nRDL\nYES\nRRRRDDDLLLLLLUUURDDRURDRURD\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Grid Path Construction",
+                      "href": "https://cses.fi/problemset/task/2418"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    },
+                    {
+                      "text": "Original illustration: "
+                    },
+                    {
+                      "text": "CSES",
+                      "href": "https://cses.fi/file/944079e41a17eca6debb54a7d4da8f9124232206a1d80256432e8a2715c00055"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2418",
+      "sourceSha256": "f6b68a08586d214070672efd50e6e8df80ee53e4d76e80e30e6293a424cbce09",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. The original figure is redrawn as a native diagram.",
+      "sourceFigureUrl": "https://cses.fi/file/944079e41a17eca6debb54a7d4da8f9124232206a1d80256432e8a2715c00055",
+      "sourceFigureSha256": "944079e41a17eca6debb54a7d4da8f9124232206a1d80256432e8a2715c00055"
+    }
+  }
+]
