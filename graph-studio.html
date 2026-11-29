@@ -1,24 +1,43 @@
 <!doctype html>
-<html lang="mn">
+<html lang="mn" data-theme="dark">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Graph Visualizer Studio · Erdene Club</title>
   <meta name="description" content="Граф зурж, орой, ирмэгийн өнгө, бичиг, байрлалыг засах бие даасан самбар.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="graph-studio.css?v=131" data-graph-studio-css>
-  <link rel="stylesheet" href="graph-library.css?v=130">
+  <script>try{if(localStorage.getItem('erdene-club:theme')==='light')document.documentElement.dataset.theme='light';}catch{}</script>
+  <link rel="stylesheet" href="graph-studio.css?v=132" data-graph-studio-css>
+  <link rel="stylesheet" href="graph-library.css?v=132">
   <link rel="stylesheet" href="site-language.css?v=115">
-  <script type="module" src="site-i18n.js?v=131"></script>
+  <script type="module" src="site-i18n.js?v=132"></script>
   <link rel="stylesheet" href="graph-artboard.css?v=129" data-graph-artboard-css>
 </head>
 <body class="gs-page">
   <main class="gs-shell">
-    <header class="gs-heading">
-      <div><a class="gs-back" href="index.html#home">← Erdene Club</a><h1>Graph Visualizer <span>Studio</span></h1></div>
-      <div class="gs-io"><button id="gs-template" type="button" data-site-no-translate>Загварууд</button><button id="gs-edge-list" type="button">Ирмэгийн жагсаалт</button><button id="gs-import" type="button">JSON оруулах</button><input hidden type="file" accept="application/json,.json" id="gs-file" aria-label="Граф JSON оруулах"><button id="gs-export" type="button">JSON татах</button></div>
+    <header class="gs-heading gs-product-header">
+      <div class="gs-product-brand">
+        <a class="gs-product-home" href="index.html#home" aria-label="Erdene Club"><span aria-hidden="true">e.</span></a>
+        <h1>Graph Studio</h1>
+      </div>
+      <div class="gs-io gs-product-actions">
+        <details class="gs-file-menu" id="gs-file-menu">
+          <summary id="gs-file-menu-toggle">Файл</summary>
+          <div class="gs-file-actions" role="group" aria-label="Файлын үйлдлүүд">
+            <button id="gs-template" type="button" data-site-no-translate>Загварууд</button>
+            <button id="gs-edge-list" type="button">Ирмэгийн жагсаалт</button>
+            <button id="gs-import" type="button">JSON оруулах</button>
+            <button id="gs-export" type="button">JSON татах</button>
+          </div>
+        </details>
+        <button id="gs-library-toggle" type="button" aria-controls="gs-library" aria-expanded="false">Сан</button>
+        <button id="theme-toggle" type="button" aria-label="Гэрэлтэй горимд шилжих" aria-pressed="true">
+          <span aria-hidden="true">☀</span>
+        </button>
+      </div>
     </header>
-    <details class="gs-library" id="gs-library" open>
-      <summary>Миний графын сан</summary>
+    <input hidden type="file" accept="application/json,.json" id="gs-file" aria-label="Граф JSON оруулах">
+    <section class="gs-library" id="gs-library" aria-labelledby="gs-library-title" hidden>
+      <h2 id="gs-library-title">Миний графын сан</h2>
       <p id="gs-account-status" role="status">Нэвтрэлтийг шалгаж байна…</p>
       <a href="index.html#home" class="gs-library-login" id="gs-login" hidden>Erdene Club-д нэвтрэх ↗</a>
       <div id="gs-account-controls" hidden>
@@ -36,9 +55,9 @@
           <button id="gs-delete-graph" class="gs-library-delete" type="button" hidden>Устгах</button>
         </div>
       </div>
-    </details>
+    </section>
     <div id="gs-app"></div>
-    <p class="gs-storage" id="gs-storage" role="status">Энэ хөтөч дээр нооргийг автоматаар хадгална.</p>
+    <p class="gs-storage" id="gs-storage" data-state="local" role="status">Энэ хөтөч дээр нооргийг автоматаар хадгална.</p>
     <noscript>Графын студи ажиллахад JavaScript шаардлагатай.</noscript>
   </main>
   <script src="config.js?v=102"></script>
@@ -110,6 +129,6 @@
       <button id="gs-edge-list-open" type="button">Граф үүсгэх</button><button id="gs-edge-list-close" type="button">Болих</button>
     </div>
   </dialog>
-  <script type="module" src="graph-studio-page.js?v=131"></script>
+  <script type="module" src="graph-studio-page.js?v=132"></script>
 </body>
 </html>

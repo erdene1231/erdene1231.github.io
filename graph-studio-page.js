@@ -1,7 +1,7 @@
-import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=131';
+import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=132';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=130';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=131';
-import {deleteGraph,graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=131';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=132';
+import {deleteGraph,graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=132';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=126';
 import {shapeElement} from './graph-shapes.js?v=129';
 
@@ -13,7 +13,50 @@ const open=$('gs-open-graph'),refresh=$('gs-refresh-graphs'),create=$('gs-new-gr
 const save=$('gs-save-graph'),saveNew=$('gs-save-new-graph'),remove=$('gs-delete-graph');
 const saveDialog=$('gs-save-as-dialog'),newName=$('gs-save-as-name'),newStatus=$('gs-save-as-feedback');
 const newSubmit=$('gs-save-as-submit'),newCancel=$('gs-save-as-cancel');
-const file=$('gs-file');
+const file=$('gs-file'),fileMenu=$('gs-file-menu'),fileToggle=$('gs-file-menu-toggle');
+const library=$('gs-library'),libraryToggle=$('gs-library-toggle');
+const theme=$('theme-toggle'),themeKey='erdene-club:theme';
+function placeLanguageControl(){
+ const actions=document.querySelector('.gs-product-actions'),control=actions?.querySelector('[data-site-language-control]');
+ if(control&&actions.lastElementChild!==control)actions.append(control);
+}
+// The shared language initializer can run before DOMContentLoaded or in its
+// listener. Move the generated control so visual reading and tab order agree.
+placeLanguageControl();
+document.addEventListener('DOMContentLoaded',placeLanguageControl,{once:true});
+
+function setTheme(value){
+ const dark=value!=='light';
+ document.documentElement.dataset.theme=dark?'dark':'light';
+ theme.firstElementChild.textContent=dark?'☀':'☾';
+ const label=dark?'Гэрэлтэй горимд шилжих':'Бараан горимд шилжих';
+ theme.title=label;theme.setAttribute('aria-label',label);theme.setAttribute('aria-pressed',String(dark));
+}
+setTheme(document.documentElement.dataset.theme);
+theme.onclick=()=>{
+ const value=document.documentElement.dataset.theme==='dark'?'light':'dark';
+ setTheme(value);try{localStorage.setItem(themeKey,value);}catch{}
+};
+window.addEventListener('storage',event=>{if(event.key===themeKey||event.key===null)setTheme(event.newValue);});
+function closeFiles(restoreFocus=false){
+ if(!fileMenu.open)return;
+ fileMenu.open=false;
+ if(restoreFocus)fileToggle.focus({preventScroll:true});
+}
+document.addEventListener('pointerdown',event=>{if(!fileMenu.contains(event.target))closeFiles();},true);
+fileMenu.addEventListener('focusout',event=>{if(event.relatedTarget&&!fileMenu.contains(event.relatedTarget))closeFiles();});
+fileMenu.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&fileMenu.open){event.preventDefault();event.stopPropagation();closeFiles(true);}
+});
+function setLibraryOpen(value,focus=false){
+ library.hidden=!value;libraryToggle.setAttribute('aria-expanded',String(value));
+ if(focus)libraryToggle.focus({preventScroll:true});
+}
+libraryToggle.onclick=()=>setLibraryOpen(library.hidden);
+library.addEventListener('keydown',event=>{
+ if(event.key==='Escape'){event.preventDefault();setLibraryOpen(false,true);}
+});
+
 const templateDialog=$('gs-template-dialog'),templateChoice=$('gs-template-choice'),templateStatus=$('gs-template-status');
 const msg=s=>{status.textContent=s;};
 const comparableName=text=>text.trim().normalize('NFC').toLocaleLowerCase('mn');
@@ -25,9 +68,13 @@ function readLocal(){
  try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):sampleGraph();}
  catch{return sampleGraph();}
 }
+function draftNote(state,text){if(storage.dataset.state!==state)storage.dataset.state=state;if(storage.textContent!==text)storage.textContent=text;}
 function updateStorage(){
- if(mode==='account')storage.textContent=record?(dirty()?'Санд хараахан хадгалаагүй өөрчлөлт байна.':'Граф таны хувийн санд хадгалагдсан.'):
-  'Энэ графыг нэр өгч санд хадгалаарай. Хөтчийн ноорог өөрчлөгдөхгүй.';
+ if(mode==='account'){
+  if(!record)draftNote('pending','Энэ графыг нэр өгч санд хадгалаарай. Хөтчийн ноорог өөрчлөгдөхгүй.');
+  else if(dirty())draftNote('pending','Санд хараахан хадгалаагүй өөрчлөлт байна.');
+  else draftNote('saved','Граф таны хувийн санд хадгалагдсан.');
+ }
 }
 function updateControls(){
  $('gs-account-controls').hidden=!actor;$('gs-login').hidden=!!actor;
@@ -38,11 +85,11 @@ function updateControls(){
  save.disabled=remove.disabled=!record||!!job;
  newName.readOnly=!!job;
  $('gs-app').inert=job?.kind==='delete';
- $('gs-import').disabled=$('gs-template').disabled=!!job;
+ $('gs-import').disabled=$('gs-template').disabled=$('gs-edge-list').disabled=!!job;
 }
 function localSave(){
- try{localStorage.setItem(key,JSON.stringify(studio.value({finishMotion:false})));storage.textContent='Ноорог энэ хөтөч дээр хадгалагдлаа.';}
- catch{storage.textContent='Энэ өөрчлөлт хадгалагдаагүй. Оройн текст хоосон эсэх, хөтчийн хадгалах эрхийг шалгана уу.';}
+ try{localStorage.setItem(key,JSON.stringify(studio.value({finishMotion:false})));draftNote('saved','Ноорог энэ хөтөч дээр хадгалагдлаа.');}
+ catch{draftNote('pending','Энэ өөрчлөлт хадгалагдаагүй. Оройн текст хоосон эсэх, хөтчийн хадгалах эрхийг шалгана уу.');}
 }
 function mount(doc){
  // Separate instances also isolate Undo history across documents and accounts.
@@ -50,8 +97,8 @@ function mount(doc){
  studio?.destroy();studio=next;version=0;savedVersion=0;
 }
 function openLocal(){
- try{mount(readLocal());storage.textContent='Энэ хөтөч дээр нооргийг автоматаар хадгална.';}
- catch{mount(sampleGraph());storage.textContent='Хадгалсан нооргийг уншиж чадсангүй. Жишээ граф нээлээ.';}
+ try{mount(readLocal());draftNote('local','Энэ хөтөч дээр нооргийг автоматаар хадгална.');}
+ catch{mount(sampleGraph());draftNote('pending','Хадгалсан нооргийг уншиж чадсангүй. Жишээ граф нээлээ.');}
  mode='local';record=null;name.value='';name.removeAttribute('aria-invalid');updateControls();
 }
 function openAccount(doc,row){
@@ -205,7 +252,7 @@ function localizeTemplatePicker(){
  previewTemplate();
 }
 localizeTemplatePicker();onSiteLanguage(localizeTemplatePicker);templateChoice.onchange=previewTemplate;
-$('gs-template').onclick=()=>{if(job)return;templateStatus.textContent='';templateDialog.showModal();templateChoice.focus();};
+$('gs-template').onclick=()=>{if(job)return;closeFiles(true);templateStatus.textContent='';templateDialog.showModal();templateChoice.focus();};
 $('gs-template-close').onclick=()=>templateDialog.close();
 $('gs-template-form').onsubmit=event=>{
  event.preventDefault();if(!templateDialog.open||job)return;
@@ -242,7 +289,7 @@ function updateEdgeSummary(){
 }
 edgeText.addEventListener('input',()=>{clearTimeout(edgeSummaryTimer);edgeSummaryTimer=setTimeout(updateEdgeSummary,180);});
 for(const option of [edgeBase,edgeDirected,edgeCustom,edgeArtboard])option.addEventListener('change',updateEdgeSummary);
-$('gs-edge-list').onclick=()=>{edgeCustom.value='auto';edgeArtboard.checked=false;edgeDialog.showModal();edgeText.focus();updateEdgeSummary();};
+$('gs-edge-list').onclick=()=>{closeFiles(true);edgeCustom.value='auto';edgeArtboard.checked=false;edgeDialog.showModal();edgeText.focus();updateEdgeSummary();};
 $('gs-edge-list-close').onclick=()=>edgeDialog.close();
 $('gs-edge-list-open').onclick=()=>{
  try{
@@ -259,7 +306,7 @@ $('gs-edge-list-open').onclick=()=>{
   edgeDialog.close();studio.message(doc.nodes.length+' орой, '+doc.edges.length+' ирмэгтэй граф үүсгэлээ.');
  }catch(e){edgeNote.textContent=e.message;}
 };
-$('gs-import').onclick=()=>file.click();
+$('gs-import').onclick=()=>{closeFiles(true);file.click();};
 file.onchange=async()=>{
  const generation=epoch,snapshot=studio;
  try{
@@ -275,6 +322,7 @@ file.onchange=async()=>{
  finally{file.value='';}
 };
 $('gs-export').onclick=()=>{
+ closeFiles(true);
  try{
   const doc=studio.value(),blob=new Blob([JSON.stringify(doc,null,2)],{type:'application/json'});
   if(blob.size>100000)throw Error('Графын JSON файл 100KB-ээс ихгүй байна.');

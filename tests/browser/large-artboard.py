@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import threading
 from playwright.sync_api import expect, sync_playwright
+from graph_workbench_controls import layout as open_layout, board
 
 ROOT=Path(__file__).resolve().parents[2]
 
@@ -31,6 +32,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 def export(page):
     with page.expect_download() as event:
+        page.locator('#gs-file-menu-toggle').click()
         page.locator('#gs-export').click()
     return json.loads(Path(event.value.path()).read_text())
 
@@ -100,6 +102,7 @@ def studio(page,base):
       }
       requestAnimationFrame(frame);
     }""")
+    open_layout(work)
     work.get_by_role('button',name='Force',exact=True).click()
     page.wait_for_function('window.forceProbe.done',timeout=10000)
     perf=page.evaluate('forceProbe')
@@ -116,6 +119,7 @@ def studio(page,base):
 
     # Explicit plaintext import stays separate from the standard graph limit.
     page.on('dialog',lambda d:d.accept())
+    page.locator('#gs-file-menu-toggle').click()
     page.locator('#gs-edge-list').click()
     page.locator('#gs-edge-list-text').fill('64 2\n1 64\n8 57 5')
     expect(page.locator('#gs-edge-list-feedback')).to_contain_text('1–32')
@@ -128,7 +132,7 @@ def studio(page,base):
     small=specimen(32)
     upload(page,small)
     expect(canvas.locator('[data-node]')).to_have_count(32)
-    toggle.click()
+    board(work);toggle.click()
     graph_without_board={k:v for k,v in small.items() if k!='artboard'}
     assert export(page)==graph_without_board
     work.get_by_role('button',name='Буцаах',exact=True).click()

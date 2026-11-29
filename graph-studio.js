@@ -5,9 +5,9 @@ import {artboardControls,artboardNodeControls,artboardEdgeControls} from './grap
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=103';
 import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=111';
 import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=111';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=131';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=132';
 import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=129';
-import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=129';
+import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=132';
 
 const clone = value => structuredClone(value);
 const bounded = p => Math.round(Math.min(100, Math.max(0,p))*100)/100;
@@ -39,6 +39,22 @@ export function sampleGraph() {
     edgeStyles:[{label:'2'},{label:'4'},{label:'7'},{label:'3'}]};
 }
 const short = (s,n) => [...s].length>n ? [...s].slice(0,n-1).join('')+'…' : s;
+let workspaceCount=0;
+const glyphs={
+  select:'M5 3l13 10-6 1.5-2.5 6-4.5-17.5z',
+  multi:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  pan:'M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3',
+  shapes:'M3 3h8v8H3zm11 15a4 4 0 1 1 8 0 4 4 0 0 1-8 0zm-11 3 8-8',
+  layout:'M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 0h6v6h-6z',
+  inspector:'M3 5h18v14H3zm11 0v14m2-10h2m-2 4h2',
+  fullscreen:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5'
+};
+function actionIcon(el,name,label){
+  const icon=svg('svg',{class:'gs-tool-icon',viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':1.7,
+    'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'});
+  icon.append(svg('path',{d:glyphs[name]}));
+  el.classList.add('gs-tool-action');el.replaceChildren(icon,tag('span','gs-tool-label',label));
+}
 const modes={select:'Сонгох',pan:'Зөөж харах',node:'+ Орой',edge:'+ Ирмэг',line:'+ Шугам',rect:'+ Тэгш өнцөгт',text:'+ Текст',brace:'+ Хаалт'};
 const help={pan:'Самбарыг чирж эсвэл сумтай товчоор зөөж харна. + / − томруулж, 0 дарж графыг бүхэлд нь харна.',select:'Оройг чирж байрлуулна. Shift эсвэл Ctrl/⌘: олон сонгох. Зай + чирэх: самбар зөөх. Дугуй: томруулах.',
   node:'Самбар дээр дарж орой нэмнэ. Гараас нэмэх бол самбарт Tab-аар очоод Enter дарна.',
@@ -65,14 +81,48 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   const pickValue=s=>s.type==='node'?'n'+graph.nodes.findIndex(n=>n.id===s.id):'e'+s.i;
   let past=[],future=[],lastField=null,lastTime=0,frame=0,disposed=false;
   const root=tag('section','gs-workspace');host.append(root);
-  const bar=tag('div','gs-toolbar'),tools=tag('div','gs-tools'),history=tag('div','gs-tools');
+  const serial=++workspaceCount,bar=tag('div','gs-toolbar'),history=tag('div','gs-tools gs-history');
+  function group(title,kind){
+    const wrap=tag('div','gs-toolgroup'),label=tag('span','gs-group-label',title),items=tag('div','gs-tools');
+    wrap.dataset.toolgroup=kind;label.id='gs-tools-'+serial+'-'+kind;
+    wrap.setAttribute('role','group');wrap.setAttribute('aria-labelledby',label.id);
+    wrap.append(label,items);bar.append(wrap);return items;
+  }
+  const editTools=group('Засах','edit'),drawTools=group('Зурах','draw'),viewTools=group('Харах','view');
+  const popovers=[];
+  function disclosure(label,cls){
+    const node=tag('details','gs-popover '+cls),summary=tag('summary','gs-popover-trigger',label),items=tag('div','gs-popover-body');
+    actionIcon(summary,cls==='gs-shape-menu'?'shapes':'layout',label);summary.setAttribute('aria-label',label);node.append(summary,items);popovers.push(node);
+    node.addEventListener('toggle',()=>{if(node.open)for(const other of popovers)if(node!==other)other.open=false;});
+    node.addEventListener('keydown',e=>{if(e.key==='Escape'&&node.open){e.preventDefault();e.stopPropagation();node.open=false;summary.focus();}});
+    return {node,summary,items};
+  }
+  const dismissPopovers=e=>{for(const item of popovers)if(item.open&&!item.contains(e.target))item.open=false;};
+  document.addEventListener('pointerdown',dismissPopovers,true);
   bar.setAttribute('aria-label','Граф зурах хэрэгслүүд');
   const grid=tag('div','gs-main'),drawing=tag('div','gs-drawing'),stage=svg('svg',{class:'gs-canvas',tabindex:'0',role:'group','aria-label':'Графын самбар'});
   const count=tag('span','gs-count'),aside=tag('aside','gs-inspector'),ins=tag('div','gs-ins-body'),picker=tag('select');
   picker.setAttribute('aria-label','Засах элемент');
   const rail=tag('div','gs-ins-header'),selection=tag('p','gs-selection'),list=tag('fieldset','gs-selection-list');
   selection.setAttribute('aria-live','polite');list.hidden=true;
-  rail.append(tag('small','gs-kicker','INSPECTOR'),tag('h2','','Тохиргоо'),picker,selection,list);
+  const inspectorTitle=tag('h2','','Тохиргоо'),inspectorHeader=tag('div','gs-ins-title');
+  aside.id='gs-inspector-'+serial;inspectorTitle.id=aside.id+'-title';
+  aside.setAttribute('aria-labelledby',inspectorTitle.id);
+  const boardOptions=button('Самбар',()=>{inspectorOverride=true;select(null);picker.focus({preventScroll:true});},'gs-board-options');
+  inspectorHeader.append(inspectorTitle,boardOptions);rail.append(inspectorHeader,picker,selection,list);
+  const smallInspector=window.matchMedia('(max-width: 700px)');
+  let inspectorOverride=null;
+  const inspectorToggle=button('Тохиргоо',()=>{inspectorOverride=aside.hidden;updateInspector();},'gs-inspector-toggle');
+  actionIcon(inspectorToggle,'inspector','Тохиргоо');
+  inspectorToggle.setAttribute('aria-controls',aside.id);
+  inspectorToggle.title='Тохиргооны самбар';inspectorToggle.setAttribute('aria-label',inspectorToggle.title);
+  function updateInspector(){
+    const show=inspectorOverride??(!smallInspector.matches||total()>0||selectedShape!==null||multi);
+    aside.hidden=!show;root.toggleAttribute('data-inspector-closed',!show);
+    inspectorToggle.setAttribute('aria-expanded',String(show));
+  }
+  const onInspectorMedia=()=>{inspectorOverride=null;updateInspector();};
+  smallInspector.addEventListener('change',onInspectorMedia);
   const board=tag('div','gs-board'),viewBar=tag('div','gs-viewbar'),world=svg('g',{class:'gs-world'});
   const bounds=svg('g',{class:'gs-coordinate-bounds','aria-hidden':'true'}),figure=svg('g',{class:'gs-figure'});
   const outline=svg('rect',{class:'gs-coordinate-box'}),axes=[
@@ -84,18 +134,19 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   const foot=tag('div','gs-foot');foot.append(status);if(footer)foot.append(footer);
   root.append(bar,grid,foot);
   stage.setAttribute('aria-description','Зай товчийг дарж байгаад самбарыг чирнэ. Хулганы дугуйгаар заагчийн байрлалд томруулж, жижигрүүлнэ.');
-  const buttons={},shapeMenu=tag('details','gs-shape-menu'),shapeSummary=tag('summary','','Дүрс нэмэх'),shapeTools=tag('div','gs-shape-menu-items');
-  shapeMenu.append(shapeSummary,shapeTools);
+  const buttons={};
+  const {node:shapeMenu,summary:shapeSummary,items:shapeTools}=disclosure('Дүрс нэмэх','gs-shape-menu');
+  shapeTools.classList.add('gs-shape-menu-items');
   for(const [id,title] of Object.entries(modes)){
     const isShape=isShapeTool(id);
     buttons[id]=button(title,()=>{choose(id);if(isShape)stage.focus({preventScroll:true});});
-    (isShape?shapeTools:tools).append(buttons[id]);
-    if(id==='pan')tools.append(shapeMenu);
+    (isShape?shapeTools:id==='select'?editTools:id==='pan'?viewTools:drawTools).append(buttons[id]);
+    if(!isShape)buttons[id].dataset.modeTool=id;
+    if(id==='select'||id==='pan'){actionIcon(buttons[id],id,title);buttons[id].setAttribute('aria-label',title);}
   }
-  root.addEventListener('pointerdown',e=>{if(shapeMenu.open&&!shapeMenu.contains(e.target))shapeMenu.open=false;},true);
-  shapeMenu.addEventListener('keydown',e=>{if(e.key==='Escape'&&shapeMenu.open){e.preventDefault();e.stopPropagation();shapeMenu.open=false;shapeSummary.focus();}});
+  drawTools.append(shapeMenu);
   const multiButton=button('Олон сонгох',()=>{if(!multi&&mode!=='select')choose('select');setMulti(!multi);});
-  multiButton.setAttribute('aria-pressed','false');tools.append(multiButton);
+  multiButton.setAttribute('aria-pressed','false');actionIcon(multiButton,'multi','Олон сонгох');editTools.append(multiButton,history);
   function setMulti(value){multi=value;multiButton.setAttribute('aria-pressed',String(value));list.hidden=!value;
     if(value)say('Олон сонголт асаалттай. Самбар дээр дарж эсвэл жагсаалтаас тэмдэглэнэ.');
     renderList();inspect();paint();}
@@ -108,9 +159,10 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   });
   releaseAll.hidden=true;
   releaseAll.title='Тогтоосон бүх оройг суллаж, графыг дахин төвлөрүүлэх';
-  tools.append(force,releaseAll);
+  const {node:layoutMenu,summary:layoutSummary,items:layoutTools}=disclosure('Байрлуулах','gs-layout-menu');
+  layoutTools.append(force,releaseAll);viewTools.append(layoutMenu);
   const layout=tag('select'),layoutLabel=tag('label','gs-layout');
-  layoutLabel.append(tag('span','','Байрлал'),layout);tools.append(layoutLabel);
+  layoutLabel.append(tag('span','','Байрлал'),layout);layoutTools.append(layoutLabel);
   layout.add(new Option('Сонгох…',''));layout.add(new Option('Тойргоор','circle'));layout.add(new Option('Модны түвшнээр','tree'));
   layout.setAttribute('aria-label','Оройн байрлал');layout.title='Модны үндэс болгох оройг сонгож болно';
   layout.onchange=()=>{
@@ -121,7 +173,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
     if(pts.some((p,i)=>{const old=graphPoint(graph.nodes[i],i,pts.length);return p.x!==old.x||p.y!==old.y;})){
       record();pts.forEach((p,i)=>Object.assign(graph.nodes[i],p));commit();
     }
-    fit();
+    fit();layoutMenu.open=false;layoutSummary.focus();
     say(kind==='circle'?'Оройнуудыг тойргоор байрлууллаа.':('Оройнуудыг '+(rootId!==undefined?rootId+' оройноос эхлэн ':'')+'түвшнээр байрлууллаа. Бүх ирмэг хэвээр үлдсэн.'));
   };
   const minus=button('−',()=>zoom(1/1.25)),scale=button('100%',resetView),plus=button('+',()=>zoom(1.25)),fitButton=button('Багтаах',fit);
@@ -141,7 +193,11 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   back.title='Буцаах (Ctrl+Z / ⌘Z)';forward.title='Сэргээх (Ctrl+Shift+Z / ⌘⇧Z)';
   const fullscreen=button('Бүтэн дэлгэц',()=>setFullscreen(!root.hasAttribute('data-fullscreen')),'gs-fullscreen');
   fullscreen.title='Графын засварлагчийг бүтэн дэлгэцээр харах';
-  history.append(back,forward,fullscreen);bar.append(tools,history);
+  history.append(back,forward);
+  actionIcon(fullscreen,'fullscreen','Бүтэн дэлгэц');
+  fullscreen.setAttribute('aria-label','Бүтэн дэлгэц');
+  fullscreen.setAttribute('aria-pressed','false');
+  gridTools.append(inspectorToggle,fullscreen);
   const background=[];
   function setFullscreen(value,focus=true){
     if(value===root.hasAttribute('data-fullscreen'))return;
@@ -149,7 +205,9 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
     // inspector. A viewport overlay also works inside the tutorial modal
     // and on phones where element-level browser fullscreen is unavailable.
     root.toggleAttribute('data-fullscreen',value);
-    fullscreen.textContent=value?'Хэвийн хэмжээ':'Бүтэн дэлгэц';
+    actionIcon(fullscreen,'fullscreen',value?'Хэвийн хэмжээ':'Бүтэн дэлгэц');
+    fullscreen.setAttribute('aria-label',value?'Хэвийн хэмжээ':'Бүтэн дэлгэц');
+    fullscreen.setAttribute('aria-pressed',String(value));
     fullscreen.title=value?'Хэвийн хэмжээнд буцах (Esc)':'Графын засварлагчийг бүтэн дэлгэцээр харах';
     if(value){
       if(!root.closest('dialog[open]')){
@@ -185,12 +243,14 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
       return;
     }
     if(event.key!=='Escape')return;
+    const opened=popovers.find(el=>el.open);
+    if(opened){event.preventDefault();event.stopPropagation();opened.open=false;opened.querySelector('summary').focus();return;}
     // Exit the expanded view before Escape can reset graph selection or
     // cancel the surrounding tutorial dialog.
     event.preventDefault();event.stopPropagation();setFullscreen(false);
   }
   function say(s){status.textContent=s;}
-  function choose(m){if(m==='edge'||m==='node'||isShapeTool(m))finishForce();mode=m;first=null;shapeMenu.open=false;shapeSummary.dataset.drawing=String(isShapeTool(m));if(m!=='select'&&multi)setMulti(false);for(const [k,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(k===m));stage.dataset.mode=m;say(help[m]);paint();}
+  function choose(m){if(m==='edge'||m==='node'||isShapeTool(m))finishForce();mode=m;first=null;for(const item of popovers)item.open=false;shapeSummary.dataset.drawing=String(isShapeTool(m));if(m!=='select'&&multi)setMulti(false);for(const [k,b] of Object.entries(buttons))b.setAttribute('aria-pressed',String(k===m));stage.dataset.mode=m;say(help[m]);paint();}
   function snapshot(){return {graph:clone(graph),fixed:[...fixed],forceSession};}
   function remember(field=null,previous=null){
     const now=Date.now();if(!field||field!==lastField||now-lastTime>1200){past.push(previous??snapshot());if(past.length>40)past.shift();}
@@ -250,6 +310,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
     finishForce();forceMode=value;forceSession++;fixed.clear();force.setAttribute('aria-pressed',String(value));
     if(value&&mode!=='select')choose('select');
     inspect();paint();
+    layoutSummary.dataset.active=String(value);
     if(value)startForce();
     say(value?'Force графыг төвд, боломжтой үед тэгш хэмтэй байрлуулна. Орой дээр дарж тогтоох эсвэл суллана. Чирж тавьсан орой тогтоно.':'Force унтарлаа. Одоогийн байрлалыг хэвээр үлдээлээ.');
   }
@@ -435,7 +496,15 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
       }
     };
   }
+  const expandedInspector=new Set();
   function inspect(){
+    updateInspector();
+    for(const el of ins.querySelectorAll('details[data-properties]')){
+      if(el.open)expandedInspector.add(el.dataset.properties);else expandedInspector.delete(el.dataset.properties);
+    }
+    const selected=total()>0||selectedShape!==null;
+    inspectorTitle.textContent=selected?'Сонголтын тохиргоо':'Самбарын тохиргоо';
+    boardOptions.hidden=!selected;
     readCoordinates=()=>{};
     picker.replaceChildren(new Option('Ерөнхий тохиргоо',''));
     if(!graph.shapesOnly)graph.nodes.forEach((n,i)=>picker.add(new Option('Орой · '+short(n.label,32),'n'+i)));
@@ -450,24 +519,26 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
       el.checked=key[0]==='n'?selectedNodes.has(graph.nodes[i]?.id):selectedEdges.has(i);
     }
     ins.replaceChildren();
-    const field=(title,value,set,{type='text',max=100}={})=>{
+    const field=(title,value,set,{type='text',max=100,parent=ins}={})=>{
       const lab=tag('label','gs-field',title),input=tag('input');input.type=type;input.value=value??'';input.maxLength=max;
-      input.oninput=()=>{record(input);set(input.value);commit();};lab.append(input);ins.append(lab);return input;
+      input.oninput=()=>{record(input);set(input.value);commit();};lab.append(input);parent.append(lab);return input;
     };
-    const color=(title,value,defaultColor,set)=>{
+    const color=(title,value,defaultColor,set,parent=ins)=>{
       const row=tag('div','gs-color'),lab=tag('label','gs-field',title),swatch=tag('input');
       swatch.type='color';swatch.value=value||defaultColor;const hex=tag('input');hex.type='text';hex.maxLength=7;hex.value=swatch.value;hex.setAttribute('aria-label',title+' HEX');
       const apply=v=>{record(hex);set(v);swatch.value=v||defaultColor;hex.value=swatch.value;hex.setCustomValidity('');commit();};
       swatch.oninput=()=>apply(swatch.value);hex.onchange=()=>{if(/^#[a-f\d]{6}$/i.test(hex.value))apply(hex.value);else {hex.value=swatch.value;say('Өнгөө #RRGGBB хэлбэрээр оруулна уу.');}};
-      const reset=button('↺',()=>apply(undefined));reset.setAttribute('aria-label',title+' анхны өнгө');lab.append(swatch);row.append(lab,hex,reset);ins.append(row);
+      const reset=button('↺',()=>apply(undefined));reset.setAttribute('aria-label',title+' анхны өнгө');lab.append(swatch);row.append(lab,hex,reset);parent.append(row);
     };
-    const shapesLabel=tag('label','gs-switch'),only=tag('input');only.type='checkbox';only.checked=!!graph.shapesOnly;
-    only.onchange=()=>{setShapesOnly(only.checked);ins.querySelector('[data-shapes-only]')?.focus();};only.dataset.shapesOnly='';
-    shapesLabel.append(only,tag('span','','Зөвхөн дүрс харуулах'));ins.append(shapesLabel);
+    const more=(key,label='Нарийвчилсан тохиргоо')=>{
+      const box=tag('details','gs-properties'),body=tag('div','gs-properties-body');
+      box.dataset.properties=key;box.open=expandedInspector.has(key);
+      box.append(tag('summary','',label),body);ins.append(box);return body;
+    };
     if(selectedShape!==null){
       const i=selectedShape,read=()=>graph.shapes[i];
       readCoordinates=shapeInspector(ins,read(),i,graph.shapes.length,{
-        tag,button,color,read,say,reorder:moveLayer,remove:removeShape,
+        tag,button,color,read,say,reorder:moveLayer,remove:removeShape,more:()=>more('shape'),
         change(key,value,input){
           const current=read();if(current[key]===value)return;
           record(input);setKey(current,key,value);
@@ -479,6 +550,9 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
     }
     const title=s=>ins.append(tag('h3','',s));
     if(!total()){
+    const shapesLabel=tag('label','gs-switch'),only=tag('input');only.type='checkbox';only.checked=!!graph.shapesOnly;
+    only.onchange=()=>{setShapesOnly(only.checked);ins.querySelector('[data-shapes-only]')?.focus();};only.dataset.shapesOnly='';
+    shapesLabel.append(only,tag('span','','Зөвхөн дүрс харуулах'));ins.append(shapesLabel);
       artboardControls(ins,graph.artboard?{...graph.artboard}:null,(value,control,rebuild)=>{
         if(!value&&graph.nodes.length>MAX_GRAPH_NODES){
           control.checked=true;
@@ -489,21 +563,12 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
         if(rebuild)ins.querySelector('.gs-artboard-fields input[type=checkbox]')?.focus();
       });
     }
-    if(!total()){title('Граф зурах');ins.append(tag('p','gs-muted','«Дүрс нэмэх» цэснээс шугам, тэгш өнцөгт, текст сонгож схем зурна. Тохиргооноос графын орой, ирмэгийг нууж болно.'),tag('p','gs-muted','Force нь графыг төвд, боломжтой үед тэгш хэмтэй байрлуулна. Тогтоосон орой хөдөлдөггүй.'));return;}
+    if(!total()){ins.prepend(tag('p','gs-muted','Самбар дээрх элемент эсвэл жагсаалтаас сонгож засна.'));return;}
     if(nodes.length){
       const n=nodes[0];title(nodes.length===1?'Орой · '+n.id:nodes.length+' оройн тохиргоо');coordinateFields(nodes);
       const frameMode=!!graph.artboard&&nodes.every(n=>n.form==='frame');
-      if(graph.artboard)artboardNodeControls(ins,{form:shared(nodes,'form'),size:shared(nodes,'size'),height:shared(nodes,'height')},
-        (key,value,control)=>{
-          record(control);
-          nodes.forEach(n=>{setKey(n,key,value);if(key==='form'&&value!=='frame')delete n.height;});
-          if(key==='form')inspect();
-          commit();
-          if(key==='form')ins.querySelector('[data-artboard-form]')?.focus();
-        });
       if(nodes.length===1){
         field('Оройн текст',n.label,v=>{n.label=v;if(total()===1)picker.selectedOptions[0].textContent='Орой · '+short(v,32);renderList();},{max:500});
-        field('Гаднах тэмдэглэгээ',n.annotation,v=>setKey(n,'annotation',v||undefined));
       }
       if(forceMode){
         const ids=nodes.map(n=>n.id),pressed=ids.every(id=>fixed.has(id));
@@ -511,11 +576,20 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
         ins.append(pin);
       }
       color(frameMode?'Хүрээний өнгө':'Оройн өнгө',shared(nodes,'color'),frameMode?'#151515':'#e9f0f6',v=>nodes.forEach(item=>setKey(item,'color',v)));
+      const extra=more('node');
+      if(graph.artboard)artboardNodeControls(extra,{form:shared(nodes,'form'),size:shared(nodes,'size'),height:shared(nodes,'height')},
+        (key,value,control)=>{
+          record(control);
+          nodes.forEach(n=>{setKey(n,key,value);if(key==='form'&&value!=='frame')delete n.height;});
+          if(key==='form')inspect();
+          commit();
+          if(key==='form')ins.querySelector('[data-artboard-form]')?.focus();
+        });
+      if(nodes.length===1)field('Гаднах тэмдэглэгээ',n.annotation,v=>setKey(n,'annotation',v||undefined),{parent:extra});
       if(!frameMode){
-        color('Текстийн өнгө',shared(nodes,'textColor'),'#152132',v=>nodes.forEach(item=>setKey(item,'textColor',v)));
-        color('Тэмдэглэгээний өнгө',shared(nodes,'annotationColor'),'#9fcad8',v=>nodes.forEach(item=>setKey(item,'annotationColor',v)));
+        color('Текстийн өнгө',shared(nodes,'textColor'),'#152132',v=>nodes.forEach(item=>setKey(item,'textColor',v)),extra);
+        color('Тэмдэглэгээний өнгө',shared(nodes,'annotationColor'),'#9fcad8',v=>nodes.forEach(item=>setKey(item,'annotationColor',v)),extra);
       }
-      ins.append(tag('small','gs-muted','Сонгосон оройнуудыг хамтад нь чирэх эсвэл сумтай товчоор зөөж болно.'));
     }
     if(edges.length){
       const styles=edges.map(i=>graph.edgeStyles?.[i]||{});
@@ -526,11 +600,11 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
       dir.value=styles.every(it=>it.direction===styles[0].direction)?styles[0].direction??'':'mixed';
       dir.onchange=()=>{record();edges.forEach(i=>setKey(edgeStyle(i),'direction',dir.value||undefined));renderList();inspect();commit();ins.querySelector('[data-edge-dir]')?.focus();};
       dir.setAttribute('aria-label','Ирмэгийн чиглэл');dir.dataset.edgeDir='';dirLabel.append(dir);ins.append(dirLabel);
-      if(graph.artboard)artboardEdgeControls(ins,shared(styles,'width'),shared(styles,'arrowhead'),(key,value,control)=>{
-        record(control);edges.forEach(i=>setKey(edgeStyle(i),key,value));commit();
-      });
       if(edges.length===1)field('Жин / ирмэгийн текст',styles[0].label,v=>setKey(edgeStyle(edges[0]),'label',v||undefined));
       color('Ирмэгийн өнгө',shared(styles,'color'),'#91a8be',v=>edges.forEach(i=>setKey(edgeStyle(i),'color',v)));
+      if(graph.artboard)artboardEdgeControls(more('edge'),shared(styles,'width'),shared(styles,'arrowhead'),(key,value,control)=>{
+        record(control);edges.forEach(i=>setKey(edgeStyle(i),key,value));commit();
+      });
     }
     const remove=button(total()>1?'Сонгосныг устгах':nodes.length?'Орой устгах':'Ирмэг устгах',removeSelected,'gs-danger');
     remove.disabled=nodes.length===graph.nodes.length;ins.append(remove);
@@ -551,7 +625,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
     }
     const designFrame=art?{...f,scaleStrokeWithTransform:true}:f;
     const sourceShapes=graph.shapes||[],previewShapes=art?sourceShapes.map(artboardShapePresentation):sourceShapes;
-    const {layer,handles}=studioShapeLayers(previewShapes,designFrame,selectedShape,shapePreview,camera.z,art?'var(--graph-art-ink)':'#bacddf');
+    const {layer,handles}=studioShapeLayers(previewShapes,designFrame,selectedShape,shapePreview,camera.z,art?'var(--graph-art-ink)':'var(--gs-shape-stroke)');
     const design=art?graph.nodes.map((n,i)=>artboardNodePoint(graph,i,forcePoint(n,i))):[];
     const pts=graph.shapesOnly?[]:graph.nodes.map((n,i)=>{const p=forcePoint(n,i),label=art?n.label:short(n.label,14);
       if(art){const d=design[i];return {...d,x:f.x+k*d.x,y:f.y+k*d.y,rx:d.rx*k,ry:d.ry*k,label};}
@@ -570,7 +644,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
       const s=graph.edgeStyles?.[i]||{},active=selectedEdges.has(i);
       const g=svg('g',{'data-edge':i,class:'gs-edge'+(active?' gs-active':'')});tip(g,edgeTitle(graph,i)+(s.label?' : '+s.label:''));
       if(art)g.setAttribute('transform',artTransform);
-      const shade=art?artboardColor(s.color,'var(--graph-art-ink)'):s.color||'#91a8be',width=s.width??1.6;
+      const shade=art?artboardColor(s.color,'var(--graph-art-ink)'):s.color||'var(--gs-edge-stroke)',width=s.width??1.6;
       const hit=svg('path',{d:route.d,class:'gs-edge-hit'}),body=svg('path',{d:route.d,class:'gs-edge-line',stroke:shade});
       if(art){hit.setAttribute('vector-effect','non-scaling-stroke');body.style.strokeWidth=active?width+2:width;}
       g.append(hit,body);
@@ -583,7 +657,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
       const {start,end}=edgeMode(graph,i);
       if(start)arrow(route.startTip,route.startAngle,'start');if(end)arrow(route.tip,route.angle,'end');content.append(g);
       if(s.label)textLabel(labels,s.label,(art?f.x+k*route.x:route.x)+(s.labelDx||0)*k,
-        (art?f.y+k*route.y:route.y)+(s.labelDy??-9)*k,art?shade:s.color||'#dae5ee',{'data-edge-label':i});
+        (art?f.y+k*route.y:route.y)+(s.labelDy??-9)*k,art?shade:s.color||'var(--gs-edge-text)',{'data-edge-label':i});
     });
     if(!graph.shapesOnly)graph.nodes.forEach((n,i)=>{
       const p=pts[i],active=selectedNodes.has(n.id)||first===n.id;
@@ -613,7 +687,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
           svg('path',{d:'M -3 0 H 3 V 4 H -3 Z M -2 0 V -2 A 2 2 0 0 1 2 -2 V 0',stroke:'#d4fce4',fill:'none','stroke-width':1.2}));
         g.append(mark);
       }
-      nodeLayer.append(g);if(n.annotation)textLabel(labels,n.annotation,p.x+(n.annotationDx||0)*k,p.y+(n.annotationDy??-35)*k,n.annotationColor||(art?'var(--graph-art-ink)':'#9fcad8'),{'data-note':n.id});
+      nodeLayer.append(g);if(n.annotation)textLabel(labels,n.annotation,p.x+(n.annotationDx||0)*k,p.y+(n.annotationDy??-35)*k,n.annotationColor||(art?'var(--graph-art-ink)':'var(--gs-edge-text)'),{'data-note':n.id});
     });
     figure.replaceChildren(paper,layer,frameLayer,content,nodeLayer,labels,handles);renderCamera();readCoordinates();
     releaseAll.hidden=!forceMode||!fixed.size;
@@ -792,6 +866,8 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   return {value({finishMotion=true}={}){if(finishMotion)finishForce();validate(graph);return clone(graph);},
     finishMotion:finishForce,replace(doc){validate(doc);if(forceMode)setForceMode(false);record();graph=clone(doc);clear();first=null;resetView();renderList();inspect();commit();say('Граф орууллаа.');},
     message:say,destroy(){disposed=true;cancelAnimationFrame(forceFrame);motion=null;setFullscreen(false,false);releaseSpace();
+      smallInspector.removeEventListener('change',onInspectorMedia);
+      document.removeEventListener('pointerdown',dismissPopovers,true);
       document.removeEventListener('keydown',historyKeys);
       document.removeEventListener('keydown',spaceDown);document.removeEventListener('keyup',spaceUp);
       window.removeEventListener('blur',releaseSpace);document.removeEventListener('visibilitychange',onVisibility);
@@ -801,7 +877,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
 export function openTutorialGraph(block, apply, opener) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=131',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=132',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
   const dialog=tag('dialog','gs-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
   const head=tag('header','gs-heading'),title=tag('div');
