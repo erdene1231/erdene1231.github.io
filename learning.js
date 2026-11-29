@@ -7,6 +7,7 @@ import {ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {avatarUrl} from './accounts.js?v=52';
 import {typeset,drawArticle} from './tutorials.js?v=113';
 import {view} from './tutorial-model.js?v=112';
+import {renderAdvancedRoadmap,roadmapNavigation} from './advanced-roadmap.js?v=114';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;};
 const button=(text,action,cls)=>{const x=el('button',text,cls);x.type='button';x.onclick=action;return x;};
@@ -71,12 +72,31 @@ export async function setupLearning(ctx) {
   tutorialStatusRefresh=refresh;refresh();box.append(status);if(!activityEnabled())box.append(button(en?'Mark this lesson as read':'Энэ хичээлийг уншсан гэж тэмдэглэх',()=>{store.set('tutorial',t.id,{...recordFor(t.id),readSections:t.sections.map((_,i)=>i)});refresh();}));
   CHECKS.forEach((key,i)=>{const label=el('label'),input=el('input');input.type='checkbox';input.dataset.tutorialCheck=key;input.checked=(recordFor(t.id).checks||[]).includes(key);input.onchange=()=>{const previous=recordFor(t.id),checks=new Set(previous.checks||[]);input.checked?checks.add(key):checks.delete(key);store.set('tutorial',t.id,{...previous,checks:[...checks]});refresh();};label.append(input,el('span',(en?checkEN:checkMN)[i]));box.append(label);});parent.append(box);
  }
- function renderPlan(){const root=$('study-plan-body');if(!root)return;root.replaceChildren();const state=store.get('plan',content.plan.id),summary=planSummary(),head=el('div',undefined,'learning-dashboard-head');head.append(el('div',summary.completed+' / 100 өдөр · '+summary.completed+'%','learning-count'));
+ function planLanguage(){const language=el('select');language.setAttribute('aria-label','Хөтөлбөрийн хэл / Course language');for(const [value,label]of [['mn','Монгол'],['en','English']]){const o=el('option',label);o.value=value;language.append(o);}language.value=planLang;language.onchange=()=>{planLang=language.value;try{localStorage.setItem('erdene:plan-language',planLang);}catch{}renderPlan();$('study-plan-body').querySelector('[data-plan-language]')?.focus({preventScroll:true});};language.dataset.planLanguage='';return language;}
+ let advancedState;
+ function renderPlan(){const root=$('study-plan-body');if(!root)return;
+  const advanced=location.hash==='#plan/advanced';$('plan-course-header').hidden=$('plan-course-intro').hidden=advanced;
+  if(advanced){
+   const problems=index();
+   if(advancedState?.topics===topics&&advancedState?.problems===problems&&advancedState?.lang===planLang&&root.firstElementChild?.matches('.advanced-roadmap'))return;
+   const entering=!root.firstElementChild?.matches('.advanced-roadmap'),focused=document.activeElement;
+   const keepLanguage=root.contains(focused)&&focused.matches('[data-plan-language]');
+   const keepHeading=root.contains(focused)&&focused.matches('#advanced-roadmap-title');
+   const keepLink=root.contains(focused)&&focused.matches('a')?focused.hash:null;
+   const language=planLanguage();root.replaceChildren(renderAdvancedRoadmap({lang:planLang,language,tutorials:topics,problems,openProblem:open}));
+   advancedState={topics,problems,lang:planLang};
+   if(entering||keepHeading)root.querySelector('h2').focus({preventScroll:true});
+   else if(keepLanguage)language.focus({preventScroll:true});
+   else if(keepLink)[...root.querySelectorAll('a')].find(a=>a.hash===keepLink)?.focus({preventScroll:true});
+   return;
+  }
+  advancedState=null;root.replaceChildren();const state=store.get('plan',content.plan.id),summary=planSummary(),head=el('div',undefined,'learning-dashboard-head');head.append(el('div',summary.completed+' / 100 өдөр · '+summary.completed+'%','learning-count'));
   if(!state.startedAt)head.append(button('Төлөвлөгөөг эхлүүлэх',()=>{store.set('plan',content.plan.id,{startedAt:new Date().toISOString(),currentDay:1,paused:false,dayChecks:{},completedDays:[]});location.hash='#plan/1';},'primary'));
   else head.append(link('Өдөр '+(state.currentDay||1)+'-өөс үргэлжлүүлэх','#plan/'+(state.currentDay||1)),button(state.paused?'Үргэлжлүүлэх':'Түр завсарлах',()=>store.set('plan',content.plan.id,{...state,paused:!state.paused})));
-  const bar=el('progress');bar.max=100;bar.value=summary.completed;bar.setAttribute('aria-label','100 өдрийн ахиц');head.append(bar);const language=el('select');language.setAttribute('aria-label','Хөтөлбөрийн хэл / Course language');for(const [value,label]of [['mn','Монгол'],['en','English']]){const o=el('option',label);o.value=value;language.append(o);}language.value=planLang;language.onchange=()=>{planLang=language.value;try{localStorage.setItem('erdene:plan-language',planLang);}catch{}renderPlan();};head.append(language);root.append(head,el('p',planLang==='en'?'100 days means 100 study steps, not a promise of mastery in 100 calendar days. Use one core exercise, review honestly and continue at your pace.':'100 өдөр нь100 суралцах алхам; календарийн100 хоногт бүгдийг эзэмшинэ гэсэн амлалт биш. Нэг үндсэн дасгалаа чанартай хийж, давталтаа гүйцээгээд өөрийн хурдаар үргэлжлүүлээрэй.','muted'));
+  const bar=el('progress');bar.max=100;bar.value=summary.completed;bar.setAttribute('aria-label','100 өдрийн ахиц');head.append(bar);head.append(planLanguage());root.append(head,el('p',planLang==='en'?'100 days means 100 study steps, not a promise of mastery in 100 calendar days. Use one core exercise, review honestly and continue at your pace.':'100 өдөр нь100 суралцах алхам; календарийн100 хоногт бүгдийг эзэмшинэ гэсэн амлалт биш. Нэг үндсэн дасгалаа чанартай хийж, давталтаа гүйцээгээд өөрийн хурдаар үргэлжлүүлээрэй.','muted'));
   if(summary.missing)root.append(el('p','Зарим өдрийн бодлого санд хараахан идэвхжээгүй байна. Бэлэн өдрүүдээр эхэлж болно.','learning-note'));
   const match=location.hash.match(/^#plan\/(\d+)$/);if(match){const day=content.plan.days.find(d=>d.day===Number(match[1]));if(day){renderDay(day,root,state);void typeset([root]).catch(()=>{});}else root.append(el('p','Өдөр олдсонгүй.'));return;}
+  root.prepend(roadmapNavigation(planLang,'course'));
   const groups=el('div',undefined,'plan-phases');for(let phase=1;phase<=10;phase++){const days=content.plan.days.filter(d=>d.phase===phase),section=el('section',undefined,'plan-phase');section.append(el('p','ШАТ '+phase,'eyebrow'),el('h3',planLang==='en'?days[0].phaseNameEn||days[0].phaseName:days[0].phaseName));const list=el('div',undefined,'plan-day-list');for(const day of days){const complete=summary.values[day.day-1].complete,a=link((complete?'✓ ':'')+'Өдөр '+day.day+' · '+(planLang==='en'?day.titleEn||day.title:day.title),'#plan/'+day.day);a.className='plan-day'+(complete?' completed':'');list.append(a);}section.append(list);groups.append(section);}root.append(groups);
  }
  function renderDay(day,parent,state){const status=dayState(day),article=el('article',undefined,'plan-detail');article.append(link('← Бүх 100 өдөр','#plan'),el('p','ӨДӨР '+day.day+' · '+day.phaseName,'eyebrow'),el('h3',planLang==='en'?day.titleEn||day.title:day.title),el('p',planLang==='en'?day.goalEn||day.goal:day.goal,'tutorial-lead'),el('p','Тооцоолсон хугацаа: '+day.minutes+' минут · Өөрийн хурдаар үргэлжлүүлж болно.','muted'));
