@@ -79,3 +79,10 @@ main:has(>#admin-tutorials:not([hidden])) {max-width:1510px;padding-inline:clamp
  body:has(#admin-tutorials:not([hidden]))>.site-nav a {flex:none}
  .ts-header {padding-block:14px 18px}.ts-header .ts-kicker{margin-top:12px}
 }
+
+/* Match the site's dark workspace without changing the light studio masthead. */
+html[data-theme=dark] .ts-header {background:var(--dark-surface);color:var(--ink);border:1px solid var(--line);border-bottom:0}
+html[data-theme=dark] .ts-header::after {background:repeating-linear-gradient(135deg,transparent 0 17px,var(--line) 17px 18px,transparent 18px 48px);opacity:.65}
+html[data-theme=dark] .ts-header :is(.ts-breadcrumb,p:last-child) {color:var(--muted)}
+html[data-theme=dark] .ts-header .ts-kicker {color:var(--green)}
+html[data-theme=dark] .ts-outline-list button[aria-current] {background:var(--dark-control);border-color:var(--line)}

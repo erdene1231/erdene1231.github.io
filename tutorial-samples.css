@@ -9,13 +9,13 @@
  --sample-output:#278263;
 }
 html[data-theme=dark] {
- --sample-surface:#19242d;
- --sample-header:#202e39;
- --sample-border:#394955;
- --sample-ink:#e2eaf1;
- --sample-muted:#acbac7;
+ --sample-surface:var(--dark-surface,#17222e);
+ --sample-header:var(--dark-control,#21303e);
+ --sample-border:var(--line,#304151);
+ --sample-ink:var(--ink,#f0f5f8);
+ --sample-muted:var(--muted,#b3c3cf);
  --sample-input:#85baf0;
- --sample-output:#7bceae;
+ --sample-output:var(--green,#abf1c8);
 }
 .tutorial-samples {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:22px 0;align-items:start;}
 .tutorial-sample-panel {min-width:0;margin:22px 0;border:1px solid var(--sample-border);border-radius:12px;overflow:hidden;background:var(--sample-surface);color:var(--sample-ink);}
