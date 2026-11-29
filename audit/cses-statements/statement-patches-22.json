@@ -1,0 +1,1538 @@
+[
+  {
+    "id": "cses-1648",
+    "number": 397,
+    "ref": "1648",
+    "title": "Dynamic Range Sum Queries",
+    "source_url": "https://cses.fi/problemset/task/1648",
+    "source_html_sha256": "49eeb3a6a72769eda15193abe78f82baa6d2d0bd66823e7fea5e0129343c813a",
+    "statement": {
+      "id": "statement-cses-1648",
+      "levelKey": "beginner",
+      "order": 397,
+      "category": "Problem statement",
+      "title": "Завсрын нийлбэр: цэгэн шинэчлэлт",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ бүхэл тоотой массив дээр $q$ үйлдлийг өгсөн дарааллаар гүйцэтгэ. Нэгдүгээр төрлийн үйлдэл $k$ дугаар элементийн утгыг $u$-гаар солино. Хоёрдугаар төрлийн үйлдэл $a$-аас $b$ хүртэлх бүх элементийн одоогийн утгын нийлбэрийг асууна. Завсрын хоёр зах багтана."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын хэмжээ $n$, үйлдлийн тоо $q$ өгөгдөнө. Хоёр дахь мөрөнд анхны утгууд $x_1,x_2,\\ldots,x_n$ байна. Дараагийн $q$ мөр бүр $1\\ k\\ u$ эсвэл $2\\ a\\ b$ хэлбэртэй. Байрлалыг $1$-ээс дугаарлана."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёрдугаар төрлийн үйлдэл бүрийн нийлбэрийг асуусан дарааллаар нь тус тусын мөрөнд хэвлэ. Нэгдүгээр төрлийн үйлдэлд хариу хэвлэхгүй."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le x_i,u\\le10^9$, $1\\le k\\le n$, $1\\le a\\le b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 4\n3 2 4 5 1 1 5 3\n2 1 4\n2 5 6\n1 3 1\n2 1 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "14\n2\n11\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Dynamic Range Sum Queries",
+                  "href": "https://cses.fi/problemset/task/1648"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Dynamic Range Sum Queries",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Process $q$ operations on an array of $n$ integers in the given order. A type-1 operation replaces the value at position $k$ with $u$. A type-2 operation asks for the sum of the current values from position $a$ through position $b$, including both endpoints."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line contains the array length $n$ and the number of operations $q$. The second line contains the initial values $x_1,x_2,\\ldots,x_n$. Each of the next $q$ lines has the form $1\\ k\\ u$ or $2\\ a\\ b$. Positions are numbered from $1$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the sum for each type-2 operation, in query order, one per line. Do not print a result for type 1."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le x_i,u\\le10^9$, $1\\le k\\le n$, $1\\le a\\le b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 4\n3 2 4 5 1 1 5 3\n2 1 4\n2 5 6\n1 3 1\n2 1 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "14\n2\n11\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Dynamic Range Sum Queries",
+                      "href": "https://cses.fi/problemset/task/1648"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1648",
+      "sourceSha256": "49eeb3a6a72769eda15193abe78f82baa6d2d0bd66823e7fea5e0129343c813a",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1649",
+    "number": 398,
+    "ref": "1649",
+    "title": "Dynamic Range Minimum Queries",
+    "source_url": "https://cses.fi/problemset/task/1649",
+    "source_html_sha256": "73e6bb527a80f3001c2bd4361861ca4ce753fb0a669514b608acaa1d3912dea7",
+    "statement": {
+      "id": "statement-cses-1649",
+      "levelKey": "beginner",
+      "order": 398,
+      "category": "Problem statement",
+      "title": "Завсрын минимум: цэгэн шинэчлэлт",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ бүхэл тоотой массив дээр $q$ үйлдлийг өгсөн дарааллаар гүйцэтгэ. Нэгдүгээр төрлийн үйлдэл $k$ дугаар элементийн утгыг $u$-гаар солино. Хоёрдугаар төрлийн үйлдэл $a$-аас $b$ хүртэлх элементүүдийн дундаас одоогийн хамгийн бага утгыг асууна. Завсрын хоёр зах багтана."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын хэмжээ $n$, үйлдлийн тоо $q$ өгөгдөнө. Хоёр дахь мөрөнд анхны утгууд $x_1,x_2,\\ldots,x_n$ байна. Дараагийн $q$ мөр бүр $1\\ k\\ u$ эсвэл $2\\ a\\ b$ хэлбэртэй. Байрлалыг $1$-ээс дугаарлана."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёрдугаар төрлийн үйлдэл бүрийн хамгийн бага утгыг асуусан дарааллаар нь тус тусын мөрөнд хэвлэ. Нэгдүгээр төрлийн үйлдэлд хариу хэвлэхгүй."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le x_i,u\\le10^9$, $1\\le k\\le n$, $1\\le a\\le b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 4\n3 2 4 5 1 1 5 3\n2 1 4\n2 5 6\n1 2 3\n2 1 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2\n1\n3\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Dynamic Range Minimum Queries",
+                  "href": "https://cses.fi/problemset/task/1649"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Dynamic Range Minimum Queries",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "An array of $n$ integers is given. Process $q$ operations in order. A type-1 operation assigns $u$ to position $k$. A type-2 operation asks for the smallest current value from position $a$ through position $b$, with both endpoints included."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line contains the array length $n$ and the number of operations $q$. The second line contains the initial values $x_1,x_2,\\ldots,x_n$. Each of the next $q$ lines is $1\\ k\\ u$ or $2\\ a\\ b$. Positions are numbered from $1$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each type-2 operation, print the minimum value, one answer per line in query order. Print nothing for type 1."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le x_i,u\\le10^9$, $1\\le k\\le n$, $1\\le a\\le b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 4\n3 2 4 5 1 1 5 3\n2 1 4\n2 5 6\n1 2 3\n2 1 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2\n1\n3\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Dynamic Range Minimum Queries",
+                      "href": "https://cses.fi/problemset/task/1649"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1649",
+      "sourceSha256": "73e6bb527a80f3001c2bd4361861ca4ce753fb0a669514b608acaa1d3912dea7",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1650",
+    "number": 399,
+    "ref": "1650",
+    "title": "Range Xor Queries",
+    "source_url": "https://cses.fi/problemset/task/1650",
+    "source_html_sha256": "a0ec8e88f97201e14204c20d8deec32aee374c5b27d8b3fab50df6f6372399db",
+    "statement": {
+      "id": "statement-cses-1650",
+      "levelKey": "beginner",
+      "order": 399,
+      "category": "Problem statement",
+      "title": "Завсрын XOR асуулгууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ бүхэл тоотой массив өгөгдөнө. Асуулга бүрд $a$-аас $b$ хүртэлх утгуудын битийн XOR буюу $x_a\\oplus x_{a+1}\\oplus\\cdots\\oplus x_b$-ийг ол. Асуулгууд массивыг өөрчлөхгүй."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын хэмжээ $n$, асуулгын тоо $q$ өгөгдөнө. Хоёр дахь мөрийн $n$ бүхэл тоо нь $x_1,x_2,\\ldots,x_n$. Дараагийн $q$ мөр бүрд завсрын хоёр зах $a$, $b$ өгөгдөнө. Байрлалыг $1$-ээс дугаарлана."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Асуулга бүрийн XOR утгыг өгсөн дарааллаар нь тус тусын мөрөнд хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le x_i\\le10^9$, $1\\le a\\le b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 4\n3 2 4 5 1 1 5 3\n2 4\n5 6\n1 8\n3 3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n0\n6\n4\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Range Xor Queries",
+                  "href": "https://cses.fi/problemset/task/1650"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Range Xor Queries",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each query on the given array, compute the bitwise XOR of positions $a$ through $b$: $x_a\\oplus x_{a+1}\\oplus\\cdots\\oplus x_b$. Queries do not modify the array."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$ and the query count $q$. The second line holds $x_1,x_2,\\ldots,x_n$. Each of the next $q$ lines gives two integers $a$ and $b$, the inclusive endpoints of a range. Positions are numbered from $1$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the XOR result for each query in input order, one per line."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le x_i\\le10^9$, $1\\le a\\le b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 4\n3 2 4 5 1 1 5 3\n2 4\n5 6\n1 8\n3 3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n0\n6\n4\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Range Xor Queries",
+                      "href": "https://cses.fi/problemset/task/1650"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1650",
+      "sourceSha256": "a0ec8e88f97201e14204c20d8deec32aee374c5b27d8b3fab50df6f6372399db",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1651",
+    "number": 400,
+    "ref": "1651",
+    "title": "Range Update Queries",
+    "source_url": "https://cses.fi/problemset/task/1651",
+    "source_html_sha256": "28448b98060b613f43e544f43a5d0ab3afd06c413c568ed7f7f2779741164947",
+    "statement": {
+      "id": "statement-cses-1651",
+      "levelKey": "beginner",
+      "order": 400,
+      "category": "Problem statement",
+      "title": "Завсарт нэмэх, цэгийн утга асуух",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ бүхэл тоотой массив дээр $q$ үйлдлийг өгсөн дарааллаар гүйцэтгэ. Нэгдүгээр төрлийн үйлдэл $a$-аас $b$ хүртэлх элемент бүрийн утга дээр $u$-г нэмнэ. Хоёр зах хоёулаа завсарт багтана. Хоёрдугаар төрлийн үйлдэл $k$ дугаар элементийн одоогийн утгыг асууна."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын хэмжээ $n$, үйлдлийн тоо $q$ өгөгдөнө. Хоёр дахь мөрөнд анхны утгууд $x_1,x_2,\\ldots,x_n$ байна. Дараагийн $q$ мөр бүр $1\\ a\\ b\\ u$ эсвэл $2\\ k$ хэлбэртэй. Байрлалыг $1$-ээс дугаарлана."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёрдугаар төрлийн үйлдэл бүрд $k$ дугаар элементийн тухайн үеийн утгыг нэг мөрөнд хэвлэ. Хариуг асуусан дарааллаар өг. Нэгдүгээр төрлийн үйлдэлд хариу хэвлэхгүй."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le x_i,u\\le10^9$, $1\\le k\\le n$, $1\\le a\\le b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 3\n3 2 4 5 1 1 5 3\n2 4\n1 2 5 1\n2 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n6\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Range Update Queries",
+                  "href": "https://cses.fi/problemset/task/1651"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Range Update Queries",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Process $q$ operations on an array of $n$ integers. A type-1 operation adds $u$ to every position from $a$ through $b$, including both endpoints. A type-2 operation asks for the current value at position $k$. Apply the operations in the order given."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line contains the array length $n$ and operation count $q$. The second line contains the initial values $x_1,x_2,\\ldots,x_n$. Each of the next $q$ lines has the form $1\\ a\\ b\\ u$ or $2\\ k$. Positions are numbered from $1$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the current value at position $k$ for each type-2 operation, one per line in query order. Print nothing for type 1."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,q\\le2\\cdot10^5$, $1\\le x_i,u\\le10^9$, $1\\le k\\le n$, $1\\le a\\le b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 3\n3 2 4 5 1 1 5 3\n2 4\n1 2 5 1\n2 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n6\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Range Update Queries",
+                      "href": "https://cses.fi/problemset/task/1651"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1651",
+      "sourceSha256": "28448b98060b613f43e544f43a5d0ab3afd06c413c568ed7f7f2779741164947",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1652",
+    "number": 401,
+    "ref": "1652",
+    "title": "Forest Queries",
+    "source_url": "https://cses.fi/problemset/task/1652",
+    "source_html_sha256": "a3c2c0be5b817b52c3235b022e985ac589ed09a8b61d9df7ef8114cf081386a1",
+    "statement": {
+      "id": "statement-cses-1652",
+      "levelKey": "beginner",
+      "order": 401,
+      "category": "Problem statement",
+      "title": "Ойн тэгш өнцөгт дэх модны тоо",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ойн зураг нь $n\\times n$ хэмжээтэй хүснэгт. Нүд бүр хоосон эсвэл нэг модтой. Координатыг мөр, багана гэсэн дарааллаар бичнэ. Зүүн дээд нүд $(1,1)$, баруун доод нүд $(n,n)$. Асуулга бүрд өгсөн тэгш өнцөгтийн доторх болон зах дээрх бүх модыг тоол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хүснэгтийн хэмжээ $n$, асуулгын тоо $q$ өгөгдөнө. Дараагийн $n$ мөр тус бүр $n$ тэмдэгттэй: $\\mathtt{.}$ нь хоосон нүд, $\\mathtt{*}$ нь модтой нүд. Үүний дараах $q$ мөр тус бүрийн $y_1,x_1,y_2,x_2$ нь тэгш өнцөгтийн зүүн дээд ба баруун доод нүдний координат. Энд $y$ нь мөр, $x$ нь баганын дугаар."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Асуулга бүрийн тэгш өнцөгт дэх модны тоог өгсөн дарааллаар нь тус тусын мөрөнд хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le1000$, $1\\le q\\le2\\cdot10^5$, $1\\le y_1\\le y_2\\le n$, $1\\le x_1\\le x_2\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 3\n.*..\n*.**\n**..\n****\n2 2 3 4\n3 1 3 1\n1 1 2 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n1\n2\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Forest Queries",
+                  "href": "https://cses.fi/problemset/task/1652"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Forest Queries",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A forest map is an $n\\times n$ grid. Each cell is empty or contains one tree. Coordinates are written as row, then column: the top-left cell is $(1,1)$ and the bottom-right cell is $(n,n)$. For each query, count the trees in the specified rectangle, including its boundary cells."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the grid size $n$ and query count $q$. The next $n$ lines contain $n$ characters each: $\\mathtt{.}$ marks an empty cell and $\\mathtt{*}$ marks a tree. Each of the final $q$ lines gives $y_1,x_1,y_2,x_2$, the coordinates of the top-left and bottom-right cells of the rectangle. Here $y$ is a row and $x$ is a column."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the tree count for each rectangle in query order, one per line."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le1000$, $1\\le q\\le2\\cdot10^5$, $1\\le y_1\\le y_2\\le n$, $1\\le x_1\\le x_2\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 3\n.*..\n*.**\n**..\n****\n2 2 3 4\n3 1 3 1\n1 1 2 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n1\n2\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Forest Queries",
+                      "href": "https://cses.fi/problemset/task/1652"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1652",
+      "sourceSha256": "a3c2c0be5b817b52c3235b022e985ac589ed09a8b61d9df7ef8114cf081386a1",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1143",
+    "number": 402,
+    "ref": "1143",
+    "title": "Hotel Queries",
+    "source_url": "https://cses.fi/problemset/task/1143",
+    "source_html_sha256": "20588e141dae3c838ea558d52756ec626bf9c6dac931290aed540f647371304a",
+    "statement": {
+      "id": "statement-cses-1143",
+      "levelKey": "beginner",
+      "order": 402,
+      "category": "Problem statement",
+      "title": "Зочид буудлын өрөө хуваарилах",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Гудамж дагуу $1$-ээс $n$ хүртэл дугаарласан зочид буудлууд байна. Бүлэг бүр хүссэн тооны өрөөгөө нэг л буудлаас авна. Бүлгүүдийг ирсэн дарааллаар нь авч үзээд, хангалттай сул өрөөтэй хамгийн бага дугаартай буудлыг сонго. Сонгосон буудлын сул өрөөний тоог бүлгийн авсан өрөөний тоогоор хорогдуул. Аль ч буудал хүрэлцэхгүй бол тухайн бүлэгт өрөө өгөхгүй."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд буудлын тоо $n$, бүлгийн тоо $m$ өгөгдөнө. Хоёр дахь мөрийн $h_1,h_2,\\ldots,h_n$ нь буудал тус бүрийн анхны сул өрөөний тоо. Сүүлийн мөрийн $r_1,r_2,\\ldots,r_m$ нь ирэх дарааллаараа бүлэг тус бүрийн хүссэн өрөөний тоо."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Бүлэг тус бүрд оноосон буудлын дугаарыг ирсэн дарааллаар нь нэг мөрөнд зайгаар тусгаарлан хэвлэ. Өрөө олдоогүй бүлэгт $0$ хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,m\\le2\\cdot10^5$, $1\\le h_i\\le10^9$, $1\\le r_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 5\n3 2 4 1 5 5 2 6\n4 4 7 1 1\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 5 0 1 1\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Hotel Queries",
+                  "href": "https://cses.fi/problemset/task/1143"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Hotel Queries",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The hotels on a street are numbered from $1$ to $n$. Each group needs all its rooms in the same hotel. For each group, in arrival order, choose the lowest-numbered hotel with enough rooms currently free. Subtract the requested rooms from that hotel. If no single hotel has enough rooms, leave the group unassigned."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of hotels $n$ and groups $m$. The second line contains $h_1,h_2,\\ldots,h_n$, the initial free room counts. The last line contains $r_1,r_2,\\ldots,r_m$, the room requirements in arrival order."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the assigned hotel numbers in arrival order on one line, separated by spaces. Use $0$ for any unassigned group."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,m\\le2\\cdot10^5$, $1\\le h_i\\le10^9$, $1\\le r_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 5\n3 2 4 1 5 5 2 6\n4 4 7 1 1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 5 0 1 1\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Hotel Queries",
+                      "href": "https://cses.fi/problemset/task/1143"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1143",
+      "sourceSha256": "20588e141dae3c838ea558d52756ec626bf9c6dac931290aed540f647371304a",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
