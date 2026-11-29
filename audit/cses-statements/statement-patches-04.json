@@ -1,0 +1,1458 @@
+[
+  {
+    "id": "cses-1097",
+    "number": 81,
+    "ref": "1097",
+    "title": "Removal Game",
+    "source_url": "https://cses.fi/problemset/task/1097",
+    "source_html_sha256": "3cdac0f9a87df4ef7e1c76a900417e3a4e811f8538c41ba4be9d2d3b1e5c031f",
+    "statement": {
+      "id": "statement-cses-1097",
+      "levelKey": "beginner",
+      "order": 81,
+      "category": "Problem statement",
+      "title": "Хоёр үзүүрээс тоо авах",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёр тоглогч $n$ тоотой жагсаалтаас ээлжлэн нэг тоо авна. Ээлж ирэхэд үлдсэн жагсаалтын эхний эсвэл сүүлийн тоог авч, тэр утгыг өөрийн оноонд нэмнэ. Жагсаалт хоосрох хүртэл тоглоно. Тоглогч бүр өөрийн нийлбэр оноог хамгийн их байлгахыг зорино. Хоёулаа оновчтой тогловол эхний тоглогч хэдэн оноо авахыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд жагсаалтын урт $n$, дараагийн мөрөнд $x_1,x_2,\\ldots,x_n$ гэсэн $n$ бүхэл тоо дарааллаараа өгөгдөнө."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёр тал оновчтой тоглох үед эхэлсэн тоглогчийн авч чадах хамгийн их оноог хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n \\le 5000$ ба $-10^9 \\le x_i \\le 10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n4 5 1 3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Removal Game",
+                  "href": "https://cses.fi/problemset/task/1097"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Removal Game",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Two players alternate turns on a list of $n$ integers. On your turn, take the first or last remaining integer and add its value to your own score. The game ends when the list is empty. Each player aims to maximize their own total. Find what the first player can score against an optimal opponent."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The list length $n$ is on the first line. The second line gives the $n$ integers $x_1,x_2,\\ldots,x_n$ in order."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Output the largest score the starting player can secure when both players play optimally."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n \\le 5000$ and $-10^9 \\le x_i \\le 10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n4 5 1 3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Removal Game",
+                      "href": "https://cses.fi/problemset/task/1097"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1097",
+      "sourceSha256": "3cdac0f9a87df4ef7e1c76a900417e3a4e811f8538c41ba4be9d2d3b1e5c031f",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1624",
+    "number": 82,
+    "ref": "1624",
+    "title": "Chessboard and Queens",
+    "source_url": "https://cses.fi/problemset/task/1624",
+    "source_html_sha256": "3a3504698507883b33a46d1317c8eb281de46b428075cbde8ba5e5fbb79ba0d3",
+    "statement": {
+      "id": "statement-cses-1624",
+      "levelKey": "beginner",
+      "order": 82,
+      "category": "Problem statement",
+      "title": "Шатрын хөлөг ба бэрсүүд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$8\\times8$ шатрын хөлгийн сул нүднүүдэд найман бэрс байрлуулна. Хоёр бэрс нэг мөр, нэг багана эсвэл нэг диагональ дээр байвал бие биеэ иднэ. Хориглосон нүдэнд бэрс тавихгүй, гэхдээ тийм нүд нь бэрсийн идэх замыг хаахгүй. Бие биеэ идэхгүй байршлын тоог ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Нийт найман мөр өгөгдөнө. Мөр бүр найман тэмдэгттэй бөгөөд сул нүдийг цэг (.), хориглосон нүдийг од (*) тэмдгээр өгнө."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Шаардлага хангасан байрлуулалтын тоог нэг бүхэл тоогоор хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хөлөг $8\\times8$ хэмжээтэй; байрлуулах бэрсийн тоо $8$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "........\n........\n..*.....\n........\n........\n.....**.\n...*....\n........\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "65\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Chessboard and Queens",
+                  "href": "https://cses.fi/problemset/task/1624"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Chessboard and Queens",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Place eight queens on free squares of an $8\\times8$ chessboard. Two queens attack whenever they share a row, column or diagonal. A reserved square cannot hold a queen, but it does not block any attack. Count the placements in which no pair attacks."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Read eight lines of eight characters each. A dot (.) marks a free square and an asterisk (*) marks a reserved square."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Output the number of valid placements as one integer."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The board is $8\\times8$ and you must place exactly $8$ queens."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "........\n........\n..*.....\n........\n........\n.....**.\n...*....\n........\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "65\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Chessboard and Queens",
+                      "href": "https://cses.fi/problemset/task/1624"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1624",
+      "sourceSha256": "3a3504698507883b33a46d1317c8eb281de46b428075cbde8ba5e5fbb79ba0d3",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2431",
+    "number": 83,
+    "ref": "2431",
+    "title": "Digit Queries",
+    "source_url": "https://cses.fi/problemset/task/2431",
+    "source_html_sha256": "02bd8e0774a2207fe48dce5ab9d4647cbbf47fd9bed955b703e00be2179ed6a9",
+    "statement": {
+      "id": "statement-cses-2431",
+      "levelKey": "beginner",
+      "order": 83,
+      "category": "Problem statement",
+      "title": "Цифрийн асуултууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эерэг бүхэл тоонуудыг $1$-ээс эхлэн өсөх дарааллаар, аравтын бичлэгээр, хооронд нь зайгүй залгаж хязгааргүй тэмдэгт мөр үүсгэнэ. Жишээлбэл, эхлэл нь 12345678910111213… байна. Асуулт бүрд $k$-р байрлалд ямар цифр байгааг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд асуултын тоо $q$. Дараагийн $q$ мөр тус бүрд нэг байрлал $k$ өгөгдөнө. Байрлал $1$-ээс эхэлнэ."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Олсон цифр бүрийг асуултын дарааллаар, тусдаа мөрөнд хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le q \\le 1000$ ба $1 \\le k \\le 10^{18}$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n7\n19\n12\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "7\n4\n1\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Digit Queries",
+                  "href": "https://cses.fi/problemset/task/2431"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Digit Queries",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Glue together the decimal forms of the positive integers from $1$ upward without separators. The resulting infinite string starts 12345678910111213… . For each query, find the digit at position $k$."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the query count $q$. Each of the next $q$ lines gives a position $k$, numbered starting at $1$."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the requested digits in query order, one per line."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le q \\le 1000$ and $1 \\le k \\le 10^{18}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n7\n19\n12\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "7\n4\n1\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Digit Queries",
+                      "href": "https://cses.fi/problemset/task/2431"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2431",
+      "sourceSha256": "02bd8e0774a2207fe48dce5ab9d4647cbbf47fd9bed955b703e00be2179ed6a9",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2217",
+    "number": 84,
+    "ref": "2217",
+    "title": "Collecting Numbers II",
+    "source_url": "https://cses.fi/problemset/task/2217",
+    "source_html_sha256": "5a08dbeb2a17d0c8ff21c1756667fd699b3bbf87e9397474af6941583902a05b",
+    "statement": {
+      "id": "statement-cses-2217",
+      "levelKey": "beginner",
+      "order": 84,
+      "category": "Problem statement",
+      "title": "Дугааруудыг цуглуулах II",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Массивт $1$-ээс $n$ хүртэлх тоо бүр яг нэг удаа байна. Тоонуудыг $1,2,\\ldots,n$ дарааллаар цуглуулна. Нэг тойрогт массиваар зүүнээс баруун тийш явахдаа хараахан аваагүй хамгийн бага тоотой таарвал авна. Баруун үзүүрт хүрэхэд тоо үлдсэн бол дараагийн тойргийг зүүнээс эхлүүлнэ. Массивын байрлалуудыг солих $m$ үйлдлийг өгсөн дарааллаар хийж, солилт бүрийн дараа тухайн массивыг цуглуулахад хэдэн тойрог орохыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд $n$ ба $m$. Хоёр дахь мөрөнд массивын $x_1,x_2,\\ldots,x_n$ утгууд. Дараагийн $m$ мөр бүрд $a$, $b$ гэсэн хоёр байрлал өгөгдөнө. Тэр хоёр байрлалын утгыг сольно. Солилт бүр өмнөх солилтын үр дүн дээр хийгдэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Солилт бүрийн дараах тойргийн тоог дарааллаар нь хэвлэ. Нийт $m$ хариу тус тусдаа мөрөнд байна."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n,m \\le 2\\cdot10^5$ ба $1 \\le a,b \\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 3\n4 2 1 5 3\n2 3\n1 5\n2 3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2\n3\n4\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Collecting Numbers II",
+                  "href": "https://cses.fi/problemset/task/2217"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Collecting Numbers II",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The array contains each integer from $1$ through $n$ exactly once. Collect the values in the order $1,2,\\ldots,n$. In each round, scan from left to right and take a value when it is the smallest one still needed. If some values remain at the right end, begin the next round at the left end. Apply the $m$ swaps in the given order. After each, report how many rounds the current array would take."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives $n$ and $m$. The second gives the array $x_1,x_2,\\ldots,x_n$. Each of the next $m$ lines gives indices $a$ and $b$ to swap. Every swap changes the array for the following operations."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Output the number of rounds after each swap, for $m$ answers in order on separate lines."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n,m \\le 2\\cdot10^5$ and $1 \\le a,b \\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 3\n4 2 1 5 3\n2 3\n1 5\n2 3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2\n3\n4\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Collecting Numbers II",
+                      "href": "https://cses.fi/problemset/task/2217"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2217",
+      "sourceSha256": "5a08dbeb2a17d0c8ff21c1756667fd699b3bbf87e9397474af6941583902a05b",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1623",
+    "number": 85,
+    "ref": "1623",
+    "title": "Apple Division",
+    "source_url": "https://cses.fi/problemset/task/1623",
+    "source_html_sha256": "4854c3783761a6fb52419346d61f52e520c9c9c5bc19a11bd8b315112d24a623",
+    "statement": {
+      "id": "statement-cses-1623",
+      "levelKey": "beginner",
+      "order": 85,
+      "category": "Problem statement",
+      "title": "Алимыг хоёр бүлэгт хуваах",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Жин нь мэдэгдэж байгаа $n$ алимыг хоёр бүлэгт хуваарил. Алим бүр яг нэг бүлэгт орно. Хоёр бүлгийн нийт жингүүдийн ялгаврын абсолют утгыг аль болох бага болго."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд алимны тоо $n$. Дараагийн мөрөнд алим бүрийн жин $p_1,p_2,\\ldots,p_n$ өгөгдөнө."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёр бүлгийн нийт жингийн хамгийн бага зөрүүг хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n \\le 20$ ба $1 \\le p_i \\le 10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n3 2 7 4 1\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1\n"
+            },
+            {
+              "type": "p",
+              "text": "Жишээний тайлбар: $2$, $3$, $4$ жинтэй алимыг нэг бүлэгт хийвэл нийт $9$ болно. Үлдсэн $1$, $7$ жинтэй алимны нийлбэр $8$. Иймд зөрүү $1$."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Apple Division",
+                  "href": "https://cses.fi/problemset/task/1623"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Apple Division",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Assign the $n$ apples to two groups. Each apple belongs to exactly one group. Minimize the absolute difference between the sums of the weights in the two groups."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line is the apple count $n$. The next line lists their weights $p_1,p_2,\\ldots,p_n$."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Output the smallest possible difference between the group totals."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n \\le 20$ and $1 \\le p_i \\le 10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n3 2 7 4 1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "In the example, weights $2$, $3$ and $4$ form a group totaling $9$. The remaining weights $1$ and $7$ total $8$, for a difference of $1$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Apple Division",
+                      "href": "https://cses.fi/problemset/task/1623"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1623",
+      "sourceSha256": "4854c3783761a6fb52419346d61f52e520c9c9c5bc19a11bd8b315112d24a623",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "task-95",
+    "number": 95,
+    "ref": "1620",
+    "title": "Factory Machines",
+    "source_url": "https://cses.fi/problemset/task/1620",
+    "source_html_sha256": "749bebded4e795a410d2284dedc245fe77e773123938ba767a21cdd029cbfc42",
+    "statement": {
+      "id": "statement-task-95",
+      "levelKey": "beginner",
+      "order": 95,
+      "category": "Problem statement",
+      "title": "Үйлдвэрийн машинууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Үйлдвэрт $n$ машин ажилладаг. $i$-р машин нэг бүтээгдэхүүнийг $k_i$ секундэд хийнэ. Машинууд бие биеэсээ хамааралгүйгээр зэрэг ажиллаж болох бөгөөд ажиллах хуваарийг чөлөөтэй сонгоно. Нийт $t$ бүтээгдэхүүн хийж дуусгах хамгийн богино хугацааг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд машины тоо $n$ ба шаардлагатай бүтээгдэхүүний тоо $t$. Хоёр дахь мөрөнд машин бүр нэг бүтээгдэхүүн хийхэд зарцуулах секунд $k_1,k_2,\\ldots,k_n$ өгөгдөнө."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Бүтээгдэхүүнийг хийж дуусгахад шаардагдах хамгийн бага хугацааг секундээр хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n \\le 2\\cdot10^5$, $1 \\le t \\le 10^9$ ба $1 \\le k_i \\le 10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 7\n3 2 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8\n"
+            },
+            {
+              "type": "p",
+              "text": "Жишээний тайлбар: $8$ секундэд эхний машин $2$, хоёр дахь машин $4$, гурав дахь машин $1$ бүтээгдэхүүн хийж амжина."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Factory Machines",
+                  "href": "https://cses.fi/problemset/task/1620"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Factory Machines",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A factory can use $n$ machines in parallel. Machine $i$ takes $k_i$ seconds for one finished product. You may choose how to schedule each machine. Find the earliest time at which the factory can have completed $t$ products in total."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the machine count $n$ and the product target $t$. The second lists $k_1,k_2,\\ldots,k_n$, the seconds per product for each machine."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Output the minimum number of seconds needed to complete the target."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n \\le 2\\cdot10^5$, $1 \\le t \\le 10^9$ and $1 \\le k_i \\le 10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 7\n3 2 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8\n"
+                },
+                {
+                  "type": "p",
+                  "text": "In $8$ seconds, the three machines can finish $2$, $4$ and $1$ products respectively."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Factory Machines",
+                      "href": "https://cses.fi/problemset/task/1620"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1620",
+      "sourceSha256": "749bebded4e795a410d2284dedc245fe77e773123938ba767a21cdd029cbfc42",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
