@@ -1,6 +1,6 @@
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=104';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=107';
-import {graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=107';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=108';
+import {graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=108';
 
 const $=id=>document.getElementById(id);
 const key='erdene.graph-studio.v1';
@@ -11,7 +11,7 @@ const msg=s=>{status.textContent=s;};
 let studio,client,actor=null,epoch=0,version=0,job=null,listTurn=0,listing=false;
 let mode='local',record=null,savedVersion=0;
 const dirty=()=>mode==='account'&&(!record||version!==savedVersion||name.value.trim()!==record.name);
-const mayLeave=()=>!dirty()||window.confirm('Энэ графын хадгалаагүй өөрчлөлтийг орхих уу?');
+const mayLeave=()=>{studio?.finishMotion();return !dirty()||window.confirm('Энэ графын хадгалаагүй өөрчлөлтийг орхих уу?');};
 function readLocal(){
  try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):sampleGraph();}
  catch{return sampleGraph();}
@@ -29,7 +29,7 @@ function updateControls(){
  $('gs-import').disabled=!!job;
 }
 function localSave(){
- try{localStorage.setItem(key,JSON.stringify(studio.value()));storage.textContent='Ноорог энэ хөтөч дээр хадгалагдлаа.';}
+ try{localStorage.setItem(key,JSON.stringify(studio.value({finishMotion:false})));storage.textContent='Ноорог энэ хөтөч дээр хадгалагдлаа.';}
  catch{storage.textContent='Энэ өөрчлөлт хадгалагдаагүй. Оройн текст хоосон эсэх, хөтчийн хадгалах эрхийг шалгана уу.';}
 }
 function mount(doc){
@@ -138,7 +138,7 @@ $('gs-export').onclick=()=>{
   studio.message('Графыг JSON хэлбэрээр татлаа.');
  }catch(e){studio.message(e.message);}
 };
-window.addEventListener('beforeunload',event=>{if(dirty()){event.preventDefault();event.returnValue='';}});
+window.addEventListener('beforeunload',event=>{studio?.finishMotion();if(dirty()){event.preventDefault();event.returnValue='';}});
 let authKnown=false;
 function authChanged(session){
  const uid=session?.user?.id??null;

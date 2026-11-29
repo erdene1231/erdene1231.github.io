@@ -124,7 +124,7 @@ def contest_numbering(page,base):
         imported=save_json(page)
         assert [n['id'] for n in imported['nodes']]==[str(base_id+i) for i in range(3)]
         btn('+ Орой').click()
-        canvas.click(position={'x':48,'y':45})
+        canvas.click(position={'x':85,'y':60})
         expect(canvas.locator(f'[data-node="{base_id+3}"] title')).to_have_text(str(base_id+3))
         btn('Сонгох').click()
         work.get_by_label('Засах элемент',exact=True).select_option('n1')
@@ -137,7 +137,7 @@ def contest_numbering(page,base):
     fixture={'type':'diagram','kind':'graph','nodes':[{'id':huge,'label':'Max','x':50,'y':50}], 'edges':[]}
     upload_json(page,fixture)
     btn('+ Орой').click()
-    canvas.click(position={'x':48,'y':45})
+    canvas.click(position={'x':85,'y':60})
     expect(work.locator('.gs-status')).to_contain_text('50')
     assert save_json(page)==fixture
     btn('Буцаах').click()

@@ -22,19 +22,16 @@ function forCrossings(p, edges, visit) {
       if (crossing(p, edges[i], edges[j])) visit(edges[i], edges[j]);
 }
 
-// A bounded relaxation, not a planarization algorithm: K5, parallel edges,
-// long text, or an undersized viewport need not admit a crossing-free drawing.
-// Return a fresh array; NEVER reorder IDs, endpoints, or styles in the document.
-export function settleGraph(graph, width=800, height=480, pinnedId=null) {
+// Live spring/repulsion dynamics authored for the Studio. Coordinates are
+// evaluated in screen pixels, but all externally visible positions stay 0–100.
+export function createForceLayout(graph, width=800, height=480) {
   const {nodes} = graph, n = nodes.length;
-  const initial = nodes.map((node,i)=>graphPoint(node,i,n));
-  if (n < 2) return initial;
-  const w = Number.isFinite(width) && width > 0 ? width : 800;
-  const h = Number.isFinite(height) && height > 0 ? height : 480;
-  const pinnedIds=pinnedId instanceof Set?pinnedId:new Set([pinnedId]);
-  const pins=new Set(nodes.map((node,i)=>pinnedIds.has(node.id)?i:-1));
-  const p = initial.map(({x,y})=>({x:x*w/100, y:y*h/100}));
-  const radius = nodes.map(node=>Math.min(55, 21 + Math.max(0, (node.label || '').length-3)*2));
+  const initial=nodes.map((node,i)=>graphPoint(node,i,n));
+  const w=Number.isFinite(width)&&width>0?width:800;
+  const h=Number.isFinite(height)&&height>0?height:480;
+  const p=initial.map(({x,y})=>({x:x*w/100,y:y*h/100}));
+  const pins=new Map(),velocity=p.map(()=>({x:0,y:0}));
+  const radius=nodes.map(({label=''})=>Math.max(18,10+Math.min(14,[...label].length)*3.6));
   const index = new Map(nodes.map((v,i)=>[v.id,i]));
   // Parallel/reverse edges share one attraction; loops need no spring.
   const seen = new Set(), edges = [];
@@ -97,52 +94,70 @@ export function settleGraph(graph, width=800, height=480, pinnedId=null) {
     if (!applyForces) forCrossings(points,edges,()=>{score+=24;});
     return score;
   }
-  let best = copy(p), bestScore=energy(p);
-  const rounds=64;
-  for (let k=0; k<rounds; ++k) {
-    for (let i=0; i<n; ++i) {
-      force[i].x=(w*0.5-p[i].x)*0.015;
-      force[i].y=(h*0.5-p[i].y)*0.015;
+  function applyPins(positions){
+    // The caller provides current drag targets; they bypass all walls and
+    // rounding, including exact 0/100 positions from imported documents.
+    pins.clear();
+    for(const [id,pt] of positions){
+      const i=index.get(id);if(i===undefined)continue;
+      pins.set(i,pt);p[i].x=pt.x*w/100;p[i].y=pt.y*h/100;
+      velocity[i].x=velocity[i].y=0;
+    }
+  }
+  function step(positions,heat=1){
+    applyPins(positions);
+    if(n<2)return;
+    for(let i=0;i<n;i++){
+      force[i].x=(w*.5-p[i].x)*.022;force[i].y=(h*.5-p[i].y)*.022;
     }
     energy(p,true);
-    const step=1-k/(rounds*1.08), maxStep=Math.min(target*0.15, step*16+1);
-    for (let i=0; i<n; ++i) {
-      if (pins.has(i)) continue;
-      const f=force[i], len=Math.hypot(f.x,f.y), mul=Math.min(step, maxStep/Math.max(len,1e-6));
-      const mx=Math.min(w*.22,Math.max(w*.05,radius[i]+4)), my=Math.min(h*.22,Math.max(h*.05,radius[i]+4));
-      p[i].x=clamp(p[i].x+f.x*mul,mx,w-mx);
-      p[i].y=clamp(p[i].y+f.y*mul,my,h-my);
-    }
-    if ((k+1)%8===0) {
-      const score=energy(p);
-      if (score<bestScore) {bestScore=score; best=copy(p);}
+    const maxStep=Math.min(target*.17,1+16*heat);
+    for(let i=0;i<n;i++){
+      if(pins.has(i))continue;
+      const f=force[i],v=velocity[i];
+      v.x=(v.x+.48*heat*f.x)*.72;v.y=(v.y+.48*heat*f.y)*.72;
+      const scale=Math.min(1,maxStep/Math.max(.0001,Math.hypot(v.x,v.y)));
+      const mx=Math.min(w*.22,radius[i]+5),my=Math.min(h*.22,23);
+      const x=p[i].x+v.x*scale,y=p[i].y+v.y*scale;
+      p[i].x=clamp(x,mx,w-mx);p[i].y=clamp(y,my,h-my);
+      if(x!==p[i].x)v.x=0;if(y!==p[i].y)v.y=0;
     }
   }
-  // A spring equilibrium can retain an X (e.g. symmetric four-cycle).
-  // Try swaps only for endpoints of existing crossings, retaining a candidate
-  // only when total drawing cost improves. Fixed budgets bound dense graphs.
-  for (let pass=0; pass<2; ++pass) {
-    const pairs=[], used=new Set();
+  function uncross(){
+    // Springs can settle in a local minimum (e.g. a symmetric four-cycle).
+    // A bounded swap search only for actual crossings supplements them. The
+    // caller animates the suggested points rather than jumping to them.
+    const best=copy(p),pairs=[],used=new Set();
     forCrossings(best,edges,([a,b],[c,d])=>{
-      for (const i of [a,b]) for (const j of [c,d]) {
+      for(const i of [a,b])for(const j of [c,d]){
         const key=Math.min(i,j)*n+Math.max(i,j);
-        if (pairs.length<12 && !pins.has(i) && !pins.has(j) && !used.has(key)) {
-          pairs.push([i,j]); used.add(key);
-        }
+        if(pairs.length<12&&!pins.has(i)&&!pins.has(j)&&!used.has(key)){pairs.push([i,j]);used.add(key);}
       }
     });
-    let chosen=null, value=bestScore;
-    for (const [i,j] of pairs) {
+    if(!pairs.length)return null;
+    let value=energy(best),choice=null;
+    for(const [i,j] of pairs){
       [best[i],best[j]]=[best[j],best[i]];
-      const v=energy(best);
-      if (v<value-1e-6) {value=v; chosen=[i,j];}
+      const v=energy(best);if(v<value-1e-6){value=v;choice=[i,j];}
       [best[i],best[j]]=[best[j],best[i]];
     }
-    if (!chosen) break;
-    const [i,j]=chosen; [best[i],best[j]]=[best[j],best[i]]; bestScore=value;
+    if(!choice)return null;
+    const [i,j]=choice;[best[i],best[j]]=[best[j],best[i]];
+    return read(best);
   }
-  const pct=(v,s)=>clamp(Math.round(v/s*10000)/100,5,95);
-  return best.map(({x,y},i)=>pins.has(i)?initial[i]:{x:pct(x,w),y:pct(y,h)});
+  function read(points=p){
+    return points.map(({x,y},i)=>pins.has(i)?{...pins.get(i)}:{x:100*x/w,y:100*y/h});
+  }
+  return {step,read:()=>read(),uncross};
+}
+
+// Used by deterministic layout tests and nonanimated consumers.
+export function settleGraph(graph,width=800,height=480,pinnedId=null){
+  const sim=createForceLayout(graph,width,height),pins=new Map();
+  const ids=pinnedId instanceof Set?pinnedId:new Set([pinnedId]);
+  graph.nodes.forEach((n,i)=>{if(ids.has(n.id))pins.set(n.id,graphPoint(n,i,graph.nodes.length));});
+  for(let i=0;i<64;i++)sim.step(pins,1-i/80);
+  return sim.uncross()||sim.read();
 }
 
 // Teaching layouts produce positions only; never reverse an edge or reorder the

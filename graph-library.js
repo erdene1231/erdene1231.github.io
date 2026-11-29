@@ -1,4 +1,4 @@
-import {validateExtendedBlock} from './tutorial-blocks.js?v=107';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=108';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const graphFields=['type','kind','caption','directed','highlights'];
