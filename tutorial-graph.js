@@ -1,3 +1,4 @@
+import {edgeRoutes} from './graph-edge-routes.js?v=102';
 // Optional structured graph presentation; legacy pair-array edges remain unchanged.
 export function validateGraphStyle(b) {
  const color=v=>v===undefined||(typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v));
@@ -9,6 +10,20 @@ export function validateGraphStyle(b) {
 }
 const expanded=new WeakSet();
 export function graphControls(root,b,change,validate,repaint) {
+ const studio=document.createElement('button');studio.type='button';studio.dataset.openGraphStudio='';studio.textContent='Graph Visualizer Studio';studio.title='Графыг самбар дээр зурж засах';
+ const studioError=document.createElement('span');studioError.setAttribute('role','status');root.append(studio,studioError);
+ studio.onclick=async()=>{try{
+  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=102');
+  if(!studio.isConnected||studio.disabled)return;
+  studioError.textContent='';
+  openTutorialGraph(b,next=>{let applied=false;change(()=>{
+   // Only replace fields the studio owns. Preserve identity and opaque metadata.
+   for(const key of ['nodes','edges','edgeStyles','highlights','directed']){
+    if(Object.hasOwn(next,key))b[key]=next[key];else delete b[key];
+   }
+   applied=true;
+  },studio,true);return applied;},studio);
+ }catch(error){studioError.textContent=error.message;}};
  const group=document.createElement('details');group.className='graph-controls';group.open=expanded.has(b);group.ontoggle=()=>{if(group.open)expanded.add(b);else expanded.delete(b);};const summary=document.createElement('summary');summary.textContent='Графын өнгө, шошго ба байрлал';group.append(summary);root.append(group);
  function input(parent,title,value,set,type='text'){const l=document.createElement('label'),i=document.createElement('input');l.textContent=title;i.type=type;i.value=value??'';if(type==='number'){i.min=-100;i.max=100;}i.oninput=()=>change(()=>set(type==='number'?Number(i.value):i.value),i);l.append(i);parent.append(l);return i;}
  function color(parent,title,get,set,clear,fallback){const wrap=document.createElement('div');wrap.className='graph-color';parent.append(wrap);let reset;input(wrap,title,get()||fallback,v=>{set(v);reset.disabled=false;reset.dataset.boundaryDisabled='false';},'color');reset=document.createElement('button');reset.type='button';reset.textContent='Автомат';reset.setAttribute('aria-label',title+' — Автомат');reset.title='Theme-ийн өнгийг ашиглах';reset.disabled=get()===undefined;reset.dataset.boundaryDisabled=String(reset.disabled);reset.onclick=()=>change(clear,reset,true);wrap.append(reset);}
@@ -31,7 +46,7 @@ export function positionGraphLabels(canvas,labels,afterLayout=()=>{}){
 
 // Arrow geometry is measured in CSS pixels, so fixed-size node labels cannot
 // conceal arrowheads when an SVG is scaled to a narrow reader/editor panel.
-export function positionGraphArrows(canvas, arrows) {
+export function positionGraphArrows(canvas, arrows, graph, labels=[]) {
  const box=canvas.getBoundingClientRect();
  if(!box.width||!box.height)return;
  const nodes=new Map([...canvas.querySelectorAll('.diagram-node')].map(n=>[n.dataset.nodeId,n.getBoundingClientRect()]));
@@ -49,5 +64,38 @@ export function positionGraphArrows(canvas, arrows) {
   line.setAttribute('x1',(ax+ux*start)/box.width*600);line.setAttribute('y1',(ay+uy*start)/box.height*320);
   line.setAttribute('x2',x/box.width*600);line.setAttribute('y2',y/box.height*320);
   arrow.setAttribute('points',[point(x,y),point(x-ux*8-uy*4,y-uy*8+ux*4),point(x-ux*8+uy*4,y-uy*8-ux*4)].join(' '));
+ }
+ if(graph)positionSpecialEdges(canvas,graph,labels,arrows,box,nodes);
+}
+
+// Keep the original lightweight lines for ordinary edges. Only loops and duplicate
+// endpoint pairs need extra paths; their labels must follow the curved midpoint.
+const routed=new WeakMap();
+function positionSpecialEdges(canvas,graph,labels,arrows,box,nodeBoxes){
+ let special=routed.get(canvas);
+ if(!special){
+  const seen=new Map(),svg=canvas.querySelector('svg'),lines=svg.querySelectorAll('line');
+  graph.edges.forEach(([a,b],i)=>{const key=JSON.stringify(a<b?[a,b]:[b,a]);if(!seen.has(key))seen.set(key,[]);seen.get(key).push(i);});
+  let k=0;const edgeLabels=graph.edges.map((_,i)=>graph.edgeStyles?.[i]?.label?labels[k++]:null);
+  special=[];
+  for(const indices of seen.values())for(const i of indices){
+   if(indices.length===1&&graph.edges[i][0]!==graph.edges[i][1])continue;
+   const line=lines[i],path=document.createElementNS(svg.namespaceURI,'path');
+   path.setAttribute('fill','none');path.setAttribute('vector-effect','non-scaling-stroke');
+   path.style.stroke=line.style.stroke||'var(--muted)';path.style.strokeWidth='1.5px';line.before(path);line.style.display='none';
+   special.push({i,path,arrow:arrows[i]?.arrow,label:edgeLabels[i]});
+  }
+  routed.set(canvas,special);
+ }
+ if(!special.length)return;
+ const pts=graph.nodes.map(n=>{const r=nodeBoxes.get(n.id);return {x:(r.left+r.right)/2-box.left,y:(r.top+r.bottom)/2-box.top,rx:r.width/2,ry:r.height/2,boxed:true};});
+ const routes=edgeRoutes(graph,pts),sx=600/box.width,sy=320/box.height;
+ for(const {i,path,arrow,label}of special){
+  const r=routes[i];path.setAttribute('d',r.d);path.setAttribute('transform','scale('+sx+' '+sy+')');
+  if(label){label.x=r.x/box.width*100;label.y=r.y/box.height*100;}
+  if(arrow){
+   const {x,y}=r.tip,ux=Math.cos(r.angle),uy=Math.sin(r.angle),point=(a,b)=>a*sx+','+b*sy;
+   arrow.setAttribute('points',[point(x,y),point(x-ux*8-uy*4,y-uy*8+ux*4),point(x-ux*8+uy*4,y-uy*8-ux*4)].join(' '));
+  }
  }
 }

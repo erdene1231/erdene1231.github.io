@@ -23,7 +23,11 @@ try:
    if u.endswith('/rpc/get_catalog'):return r.fulfill(status=200,content_type='application/json',body=raw['get_catalog'])
    if u.endswith('/rpc/get_leaderboard'):return r.fulfill(status=503,content_type='application/json',body=b'{"message":"unrelated read"}')
    raise AssertionError('Unexpected external operation '+r.request.method+' '+u)
-  page.route('**/*',route);page.goto(base+'/index.html#tutorials',wait_until='domcontentloaded');page.wait_for_function("document.querySelector('#tutorial-grid').textContent.includes('Тохирох хичээл олдсонгүй')&&document.documentElement.dataset.mathWaiting&&document.documentElement.dataset.rpcWaiting");assert held_math and held_rpc
+  page.route('**/*',route);page.goto(base+'/index.html#tutorials',wait_until='domcontentloaded');page.wait_for_function("document.querySelector('#tutorial-grid').textContent.includes('Тохирох хичээл олдсонгүй')&&document.documentElement.dataset.rpcWaiting");assert held_rpc
+  # Empty results now correctly skip MathJax. Deliberately queue a real pending
+  # formula, as a preceding native hint/editor render could, before the RPC returns.
+  page.evaluate(r'''async()=>{const path=performance.getEntriesByType('resource').find(r=>/\/tutorials\.js\?/.test(r.name)).name;const {typeset}=await import(path);const probe=document.createElement('p');probe.hidden=true;probe.textContent='$x$';document.body.append(probe);void typeset([probe]).catch(()=>{});}''')
+  page.wait_for_function("document.documentElement.dataset.mathWaiting");assert held_math
   for r in held_rpc:r.fulfill(status=200,content_type='application/json',body=raw['get_tutorials'])
   page.wait_for_function("document.querySelector('#tutorial-count').textContent.startsWith('76 / 76')")
   if a.expect_mismatch:

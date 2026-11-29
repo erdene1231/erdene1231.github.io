@@ -12,22 +12,34 @@ export function getTags(problems) {
   return [...new Set(problems.flatMap(p=>p.tags))].sort((a,b)=>a.localeCompare(b));
 }
 export function filterProblems(problems, progress, filters) {
+  // OR within a facet, AND between facets. Scalars support older callers.
+  const choices=v=>(Array.isArray(v)?v:[v]).filter(x=>typeof x==='string'&&x);
+  const sources=new Set(choices(filters.sources??filters.source).map(s=>s.toLowerCase()));
+  const tags=choices(filters.tags??filters.tag);
   const words=(filters.query||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const numbers=[],terms=[];
+  for(const word of words){if(/^#[0-9]+$/.test(word))numbers.push(Number(word.slice(1)));else terms.push(word);}
+  function matchesQuery(p){
+    if(numbers.some(n=>n!==Number(p.number)))return false;
+    if(!terms.length)return true;
+    const padded=String(p.number).padStart(3,'0');
+    const text=[p.title,p.ref,p.id,p.number,'#'+p.number,padded,'#'+padded,...p.tags].join(' ').toLowerCase();
+    return terms.every(word=>text.includes(word));
+  }
   const band=filters.ratingBand?filters.ratingBand.split('-').map(Number):null;
   const min=filters.minRating==null||filters.minRating===''?null:Number(filters.minRating),max=filters.maxRating==null||filters.maxRating===''?null:Number(filters.maxRating);
   if((min!==null&&(!Number.isInteger(min)||min<0||min>4000))||(max!==null&&(!Number.isInteger(max)||max<0||max>4000))||(min!==null&&max!==null&&min>max))return [];
   const result=problems.filter(p=>{
     const e=progress[p.id]||{status:'new'};
-    const haystack=[p.title,p.ref,p.id,p.number,'#'+p.number,String(p.number).padStart(3,'0'),'#'+String(p.number).padStart(3,'0'),...p.tags].join(' ').toLowerCase();
     return (!filters.pack||p.pack===filters.pack)
-      &&(!filters.source||p.source.toLowerCase()===filters.source.toLowerCase())
-      &&(!filters.tag||p.tags.includes(filters.tag))
+      &&(!sources.size||sources.has(p.source.toLowerCase()))
+      &&(!tags.length||(filters.requireAllTags?tags.every(t=>p.tags.includes(t)):tags.some(t=>p.tags.includes(t))))
       &&(!filters.priorityLevel||priorityLevel(p)===filters.priorityLevel)
       &&(!filters.priorityOnly||isHighPriority(p))
       &&(!band||(Number.isFinite(p.rating)&&p.rating>=band[0]&&p.rating<=band[1]))
       &&(min===null||(Number.isFinite(p.rating)&&p.rating>=min))&&(max===null||(Number.isFinite(p.rating)&&p.rating<=max))
       &&(!filters.status||(filters.status==='hinted'||e.status===filters.status))
-      &&words.every(word=>/^#[0-9]+$/.test(word)?Number(p.number)===Number(word.slice(1)):haystack.includes(word));
+      &&matchesQuery(p);
   });
   return result.sort((a,b)=>{
     if(filters.sort==='number-asc')return a.number-b.number;

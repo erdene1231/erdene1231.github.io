@@ -1,9 +1,9 @@
 import {priorityLevel} from './priority.js?v=52';
-import {validateTutorial} from './tutorial-model.js?v=95';
-import {drawArticle,typeset} from './tutorials.js?v=101';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=95';
+import {validateTutorial} from './tutorial-model.js?v=102';
+import {drawArticle,typeset} from './tutorials.js?v=102';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=102';
 import {readProblemEditorial,problemBackend} from './problem-backend.js?v=86';
-import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=95';
+import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=102';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const clearMath=root=>{try{window.MathJax?.typesetClear?.([root]);}catch{}};
 const missing='Editorial одоогоор бэлтгэгдэж байна.';
@@ -20,7 +20,11 @@ export function setupProblemEditorial(root,ctx){
   for(const [value,text]of [['mn','Монгол'],['en','English']]){const o=node('option',text);o.value=value;language.append(o);}label.append(language);label.hidden=true;details.append(summary,label,message,article);root.append(details);
   let doc=null,pending=false;const valid=()=>turn===generation&&details.isConnected&&ctx.active(problem.id);
   async function paint(){if(!valid()||!doc)return;clearMath(article);const target=node('div');article.replaceChildren(target);const lang=language.value;message.textContent=lang==='en'&&!doc.translations?.en?'English translation is not published yet; showing Монгол.':'';article.lang=lang==='en'&&!doc.translations?.en?'mn':lang;
-   try{await typeset([target],()=>drawArticle(doc,target,lang,{client:ctx.client(),viewerId:ctx.user?.()?.id||'public'}),()=>valid()&&language.value===lang&&target.isConnected);}catch{if(valid())message.textContent='Томьёог дүрсэлж чадсангүй; эх бичвэрийг харуулж байна.';}
+   // Draw readable prose and literal samples now, even if a previous formula's runtime is still loading.
+   const current=()=>valid()&&language.value===lang&&target.isConnected;
+   try{drawArticle(doc,target,lang,{client:ctx.client(),viewerId:ctx.user?.()?.id||'public'});
+    await typeset([target],undefined,current);
+   }catch{if(current())message.textContent='Томьёог дүрсэлж чадсангүй; эх бичвэрийг харуулж байна.';}
   }
   async function load(){if(pending)return;if(doc){await paint();return;}if(!problem.editorial&&!problem.hasEditorial){message.textContent=missing;return;}pending=true;message.textContent='Editorial ачаалж байна…';
    try{let body=problem.editorial;if(!body){if(!ctx.client())throw Error('Онлайн editorial холболт шаардлагатай.');const result=await readProblemEditorial(ctx.client(),problem.id);body=result?.body;}

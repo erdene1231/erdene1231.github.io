@@ -1,0 +1,81 @@
+/* Tutorial Studio intentionally stays inside the authenticated admin route. */
+main:has(>#admin-tutorials:not([hidden])) {max-width:1510px;padding-inline:clamp(10px,2vw,32px)}
+#admin-tutorials {--ts-tint:color-mix(in srgb,var(--block-surface) 88%,var(--green));max-width:none;margin-block:24px;padding:0;border:0;background:transparent;box-shadow:none}
+#admin-tutorials [hidden] {display:none!important}
+#admin-tutorials :is(.ts-header,.ts-library,.ts-layout,.ts-layout *,#tutorial-admin-form){min-width:0}
+.ts-header {position:relative;isolation:isolate;overflow:hidden;padding:20px clamp(18px,3vw,38px) 26px;border-radius:18px 18px 0 0;color:#f5f7e9;background:#193e32}
+.ts-header::after {content:"";position:absolute;inset:0 0 0 63%;z-index:-1;opacity:.23;background:repeating-linear-gradient(135deg,transparent 0 17px,#c7da8a 17px 18px,transparent 18px 48px);mask-image:linear-gradient(90deg,transparent,#000);pointer-events:none}
+.ts-breadcrumb {display:flex;align-items:center;gap:10px;color:#d4dfd6;font-size:.78rem}
+.ts-breadcrumb .admin-back {color:inherit;display:inline;margin:0}
+.ts-header .ts-kicker {margin:22px 0 4px;color:#daec9c;font-weight:750;font-size:.69rem;letter-spacing:.16em}
+.ts-header h2 {font-size:clamp(2rem,4.2vw,3.2rem);line-height:1.07;letter-spacing:-.055em;margin:0}
+.ts-header>p:last-child {margin:10px 0 0;color:#e0e9dc;font-size:.93rem}
+.ts-library {display:flex;gap:10px;align-items:end;padding:15px clamp(14px,2vw,28px);border:1px solid var(--line);border-radius:0 0 14px 14px;background:var(--block-surface)}
+.ts-library label {flex:1}.ts-library button {min-height:44px}
+#tutorial-admin-message:empty {display:none}
+.ts-layout {display:grid;gap:clamp(10px,1.3vw,20px);grid-template-columns:clamp(162px,15vw,218px) minmax(0,1fr) clamp(215px,20vw,280px);align-items:start;margin-block:18px}
+.ts-layout :is(.ts-outline,.ts-canvas,.ts-inspector) {border:1px solid var(--line);border-radius:14px;background:var(--block-surface)}
+.ts-outline,.ts-inspector {scroll-margin-top:24px}
+.ts-outline {position:sticky;top:12px}
+.ts-layout summary {cursor:pointer}
+.ts-layout :is(.ts-outline,.ts-inspector)>summary {padding:15px;font-size:.92rem;font-weight:720;overflow-wrap:anywhere}
+.ts-outline>nav {max-height:65vh;overflow:auto;overscroll-behavior:contain;padding:0 8px 10px}
+.ts-count {display:inline-block;margin-left:6px;padding:0 7px;border-radius:20px;background:var(--ts-tint);font-size:.78rem;font-variant-numeric:tabular-nums}
+.ts-empty {margin:0 7px;color:var(--muted);font-size:.85rem}
+.ts-outline-list {padding:0;margin:0;list-style:none}
+.ts-outline-list button {display:block;width:100%;padding:9px 8px;text-align:left;border:1px solid transparent;background:transparent;font-size:.86rem;line-height:1.4;overflow-wrap:anywhere}
+.ts-outline-list button:hover,.ts-outline-list button[aria-current] {background:var(--ts-tint);border-color:var(--line)}
+.ts-outline-list button[aria-current] {box-shadow:inset 3px 0 var(--green);font-weight:750}
+.ts-canvas {padding:clamp(12px,1.5vw,24px)}
+.ts-canvas-head,.ts-content-head {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ts-canvas-head {border-bottom:1px solid var(--line);padding-bottom:14px}
+.ts-canvas-head h3,.ts-content-head h4 {margin:0 auto 0 0;letter-spacing:-.025em}
+.ts-canvas-head h3 {font-size:1.36rem}.ts-content-head h4 {font-size:1.05rem}
+.ts-canvas-head button {font-size:.85rem;min-height:40px}
+.ts-canvas-head button[aria-pressed=true] {border-color:var(--green);background:var(--ts-tint)}
+.ts-intro,.ts-inspector-body {display:grid;gap:14px}
+.ts-intro {padding-block:18px}
+.ts-content-head {padding-block:10px 14px;border-top:1px solid var(--line)}
+#admin-tutorials .ts-language {display:flex;align-items:center;gap:8px}.ts-language select {margin:0;width:auto}
+#admin-tutorials .ts-inspector-body {padding:0 14px 16px}
+.ts-inspector-body .admin-fields {grid-template-columns:minmax(0,1fr);gap:12px;margin:0}
+.ts-inspector-body details,.ts-inspector-body .tutorial-editor-toolbar {margin:0;padding:10px}
+.ts-inspector-body details {overflow-wrap:anywhere}
+.ts-inspector-body .tutorial-editor-toolbar {border-block:1px solid var(--line);padding-inline:0}
+.ts-document-actions {display:flex;flex-wrap:wrap;gap:4px}
+.ts-document-actions button,.ts-inspector-body button {font-size:.84rem}
+.ts-layout .editor-section {scroll-margin:24px}
+.ts-layout .editor-section>summary {overflow-wrap:anywhere}
+.ts-layout.ts-focused {grid-template-columns:minmax(0,1fr);max-width:1020px;margin-inline:auto}
+.ts-focused>.ts-outline,.ts-focused>.ts-inspector,.ts-focused .ts-settings-jump {display:none}
+.ts-settings-jump {display:none}
+@media(max-width:1139px){
+ .ts-layout {grid-template-columns:175px minmax(0,1fr)}
+ .ts-inspector {grid-column:1/-1}.ts-settings-jump{display:block}
+ .ts-inspector-body .admin-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:779px){
+ .ts-layout {grid-template-columns:minmax(0,1fr)}
+ .ts-outline {position:static}.ts-outline>nav {max-height:44vh}
+ .ts-library {flex-wrap:wrap}.ts-library label {flex:1 1 100%}.ts-library button {flex:1 1 auto}
+ #admin-tutorials .tutorial-editor-savebar {position:static}
+ .ts-inspector-body .admin-fields {grid-template-columns:minmax(0,1fr)}
+ .ts-canvas-head button,.ts-outline-list button {min-height:44px}
+}
+
+.ts-writing-help {font-size:.82rem;color:var(--muted)}
+.ts-writing-help p {margin:6px 0}
+/* Use the desktop sidebar's space for the writing desk, without dropping
+   any site destinations. All positioning is restored on route change. */
+@media(min-width:1280px){
+ body:has(#admin-tutorials:not([hidden]))>.top,
+ body:has(#admin-tutorials:not([hidden]))>main,
+ body:has(#admin-tutorials:not([hidden]))>footer {margin-inline:auto;width:100%;max-width:1510px;padding-inline:clamp(24px,2vw,32px)}
+ body:has(#admin-tutorials:not([hidden]))>.site-nav {position:static;display:flex;flex-flow:row wrap;gap:4px;width:100%;max-width:1510px;max-height:none;margin:auto;padding:5px clamp(24px,2vw,32px);border:0;border-radius:0;background:transparent}
+ body:has(#admin-tutorials:not([hidden]))>.site-nav a {width:auto;min-height:36px;padding:5px 10px}
+}
+@media(max-width:779px){
+ body:has(#admin-tutorials:not([hidden]))>.site-nav {max-width:100%;flex-wrap:nowrap;overflow:auto;gap:4px;padding-block:4px;scrollbar-width:thin}
+ body:has(#admin-tutorials:not([hidden]))>.site-nav a {flex:none}
+ .ts-header {padding-block:14px 18px}.ts-header .ts-kicker{margin-top:12px}
+}

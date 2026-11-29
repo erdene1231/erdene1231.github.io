@@ -1,5 +1,6 @@
 """Final prepared bank in actual browser; synthetic IDs/RPC, no production calls."""
 import functools,http.server,json,subprocess,threading,time
+from os import environ
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[2]
@@ -13,7 +14,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(ROOT)));threading.Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}';checks=[]
 try:
  with sync_playwright()as pw:
-  browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+  browser=pw.chromium.launch(executable_path=environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
   for width in [375,1440]:
    for theme in ['light','dark']:
     page=browser.new_page(viewport={'width':width,'height':950});page.set_default_timeout(15000);errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -32,7 +33,7 @@ try:
     for mode in ['comfortable','compact','minimalist']:
      start=time.perf_counter();page.locator('#problem-density').select_option(mode);timings[mode]=round((time.perf_counter()-start)*1000,2);assert page.locator('#problems .problem').count()==100;assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');assert page.locator('.hint-meter').count()==0
     if not page.locator('#catalog-filter-panel').evaluate('e=>e.open'):page.locator('#catalog-filter-panel > summary').click()
-    page.locator('#source').select_option('Codeforces');assert page.locator('#results-count').inner_text().startswith('378 / 1000');page.locator('#reset-filters').click()
+    page.locator('#source summary').click();page.locator('#source').get_by_role('checkbox',name='Codeforces',exact=True).check();assert page.locator('#results-count').inner_text().startswith('378 / 1000');page.locator('#reset-filters').click()
     page.locator('#sort').select_option('number-asc')
     for i in range(9):page.locator('#problem-next').click()
     assert page.locator('#problems .problem').count()==100;assert page.locator('#problem-next').is_disabled();assert page.locator('#problem-prev').is_enabled()

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graph Visualizer Studio · Erdene Club</title>
+  <meta name="description" content="Граф зурж, орой, ирмэгийн өнгө, бичиг, байрлалыг засах бие даасан самбар.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="graph-studio.css?v=102" data-graph-studio-css>
+</head>
+<body class="gs-page">
+  <main class="gs-shell">
+    <header class="gs-heading">
+      <div><a class="gs-back" href="index.html#home">← Erdene Club</a><h1>Graph Visualizer <span>Studio</span></h1></div>
+      <div class="gs-io"><button id="gs-import" type="button">JSON оруулах</button><input hidden type="file" accept="application/json,.json" id="gs-file" aria-label="Граф JSON оруулах"><button id="gs-export" type="button">JSON татах</button></div>
+    </header>
+    <div id="gs-app"></div>
+    <p class="gs-storage" id="gs-storage" role="status">Энэ хөтөч дээр нооргийг автоматаар хадгална.</p>
+    <noscript>Графын студи ажиллахад JavaScript шаардлагатай.</noscript>
+  </main>
+  <script type="module" src="graph-studio-page.js?v=102"></script>
+</body>
+</html>
