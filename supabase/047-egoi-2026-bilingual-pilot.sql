@@ -22,8 +22,9 @@ begin
   raise exception '047 reviewed baseline drift';
  end if;
  for item in select value from jsonb_array_elements(patch) loop
-  select * into old from public.problem_catalog where problem_id=item->>'id' for update;
-  if not found or old.archived or old.number is distinct from (item->>'number')::bigint
+  select * into strict old from public.problem_catalog
+    where body->>'source'=item->>'source' and body->>'ref'=item->>'ref' for update;
+  if old.problem_id is distinct from item->>'id' or old.archived or old.number is distinct from (item->>'number')::bigint
     or old.revision is distinct from (item->>'revision')::integer or md5(old.body::text) is distinct from item->>'body_md5'
     or old.body->>'source' is distinct from 'EGOI' or old.body->>'ref' is distinct from item->>'ref'
     or old.body->>'title' is distinct from item->>'title' or old.body ?| array['statement','statementProvenance']
