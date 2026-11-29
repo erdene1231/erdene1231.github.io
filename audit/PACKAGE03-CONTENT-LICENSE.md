@@ -33,3 +33,7 @@ The `dynamic-programming` replacement adapts complete chapter7 (printed65–76):
 ## Handbook diagram redraws, Batch H
 
 [Strings, square-root algorithms, and lazy segment trees](HANDBOOK-DIAGRAM-REDRAW-BATCH-H.md) adapt the visual presentation from printed chapters 26–28 of the July 3, 2018 draft, preserving the site's verified examples and text. The redrawn coordinates, table fills and propagation guide retain the same author credit and CC BY-NC-SA 4.0 content license above.
+
+## Combined textbook figures
+
+[Lazy segment tree and the five-floor Markov chain](HANDBOOK-COMPOSITE-LAZY-MARKOV.md) consolidate native diagram panels to follow the source's original single-figure arrangement (pp. 231 and 260). Data and mathematical meanings are preserved. The resulting editable adaptations retain the same source and CC BY-NC-SA 4.0 content license.
