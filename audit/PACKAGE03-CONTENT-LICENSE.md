@@ -37,3 +37,5 @@ The `dynamic-programming` replacement adapts complete chapter7 (printed65–76):
 ## Combined textbook figures
 
 [Lazy segment tree and the five-floor Markov chain](HANDBOOK-COMPOSITE-LAZY-MARKOV.md) consolidate native diagram panels to follow the source's original single-figure arrangement (pp. 231 and 260). Data and mathematical meanings are preserved. The resulting editable adaptations retain the same source and CC BY-NC-SA 4.0 content license.
+
+The [plain editable segment trees](HANDBOOK-PLAIN-LAZY-GRAPHS.md) further adapt the textbook arrangement (pp. 258–260) without distributing the supplied reference photo. The native graph figures retain the same CC BY-NC-SA 4.0 content terms, source credit and substantive mathematics.

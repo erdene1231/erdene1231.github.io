@@ -1,0 +1,7 @@
+# Plain, editable lazy segment tree figures
+
+Replace the split query, initial, and propagation groups, and the previous custom update rendering, with four ordinary editable Graph Studio figures as printed on pp. 258–260 in Antti Laaksonen's Competitive Programmer's Handbook, July 3, 2018 draft. Use the original graph coordinate layout and correct terms and values. The ordinary reader shows no custom card, extra caption, controls or selected-node summary. The separate source derivation and query states remain separate; the obsolete "panels" reference in the nearby paragraph now describes a single graph.
+
+Each figure has 15 internal circles, 16 touching square array vertices, and 30 actual edges. Three show the applicable range with a native Graph Studio brace. The consecutive stage examples are not duplicates: query/initial/update/propagation are separate. This also removes the previously split initial 8–11 and 12–15 subtrees. The separate nested two-dimensional figure is not in this release.
+
+Both languages were verified at 390 and 1320 pixels, in light and dark themes. The native Graph Studio Save/import/undo/touching-square behavior and actual Tutorial Editor Apply/Undo were checked. Review differs only in the eight native figure placements (including former split groups) and the stale adjacent paragraph, retains the existing centralized source attribution and history, and does not publish the supplied image.
