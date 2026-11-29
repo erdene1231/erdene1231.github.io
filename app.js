@@ -26,8 +26,16 @@ const STATUS = {new:'Эхлээгүй',trying:'Оролдож байгаа',solv
 let data, selectedProblem, state={}, dirty={}, user=null, client=null, loading=false, syncing=false, syncAgain=false, epoch=0;
 let username=null, profileLoading=false, profileSaving=false, solverRequest=0, solverNames=[], solverTotal=0;
 let detailTagsShown=false,hintPanelOpen=false,revealedHintCount=0,problemPage=0,lastFilterKey='',activityPending={},problemAdminAllowed=false,previousProblemHash=location.hash;
-const PROBLEMS_PER_PAGE=100;let preferredColumns=1;
-function updateMinimalColumns(){const root=$('problems'),effective=effectiveColumns(preferredColumns,root.getBoundingClientRect().width);root.style.setProperty('--problem-columns',effective);root.dataset.columns=String(effective);if($('minimalist-columns-note'))$('minimalist-columns-note').textContent=effective<preferredColumns?effective+' багана · дэлгэцэд тааруулсан (сонголт '+preferredColumns+')':'';}
+const PROBLEMS_PER_COLUMN=100;
+let preferredColumns=1,catalogPageSize=PROBLEMS_PER_COLUMN;
+function updateMinimalColumns(){
+  const root=$('problems'),width=root.getBoundingClientRect().width;
+  // The catalog keeps its last layout while a different route hides it.
+  const effective=width>0?effectiveColumns(preferredColumns,width):Math.min(preferredColumns,Number(root.dataset.columns)||1);
+  root.style.setProperty('--problem-columns',effective);root.dataset.columns=String(effective);
+  if($('minimalist-columns-note'))$('minimalist-columns-note').textContent=width>0&&effective<preferredColumns?effective+' багана · дэлгэцэд тааруулсан (сонголт '+preferredColumns+')':'';
+  return effective;
+}
 
 const hiddenHints=new Set();
 let adminProfileUI=null,social=null, adminUI=null, groupUI=null, myProfile=null, avatarPreviewUrl=null, catalogLoading=false;
@@ -84,7 +92,7 @@ function scrollCatalogTags(strip,delta){
   if(next===from)return false;
   strip.scrollLeft=next;return strip.scrollLeft!==from;
 }
-function renderCatalog(restorePage) {
+function renderCatalog(restorePage,restorePageSize,restoreId) {
   const filters={query:$('search').value,sources:sourceFacet.values(),status:$('status-filter').value,tags:tagFacet.values(),requireAllTags:tagFacet.requireAll,minRating:$('min-rating').value,maxRating:$('max-rating').value,priorityLevel:$('priority-filter').value,sort:$('sort').value};
   const filterKey=JSON.stringify(filters);if(filterKey!==lastFilterKey){problemPage=0;lastFilterKey=filterKey;}
   const minimalist=$('problem-density').value==='minimalist';$('minimalist-columns-label').hidden=!minimalist;$('minimalist-columns-note').hidden=!minimalist;
@@ -92,9 +100,15 @@ function renderCatalog(restorePage) {
   const invalidRange=!$('min-rating').checkValidity()||!$('max-rating').checkValidity()||($('min-rating').value!==''&&$('max-rating').value!==''&&Number($('min-rating').value)>Number($('max-rating').value));
   const filtered=invalidRange?[]:filterProblems(data.problems,state,filters);
   $('results-count').textContent=filtered.length+' / '+data.problems.length+' бодлого';
-  if(Number.isInteger(restorePage))problemPage=restorePage;
-  const pageCount=Math.ceil(filtered.length/PROBLEMS_PER_PAGE);problemPage=Math.max(0,Math.min(problemPage,pageCount-1));
-  const start=problemPage*PROBLEMS_PER_PAGE,end=Math.min(start+PROBLEMS_PER_PAGE,filtered.length);
+  const effective=updateMinimalColumns(),pageSize=PROBLEMS_PER_COLUMN*(minimalist?effective:1);
+  if(Number.isInteger(restorePage)){
+   const at=typeof restoreId==='string'?filtered.findIndex(p=>p.id===restoreId):-1;
+   problemPage=Math.floor((at>=0?at:restorePage*(restorePageSize||catalogPageSize))/pageSize);
+  }
+  else if(catalogPageSize!==pageSize)problemPage=Math.floor(problemPage*catalogPageSize/pageSize);
+  catalogPageSize=pageSize;
+  const pageCount=Math.ceil(filtered.length/pageSize);problemPage=Math.max(0,Math.min(problemPage,pageCount-1));
+  const start=problemPage*pageSize,end=Math.min(start+pageSize,filtered.length);
   $('problem-prev').disabled=problemPage===0||!pageCount;$('problem-next').disabled=!pageCount||problemPage>=pageCount-1;
   $('problem-page').textContent=pageCount?(problemPage+1)+' / '+pageCount+' хуудас · '+(start+1)+'–'+end+' / '+filtered.length+' бодлого':'0 бодлого';
   $('rating-range-message').textContent=invalidRange?'Rating хязгаар 0–4000 бүхэл тоо байна. Min rating нь Max rating-аас их байж болохгүй.':'';
@@ -117,12 +131,12 @@ function renderCatalog(restorePage) {
     }else row.append(n,b,signals,arrow);const learningLinks=el('div','problem-learning-links');for(const t of (!minimalist&&($('show-tags').checked||entry(p.id).status==='solved')?learningUI?.linksForProblem(p)||[]:[])){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}const days=minimalist?[]:learningUI?.planDaysFor(p)||[];if(days.length){const a=el('a','','Өдөр '+days.slice(0,3).join(', ')+(days.length>3?'…':''));a.href='#plan/'+days[0];learningLinks.append(a);}if(learningLinks.children.length)row.append(learningLinks);rows.append(row);
   }
   if(!filtered.length)rows.append(el('p','muted','Тохирох бодлого олдсонгүй. Шүүлтүүрээ өөрчлөөрэй.'));
-  $('problems').replaceChildren(rows);updateMinimalColumns();
+  $('problems').replaceChildren(rows);
 }
 const problemFilterIds=['search','status-filter','min-rating','max-rating','priority-filter','sort','problem-density'];
 function currentProblemId(){try{const m=/^#problem\/([^/]+)\/?$/.exec(location.hash);return m?decodeURIComponent(m[1]):null;}catch{return null;}}
 function problemPageActive(){return !!selectedProblem&&currentProblemId()===selectedProblem.id&&!$('detail').hidden;}
-function problemSnapshot(){return{hash:location.hash||'#library',scroll:scrollY,page:problemPage,filters:{...Object.fromEntries(problemFilterIds.map(id=>[id,$(id).value])),source:sourceFacet.values(),'tag-filter':tagFacet.values(),requireAllTags:tagFacet.requireAll},showTags:$('show-tags').checked,problemId:selectedProblem?.id};}
+function problemSnapshot(){return{hash:location.hash||'#library',scroll:scrollY,page:problemPage,pageSize:catalogPageSize,filters:{...Object.fromEntries(problemFilterIds.map(id=>[id,$(id).value])),source:sourceFacet.values(),'tag-filter':tagFacet.values(),requireAllTags:tagFacet.requireAll},showTags:$('show-tags').checked,problemId:selectedProblem?.id};}
 function openProblem(p){
  const hash='#problem/'+encodeURIComponent(p.id);if(location.hash===hash){showProblemPage(p);return;}
  const origin={...problemSnapshot(),problemId:p.id};history.replaceState({...history.state,erdeneProblemReturn:origin},'');history.pushState({erdeneProblemOrigin:origin},'',hash);window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -134,7 +148,12 @@ function syncProblemRoute(){
  if(!/^#problem\//.test(location.hash)){
   leaveProblem();const back=history.state?.erdeneProblemReturn;if(/^#problem\//.test(previous)&&back&&back.hash===location.hash){
    if(location.hash==='#library'&&back.filters){sourceFacet.setValues(back.filters.source);tagFacet.setValues(back.filters['tag-filter']);tagFacet.setRequireAll(back.filters.requireAllTags);for(const id of problemFilterIds){const value=back.filters[id];if(typeof value==='string'&&value.length<=1000)$(id).value=value;}$('show-tags').checked=back.showTags===true;renderCatalog(Number.isInteger(back.page)?back.page:0);}
-   requestAnimationFrame(()=>{window.scrollTo({top:Math.max(0,Number(back.scroll)||0),behavior:'instant'});if(location.hash==='#library')document.querySelector('#problems [data-problem-id="'+CSS.escape(back.problemId||'')+'"]')?.focus({preventScroll:true});});
+   requestAnimationFrame(()=>{
+    const target=location.hash==='#library'?document.querySelector('#problems [data-problem-id="'+CSS.escape(back.problemId||'')+'"]'):null;
+    if(target&&back.pageSize&&back.pageSize!==catalogPageSize)target.scrollIntoView({block:'center',behavior:'instant'});
+    else window.scrollTo({top:Math.max(0,Number(back.scroll)||0),behavior:'instant'});
+    target?.focus({preventScroll:true});
+   });
   }return;
  }
  const id=currentProblemId(),p=data?.problems.find(p=>p.id===id)||data?.problems.find(p=>String(p.number)===id);
@@ -312,8 +331,13 @@ async function init() {
   const studyRoute=()=>/^#(?:tutorial|plan|profile|learning-admin)/.test(location.hash)||location.hash==='#admin-tutorials';
   if(!configured||studyRoute())startStudy();window.addEventListener('hashchange',()=>{if(studyRoute())startStudy();});
   try{preferredColumns=columnPreference(localStorage.getItem('erdene:minimalist-columns'));}catch{}$('minimalist-columns').value=String(preferredColumns);
-  $('minimalist-columns').onchange=()=>{preferredColumns=columnPreference($('minimalist-columns').value);try{localStorage.setItem('erdene:minimalist-columns',String(preferredColumns));}catch{}updateMinimalColumns();};
-  if(typeof ResizeObserver==='function')new ResizeObserver(updateMinimalColumns).observe($('problems'));else window.addEventListener('resize',updateMinimalColumns);
+  $('minimalist-columns').onchange=()=>{preferredColumns=columnPreference($('minimalist-columns').value);try{localStorage.setItem('erdene:minimalist-columns',String(preferredColumns));}catch{}renderCatalog();};
+  const resizeCatalog=()=>{
+    if($('problems').getBoundingClientRect().width<=0)return;
+    const columns=updateMinimalColumns();
+    if($('problem-density').value==='minimalist'&&catalogPageSize!==columns*PROBLEMS_PER_COLUMN)renderCatalog();
+  };
+  if(typeof ResizeObserver==='function')new ResizeObserver(resizeCatalog).observe($('problems'));else window.addEventListener('resize',resizeCatalog);
   try{const density=localStorage.getItem('erdene:problem-density');$('problem-density').value=['comfortable','compact','minimalist'].includes(density)?density:'comfortable';}catch{}$('problem-density').onchange=()=>{try{localStorage.setItem('erdene:problem-density',$('problem-density').value);}catch{}renderCatalog();};render();
   $('avatar-file').onchange=()=>{if(avatarPreviewUrl)URL.revokeObjectURL(avatarPreviewUrl);avatarPreviewUrl=null;const file=$('avatar-file').files?.[0];if(file){avatarPreviewUrl=URL.createObjectURL(file);$('remove-avatar').checked=false;}renderOwnAvatar();};
   $('remove-avatar').onchange=()=>{if($('remove-avatar').checked){$('avatar-file').value='';if(avatarPreviewUrl)URL.revokeObjectURL(avatarPreviewUrl);avatarPreviewUrl=null;$('own-avatar').hidden=true;$('own-avatar-fallback').hidden=false;}else renderOwnAvatar();};
