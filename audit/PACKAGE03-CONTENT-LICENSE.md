@@ -41,3 +41,5 @@ The `dynamic-programming` replacement adapts complete chapter7 (printed65–76):
 The [plain editable segment trees](HANDBOOK-PLAIN-LAZY-GRAPHS.md) further adapt the textbook arrangement (pp. 258–260) without distributing the supplied reference photo. The native graph figures retain the same CC BY-NC-SA 4.0 content terms, source credit and substantive mathematics.
 
 The [portable six-lesson composite figures](HANDBOOK-PORTABLE-COMPOSITES.md) reunite split Handbook illustrations on pp. 139, 212, 215, 224, 244, 268, 270 and 277. This is an adapted, editable rendering retaining the author's acknowledgement and CC BY-NC-SA 4.0 terms. Distinct source states and independent data are unchanged.
+
+The p. 215 Cayley comparison joins the four labeled stars and twelve labeled paths as one neutral, editable graph: 64 distinct vertices and 48 links, arranged as one row of four stars above four rows of three paths. It removes the 16 separate redundant blocks and has no reader-specific controls or added caption. This adaptation preserves Antti Laaksonen's attribution and CC BY-NC-SA 4.0 terms.
