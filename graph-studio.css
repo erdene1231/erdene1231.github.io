@@ -122,4 +122,10 @@ html:has(.gs-workspace[data-fullscreen]) {overflow:hidden}
   .gs-workspace[data-fullscreen] {grid-template-rows:auto minmax(310px,1fr) auto}
   .gs-workspace[data-fullscreen] .gs-main {grid-template-rows:minmax(210px,1fr) clamp(94px,13dvh,132px)}
   .gs-workspace .gs-fullscreen {min-height:44px}
+  .gs-workspace[data-fullscreen] .gs-toolbar {display:grid;grid-template-columns:minmax(0,1fr)}
+  .gs-workspace[data-fullscreen] .gs-toolbar>.gs-tools:first-child {
+    flex-wrap:nowrap;overflow:auto;padding:3px;scrollbar-width:thin;overscroll-behavior-inline:contain;
+  }
+  .gs-workspace[data-fullscreen] .gs-toolbar>.gs-tools:first-child>* {flex:none}
+  .gs-workspace[data-fullscreen] .gs-toolbar>.gs-tools:last-child {justify-content:flex-end}
 }

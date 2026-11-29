@@ -517,7 +517,7 @@ def assert_full_view(page, work):
 
 def fullscreen_view(browser, base):
     validated = []
-    for width, height in [(1200,860),(390,844),(640,360)]:
+    for width, height in [(1200,860),(390,844),(360,720),(640,360)]:
         mobile = width < 700
         page = browser.new_page(accept_downloads=True, has_touch=mobile, viewport={'width':width,'height':height})
         page.set_default_timeout(6500)
