@@ -1,0 +1,1546 @@
+[
+  {
+    "id": "cses-1725",
+    "number": 463,
+    "ref": "1725",
+    "title": "Dice Probability",
+    "source_url": "https://cses.fi/problemset/task/1725",
+    "source_html_sha256": "eb497f835a95824dbd92a68c5c6b7a4dbcba75f390711123ccc7c5f6769b04ae",
+    "statement": {
+      "id": "statement-cses-1725",
+      "levelKey": "beginner",
+      "order": 463,
+      "category": "Problem statement",
+      "title": "Шооны нийлбэрийн магадлал",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зургаан талтай шоог $n$ удаа орхино. Орхилт бүр бусдаасаа үл хамаарах бөгөөд $1$-ээс $6$ хүртэлх утга тус бүр ижил магадлалтай гарна. Гарсан бүх утгын нийлбэр $a$-аас $b$ хүртэл байх магадлалыг ол. $a$, $b$ хоёр зах мөн багтана."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цорын ганц мөрөнд орхилтын тоо $n$ болон нийлбэрийн завсрын хоёр зах $a$, $b$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Магадлалыг хэвлэ. Аравтын бутархайн цэгийн дараа яг зургаан оронтой хэвлэ. Утга хоёр боломжит тоймлолтын яг дунд байвал сүүлийн цифр нь тэгш байхыг сонго."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le100$, $1\\le a\\le b\\le6n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2 9 10\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "0.194444\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Dice Probability",
+                  "href": "https://cses.fi/problemset/task/1725"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Dice Probability",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Roll a fair six-sided die $n$ times independently. Each roll gives an integer from $1$ to $6$. Find the probability that the sum of the results is between $a$ and $b$, including both endpoints."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only input line contains the roll count $n$ and the bounds $a$ and $b$ for the sum."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the probability. Print exactly six digits after the decimal point. In an exact halfway case, choose the result whose last digit is even."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le100$, $1\\le a\\le b\\le6n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2 9 10\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "0.194444\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Dice Probability",
+                      "href": "https://cses.fi/problemset/task/1725"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1725",
+      "sourceSha256": "eb497f835a95824dbd92a68c5c6b7a4dbcba75f390711123ccc7c5f6769b04ae",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1726",
+    "number": 464,
+    "ref": "1726",
+    "title": "Moving Robots",
+    "source_url": "https://cses.fi/problemset/task/1726",
+    "source_html_sha256": "0bb60116045b7d01654052e329db331b22f87166b98e4cfc222b8c3194b126ec",
+    "statement": {
+      "id": "statement-cses-1726",
+      "levelKey": "beginner",
+      "order": 464,
+      "category": "Problem statement",
+      "title": "Роботуудын хөдөлгөөн",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$8\\times8$ шатрын хөлгийн нүд бүрд эхэндээ нэг робот байна. Робот бүр бусдаасаа үл хамааран $k$ алхам хийнэ. Алхам бүрд зүүн, баруун, дээш, доош чиглэлээс хөлгийн дотор үлдэх нэгийг ижил магадлалаар сонгож, тэр чигт нэг нүд шилжинэ. Нэг нүдэнд хэд хэдэн робот зэрэг байж болно. $k$ алхмын дараа роботгүй нүд хэд байхыг математик дунджаар ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цорын ганц мөрөнд робот бүрийн хийх алхмын тоо $k$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Роботгүй нүдний тооны математик дунджийг хэвлэ. Аравтын бутархайн цэгийн дараа яг зургаан оронтой хэвлэ. Утга хоёр боломжит тоймлолтын яг дунд байвал сүүлийн цифр нь тэгш байхыг сонго."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le k\\le100$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "10\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "23.120740\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Moving Robots",
+                  "href": "https://cses.fi/problemset/task/1726"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Moving Robots",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "An $8\\times8$ chessboard starts with one robot in every square. Each robot makes $k$ steps independently of the others. At each step it moves one square up, down, left or right, choosing uniformly among directions that stay on the board. Multiple robots may occupy one square. Find the expected number of squares with no robot after the $k$ steps."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only input line gives the number $k$ of steps taken by each robot."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the expected number of empty squares. Print exactly six digits after the decimal point. In an exact halfway case, choose the result whose last digit is even."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le k\\le100$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "10\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "23.120740\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Moving Robots",
+                      "href": "https://cses.fi/problemset/task/1726"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1726",
+      "sourceSha256": "0bb60116045b7d01654052e329db331b22f87166b98e4cfc222b8c3194b126ec",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1727",
+    "number": 465,
+    "ref": "1727",
+    "title": "Candy Lottery",
+    "source_url": "https://cses.fi/problemset/task/1727",
+    "source_html_sha256": "6c82cd6528dc3e4d8b25d9ecd0297c1225f9b271888f2382ca4759f1ebc37094",
+    "statement": {
+      "id": "statement-cses-1727",
+      "levelKey": "beginner",
+      "order": 465,
+      "category": "Problem statement",
+      "title": "Чихрийн сугалаа",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ хүүхэд тус бүр $1$-ээс $k$ хүртэлх бүхэл тоонуудаас ижил магадлалаар сонгосон тооны чихэр авна. Нэг хүүхдийн авсан тоо бусдаас үл хамаарна. Хүүхдүүдийн авсан чихрийн тоонуудаас хамгийн ихийнх нь математик дунджийг ол. Хэд хэдэн хүүхэд ижил тооны чихэр авсан байж болно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цорын ганц мөрөнд хүүхдийн тоо $n$, нэг хүүхдийн авч болох чихрийн дээд тоо $k$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Чихрийн хамгийн их тооны математик дунджийг хэвлэ. Аравтын бутархайн цэгийн дараа яг зургаан оронтой хэвлэ. Утга хоёр боломжит тоймлолтын яг дунд байвал сүүлийн цифр нь тэгш байхыг сонго."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,k\\le100$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2 3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2.444444\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Candy Lottery",
+                  "href": "https://cses.fi/problemset/task/1727"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Candy Lottery",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Each of $n$ children independently receives a uniformly random number of candies from $1$ through $k$. Find the expected value of the largest number received by any child. Several children may receive the same number."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only input line contains the number of children $n$ and the maximum possible number $k$ of candies for one child."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the expected maximum. Print exactly six digits after the decimal point. In an exact halfway case, choose the result whose last digit is even."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,k\\le100$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2 3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2.444444\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Candy Lottery",
+                      "href": "https://cses.fi/problemset/task/1727"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1727",
+      "sourceSha256": "6c82cd6528dc3e4d8b25d9ecd0297c1225f9b271888f2382ca4759f1ebc37094",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1728",
+    "number": 466,
+    "ref": "1728",
+    "title": "Inversion Probability",
+    "source_url": "https://cses.fi/problemset/task/1728",
+    "source_html_sha256": "0a298935568a77ba08b5f0e2e218145d9850c39d8f5dfee6fd4374faee60030c",
+    "statement": {
+      "id": "statement-cses-1728",
+      "levelKey": "beginner",
+      "order": 466,
+      "category": "Problem statement",
+      "title": "Урвуу хосын математик дундаж",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ элементтэй массивын $i$-р утга $x_i$-г $1$-ээс $r_i$ хүртэлх бүхэл тооноос ижил магадлалаар, бусад утгаас үл хамааран сонгоно. $a<b$ бөгөөд $x_a>x_b$ байвал $(a,b)$ нь урвуу хос болно. Ижил утгатай хоёр элемент урвуу хос болохгүй. Массивын урвуу хосын тооны математик дунджийг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын хэмжээ $n$ өгөгдөнө. Хоёр дахь мөрийн $r_1,r_2,\\ldots,r_n$ нь байрлал тус бүрд сонгож болох хамгийн их утга."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Урвуу хосын тооны математик дунджийг хэвлэ. Аравтын бутархайн цэгийн дараа яг зургаан оронтой хэвлэ. Утга хоёр боломжит тоймлолтын яг дунд байвал сүүлийн цифр нь тэгш байхыг сонго."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le100$, $1\\le r_i\\le100$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n5 2 7\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1.057143\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Inversion Probability",
+                  "href": "https://cses.fi/problemset/task/1728"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Inversion Probability",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each position $i$ in an array of length $n$, draw $x_i$ independently and uniformly from the integers $1$ through $r_i$. A pair $(a,b)$ is an inversion when $a<b$ and $x_a>x_b$. Equal values do not make an inversion. Find the expected number of inversions."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$. The second line contains $r_1,r_2,\\ldots,r_n$, the upper bound at each position."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the expected number of inversions. Print exactly six digits after the decimal point. In an exact halfway case, choose the result whose last digit is even."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le100$, $1\\le r_i\\le100$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n5 2 7\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1.057143\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Inversion Probability",
+                      "href": "https://cses.fi/problemset/task/1728"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1728",
+      "sourceSha256": "0a298935568a77ba08b5f0e2e218145d9850c39d8f5dfee6fd4374faee60030c",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1729",
+    "number": 467,
+    "ref": "1729",
+    "title": "Stick Game",
+    "source_url": "https://cses.fi/problemset/task/1729",
+    "source_html_sha256": "4eda04e595465f1d3b1eeed6916ef1733ef42376ebbb0539786be696eb4c291f",
+    "statement": {
+      "id": "statement-cses-1729",
+      "levelKey": "beginner",
+      "order": 467,
+      "category": "Problem statement",
+      "title": "Савааны тоглоом",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёр тоглогч нэг овоолгоос ээлжлэн саваа авна. Нэг нүүдлээр $P=\\{p_1,p_2,\\ldots,p_k\\}$ олонлогт байгаа яг нэг тоогоор саваа авна. Овоолгод үлдсэнээс олон саваа авч болохгүй. Жишээ нь $P=\\{1,3,4\\}$ бол $1$, $3$ эсвэл $4$ саваа авч болно. Сүүлийн савааг авсан тоглогч хожно. Хоёулаа оновчтой тоглоход овоолгын анхны хэмжээ $1$-ээс $n$ хүртэл тус бүрд эхэлсэн тоглогч хожих эсэхийг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд шалгах хамгийн их хэмжээ $n$, зөвшөөрөгдсөн нүүдлийн тоо $k$ өгөгдөнө. Хоёр дахь мөрөнд $p_1,p_2,\\ldots,p_k$ гэсэн ялгаатай $k$ бүхэл тоо байна. Тэдгээрийн нэг нь $1$."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ тэмдэгтийг завсаргүй нэг мөрөнд хэвлэ. $i$-р тэмдэгт нь анх $i$ саваатай үед эхний тоглогч хожих бол $\\mathtt{W}$, хожигдох бол $\\mathtt{L}$."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^6$, $1\\le k\\le100$, $1\\le p_i\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "10 3\n1 3 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "WLWWWWLWLW\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Stick Game",
+                  "href": "https://cses.fi/problemset/task/1729"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Stick Game",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Two players take turns removing sticks from one heap. A move removes exactly one of the amounts in $P=\\{p_1,p_2,\\ldots,p_k\\}$, provided enough sticks remain. For example, $P=\\{1,3,4\\}$ permits taking $1$, $3$, or $4$ sticks. The player who takes the last stick wins. For each initial heap size from $1$ through $n$, determine whether the first player wins under optimal play."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the largest heap size $n$ to consider and the number $k$ of allowed moves. The second line gives $k$ distinct amounts $p_1,p_2,\\ldots,p_k$, one of which is $1$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print a single string of $n$ characters without spaces. Its $i$-th character is $\\mathtt{W}$ for a first-player win with $i$ starting sticks, or $\\mathtt{L}$ for a first-player loss."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^6$, $1\\le k\\le100$, $1\\le p_i\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "10 3\n1 3 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "WLWWWWLWLW\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Stick Game",
+                      "href": "https://cses.fi/problemset/task/1729"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1729",
+      "sourceSha256": "4eda04e595465f1d3b1eeed6916ef1733ef42376ebbb0539786be696eb4c291f",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1730",
+    "number": 468,
+    "ref": "1730",
+    "title": "Nim Game I",
+    "source_url": "https://cses.fi/problemset/task/1730",
+    "source_html_sha256": "acb73b0e654be836057dc49e84aa34bcd1303981ffa27fd8688750ba4b813560",
+    "statement": {
+      "id": "statement-cses-1730",
+      "levelKey": "beginner",
+      "order": 468,
+      "category": "Problem statement",
+      "title": "Ним тоглоом I",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёр тоглогч $n$ овоолго саваагаар ээлжлэн тоглоно. Нэг нүүдлээр хоосон биш ганц овоолго сонгож, түүнээс дор хаяж нэг саваа авна. Сонгосон овоолгын бүх савааг авч болно. Бүх овоолгын хамгийн сүүлийн савааг авсан тоглогч хожно. Хоёулаа оновчтой тоглоход хэн хожихыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд тестийн тоо $t$ өгөгдөнө. Тест бүрийн эхний мөрөнд овоолгын тоо $n$, дараагийн мөрөнд овоолго тус бүрийн савааны тоо $x_1,x_2,\\ldots,x_n$ байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тест бүрд эхний тоглогч хожих бол $\\mathtt{first}$, хоёр дахь тоглогч хожих бол $\\mathtt{second}$ гэж тусдаа мөрөнд хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le t\\le2\\cdot10^5$, $1\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            },
+            {
+              "type": "p",
+              "text": "Бүх тестийн $n$-ийн нийлбэр $2\\cdot10^5$-аас хэтрэхгүй."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n4\n5 7 2 5\n2\n4 1\n3\n3 5 6\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "first\nfirst\nsecond\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Nim Game I",
+                  "href": "https://cses.fi/problemset/task/1730"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Nim Game I",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Two players take turns playing with $n$ heaps of sticks. A move selects exactly one nonempty heap and removes at least one stick from it, possibly all its sticks. Whoever takes the last stick across all heaps wins. Determine the winner if both players play optimally."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line contains the number of test cases $t$. In each case, the first line gives the number of heaps $n$, and the next line gives their sizes $x_1,x_2,\\ldots,x_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each test case, print $\\mathtt{first}$ if the first player wins or $\\mathtt{second}$ if the second player wins, one result per line."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le t\\le2\\cdot10^5$, $1\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                },
+                {
+                  "type": "p",
+                  "text": "The sum of $n$ over all test cases is at most $2\\cdot10^5$."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n4\n5 7 2 5\n2\n4 1\n3\n3 5 6\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "first\nfirst\nsecond\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Nim Game I",
+                      "href": "https://cses.fi/problemset/task/1730"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1730",
+      "sourceSha256": "acb73b0e654be836057dc49e84aa34bcd1303981ffa27fd8688750ba4b813560",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
