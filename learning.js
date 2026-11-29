@@ -1,12 +1,12 @@
-import {siteLanguage,onSiteLanguage} from './site-i18n.js?v=117';
+import {siteLanguage,onSiteLanguage} from './site-i18n.js?v=118';
 import {ratingColumns,highestSolvedProblem,averageSolvedRating,weeklyTutorialActivity,activityWindow} from './profile-progress.js?v=117';
-import {readState,tutorialActivity,sectionActivity} from './tutorial-activity.js?v=102';
+import {readState,tutorialActivity,sectionActivity} from './tutorial-activity.js?v=118';
 import {priorityLevel,priorityLabel} from './priority.js?v=52';
-import {CHECKS,canonicalKey,problemIndex,planProblemDays,resolvePractice,tutorialMastery,dayCompletion,buildStatistics,weekStatistics,dateKey,addDays,monday,loadLearningContent,validateRelations,withArchivedProblems} from './learning-model.js?v=102';
+import {CHECKS,canonicalKey,problemIndex,planProblemDays,resolvePractice,tutorialMastery,dayCompletion,buildStatistics,weekStatistics,dateKey,addDays,monday,loadLearningContent,validateRelations,withArchivedProblems} from './learning-model.js?v=118';
 import {createLearningStore} from './learning-store.js?v=87';
 import {ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {avatarUrl} from './accounts.js?v=52';
-import {typeset,drawArticle} from './tutorials.js?v=117';
+import {typeset,drawArticle} from './tutorials.js?v=118';
 import {view} from './tutorial-model.js?v=112';
 import {renderAdvancedRoadmap,roadmapNavigation} from './advanced-roadmap.js?v=114';
 const $=id=>document.getElementById(id);
@@ -223,7 +223,8 @@ export async function setupLearning(ctx) {
   period.onchange=()=>{activityPeriod=period.value;renderWindow();};
   year.onchange=()=>{activityYear=year.value;renderWindow();};
   renderWindow();
-  box.append(el('p','Бодсон огноотой бодлогуудыг л харуулна. Огноогүй хуучин бодлого: '+stats.unknownDate+'.','muted'));
+  box.append(el('p','Одоогоор бодсон гэж тэмдэглэсэн бодлого анх бодсон огноондоо нэг удаа тоологдоно.','muted'));
+  box.append(el('p','Баталгаатай огноогүй бодолт: '+stats.unknownDate+'.','muted'));
   const row=el('div',undefined,'learning-stats');row.append(tile('Одоогийн streak',stats.current),tile('Хамгийн урт streak',stats.longest),
    tile('7 хоног',stats.last7),tile('30 хоног',stats.last30),tile('365 хоног',stats.last365));box.append(row);parent.append(box);
  }
