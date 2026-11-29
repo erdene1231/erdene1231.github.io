@@ -10,22 +10,24 @@ test('highest solved link candidate is an actual rated solved problem, preservin
  const a={id:'a',title:'A',rating:1800,ratingKind:'estimated'},b={id:'b',title:'B',rating:1800,ratingKind:'official'};assert.equal(highestSolvedProblem({solved:[{id:'unknown',rating:null,ratingKind:'unrated'},a,b]}),a);assert.equal(highestSolvedProblem({solved:[{id:'bad',rating:-1,ratingKind:'estimated'},{id:'unknown',rating:NaN}]}),null);assert.equal(averageSolvedRating({solved:[a,b,{rating:-1,ratingKind:'estimated'},{rating:null,ratingKind:'unrated'}]}),1800);assert.equal(averageSolvedRating({solved:[{rating:NaN}]}),null);
 });
 
-test('activity windows are inclusive Ulaanbaatar days; all-time totals retain older dated solves but never invent missing dates',()=>{
+test('rolling calendar includes today plus exactly 30 future days; year views preserve leap days and older solves',()=>{
  const now='2026-11-08',stamps={a:'2026-11-07T16:00:00Z',b:'2026-11-07T15:59:59Z',c:'2026-11-01T16:00:00Z',d:'2026-11-01T15:59:59Z',e:'2026-10-10T00:00:00Z',f:'2026-10-09T00:00:00Z',g:'2025-11-09T00:00:00Z',h:'2025-11-08T00:00:00Z',old:'2020-02-29T00:00:00Z',unknown:null,future:'2026-11-10T00:00:00Z'};
  const ids=Object.keys(stamps),stats=buildStatistics(ids.map(id=>({id,rating:null})),Object.fromEntries(ids.map(id=>[id,{status:'solved'}])),Object.fromEntries(ids.map(id=>[id,{first_solved_at:stamps[id]}])),now);
  assert.equal(stats.unknownDate,2);assert.equal(stats.current,2);assert.equal(stats.longest,2);
- for(const [period,start,total] of [['7','2026-11-02',3],['30','2026-10-10',5],['365','2025-11-09',7]]){
-  const range=activityWindow(stats.activity,now,period);
-  assert.equal(range.days.length,Number(period));assert.equal(range.start,start);assert.equal(range.end,now);assert.equal(range.total,total);
-  assert.equal(range.days.at(-1).count,1);
- }
- const allTime=activityWindow(stats.activity,now,'all','2020');
- assert.equal(allTime.total,9);assert.equal(allTime.visibleSolved,1);
- assert.deepEqual(allTime.yearOptions,['2026','2025','2020']);assert.equal(allTime.selectedYear,'2020');
- assert.equal(allTime.days.length,366);assert.equal(allTime.days.find(d=>d.date==='2020-02-29').count,1);
- assert.equal(activityWindow(stats.activity,now,'all','2021').selectedYear,'2026');
- const empty=activityWindow(new Map(),now,'all',null);
- assert.equal(empty.total,0);assert.deepEqual(empty.yearOptions,[]);assert.equal(empty.selectedYear,'2026');
+ const rolling=activityWindow(stats.activity,now,null);
+ assert.equal(rolling.days.length,365);assert.equal(rolling.start,'2025-12-09');assert.equal(rolling.end,'2026-12-08');assert.equal(rolling.total,6);
+ assert.deepEqual(rolling.days[334],{date:now,count:1,future:false});
+ assert.equal(rolling.days.filter(d=>d.future).length,30);
+ assert(rolling.days.slice(335).every(d=>d.future&&d.count===0));
+ const historic=activityWindow(stats.activity,now,'2020');
+ assert.equal(historic.total,1);assert.deepEqual(historic.yearOptions,['2026','2025','2020']);
+ assert.equal(historic.start,'2020-01-01');assert.equal(historic.end,'2020-12-31');
+ assert.equal(historic.days.length,366);assert.equal(historic.days.find(d=>d.date==='2020-02-29').count,1);
+ const current=activityWindow(stats.activity,now,'2026');
+ assert.equal(current.end,'2026-12-31');assert.equal(current.total,6);
+ const crossYear=activityWindow(new Map([['2027-01-01',10]]),'2026-12-31','2027');
+ assert.equal(crossYear.selectedYear,null);assert.equal(crossYear.end,'2027-01-30');assert.equal(crossYear.total,0);
+ assert.deepEqual(crossYear.yearOptions,['2026']);
 });
 
 

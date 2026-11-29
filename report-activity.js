@@ -1,5 +1,5 @@
 import {dateKey} from './learning-model.js?v=118';
-import {validActivityDay} from './profile-progress.js?v=117';
+import {validActivityDay} from './profile-progress.js?v=120';
 const datedToday=(stamp,today)=>typeof stamp==='string'&&Number.isFinite(Date.parse(stamp))&&dateKey(stamp)===today;
 export function todayProblemItems(rows,problems,today,base){
  const catalog=new Map(problems.map(p=>[String(p.id),p])),seen=new Set(),items=[];
