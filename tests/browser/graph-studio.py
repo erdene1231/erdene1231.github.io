@@ -258,6 +258,11 @@ def tutorial(page, base):
     page.keyboard.press('Escape')
     expect(dialog).to_be_visible()
     expect(dialog.get_by_label('Оройн текст', exact=True)).to_have_value('Applied text')
+    canvas = dialog.locator('.gs-canvas')
+    canvas.press('Control+z')
+    expect(canvas.locator('[data-node="a"] title')).to_have_text('A')
+    canvas.press('Control+Shift+z')
+    expect(canvas.locator('[data-node="a"] title')).to_have_text('Applied text')
     assert page.evaluate('changes===0')
     dialog.get_by_role('button', name='Бүтэн дэлгэц', exact=True).click()
     dialog.get_by_role('button', name='Хэрэглэх', exact=True).click()
@@ -505,6 +510,53 @@ def touch_navigation(browser,base):
         ctx.close()
 
 
+def keyboard_history(browser, base):
+    page = browser.new_page(accept_downloads=True, viewport={'width':1200,'height':860})
+    try:
+        page.goto(base+'/graph-studio.html')
+        work = page.locator('.gs-workspace')
+        canvas = work.locator('.gs-canvas')
+        undo = work.get_by_role('button', name='Буцаах', exact=True)
+        redo = work.get_by_role('button', name='Сэргээх', exact=True)
+        expect(undo).to_have_attribute('aria-keyshortcuts','Control+Z Meta+Z')
+        expect(redo).to_have_attribute('aria-keyshortcuts','Control+Shift+Z Meta+Shift+Z')
+        before = save_json(page)
+        drag(page, canvas.locator('[data-node="0"] rect'), 34, 28)
+        edited = save_json(page)
+        assert edited != before
+        # Body focus can occur after closing a picker/download or clicking
+        # whitespace. History still applies to the standalone graph.
+        page.evaluate('document.activeElement.blur()')
+        page.keyboard.press('Control+z')
+        assert save_json(page)==before
+        work.get_by_label('Засах элемент', exact=True).focus()
+        page.keyboard.press('Control+Shift+z')
+        assert save_json(page)==edited
+        # Non-Latin layouts still report the same physical key; Meta is macOS.
+        canvas.evaluate("""e=>e.dispatchEvent(new KeyboardEvent('keydown',
+           {key:'я',code:'KeyZ',metaKey:true,bubbles:true,cancelable:true}))""")
+        assert save_json(page)==before
+        canvas.press('Control+Alt+z')
+        assert save_json(page)==before
+        canvas.press('Control+Shift+z')
+        assert save_json(page)==edited
+        work.get_by_label('Засах элемент', exact=True).select_option('n0')
+        label = work.get_by_label('Оройн текст', exact=True)
+        page.evaluate("""() => window.addEventListener('keydown', e => {
+          if(e.code==='KeyZ') window.lastUndoPrevented=e.defaultPrevented;
+        })""")
+        label.press('Control+z')
+        assert page.evaluate('window.lastUndoPrevented===false')
+        assert save_json(page)==edited
+        page.get_by_role('button',name='Ирмэгийн жагсаалт',exact=True).click()
+        page.locator('#gs-edge-list-text').press('Control+z')
+        page.keyboard.press('Escape')
+        assert save_json(page)==edited
+        return ['Ctrl+Z / Ctrl+Shift+Z history on canvas, select and page; non-Latin physical key, Meta and native edits']
+    finally:
+        page.close()
+
+
 def assert_full_view(page, work):
     box = work.bounding_box()
     assert box and abs(box['x']) < 1 and abs(box['y']) < 1
@@ -592,6 +644,7 @@ def main():
             cases += momentary_hand_and_wheel(page,base)
             cases += touch_navigation(browser,base)
             cases += fullscreen_view(browser,base)
+            cases += keyboard_history(browser,base)
             assert not errors, errors
             browser.close()
             print(json.dumps(cases, ensure_ascii=False))

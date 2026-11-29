@@ -1,7 +1,8 @@
 // The public workspace and the tutorial dialog edit the same diagram document.
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=103';
 import {graphPoint, settleGraph, teachingLayout} from './graph-studio-layout.js?v=104';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=106';
+import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=107';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=107';
 
 const clone = value => structuredClone(value);
 const bounded = p => Math.round(Math.min(95, Math.max(5,p))*100)/100;
@@ -103,6 +104,9 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   zoomTools.append(minus,scale,plus,fitButton);gridTools.append(gridButton,snapButton);viewBar.append(zoomTools,gridTools);
   const back=button('↶',()=>travel(false)),forward=button('↷',()=>travel(true));
   back.setAttribute('aria-label','Буцаах');forward.setAttribute('aria-label','Сэргээх');
+  back.setAttribute('aria-keyshortcuts','Control+Z Meta+Z');
+  forward.setAttribute('aria-keyshortcuts','Control+Shift+Z Meta+Shift+Z');
+  back.title='Буцаах (Ctrl+Z / ⌘Z)';forward.title='Сэргээх (Ctrl+Shift+Z / ⌘⇧Z)';
   const fullscreen=button('Бүтэн дэлгэц',()=>setFullscreen(!root.hasAttribute('data-fullscreen')),'gs-fullscreen');
   fullscreen.title='Графын засварлагчийг бүтэн дэлгэцээр харах';
   history.append(back,forward,fullscreen);bar.append(tools,history);
@@ -196,8 +200,9 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   }
   function newNode(x,y) {
     if(graph.nodes.length>=30){say('Нэг графд 30 хүртэл орой нэмж болно.');return;}
-    record();let i=0;while(graph.nodes.some(n=>n.id===String(i)))i++;
-    const id=String(i);graph.nodes.push({id,label:id,x:bounded(x),y:bounded(y)});
+    const id=nextGraphNodeId(graph.nodes);
+    if(id===null){say('Дараагийн оройн дугаар 50 тэмдэгтээс хэтэрсэн тул нэмэх боломжгүй.');return;}
+    record();graph.nodes.push({id,label:id,x:bounded(x),y:bounded(y)});
     if(gravity)relax(id);select({type:'node',id});renderList();commit();say('Орой '+id+' нэмэгдлээ.');
   }
   function connect(id) {
@@ -209,12 +214,12 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   function removeSelected(){
     if(!total())return;
     if(selectedNodes.size===graph.nodes.length){say('Графд дор хаяж нэг орой үлдээнэ.');return;}
-    record();
-    graph.nodes=graph.nodes.filter(n=>!selectedNodes.has(n.id));
-    for(let i=graph.edges.length-1;i>=0;i--)
-      if(selectedEdges.has(i)||graph.edges[i].some(id=>selectedNodes.has(id))){graph.edges.splice(i,1);graph.edgeStyles?.splice(i,1);}
-    if(graph.highlights)graph.highlights=graph.highlights.filter(id=>!selectedNodes.has(id));
-    first=null;clear();if(gravity)relax();renderList();inspect();commit();say('Устгалаа. Буцаах товчоор сэргээж болно.');
+    const compacted=selectedNodes.size>0;
+    const next=removeGraphItems(graph,selectedNodes,selectedEdges);
+    if(next===graph)return;
+    record();graph=next;
+    first=null;clear();if(gravity)relax();renderList();inspect();commit();
+    say(compacted?'Устгалаа. Үлдсэн оройг 1–'+graph.nodes.length+' хүртэл дугаарлалаа.':'Ирмэг устгалаа. Буцаах товчоор сэргээж болно.');
   }
   function select(s,additive=false){
     if(!s||!additive)clear();
@@ -450,12 +455,24 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
       e.preventDefault();record(stage);const k=e.shiftKey?5:1;
       moveGroup(groupPoints(),k*delta[0],k*delta[1]);if(gravity)relax(selectedNodes);commit();}
   };
-  root.addEventListener('keydown',e=>{
-    if(!drag&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)){e.preventDefault();travel(e.shiftKey);}
-  });
+  function historyKeys(e){
+    if(e.defaultPrevented||e.isComposing||e.altKey||drag||!(e.ctrlKey||e.metaKey)||
+       (e.code!=='KeyZ'&&e.key.toLowerCase()!=='z'))return;
+    const target=e.target;
+    if(!(target instanceof Element)||target.isContentEditable||
+       target.closest('textarea,[role=textbox],input:not([type=checkbox],[type=radio],[type=button],[type=color])'))return;
+    const inside=target.closest('.gs-workspace')===root;
+    const dialog=root.closest('.gs-dialog[open]');
+    const pageFocus=(target===document.body||target===document.documentElement)&&
+      document.body.matches('.gs-page')&&!document.querySelector('dialog[open]');
+    if(!inside&&target!==dialog&&!pageFocus)return;
+    e.preventDefault();travel(e.shiftKey);
+  }
+  document.addEventListener('keydown',historyKeys);
   const observer=new ResizeObserver(paint);observer.observe(stage);inspect();choose('select');updateHistory();
   return {value(){validate(graph);return clone(graph);},replace(doc){validate(doc);record();graph=clone(doc);clear();first=null;resetView();renderList();inspect();commit();say('Граф орууллаа.');},
     message:say,destroy(){disposed=true;setFullscreen(false,false);releaseSpace();
+      document.removeEventListener('keydown',historyKeys);
       document.removeEventListener('keydown',spaceDown);document.removeEventListener('keyup',spaceUp);
       window.removeEventListener('blur',releaseSpace);document.removeEventListener('visibilitychange',onVisibility);
       observer.disconnect();cancelAnimationFrame(frame);root.remove();}};
