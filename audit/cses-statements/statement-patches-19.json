@@ -1,0 +1,1442 @@
+[
+  {
+    "id": "cses-1751",
+    "number": 379,
+    "ref": "1751",
+    "title": "Planets Cycles",
+    "source_url": "https://cses.fi/problemset/task/1751",
+    "source_html_sha256": "a6187c22017d526e8df4022311fa1d47a9ca8943e8b4394d3845bae32c89969f",
+    "statement": {
+      "id": "statement-cses-1751",
+      "levelKey": "beginner",
+      "order": 379,
+      "category": "Problem statement",
+      "title": "Гарагийн циклүүд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тоглоомын $n$ гараг тус бүр нэг телепортертой. Телепортер нь өөр гараг руу эсвэл тухайн гараг руу нь буцаан шилжүүлж болно. Аль нэг гарагаас эхлээд өмнө нь очсон гараг дээр анх дахин ирэх хүртэл телепортеруудыг дага. Гараг бүрээс эхлэхэд хэдэн удаа шилжихийг ол. Эхэлсэн гарагийг анхнаасаа очсон гэж үзнэ."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд гарагийн тоо $n$ өгөгдөнө. Гарагууд $1$-ээс $n$ хүртэл дугаартай. Хоёр дахь мөрийн $t_1,t_2,\\ldots,t_n$ нь гараг бүрийн телепортерын очих дугаарууд. $t_i=i$ байж болно."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1$-ээс $n$ хүртэл гарагийн дугаарын дарааллаар $n$ бүхэл тоо хэвлэ. Тоо бүр тухайн гарагаас эхлээд өмнө нь очсон гараг дээр дахин ирэх хүртэлх шилжилтийн тоо байна. Давтан очих сүүлийн шилжилтийг мөн тоолно."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $1\\le t_i\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n2 4 3 1 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 3 1 3 4\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Planets Cycles",
+                  "href": "https://cses.fi/problemset/task/1751"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Planets Cycles",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Each of the $n$ planets has one outgoing teleporter, possibly back to itself. Starting from a planet, keep teleporting until you arrive at one you have already visited. The starting planet counts as visited from the beginning. Find how many teleportations this takes from each possible starting planet."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of planets $n$. Their labels run from $1$ to $n$. The second line gives $t_1,t_2,\\ldots,t_n$, where $t_i$ is the destination from planet $i$ and may equal $i$."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $n$ integers in planet order. Each is the number of teleportations starting at that planet up to and including the move that first revisits a planet."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $1\\le t_i\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n2 4 3 1 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 3 1 3 4\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Planets Cycles",
+                      "href": "https://cses.fi/problemset/task/1751"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1751",
+      "sourceSha256": "a6187c22017d526e8df4022311fa1d47a9ca8943e8b4394d3845bae32c89969f",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1675",
+    "number": 380,
+    "ref": "1675",
+    "title": "Road Reparation",
+    "source_url": "https://cses.fi/problemset/task/1675",
+    "source_html_sha256": "32188d720468822eca7f4ce252d8805bcabcdce3df8748740a905dd4047852c1",
+    "statement": {
+      "id": "statement-cses-1675",
+      "levelKey": "beginner",
+      "order": 380,
+      "category": "Problem statement",
+      "title": "Зам засварлах",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ хотын хооронд $m$ зам байгаа ч засварлаагүй замаар зорчих боломжгүй. Зам тус бүрийн засварын зардал өгөгджээ. Зөвхөн зассан замуудаар дурын хотоос бусад бүх хотод хүрэх боломжтой болгохын тулд зарцуулах нийт зардлын хамгийн бага дүнг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хотын тоо $n$, замын тоо $m$ өгөгдөнө. Хотууд $1$-ээс $n$ хүртэл дугаартай. Дараагийн $m$ мөр бүрийн $a$, $b$, $c$ нь $a$, $b$ хотуудыг холбосон хоёр чиглэлийн замын засварын зардал $c$ болохыг заана. Зам бүр ялгаатай хоёр хотыг холбоно. Нэг хос хотын хооронд нэгээс олон зам байхгүй."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Бүх хотыг холбох засварын хамгийн бага нийт зардлыг нэг бүхэл тоогоор хэвлэ. Бүх замыг зассан ч бүх хотыг холбох боломжгүй бол $\\mathtt{IMPOSSIBLE}$ гэж хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$, $1\\le c\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 128 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 6\n1 2 3\n2 3 5\n2 4 2\n3 4 8\n5 1 7\n5 4 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "14\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Road Reparation",
+                  "href": "https://cses.fi/problemset/task/1675"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Road Reparation",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "None of the $m$ roads between the $n$ cities can be used without repair. Each road has a repair cost. Choose which roads to repair so that every city can reach every other through repaired roads, with the lowest possible total cost."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the numbers of cities $n$ and roads $m$. Cities are numbered from $1$ to $n$. Each of the next $m$ lines has integers $a$, $b$, and $c$, a two-way road between $a$ and $b$ that costs $c$ to repair. A road connects distinct cities. There is at most one road per pair of cities."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the minimum total repair cost as one integer. If it is impossible to connect the cities even by repairing every road, print $\\mathtt{IMPOSSIBLE}$."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$, $1\\le c\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 128 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 6\n1 2 3\n2 3 5\n2 4 2\n3 4 8\n5 1 7\n5 4 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "14\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Road Reparation",
+                      "href": "https://cses.fi/problemset/task/1675"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1675",
+      "sourceSha256": "32188d720468822eca7f4ce252d8805bcabcdce3df8748740a905dd4047852c1",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1676",
+    "number": 381,
+    "ref": "1676",
+    "title": "Road Construction",
+    "source_url": "https://cses.fi/problemset/task/1676",
+    "source_html_sha256": "0195d95423b9bbf3e896d831851c21f8c903fa7f16e4d84bd810cc10747749cb",
+    "statement": {
+      "id": "statement-cses-1676",
+      "levelKey": "beginner",
+      "order": 381,
+      "category": "Problem statement",
+      "title": "Зам барих явц",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ хотын хооронд эхэндээ зам байхгүй. Дараагийн $m$ өдөр тус бүр нэг шинэ хоёр чиглэлийн зам барина. Өмнө барьсан замууд хэвээр үлдэнэ. Одоогийн замаар харилцан хүрч болох бүх хот нэг холбоост бүрэлдэхүүн болно. Өдөр бүрийн дараа холбоост бүрэлдэхүүний тоо болон хамгийн олон хоттой бүрэлдэхүүний хэмжээг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хотын тоо $n$, барих замын тоо $m$ өгөгдөнө. Хотууд $1$-ээс $n$ хүртэл дугаартай. Дараагийн $m$ мөр бүрийн $a$, $b$ нь тухайн өдөр замаар холбох ялгаатай хоёр хот юм. Замууд баригдах дарааллаараа өгөгдөнө."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Өдөр бүрийн дараах мэдээллийг тусдаа мөрөнд хэвлэ. Мөр бүрд эхлээд холбоост бүрэлдэхүүний тоог, дараа нь хамгийн том бүрэлдэхүүн дэх хотын тоог хэвлэ. Дангаараа байгаа хот ч нэг бүрэлдэхүүнд тооцогдоно."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 3\n1 2\n1 3\n4 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 2\n3 3\n2 3\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Road Construction",
+                  "href": "https://cses.fi/problemset/task/1676"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Road Construction",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The $n$ cities start with no roads. On each of the next $m$ days, one new two-way road is added and previous roads stay in use. The cities that can reach one another form a connected component. After each addition, find the number of components and the number of cities in the largest component."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line contains the numbers of cities $n$ and roads to build $m$. Cities are numbered from $1$ to $n$. Each of the next $m$ lines gives distinct cities $a$ and $b$ that are joined by a new road that day, in construction order."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one line per day, containing the number of components followed by the size of the largest component. An isolated city is a component of size one."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 3\n1 2\n1 3\n4 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 2\n3 3\n2 3\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Road Construction",
+                      "href": "https://cses.fi/problemset/task/1676"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1676",
+      "sourceSha256": "0195d95423b9bbf3e896d831851c21f8c903fa7f16e4d84bd810cc10747749cb",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1682",
+    "number": 382,
+    "ref": "1682",
+    "title": "Flight Routes Check",
+    "source_url": "https://cses.fi/problemset/task/1682",
+    "source_html_sha256": "1e4d44cba2ab7bc4cb00fbdc37c3aadf8ceacc742d6259bd106bde574a14e691",
+    "statement": {
+      "id": "statement-cses-1682",
+      "levelKey": "beginner",
+      "order": 382,
+      "category": "Problem statement",
+      "title": "Нислэгийн сүлжээг шалгах",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ хот ба тэдгээрийг холбосон $m$ нэг чиглэлийн нислэг өгөгджээ. Байгаа нислэгүүдийг ашиглан дурын хотоос дурын өөр хотод хүрч чадах эсэхийг шалга."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хотын тоо $n$, нислэгийн тоо $m$ өгөгдөнө. Хотууд $1$-ээс $n$ хүртэл дугаартай. Дараагийн $m$ мөр бүрийн $a$, $b$ нь $a$ хотоос $b$ хот руу нэг чиглэлийн нислэг байгааг заана."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Дурын хотоос бусад бүх хотод хүрч чадвал $\\mathtt{YES}$ гэж хэвлэ. Үгүй бол эхний мөрөнд $\\mathtt{NO}$, дараагийн мөрөнд $a$-аас $b$ рүү очих замгүй хоёр хотын $a$, $b$ дугаарыг энэ дарааллаар хэвлэ. Ийм дурын нэг хос зөв."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 5\n1 2\n2 3\n3 1\n1 4\n3 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "NO\n4 2\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Flight Routes Check",
+                  "href": "https://cses.fi/problemset/task/1682"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Flight Routes Check",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Given $n$ cities and $m$ directed flights, determine whether each city can reach every other city by taking the available flights."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of cities $n$ and flights $m$. City labels range from $1$ to $n$. Each of the next $m$ lines gives integers $a$ and $b$, a one-way flight from $a$ to $b$."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $\\mathtt{YES}$ if every city can reach every other. Otherwise print $\\mathtt{NO}$, then print two city labels $a$ and $b$ on the next line such that there is no route from $a$ to $b$. Any ordered pair with that property is accepted."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 5\n1 2\n2 3\n3 1\n1 4\n3 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "NO\n4 2\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Flight Routes Check",
+                      "href": "https://cses.fi/problemset/task/1682"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1682",
+      "sourceSha256": "1e4d44cba2ab7bc4cb00fbdc37c3aadf8ceacc742d6259bd106bde574a14e691",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1683",
+    "number": 383,
+    "ref": "1683",
+    "title": "Planets and Kingdoms",
+    "source_url": "https://cses.fi/problemset/task/1683",
+    "source_html_sha256": "9f582f9a2a6d4d99ec1695fc60afa72ddf6c08c4e68d8546439b16a3353aa2d6",
+    "statement": {
+      "id": "statement-cses-1683",
+      "levelKey": "beginner",
+      "order": 383,
+      "category": "Problem statement",
+      "title": "Гарагууд ба хаант улсууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тоглоомын $n$ гарагийг $m$ нэг чиглэлийн телепортер холбодог. $a$ гарагаас $b$ гарагт, мөн $b$ гарагаас $a$ гарагт хүрэх зам хоёул байгаа үед л энэ хоёр гараг нэг хаант улсад багтана. Гараг бүр аль хаант улсад харьяалагдахыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд гарагийн тоо $n$, телепортерын тоо $m$ өгөгдөнө. Гарагууд $1$-ээс $n$ хүртэл дугаартай. Дараагийн $m$ мөр бүрийн $a$, $b$ нь $a$ гарагаас $b$ гарагт шилжүүлэх нэг чиглэлийн телепортерыг заана."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хаант улсын тоо $k$-г хэвлэ. Дараагийн мөрөнд гарагийн дугаарын дарааллаар $n$ тоо хэвлэ; тоо бүр тухайн гарагийн харьяалах хаант улсын $1$-ээс $k$ хүртэлх дугаар байна. Хаант улсуудыг дурын зөв дарааллаар дугаарлаж болно."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 6\n1 2\n2 3\n3 1\n3 4\n4 5\n5 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2\n1 1 1 2 2\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Planets and Kingdoms",
+                  "href": "https://cses.fi/problemset/task/1683"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Planets and Kingdoms",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A game has $n$ planets connected by $m$ one-way teleporters. Two planets are in the same kingdom if and only if each can reach the other by using teleporters. Determine the kingdom of every planet."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of planets $n$ and teleporters $m$. The planets are numbered from $1$ to $n$. Each of the next $m$ lines contains $a$ and $b$, a teleporter from planet $a$ to planet $b$."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the number of kingdoms $k$ on the first line. On the next line, print $n$ kingdom labels in planet order. Use labels from $1$ through $k$. Any labeling that groups the planets correctly is accepted."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 6\n1 2\n2 3\n3 1\n3 4\n4 5\n5 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2\n1 1 1 2 2\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Planets and Kingdoms",
+                      "href": "https://cses.fi/problemset/task/1683"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1683",
+      "sourceSha256": "9f582f9a2a6d4d99ec1695fc60afa72ddf6c08c4e68d8546439b16a3353aa2d6",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1684",
+    "number": 384,
+    "ref": "1684",
+    "title": "Giant Pizza",
+    "source_url": "https://cses.fi/problemset/task/1684",
+    "source_html_sha256": "489449f148fbaec486aa8dae344e660d14405c29012a75db53a4a658e4a11b8c",
+    "statement": {
+      "id": "statement-cses-1684",
+      "levelKey": "beginner",
+      "order": 384,
+      "category": "Problem statement",
+      "title": "Аварга пицца",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Уолевигийн гэр бүлийн $n$ хүн хувааж идэх пицца захиална. Боломжит $m$ орцоос хэдийг ч сонгож болно. Хүн бүр хоёр хүсэлт өгнө: тодорхой орцыг оруулах эсвэл оруулахгүй байх. Гэр бүлийн хүн бүрийн хоёр хүсэлтээс дор хаяж нэг нь биелэхээр орцуудыг сонго. Нэг хүний хоёр хүсэлт хоёулаа биелж болно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хүний тоо $n$, боломжит орцын тоо $m$ өгөгдөнө. Орцууд $1$-ээс $m$ хүртэл дугаартай. Дараагийн $n$ мөр бүрд нэг хүний хоёр хүсэлт байна. Хүсэлт бүр тэмдэг болон орцын дугаар $x$-ээс бүрдэнэ. $\\mathtt{+}$ нь уг орцыг оруулах, $\\mathtt{-}$ нь оруулахгүй байх хүсэлт."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Боломжтой бол нэг мөрөнд орцын дугаарын дарааллаар $m$ тэмдгийг зайгаар тусгаарлан хэвлэ. Орц орсон бол $\\mathtt{+}$, ороогүй бол $\\mathtt{-}$ хэвлэнэ. Хүн бүрийн дор хаяж нэг хүсэлтийг биелүүлсэн дурын шийдэл зөв. Шийдэл байхгүй бол $\\mathtt{IMPOSSIBLE}$ гэж хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,m\\le10^5$, $1\\le x\\le m$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 5\n+ 1 + 2\n- 1 + 3\n+ 4 - 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "- + + + -\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Giant Pizza",
+                  "href": "https://cses.fi/problemset/task/1684"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Giant Pizza",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The $n$ members of Uolevi’s family are ordering one pizza to share. You can include any subset of the $m$ available toppings. Each person names two wishes, each asking to include or omit a particular topping. Choose the toppings so that at least one wish of every person comes true. Fulfilling both of a person’s wishes is also allowed."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the numbers of people $n$ and toppings $m$. Toppings are numbered from $1$ to $m$. Each of the next $n$ lines contains one person’s two wishes. A wish is a sign followed by a topping label $x$: $\\mathtt{+}$ requests the topping, and $\\mathtt{-}$ requests that it be omitted."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "If a suitable pizza exists, print $m$ signs separated by spaces in topping order on one line. Print $\\mathtt{+}$ for an included topping and $\\mathtt{-}$ for an omitted one. Any choice satisfying at least one wish per person is accepted. If no such choice exists, print $\\mathtt{IMPOSSIBLE}$."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,m\\le10^5$, $1\\le x\\le m$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 5\n+ 1 + 2\n- 1 + 3\n+ 4 - 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "- + + + -\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Giant Pizza",
+                      "href": "https://cses.fi/problemset/task/1684"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1684",
+      "sourceSha256": "489449f148fbaec486aa8dae344e660d14405c29012a75db53a4a658e4a11b8c",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
