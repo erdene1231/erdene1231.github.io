@@ -54,7 +54,7 @@ base=f'http://127.0.0.1:{server.server_port}'
 try:
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
-        for width,theme in [(375,'dark'),(1360,'light')]:
+        for width,theme in [(375,'dark'),(1360,'light'),(1360,'dark')]:
             page=browser.new_page(viewport={'width':width,'height':900},color_scheme=theme,has_touch=width<700,reduced_motion='reduce')
             errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
             def route(r):
@@ -69,14 +69,14 @@ try:
             ''')
             page.goto(base+'/#profile/'+A)
             activity=page.locator('.profile-activity')
-            period=activity.get_by_role('combobox',name='Идэвхийн хугацаа',exact=True)
             year=activity.get_by_role('combobox',name='Харах он',exact=True)
             cells=activity.locator('.activity-grid [data-date]')
             summary=activity.locator('.activity-total')
-            expect(summary).to_have_text('Сонгосон хугацаанд: 7 огноотой бодолт',timeout=15000)
-            expect(period).to_have_value('365')
+            expect(summary).to_have_text('Харагдаж буй хугацаанд: 6 огноотой бодолт',timeout=15000)
+            expect(activity.get_by_role('combobox')).to_have_count(1)
+            expect(year).to_have_value('')
             expect(cells).to_have_count(365)
-            expect(year).to_be_hidden()
+            expect(year).to_be_visible()
             expect(activity).to_contain_text('Баталгаатай огноогүй бодолт: 1.')
             tags=page.locator('.tag-chart')
             expect(tags.locator('li')).to_have_count(3)
@@ -87,27 +87,28 @@ try:
             expect(page.locator('.tag-chart-total')).to_have_text('Нийт 10 бодсон бодлогоос 3 нь шошготой. Нийт шошгоны тэмдэглэгээ: 5.')
             assert activity.locator('.learning-stat').first.inner_text()=='2\nОдоогийн streak'
             assert activity.locator('.learning-stat').nth(1).inner_text()=='2\nХамгийн урт streak'
-            assert cells.last.get_attribute('data-date')=='2026-11-08'
-            assert cells.last.get_attribute('data-solved')=='1'
-            for value,count,total,start in [('7',7,3,'2026-11-02'),('30',30,5,'2026-10-10')]:
-                period.select_option(value)
-                expect(cells).to_have_count(count)
-                expect(summary).to_have_text(f'Сонгосон хугацаанд: {total} огноотой бодолт')
-                assert cells.first.get_attribute('data-date')==start
-                assert cells.last.get_attribute('data-date')=='2026-11-08'
-            period.focus();page.keyboard.press('Tab')
-            expect(cells.last).to_be_focused();page.keyboard.press('ArrowUp')
-            expect(cells.nth(28)).to_be_focused()
+            panels=page.locator('.profile-stat-charts > .profile-panel')
+            expect(panels).to_have_count(2)
+            first,second=[x.bounding_box() for x in panels.all()]
+            assert second['y']>=first['y']+first['height'] and abs(first['width']-second['width'])<1
+            assert cells.first.get_attribute('data-date')=='2025-12-09'
+            assert cells.last.get_attribute('data-date')=='2026-12-08'
+            expect(cells.nth(334)).to_have_attribute('data-today','')
+            expect(cells.nth(334)).to_have_attribute('data-solved','1')
+            expect(activity.locator('.activity-grid [data-date].activity-future')).to_have_count(30)
+            expect(cells.last).to_have_attribute('title','2026-12-08 · Ирээдүйн өдөр')
+            assert cells.nth(335).get_attribute('data-date')=='2026-11-09'
+            year.focus();page.keyboard.press('Tab')
+            expect(cells.nth(334)).to_be_focused();page.keyboard.press('ArrowUp')
+            expect(cells.nth(333)).to_be_focused()
             expect(activity.locator('.activity-date')).to_have_text('2026-11-07 · 1 бодлого')
             page.keyboard.press('Home');expect(cells.first).to_be_focused()
             page.keyboard.press('End');expect(cells.last).to_be_focused()
-            period.select_option('all')
-            expect(summary).to_have_text('Бүх хугацаанд: 9 огноотой бодолт')
-            assert year.locator('option').all_text_contents()==['2026','2025','2020']
+            assert year.locator('option').all_text_contents()==['Үндсэн харагдац (365 хоног)','2026','2025','2020']
             year.select_option('2020')
             expect(cells).to_have_count(366)
             expect(activity.locator('.activity-bounds')).to_contain_text('2020-01-01 – 2020-12-31')
-            expect(summary).to_have_text('Бүх хугацаанд: 9 огноотой бодолт')
+            expect(summary).to_have_text('Харагдаж буй хугацаанд: 1 огноотой бодолт')
             leap=activity.locator('.activity-grid [data-date="2020-02-29"]')
             expect(leap).to_have_attribute('title','2020-02-29 · 1 бодлого')
             if width<700:leap.tap()
@@ -115,10 +116,9 @@ try:
             expect(activity.locator('.activity-date')).to_have_text('2020-02-29 · 1 бодлого')
             assert page.evaluate('document.documentElement.scrollWidth<=document.documentElement.clientWidth')
             page.locator('#site-language').select_option('en')
-            expect(activity.get_by_role('combobox',name='Activity period',exact=True)).to_have_value('all')
             expect(page.locator('.tag-chart-total')).to_have_text('3 of 10 solved problems are tagged. Total tag assignments: 5.')
             expect(activity.get_by_role('combobox',name='Display year',exact=True)).to_have_value('2020')
-            expect(summary).to_have_text('All time: 9 recorded solves')
+            expect(summary).to_have_text('Displayed period: 1 recorded solve')
             expect(activity.locator('.activity-date')).to_have_text('2020-02-29 · 1 problem')
             expect(leap).to_have_attribute('title','2020-02-29 · 1 problem')
             expect(page.locator('.profile-page-head')).to_contain_text('МУИС')
@@ -127,14 +127,20 @@ try:
             assert page.evaluate('document.documentElement.dataset.theme')==theme
             page.evaluate("(uid)=>location.hash='#profile/'+uid",B)
             expect(page.locator('.profile-page-head h2')).to_have_text('Бат Дорж')
-            expect(summary).to_have_text('All time: 1 recorded solve')
+            expect(summary).to_have_text('Displayed period: 0 recorded solves')
             expect(page.get_by_text('No tags from solved problems',exact=True)).to_be_visible()
             expect(page.locator('.tag-chart')).to_have_count(0)
-            assert activity.get_by_role('combobox',name='Display year',exact=True).locator('option').all_text_contents()==['2023']
+            selector=activity.get_by_role('combobox',name='Display year',exact=True)
+            expect(selector).to_have_value('')
+            expect(cells.last).to_have_attribute('title','2026-12-08 · Future day')
+            assert selector.locator('option').all_text_contents()==['Rolling calendar (365 days)','2026','2023']
+            selector.select_option('2023')
+            expect(summary).to_have_text('Displayed period: 1 recorded solve')
+            expect(cells).to_have_count(365)
             expect(activity.locator('.activity-grid [data-date="2023-07-13"]')).to_have_attribute('data-solved','1')
             assert page.evaluate('privateReads.every(x=>x===fixture.alice)&&writes===0')
             assert not errors,errors
-            print(f'{width}px {theme} PASS: native account/profile isolation, four ranges, dated totals, leap/day boundaries, keyboard/touch and MN/EN',flush=True)
+            print(f'{width}px {theme} PASS: native account/profile isolation, 335+30, exact years, stacked charts, dated totals, leap/day boundaries, keyboard/touch and MN/EN',flush=True)
             page.close()
         browser.close()
 finally:

@@ -94,7 +94,7 @@ try:
    jump('#profile')
    stats=page.locator('#learning-profile-body .learning-stat').filter(has=page.get_by_text('Нийт бодсон',exact=True))
    stats.get_by_text(str(total),exact=True).wait_for()
-   tile=page.locator('.profile-activity [data-date]').last
+   tile=page.locator('.profile-activity [data-today]')
    assert tile.get_attribute('data-solved')==str(total)
   check_progress_views('new',0)
   jump('#problem/'+pid)
