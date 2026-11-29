@@ -82,7 +82,7 @@ def run():
         graph.locator('.gs-canvas [data-node="0"]').click()
         graph.get_by_label('Оройн текст',exact=True).fill('Хувийн граф')
         name.fill('Дейкстра')
-        graph.locator('#gs-save-graph').click()
+        graph.locator('#gs-save-new-graph').click()
         expect(graph.locator('#gs-account-status')).to_contain_text('«Дейкстра» граф хадгалагдлаа')
         assert graph.evaluate('document.documentElement.scrollWidth<=innerWidth')
 
