@@ -21,7 +21,7 @@ stamps={'now':'2026-11-07T16:00:00Z','yesterday':'2026-11-07T15:59:59Z',
 rows={k:{'problem_id':'task-'+k,'status':'solved','notes':'','first_solved_at':v} for k,v in stamps.items()}
 catalog={'problems':[{**seed,'id':'task-'+k,'number':i+1,'source':'Fixture','ratingKind':'estimated','ref':str(i+1),
                       'title':'Problem '+k,'url':f'https://example.invalid/{k}',
-                      'tags':{'now':['dp','graph'],'yesterday':['dp'],'week':['graph','maps']}[k]} for i,k in enumerate(stamps) if k in ('now','yesterday','week')],
+                      'tags':{'now':['dp','graph'],'yesterday':['dp'],'week':['graph','constructive algorithms']}[k]} for i,k in enumerate(stamps) if k in ('now','yesterday','week')],
          'knownIds':['task-'+k for k in stamps]}
 fixture={'alice':A,'bob':B,'rows':rows,'catalog':catalog}
 sdk="""
@@ -92,11 +92,17 @@ try:
                 rad=math.radians(a); rr=size['width']/2-8
                 return round(cx+rr*math.sin(rad)),round(cy-rr*math.cos(rad))
             tip=tags.locator('.tag-chart-tooltip')
-            for angle,label in [(30,'dp: 2'),(200,'graph: 2'),(330,'maps: 1')]:
+            for angle,label in [(30,'dp: 2'),(200,'graph: 2'),(330,'constructive algorithms: 1')]:
                 x,y=point(angle)
                 if width<700: page.touchscreen.tap(x,y)
                 else: page.mouse.move(x,y)
                 expect(tip).to_have_text(label);expect(tip).to_be_visible()
+                assert tip.evaluate("""(e)=>{const text=e.querySelector('span:last-child'),r=document.createRange();r.selectNodeContents(text);const lines=r.getClientRects().length;const box=e.getBoundingClientRect(),plot=e.closest('.tag-chart').getBoundingClientRect();return lines===1&&box.left>=plot.left-1&&box.right<=plot.right+1;} """)
+            right=point(90)
+            if width<700:page.touchscreen.tap(*right)
+            else:page.mouse.move(*right)
+            expect(tip).to_have_text('dp: 2')
+            assert tip.bounding_box()['height']<32
             if width<700:page.touchscreen.tap(round(cx),round(cy))
             else:page.mouse.move(cx,cy)
             expect(tip).to_be_hidden()
