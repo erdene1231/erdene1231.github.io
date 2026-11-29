@@ -1,0 +1,1922 @@
+[
+  {
+    "id": "cses-2421",
+    "number": 613,
+    "ref": "2421",
+    "title": "Counting Reorders",
+    "source_url": "https://cses.fi/problemset/task/2421",
+    "source_html_sha256": "04643dc238699fadc0ed990f53229e1e8ab3757bb9f56bc7c9b5a2d247837cbe",
+    "statement": {
+      "id": "statement-cses-2421",
+      "levelKey": "beginner",
+      "order": 613,
+      "category": "Problem statement",
+      "title": "Ижил үсгийг зэрэгцүүлэхгүй сэлгэлтийн тоо",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Өгөгдсөн тэмдэгт мөрийн үсгүүдийн байрыг сольж, зэргэлдээ хоёр үсэг хэзээ ч ижил биш байхаар хэдэн ялгаатай мөр үүсгэж болохыг ол. Ижил үсгүүдийн байрыг солиход үүссэн мөр өөрчлөгдөхгүй бол хоёр удаа тоолохгүй."
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: aabc мөрийг abac, abca, acab, acba, baca, caba гэсэн 6 янзаар байрлуулж болно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ганц мөрөнд Англи цагаан толгойн жижиг үсгүүдээс бүрдсэн $n$ урттай тэмдэгт мөр өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Үүсгэж болох ялгаатай мөрийн тоог $10^9+7$-д хуваасан үлдэгдлээр хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le5000$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "aabc\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "6\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Counting Reorders",
+                  "href": "https://cses.fi/problemset/task/2421"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Counting Reorders",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Count the distinct strings obtainable by rearranging the given letters so that no two neighboring characters are equal. Swapping copies of the same letter does not produce a new string."
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: For aabc, the six valid orders are abac, abca, acab, acba, baca, and caba."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only line contains a string of $n$ lowercase English letters."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the number of distinct valid strings modulo $10^9+7$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le5000$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "aabc\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "6\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Counting Reorders",
+                      "href": "https://cses.fi/problemset/task/2421"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2421",
+      "sourceSha256": "04643dc238699fadc0ed990f53229e1e8ab3757bb9f56bc7c9b5a2d247837cbe",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3232",
+    "number": 614,
+    "ref": "3232",
+    "title": "Tournament Graph Distribution",
+    "source_url": "https://cses.fi/problemset/task/3232",
+    "source_html_sha256": "fcb872df91e65ab0ea1dabfa0275cdbb20efb4e1fe42177c588b95da479438ca",
+    "statement": {
+      "id": "statement-cses-3232",
+      "levelKey": "beginner",
+      "order": 614,
+      "category": "Problem statement",
+      "title": "Тэмцээний графын тархалт",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тэмцээний графын ялгаатай хоёр оройн хос бүрийг яг нэг чиглэлтэй ирмэг холбоно. $n$ ялгаатай оройтой ийм графын хувьд $k=1,2,\\ldots,n$ бүрд яг $k$ хүчтэй холбоост бүрэлдэхүүнтэй графын тоог ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ганц мөрөнд оройн тоо $n$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$k=1,2,\\ldots,n$ дарааллаар $n$ мөр хэвлэ. Мөр бүрд яг $k$ хүчтэй холбоост бүрэлдэхүүнтэй графын тоог $10^9+7$-д хуваасан үлдэгдлээр хэвлэнэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le500$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2\n0\n6\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Tournament Graph Distribution",
+                  "href": "https://cses.fi/problemset/task/3232"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Tournament Graph Distribution",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A tournament is a directed graph with exactly one directed edge between every pair of distinct vertices. With $n$ labeled vertices, count the tournaments with exactly $k$ strongly connected components for each $k=1,2,\\ldots,n$."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only line gives the vertex count $n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $n$ lines, in order of $k=1,2,\\ldots,n$. Each line gives the number of tournaments with exactly $k$ strongly connected components, modulo $10^9+7$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le500$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2\n0\n6\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Tournament Graph Distribution",
+                      "href": "https://cses.fi/problemset/task/3232"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3232",
+      "sourceSha256": "fcb872df91e65ab0ea1dabfa0275cdbb20efb4e1fe42177c588b95da479438ca",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3157",
+    "number": 615,
+    "ref": "3157",
+    "title": "Collecting Numbers Distribution",
+    "source_url": "https://cses.fi/problemset/task/3157",
+    "source_html_sha256": "5ebcbdd281cad90a7c61424138b1e7317740c3615b989cb1d7ad3e7532e019a7",
+    "statement": {
+      "id": "statement-cses-3157",
+      "levelKey": "beginner",
+      "order": 615,
+      "category": "Problem statement",
+      "title": "Тоо цуглуулах үеийн тархалт",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Массивт $1$-ээс $n$ хүртэлх тоо бүр яг нэг удаа орсон. Тоонуудыг $1$-ээс эхлэн өсөх дарааллаар цуглуулна. Үе бүрд массивыг зүүнээс баруун тийш нэг удаа гүйлгэнэ. Цуглуулаагүй хамгийн бага тоо таарах бүрд түүнийг авч, мөн тэр гүйлгэлтдээ дараагийн тоог хайна. $k=1,2,\\ldots,n$ бүрд бүх тоог цуглуулахад яг $k$ үе шаарддаг массивын тоог ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ганц мөрөнд массивын урт $n$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$k=1,2,\\ldots,n$ дарааллаар $n$ тоо хэвлэ. Тоо бүр нь яг $k$ үе шаарддаг массивын тоог $10^9+7$-д хуваасан үлдэгдэл байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le5000$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1\n4\n1\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: $[1,2,3]$ массивт 1 үе; $[1,3,2]$, $[2,1,3]$, $[2,3,1]$, $[3,1,2]$ массив бүрд 2 үе; $[3,2,1]$ массивт 3 үе шаардлагатай."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Collecting Numbers Distribution",
+                  "href": "https://cses.fi/problemset/task/3157"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Collecting Numbers Distribution",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "An array contains each number from $1$ through $n$ exactly once. Collect the numbers in increasing order. In each round, scan the array once from left to right. Whenever you reach the smallest uncollected number, take it and keep scanning for the next one. For every $k=1,2,\\ldots,n$, count the arrays for which collecting every number takes exactly $k$ rounds."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only line gives the array length $n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $n$ numbers in order of $k=1,2,\\ldots,n$: the counts of arrays that take exactly $k$ rounds, each modulo $10^9+7$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le5000$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1\n4\n1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: $[1,2,3]$ takes 1 round; $[1,3,2]$, $[2,1,3]$, $[2,3,1]$, and $[3,1,2]$ each take 2 rounds; $[3,2,1]$ takes 3 rounds."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Collecting Numbers Distribution",
+                      "href": "https://cses.fi/problemset/task/3157"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3157",
+      "sourceSha256": "5ebcbdd281cad90a7c61424138b1e7317740c3615b989cb1d7ad3e7532e019a7",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2415",
+    "number": 616,
+    "ref": "2415",
+    "title": "Functional Graph Distribution",
+    "source_url": "https://cses.fi/problemset/task/2415",
+    "source_html_sha256": "8e0e10ee500b9ff3f61c7eb9d05f3ec3652cfeb30fc366de5d730cd2f28718ac",
+    "statement": {
+      "id": "statement-cses-2415",
+      "levelKey": "beginner",
+      "order": 616,
+      "category": "Problem statement",
+      "title": "Функциональ графын тархалт",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Функциональ граф бол орой бүрээс яг нэг чиглэлтэй ирмэг гардаг граф юм. Ирмэг өөрийн орой руу буцаж болно. Чиглэлийг үл тооцож холбоост бүрэлдэхүүнүүдийг тогтооно. Доорх жишээ граф 9 орой, 2 холбоост бүрэлдэхүүнтэй. $n$ ялгаатай оройтой графын хувьд $k=1,2,\\ldots,n$ бүрд яг $k$ бүрэлдэхүүнтэй функциональ графын тоог ол."
+            },
+            {
+              "type": "diagram",
+              "kind": "graph",
+              "artboard": {
+                "width": 396,
+                "height": 180,
+                "font": "serif",
+                "fontSize": 20
+              },
+              "nodes": [
+                {
+                  "id": "1",
+                  "label": "1",
+                  "x": 49.7475,
+                  "y": 15.5556,
+                  "form": "circle",
+                  "size": 34
+                },
+                {
+                  "id": "2",
+                  "label": "2",
+                  "x": 71.2121,
+                  "y": 15.5556,
+                  "form": "circle",
+                  "size": 34
+                },
+                {
+                  "id": "3",
+                  "label": "3",
+                  "x": 28.2828,
+                  "y": 15.5556,
+                  "form": "circle",
+                  "size": 34
+                },
+                {
+                  "id": "4",
+                  "label": "4",
+                  "x": 60.6061,
+                  "y": 86.6667,
+                  "form": "circle",
+                  "size": 34
+                },
+                {
+                  "id": "5",
+                  "label": "5",
+                  "x": 92.6768,
+                  "y": 15.5556,
+                  "form": "circle",
+                  "size": 34
+                },
+                {
+                  "id": "6",
+                  "label": "6",
+                  "x": 71.2121,
+                  "y": 51.1111,
+                  "form": "circle",
+                  "size": 34
+                },
+                {
+                  "id": "7",
+                  "label": "7",
+                  "x": 28.2828,
+                  "y": 51.1111,
+                  "form": "circle",
+                  "size": 34
+                },
+                {
+                  "id": "8",
+                  "label": "8",
+                  "x": 82.0707,
+                  "y": 86.6667,
+                  "form": "circle",
+                  "size": 34
+                },
+                {
+                  "id": "9",
+                  "label": "9",
+                  "x": 6.8182,
+                  "y": 15.5556,
+                  "form": "circle",
+                  "size": 34
+                }
+              ],
+              "edges": [
+                [
+                  "9",
+                  "3"
+                ],
+                [
+                  "3",
+                  "7"
+                ],
+                [
+                  "7",
+                  "1"
+                ],
+                [
+                  "1",
+                  "3"
+                ],
+                [
+                  "2",
+                  "5"
+                ],
+                [
+                  "5",
+                  "2"
+                ],
+                [
+                  "6",
+                  "2"
+                ],
+                [
+                  "4",
+                  "6"
+                ],
+                [
+                  "8",
+                  "6"
+                ]
+              ],
+              "edgeStyles": [
+                {
+                  "direction": "forward",
+                  "arrowhead": "open",
+                  "width": 1.15
+                },
+                {
+                  "direction": "forward",
+                  "arrowhead": "open",
+                  "width": 1.15
+                },
+                {
+                  "direction": "forward",
+                  "arrowhead": "open",
+                  "width": 1.15
+                },
+                {
+                  "direction": "forward",
+                  "arrowhead": "open",
+                  "width": 1.15
+                },
+                {
+                  "direction": "forward",
+                  "arrowhead": "open",
+                  "width": 1.15
+                },
+                {
+                  "direction": "forward",
+                  "arrowhead": "open",
+                  "width": 1.15
+                },
+                {
+                  "direction": "forward",
+                  "arrowhead": "open",
+                  "width": 1.15
+                },
+                {
+                  "direction": "forward",
+                  "arrowhead": "open",
+                  "width": 1.15
+                },
+                {
+                  "direction": "forward",
+                  "arrowhead": "open",
+                  "width": 1.15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ганц мөрөнд оройн тоо $n$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$k=1,2,\\ldots,n$ дарааллаар $n$ мөр хэвлэ. Мөр бүрд яг $k$ холбоост бүрэлдэхүүнтэй графын тоог $10^9+7$-д хуваасан үлдэгдлээр хэвлэнэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le5000$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "17\n9\n1\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Functional Graph Distribution",
+                  "href": "https://cses.fi/problemset/task/2415"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                },
+                {
+                  "text": "Эх зураг: "
+                },
+                {
+                  "text": "CSES",
+                  "href": "https://cses.fi/file/39a5e727e368197cdce7593736c5cfd1abf75b6439c0823e27c671ff10662377"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Functional Graph Distribution",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "In a functional graph, each vertex has exactly one outgoing edge, which may point back to itself. Components are counted without regard to edge direction. The illustration shows nine vertices in two components. For $n$ labeled vertices, count the functional graphs with exactly $k$ components for each $k=1,2,\\ldots,n$."
+                },
+                {
+                  "type": "diagram",
+                  "kind": "graph",
+                  "artboard": {
+                    "width": 396,
+                    "height": 180,
+                    "font": "serif",
+                    "fontSize": 20
+                  },
+                  "nodes": [
+                    {
+                      "id": "1",
+                      "label": "1",
+                      "x": 49.7475,
+                      "y": 15.5556,
+                      "form": "circle",
+                      "size": 34
+                    },
+                    {
+                      "id": "2",
+                      "label": "2",
+                      "x": 71.2121,
+                      "y": 15.5556,
+                      "form": "circle",
+                      "size": 34
+                    },
+                    {
+                      "id": "3",
+                      "label": "3",
+                      "x": 28.2828,
+                      "y": 15.5556,
+                      "form": "circle",
+                      "size": 34
+                    },
+                    {
+                      "id": "4",
+                      "label": "4",
+                      "x": 60.6061,
+                      "y": 86.6667,
+                      "form": "circle",
+                      "size": 34
+                    },
+                    {
+                      "id": "5",
+                      "label": "5",
+                      "x": 92.6768,
+                      "y": 15.5556,
+                      "form": "circle",
+                      "size": 34
+                    },
+                    {
+                      "id": "6",
+                      "label": "6",
+                      "x": 71.2121,
+                      "y": 51.1111,
+                      "form": "circle",
+                      "size": 34
+                    },
+                    {
+                      "id": "7",
+                      "label": "7",
+                      "x": 28.2828,
+                      "y": 51.1111,
+                      "form": "circle",
+                      "size": 34
+                    },
+                    {
+                      "id": "8",
+                      "label": "8",
+                      "x": 82.0707,
+                      "y": 86.6667,
+                      "form": "circle",
+                      "size": 34
+                    },
+                    {
+                      "id": "9",
+                      "label": "9",
+                      "x": 6.8182,
+                      "y": 15.5556,
+                      "form": "circle",
+                      "size": 34
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "9",
+                      "3"
+                    ],
+                    [
+                      "3",
+                      "7"
+                    ],
+                    [
+                      "7",
+                      "1"
+                    ],
+                    [
+                      "1",
+                      "3"
+                    ],
+                    [
+                      "2",
+                      "5"
+                    ],
+                    [
+                      "5",
+                      "2"
+                    ],
+                    [
+                      "6",
+                      "2"
+                    ],
+                    [
+                      "4",
+                      "6"
+                    ],
+                    [
+                      "8",
+                      "6"
+                    ]
+                  ],
+                  "edgeStyles": [
+                    {
+                      "direction": "forward",
+                      "arrowhead": "open",
+                      "width": 1.15
+                    },
+                    {
+                      "direction": "forward",
+                      "arrowhead": "open",
+                      "width": 1.15
+                    },
+                    {
+                      "direction": "forward",
+                      "arrowhead": "open",
+                      "width": 1.15
+                    },
+                    {
+                      "direction": "forward",
+                      "arrowhead": "open",
+                      "width": 1.15
+                    },
+                    {
+                      "direction": "forward",
+                      "arrowhead": "open",
+                      "width": 1.15
+                    },
+                    {
+                      "direction": "forward",
+                      "arrowhead": "open",
+                      "width": 1.15
+                    },
+                    {
+                      "direction": "forward",
+                      "arrowhead": "open",
+                      "width": 1.15
+                    },
+                    {
+                      "direction": "forward",
+                      "arrowhead": "open",
+                      "width": 1.15
+                    },
+                    {
+                      "direction": "forward",
+                      "arrowhead": "open",
+                      "width": 1.15
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only line gives the vertex count $n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $n$ lines, in order of $k=1,2,\\ldots,n$. Each line gives the number of graphs with exactly $k$ components, modulo $10^9+7$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le5000$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "17\n9\n1\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Functional Graph Distribution",
+                      "href": "https://cses.fi/problemset/task/2415"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    },
+                    {
+                      "text": "Original illustration: "
+                    },
+                    {
+                      "text": "CSES",
+                      "href": "https://cses.fi/file/39a5e727e368197cdce7593736c5cfd1abf75b6439c0823e27c671ff10662377"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2415",
+      "sourceSha256": "8e0e10ee500b9ff3f61c7eb9d05f3ec3652cfeb30fc366de5d730cd2f28718ac",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. The original figure is redrawn as a native diagram.",
+      "sourceFigureUrl": "https://cses.fi/file/39a5e727e368197cdce7593736c5cfd1abf75b6439c0823e27c671ff10662377",
+      "sourceFigureSha256": "39a5e727e368197cdce7593736c5cfd1abf75b6439c0823e27c671ff10662377"
+    }
+  },
+  {
+    "id": "cses-1087",
+    "number": 617,
+    "ref": "1087",
+    "title": "Shortest Subsequence",
+    "source_url": "https://cses.fi/problemset/task/1087",
+    "source_html_sha256": "a1dca6f1c209b032a85b85316a13f07f464784b5b43c900bc40774c10973edf0",
+    "statement": {
+      "id": "statement-cses-1087",
+      "levelKey": "beginner",
+      "order": 617,
+      "category": "Problem statement",
+      "title": "Дэд дараалал биш хамгийн богино мөр",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "A, C, G, T үсгүүдээс бүрдсэн ДНХ-ийн тэмдэгт мөр өгөгдөнө. Эх мөрийн дэд дараалал биш, мөн эдгээр дөрвөн үсгээс бүтэх хамгийн богино мөрийг ол. Дэд дарааллыг эх мөрөөс дурын байрлалын үсгүүдийг устгаж, үлдсэн үсгийн дарааллыг хэвээр хадгалж үүсгэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ганц мөрөнд $n$ үсэгтэй ДНХ-ийн тэмдэгт мөр өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эх мөрийн дэд дараалал биш хамгийн богино ДНХ-ийн тэмдэгт мөрийг хэвлэ. Ижил хамгийн бага урттай олон хариу байвал алийг нь ч хэвлэж болно."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^6$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "ACGTACGT\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "AAA\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Shortest Subsequence",
+                  "href": "https://cses.fi/problemset/task/1087"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Shortest Subsequence",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A DNA string uses the letters A, C, G, and T. Find a shortest string over the same four letters that is not a subsequence of the input. A subsequence is formed by deleting any positions from the input without rearranging the characters left behind."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only line contains a DNA string of $n$ characters."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print a shortest DNA string that is not a subsequence of the input. If several strings attain the minimum length, any of them is accepted."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^6$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "ACGTACGT\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "AAA\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Shortest Subsequence",
+                      "href": "https://cses.fi/problemset/task/1087"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1087",
+      "sourceSha256": "a1dca6f1c209b032a85b85316a13f07f464784b5b43c900bc40774c10973edf0",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3150",
+    "number": 618,
+    "ref": "3150",
+    "title": "Distinct Values Sum",
+    "source_url": "https://cses.fi/problemset/task/3150",
+    "source_html_sha256": "23a8e367783bd9b92fbb6b27f6e120034cf7e3930fd4c104e1efbc22561e4fce",
+    "statement": {
+      "id": "statement-cses-3150",
+      "levelKey": "beginner",
+      "order": 618,
+      "category": "Problem statement",
+      "title": "Дэд массив дахь ялгаатай утгуудын нийлбэр",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$x_1,x_2,\\ldots,x_n$ массив өгөгдөнө. $d(a,b)$ нь $x_a,x_{a+1},\\ldots,x_b$ гэсэн залгаа дэд массив дахь ялгаатай утгын тоо байг. Бүх хоосон биш дэд массивын хувьд эдгээр тоог нэмж, $\\sum_{a=1}^n\\sum_{b=a}^n d(a,b)$-г ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$ өгөгдөнө. Дараагийн мөрөнд массивын $n$ элемент $x_1,x_2,\\ldots,x_n$ байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Шаардсан нийлбэр болох нэг бүхэл тоог хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n1 2 3 1 1\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "29\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: 6 дэд массив 1, 4 дэд массив 2, 5 дэд массив 3 ялгаатай утгатай. Нийлбэр нь $6\\cdot1+4\\cdot2+5\\cdot3=29$."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Distinct Values Sum",
+                  "href": "https://cses.fi/problemset/task/3150"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Distinct Values Sum",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Given an array $x_1,x_2,\\ldots,x_n$, let $d(a,b)$ count the distinct values in the contiguous subarray $x_a,x_{a+1},\\ldots,x_b$. Add these counts over all non-empty subarrays: $\\sum_{a=1}^n\\sum_{b=a}^n d(a,b)$."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$. The next line contains the $n$ entries $x_1,x_2,\\ldots,x_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one integer: the requested sum."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n1 2 3 1 1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "29\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: Six subarrays have 1 distinct value, four have 2, and five have 3. Their counts sum to $6\\cdot1+4\\cdot2+5\\cdot3=29$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Distinct Values Sum",
+                      "href": "https://cses.fi/problemset/task/3150"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3150",
+      "sourceSha256": "23a8e367783bd9b92fbb6b27f6e120034cf7e3930fd4c104e1efbc22561e4fce",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
