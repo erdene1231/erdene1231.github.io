@@ -1,0 +1,1578 @@
+[
+  {
+    "id": "cses-1096",
+    "number": 457,
+    "ref": "1096",
+    "title": "Throwing Dice",
+    "source_url": "https://cses.fi/problemset/task/1096",
+    "source_html_sha256": "cd91f9bab182c7f2d9c987a8dc52addc6322cf520c859b5e0300522f666eacdb",
+    "statement": {
+      "id": "statement-cses-1096",
+      "levelKey": "beginner",
+      "order": 457,
+      "category": "Problem statement",
+      "title": "Шоо хаях",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Шоо хаях бүрд $1$-ээс $6$ хүртэлх нэг бүхэл тоо гарна. Гарсан тоонуудын нийлбэр $n$ болох хэдэн ялгаатай дараалал байгааг ол. Ижил тоонууд өөр дарааллаар гарвал тусдаа хувилбар гэж тоолно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цорын ганц мөрөнд зорьж буй нийлбэр болох $n$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ялгаатай дарааллын тоог $10^9+7$-д хуваасан үлдэгдлийг нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^{18}$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "125\n"
+            },
+            {
+              "type": "p",
+              "text": "$n=10$ үед боломжит дарааллын жишээ нь $3+3+4$, $1+4+1+4$, $1+1+6+1+1$."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Throwing Dice",
+                  "href": "https://cses.fi/problemset/task/1096"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Throwing Dice",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Each dice throw gives an integer from $1$ through $6$. Count the ordered sequences of outcomes whose sum is $n$. Sequences that use the same outcomes in different orders count separately."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only line contains the target sum $n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the number of sequences modulo $10^9+7$ as one integer."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^{18}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "125\n"
+                },
+                {
+                  "type": "p",
+                  "text": "For a target of $10$, examples include $3+3+4$, $1+4+1+4$, and $1+1+6+1+1$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Throwing Dice",
+                      "href": "https://cses.fi/problemset/task/1096"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1096",
+      "sourceSha256": "cd91f9bab182c7f2d9c987a8dc52addc6322cf520c859b5e0300522f666eacdb",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1723",
+    "number": 458,
+    "ref": "1723",
+    "title": "Graph Paths I",
+    "source_url": "https://cses.fi/problemset/task/1723",
+    "source_html_sha256": "9916adfa91e3d4b5e5a0b36b4aff9ae3a22cb96d1175c815382c5f2a4e697dc2",
+    "statement": {
+      "id": "statement-cses-1723",
+      "levelKey": "beginner",
+      "order": 458,
+      "category": "Problem statement",
+      "title": "Графын замууд I",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ орой, $m$ нэг чиглэлийн ирмэгтэй граф өгөгдөнө. $1$ дүгээр оройгоос $n$ дүгээр оройд хүрэх хүртэл яг $k$ удаа ирмэгээр явах ялгаатай замын тоог ол. Ирмэг бүрийг зөвхөн заасан чиглэлд нь туулна. Нэг орой дээр дахин ирж болох бөгөөд нэг ирмэгээр хэд хэдэн удаа явбал явах бүрийг нь тусад нь тоолно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд оройн тоо $n$, ирмэгийн тоо $m$, явах ирмэгийн тоо $k$ өгөгдөнө. Оройнууд $1$-ээс $n$ хүртэл дугаартай. Дараагийн $m$ мөр тус бүр $a$-аас $b$ рүү чиглэсэн нэг ирмэгийн $a$, $b$ дугаарыг өгнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1$-ээс $n$ хүрэх, яг $k$ ирмэгээр явдаг замын тоог $10^9+7$-д хуваасан үлдэгдлийг хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le100$, $1\\le m\\le n(n-1)$, $1\\le k\\le10^9$, $1\\le a,b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 4 8\n1 2\n2 3\n3 1\n3 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2\n"
+            },
+            {
+              "type": "p",
+              "text": "Жишээний найман ирмэгтэй хоёр зам:"
+            },
+            {
+              "type": "p",
+              "text": "$1\\to2\\to3\\to1\\to2\\to3\\to1\\to2\\to3$"
+            },
+            {
+              "type": "p",
+              "text": "$1\\to2\\to3\\to2\\to3\\to2\\to3\\to2\\to3$"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Graph Paths I",
+                  "href": "https://cses.fi/problemset/task/1723"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Graph Paths I",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Given a directed graph with $n$ vertices and $m$ edges, count the walks from vertex $1$ to vertex $n$ that take exactly $k$ edge steps. Follow each edge only in its stated direction. Vertices and edges may be revisited; each traversal contributes one step."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of vertices $n$, edges $m$, and required edge count $k$. Vertices are numbered from $1$ through $n$. Each of the next $m$ lines gives $a$ and $b$, a directed edge from $a$ to $b$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the number of walks with exactly $k$ edges modulo $10^9+7$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le100$, $1\\le m\\le n(n-1)$, $1\\le k\\le10^9$, $1\\le a,b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 4 8\n1 2\n2 3\n3 1\n3 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "The example has these two walks of eight steps:"
+                },
+                {
+                  "type": "p",
+                  "text": "$1\\to2\\to3\\to1\\to2\\to3\\to1\\to2\\to3$"
+                },
+                {
+                  "type": "p",
+                  "text": "$1\\to2\\to3\\to2\\to3\\to2\\to3\\to2\\to3$"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Graph Paths I",
+                      "href": "https://cses.fi/problemset/task/1723"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1723",
+      "sourceSha256": "9916adfa91e3d4b5e5a0b36b4aff9ae3a22cb96d1175c815382c5f2a4e697dc2",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1724",
+    "number": 459,
+    "ref": "1724",
+    "title": "Graph Paths II",
+    "source_url": "https://cses.fi/problemset/task/1724",
+    "source_html_sha256": "90301ea8b0273fdc409215e77c8181610623348f2f7eded7f3707229ac8206e9",
+    "statement": {
+      "id": "statement-cses-1724",
+      "levelKey": "beginner",
+      "order": 459,
+      "category": "Problem statement",
+      "title": "Графын замууд II",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ орой, $m$ жинтэй чиглэсэн ирмэг бүхий граф өгөгдөнө. $1$ дүгээр оройгоос $n$ дүгээр оройд хүрэхдээ яг $k$ удаа ирмэгээр явна. Орой болон ирмэг давтаж болно. Туулсан ирмэг бүрийн жинг нэмэхэд гарах нийт жингийн хамгийн бага утгыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд оройн тоо $n$, ирмэгийн тоо $m$, явах ирмэгийн тоо $k$ өгөгдөнө. Оройнууд $1$-ээс $n$ хүртэл дугаартай. Дараагийн $m$ мөр тус бүрийн $a$, $b$, $c$ нь $a$ оройгоос $b$ орой руу $c$ жинтэй ирмэг байгааг заана."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Яг $k$ удаа ирмэгээр явж $1$-ээс $n$ хүрэх замын хамгийн бага нийт жинг хэвлэ. Ийм зам байхгүй бол $-1$ хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le100$, $1\\le m\\le n(n-1)$, $1\\le k\\le10^9$, $1\\le a,b\\le n$, $1\\le c\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 4 8\n1 2 5\n2 3 4\n3 1 1\n3 2 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "27\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Graph Paths II",
+                  "href": "https://cses.fi/problemset/task/1724"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Graph Paths II",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Find the minimum total weight of a walk from vertex $1$ to vertex $n$ that takes exactly $k$ directed edge steps. The graph has $n$ vertices and $m$ weighted edges. A walk may revisit vertices or edges. Its weight is the sum of the weights of all traversals, including repeated ones."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the vertex count $n$, edge count $m$, and required number of edge steps $k$. Vertices are numbered from $1$ through $n$. Each of the next $m$ lines gives $a$, $b$, and $c$ for an edge directed from $a$ to $b$ with weight $c$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the minimum total weight, or $-1$ if no walk with exactly $k$ edges reaches $n$ from $1$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le100$, $1\\le m\\le n(n-1)$, $1\\le k\\le10^9$, $1\\le a,b\\le n$, $1\\le c\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 4 8\n1 2 5\n2 3 4\n3 1 1\n3 2 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "27\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Graph Paths II",
+                      "href": "https://cses.fi/problemset/task/1724"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1724",
+      "sourceSha256": "90301ea8b0273fdc409215e77c8181610623348f2f7eded7f3707229ac8206e9",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3154",
+    "number": 460,
+    "ref": "3154",
+    "title": "System of Linear Equations",
+    "source_url": "https://cses.fi/problemset/task/3154",
+    "source_html_sha256": "04f05e42aeeb503f53cba40827e1b951516a9f601517884cc0c49af9d761a741",
+    "statement": {
+      "id": "statement-cses-3154",
+      "levelKey": "beginner",
+      "order": 460,
+      "category": "Problem statement",
+      "title": "Шугаман тэгшитгэлийн систем",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$m$ үл мэдэгдэхтэй $n$ шугаман тэгшитгэлийн коэффициент өгөгдөнө. $i$ дүгээр тэгшитгэл нь $\\sum_{j=1}^{m}a_{i,j}x_j\\equiv b_i\\pmod{10^9+7}$ хэлбэртэй. Бүх тэгшитгэлийг зэрэг хангах $x_1,x_2,\\ldots,x_m$ гэсэн бүхэл тоонуудыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд тэгшитгэлийн тоо $n$, үл мэдэгдэхийн тоо $m$ өгөгдөнө. Дараагийн $n$ мөр тус бүр $m+1$ бүхэл тоотой: $a_{i,1},a_{i,2},\\ldots,a_{i,m}$ гэсэн коэффициентүүд, дараа нь баруун талын $b_i$ утга."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Бүх тэгшитгэлийг хангах $m$ бүхэл тоог $x_1$-ээс $x_m$ хүртэл дарааллаар нь хэвлэ. Утга бүр $0\\le x_i<10^9+7$ нөхцөлийг хангана. Дурын зөв шийдлийг хэвлэж болно. Шийдэл огт байхгүй бол зөвхөн $-1$ хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,m\\le500$, $0\\le a_{i,j},b_i<10^9+7$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 3\n2 0 1 7\n1 2 0 0\n1 3 1 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2 1000000006 3\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: System of Linear Equations",
+                  "href": "https://cses.fi/problemset/task/3154"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "System of Linear Equations",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "You are given the coefficients of $n$ equations in $m$ unknowns. For every equation $i$, the relation is $\\sum_{j=1}^{m}a_{i,j}x_j\\equiv b_i\\pmod{10^9+7}$. Find any integers $x_1,x_2,\\ldots,x_m$ that satisfy all the equations simultaneously."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of equations $n$ and unknowns $m$. Each of the next $n$ lines has $m+1$ integers: the coefficients $a_{i,1},a_{i,2},\\ldots,a_{i,m}$ followed by the right-hand side $b_i$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the $m$ unknowns in order, each satisfying $0\\le x_i<10^9+7$. Any valid solution is accepted. If the system has no solution, print only $-1$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,m\\le500$, $0\\le a_{i,j},b_i<10^9+7$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 3\n2 0 1 7\n1 2 0 0\n1 3 1 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2 1000000006 3\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: System of Linear Equations",
+                      "href": "https://cses.fi/problemset/task/3154"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3154",
+      "sourceSha256": "04f05e42aeeb503f53cba40827e1b951516a9f601517884cc0c49af9d761a741",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3355",
+    "number": 461,
+    "ref": "3355",
+    "title": "Sum of Four Squares",
+    "source_url": "https://cses.fi/problemset/task/3355",
+    "source_html_sha256": "e08f10ee1351afbc270ee7f3aaa65796a0b2d63caa3a5c3a752f63cd8c6bf540",
+    "statement": {
+      "id": "statement-cses-3355",
+      "levelKey": "beginner",
+      "order": 461,
+      "category": "Problem statement",
+      "title": "Дөрвөн квадратын нийлбэр",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Сөрөг биш бүхэл тоо бүрийг дөрвөн сөрөг биш бүхэл тооны квадратуудын нийлбэрээр илэрхийлж болдог. Өгөгдсөн $n$ тооны хувьд $n=a^2+b^2+c^2+d^2$ болох сөрөг биш бүхэл тоонууд $a$, $b$, $c$, $d$-г ол. Эдгээр нь тэг эсвэл хоорондоо ижил байж болно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд тестийн тоо $t$ байна. Дараагийн $t$ мөр тус бүр нэг бүхэл тоо $n$ өгнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тест бүрд $n=a^2+b^2+c^2+d^2$ нөхцөлийг хангах дөрвөн сөрөг биш бүхэл тоог нэг мөрөнд хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le t\\le1000$, $0\\le n\\le10^7$. Бүх тестийн $n$ утгуудын нийлбэр $10^7$-оос хэтрэхгүй."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n5\n30\n322266\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2 1 0 0\n1 2 3 4\n314 159 265 358\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Sum of Four Squares",
+                  "href": "https://cses.fi/problemset/task/3355"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Sum of Four Squares",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Every nonnegative integer can be written as a sum of four squares. For a given $n$, find nonnegative integers $a$, $b$, $c$, and $d$ with $n=a^2+b^2+c^2+d^2$. Zero and repeated values are allowed."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of test cases $t$. Each of the next $t$ lines contains one integer $n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each test case, print four nonnegative integers satisfying $n=a^2+b^2+c^2+d^2$, on one line."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le t\\le1000$, $0\\le n\\le10^7$. The sum of $n$ over all test cases is at most $10^7$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n5\n30\n322266\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2 1 0 0\n1 2 3 4\n314 159 265 358\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Sum of Four Squares",
+                      "href": "https://cses.fi/problemset/task/3355"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3355",
+      "sourceSha256": "e08f10ee1351afbc270ee7f3aaa65796a0b2d63caa3a5c3a752f63cd8c6bf540",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3406",
+    "number": 462,
+    "ref": "3406",
+    "title": "Triangle Number Sums",
+    "source_url": "https://cses.fi/problemset/task/3406",
+    "source_html_sha256": "360acd371e337d19268174d2109a8462341130ef732ff74aad8cf43afdf52b2e",
+    "statement": {
+      "id": "statement-cses-3406",
+      "levelKey": "beginner",
+      "order": 462,
+      "category": "Problem statement",
+      "title": "Гурвалжин тоонуудын нийлбэр",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1+2+\\cdots+k$ хэлбэртэй эерэг бүхэл тоог гурвалжин тоо гэнэ. Эхний хэд нь $1,3,6,10,15$ юм. Эерэг бүхэл тоо бүрийг гурвалжин тоонуудын нийлбэрээр бичиж болно; нэг гурвалжин тоог хэд хэдэн удаа ашиглаж болно. Өгөгдсөн $n$ тоог гаргахад хэрэгтэй гурвалжин тоонуудын хамгийн цөөн тоог ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд тестийн тоо $t$ өгөгдөнө. Дараагийн $t$ мөр тус бүр $n$ гэсэн нэг эерэг бүхэл тоотой."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тест бүрд $n$-ийг гаргах нийлбэрт орох гурвалжин тооны хамгийн цөөн тоог тусдаа мөрөнд хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le t\\le100$, $1\\le n\\le10^{12}$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n1\n2\n3\n42\n1337\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1\n2\n1\n2\n3\n"
+            },
+            {
+              "type": "p",
+              "text": "Жишээлбэл, $42=21+21$ болон $1337=1326+10+1$."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Triangle Number Sums",
+                  "href": "https://cses.fi/problemset/task/3406"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Triangle Number Sums",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A triangular number is a positive integer of the form $1+2+\\cdots+k$. The first few are $1,3,6,10,15$. Every positive integer can be written as a sum of triangular numbers, and the same summand may be used more than once. For each $n$, find the fewest summands that add up to it."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of tests $t$. Each of the next $t$ lines contains one positive integer $n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the minimum number of triangular summands for each test, one answer per line."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le t\\le100$, $1\\le n\\le10^{12}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n1\n2\n3\n42\n1337\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1\n2\n1\n2\n3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "For instance, $42=21+21$ and $1337=1326+10+1$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Triangle Number Sums",
+                      "href": "https://cses.fi/problemset/task/3406"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3406",
+      "sourceSha256": "360acd371e337d19268174d2109a8462341130ef732ff74aad8cf43afdf52b2e",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
