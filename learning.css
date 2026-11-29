@@ -20,6 +20,15 @@ html:not([data-theme=dark]) .tutorial-content th,html:not([data-theme=dark]) .ta
 .plan-day:hover,.plan-day.completed {color:var(--green);}.plan-day.completed {font-weight:650;}
 .plan-detail {margin-top:24px;}.plan-detail h3 {font-size:30px;margin-top:8px;}.plan-detail>p.tutorial-lead {max-width:850px;}.plan-detail>.learning-nav {margin-top:28px;}
 .plan-detail ul {font-size:14px;line-height:1.8;padding-left:22px;}.plan-detail>ul li {margin-bottom:10px;}
+.plan-day-actions {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;}
+.plan-day-bookmark {display:inline-flex;align-items:center;gap:.4em;min-height:44px;}
+.plan-day-bookmark[aria-pressed="true"] {color:var(--green);border-color:var(--green);}
+.plan-bookmarks {margin-top:24px;padding:clamp(14px,2.5vw,22px);border:1px solid var(--line);border-radius:12px;background:var(--home-surface);}
+.plan-bookmarks h3 {margin:0 0 .5em;}
+.plan-bookmarks p {margin:0;}
+.plan-bookmarks ul {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:2px 24px;margin:.35em 0;padding-inline-start:20px;}
+.plan-bookmarks li a {display:block;padding-block:6px;overflow-wrap:anywhere;}
+.plan-bookmarks summary {cursor:pointer;padding-block:6px;}
 .learning-extras {border-top:1px solid var(--line);padding-top:30px;margin:30px 0;}.learning-extras h3 {font-size:23px;line-height:1.4;}.learning-extras>p {font-size:14px;line-height:1.8;}
 .learning-variant {padding:14px 0;border-bottom:1px solid var(--line);}.learning-variant a {font-weight:650;text-underline-offset:4px;}.learning-variant p {font-size:13px;margin:7px 0;color:var(--muted);}
 .learning-problem {display:flex;align-items:center;gap:14px;border:1px solid var(--line);padding:14px 16px;border-radius:8px;margin:10px 0;background:var(--home-surface);min-width:0;flex-wrap:wrap;}
@@ -76,3 +85,18 @@ html[data-theme=dark] .activity-cell.intensity-1 {background:#2f523c;border-colo
 .roadmap-links ul {margin:0;padding-inline-start:1.25em;font-size:.9rem}
 .roadmap-links a,.roadmap-virtual a,.plan-route-nav a {text-underline-offset:3px}
 @media(max-width:760px){.roadmap-tracks{grid-template-columns:1fr}}
+
+
+/* Select a date range without changing the learner's stored progress. */
+.activity-header {display:flex;align-items:end;gap:8px 16px;flex-wrap:wrap;margin-bottom:14px}
+.activity-header h3 {flex:1 1 220px;margin:0}
+.activity-header label {flex:0 1 auto}
+.activity-header select {display:block;width:auto;min-width:100px;margin-top:4px}
+.activity-total {font-weight:650;margin:.25rem 0}
+.activity-bounds,.activity-date {margin:.3rem 0;font-variant-numeric:tabular-nums}
+.activity-grid {scrollbar-width:thin;overscroll-behavior-x:contain;padding-inline:3px}
+.activity-grid [data-date] {cursor:pointer}
+.activity-grid [data-date]:focus-visible {outline:2px solid var(--green);outline-offset:2px}
+.activity-date {min-height:1.65em;font-size:13px}
+.activity-legend {display:flex;flex-wrap:wrap;gap:5px 12px;padding:0;margin:8px 0;font-size:11px;list-style:none}
+.activity-legend li {display:flex;align-items:center;gap:5px}

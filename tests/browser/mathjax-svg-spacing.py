@@ -2,6 +2,7 @@
 No private/authenticated transport. --payload-dir contains fresh public RPC responses.
 """
 import argparse, functools, http.server, json, pathlib, threading, urllib.request
+import os
 from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser()
@@ -32,7 +33,7 @@ measure = '''e => {
 }'''
 try:
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+        browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'), args=['--no-sandbox'])
         cases = [('unfixed', 'SVG', 1400, 'light', 1), ('default', 'SVG', 1400, 'light', 1)]
         cases += [(f'{renderer}-{width}-{theme}', renderer, width, theme, 1.2 if theme == 'dark' else 1)
                   for renderer in ['SVG', 'CHTML'] for width in [393, 1400] for theme in ['light', 'dark']]
@@ -87,7 +88,7 @@ try:
                 assert display.evaluate('e=>e.scrollLeft>0')
                 math.nth(0).screenshot(path=str(W / (name + '-scroll-end.png')))
             # Render identical source math through native renderBlock in the preview surface.
-            page.evaluate('''async tex=>{const {renderBlock,typeset}=await import('./tutorials.js?v=115');
+            page.evaluate('''async tex=>{const {renderBlock,typeset}=await import('./tutorials.js?v=117');
               const e=document.createElement('div');e.id='spacing-preview';e.className='tutorial-content';document.body.append(e);
               for(const t of tex)renderBlock({type:'math',tex:t},e,'mn');
               for(const language of ['Input','Output'])renderBlock({type:'code',language,text:'$n$\\n1  2\\n'},e,'mn');

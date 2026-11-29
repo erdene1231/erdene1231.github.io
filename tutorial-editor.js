@@ -1,4 +1,4 @@
-import {translateUI} from './site-i18n.js?v=115';
+import {translateUI} from './site-i18n.js?v=117';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-tutorials')));
 import {mountTutorialStudio} from './tutorial-studio.js?v=102';
 import {priorityLevel} from './priority.js?v=52';
@@ -18,7 +18,7 @@ import {createDraftSession} from './tutorial-drafts.js?v=52';
 import {editableVersion} from './tutorial-editor-compat.js?v=52';
 import {validateRelations} from './learning-model.js?v=102';
 import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=112';
-import {node,drawArticle,typeset} from './tutorials.js?v=115';
+import {node,drawArticle,typeset} from './tutorials.js?v=117';
 import {openGraphLibraryPicker} from './graph-library-picker.js?v=113';
 const $=id=>document.getElementById(id);
 export function setupTutorialEditor(ctx){

@@ -2,6 +2,7 @@
 No fake ready promise or successful typesetter; only network failures/delays are injected.
 """
 import argparse,functools,http.server,json,pathlib,threading,urllib.request
+import os
 from playwright.sync_api import sync_playwright
 ap=argparse.ArgumentParser();ap.add_argument('--payload-dir',required=True);a=ap.parse_args();R=pathlib.Path(__file__).resolve().parents[2];W=pathlib.Path(a.payload_dir);raw={n:(W/(n+'.json')).read_bytes()for n in ['get_catalog','get_tutorials']}
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -9,7 +10,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(R)));threading.Thread(target=s.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{s.server_port}';results=[];cache={}
 try:
  with sync_playwright()as pw:
-  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+  b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
   for mode in ['normal','safe-failure','core-failure','safe-delay-retry','safe-delay-late','core-delay-retry']:
    page=b.new_page(viewport={'width':980,'height':950});page.clock.install();counts={'core':0,'safe':0};held=[];released=False;errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    def route(r):
@@ -49,7 +50,7 @@ try:
    assert page.locator('script[src*="vendor/mathjax/tex-svg.js"]').count()==1
    page.locator('#tutorial-language').select_option('en');page.wait_for_function('document.querySelectorAll("#tutorial-content mjx-container").length>100');assert page.locator('#tutorial-content mjx-merror').count()==0
    page.evaluate('location.hash="#tutorial/complexity"');page.wait_for_function('document.querySelectorAll("#tutorial-content mjx-container").length>20');page.wait_for_function('document.querySelector("#tutorial-content").getAttribute("aria-busy")==="false"')
-   page.evaluate('''async()=>{const {renderBlock,typeset}=await import('./tutorials.js?v=115');const e=document.createElement('div');e.id='literal-sample-test';document.body.append(e);for(const language of ['Input','Output'])renderBlock({type:'code',language,text:'$n$\\n1  2\\n'},e,'mn');await typeset([e]);}''');assert page.locator('#literal-sample-test mjx-container').count()==0;assert page.locator('#literal-sample-test code').all_text_contents()==['$n$\n1  2\n']*2
+   page.evaluate('''async()=>{const {renderBlock,typeset}=await import('./tutorials.js?v=117');const e=document.createElement('div');e.id='literal-sample-test';document.body.append(e);for(const language of ['Input','Output'])renderBlock({type:'code',language,text:'$n$\\n1  2\\n'},e,'mn');await typeset([e]);}''');assert page.locator('#literal-sample-test mjx-container').count()==0;assert page.locator('#literal-sample-test code').all_text_contents()==['$n$\n1  2\n']*2
    results.append({'mode':mode,'introduction_svg':209,'single_script':True,'core_requests':counts['core'],'safe_requests':counts['safe'],'literal_samples_preserved':True,'page_errors':errors});assert not errors,errors;page.close()
   b.close()
 finally:s.shutdown()
