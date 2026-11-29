@@ -1,0 +1,1442 @@
+[
+  {
+    "id": "cses-1193",
+    "number": 361,
+    "ref": "1193",
+    "title": "Labyrinth",
+    "source_url": "https://cses.fi/problemset/task/1193",
+    "source_html_sha256": "7b5beaa0225151674ec323f7b75b349ad6034dd92a084bae036009cd545f25a2",
+    "statement": {
+      "id": "statement-cses-1193",
+      "levelKey": "beginner",
+      "order": 361,
+      "category": "Problem statement",
+      "title": "Төөрдөг байшин",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Төөрдөг байшингийн зураг өгөгджээ. Хана руу орохгүйгээр зүүн, баруун, дээш, доош зэргэлдээ нүд рүү алхаж болно. Эхлэлээс төгсгөлд хүрэх боломжтой бол хамгийн богино замын аль нэгийг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд зургийн өндөр $n$, өргөн $m$ өгөгдөнө. Дараагийн $n$ мөр бүр $m$ тэмдэгттэй. $\\mathtt{.}$ нь шал, $\\mathtt{\\#}$ нь хана, $\\mathtt{A}$ нь эхлэл, $\\mathtt{B}$ нь төгсгөл. Эхлэлийн болон төгсгөлийн тэмдэг тус бүр яг нэг байна."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зам байхгүй бол $\\mathtt{NO}$ гэж хэвлэ. Байвал эхний мөрөнд $\\mathtt{YES}$, дараагийн мөрөнд хамгийн богино замын алхмын тоо, гурав дахь мөрөнд алхмуудын тэмдэгт мөрийг хэвлэ. $\\mathtt{L}$, $\\mathtt{R}$, $\\mathtt{U}$, $\\mathtt{D}$ нь харгалзан зүүн, баруун, дээш, доош алхмыг заана. Хамгийн богино зам хэд хэд байвал дурын нэгийг хэвлэж болно."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,m\\le1000$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 8\n########\n#.A#...#\n#.##.#B#\n#......#\n########\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "YES\n9\nLDDRRRRRU\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Labyrinth",
+                  "href": "https://cses.fi/problemset/task/1193"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Labyrinth",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Find a shortest walk from the start of a labyrinth to its destination, if one exists. Each step goes left, right, up, or down to a neighboring square without entering a wall."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the map height $n$ and width $m$. Each of the next $n$ lines has $m$ characters: $\\mathtt{.}$ is a floor square, $\\mathtt{\\#}$ is a wall, $\\mathtt{A}$ is the start, and $\\mathtt{B}$ is the destination. There is exactly one start and one destination."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "If the destination cannot be reached, print $\\mathtt{NO}$. Otherwise, print $\\mathtt{YES}$ on the first line, the minimum number of steps on the second, and any path of that length on the third. Encode each step with $\\mathtt{L}$, $\\mathtt{R}$, $\\mathtt{U}$, or $\\mathtt{D}$ for left, right, up, or down."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,m\\le1000$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 8\n########\n#.A#...#\n#.##.#B#\n#......#\n########\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "YES\n9\nLDDRRRRRU\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Labyrinth",
+                      "href": "https://cses.fi/problemset/task/1193"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1193",
+      "sourceSha256": "7b5beaa0225151674ec323f7b75b349ad6034dd92a084bae036009cd545f25a2",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1666",
+    "number": 362,
+    "ref": "1666",
+    "title": "Building Roads",
+    "source_url": "https://cses.fi/problemset/task/1666",
+    "source_html_sha256": "cdc838348254b67c42806ca377b87b9c67c0640384d07496068786efcde68947",
+    "statement": {
+      "id": "statement-cses-1666",
+      "levelKey": "beginner",
+      "order": 362,
+      "category": "Problem statement",
+      "title": "Зам барих",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Байтландын $n$ хотын хооронд хоёр чиглэлд зорчиж болох $m$ зам байна. Дурын хотоос бусад бүх хотод хүрч чаддаг болгохын тулд хамгийн цөөн хэдэн зам нэмж барих хэрэгтэйг, мөн аль хотуудыг холбохыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хотын тоо $n$, одоо байгаа замын тоо $m$ өгөгдөнө. Хотууд $1$-ээс $n$ хүртэл дугаартай. Дараагийн $m$ мөр бүр нэг замын хоёр үзүүр болох $a$, $b$ хотыг заана. Зам бүр ялгаатай хоёр хотыг холбодог бөгөөд нэг хос хотын хооронд нэгээс олон зам байхгүй."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд нэмэх замын хамгийн цөөн тоо $k$-г хэвлэ. Дараагийн $k$ мөр бүрд нэг шинэ замаар холбох хоёр хотын дугаарыг хэвлэ. Шаардлага хангасан дурын нэг шийдэл зөв."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 2\n1 2\n3 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1\n2 3\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Building Roads",
+                  "href": "https://cses.fi/problemset/task/1666"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Building Roads",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Byteland has $n$ cities joined by $m$ two-way roads. Add as few roads as possible so that every city can reach every other city. Determine both the number of new roads and the cities they connect."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of cities $n$ and existing roads $m$. City numbers run from $1$ to $n$. Each of the next $m$ lines specifies the endpoints $a$ and $b$ of an existing road. Each road joins distinct cities, and a pair of cities has at most one road."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the minimum number of new roads $k$ on the first line. On each of the following $k$ lines, print the two cities that one new road connects. Any minimum solution is accepted."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 2\n1 2\n3 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1\n2 3\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Building Roads",
+                      "href": "https://cses.fi/problemset/task/1666"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1666",
+      "sourceSha256": "cdc838348254b67c42806ca377b87b9c67c0640384d07496068786efcde68947",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1667",
+    "number": 363,
+    "ref": "1667",
+    "title": "Message Route",
+    "source_url": "https://cses.fi/problemset/task/1667",
+    "source_html_sha256": "dc1b09bd303f7ab1c61511aaf7fbae815caabb76246586d4a5b29110144de345",
+    "statement": {
+      "id": "statement-cses-1667",
+      "levelKey": "beginner",
+      "order": 363,
+      "category": "Problem statement",
+      "title": "Зурвасын зам",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Сүлжээнд $n$ компьютер, хоёр чиглэлд ажиллах $m$ холболт бий. Уолевигийн компьютерээс Майягийн компьютерт зурвас дамжуулж болох эсэхийг ол. Боломжтой бол хамгийн цөөн компьютер дайрсан замын аль нэгийг гарга."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд компьютерын тоо $n$, холболтын тоо $m$ өгөгдөнө. Компьютерууд $1$-ээс $n$ хүртэл дугаартай. Уолевигийнх $1$, Майягийнх $n$ дугаартай. Дараагийн $m$ мөр бүр шууд холбогдсон хоёр компьютерын $a$, $b$ дугаарыг өгнө. Компьютер өөртэйгөө холбогдоогүй, нэг хосын холболт давхардахгүй."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зам байхгүй бол $\\mathtt{IMPOSSIBLE}$ гэж хэвлэ. Байвал замд орох компьютерын хамгийн цөөн тоо $k$-г эхний мөрөнд, ийм замын $k$ компьютерын дугаарыг явах дарааллаар нь дараагийн мөрөнд хэвлэ. Эхлэх болон төгсөх компьютер хоёул $k$-д орно. Ижил урттай зөв замуудаас дурын нэгийг сонгож болно."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$2\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 5\n1 2\n1 3\n1 4\n2 3\n5 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n1 4 5\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Message Route",
+                  "href": "https://cses.fi/problemset/task/1667"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Message Route",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Syrjälä has a network of $n$ computers with $m$ two-way connections. Determine whether Uolevi can send a message to Maija and, if so, give a route that visits as few computers as possible."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the numbers of computers $n$ and connections $m$. The computers are labeled from $1$ to $n$: Uolevi uses $1$, and Maija uses $n$. Each of the next $m$ lines contains the endpoints $a$ and $b$ of an existing connection. Endpoints are distinct, and there are no duplicate connections."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $\\mathtt{IMPOSSIBLE}$ if there is no route. Otherwise print the minimum number $k$ of computers in a route, then print one such route as $k$ computer labels in order on the next line. Count both the starting and destination computers. Any optimal route is accepted."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$2\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 5\n1 2\n1 3\n1 4\n2 3\n5 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n1 4 5\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Message Route",
+                      "href": "https://cses.fi/problemset/task/1667"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1667",
+      "sourceSha256": "dc1b09bd303f7ab1c61511aaf7fbae815caabb76246586d4a5b29110144de345",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1668",
+    "number": 364,
+    "ref": "1668",
+    "title": "Building Teams",
+    "source_url": "https://cses.fi/problemset/task/1668",
+    "source_html_sha256": "09409960138f27591efc24e2297652b336d2dfa45b56b700d837ece12faec67d",
+    "statement": {
+      "id": "statement-cses-1668",
+      "levelKey": "beginner",
+      "order": 364,
+      "category": "Problem statement",
+      "title": "Баг бүрдүүлэх",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Уолевигийн ангид $n$ сурагч, хоорондоо найз $m$ хос бий. Бүх сурагчийг хоёр багт хуваахдаа найз хоёр сурагчийг нэг багт оруулж болохгүй. Багуудын хэмжээг чөлөөтэй сонгож болно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд сурагчийн тоо $n$, найз хосын тоо $m$ өгөгдөнө. Сурагчид $1$-ээс $n$ хүртэл дугаартай. Дараагийн $m$ мөр бүр нэг найз хосын $a$, $b$ дугаарыг заана. Хос бүр ялгаатай хоёр сурагчтай бөгөөд нэг хос давтагдахгүй."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хуваах боломжтой бол сурагчдын дугаарын дарааллаар $n$ тоо хэвлэ. Тоо бүр тухайн сурагчийн багийн дугаар болох $1$ эсвэл $2$ байна. Шаардлага хангасан дурын хуваарилалт зөв. Боломжгүй бол $\\mathtt{IMPOSSIBLE}$ гэж хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 3\n1 2\n1 3\n4 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1 2 2 1 2\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Building Teams",
+                  "href": "https://cses.fi/problemset/task/1668"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Building Teams",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Uolevi is in a class of $n$ pupils with $m$ pairs of friends. Assign every pupil to one of two teams so that friends are never on the same team. The two teams do not need to be the same size."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the number of pupils $n$ and pairs of friends $m$. Pupils are labeled from $1$ to $n$. Each of the next $m$ lines contains two labels $a$ and $b$ whose pupils are friends. The two pupils in a pair are distinct, and each pair occurs at most once."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "If a valid assignment exists, print $n$ team numbers in pupil order, each either $1$ or $2$. Any valid assignment is accepted. Otherwise print $\\mathtt{IMPOSSIBLE}$."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 3\n1 2\n1 3\n4 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1 2 2 1 2\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Building Teams",
+                      "href": "https://cses.fi/problemset/task/1668"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1668",
+      "sourceSha256": "09409960138f27591efc24e2297652b336d2dfa45b56b700d837ece12faec67d",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1669",
+    "number": 365,
+    "ref": "1669",
+    "title": "Round Trip",
+    "source_url": "https://cses.fi/problemset/task/1669",
+    "source_html_sha256": "ab5efe5986527e22f9b6357f3fd91b92642329c2ee9521aa856d379121e4a2a6",
+    "statement": {
+      "id": "statement-cses-1669",
+      "levelKey": "beginner",
+      "order": 365,
+      "category": "Problem statement",
+      "title": "Тойрч буцах аялал",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Байтландын $n$ хотын хооронд хоёр чиглэлд зорчиж болох $m$ зам байна. Аль нэг хотоос гарч, дор хаяж өөр хоёр хотоор дайраад эхэлсэн хотдоо буцаж ирэх аяллын зам ол. Эхлэх хот зөвхөн аяллын эхлэл, төгсгөлд давтагдана. Бусад хот бүр хамгийн ихдээ нэг удаа орно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хотын тоо $n$, замын тоо $m$ өгөгдөнө. Хотууд $1$-ээс $n$ хүртэл дугаартай. Дараагийн $m$ мөр бүр нэг замаар холбогдсон $a$, $b$ хотыг заана. Зам бүр ялгаатай хоёр хотыг холбодог бөгөөд нэг хос хотын хооронд нэгээс олон зам байхгүй."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ийм аялал байвал эхний мөрөнд замд бичих хотын дугаарын тоо $k$-г, дараагийн мөрөнд $k$ дугаарыг явах дарааллаар нь хэвлэ. Эхэлсэн хот эхний болон сүүлийн дугаар болж хоёр удаа бичигдэнэ. Дурын зөв аяллын замыг хэвлэж болно. Аялал боломжгүй бол $\\mathtt{IMPOSSIBLE}$ гэж хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 6\n1 3\n1 2\n5 3\n1 5\n2 4\n4 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n3 5 1 3\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Round Trip",
+                  "href": "https://cses.fi/problemset/task/1669"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Round Trip",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Byteland has $n$ cities and $m$ two-way roads. Start at any city, visit at least two other cities, and return to the start. No city may occur twice except the start, which appears only at the two ends of the trip."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the numbers of cities $n$ and roads $m$. Cities are labeled from $1$ to $n$. Each of the next $m$ lines gives the endpoints $a$ and $b$ of one road. A road always joins distinct cities, and each city pair occurs at most once."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "If a round trip exists, print the number $k$ of city labels in the trip, then list those $k$ labels in visiting order on the next line. Count the starting city twice, since it occurs first and last. Any valid trip is accepted. If no such trip exists, print $\\mathtt{IMPOSSIBLE}$."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 6\n1 3\n1 2\n5 3\n1 5\n2 4\n4 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n3 5 1 3\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Round Trip",
+                      "href": "https://cses.fi/problemset/task/1669"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1669",
+      "sourceSha256": "ab5efe5986527e22f9b6357f3fd91b92642329c2ee9521aa856d379121e4a2a6",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1194",
+    "number": 366,
+    "ref": "1194",
+    "title": "Monsters",
+    "source_url": "https://cses.fi/problemset/task/1194",
+    "source_html_sha256": "752f2e4dcd72273ebb143d64fe7d1a09098aa46c4067912a37e0f1cc3b4ec4ee",
+    "statement": {
+      "id": "statement-cses-1194",
+      "levelKey": "beginner",
+      "order": 366,
+      "category": "Problem statement",
+      "title": "Мангасууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Та мангасуудтай төөрдөг байшинд байна. Та хана биш зэргэлдээ нүд рүү зүүн, баруун, дээш эсвэл доош нэг алхам хийх бүрд мангас тус бүр мөн ийм нэг алхам хийх эсвэл байрандаа үлдэж болно. Та болон мангас нэг нүдэнд нэгэн зэрэг байж болохгүй. Мангасууд таны замыг урьдчилан мэдэж, алхмаа яаж ч сонгосон зургийн захын аль нэг нүдэнд аюулгүй хүрэх зам ол. Хэрэв эхлэх нүд захад байвал алхах шаардлагагүй."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд зургийн өндөр $n$, өргөн $m$ өгөгдөнө. Дараагийн $n$ мөр бүр $m$ тэмдэгттэй. $\\mathtt{.}$ нь шал, $\\mathtt{\\#}$ нь хана, $\\mathtt{A}$ нь таны эхлэх нүд, $\\mathtt{M}$ нь мангасын эхлэх нүд. $\\mathtt{A}$ тэмдэг яг нэг байна."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Аюулгүй зам байхгүй бол $\\mathtt{NO}$ гэж хэвлэ. Байвал эхний мөрөнд $\\mathtt{YES}$, дараагийн мөрөнд алхмын тоо, гурав дахь мөрөнд алхмуудыг заах тэмдэгт мөрийг хэвлэ. $\\mathtt{D}$, $\\mathtt{U}$, $\\mathtt{L}$, $\\mathtt{R}$ нь харгалзан доош, дээш, зүүн, баруун алхмыг заана. Зам хамгийн богино байх албагүй, гэхдээ алхмын тоо $n\\cdot m$-ээс хэтрэхгүй."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,m\\le1000$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 8\n########\n#M..A..#\n#.#.M#.#\n#M#..#..\n#.######\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "YES\n5\nRRDDR\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Monsters",
+                  "href": "https://cses.fi/problemset/task/1194"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Monsters",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "You are in a labyrinth with monsters. Each time you step to an adjacent square up, down, left, or right, every monster may take one such step at the same time or stay put. Neither you nor a monster can cross a wall. Reach a square on the boundary without ever occupying the same square as a monster. Your route must be safe for every choice of monster moves, even if they know the route in advance. Starting on the boundary requires no steps."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the map height $n$ and width $m$. The next $n$ lines contain $m$ characters each: $\\mathtt{.}$ is floor, $\\mathtt{\\#}$ is a wall, $\\mathtt{A}$ is your start, and $\\mathtt{M}$ is a monster start. The map contains exactly one $\\mathtt{A}$."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $\\mathtt{NO}$ if escape is impossible. Otherwise print $\\mathtt{YES}$, the number of steps, and the path string on three lines. Use $\\mathtt{D}$, $\\mathtt{U}$, $\\mathtt{L}$, and $\\mathtt{R}$ for down, up, left, and right. Any safe path of at most $n\\cdot m$ steps is accepted; it need not be shortest."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,m\\le1000$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 8\n########\n#M..A..#\n#.#.M#.#\n#M#..#..\n#.######\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "YES\n5\nRRDDR\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Monsters",
+                      "href": "https://cses.fi/problemset/task/1194"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1194",
+      "sourceSha256": "752f2e4dcd72273ebb143d64fe7d1a09098aa46c4067912a37e0f1cc3b4ec4ee",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
