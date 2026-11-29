@@ -1,4 +1,4 @@
-import {validateArtboardStyle} from './graph-artboard.js?v=129';
+import {validateArtboardStyle} from './graph-artboard.js?v=131';
 
 const defaults={width:800,height:480,font:'sans',fontSize:30};
 function text(tag,cls,value){
@@ -45,9 +45,13 @@ export function artboardControls(parent,board,apply){
   }
   parent.append(tab);
 }
-export function artboardNodeControls(parent,form,size,change){
-  select(parent,'Оройн дүрс',form,[['','Анхны дугуй'],['circle','Дугуй'],['square','Дөрвөлжин']],(v,e)=>change('form',v,e));
-  number(parent,'Оройн хэмжээ (px)',size,8,200,'any',(v,e)=>change('size',v,e),true);
+export function artboardNodeControls(parent,{form,size,height},change){
+  const mode=select(parent,'Оройн дүрс',form,[['','Анхны дугуй'],['circle','Дугуй'],['square','Дөрвөлжин'],['frame','Хүрээ']],
+    (v,e)=>change('form',v,e));
+  mode.dataset.artboardForm='';
+  const frame=form==='frame';
+  number(parent,frame?'Хүрээний өргөн (px)':'Оройн хэмжээ (px)',size,8,200,'any',(v,e)=>change('size',v,e),true);
+  if(frame)number(parent,'Хүрээний өндөр (px)',height,8,320,'any',(v,e)=>change('height',v,e),true);
 }
 export function artboardEdgeControls(parent,width,arrowhead,change){
   number(parent,'Ирмэгийн зузаан (px)',width,1,12,'any',(v,e)=>change('width',v,e),true);

@@ -1,6 +1,10 @@
 // Graph Studio chrome only. Do not translate graph names, IDs, labels, annotations,
 // sample input, SVG text, or tutorial authors' content.
 export const graphLocale = {
+  "Хүрээ": "Frame",
+  "Хүрээний өргөн (px)": "Frame width (px)",
+  "Хүрээний өндөр (px)": "Frame height (px)",
+  "Хүрээний өнгө": "Frame border color",
   "Самбар (64 хүртэл орой)": "Artboard (up to 64 vertices)",
   "Самбарт 1–64 орой, 0–100 ирмэг оруулна.": "An artboard supports 1–64 vertices and 0–100 edges.",
   "Самбарт 64 хүртэл орой нэмж болно.": "An artboard can have up to 64 vertices.",

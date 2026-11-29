@@ -111,3 +111,44 @@ test('intentional artboards round-trip 64 nodes and 100 edges without expanding 
  assert.throws(()=>validateExtendedBlock({...graph,edges:[...edges,['0','1']]}));
  assert.throws(()=>validateExtendedBlock({...graph,artboard:{width:0,height:800}}));
 });
+
+const frameFixture=()=>({type:'diagram',kind:'graph',artboard:{width:800,height:600},nodes:[
+ {id:'outer',label:'Outer frame',annotation:'row 0–3',form:'frame',size:120,height:90,x:50,y:20},
+ {id:'lower',label:'Lower frame',form:'frame',size:60,height:80,x:20,y:50,color:'#0000ee'},
+ {id:'right',label:'Lateral frame',form:'frame',size:100,x:80,y:20},
+ {id:'circle',label:'Ordinary vertex',size:40,x:50,y:50}
+],edges:[['outer','lower'],['lower','outer'],['outer','right'],['outer','circle'],['outer','outer']],
+  edgeStyles:[{direction:'none'},{direction:'none'},{direction:'forward'},{direction:'forward'},{direction:'none'}]});
+
+test('transparent frames use exact automatic ports and coexist with standard node clipping',()=>{
+ const g=frameFixture();assert(validateExtendedBlock(g));
+ const [a,b,c,d]=g.nodes.map((_,i)=>artboardNodePoint(g,i)),r=artboardRoutes(g);
+ assert.deepEqual([a.rx,a.ry,b.rx,b.ry,c.rx,c.ry],[60,45,30,40,50,50]);
+ assert.deepEqual(r[0].startTip,{x:400,y:165});assert.deepEqual(r[0].tip,{x:160,y:260});
+ assert.deepEqual(r[1].startTip,r[0].tip);assert.deepEqual(r[1].tip,r[0].startTip);assert.notEqual(r[1].d,r[0].d);
+ assert.deepEqual(r[2].startTip,{x:460,y:120});assert.deepEqual(r[2].tip,{x:590,y:120});
+ assert.deepEqual(r[3].startTip,{x:400,y:165});near(Math.hypot(r[3].tip.x-d.x,r[3].tip.y-d.y),20);
+ assert.equal(r[4].tip.y,165);
+ assert.deepEqual(splitGraphForLibrary(g).document.nodes,g.nodes);
+ for(const geometry of [{form:'circle',height:80},{height:8},{form:'frame',height:321},
+   {form:'frame',height:7},{form:'frame',height:'90'},{form:'frame',height:null}]){
+  const probe=frameFixture();delete probe.nodes[0].form;delete probe.nodes[0].height;
+  Object.assign(probe.nodes[0],geometry);assert.throws(()=>validateExtendedBlock(probe));
+ }
+});
+
+test('frames are an outline-only background layer and remain accessible without printing label or annotation',()=>{
+ const previous=globalThis.document;globalThis.document=mockDocument();
+ try{
+  const svg=renderGraphArtboard(frameFixture(),{lang:'en'}),all=[...svg.walk()];
+  const frames=svg.children.find(e=>e.attrs.class==='artboard-frames');
+  assert(svg.children.indexOf(frames)<svg.children.findIndex(e=>e.attrs.class==='artboard-edges'));
+  assert.equal(frames.children.length,3);
+  assert.deepEqual(frames.children.map(n=>[n.children[0].tag,n.children[0].attrs.fill]),Array(3).fill(['rect','none']));
+  assert.equal(frames.children[0].children[0].attrs.height,'90');
+  assert.equal(frames.children[1].children[0].attrs.stroke,'#0000ee');
+  assert.deepEqual(all.filter(e=>e.tag==='text').map(e=>e.textContent),['Ordinary vertex']);
+  assert.match(all.find(e=>e.tag==='desc').textContent,/outer: Outer frame \(row 0–3\)/);
+  assert.match(all.find(e=>e.tag==='desc').textContent,/outer — lower/);
+ }finally{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;}
+});

@@ -172,3 +172,10 @@ html:has(.gs-workspace[data-fullscreen]) {overflow:hidden}
 .gs-canvas[data-artboard] .gs-label {stroke:var(--graph-art-paper)}
 .gs-canvas[data-artboard-font=serif] .graph-shape text {font-family:"Times New Roman",Georgia,serif}
 .gs-canvas[data-mode=brace],.gs-canvas[data-mode=brace] .graph-shape {cursor:crosshair}
+
+.gs-node[data-node-form=frame] .gs-artboard-frame-hit,
+.gs-node[data-node-form=frame]:hover .gs-artboard-frame-hit,
+.gs-node[data-node-form=frame].gs-active .gs-artboard-frame-hit {stroke:transparent;stroke-width:14}
+.gs-node[data-node-form=frame] .gs-artboard-frame {stroke:var(--gs-frame-color,var(--graph-art-ink));pointer-events:none}
+.gs-node[data-node-form=frame]:hover .gs-artboard-frame,
+.gs-node[data-node-form=frame].gs-active .gs-artboard-frame {stroke:var(--graph-art-focus)}
