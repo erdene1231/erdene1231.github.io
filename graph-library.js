@@ -1,27 +1,8 @@
-import {validateExtendedBlock} from './tutorial-blocks.js?v=112';
+import {splitGraphForLibrary} from './graph-format.js?v=113';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const graphFields=['type','kind','caption','directed','highlights'];
-const nodeFields=['id','label','x','y','color','textColor','annotation','annotationColor','annotationDx','annotationDy'];
-const edgeFields=['label','color','labelDx','labelDy','direction'];
-const copyFields=(obj,keys)=>Object.fromEntries(keys.filter(k=>Object.hasOwn(obj,k)).map(k=>[k,obj[k]]));
 export function graphSnapshot(document){
- if(document?.type!=='diagram'||!['graph','tree'].includes(document.kind))throw Error('Граф эсвэл модны зураглал сонгоно уу.');
- const doc={...copyFields(document,graphFields),
-  nodes:document.nodes?.map(n=>copyFields(n,nodeFields)),edges:document.edges?.map(e=>Array.isArray(e)?[...e]:e)};
- if(document.edgeStyles!==undefined){
-  if(!Array.isArray(document.edgeStyles))throw Error('Ирмэгийн тохиргоо буруу.');
-  doc.edgeStyles=Array.from(document.edgeStyles,e=>{
-   if(e!=null&&(typeof e!=='object'||Array.isArray(e)))throw Error('Ирмэгийн тохиргоо буруу.');
-   const style=copyFields(e??{},edgeFields);
-   if(style.direction!==undefined&&!['forward','reverse','both','none'].includes(style.direction))throw Error('Ирмэгийн чиглэл буруу.');
-   return style;
-  });
- }
- validateExtendedBlock(doc);
- const snapshot=structuredClone(doc);
- if(new TextEncoder().encode(JSON.stringify(snapshot)).length>100000)throw Error('Графын хэмжээ 100KB-ээс ихгүй байна.');
- return snapshot;
+ return splitGraphForLibrary(document).document;
 }
 export function graphName(value){
  if(typeof value!=='string'||![...value.trim()].length||[...value.trim()].length>100)throw Error('Графын нэр 1–100 тэмдэгттэй байна.');

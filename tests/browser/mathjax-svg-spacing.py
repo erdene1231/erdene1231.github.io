@@ -87,7 +87,7 @@ try:
                 assert display.evaluate('e=>e.scrollLeft>0')
                 math.nth(0).screenshot(path=str(W / (name + '-scroll-end.png')))
             # Render identical source math through native renderBlock in the preview surface.
-            page.evaluate('''async tex=>{const {renderBlock,typeset}=await import('./tutorials.js?v=112');
+            page.evaluate('''async tex=>{const {renderBlock,typeset}=await import('./tutorials.js?v=113');
               const e=document.createElement('div');e.id='spacing-preview';e.className='tutorial-content';document.body.append(e);
               for(const t of tex)renderBlock({type:'math',tex:t},e,'mn');
               for(const language of ['Input','Output'])renderBlock({type:'code',language,text:'$n$\\n1  2\\n'},e,'mn');

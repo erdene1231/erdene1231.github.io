@@ -1,6 +1,6 @@
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=109';
 import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=112';
-import {deleteGraph,graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=112';
+import {deleteGraph,graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=113';
 
 const $=id=>document.getElementById(id);
 const key='erdene.graph-studio.v1';
