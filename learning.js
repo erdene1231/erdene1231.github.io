@@ -1,4 +1,4 @@
-import {siteLanguage,onSiteLanguage} from './site-i18n.js?v=118';
+import {siteLanguage,onSiteLanguage} from './site-i18n.js?v=119';
 import {ratingColumns,highestSolvedProblem,averageSolvedRating,weeklyTutorialActivity,activityWindow} from './profile-progress.js?v=117';
 import {readState,tutorialActivity,sectionActivity} from './tutorial-activity.js?v=118';
 import {priorityLevel,priorityLabel} from './priority.js?v=52';
@@ -6,7 +6,7 @@ import {CHECKS,canonicalKey,problemIndex,planProblemDays,resolvePractice,tutoria
 import {createLearningStore} from './learning-store.js?v=87';
 import {ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {avatarUrl} from './accounts.js?v=52';
-import {typeset,drawArticle} from './tutorials.js?v=118';
+import {typeset,drawArticle} from './tutorials.js?v=119';
 import {view} from './tutorial-model.js?v=112';
 import {renderAdvancedRoadmap,roadmapNavigation} from './advanced-roadmap.js?v=114';
 const $=id=>document.getElementById(id);
@@ -236,7 +236,28 @@ export async function setupLearning(ctx) {
   }else box.append(el('p','Rating-тай бодсон бодлого одоогоор байхгүй.','muted'));
   const official=chart.columns.reduce((sum,r)=>sum+r.official,0),estimated=chart.columns.reduce((sum,r)=>sum+r.estimated,0);box.append(el('p','Official: '+official+' · ≈ Estimate: '+estimated+' · Rating / metadata тодорхойгүй: '+chart.unknown,'muted'));parent.append(box);
  }
- function tagChart(stats,parent){const box=el('section',undefined,'profile-panel');box.append(el('h3','Solved tag distribution'));const rows=[...stats.tags].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),total=rows.reduce((s,x)=>s+x[1],0),palette=['#285e41','#4b8670','#73a78a','#9bc49d','#ad9a54','#6d86a3','#9b789e','#bf8c72'],body=el('div',undefined,'tag-chart'),donut=el('div',undefined,'tag-donut');let angle=0;const stops=[];rows.forEach((row,i)=>{const next=angle+360*row[1]/Math.max(1,total);stops.push(palette[i%palette.length]+' '+angle+'deg '+next+'deg');angle=next;});donut.style.background=total?'conic-gradient('+stops.join(',')+')':'var(--line)';donut.setAttribute('role','img');donut.setAttribute('aria-label',rows.map(x=>x.join(': ')).join(', ')||'Бодсон tag байхгүй');const list=el('ul');for(const[tag,count]of rows){const row=el('li');row.append(el('span',tag),el('strong',count));list.append(row);}body.append(donut,list);box.append(body,el('p','Нэг бодлого олон tag-тай байж болно. Tag-ийн тоонуудын нийлбэр unique solved count-оос их байж болно.','muted'));parent.append(box);}
+ function tagChart(stats,parent){
+  const box=el('section',undefined,'profile-panel');box.append(el('h3','Solved tag distribution'));
+  const rows=[...stats.tags].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),
+   total=rows.reduce((sum,[,count])=>sum+count,0),palette=['#285e41','#4b8670','#73a78a','#9bc49d','#ad9a54','#6d86a3','#9b789e','#bf8c72'];
+  if(!total){box.append(el('p','Бодсон tag байхгүй','muted'));parent.append(box);return;}
+  const tagged=stats.solved.filter(p=>p.tags?.length).length,
+   body=el('div',undefined,'tag-chart'),donut=el('div',undefined,'tag-donut'),list=el('ul');
+  const stops=[];let angle=0;
+  for(const [i,[tag,count]] of rows.entries()){
+   const next=i===rows.length-1?360:angle+360*count/total,color=palette[i%palette.length];
+   stops.push(color+' '+angle+'deg '+next+'deg');angle=next;
+   const row=el('li'),label=el('span',undefined,'tag-chart-label'),swatch=el('span',undefined,'tag-chart-swatch'),name=el('span',tag);
+   swatch.setAttribute('aria-hidden','true');swatch.style.backgroundColor=color;
+   name.dataset.siteNoTranslate='';label.append(swatch,name);row.append(label,el('strong',String(count)));list.append(row);
+  }
+  donut.style.background='conic-gradient('+stops.join(',')+')';
+  donut.setAttribute('aria-hidden','true'); // The adjacent list exposes every tag and count without color.
+  body.append(donut,list);
+  box.append(body,el('p','Нийт '+stats.solved.length+' бодсон бодлогоос '+tagged+' нь шошготой. Нийт шошгоны тэмдэглэгээ: '+total+'.','muted tag-chart-total'),
+   el('p','Диаграмын хэсэг бүр нь нийт шошгоны тэмдэглэгээнд тухайн шошгоны эзлэх хувийг харуулна. Нэг бодлого хэд хэдэн шошготой байж болно.','muted'));
+  parent.append(box);
+ }
  function weekly(stats,dates,parent,self){
   const start=addDays(monday(dateKey(new Date())),weekOffset*7),week=weekStatistics(stats,dates,start),previous=weekStatistics(stats,dates,addDays(start,-7)),box=el('section',undefined,'profile-panel weekly-progress'),nav=el('div',undefined,'learning-nav');nav.append(button('← Өмнөх 7 хоног',()=>{weekOffset--;renderProfile();}),el('strong',start+' — '+addDays(start,6)));const next=button('Дараагийн →',()=>{weekOffset++;renderProfile();});next.disabled=weekOffset>=0;nav.append(next);box.append(el('h3','Долоо хоногийн ахиц'),nav);
   const metrics=el('dl',undefined,'weekly-metrics');function metric(label,value){const row=el('div');row.append(el('dt',label));const cell=el('dd');cell.append(value instanceof Node?value:document.createTextNode(String(value)));row.append(cell);metrics.append(row);}

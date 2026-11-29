@@ -1,4 +1,4 @@
-import {siteLanguage,onSiteLanguage} from './site-i18n.js?v=118';
+import {siteLanguage,onSiteLanguage} from './site-i18n.js?v=119';
 import {graphIndependentReadingSize} from './graph-format.js?v=113';
 import {createMathJaxLoader} from './mathjax-loader.js?v=3';
 import {orderTutorials,handbookChapterNumbers} from './tutorial-order.js?v=95';
@@ -11,7 +11,7 @@ import {loadLearningContent,bodyHash} from './learning-model.js?v=118';
 import {algorithmDemo} from './algorithm-demos.js?v=52';
 import {segmentTreeDemo} from './segment-tree-demo.js?v=52';
 import {levels,levelNames,validateTutorial,view} from './tutorial-model.js?v=112';
-import {setupTutorialEditor} from './tutorial-editor.js?v=118';
+import {setupTutorialEditor} from './tutorial-editor.js?v=119';
 const $=id=>document.getElementById(id);
 export const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
 let mathLoader=null,mathQueue=Promise.resolve();
