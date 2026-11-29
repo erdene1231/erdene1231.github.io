@@ -56,3 +56,13 @@ test('bounds normalized points and finishes at the document limit, including on 
   }
   assert.ok(performance.now()-start<4000, 'bounded relaxation for maximum 30/100 inputs');
 });
+
+test('gravity preserves all pinned positions during group moves',()=>{
+  const graph={nodes:[
+    {id:'a',label:'A',x:40,y:40},{id:'b',label:'B',x:60,y:60},
+    {id:'c',label:'C',x:40,y:40}],edges:[['a','c'],['b','c']]};
+  const out=settleGraph(graph,650,440,new Set(['a','b']));
+  assert.deepEqual(out[0],{x:40,y:40});
+  assert.deepEqual(out[1],{x:60,y:60});
+  assert.notDeepEqual(out[2],{x:40,y:40});
+});

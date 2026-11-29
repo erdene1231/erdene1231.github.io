@@ -31,7 +31,8 @@ export function settleGraph(graph, width=800, height=480, pinnedId=null) {
   if (n < 2) return initial;
   const w = Number.isFinite(width) && width > 0 ? width : 800;
   const h = Number.isFinite(height) && height > 0 ? height : 480;
-  const pin = nodes.findIndex(n=>n.id === pinnedId);
+  const pinnedIds=pinnedId instanceof Set?pinnedId:new Set([pinnedId]);
+  const pins=new Set(nodes.map((node,i)=>pinnedIds.has(node.id)?i:-1));
   const p = initial.map(({x,y})=>({x:x*w/100, y:y*h/100}));
   const radius = nodes.map(node=>Math.min(55, 21 + Math.max(0, (node.label || '').length-3)*2));
   const index = new Map(nodes.map((v,i)=>[v.id,i]));
@@ -106,7 +107,7 @@ export function settleGraph(graph, width=800, height=480, pinnedId=null) {
     energy(p,true);
     const step=1-k/(rounds*1.08), maxStep=Math.min(target*0.15, step*16+1);
     for (let i=0; i<n; ++i) {
-      if (i===pin) continue;
+      if (pins.has(i)) continue;
       const f=force[i], len=Math.hypot(f.x,f.y), mul=Math.min(step, maxStep/Math.max(len,1e-6));
       const mx=Math.min(w*.22,Math.max(w*.05,radius[i]+4)), my=Math.min(h*.22,Math.max(h*.05,radius[i]+4));
       p[i].x=clamp(p[i].x+f.x*mul,mx,w-mx);
@@ -125,7 +126,7 @@ export function settleGraph(graph, width=800, height=480, pinnedId=null) {
     forCrossings(best,edges,([a,b],[c,d])=>{
       for (const i of [a,b]) for (const j of [c,d]) {
         const key=Math.min(i,j)*n+Math.max(i,j);
-        if (pairs.length<12 && i!==pin && j!==pin && !used.has(key)) {
+        if (pairs.length<12 && !pins.has(i) && !pins.has(j) && !used.has(key)) {
           pairs.push([i,j]); used.add(key);
         }
       }
@@ -141,5 +142,5 @@ export function settleGraph(graph, width=800, height=480, pinnedId=null) {
     const [i,j]=chosen; [best[i],best[j]]=[best[j],best[i]]; bestScore=value;
   }
   const pct=(v,s)=>clamp(Math.round(v/s*10000)/100,5,95);
-  return best.map(({x,y},i)=>i===pin?initial[i]:{x:pct(x,w),y:pct(y,h)});
+  return best.map(({x,y},i)=>pins.has(i)?initial[i]:{x:pct(x,w),y:pct(y,h)});
 }
