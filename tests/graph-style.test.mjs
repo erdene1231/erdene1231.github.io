@@ -14,3 +14,19 @@ test('optional edge directions validate and preserve legacy graph semantics',asy
  }
  b.edgeStyles=[{}];b.directed=false;assert.equal(edgeMode(b,0).symbol,'—');
 });
+
+test('diagram overlays are first-class in standalone Graph Library and tutorial documents',async()=>{
+ const {splitGraphForLibrary,restoreTutorialGraph}=await import('../graph-format.js');
+ const shapes=[{type:'line',x1:15,y1:30,x2:80,y2:30,dash:'dash',arrow:'end'},
+   {type:'rect',x:20,y:20,w:25,h:40,radius:18,fill:'#754493',text:'Start'},
+   {type:'text',x:60,y:60,text:'State A'}];
+ const block={...structuredClone(old),shapes,shapesOnly:true,key:'source',review:{keep:true}};
+ assert(validateExtendedBlock(block));
+ const {document,tutorialFields}=splitGraphForLibrary(block);
+ assert.deepEqual(document.shapes,shapes);assert.equal(document.shapesOnly,true);
+ assert.deepEqual(tutorialFields,{key:'source',review:{keep:true}});
+ const result=restoreTutorialGraph(JSON.parse(JSON.stringify(document)),tutorialFields);
+ assert.deepEqual(result.shapes,shapes);assert.deepEqual(result.nodes,block.nodes);assert.equal(result.key,'source');
+ assert.throws(()=>restoreTutorialGraph(document,{shapes:[]}));
+ assert.throws(()=>validateExtendedBlock({...block,shapes:[{type:'line',x1:0,x2:80,y1:0,y2:15,stroke:'url(evil)'}]}));
+});

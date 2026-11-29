@@ -134,3 +134,27 @@ html:has(.gs-workspace[data-fullscreen]) {overflow:hidden}
 .gs-coordinate-bounds {pointer-events:none;color:var(--gs-accent)}
 .gs-coordinate-box {fill:none;stroke:currentColor;stroke-opacity:.7;stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:5 3}
 .gs-coordinate-bounds text {font:600 11px system-ui,sans-serif;fill:currentColor;paint-order:stroke;stroke:var(--gs-bg);stroke-width:3px;stroke-linejoin:round}
+
+/* Shape tools share the graph camera, but never enter the Force layout. */
+.gs-canvas:is([data-mode=line],[data-mode=rect],[data-mode=text]) {cursor:crosshair}
+.gs-figure .graph-shape {cursor:move}
+.gs-canvas:is([data-mode=line],[data-mode=rect],[data-mode=text]) .graph-shape {cursor:crosshair}
+.gs-figure .gs-shape-active .graph-shape-body {filter:drop-shadow(0 0 3px #abf1c8aa)}
+.gs-shape-preview,.gs-text-anchor {pointer-events:none}
+.gs-shape-preview {opacity:.8}
+.gs-shape-handle {fill:#abf1c8;stroke:#163d2b;stroke-width:1.5;cursor:crosshair}
+.gs-text-anchor {fill:#abf1c8}
+.gs-shape-actions {align-items:start}
+.gs-toolbar {position:relative;z-index:2}
+.gs-shape-menu {position:relative}
+.gs-shape-menu summary {display:flex;align-items:center;gap:6px;list-style:none;cursor:pointer;color:var(--gs-ink);background:#21303e;border:1px solid #415260;border-radius:7px;font-size:13px;font-weight:630;min-height:34px;padding:7px 10px;line-height:1.3;white-space:nowrap}
+.gs-shape-menu summary::-webkit-details-marker {display:none}
+.gs-shape-menu summary::after {content:'▾'}
+.gs-shape-menu:is([open],:hover) summary {background:#2b3b48;border-color:#789495}
+.gs-shape-menu summary[data-drawing=true] {color:#10281d;background:var(--gs-accent);border-color:var(--gs-accent)}
+.gs-shape-menu-items {position:absolute;top:calc(100% + 4px);inset-inline-start:0;z-index:3;display:grid;gap:4px;min-width:154px;padding:6px;border:1px solid var(--gs-line);border-radius:8px;background:var(--gs-panel);box-shadow:0 10px 26px #050a12bf}
+.gs-shape-menu:not([open]) .gs-shape-menu-items {display:none}
+.gs-shape-menu-items button {text-align:start}
+@media(max-width:700px){
+  .gs-workspace[data-fullscreen] .gs-tools .gs-shape-menu[open] .gs-shape-menu-items {position:fixed;inset:76px auto auto 16px}
+}

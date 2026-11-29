@@ -1,6 +1,8 @@
+import {validateGraphShapes} from './graph-shapes.js?v=126';
 import {edgeRoutes,edgeModes,edgeTitle} from './graph-edge-routes.js?v=103';
 // Optional structured graph presentation; legacy pair-array edges remain unchanged.
 export function validateGraphStyle(b) {
+ validateGraphShapes(b);
  const color=v=>v===undefined||(typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v));
  const label=v=>v===undefined||(typeof v==='string'&&v.length<=100);
  const offset=v=>v===undefined||(Number.isFinite(v)&&Math.abs(v)<=100);
@@ -13,12 +15,12 @@ export function graphControls(root,b,change,validate,repaint) {
  const studio=document.createElement('button');studio.type='button';studio.dataset.openGraphStudio='';studio.textContent='Graph Visualizer Studio';studio.title='Графыг самбар дээр зурж засах';
  const studioError=document.createElement('span');studioError.setAttribute('role','status');root.append(studio,studioError);
  studio.onclick=async()=>{try{
-  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=112');
+  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=126');
   if(!studio.isConnected||studio.disabled)return;
   studioError.textContent='';
   openTutorialGraph(b,next=>{let applied=false;change(()=>{
    // Only replace fields the studio owns. Preserve identity and opaque metadata.
-   for(const key of ['nodes','edges','edgeStyles','highlights','directed']){
+   for(const key of ['nodes','edges','edgeStyles','highlights','directed','shapes','shapesOnly']){
     if(Object.hasOwn(next,key))b[key]=next[key];else delete b[key];
    }
    applied=true;
@@ -76,7 +78,7 @@ const routed=new WeakMap();
 function positionSpecialEdges(canvas,graph,labels,arrows,box,nodeBoxes){
  let special=routed.get(canvas);
  if(!special){
-  const seen=new Map(),svg=canvas.querySelector('svg'),lines=svg.querySelectorAll('line');
+  const seen=new Map(),svg=canvas.querySelector('svg'),lines=svg.querySelectorAll('line[data-graph-edge]');
   graph.edges.forEach(([a,b],i)=>{const key=JSON.stringify(a<b?[a,b]:[b,a]);if(!seen.has(key))seen.set(key,[]);seen.get(key).push(i);});
   let k=0;const edgeLabels=graph.edges.map((_,i)=>graph.edgeStyles?.[i]?.label?labels[k++]:null);
   special=[];

@@ -1,7 +1,7 @@
 // A prerequisite is a directed edge from a published prerequisite to the
 // published lesson that requires it. Study order, aliases and related
 // lessons are deliberately not dependency sources.
-import {view} from './tutorial-model.js?v=112';
+import {view} from './tutorial-model.js?v=126';
 
 const idFormat=/^[a-z0-9-]{1,80}$/;
 const treeChain=['dfs','tree-basics','lca','heavy-light-decomposition'];
