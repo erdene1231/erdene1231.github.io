@@ -526,6 +526,10 @@ def coordinate_domain(page, base):
     expect(labels).to_have_text(['0, 0','100, 0','0, 100','100, 100'])
     expect(frame).to_be_visible()
     expect(frame).to_have_css('stroke-dasharray','5px, 3px')
+    count=work.locator('.gs-count').bounding_box()
+    for label in (labels.nth(2),labels.nth(3)):
+        marker=label.bounding_box()
+        assert marker['x']+marker['width']<=count['x'] or count['x']+count['width']<=marker['x']
     assert save_json(page)==fixture
     screen=stage.bounding_box()
     a=stage.locator('[data-node="a"] rect')

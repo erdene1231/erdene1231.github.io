@@ -20,3 +20,51 @@ test('rejects counts, invalid endpoints, extra columns and oversized input witho
  for(const example of ['31 0','0 0','2 101','2 1','2 1\n1 0','2 1\n1 3','2 1\n2 1 4 1','2 0\n1 2','2 1\n1.5 2','2 1\n1 2 '+'S'.repeat(101),'x'.repeat(16001)])
   assert.throws(()=>parseWeightedEdgeList(example),Error);
 });
+test('accepts all three contest examples and keeps IDs independent from custom annotations',()=>{
+ const tree=parseWeightedEdgeList('5\n1 2\n2 3\n2 4\n1 5');
+ assert.equal(tree.nodes.length,5);assert.deepEqual(tree.edges,[['1','2'],['2','3'],['2','4'],['1','5']]);
+ const graph=parseWeightedEdgeList('5 3\n1 2\n2 3\n1 3');
+ assert.deepEqual(graph.nodes.map(n=>n.id),['1','2','3','4','5']);
+ assert.deepEqual(graph.edges,[['1','2'],['2','3'],['1','3']]);
+ const withValues=parseWeightedEdgeList('5 3\n5 9 10 //custom утгууд\n1 2\n2 3\n3 5');
+ assert.deepEqual(withValues.nodes.map(n=>[n.id,n.label,n.annotation]),[
+  ['1','1','5'],['2','2','9'],['3','3','10'],['4','4',undefined],['5','5',undefined]]);
+ assert.deepEqual(withValues.edges,[['1','2'],['2','3'],['3','5']]);
+ assert.deepEqual(parseWeightedEdgeList('5 3\n5 9 10\n1 2\n2 3\n3 5'),withValues);
+ assert.ok([tree,graph,withValues].every(validateExtendedBlock));
+});
+test('does not drop an extra valid-looking edge unless interpretation was explicit',()=>{
+ const input='5 3\n1 2 3\n1 2\n2 3\n3 5';
+ assert.throws(()=>parseWeightedEdgeList(input),/m-тэй.*\/\/ custom/);
+ const marked=parseWeightedEdgeList(input.replace('1 2 3','1 2 3 // custom: a'));
+ const explicit=parseWeightedEdgeList(input,{custom:'vertices'});
+ assert.deepEqual(marked,explicit);
+ assert.deepEqual(marked.nodes.slice(0,3).map(n=>n.annotation),['1','2','3']);
+ for(const input of ['5 3\n1 2 //custom\n1 2\n2 3','5 2\n1 2 //custom\n1 2\n2 3\n3 4','5\n1 2 // custom\n2 3'])
+  assert.throws(()=>parseWeightedEdgeList(input),/утгын мөр|Утгын мөр/);
+});
+test('can instead apply one weight per edge or ignore the custom row',()=>{
+ const text='5 3\n-5 9 0 // custom\n0 1\n1 2\n2 4';
+ const weighted=parseWeightedEdgeList(text,{base:0,custom:'weights'});
+ assert.deepEqual(weighted.edgeStyles,[{label:'-5'},{label:'9'},{label:'0'}]);
+ assert.ok(weighted.nodes.every(n=>n.annotation===undefined));
+ const mixed=text.replace('0 1','0 1 14');
+ assert.throws(()=>parseWeightedEdgeList(mixed,{base:0,custom:'weights'}),/хоёуланд/);
+ assert.throws(()=>parseWeightedEdgeList(text.replace('-5 9 0','-5 9'),{base:0,custom:'weights'}),/жингийн тоо/);
+ const ignored=parseWeightedEdgeList(mixed,{base:0,custom:'ignore'});
+ assert.deepEqual(ignored.edgeStyles,[{label:'14'},{},{}]);
+ assert.ok(ignored.nodes.every(n=>n.annotation===undefined));
+ const annotated=parseWeightedEdgeList(mixed,{base:0});
+ assert.equal(annotated.nodes[0].id,'0');assert.equal(annotated.nodes[0].annotation,'-5');
+ assert.deepEqual(annotated.edgeStyles,ignored.edgeStyles);
+});
+test('comments and blank lines do not change counts; errors identify source lines',()=>{
+ const input='// tree\r\n\r\n3 // 3 vertices\r\n1 2 -9 // weight\r\n// skip\r\n2 3// compact comment';
+ assert.deepEqual(parseWeightedEdgeList(input).edges,[['1','2'],['2','3']]);
+ assert.deepEqual(parseWeightedEdgeList(input).edgeStyles,[{label:'-9'},{}]);
+ assert.deepEqual(parseWeightedEdgeList('3 // isolates only').edges,[]);
+ assert.throws(()=>parseWeightedEdgeList('5\n'+'1 2\n'.repeat(101)),/100 хүртэл/);
+ assert.throws(()=>parseWeightedEdgeList(input.replace('2 3//','2 8//')),/6-р мөр/);
+ assert.throws(()=>parseWeightedEdgeList('1 0\n3 4 // custom'),/n-ээс олон/);
+ assert.throws(()=>parseWeightedEdgeList('1 0\n'+'a'.repeat(101)+' // custom'),/100 тэмдэгт/);
+});
