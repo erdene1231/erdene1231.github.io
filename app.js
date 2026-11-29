@@ -78,6 +78,12 @@ function render() {
   $('total').textContent=data.problems.length;$('solved').textContent=solved;$('trying').textContent=trying;$('percent').textContent=percent+'%';$('progress').value=percent;
   renderHome();learningUI?.render();renderCatalog();
 }
+function scrollCatalogTags(strip,delta){
+  if(!delta||strip.scrollWidth<=strip.clientWidth)return false;
+  const from=strip.scrollLeft,next=Math.max(0,Math.min(from+delta,strip.scrollWidth-strip.clientWidth));
+  if(next===from)return false;
+  strip.scrollLeft=next;return strip.scrollLeft!==from;
+}
 function renderCatalog(restorePage) {
   const filters={query:$('search').value,sources:sourceFacet.values(),status:$('status-filter').value,tags:tagFacet.values(),requireAllTags:tagFacet.requireAll,minRating:$('min-rating').value,maxRating:$('max-rating').value,priorityLevel:$('priority-filter').value,sort:$('sort').value};
   const filterKey=JSON.stringify(filters);if(filterKey!==lastFilterKey){problemPage=0;lastFilterKey=filterKey;}
@@ -99,7 +105,7 @@ function renderCatalog(restorePage) {
     const meta=el('div','problem-meta');const rating=el('span','rating '+ratingClass(p),ratingLabel(p));rating.title=p.ratingKind==='unrated'?'Түвшин тогтоогоогүй':p.ratingKind==='official'?'Codeforces-ийн албан rating':(($('show-tags').checked||(!minimalist&&entry(p.id).status==='solved'))&&p.ratingBasis?p.ratingBasis:'Зохиогчийн CF difficulty-ийн estimate; official биш');
     meta.append(rating,el('span','priority-badge priority-'+priorityLevel(p),priorityLabel(p)),el('small','',p.source+' · '+p.ref+' · '+difficultyLabel(p)+(p.level==='Interactive'?' · Interactive':'')));
     b.dataset.problemId=p.id;b.append(heading,meta);b.onclick=()=>openProblem(p);
-    {const tags=el('div','tag-chips');if($('show-tags').checked||(!minimalist&&entry(p.id).status==='solved')){for(const tag of p.tags)tags.append(el('span','tag-chip',tag));tags.title=p.tags.join(' · ');}else tags.append(el('span','muted','Сэдэв нуусан'));b.append(tags);}
+    {const tags=el('div','tag-chips');if($('show-tags').checked||(!minimalist&&entry(p.id).status==='solved')){if(minimalist&&p.tags.length)tags.classList.add('catalog-tag-strip');for(const tag of p.tags)tags.append(el('span','tag-chip',tag));tags.title=p.tags.join(' · ');}else tags.append(el('span','muted','Сэдэв нуусан'));b.append(tags);}
     const badge=el('span','badge '+entry(p.id).status,STATUS[entry(p.id).status]);
     const arrow=el('button','arrow','↗');arrow.setAttribute('aria-label',p.title+' нээх');arrow.disabled=loading||catalogLoading;arrow.onclick=()=>openProblem(p);
     const signals=el('div','problem-signals');signals.append(badge);
@@ -263,6 +269,17 @@ async function init() {
   try {const prefs=JSON.parse(localStorage.getItem('think-cp:catalog-preferences')||'{}');$('show-tags').checked=prefs.showTags===true;if(['rating-asc','rating-desc','priority','title','number-asc'].includes(prefs.sort))$('sort').value=prefs.sort;}catch{}
   const savePreferences=()=>{try{localStorage.setItem('think-cp:catalog-preferences',JSON.stringify({showTags:$('show-tags').checked,sort:$('sort').value}));}catch{}};
   savePreferences(); // Discard obsolete priority-only preference keys; explicit level filtering stays visible.
+  $('problems').addEventListener('wheel',e=>{
+    const strip=e.target.closest?.('.minimalist .tag-chips.catalog-tag-strip');
+    if(!strip||e.ctrlKey||e.altKey||e.shiftKey||e.defaultPrevented||!e.cancelable||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
+    const unit=e.deltaMode===1?16:e.deltaMode===2?strip.clientWidth:1;
+    if(scrollCatalogTags(strip,e.deltaY*unit))e.preventDefault();
+  },{passive:false});
+  $('problems').addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    const strip=e.target.closest?.('.minimalist .open')?.querySelector('.catalog-tag-strip');
+    if(strip&&scrollCatalogTags(strip,e.key==='ArrowRight'?56:-56))e.preventDefault();
+  });
   for(const id of ['search','status-filter','min-rating','max-rating','priority-filter'])$(id).addEventListener('input',renderCatalog);
   for(const [id,delta] of [['problem-prev',-1],['problem-next',1]])$(id).onclick=()=>{problemPage+=delta;renderCatalog();$('library').scrollIntoView({block:'start'});};
   $('sort').addEventListener('change',()=>{savePreferences();renderCatalog();});

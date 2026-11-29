@@ -8,6 +8,8 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(ROOT)));threading.Thread(target=server.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{server.server_port}'
 pool=json.loads((ROOT/'problems.json').read_text())['problems'][:125]
 for p in pool:p['tags']=['test-tag'];p['ratingBasis']='Hidden solution direction';p['lesson']='Lesson must not appear in Minimalist'
+target=min(pool,key=lambda p:p['number'])
+target['tags']=['communication','encoding','boolean circuits','constructive algorithms','number theory']
 try:
  with sync_playwright()as pw:
   browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox']);page=browser.new_page(viewport={'width':1200,'height':950});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -42,10 +44,28 @@ window.testClient={auth:{onAuthStateChange:cb=>{authCallback=cb;},getSession:asy
    page.set_viewport_size({'width':width,'height':950});page.evaluate('t=>document.documentElement.dataset.theme=t',theme);page.wait_for_timeout(80);actual=page.locator('#problems').get_attribute('data-columns');assert actual==('1'if width==375 else'2'if width==768 else'3');assert page.locator('#minimalist-columns').input_value()=='3';assert ids()==ordered;assert page.evaluate('document.documentElement.scrollWidth<=document.documentElement.clientWidth');assert page.locator('#problems').evaluate('e=>e.scrollWidth<=e.clientWidth');geometry=page.locator('.minimal-status').first.bounding_box();assert geometry['width']==44 and geometry['height']==44;check_swatch('solved','rgb(35, 122, 65)','Бодсон')
    positions=page.locator('#problems .problem').evaluate_all('es=>es.slice(0,5).map(e=>({x:e.getBoundingClientRect().x,y:e.getBoundingClientRect().y}))');assert all(positions[i]['y']<=positions[i+1]['y']for i in range(4));page.locator('#problems .problem').nth(1).locator('select').select_option('trying');wait_saved();page.locator('#problems').screenshot(path=str(out/f'minimalist-{width}-{theme}.png'));page.evaluate("document.querySelector('#problems').scrollIntoView({block:'start'})");page.screenshot(path=str(out/f'viewport-{width}-{theme}.png'));states.append({'width':width,'theme':theme,'columns':int(actual),'touch':44,'circle':32,'overflow':False})
   for count in['1','2','3']:page.locator('#minimalist-columns').select_option(count);assert page.locator('#problems').get_attribute('data-columns')==count
-  page.locator('#show-tags').check();assert page.locator('#problems .tag-chip').count()==100;page.locator('#show-tags').uncheck();assert page.locator('#problems .tag-chip').count()==0
+  page.locator('#show-tags').check();assert page.locator('#problems .tag-chip').count()==104
+  card=page.locator('#problems .open').first;strip=card.locator('.catalog-tag-strip')
+  page.set_viewport_size({'width':375,'height':950})
+  page.wait_for_function('document.querySelector("#problems").dataset.columns==="1"')
+  assert strip.evaluate("e=>e.scrollWidth>e.clientWidth&&[...e.children].every(x=>getComputedStyle(x).flexShrink==='0'&&getComputedStyle(x).whiteSpace==='nowrap')")
+  def spin(delta):
+   return strip.evaluate("(e,d)=>!e.dispatchEvent(new WheelEvent('wheel',{deltaY:d,bubbles:true,cancelable:true}))",delta)
+  assert spin(90) and strip.evaluate('e=>e.scrollLeft')>0
+  assert spin(1000) and not spin(90)  # Once the row reaches its right edge, the page may scroll.
+  assert spin(-1000) and strip.evaluate('e=>e.scrollLeft')==0 and not spin(-90)
+  strip.scroll_into_view_if_needed();strip.hover();y=page.evaluate('scrollY')
+  page.mouse.wheel(0,90);page.wait_for_function('document.querySelector(".catalog-tag-strip").scrollLeft>0')
+  assert page.evaluate('scrollY')==y
+  strip.evaluate('e=>e.scrollLeft=0')
+  card.focus();card.press('ArrowRight');assert strip.evaluate('e=>e.scrollLeft')>0
+  assert page.evaluate('location.hash')=='#library'
+  page.locator('#show-tags').uncheck();assert page.locator('#problems .tag-chip').count()==0
+  page.set_viewport_size({'width':1200,'height':950})
+  page.wait_for_function('document.querySelector("#problems").dataset.columns==="3"')
   page.locator('#problem-next').click();assert len(ids())==25;assert ids()==[p['id']for p in sorted(pool,key=lambda p:p['number'])[100:]];page.locator('#problem-prev').click();assert ids()==ordered;page.locator('#search').fill(pool[0]['title']);assert page.locator('#problems .problem').count()>=1;page.locator('#search').fill('');assert ids()==ordered
   for mode in['comfortable','compact']:
-   page.locator('#problem-density').select_option(mode);assert page.locator('#problems .minimal-status-select').count()==0;assert page.locator('#minimalist-columns-label').is_hidden();assert page.locator('#problems .badge').count()==100;assert page.locator('#problems .tag-chip').count()==1;assert ids()==ordered
+   page.locator('#problem-density').select_option(mode);assert page.locator('#problems .minimal-status-select').count()==0;assert page.locator('#minimalist-columns-label').is_hidden();assert page.locator('#problems .badge').count()==100;assert page.locator('#problems .tag-chip').count()==5;assert ids()==ordered
   page.locator('#problem-density').select_option('minimalist');page.locator('#status-filter').select_option('solved');assert page.locator('#problems .problem').count()==1;select().select_option('new');wait_saved();assert page.locator('#problems .problem').count()==0;assert page.locator('#status-filter').evaluate('e=>e===document.activeElement');page.locator('#status-filter').select_option('');
   # Pending Alice request completes under its original owner; Bob stays isolated.
   page.evaluate('holdSave=true');select().select_option('solved');page.wait_for_function('holdResolve!==null');page.evaluate("switchActor('00000000-0000-0000-0000-000000000002')");page.wait_for_function('document.querySelectorAll(".minimal-status-select:not(:disabled)").length===100');assert select().input_value()=='new';page.evaluate('holdSave=false;holdResolve();holdResolve=null');page.wait_for_timeout(100);assert select().input_value()=='new';select().select_option('trying');wait_saved();page.reload(wait_until='networkidle');page.wait_for_function('document.querySelectorAll(".minimal-status-select:not(:disabled)").length===100');assert select().input_value()=='trying';page.evaluate("switchActor('00000000-0000-0000-0000-000000000001')");page.wait_for_function('document.querySelectorAll(".minimal-status-select:not(:disabled)").length===100');assert select().input_value()=='solved';assert errors==[],errors
