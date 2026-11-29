@@ -1,9 +1,10 @@
+import {segmentTreeControls} from './tutorial-segment-tree-editor.js?v=128';
 import {gridControls} from './tutorial-grid-editor.js?v=62';
 import {validateGridPresentation,validateGridDocument} from './tutorial-grid.js?v=62';
-import {graphControls} from './tutorial-graph.js?v=126';
+import {graphControls} from './tutorial-graph.js?v=128';
 import {openProblemSelection} from './problem-selection-dialog.js?v=118';
-import {BLOCK_TYPES,TONES,createBlock,safeLink,validateExtendedBlock,validTutorialAsset} from './tutorial-blocks.js?v=126';
-import {appendInline} from './tutorial-block-renderer.js?v=126';
+import {BLOCK_TYPES,TONES,createBlock,safeLink,validateExtendedBlock,validTutorialAsset} from './tutorial-blocks.js?v=128';
+import {appendInline} from './tutorial-block-renderer.js?v=128';
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const names={p:'Текст',rich:'Formatting бүхий текст',heading:'Гарчиг H1–H4',code:'Код',math:'Томъёо',list:'Жагсаалт',ordered:'Дугаартай жагсаалт',checklist:'Checklist',table:'Хүснэгт',links:'Эх сурвалжийн холбоос',quote:'Эшлэл',callout:'Тайлбарын хайрцаг',note:'Нээж унших тайлбар',divider:'Тусгаарлагч',image:'Зураг upload',diagram:'Diagram',problem:'Бодлого',tutorial:'Хичээлийн холбоос',quiz:'Сонголтот тест'};
 function inlineFromDOM(root){
@@ -82,6 +83,15 @@ export function mountBlockEditor(root,sections,options={}){
     options.imageUrl(path).then(url=>{if(!destroyed&&img.isConnected&&b.path===path)img.src=url;}).catch(()=>{if(!destroyed&&img.isConnected)img.replaceWith(make('small','Зургийн preview ачаалсангүй. Нооргийг дахин ачаалж оролдоно уу.'));});container.append(img);}
   }
   else if(b.type==='diagram'){
+   // This presentation owns a real array row and metadata; neither the raw
+   // DP textarea nor Graph Studio should silently turn it into another type.
+   if(b.segmentTree){
+    segmentTreeControls(container,b,(candidate,control)=>{
+     let applied=false;change(()=>{b.rows=candidate.rows;b.segmentTree=candidate.segmentTree;applied=true;},control);return applied;
+    });
+    field(container,'Diagram caption',b.caption,v=>b.caption=v,{rows:2});
+    return;
+   }
    select(container,'Diagram төрөл',['array','dp','graph','tree'],b.kind,v=>{b.kind=v;if(['graph','tree'].includes(v)){b.nodes??=[{id:'1',label:'$1$'},{id:'2',label:'$2$'}];b.edges??=[['1','2']];}else b.rows??=[['$1$','$2$']];});
    if(['array','dp'].includes(b.kind)){
     let refreshGrid=()=>{};const input=field(container,'Мөр бүр нэг row; нүдүүдийг | тэмдэгтээр тусгаарла',b.rows.map(r=>r.join(' | ')).join('\n'),()=>{},{rows:5});

@@ -2,7 +2,7 @@
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=103';
 import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=111';
 import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=111';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=126';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=128';
 import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=126';
 import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=126';
 

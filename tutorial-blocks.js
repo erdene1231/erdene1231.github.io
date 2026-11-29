@@ -1,6 +1,7 @@
+import {validateSegmentTree} from './tutorial-segment-tree.js?v=128';
 import {validateQuiz,createQuiz} from './tutorial-quiz.js?v=95';
 import {validateGridPresentation} from './tutorial-grid.js?v=62';
-import {validateGraphStyle} from './tutorial-graph.js?v=126';
+import {validateGraphStyle} from './tutorial-graph.js?v=128';
 // Typed content, never arbitrary HTML. Old block shapes stay valid.
 export const BLOCK_TYPES=['p','rich','heading','code','math','list','ordered','checklist','table','links','quote','callout','note','divider','image','diagram','problem','tutorial','quiz'];
 export const MARKS=['bold','italic','underline','strike','code'];
@@ -34,6 +35,7 @@ export function validateExtendedBlock(b){
  if(b.type==='problem'){text(b.problemKey,200);if(!/^(?:[1-9][0-9]{0,15}|[a-z0-9 ._-]+\|[a-z0-9_\/-]+)$/i.test(b.problemKey))throw new Error('Problem key буруу.');return true;}
  if(b.type==='tutorial'){if(!/^[a-z0-9-]{1,80}$/.test(b.tutorialId))throw new Error('Tutorial ID буруу.');if(b.label!==undefined)text(b.label,300);return true;}
  if(b.type==='diagram'){
+  validateSegmentTree(b);
   validateGridPresentation(b);
   if(!['array','graph','tree','dp'].includes(b.kind))throw new Error('Diagram төрөл буруу.');if(b.caption!==undefined&&String(b.caption).length>2000)throw new Error('Diagram тайлбар хэт урт.');
   if(['array','dp'].includes(b.kind)){if(!Array.isArray(b.rows)||!b.rows.length||b.rows.length>20)throw new Error('Diagram 1–20 мөртэй байна.');for(const row of b.rows){if(!Array.isArray(row)||!row.length||row.length>30)throw new Error('Diagram мөр 1–30 нүдтэй байна.');for(const value of row)text(value,500);}}

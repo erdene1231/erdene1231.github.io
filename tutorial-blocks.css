@@ -88,3 +88,30 @@ html[data-theme=dark] {--block-surface:var(--dark-surface,#17222e);--block-highl
  .prerequisite-map-diagram>.prerequisite-map-arrow {transform:rotate(90deg);line-height:1;}
  .prerequisite-map-diagram>.prerequisite-map-arrow:empty {display:none;}
 }
+
+/* Textbook segment-tree figure. Preserve its geometry and provide optional zoom. */
+.segment-tree-figure {--stf-paper:#fff;--stf-ink:#151515;--stf-gray:#bdbdbd;--stf-red:#ed130e;--stf-focus:#1a67a9;min-width:0}
+html[data-theme=dark] .segment-tree-figure {--stf-paper:#151d27;--stf-ink:#e7edf3;--stf-gray:#525d6a;--stf-red:#ff6b65;--stf-focus:#8ecafa}
+.stf {min-width:0;max-width:100%}
+.stf-top {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px;flex-wrap:wrap}
+.stf-range-text {font-size:.8rem;font-weight:650;color:var(--muted)}
+.stf-zoom {padding:4px 9px;min-height:32px;white-space:nowrap}
+.stf-scroll {max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;background:var(--stf-paper);border:1px solid var(--line);border-radius:7px}
+.stf-chart {display:block;width:100%;height:auto;font-family:"Times New Roman",Georgia,serif}
+.stf[data-enlarged] .stf-chart {width:max(865px,150%);max-width:none}
+.stf-chart text {fill:var(--stf-ink);text-anchor:middle;font-size:30px;pointer-events:none}
+.stf-paper,.stf-leaf>rect,.stf-node>circle {fill:var(--stf-paper)}
+.stf-tagged>rect,.stf-tagged>circle {fill:var(--stf-gray)}
+.stf-node>circle,.stf-grid {stroke:var(--stf-ink);stroke-width:1.05}
+.stf-leaf>rect {stroke:none}
+.stf-grid {pointer-events:none}
+.stf-plain {stroke:var(--stf-ink);stroke-width:1.95}
+.stf-traversed {stroke:var(--stf-red);stroke-width:4.8;stroke-linecap:round}
+.stf-arrow {fill:none;stroke-linejoin:round;stroke-width:4}
+.stf-range>path {fill:none;stroke:var(--stf-ink);stroke-width:3.4;stroke-linecap:round}
+.stf-range>text {font-style:italic}
+.stf-node,.stf-leaf {cursor:pointer;outline:none}
+:is(.stf-node,.stf-leaf):is(:focus-visible,[data-inspected])> :is(circle,rect) {stroke:var(--stf-focus);stroke-width:3}
+.stf-details {margin-top:8px;padding:7px 9px;min-height:1.5em;border-inline-start:2px solid var(--stf-focus);font-size:.8rem;line-height:1.45}
+.stf-hint {color:var(--muted);font-size:.75rem;margin:5px 0 0}
+@media(max-width:600px){.segment-tree-figure {padding:7px}.stf-chart text {font-weight:600}}
