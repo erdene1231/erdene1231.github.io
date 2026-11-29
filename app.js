@@ -147,8 +147,10 @@ function syncProblemRoute(){
  const previous=previousProblemHash;previousProblemHash=location.hash;
  if(!/^#problem\//.test(location.hash)){
   leaveProblem();const back=history.state?.erdeneProblemReturn;if(/^#problem\//.test(previous)&&back&&back.hash===location.hash){
-   if(location.hash==='#library'&&back.filters){sourceFacet.setValues(back.filters.source);tagFacet.setValues(back.filters['tag-filter']);tagFacet.setRequireAll(back.filters.requireAllTags);for(const id of problemFilterIds){const value=back.filters[id];if(typeof value==='string'&&value.length<=1000)$(id).value=value;}$('show-tags').checked=back.showTags===true;renderCatalog(Number.isInteger(back.page)?back.page:0);}
+   if(location.hash==='#library'&&back.filters){sourceFacet.setValues(back.filters.source);tagFacet.setValues(back.filters['tag-filter']);tagFacet.setRequireAll(back.filters.requireAllTags);for(const id of problemFilterIds){const value=back.filters[id];if(typeof value==='string'&&value.length<=1000)$(id).value=value;}$('show-tags').checked=back.showTags===true;}
    requestAnimationFrame(()=>{
+    if(location.hash!==back.hash)return;
+    if(back.hash==='#library'&&back.filters)renderCatalog(Number.isInteger(back.page)?back.page:0,back.pageSize,back.problemId);
     const target=location.hash==='#library'?document.querySelector('#problems [data-problem-id="'+CSS.escape(back.problemId||'')+'"]'):null;
     if(target&&back.pageSize&&back.pageSize!==catalogPageSize)target.scrollIntoView({block:'center',behavior:'instant'});
     else window.scrollTo({top:Math.max(0,Number(back.scroll)||0),behavior:'instant'});
