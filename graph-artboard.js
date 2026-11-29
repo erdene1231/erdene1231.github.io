@@ -18,7 +18,8 @@ export function validateArtboardStyle(graph) {
        !validIf(a,'font',v=>v==='sans'||v==='serif')||!validIf(a,'fontSize',v=>bounded(v,8,72)))
       throw Error('Самбарын хэмжээ эсвэл үсгийн тохиргоо буруу.');
   }
-  for(const n of graph.nodes||[])if(!validIf(n,'form',v=>v==='circle'||v==='square')||!validIf(n,'size',v=>bounded(v,8,200)))
+  for(const n of graph.nodes||[])if(!validIf(n,'form',v=>v==='circle'||v==='square'||v==='frame')||!validIf(n,'size',v=>bounded(v,8,200))
+    ||!validIf(n,'height',v=>n.form==='frame'&&bounded(v,8,320)))
     throw Error('Оройн хэлбэр эсвэл хэмжээ буруу.');
   for(const e of graph.edgeStyles||[])if(e&&(!validIf(e,'width',v=>bounded(v,1,12))||!validIf(e,'arrowhead',v=>v==='open'||v==='solid')))
     throw Error('Ирмэгийн өргөн эсвэл сумны хэлбэр буруу.');
@@ -31,7 +32,30 @@ export function artboardFrame({width,height},{x=0,y=0,w,h}){
 export function artboardNodePoint(graph,i,preview){
   const n=graph.nodes[i],p=preview??graphPoint(n,i,graph.nodes.length),a=graph.artboard;
   const size=n.size??36,form=n.form??'circle';
-  return {x:p.x*a.width/100,y:p.y*a.height/100,rx:size/2,ry:size/2,boxed:form==='square',form,size};
+  const ry=(form==='frame'?(n.height??size):size)/2;
+  return {x:p.x*a.width/100,y:p.y*a.height/100,rx:size/2,ry,boxed:form!=='circle',form,size};
+}
+function framePort(frame,other){
+  const dx=other.x-frame.x,dy=other.y-frame.y;
+  if(Math.abs(dy)>1e-9)return {x:frame.x,y:frame.y+Math.sign(dy)*frame.ry};
+  return {x:frame.x+(dx<0?-1:1)*frame.rx,y:frame.y};
+}
+function outlinePoint(p,near){
+  const dx=near.x-p.x,dy=near.y-p.y;
+  const t=p.boxed?Math.max(Math.abs(dx)/p.rx,Math.abs(dy)/p.ry):Math.hypot(dx/p.rx,dy/p.ry);
+  return t>0?{x:p.x+dx/t,y:p.y+dy/t}:{x:p.x,y:p.y};
+}
+function frameRoute(old,a,b){
+  const p=a.form==='frame'?framePort(a,b):a,q=b.form==='frame'?framePort(b,a):b;
+  // Recover the quadratic's offset from the legacy route so parallel edges
+  // remain separate, but round the new path around exact frame ports.
+  const cx=2*old.x-(old.startTip.x+old.tip.x+a.x+b.x-p.x-q.x)/2;
+  const cy=2*old.y-(old.startTip.y+old.tip.y+a.y+b.y-p.y-q.y)/2;
+  const control={x:cx,y:cy};
+  const start=a.form==='frame'?p:outlinePoint(a,control),end=b.form==='frame'?q:outlinePoint(b,control);
+  return {d:`M ${start.x} ${start.y} Q ${cx} ${cy} ${end.x} ${end.y}`,
+    x:(start.x+2*cx+end.x)/4,y:(start.y+2*cy+end.y)/4,startTip:start,tip:end,
+    startAngle:Math.atan2(start.y-cy,start.x-cx),angle:Math.atan2(end.y-cy,end.x-cx)};
 }
 export function artboardRoutes(graph,points=graph.nodes.map((_,i)=>artboardNodePoint(graph,i))){
   // Legacy pill/HTML nodes have a 3px clearance on rectangular intersections.
@@ -39,8 +63,12 @@ export function artboardRoutes(graph,points=graph.nodes.map((_,i)=>artboardNodeP
   const pts=points.map(p=>p.boxed?{...p,rx:p.rx-3,ry:p.ry-3}:p);
   const routes=edgeRoutes(graph,pts),indices=new Map(graph.nodes.map((n,i)=>[n.id,i])),counts=new Map();
   for(const [i,[from,to]] of graph.edges.entries()){
-    if(from!==to) continue;
-    const p=points[indices.get(from)],rank=counts.get(from)||0;counts.set(from,rank+1);
+    const a=points[indices.get(from)],b=points[indices.get(to)];
+    if(from!==to){
+      if(a.form==='frame'||b.form==='frame')routes[i]=frameRoute(routes[i],a,b);
+      continue;
+    }
+    const p=a,rank=counts.get(from)||0;counts.set(from,rank+1);
     const sign=p.y>graph.artboard.height/2?-1:1,dy=p.ry*(p.boxed?1:.8);
     const dx=p.rx*.6,sy=p.y+sign*dy,cy=sy+sign*(p.ry+22+12*rank),span=p.rx+20+12*rank;
     const startTip={x:p.x-dx,y:sy},tip={x:p.x+dx,y:sy};
@@ -118,7 +146,7 @@ export function renderGraphArtboard(graph,options={}){
     layer.append(el);
   });
   if(graph.shapesOnly)return root;
-  const edges=svg('g',{class:'artboard-edges'}),nodes=svg('g',{class:'artboard-nodes'}),labels=svg('g',{class:'artboard-labels'});
+  const frames=svg('g',{class:'artboard-frames'}),edges=svg('g',{class:'artboard-edges'}),nodes=svg('g',{class:'artboard-nodes'}),labels=svg('g',{class:'artboard-labels'});
   artboardRoutes(graph,points).forEach((r,i)=>{
     const s=graph.edgeStyles?.[i]||{},mode=edgeMode(graph,i),color=artboardColor(s.color),weight=s.width??1.6,
       arrowhead=s.arrowhead??'solid',g=svg('g',{'data-graph-edge':i});
@@ -131,14 +159,21 @@ export function renderGraphArtboard(graph,options={}){
     edges.append(g);
   });
   graph.nodes.forEach((n,i)=>{
-    const {x,y,rx:r,boxed,size}=points[i],g=svg('g',{'data-node-id':n.id}),
-      fill=artboardColor(n.color,high.has(n.id)?'var(--graph-art-highlight,#c5c5c5)':paper),
+    const {x,y,rx:r,ry,form,boxed,size}=points[i],g=svg('g',{'data-node-id':n.id});
+    if(form==='frame'){
+      g.setAttribute('data-node-form','frame');
+      g.append(svg('rect',{x:x-r,y:y-ry,width:size,height:2*ry,fill:'none',stroke:artboardColor(n.color),
+        'stroke-width':1.15,class:'artboard-node-body artboard-frame-body'}));
+      frames.append(g);return;
+    }
+    const fill=artboardColor(n.color,high.has(n.id)?'var(--graph-art-highlight,#c5c5c5)':paper),
       attrs={fill,stroke:ink,'stroke-width':1.15,class:'artboard-node-body'};
     g.append(boxed?svg('rect',{...attrs,x:x-r,y:y-r,width:size,height:size}):
       svg('circle',{...attrs,cx:x,cy:y,r}),textAt(x,y,artboardTextColor(n.color,n.textColor),n.label,{class:'artboard-node-label'}));
     if(n.annotation)labels.append(textAt(x+(n.annotationDx??0),y+(n.annotationDy??-35),artboardColor(n.annotationColor),n.annotation,{'data-node-note':n.id}));
     nodes.append(g);
   });
+  if(points.some(p=>p.form==='frame'))root.append(frames);
   root.append(edges,nodes,labels);
   return root;
 }

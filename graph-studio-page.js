@@ -1,7 +1,7 @@
-import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=130';
+import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=131';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=130';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=130';
-import {deleteGraph,graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=130';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=131';
+import {deleteGraph,graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=131';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=126';
 import {shapeElement} from './graph-shapes.js?v=129';
 
