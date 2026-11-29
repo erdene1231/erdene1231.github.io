@@ -1,0 +1,1453 @@
+[
+  {
+    "id": "cses-3139",
+    "number": 547,
+    "ref": "3139",
+    "title": "Hidden Permutation",
+    "source_url": "https://cses.fi/problemset/task/3139",
+    "source_html_sha256": "6732ef7ccbc3f5361787d7ddb4339ef688ac7f0bc22ed7a2f282b9e54bd622bb",
+    "statement": {
+      "id": "statement-cses-3139",
+      "levelKey": "beginner",
+      "order": 547,
+      "category": "Problem statement",
+      "title": "Нууц сэлгэмэл",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1,2,\\ldots,n$ тоонуудын нууц сэлгэмэл $a_1,a_2,\\ldots,a_n$-ийг бүхэлд нь ол. Хоёр байрлал сонгоод эхнийх нь утга хоёр дахь байрлалын утгаас бага эсэхийг шалгагчаас асууж болно."
+            }
+          ]
+        },
+        {
+          "title": "Шалгагчтай харилцах",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхлээд сэлгэмлийн урт $n$-ийг унш. Харьцуулалт хийхдээ $\\mathtt{?}\\ i\\ j$ гэж хэвлэ. Индекс тус бүр $1$-ээс $n$-ийн хооронд байна. Хэрэв $a_i<a_j$ бол шалгагч $\\mathtt{YES}$, бусад тохиолдолд $\\mathtt{NO}$ гэж хариулна. Гаралтын мөр бүрийг шинэ мөрөөр төгсгөөд буферийг нэн даруй суллана (flush)."
+            },
+            {
+              "type": "p",
+              "text": "Энэ нь интерактив бодлого. Шалгагчтай стандарт оролт, стандарт гаралтаар харилцана."
+            }
+          ]
+        },
+        {
+          "title": "Дуусгах нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Сэлгэмлийг олсны дараа $\\mathtt{!}\\ a_1\\ a_2\\ \\ldots\\ a_n$ гэж хэвлээд програмаа дуусга."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le1000$. $\\mathtt{?}$ төрлийн асуултыг хамгийн ихдээ $10^4$ удаа тавьж болно."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Доорх бичлэгийн [grader] мөрийг шалгагч, [program] мөрийг таны програм өгнө."
+            },
+            {
+              "type": "code",
+              "language": "Text",
+              "text": "[grader] 3\n[program] ? 3 2\n[grader] NO\n[program] ? 3 1\n[grader] YES\n[program] ! 3 1 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: Нууц сэлгэмэл $[3,1,2]$. Гурав дахь утга хоёр дахь утгаас бага биш тул эхний хариу $\\mathtt{NO}$; харин нэгдүгээр утгаас бага учир дараагийн хариу $\\mathtt{YES}$."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Hidden Permutation",
+                  "href": "https://cses.fi/problemset/task/3139"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Жишээний мөр бүрд ярьж буй талыг заах шошго нэмсэн. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "exampleMode": "protocol-v1",
+      "translations": {
+        "en": {
+          "title": "Hidden Permutation",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Recover the hidden arrangement $a_1,a_2,\\ldots,a_n$ of the integers $1,2,\\ldots,n$. The grader lets you compare the hidden values at two chosen positions."
+                }
+              ]
+            },
+            {
+              "title": "Interaction",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Read the length $n$ first. To compare positions, print $\\mathtt{?}\\ i\\ j$, where both indices lie between $1$ and $n$. The grader replies $\\mathtt{YES}$ exactly when $a_i<a_j$, and $\\mathtt{NO}$ otherwise. End each printed line with a newline and flush the output right away."
+                },
+                {
+                  "type": "p",
+                  "text": "This is an interactive task. Communicate with the grader through standard input and standard output."
+                }
+              ]
+            },
+            {
+              "title": "Finishing",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Once you know the permutation, print $\\mathtt{!}\\ a_1\\ a_2\\ \\ldots\\ a_n$ and terminate."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le1000$. You may use at most $10^4$ queries of type $\\mathtt{?}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "In this transcript, [grader] labels a line sent by the grader and [program] labels a line sent by your program."
+                },
+                {
+                  "type": "code",
+                  "language": "Text",
+                  "text": "[grader] 3\n[program] ? 3 2\n[grader] NO\n[program] ? 3 1\n[grader] YES\n[program] ! 3 1 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: The hidden permutation is $[3,1,2]$. Its third value is not smaller than its second, but is smaller than its first, yielding $\\mathtt{NO}$ and $\\mathtt{YES}$ respectively."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Hidden Permutation",
+                      "href": "https://cses.fi/problemset/task/3139"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. Speaker labels were added to the transcript. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3139",
+      "sourceSha256": "6732ef7ccbc3f5361787d7ddb4339ef688ac7f0bc22ed7a2f282b9e54bd622bb",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. Speaker labels added without changing the original transcript lines."
+    }
+  },
+  {
+    "id": "cses-3305",
+    "number": 548,
+    "ref": "3305",
+    "title": "K-th Highest Score",
+    "source_url": "https://cses.fi/problemset/task/3305",
+    "source_html_sha256": "77a0305abc56c53137afc79ca9083db17529c2f33616b8e90186982d0efd7212",
+    "statement": {
+      "id": "statement-cses-3305",
+      "levelKey": "beginner",
+      "order": 548,
+      "category": "Problem statement",
+      "title": "Эрэмбийн k-д байх оноо",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тэмцээнд Финландаас $n$, Шведээс $n$ оролцогч байв. Нийт $2n$ оролцогчийн оноо бүгд ялгаатай. Аль нэг улсын оноог дангаар нь эрэмбэлэхэд өгсөн байрлалд байгаа оноог шалгагчаас асууж болно. Хоёр улсын бүх оноог хамтад нь ихээс бага руу эрэмбэлэхэд $k$-д байх оноог ол."
+            }
+          ]
+        },
+        {
+          "title": "Шалгагчтай харилцах",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхлээд $n$, $k$-г унш. Финландын оноонуудаас ихээс бага руу $i$-д байх оноог асуухдаа $\\mathtt{F}\\ i$, Шведийнхийг асуухдаа $\\mathtt{S}\\ i$ гэж хэвлэ. Аль ч асуултад $1\\le i\\le n$ байна. Шалгагч асуусан оноог буцаана. Гаралтын мөр бүрийг шинэ мөрөөр төгсгөөд буферийг нэн даруй суллана (flush)."
+            },
+            {
+              "type": "p",
+              "text": "Энэ нь интерактив бодлого. Шалгагчтай стандарт оролт, стандарт гаралтаар харилцана."
+            }
+          ]
+        },
+        {
+          "title": "Дуусгах нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Бүх оролцогчийг хамруулсан эрэмбийн $k$-д байх оноог $s$ гэвэл $\\mathtt{!}\\ s$ гэж хэвлээд програмаа дуусга."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$, $1\\le k\\le2n$. Оноо бүр $1$-ээс $10^9$ хүртэл байна. $\\mathtt{F}$, $\\mathtt{S}$ төрлийн асуултыг нийлүүлээд хамгийн ихдээ $100$ удаа тавьж болно."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Доорх бичлэгийн [grader] мөрийг шалгагч, [program] мөрийг таны програм өгнө."
+            },
+            {
+              "type": "code",
+              "language": "Text",
+              "text": "[grader] 3 1\n[program] F 1\n[grader] 9\n[program] S 1\n[grader] 8\n[program] ! 9\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: Финландын оноо $[9,4,3]$, Шведийн оноо $[8,6,1]$. Энд $k=1$ тул хоёр орны хамгийн өндөр оноо $9$ нь хариу."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: K-th Highest Score",
+                  "href": "https://cses.fi/problemset/task/3305"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Жишээний мөр бүрд ярьж буй талыг заах шошго нэмсэн. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "exampleMode": "protocol-v1",
+      "translations": {
+        "en": {
+          "title": "K-th Highest Score",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A contest has $n$ competitors from Finland and $n$ from Sweden, and all $2n$ scores are distinct. You can request a score by rank within either country. Determine the $k$-th largest score across both countries together."
+                }
+              ]
+            },
+            {
+              "title": "Interaction",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Read $n$ and $k$ first. Print $\\mathtt{F}\\ i$ to ask for the $i$-th largest Finnish score or $\\mathtt{S}\\ i$ for the $i$-th largest Swedish score. In either query, $1\\le i\\le n$. The grader returns the requested score. End each printed line with a newline and flush the output right away."
+                },
+                {
+                  "type": "p",
+                  "text": "This is an interactive task. Communicate with the grader through standard input and standard output."
+                }
+              ]
+            },
+            {
+              "title": "Finishing",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "When you know the overall $k$-th largest score $s$, print $\\mathtt{!}\\ s$ and terminate."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$, $1\\le k\\le2n$. Scores range from $1$ to $10^9$. The combined number of $\\mathtt{F}$ and $\\mathtt{S}$ queries may not exceed $100$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "In this transcript, [grader] labels a line sent by the grader and [program] labels a line sent by your program."
+                },
+                {
+                  "type": "code",
+                  "language": "Text",
+                  "text": "[grader] 3 1\n[program] F 1\n[grader] 9\n[program] S 1\n[grader] 8\n[program] ! 9\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: Finland’s scores are $[9,4,3]$ and Sweden’s are $[8,6,1]$. For $k=1$, the answer is the overall largest score, $9$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: K-th Highest Score",
+                      "href": "https://cses.fi/problemset/task/3305"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. Speaker labels were added to the transcript. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3305",
+      "sourceSha256": "77a0305abc56c53137afc79ca9083db17529c2f33616b8e90186982d0efd7212",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. Speaker labels added without changing the original transcript lines."
+    }
+  },
+  {
+    "id": "cses-3228",
+    "number": 549,
+    "ref": "3228",
+    "title": "Permuted Binary Strings",
+    "source_url": "https://cses.fi/problemset/task/3228",
+    "source_html_sha256": "4b36c58f040fcd55ea2a841c4cefa2a0f784affd3102e182a3684311ec517cde",
+    "statement": {
+      "id": "statement-cses-3228",
+      "levelKey": "beginner",
+      "order": 549,
+      "category": "Problem statement",
+      "title": "Сэлгэсэн хоёртын мөрүүд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1,2,\\ldots,n$ тоонуудын нууц сэлгэмэл $a_1,a_2,\\ldots,a_n$-ийг ол. Асуулт бүрд өөрийн сонгосон хоёртын мөрийг өгнө. Шалгагч хариу мөрийн $i$-р байранд өгсөн мөрийн $a_i$-р битийг тавина."
+            }
+          ]
+        },
+        {
+          "title": "Шалгагчтай харилцах",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхлээд сэлгэмлийн урт $n$-ийг унш. Асуултаа $\\mathtt{?}\\ b_1b_2\\ldots b_n$ хэлбэрээр хэвлэ: асуултын тэмдгийн дараа нэг зай аваад, тус бүр нь $0$ эсвэл $1$ байх $n$ битийг завсаргүй бичнэ. Шалгагч $b_{a_1}b_{a_2}\\ldots b_{a_n}$ мөрийг буцаана. Гаралтын мөр бүрийг шинэ мөрөөр төгсгөөд буферийг нэн даруй суллана (flush)."
+            },
+            {
+              "type": "p",
+              "text": "Энэ нь интерактив бодлого. Шалгагчтай стандарт оролт, стандарт гаралтаар харилцана."
+            }
+          ]
+        },
+        {
+          "title": "Дуусгах нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Нууц сэлгэмлийг мэдсэн бол $\\mathtt{!}\\ a_1\\ a_2\\ \\ldots\\ a_n$ гэж хэвлээд програмаа дуусга."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le1000$. $\\mathtt{?}$ төрлийн асуултыг хамгийн ихдээ $10$ удаа тавьж болно."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Доорх бичлэгийн [grader] мөрийг шалгагч, [program] мөрийг таны програм өгнө."
+            },
+            {
+              "type": "code",
+              "language": "Text",
+              "text": "[grader] 3\n[program] ? 100\n[grader] 100\n[program] ? 010\n[grader] 001\n[program] ? 001\n[grader] 010\n[program] ! 1 3 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: Нууц сэлгэмэл $[1,3,2]$ тул хариунд эхний бит байрандаа үлдэж, хоёр, гурав дахь бит байраа солино. Иймээс $100$, $010$, $001$ асуултын хариу харгалзан $100$, $001$, $010$ байна."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Permuted Binary Strings",
+                  "href": "https://cses.fi/problemset/task/3228"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Жишээний мөр бүрд ярьж буй талыг заах шошго нэмсэн. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "exampleMode": "protocol-v1",
+      "translations": {
+        "en": {
+          "title": "Permuted Binary Strings",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Find the hidden permutation $a_1,a_2,\\ldots,a_n$ of $1,2,\\ldots,n$. Each query sends a binary string of your choice. Position $i$ of the reply receives bit $a_i$ of the string you sent."
+                }
+              ]
+            },
+            {
+              "title": "Interaction",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "First read the permutation length $n$. To query, print $\\mathtt{?}\\ b_1b_2\\ldots b_n$: a question mark, one space, and $n$ consecutive bits, each $0$ or $1$. The grader returns $b_{a_1}b_{a_2}\\ldots b_{a_n}$. End each printed line with a newline and flush the output right away."
+                },
+                {
+                  "type": "p",
+                  "text": "This is an interactive task. Communicate with the grader through standard input and standard output."
+                }
+              ]
+            },
+            {
+              "title": "Finishing",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "When you know the hidden permutation, print $\\mathtt{!}\\ a_1\\ a_2\\ \\ldots\\ a_n$ and terminate."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le1000$. You may use at most $10$ queries of type $\\mathtt{?}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "In this transcript, [grader] labels a line sent by the grader and [program] labels a line sent by your program."
+                },
+                {
+                  "type": "code",
+                  "language": "Text",
+                  "text": "[grader] 3\n[program] ? 100\n[grader] 100\n[program] ? 010\n[grader] 001\n[program] ? 001\n[grader] 010\n[program] ! 1 3 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: The permutation $[1,3,2]$ leaves the first bit in place and swaps the other two. The replies to $100$, $010$, and $001$ are respectively $100$, $001$, and $010$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Permuted Binary Strings",
+                      "href": "https://cses.fi/problemset/task/3228"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. Speaker labels were added to the transcript. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3228",
+      "sourceSha256": "4b36c58f040fcd55ea2a841c4cefa2a0f784affd3102e182a3684311ec517cde",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. Speaker labels added without changing the original transcript lines."
+    }
+  },
+  {
+    "id": "cses-3273",
+    "number": 550,
+    "ref": "3273",
+    "title": "Colored Chairs",
+    "source_url": "https://cses.fi/problemset/task/3273",
+    "source_html_sha256": "b3fa1eaf29f629767e15c21c7c1195450945e0427e838c0b130713c6ed4926a5",
+    "statement": {
+      "id": "statement-cses-3273",
+      "levelKey": "beginner",
+      "order": 550,
+      "category": "Problem statement",
+      "title": "Өнгөт сандлууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тойрогт байрласан $n$ сандал тус бүр улаан эсвэл хөх өнгөтэй. $1$-ээс $n$ хүртэл дугаарласан эдгээр сандлын $i$, $i+1$ нь хөрш; $n+1$ гэдэг нь $1$-р сандал юм. Сандлын өнгийг шалгагчаас асууж, ижил өнгөтэй хөрш хоёр сандлыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Шалгагчтай харилцах",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхлээд сандлын тоо $n$-ийг унш. $1\\le i\\le n$ байх $i$-р сандлын өнгийг асуухдаа $\\mathtt{?}\\ i$ гэж хэвлэ. Шалгагч улаан бол $\\mathtt{R}$, хөх бол $\\mathtt{B}$ гэж хариулна. Гаралтын мөр бүрийг шинэ мөрөөр төгсгөөд буферийг нэн даруй суллана (flush)."
+            },
+            {
+              "type": "p",
+              "text": "Энэ нь интерактив бодлого. Шалгагчтай стандарт оролт, стандарт гаралтаар харилцана."
+            }
+          ]
+        },
+        {
+          "title": "Дуусгах нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$i$, $i+1$ сандлын өнгө ижил бол $\\mathtt{!}\\ i$ гэж хэвлээд програмаа дуусга. Сүүлийн болон эхний сандал хөрш тул $i=n$ байж болно."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$3\\le n\\le2\\cdot10^5$ бөгөөд $n$ сондгой. $\\mathtt{?}$ төрлийн асуултыг хамгийн ихдээ $20$ удаа тавьж болно."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Доорх бичлэгийн [grader] мөрийг шалгагч, [program] мөрийг таны програм өгнө."
+            },
+            {
+              "type": "code",
+              "language": "Text",
+              "text": "[grader] 5\n[program] ? 1\n[grader] R\n[program] ? 2\n[grader] B\n[program] ? 3\n[grader] B\n[program] ! 2\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Colored Chairs",
+                  "href": "https://cses.fi/problemset/task/3273"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Жишээний мөр бүрд ярьж буй талыг заах шошго нэмсэн. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "exampleMode": "protocol-v1",
+      "translations": {
+        "en": {
+          "title": "Colored Chairs",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "There are $n$ red or blue chairs around a circle, numbered $1$ through $n$. Chair $i$ is adjacent to chair $i+1$, treating $n+1$ as chair $1$. Ask the grader for chair colors and identify a neighboring pair of the same color."
+                }
+              ]
+            },
+            {
+              "title": "Interaction",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "First read the number $n$ of chairs. To check a chair, print $\\mathtt{?}\\ i$ with $1\\le i\\le n$. The grader responds with $\\mathtt{R}$ for red or $\\mathtt{B}$ for blue. End each printed line with a newline and flush the output right away."
+                },
+                {
+                  "type": "p",
+                  "text": "This is an interactive task. Communicate with the grader through standard input and standard output."
+                }
+              ]
+            },
+            {
+              "title": "Finishing",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $\\mathtt{!}\\ i$ once you find that chairs $i$ and $i+1$ match, and terminate. You may give $i=n$ for the last and first chairs."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$3\\le n\\le2\\cdot10^5$, and $n$ is odd. You may use at most $20$ queries of type $\\mathtt{?}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "In this transcript, [grader] labels a line sent by the grader and [program] labels a line sent by your program."
+                },
+                {
+                  "type": "code",
+                  "language": "Text",
+                  "text": "[grader] 5\n[program] ? 1\n[grader] R\n[program] ? 2\n[grader] B\n[program] ? 3\n[grader] B\n[program] ! 2\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Colored Chairs",
+                      "href": "https://cses.fi/problemset/task/3273"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. Speaker labels were added to the transcript. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3273",
+      "sourceSha256": "b3fa1eaf29f629767e15c21c7c1195450945e0427e838c0b130713c6ed4926a5",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. Speaker labels added without changing the original transcript lines."
+    }
+  },
+  {
+    "id": "cses-3140",
+    "number": 551,
+    "ref": "3140",
+    "title": "Inversion Sorting",
+    "source_url": "https://cses.fi/problemset/task/3140",
+    "source_html_sha256": "ba07c13a3af6a397e303574d59227d2e8cb27fa3ecfca4cc4af4d0e491679665",
+    "statement": {
+      "id": "statement-cses-3140",
+      "levelKey": "beginner",
+      "order": 551,
+      "category": "Problem statement",
+      "title": "Инверсийн тоогоор эрэмбэлэх",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1,2,\\ldots,n$ тоонуудын нууц сэлгэмлийг залгаа хэсгүүдийг урвуулж өсөхөөр эрэмбэл. Сэлгэмэл $a$-д $p<q$ боловч $a_p>a_q$ байвал байрлалын тэр хос нэг инверс болно. Шалгагч урвуулалт бүрийн дараа үлдсэн инверсийн тоог хэлнэ."
+            }
+          ]
+        },
+        {
+          "title": "Шалгагчтай харилцах",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхлээд сэлгэмлийн урт $n$-ийг унш. Нэг үйлдэл хийхдээ $i$, $j$ хоёр индексийг нэг мөрөнд хэвлэж, тэр хоёр захын байрлалыг оролцуулан хоорондох хэсгийг урвуулна. Дараагийн оролтын мөрөнд уг өөрчлөлтийн дараах инверсийн тоо нэг бүхэл тоогоор ирнэ."
+            },
+            {
+              "type": "p",
+              "text": "Энэ нь интерактив бодлого. Шалгагчтай стандарт оролт, стандарт гаралтаар харилцана."
+            }
+          ]
+        },
+        {
+          "title": "Дуусгах нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Шалгагч $0$ гэж хариулахад сэлгэмэл эрэмбэлэгдсэн байна. Тэр даруй програмаа дуусга; тусдаа эцсийн хариу хэвлэхгүй."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le1000$. Хамгийн ихдээ $4n$ урвуулалт хийж болно."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Доорх бичлэгийн [grader] мөрийг шалгагч, [program] мөрийг таны програм өгнө."
+            },
+            {
+              "type": "code",
+              "language": "Text",
+              "text": "[grader] 3\n[program] 1 2\n[grader] 1\n[program] 2 3\n[grader] 0\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: Эхэндээ $[3,1,2]$ байв. Эхний урвуулалтын дараах $[1,3,2]$ нь $1$ инверстэй, хоёр дахь урвуулалтын дараах $[1,2,3]$ нь $0$ инверстэй."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Inversion Sorting",
+                  "href": "https://cses.fi/problemset/task/3140"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Жишээний мөр бүрд ярьж буй талыг заах шошго нэмсэн. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "exampleMode": "protocol-v1",
+      "translations": {
+        "en": {
+          "title": "Inversion Sorting",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Sort a hidden permutation of $1,2,\\ldots,n$ in increasing order by reversing contiguous parts. An inversion of the current array $a$ is a pair of positions with $p<q$ and $a_p>a_q$. The grader reports how many inversions remain after every reversal."
+                }
+              ]
+            },
+            {
+              "title": "Interaction",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "First read the length $n$. For one operation, print two indices $i$ and $j$ on a line to reverse the contiguous part between them, including the endpoints. The next input line contains one integer: the inversion count after the change."
+                },
+                {
+                  "type": "p",
+                  "text": "This is an interactive task. Communicate with the grader through standard input and standard output."
+                }
+              ]
+            },
+            {
+              "title": "Finishing",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A grader response of $0$ means the permutation is sorted. Terminate immediately without printing a separate final answer."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le1000$. You may perform at most $4n$ reversals."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "In this transcript, [grader] labels a line sent by the grader and [program] labels a line sent by your program."
+                },
+                {
+                  "type": "code",
+                  "language": "Text",
+                  "text": "[grader] 3\n[program] 1 2\n[grader] 1\n[program] 2 3\n[grader] 0\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: The first reversal turns $[3,1,2]$ into $[1,3,2]$, leaving one inversion. The second gives $[1,2,3]$, with zero inversions."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Inversion Sorting",
+                      "href": "https://cses.fi/problemset/task/3140"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. Speaker labels were added to the transcript. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3140",
+      "sourceSha256": "ba07c13a3af6a397e303574d59227d2e8cb27fa3ecfca4cc4af4d0e491679665",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. Speaker labels added without changing the original transcript lines."
+    }
+  },
+  {
+    "id": "cses-1146",
+    "number": 552,
+    "ref": "1146",
+    "title": "Counting Bits",
+    "source_url": "https://cses.fi/problemset/task/1146",
+    "source_html_sha256": "6371bffd725cb093d1012eb0497c8c39c9bc44840a0cc67483040764fd52018c",
+    "statement": {
+      "id": "statement-cses-1146",
+      "levelKey": "beginner",
+      "order": 552,
+      "category": "Problem statement",
+      "title": "Нэг битүүдийг тоолох",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1$-ээс $n$ хүртэлх бүх бүхэл тоог хоёртын бичлэгээр илэрхийл. Эдгээр бичлэгт $1$ цифр нийт хэдэн удаа орсныг ол. $1$, $n$ хоёрын бичлэг хоёулаа орно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролтын цорын ганц мөрөнд $n$ бүхэл тоо өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёртын бичлэгүүд дэх $1$ битийн нийт тоог нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^{15}$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "7\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "12\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: $1$-ээс $7$ хүртэлх тоонуудын хоёртын бичлэг нь $1$, $10$, $11$, $100$, $101$, $110$, $111$. Эдгээрт $1$ цифр нийт $12$ удаа орсон."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Counting Bits",
+                  "href": "https://cses.fi/problemset/task/1146"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Counting Bits",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Write each integer from $1$ through $n$ in binary. Count the total occurrences of the digit $1$ across those representations, including both endpoints."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only input line contains the integer $n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one integer, the total number of set bits across the representations."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^{15}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "7\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "12\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: The binary forms, in order, are $1$, $10$, $11$, $100$, $101$, $110$, and $111$. Together they contain $12$ one bits."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Counting Bits",
+                      "href": "https://cses.fi/problemset/task/1146"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1146",
+      "sourceSha256": "6371bffd725cb093d1012eb0497c8c39c9bc44840a0cc67483040764fd52018c",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
