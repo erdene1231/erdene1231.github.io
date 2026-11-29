@@ -19,7 +19,8 @@ stamps={'now':'2026-11-07T16:00:00Z','yesterday':'2026-11-07T15:59:59Z',
         'leap':'2020-02-29T00:00:00Z','unknown':None,'bob':'2023-07-13T00:00:00Z'}
 rows={k:{'problem_id':'task-'+k,'status':'solved','notes':'','first_solved_at':v} for k,v in stamps.items()}
 catalog={'problems':[{**seed,'id':'task-'+k,'number':i+1,'source':'Fixture','ratingKind':'estimated','ref':str(i+1),
-                      'title':'Problem '+k,'url':f'https://example.invalid/{k}'} for i,k in enumerate(stamps)],
+                      'title':'Problem '+k,'url':f'https://example.invalid/{k}',
+                      'tags':{'now':['dp','graph'],'yesterday':['dp'],'week':['graph','maps']}[k]} for i,k in enumerate(stamps) if k in ('now','yesterday','week')],
          'knownIds':['task-'+k for k in stamps]}
 fixture={'alice':A,'bob':B,'rows':rows,'catalog':catalog}
 sdk="""
@@ -77,6 +78,13 @@ try:
             expect(cells).to_have_count(365)
             expect(year).to_be_hidden()
             expect(activity).to_contain_text('Баталгаатай огноогүй бодолт: 1.')
+            tags=page.locator('.tag-chart')
+            expect(tags.locator('li')).to_have_count(3)
+            assert tags.locator('li strong').all_text_contents()==['2','2','1']
+            assert tags.locator('.tag-chart-swatch').count()==3
+            assert tags.locator('.tag-chart-swatch').evaluate_all('(xs)=>new Set(xs.map(x=>getComputedStyle(x).backgroundColor)).size')==3
+            expect(tags.locator('.tag-donut')).to_have_attribute('aria-hidden','true')
+            expect(page.locator('.tag-chart-total')).to_have_text('Нийт 10 бодсон бодлогоос 3 нь шошготой. Нийт шошгоны тэмдэглэгээ: 5.')
             assert activity.locator('.learning-stat').first.inner_text()=='2\nОдоогийн streak'
             assert activity.locator('.learning-stat').nth(1).inner_text()=='2\nХамгийн урт streak'
             assert cells.last.get_attribute('data-date')=='2026-11-08'
@@ -108,6 +116,7 @@ try:
             assert page.evaluate('document.documentElement.scrollWidth<=document.documentElement.clientWidth')
             page.locator('#site-language').select_option('en')
             expect(activity.get_by_role('combobox',name='Activity period',exact=True)).to_have_value('all')
+            expect(page.locator('.tag-chart-total')).to_have_text('3 of 10 solved problems are tagged. Total tag assignments: 5.')
             expect(activity.get_by_role('combobox',name='Display year',exact=True)).to_have_value('2020')
             expect(summary).to_have_text('All time: 9 recorded solves')
             expect(activity.locator('.activity-date')).to_have_text('2020-02-29 · 1 problem')
@@ -119,6 +128,8 @@ try:
             page.evaluate("(uid)=>location.hash='#profile/'+uid",B)
             expect(page.locator('.profile-page-head h2')).to_have_text('Бат Дорж')
             expect(summary).to_have_text('All time: 1 recorded solve')
+            expect(page.get_by_text('No tags from solved problems',exact=True)).to_be_visible()
+            expect(page.locator('.tag-chart')).to_have_count(0)
             assert activity.get_by_role('combobox',name='Display year',exact=True).locator('option').all_text_contents()==['2023']
             expect(activity.locator('.activity-grid [data-date="2023-07-13"]')).to_have_attribute('data-solved','1')
             assert page.evaluate('privateReads.every(x=>x===fixture.alice)&&writes===0')
