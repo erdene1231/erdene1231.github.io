@@ -5,14 +5,14 @@
   <title>Graph Visualizer Studio · Erdene Club</title>
   <meta name="description" content="Граф зурж, орой, ирмэгийн өнгө, бичиг, байрлалыг засах бие даасан самбар.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="graph-studio.css?v=103" data-graph-studio-css>
-  <link rel="stylesheet" href="graph-library.css?v=103">
+  <link rel="stylesheet" href="graph-studio.css?v=104" data-graph-studio-css>
+  <link rel="stylesheet" href="graph-library.css?v=104">
 </head>
 <body class="gs-page">
   <main class="gs-shell">
     <header class="gs-heading">
       <div><a class="gs-back" href="index.html#home">← Erdene Club</a><h1>Graph Visualizer <span>Studio</span></h1></div>
-      <div class="gs-io"><button id="gs-import" type="button">JSON оруулах</button><input hidden type="file" accept="application/json,.json" id="gs-file" aria-label="Граф JSON оруулах"><button id="gs-export" type="button">JSON татах</button></div>
+      <div class="gs-io"><button id="gs-edge-list" type="button">Ирмэгийн жагсаалт</button><button id="gs-import" type="button">JSON оруулах</button><input hidden type="file" accept="application/json,.json" id="gs-file" aria-label="Граф JSON оруулах"><button id="gs-export" type="button">JSON татах</button></div>
     </header>
     <details class="gs-library" id="gs-library" open>
       <summary>Миний графын сан</summary>
@@ -38,6 +38,19 @@
     <noscript>Графын студи ажиллахад JavaScript шаардлагатай.</noscript>
   </main>
   <script src="config.js?v=102"></script>
-  <script type="module" src="graph-studio-page.js?v=103"></script>
+  <dialog class="graph-library-picker gs-edge-list-dialog" id="gs-edge-list-dialog" aria-labelledby="gs-edge-list-title">
+    <h2 id="gs-edge-list-title">Ирмэгийн жагсаалтаас граф үүсгэх</h2>
+    <p>Эхний мөр: <code>n m</code>. Дараагийн мөр бүр: <code>u v</code> эсвэл <code>u v жин</code>. Холбоогүй оройнуудыг ч үүсгэнэ.</p>
+    <label>Оролт<textarea id="gs-edge-list-text" rows="7" maxlength="16000" spellcheck="false" placeholder="4 3&#10;1 2 7&#10;2 3 4&#10;1 4 2"></textarea></label>
+    <div class="gs-edge-list-options">
+      <label>Дугаарлалт<select id="gs-edge-list-base"><option value="1">1-ээс</option><option value="0">0-ээс</option></select></label>
+      <label><input type="checkbox" id="gs-edge-list-directed"> Чиглэлтэй</label>
+    </div>
+    <p id="gs-edge-list-feedback" role="status">Графыг нээхээс өмнө оролтыг шалгана.</p>
+    <div class="graph-library-picker-actions">
+      <button id="gs-edge-list-open" type="button">Граф үүсгэх</button><button id="gs-edge-list-close" type="button">Болих</button>
+    </div>
+  </dialog>
+  <script type="module" src="graph-studio-page.js?v=104"></script>
 </body>
 </html>

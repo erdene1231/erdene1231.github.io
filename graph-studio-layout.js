@@ -144,3 +144,49 @@ export function settleGraph(graph, width=800, height=480, pinnedId=null) {
   const pct=(v,s)=>clamp(Math.round(v/s*10000)/100,5,95);
   return best.map(({x,y},i)=>pins.has(i)?initial[i]:{x:pct(x,w),y:pct(y,h)});
 }
+
+// Teaching layouts produce positions only; never reverse an edge or reorder the
+// source arrays (per-edge styles and tutorial highlights are indexed by them).
+export function teachingLayout(graph, kind, width, height, rootId) {
+  const {nodes,edges}=graph, n=nodes.length;
+  if(n===0)return [];
+  if(n===1)return [{x:50,y:50}];
+  const rounded=(x,y)=>({x:Math.round(clamp(x,5,95)*100)/100,y:Math.round(clamp(y,5,95)*100)/100});
+  if(kind==='circle'){
+    const w=width>0?width:800,h=height>0?height:480,r=.37*Math.min(w,h);
+    return nodes.map((_,i)=>{
+      const a=i*2*Math.PI/n-Math.PI/2;
+      return rounded(50+100*r/w*Math.cos(a),50+100*r/h*Math.sin(a));
+    });
+  }
+  if(kind!=='tree')throw new Error('Unknown graph layout');
+  // A BFS spanning forest gives every vertex a level even on cyclic,
+  // disconnected or mixed-direction input. All original edges remain drawn.
+  const index=new Map(nodes.map((v,i)=>[v.id,i])),adj=nodes.map(()=>new Set());
+  for(const [a,b] of edges){const i=index.get(a),j=index.get(b);if(i!==j&&i!==undefined&&j!==undefined){adj[i].add(j);adj[j].add(i);}}
+  const order=nodes.map((_,i)=>i),root=index.get(rootId);
+  if(root!==undefined)order.unshift(root);
+  const children=nodes.map(()=>[]),level=nodes.map(()=>-1),slots=[],xs=Array(n);
+  let maxDepth=0;
+  for(const start of order){
+    if(level[start]!==-1)continue;
+    const queue=[start];level[start]=0;
+    for(let k=0;k<queue.length;k++){
+      const p=queue[k];
+      for(const u of adj[p]){
+        if(level[u]!==-1)continue;
+        level[u]=level[p]+1;maxDepth=Math.max(maxDepth,level[u]);
+        children[p].push(u);queue.push(u);
+      }
+    }
+    // Rank leaves left to right; center each parent over its outer children.
+    const place=v=>{
+      const kids=children[v];
+      if(!kids.length){xs[v]=slots.length;slots.push(v);return;}
+      kids.forEach(place);xs[v]=(xs[kids[0]]+xs[kids.at(-1)])/2;
+    };
+    if(slots.length)slots.push(null);
+    place(start);
+  }
+  return xs.map((x,i)=>rounded(slots.length===1?50:10+80*x/(slots.length-1),maxDepth?12+76*level[i]/maxDepth:50));
+}

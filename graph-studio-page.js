@@ -1,5 +1,6 @@
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=103';
-import {graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=103';
+import {parseWeightedEdgeList} from './graph-edge-list.js?v=104';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=104';
+import {graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=104';
 
 const $=id=>document.getElementById(id);
 const key='erdene.graph-studio.v1';
@@ -97,6 +98,23 @@ async function store(asCopy=false){
 save.onclick=()=>void store();
 copy.onclick=()=>void store(true);
 name.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();void store();}});
+const edgeDialog=$('gs-edge-list-dialog'),edgeText=$('gs-edge-list-text'),edgeNote=$('gs-edge-list-feedback');
+$('gs-edge-list').onclick=()=>{edgeNote.textContent='Графыг нээхээс өмнө оролтыг шалгана.';edgeDialog.showModal();edgeText.focus();};
+$('gs-edge-list-close').onclick=()=>edgeDialog.close();
+$('gs-edge-list-open').onclick=()=>{
+ try{
+  if(job)throw Error('Өмнөх үйлдэл дуусахыг хүлээнэ үү.');
+  const doc=parseWeightedEdgeList(edgeText.value,{base:Number($('gs-edge-list-base').value),directed:$('gs-edge-list-directed').checked});
+  if(mode==='local'){
+   if(!window.confirm('Шинэ графыг нээвэл энэ хөтчийн одоогийн ноорог солигдоно. Үргэлжлүүлэх үү?'))return;
+   studio.replace(doc);
+  }else {
+   if(!mayLeave())return;
+   openAccount(doc,null);
+  }
+  edgeDialog.close();studio.message(doc.nodes.length+' орой, '+doc.edges.length+' ирмэгтэй граф үүсгэлээ.');
+ }catch(e){edgeNote.textContent=e.message;}
+};
 $('gs-import').onclick=()=>file.click();
 file.onchange=async()=>{
  const generation=epoch,snapshot=studio;

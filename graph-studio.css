@@ -86,3 +86,19 @@
 .gs-coordinates output {font-variant-numeric:tabular-nums;color:var(--gs-ink)}
 
 .gs-node text {pointer-events:none}
+
+.gs-board {min-width:0}
+.gs-drawing[data-grid=false] {background-image:none}
+.gs-canvas[data-mode=pan],.gs-canvas[data-mode=pan] * {cursor:grab}
+.gs-canvas[data-panning=true],.gs-canvas[data-panning=true] * {cursor:grabbing}
+.gs-viewbar,.gs-view-group,.gs-layout {display:flex;align-items:center;gap:6px}
+.gs-viewbar {padding:7px 12px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--gs-line);background:#15202b}
+.gs-view-group {gap:3px}
+.gs-view-group button {font-variant-numeric:tabular-nums}
+.gs-layout {padding-left:6px;color:var(--gs-dim);font-size:12px}
+.gs-layout select {width:auto;max-width:150px;font-size:13px}
+@media(max-width:700px){.gs-viewbar {padding:5px 7px}.gs-view-group button {min-height:36px}}
+.gs-workspace button {touch-action:manipulation}
+@media(max-width:700px){.gs-view-group button {min-width:44px;min-height:44px}}
+.gs-canvas[data-space-pan=true],.gs-canvas[data-space-pan=true] * {cursor:grab}
+.gs-canvas[data-space-pan=true][data-panning=true],.gs-canvas[data-space-pan=true][data-panning=true] * {cursor:grabbing}
