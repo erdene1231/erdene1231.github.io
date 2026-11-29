@@ -1,18 +1,19 @@
+import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=115';
 import {columnPreference,effectiveColumns,statusPresentation} from './minimalist.js?v=1';
-import {setupAdminProfiles} from './admin-profile.js?v=52';
+import {setupAdminProfiles} from './admin-profile.js?v=115';
 import {createLearningStore} from './learning-store.js?v=87';
-import {setupProblemStatement} from './problem-statement.js?v=113';
-import {setupProblemEditorial} from './problem-editorial.js?v=113';
+import {setupProblemStatement} from './problem-statement.js?v=115';
+import {setupProblemEditorial} from './problem-editorial.js?v=115';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
-import {setupLearning} from './learning.js?v=114';
-import {setupTutorials,typeset} from './tutorials.js?v=113';
-import {setupGroups} from './groups.js?v=102';
+import {setupLearning} from './learning.js?v=115';
+import {setupTutorials,typeset} from './tutorials.js?v=115';
+import {setupGroups} from './groups.js?v=115';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows} from './progress.js?v=52';
 import {getSolvers} from './community.js?v=52';
-import {setupAdmin} from './admin.js?v=113';
+import {setupAdmin} from './admin.js?v=115';
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=112';
 import {rpc} from './accounts.js?v=52';
 import {ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=52';
@@ -30,7 +31,7 @@ function updateMinimalColumns(){const root=$('problems'),effective=effectiveColu
 
 const hiddenHints=new Set();
 let adminProfileUI=null,social=null, adminUI=null, groupUI=null, myProfile=null, avatarPreviewUrl=null, catalogLoading=false;
-let catalogIds=new Set(),hintLanguage='mn';
+let catalogIds=new Set(),hintLanguage=siteLanguage();
 const cfg=window.THINK_CP_CONFIG || {};
 const configured=Boolean(cfg.supabaseUrl && cfg.supabaseKey);
 const key=()=> 'think-cp:v2:'+(user?.id || 'guest');
@@ -257,6 +258,7 @@ async function init() {
   populateTags();populateSources();
   $('hint-language').value=hintLanguage;
   $('hint-language').onchange=()=>{hintLanguage=$('hint-language').value;renderDetail();};
+  onSiteLanguage(next=>{hintLanguage=next;$('hint-language').value=next;if(selectedProblem&&problemPageActive())renderDetail();});
   $('refresh-catalog').onclick=()=>void refreshCatalog();
   try {const prefs=JSON.parse(localStorage.getItem('think-cp:catalog-preferences')||'{}');$('show-tags').checked=prefs.showTags===true;if(['rating-asc','rating-desc','priority','title','number-asc'].includes(prefs.sort))$('sort').value=prefs.sort;}catch{}
   const savePreferences=()=>{try{localStorage.setItem('think-cp:catalog-preferences',JSON.stringify({showTags:$('show-tags').checked,sort:$('sort').value}));}catch{}};
@@ -308,7 +310,7 @@ async function init() {
   $('export').onclick=()=>{const blob=new Blob([JSON.stringify({version:2,progress:state},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='erdene-club-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   $('import').onchange=async event=>{
     const file=event.target.files[0],turn=epoch;if(!file)return;
-    try {if(loading)throw new Error('Account ачаалагдаж байна. Түр хүлээгээд дахин сонгоно уу.');if(file.size>2_000_000)throw new Error('Файл хэт том байна.');const imported=parseCurrentBackup(JSON.parse(await file.text()),catalogIds);if(turn!==epoch)throw new Error('Account солигдлоо. Файлаа дахин сонгоно уу.');if(!confirm('Файлд байгаа бодлогуудын progress-ийг сэргээх үү? Одоогийн ижил бодлогын төлөв солигдоно.'))return;for(const [id,e] of Object.entries(imported)){state[id]=e;dirty[id]=e;delete activityPending[id];}const saved=persist();render();if(saved)notice('Progress сэргээгдлээ.');void sync();}
+    try {if(loading)throw new Error('Account ачаалагдаж байна. Түр хүлээгээд дахин сонгоно уу.');if(file.size>2_000_000)throw new Error('Файл хэт том байна.');const imported=parseCurrentBackup(JSON.parse(await file.text()),catalogIds);if(turn!==epoch)throw new Error('Account солигдлоо. Файлаа дахин сонгоно уу.');if(!confirm(translateUI('Файлд байгаа бодлогуудын progress-ийг сэргээх үү? Одоогийн ижил бодлогын төлөв солигдоно.')))return;for(const [id,e] of Object.entries(imported)){state[id]=e;dirty[id]=e;delete activityPending[id];}const saved=persist();render();if(saved)notice('Progress сэргээгдлээ.');void sync();}
     catch(error){notice(error.message);}finally{event.target.value='';}
   };
   $('auth-form').onsubmit=event=>{event.preventDefault();void authAction(false);};$('signup').onclick=()=>void authAction(true);

@@ -1,6 +1,8 @@
+import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=115';
+const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-editorial')));
 import {priorityLevel} from './priority.js?v=52';
 import {validateTutorial} from './tutorial-model.js?v=112';
-import {drawArticle,typeset} from './tutorials.js?v=113';
+import {drawArticle,typeset} from './tutorials.js?v=115';
 import {mountBlockEditor} from './tutorial-block-editor.js?v=112';
 import {readProblemEditorial,problemBackend} from './problem-backend.js?v=86';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=112';
@@ -11,13 +13,14 @@ const missing='Editorial одоогоор бэлтгэгдэж байна.';
 // Catalog metadata carries only hasEditorial. Fetch the full tutorial document
 // when the reader opens it; detached generations cannot update a new problem.
 export function setupProblemEditorial(root,ctx){
- let turn=0,key=null;
- function clear(){turn++;key=null;clearMath(root);root.replaceChildren();root.hidden=true;}
+ let turn=0,key=null,updateLanguage=null;
+ onSiteLanguage(next=>updateLanguage?.(next));
+ function clear(){turn++;key=null;updateLanguage=null;clearMath(root);root.replaceChildren();root.hidden=true;}
  function render(problem){
   const next=[problem.id,problem.revision,problem.priorityLevel,!!problem.hasEditorial,!!problem.editorial].join('|');if(next===key)return;
   clear();key=next;if(!problem.hasEditorial&&!problem.editorial)return;
   root.hidden=false;const generation=turn,details=node('details'),summary=node('summary','Editorial'),message=node('p','Тайлбарыг нээж унших боломжтой.','muted'),article=node('article',undefined,'tutorial-content'),language=node('select'),label=node('label','Editorial-ийн хэл');
-  for(const [value,text]of [['mn','Монгол'],['en','English']]){const o=node('option',text);o.value=value;language.append(o);}label.append(language);label.hidden=true;details.append(summary,label,message,article);root.append(details);
+  for(const [value,text]of [['mn','Монгол'],['en','English']]){const o=node('option',text);o.value=value;language.append(o);}language.value=siteLanguage();label.append(language);label.hidden=true;details.append(summary,label,message,article);root.append(details);
   let doc=null,pending=false;const valid=()=>turn===generation&&details.isConnected&&ctx.active(problem.id);
   async function paint(){if(!valid()||!doc)return;clearMath(article);const target=node('div');article.replaceChildren(target);const lang=language.value;message.textContent=lang==='en'&&!doc.translations?.en?'English translation is not published yet; showing Монгол.':'';article.lang=lang==='en'&&!doc.translations?.en?'mn':lang;
    // Draw readable prose and literal samples now, even if a previous formula's runtime is still loading.
@@ -31,7 +34,7 @@ export function setupProblemEditorial(root,ctx){
     if(!valid())return;if(!body){message.textContent=missing;return;}validateTutorial(body);doc=structuredClone(body);label.hidden=false;await paint();
    }catch{if(valid())message.textContent='Editorial ачаалсангүй. Дахин нээж оролдоно уу.';}finally{pending=false;}
   }
-  details.addEventListener('toggle',()=>{if(details.open)void load();});language.onchange=()=>void paint();
+  details.addEventListener('toggle',()=>{if(details.open)void load();});language.onchange=()=>void paint();updateLanguage=next=>{language.value=next;void paint();};
  }
  return{render,clear};
 }
@@ -59,7 +62,7 @@ export function setupProblemEditorialEditor(root,ctx){
   finally{if(generation===turn){loading=false;paint();}}
  }
  create.onclick=()=>{if(locked()||failed)return;doc={id:'problem-editorial-'+crypto.randomUUID(),title:(target?.title||'Бодлого')+' — Editorial',levelKey:'intermediate',order:1,category:'Problem editorial',sections:[{title:'Тайлбар',blocks:[]}]};touched=true;details.open=true;paint();};
- remove.onclick=()=>{if(locked()||!doc||!confirm('Editorial холбоосыг салгах уу? Хадгалах хүртэл серверийн хувилбар өөрчлөгдөхгүй.'))return;doc=null;touched=true;paint();};
+ remove.onclick=()=>{if(locked()||!doc||!confirmUI('Editorial холбоосыг салгах уу? Хадгалах хүртэл серверийн хувилбар өөрчлөгдөхгүй.'))return;doc=null;touched=true;paint();};
  language.onchange=()=>{if(locked()||!doc)return;lang=language.value;paint();};title.oninput=()=>{if(locked()||!doc)return;version().title=title.value;touched=true;};
  window.addEventListener('beforeunload',e=>{if(touched){e.preventDefault();e.returnValue='';}});
  return{edit,markSaved(){touched=false;},collect(){if(loading||failed)throw Error('Editorial бүрэн ачаалагдаагүй байна. Дахин ачаална уу.');if(doc){validateTutorial(doc);return structuredClone(doc);}return touched?null:undefined;},invalidate(){turn++;editor?.destroy();doc=null;target=null;loading=false;failed=false;touched=false;paint();},dirty:()=>touched,refresh:paint,refreshControls(){for(const input of controls.querySelectorAll('input,select,button'))input.disabled=locked();title.disabled=locked();editor?.refreshControls();}};

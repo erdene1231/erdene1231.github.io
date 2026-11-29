@@ -1,9 +1,11 @@
+import {translateUI} from './site-i18n.js?v=115';
+const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-section')));
 import {createProblemDocumentBases,problemMetadata,documentSavePayload} from './problem-document-actions.js?v=86';
 import {problemBackend,prepareProblemSave,requireProblemMetadataBackend,requireInlineStatementBackend,requireInlineEditorialBackend} from './problem-backend.js?v=86';
 import {assertProblemStatementReady} from './problem-statement-policy.js?v=112';
-import {setupProblemStatementEditor} from './problem-statement.js?v=113';
+import {setupProblemStatementEditor} from './problem-statement.js?v=115';
 import {problemUrlIdentity} from './problem-url.js?v=52';
-import {setupProblemEditorialEditor} from './problem-editorial.js?v=113';
+import {setupProblemEditorialEditor} from './problem-editorial.js?v=115';
 import {assertNewProblemRatingReady,assertProblemContentReady} from './problem-content-policy.js?v=112';
 import {priorityLevel} from './priority.js?v=52';
 import {openProblemSelection} from './problem-selection-dialog.js?v=110';
@@ -31,7 +33,7 @@ export function setupAdmin(ctx) {
   }catch(e){if(uid===ctx.user()?.id&&turn===documentTurn)view.status.textContent=accountError(e);}finally{if(uid===ctx.user()?.id&&turn===documentTurn)setBusy(false);}
  }
  async function reloadDocument(kind){
-  if(!admin||busy||!selected||!capabilities[kind])return;const editor=documentEditors[kind];if(editor.dirty()&&!confirm('Энэ '+kind+'-ийн хадгалаагүй өөрчлөлтийг орхих уу?'))return;
+  if(!admin||busy||!selected||!capabilities[kind])return;const editor=documentEditors[kind];if(editor.dirty()&&!confirmUI('Энэ '+kind+'-ийн хадгалаагүй өөрчлөлтийг орхих уу?'))return;
   const uid=ctx.user()?.id,turn=documentTurn,id=selected.id,view=documentActions[kind];setBusy(true);view.status.textContent='Ачаалж байна…';
   try{const list=await rpc(ctx.client(),'get_admin_catalog');if(uid!==ctx.user()?.id||turn!==documentTurn||selected?.id!==id)return;const fresh=list.find(p=>p.id===id);if(!fresh)throw Error('Бодлого олдсонгүй.');rows=list;documentBases.reload(kind,fresh);await editor.edit(fresh);if(uid!==ctx.user()?.id||turn!==documentTurn)return;renderChoices();view.status.textContent='Серверийн хувилбар '+fresh.revision+' ачааллаа. Нөгөө editor-ийн бичвэр өөрчлөгдөөгүй.';
   }catch(e){if(uid===ctx.user()?.id&&turn===documentTurn)view.status.textContent=accountError(e);}finally{if(uid===ctx.user()?.id&&turn===documentTurn)setBusy(false);}
@@ -44,7 +46,7 @@ export function setupAdmin(ctx) {
  function renderChoices(){const query=$('admin-search').value.trim().toLowerCase();$('admin-choose').replaceChildren();const option=(value,label)=>{const n=document.createElement('option');n.value=value;n.textContent=label;$('admin-choose').append(n);};option('','Шинэ бодлого нэмэх');
   for(const p of rows.filter(p=>(!p.archived||$('admin-show-archived').checked||p.number===selected?.number)&&([p.title,p.number,'#'+p.number,'#'+String(p.number).padStart(3,'0'),...p.tags].join(' ').toLowerCase().includes(query)||p.number===selected?.number)))option(String(p.number),'#'+p.number+' · '+p.title+(p.archived?' · Хассан':''));$('admin-choose').value=selected?String(selected.number):'';
  }
- function edit(p){if((metadataDirty||editorialEditor.dirty()||statementEditor.dirty())&&!confirm('Хадгалаагүй өөрчлөлтүүдийг орхих уу?')){renderChoices();return false;}documentTurn++;metadataDirty=false;selected=problemMetadata(p);documentBases.reset(p);for(const view of Object.values(documentActions))view.status.textContent='';$('admin-form').reset();$('admin-title').value=p?.title||'';refreshSources(p?.source||'Codeforces');$('admin-ref').value=p?.ref||'';$('admin-url').value=p?.url||'';$('admin-rating').value=p?.rating||1400;$('admin-rating-kind').value=p?.ratingKind||'official';$('admin-rating-basis').value=p?.ratingBasis||'';$('admin-rating-source').value=p?.ratingSource||'';$('admin-rating-confidence').value=p?.ratingConfidence||'rough';$('admin-rating-date').value=p?(p.ratingKind==='estimated'?p.ratingEstimatedAt:p.ratingVerifiedAt)||'':new Date().toISOString().slice(0,10);$('admin-level').value=p?.level||'Practice';$('admin-priority').value=priorityLevel(p);$('admin-priority-reason').value=p?.priorityReason||'';$('admin-tags').value=p?.tags?.join(', ')||'';$('admin-lesson').value=p?.lesson||'';$('admin-editorial').value=p?.editorialUrl||'';
+ function edit(p){if((metadataDirty||editorialEditor.dirty()||statementEditor.dirty())&&!confirmUI('Хадгалаагүй өөрчлөлтүүдийг орхих уу?')){renderChoices();return false;}documentTurn++;metadataDirty=false;selected=problemMetadata(p);documentBases.reset(p);for(const view of Object.values(documentActions))view.status.textContent='';$('admin-form').reset();$('admin-title').value=p?.title||'';refreshSources(p?.source||'Codeforces');$('admin-ref').value=p?.ref||'';$('admin-url').value=p?.url||'';$('admin-rating').value=p?.rating||1400;$('admin-rating-kind').value=p?.ratingKind||'official';$('admin-rating-basis').value=p?.ratingBasis||'';$('admin-rating-source').value=p?.ratingSource||'';$('admin-rating-confidence').value=p?.ratingConfidence||'rough';$('admin-rating-date').value=p?(p.ratingKind==='estimated'?p.ratingEstimatedAt:p.ratingVerifiedAt)||'':new Date().toISOString().slice(0,10);$('admin-level').value=p?.level||'Practice';$('admin-priority').value=priorityLevel(p);$('admin-priority-reason').value=p?.priorityReason||'';$('admin-tags').value=p?.tags?.join(', ')||'';$('admin-lesson').value=p?.lesson||'';$('admin-editorial').value=p?.editorialUrl||'';
   for(let i=0;i<3;i++){ $('admin-hint-mn-'+i).value=p?.hints?.[i]||'';$('admin-hint-en-'+i).value=p?.hintsEn?.[i]||'';}
   $('admin-problem-id').textContent=p?'Бодлогын ID: #'+p.number+' · '+(p.archived?'Хассан':'Идэвхтэй'):'Шинэ бодлогын ID хадгалах үед автоматаар олгогдоно.';
   $('admin-archive').hidden=!p;$('admin-archive').textContent=p?.archived?'Бодлогыг сэргээх':'Бодлогыг хасах';$('admin-save').textContent=p?'Үндсэн мэдээлэл хадгалах':'Бодлого нэмэх';renderChoices();if(capabilities.editorial)void editorialEditor.edit(p);if(capabilities.statement)void statementEditor.edit(p);applyCapabilities();
@@ -64,7 +66,7 @@ export function setupAdmin(ctx) {
    keepSavedMetadata('metadata',saved);metadataDirty=false;if(creating){editorialEditor.markSaved();statementEditor.markSaved();}await ctx.refreshCatalog();if(creating){setBusy(false);await load();}$('admin-message').textContent='#'+saved.number+' үндсэн мэдээлэл хадгалагдлаа. Statement/editorial өөрчлөлтүүдийг тусдаа товчоор хадгална.';
   }catch(e){if(uid===ctx.user()?.id&&turn===documentTurn)$('admin-message').textContent=accountError(e);}finally{if(uid===ctx.user()?.id&&turn===documentTurn)setBusy(false);}
  };
- $('admin-archive').onclick=async()=>{if(!selected||!admin||busy)return;const p=selected,wasArchived=p.archived,uid=ctx.user()?.id;if(!wasArchived&&!window.confirm('#'+p.number+' · '+p.title+' бодлогыг жагсаалтаас хасах уу? Сэргээж болно; progress хадгалагдана.'))return;setBusy(true);
+ $('admin-archive').onclick=async()=>{if(!selected||!admin||busy)return;const p=selected,wasArchived=p.archived,uid=ctx.user()?.id;if(!wasArchived&&!confirmUI('#'+p.number+' · '+p.title+' бодлогыг жагсаалтаас хасах уу? Сэргээж болно; progress хадгалагдана.'))return;setBusy(true);
   try{await rpc(ctx.client(),'admin_archive_problem',{p_number:p.number,p_revision:p.revision,p_archived:!wasArchived});if(uid!==ctx.user()?.id)return;await ctx.refreshCatalog();setBusy(false);await load();$('admin-message').textContent=wasArchived?'Бодлого сэргээгдлээ.':'Бодлогыг жагсаалтаас хаслаа. Progress хадгалагдсан.';}
   catch(e){if(uid===ctx.user()?.id)$('admin-message').textContent=accountError(e);}finally{setBusy(false);}
  };

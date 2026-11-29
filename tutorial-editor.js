@@ -1,3 +1,5 @@
+import {translateUI} from './site-i18n.js?v=115';
+const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-tutorials')));
 import {mountTutorialStudio} from './tutorial-studio.js?v=102';
 import {priorityLevel} from './priority.js?v=52';
 import {mountTutorialReset} from './tutorial-reset.js?v=52';
@@ -16,7 +18,7 @@ import {createDraftSession} from './tutorial-drafts.js?v=52';
 import {editableVersion} from './tutorial-editor-compat.js?v=52';
 import {validateRelations} from './learning-model.js?v=102';
 import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=112';
-import {node,drawArticle,typeset} from './tutorials.js?v=113';
+import {node,drawArticle,typeset} from './tutorials.js?v=115';
 import {openGraphLibraryPicker} from './graph-library-picker.js?v=113';
 const $=id=>document.getElementById(id);
 export function setupTutorialEditor(ctx){
@@ -107,7 +109,7 @@ export function setupTutorialEditor(ctx){
 
  async function edit(id){
   const actor=ctx.user()?.id;if(!allowed||!actor)return;
-  if(session.dirty()&&isPublished()){if(!window.confirm('Хадгалаагүй засварыг орхих уу? Үргэлжлүүлэхийн өмнө Түр хадгалах боломжтой.')){$('tutorial-admin-choose').value=draft?.id||'';return;}session.invalidate({saveLocal:false});}
+  if(session.dirty()&&isPublished()){if(!confirmUI('Хадгалаагүй засварыг орхих уу? Үргэлжлүүлэхийн өмнө Түр хадгалах боломжтой.')){$('tutorial-admin-choose').value=draft?.id||'';return;}session.invalidate({saveLocal:false});}
   if(session.dirty()){await session.flush();if(session.dirty()){message('Хадгалаагүй ноорог байна. JSON backup татаад хадгалалтыг дахин оролдоно уу.');$('tutorial-admin-choose').value=draft?.id||'';return;}}
   if(!allowed||ctx.user()?.id!==actor)return;
   const row=choices().find(t=>t.id===id)||(!id?choices()[0]:null);if(!row){message('Хичээл сонгоно уу.');return;}
@@ -186,7 +188,7 @@ export function setupTutorialEditor(ctx){
  $('tutorial-new-form').onsubmit=async event=>{event.preventDefault();const actor=ctx.user()?.id,title=$('tutorial-new-id').value.trim(),id=tutorialSlug(title);
   if(!allowed||busy||!actor)return;if(!/^[a-z0-9-]{1,80}$/.test(id)){message('Хичээлийн нэр оруулна уу. Нэрэнд үсэг байх шаардлагатай.');return;}
   if(choices().some(t=>t.id===id)){message('Энэ ID-тай tutorial/ноорог байна. Жагсаалтаас нээгээрэй.');return;}
-  if(session.dirty()&&isPublished()){if(!window.confirm('Хадгалаагүй засварыг орхиод шинэ хичээл нээх үү?'))return;session.invalidate({saveLocal:false});}await session.flush();if(!allowed||ctx.user()?.id!==actor)return;if(session.dirty()){message('Одоогийн нооргийг хадгалж эсвэл backup татаж хамгаална уу.');return;}
+  if(session.dirty()&&isPublished()){if(!confirmUI('Хадгалаагүй засварыг орхиод шинэ хичээл нээх үү?'))return;session.invalidate({saveLocal:false});}await session.flush();if(!allowed||ctx.user()?.id!==actor)return;if(session.dirty()){message('Одоогийн нооргийг хадгалж эсвэл backup татаж хамгаална уу.');return;}
   const turn=++token;setBusy(true);
   try{const {data,error}=await ctx.client().rpc('admin_tutorial_document',{p_id:id});if(error)throw error;if(turn!==token||actor!==ctx.user()?.id)return;
    if(data?.deleted)throw Error('Энэ ID-тай хичээл үүрд устгагдсан. Шинэ ID сонгоно уу.');
