@@ -1,3 +1,4 @@
+import {graphIndependentReadingSize} from './graph-format.js?v=113';
 import {createMathJaxLoader} from './mathjax-loader.js?v=3';
 import {orderTutorials,handbookChapterNumbers} from './tutorial-order.js?v=95';
 import {renderGridRows,prepareGridTable} from './tutorial-grid.js?v=62';
@@ -9,7 +10,7 @@ import {loadLearningContent,bodyHash} from './learning-model.js?v=102';
 import {algorithmDemo} from './algorithm-demos.js?v=52';
 import {segmentTreeDemo} from './segment-tree-demo.js?v=52';
 import {levels,levelNames,validateTutorial,view} from './tutorial-model.js?v=112';
-import {setupTutorialEditor} from './tutorial-editor.js?v=112';
+import {setupTutorialEditor} from './tutorial-editor.js?v=113';
 const $=id=>document.getElementById(id);
 export const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
 let mathLoader=null,mathQueue=Promise.resolve();
@@ -20,7 +21,7 @@ function mathjax(){return loader().ready();}
 function clearMath(elements){window.MathJax?.typesetClear?.(elements);}
 const readingTimes=new WeakMap();
 function readingMinutes(sections){
- if(!readingTimes.has(sections))readingTimes.set(sections,Math.max(10,Math.round(JSON.stringify(sections).length/1500)));
+ if(!readingTimes.has(sections))readingTimes.set(sections,Math.max(10,Math.round(graphIndependentReadingSize(sections)/1500)));
  return readingTimes.get(sections);
 }
 
