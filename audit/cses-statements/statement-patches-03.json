@@ -1,0 +1,962 @@
+[
+  {
+    "id": "cses-1755",
+    "number": 21,
+    "ref": "1755",
+    "title": "Palindrome Reorder",
+    "source_url": "https://cses.fi/problemset/task/1755",
+    "source_html_sha256": "5064925ac4281b88229dd44bf6e5002410211ddfd003db65053d988efcd620ba",
+    "statement": {
+      "id": "statement-cses-1755",
+      "levelKey": "beginner",
+      "order": 21,
+      "category": "Problem statement",
+      "title": "Палиндром болгон байрлуулах",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Өгөгдсөн тэмдэгт мөрийн бүх үсгийг тоо ширхгийг нь өөрчлөхгүйгээр дахин байрлуул. Үр дүн нь хоёр талаас уншихад адилхан тэмдэгт мөр буюу палиндром байх ёстой."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Нэг мөрөнд $n$ урттай тэмдэгт мөр өгөгдөнө. Тэмдэгт бүр A-аас Z хүртэлх англи том үсэг байна."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Боломжтой бол өгөгдсөн үсгүүдээр хийсэн дурын нэг палиндромыг хэвлэ. Ийм палиндром байхгүй бол NO SOLUTION гэж хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n \\le 10^6$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "AAAACACBA\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "AACABACAA\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Palindrome Reorder",
+                  "href": "https://cses.fi/problemset/task/1755"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Palindrome Reorder",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Rearrange the letters without changing how many times each letter occurs. The resulting string must be a palindrome: reading it from either end produces the same sequence."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only input line contains a string of length $n$ using uppercase English letters A through Z."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Output any palindrome that uses exactly the input letters. If no such arrangement exists, output NO SOLUTION."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n \\le 10^6$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "AAAACACBA\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "AACABACAA\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Palindrome Reorder",
+                      "href": "https://cses.fi/problemset/task/1755"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1755",
+      "sourceSha256": "5064925ac4281b88229dd44bf6e5002410211ddfd003db65053d988efcd620ba",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2165",
+    "number": 22,
+    "ref": "2165",
+    "title": "Tower of Hanoi",
+    "source_url": "https://cses.fi/problemset/task/2165",
+    "source_html_sha256": "a1a23ca30a9838dfb4394f79082b39651d297b3cc1baadb82bf069c559b3d19c",
+    "statement": {
+      "id": "statement-cses-2165",
+      "levelKey": "beginner",
+      "order": 22,
+      "category": "Problem statement",
+      "title": "Ханойн цамхаг",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зүүнээс баруун тийш $1$, $2$, $3$ гэж дугаарласан гурван гадас бий. Анх ялгаатай хэмжээтэй $n$ диск бүгд $1$-р гадсанд, жижиг нь дээрээ, том нь доороо байрлана. Нэг нүүдлээр аль нэг гадасны хамгийн дээд дискийг өөр гадас руу зөөнө. Том дискийг жижиг дискэн дээр тавьж болохгүй. Бүх дискийг $3$-р гадас руу хамгийн цөөн нүүдлээр шилжүүл."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Нэг мөрөнд дискний тоо $n$ өгөгдөнө."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд нүүдлийн хамгийн бага тоо $k$-г хэвлэ. Дараагийн $k$ мөр бүрд зөөх дарааллаар хоёр бүхэл тоо $a$, $b$ бич: хамгийн дээд дискийг $a$-р гадсаас $b$-р гадас руу зөөнө."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n \\le 16$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n1 2\n1 3\n2 3\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Tower of Hanoi",
+                  "href": "https://cses.fi/problemset/task/2165"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Tower of Hanoi",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Three pegs are numbered $1$, $2$ and $3$ from left to right. At the start all $n$ disks are on peg $1$, largest at the bottom and smallest at the top. Each move transfers the top disk of one peg to a different peg. Never put a larger disk on top of a smaller one. Transfer the whole stack to peg $3$ in as few moves as possible."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Read the disk count $n$ from the only input line."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the minimum move count $k$ on the first line. Then give $k$ lines in move order, each with two integers $a$ and $b$: move the top disk from peg $a$ to peg $b$."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n \\le 16$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n1 2\n1 3\n2 3\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Tower of Hanoi",
+                      "href": "https://cses.fi/problemset/task/2165"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2165",
+      "sourceSha256": "a1a23ca30a9838dfb4394f79082b39651d297b3cc1baadb82bf069c559b3d19c",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1141",
+    "number": 23,
+    "ref": "1141",
+    "title": "Playlist",
+    "source_url": "https://cses.fi/problemset/task/1141",
+    "source_html_sha256": "8823c9a104e87c5a74d3c98a0c743bd0d6861e0036297b050a1f1c90b2b3c94f",
+    "statement": {
+      "id": "statement-cses-1141",
+      "levelKey": "beginner",
+      "order": 23,
+      "category": "Problem statement",
+      "title": "Дууны жагсаалт",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Радиогоор тоглосон $n$ дууг тоглосон дарааллаар нь өгнө. Ижил дугаар нэг дууг илэрхийлнэ. Дуу давтаагүй хамгийн урт залгаа хэсгийг ол. Залгаа хэсэгт дундаас нь дуу алгасахгүй."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд дууны тоо $n$, дараагийн мөрөнд дуунуудын дугаар $k_1,k_2,\\ldots,k_n$ өгөгдөнө."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Давхардсан дугааргүй хамгийн урт залгаа хэсэгт хэдэн дуу байгааг хэвлэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n \\le 2\\cdot 10^5$ ба $1 \\le k_i \\le 10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8\n1 2 1 3 2 7 4 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Playlist",
+                  "href": "https://cses.fi/problemset/task/1141"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Playlist",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A radio station played $n$ songs in the given order. Repeated IDs identify the same song. Find the longest contiguous stretch in which no song ID occurs twice; you cannot skip songs inside the stretch."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives $n$. The next line lists the song IDs $k_1,k_2,\\ldots,k_n$ in order."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Output the number of songs in the longest such stretch."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n \\le 2\\cdot 10^5$ and $1 \\le k_i \\le 10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8\n1 2 1 3 2 7 4 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Playlist",
+                      "href": "https://cses.fi/problemset/task/1141"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1141",
+      "sourceSha256": "8823c9a104e87c5a74d3c98a0c743bd0d6861e0036297b050a1f1c90b2b3c94f",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "task-92",
+    "number": 92,
+    "ref": "1754",
+    "title": "Coin Piles",
+    "source_url": "https://cses.fi/problemset/task/1754",
+    "source_html_sha256": "93140db9df9cadb11d163d185a3e2b25a3bcc721ee5acfe5d6e9733f894256ce",
+    "statement": {
+      "id": "statement-task-92",
+      "levelKey": "beginner",
+      "order": 92,
+      "category": "Problem statement",
+      "title": "Хоёр овоо зоос",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зүүн овоонд $a$, баруун овоонд $b$ зоос байна. Нэг нүүдлээр зүүнээс $1$, баруунаас $2$ зоос авах, эсвэл зүүнээс $2$, баруунаас $1$ зоос авах хоёрын аль нэгийг хийнэ. Авах зоос тухайн овоонд хүрэлцэх ёстой. Хоёр овоог хоёуланг нь хоосолж болох эсэхийг тогтоо."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд тестийн тоо $t$ өгөгдөнө. Дараагийн $t$ мөр бүрд зүүн, баруун овооны эхний хэмжээг илэрхийлэх $a$, $b$ хоёр бүхэл тоо өгөгдөнө."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёр овоог хоосолж болох тест бүрд YES, болохгүй бол NO гэж хэвлэ. Хариу бүрийг тестийн дарааллаар тусдаа мөрөнд бич."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le t \\le 10^5$ ба $0 \\le a,b \\le 10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n2 1\n2 2\n3 3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "YES\nNO\nYES\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Coin Piles",
+                  "href": "https://cses.fi/problemset/task/1754"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Coin Piles",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The left pile has $a$ coins and the right pile has $b$. A move removes either $1$ coin from the left and $2$ from the right, or $2$ from the left and $1$ from the right. Both piles must contain enough coins for the chosen move. Decide whether the two piles can both be emptied."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Read the number of tests $t$. Each of the next $t$ lines gives two integers $a$ and $b$, the starting sizes of the left and right piles respectively."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each test, output YES if both piles can be emptied, or NO if they cannot. Use one line per answer, in input order."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le t \\le 10^5$ and $0 \\le a,b \\le 10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n2 1\n2 2\n3 3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "YES\nNO\nYES\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Coin Piles",
+                      "href": "https://cses.fi/problemset/task/1754"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1754",
+      "sourceSha256": "93140db9df9cadb11d163d185a3e2b25a3bcc721ee5acfe5d6e9733f894256ce",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
