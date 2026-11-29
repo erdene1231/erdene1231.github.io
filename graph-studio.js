@@ -1,10 +1,13 @@
+import {MAX_GRAPH_NODES} from './graph-limits.js?v=129';
+import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=129';
+import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=129';
 // The public workspace and the tutorial dialog edit the same diagram document.
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=103';
 import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=111';
 import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=111';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=128';
-import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=126';
-import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=126';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=129';
+import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=129';
+import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=129';
 
 const clone = value => structuredClone(value);
 const bounded = p => Math.round(Math.min(100, Math.max(0,p))*100)/100;
@@ -36,13 +39,14 @@ export function sampleGraph() {
     edgeStyles:[{label:'2'},{label:'4'},{label:'7'},{label:'3'}]};
 }
 const short = (s,n) => [...s].length>n ? [...s].slice(0,n-1).join('')+'…' : s;
-const modes={select:'Сонгох',pan:'Зөөж харах',node:'+ Орой',edge:'+ Ирмэг',line:'+ Шугам',rect:'+ Тэгш өнцөгт',text:'+ Текст'};
+const modes={select:'Сонгох',pan:'Зөөж харах',node:'+ Орой',edge:'+ Ирмэг',line:'+ Шугам',rect:'+ Тэгш өнцөгт',text:'+ Текст',brace:'+ Хаалт'};
 const help={pan:'Самбарыг чирж эсвэл сумтай товчоор зөөж харна. + / − томруулж, 0 дарж графыг бүхэлд нь харна.',select:'Оройг чирж байрлуулна. Shift эсвэл Ctrl/⌘: олон сонгох. Зай + чирэх: самбар зөөх. Дугуй: томруулах.',
   node:'Самбар дээр дарж орой нэмнэ. Гараас нэмэх бол самбарт Tab-аар очоод Enter дарна.',
   edge:'Холбох хоёр оройг дарааллаар нь сонгоно уу.',
   line:'Шугамын эхлэлээс төгсгөл хүртэл чирнэ. Тасархай зураасыг Тохиргооноос өөрчилнө.',
   rect:'Тэгш өнцөгтийн нэг булангаас нөгөө хүртэл чирнэ. Булангийн бариулаар хэмжээг өөрчилнө.',
-  text:'Текст байрлуулах цэг дээр дарж, бичгээ Тохиргоонд засна.'};
+  text:'Текст байрлуулах цэг дээр дарж, бичгээ Тохиргоонд засна.',
+  brace:'Хаалтын нэг үзүүрээс нөгөө хүртэл чирнэ.'};
 
 // Rounded node capsules stay compact with long source labels; full text remains in the inspector.
 export function mountGraphStudio(host, original, {onChange, footer}={}) {
@@ -207,7 +211,8 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   // saved coordinate. Camera centering is still relative to the screen.
   function graphFrame({w,h}=extents()){
     const x=Math.min(64,w*.2),y=Math.min(39,h*.2);
-    return {x,y,w:w-2*x,h:h-2*y};
+    const padded={x,y,w:w-2*x,h:h-2*y};
+    return graph.artboard?artboardFrame(graph.artboard,padded):padded;
   }
   function toGraph(x,y){
     const {w,h}=extents(),f=graphFrame({w,h}),{z}=camera;
@@ -318,7 +323,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   function selectShape(i){clear();selectedShape=i;if(multi)setMulti(false);inspect();paint();}
   function defaultShape(type,start){
     const end={x:start.x+20<=100?start.x+20:start.x-20,y:start.y+14<=100?start.y+14:start.y-14};
-    if(type==='line')end.y=start.y;
+    if(type==='line'||type==='brace')end.y=start.y;
     return newShape(type,start,end);
   }
   function removeShape(){
@@ -348,7 +353,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
     newNode(snapTo(bounded(x*100)),snapTo(bounded(y*100)));
   }
   function newNode(x,y) {
-    if(graph.nodes.length>=30){say('Нэг графд 30 хүртэл орой нэмж болно.');return;}
+    if(graph.nodes.length>=MAX_GRAPH_NODES){say('Нэг графд 32 хүртэл орой нэмж болно.');return;}
     const id=nextGraphNodeId(graph.nodes);
     if(id===null){say('Дараагийн оройн дугаар 50 тэмдэгтээс хэтэрсэн тул нэмэх боломжгүй.');return;}
     record();graph.nodes.push({id,label:id,x:bounded(x),y:bounded(y)});
@@ -471,9 +476,19 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
       return;
     }
     const title=s=>ins.append(tag('h3','',s));
+    if(!total()){
+      artboardControls(ins,graph.artboard?{...graph.artboard}:null,(value,control,rebuild)=>{
+        record(control);
+        setKey(graph,'artboard',value?{...value}:undefined);if(rebuild)inspect();commit();
+        if(rebuild)ins.querySelector('.gs-artboard-fields input[type=checkbox]')?.focus();
+      });
+    }
     if(!total()){title('Граф зурах');ins.append(tag('p','gs-muted','«Дүрс нэмэх» цэснээс шугам, тэгш өнцөгт, текст сонгож схем зурна. Тохиргооноос графын орой, ирмэгийг нууж болно.'),tag('p','gs-muted','Force нь графыг төвд, боломжтой үед тэгш хэмтэй байрлуулна. Тогтоосон орой хөдөлдөггүй.'));return;}
     if(nodes.length){
       const n=nodes[0];title(nodes.length===1?'Орой · '+n.id:nodes.length+' оройн тохиргоо');coordinateFields(nodes);
+      if(graph.artboard)artboardNodeControls(ins,shared(nodes,'form'),shared(nodes,'size'),(key,value,control)=>{
+        record(control);nodes.forEach(n=>setKey(n,key,value));commit();
+      });
       if(nodes.length===1){
         field('Оройн текст',n.label,v=>{n.label=v;if(total()===1)picker.selectedOptions[0].textContent='Орой · '+short(v,32);renderList();},{max:500});
         field('Гаднах тэмдэглэгээ',n.annotation,v=>setKey(n,'annotation',v||undefined));
@@ -497,6 +512,9 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
       dir.value=styles.every(it=>it.direction===styles[0].direction)?styles[0].direction??'':'mixed';
       dir.onchange=()=>{record();edges.forEach(i=>setKey(edgeStyle(i),'direction',dir.value||undefined));renderList();inspect();commit();ins.querySelector('[data-edge-dir]')?.focus();};
       dir.setAttribute('aria-label','Ирмэгийн чиглэл');dir.dataset.edgeDir='';dirLabel.append(dir);ins.append(dirLabel);
+      if(graph.artboard)artboardEdgeControls(ins,shared(styles,'width'),shared(styles,'arrowhead'),(key,value,control)=>{
+        record(control);edges.forEach(i=>setKey(edgeStyle(i),key,value));commit();
+      });
       if(edges.length===1)field('Жин / ирмэгийн текст',styles[0].label,v=>setKey(edgeStyle(edges[0]),'label',v||undefined));
       color('Ирмэгийн өнгө',shared(styles,'color'),'#91a8be',v=>edges.forEach(i=>setKey(edgeStyle(i),'color',v)));
     }
@@ -506,36 +524,64 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
   function shared(objs,key){return objs.every(x=>x[key]===objs[0][key])?objs[0][key]:undefined;}
   function setKey(obj,key,value){if(value===undefined)delete obj[key];else obj[key]=value;}
   picker.onchange=()=>{const v=picker.value;if(v[0]==='s'){selectShape(+v.slice(1));return;}select(v?(v[0]==='n'?{type:'node',id:graph.nodes[+v.slice(1)].id}:{type:'edge',i:+v.slice(1)}):null,multi);};
-  let frameWidth=0,frameHeight=0;
+  let frameWidth=0,frameHeight=0,frameAspect=null;
   function paint(){
     if(disposed)return;
     const {w,h}=extents(),f=graphFrame({w,h});
-    if(w!==frameWidth||h!==frameHeight){
-      frameWidth=w;frameHeight=h;
+    const art=graph.artboard,aspect=art?art.width/art.height:null,k=f.scale??1;
+    stage.dataset.artboardFont=art?.font??'sans';stage.toggleAttribute('data-artboard',!!art);
+    if(w!==frameWidth||h!==frameHeight||aspect!==frameAspect){
+      frameWidth=w;frameHeight=h;frameAspect=aspect;
       for(const [name,value] of Object.entries({x:f.x,y:f.y,width:f.w,height:f.h}))outline.setAttribute(name,value);
       axes.forEach((text,i)=>{text.setAttribute('x',f.x+(i%2)*f.w);text.setAttribute('y',i<2?f.y-23:f.y+f.h+31);});
     }
-    const {layer,handles}=studioShapeLayers(graph.shapes||[],f,selectedShape,shapePreview,camera.z);
-    const pts=graph.shapesOnly?[]:graph.nodes.map((n,i)=>{const p=forcePoint(n,i),label=short(n.label,14);
+    const designFrame=art?{...f,scaleStrokeWithTransform:true}:f;
+    const sourceShapes=graph.shapes||[],previewShapes=art?sourceShapes.map(artboardShapePresentation):sourceShapes;
+    const {layer,handles}=studioShapeLayers(previewShapes,designFrame,selectedShape,shapePreview,camera.z,art?'var(--graph-art-ink)':'#bacddf');
+    const design=art?graph.nodes.map((n,i)=>artboardNodePoint(graph,i,forcePoint(n,i))):[];
+    const pts=graph.shapesOnly?[]:graph.nodes.map((n,i)=>{const p=forcePoint(n,i),label=art?n.label:short(n.label,14);
+      if(art){const d=design[i];return {...d,x:f.x+k*d.x,y:f.y+k*d.y,rx:d.rx*k,ry:d.ry*k,label};}
       return {x:f.x+p.x*f.w/100,y:f.y+p.y*f.h/100,rx:Math.max(18,Math.min(80,7.2*[...label].length/2+10)),label};});
-    const content=document.createDocumentFragment(),labels=document.createDocumentFragment(),nodeLayer=document.createDocumentFragment();
+    const content=document.createDocumentFragment(),labels=document.createDocumentFragment(),nodeLayer=document.createDocumentFragment(),
+      paper=art?svg('rect',{class:'gs-artboard-paper',x:f.x,y:f.y,width:f.w,height:f.h}):document.createDocumentFragment();
+    const fontSize=art?(art.fontSize??16)*k:13,
+      font=art?.font==='serif'?'"Times New Roman",Georgia,serif':'system-ui,sans-serif',
+      artTransform=`translate(${f.x} ${f.y}) scale(${k})`;
+    const stylize=(node,size=fontSize)=>{if(art)node.style.font='400 '+size+'px '+font;return node;};
     const tip=(parent,label)=>parent.append(svg('title',{},label));
     function textLabel(layer,text,x,y,color,attrs={}){
-      const t=svg('text',{x:Math.max(7,Math.min(w-7,x)),y:Math.max(8,Math.min(h-8,y)),class:'gs-label',fill:color,'text-anchor':'middle','dominant-baseline':'central',...attrs},short(text,35));tip(t,text);layer.append(t);return t;
+      const t=svg('text',{x:Math.max(7,Math.min(w-7,x)),y:Math.max(8,Math.min(h-8,y)),class:'gs-label',fill:color,'text-anchor':'middle','dominant-baseline':'central',...attrs},art?text:short(text,35));stylize(t,Math.max(8,fontSize*.65));tip(t,text);layer.append(t);return t;
     }
-    if(!graph.shapesOnly)edgeRoutes(graph,pts).forEach((route,i)=>{
+    if(!graph.shapesOnly)(art?artboardRoutes(graph,design):edgeRoutes(graph,pts)).forEach((route,i)=>{
       const s=graph.edgeStyles?.[i]||{},active=selectedEdges.has(i);
       const g=svg('g',{'data-edge':i,class:'gs-edge'+(active?' gs-active':'')});tip(g,edgeTitle(graph,i)+(s.label?' : '+s.label:''));
-      const shade=s.color||'#91a8be';g.append(svg('path',{d:route.d,class:'gs-edge-hit'}),svg('path',{d:route.d,class:'gs-edge-line',stroke:shade}));
-      const arrow=({x,y},angle,side)=>g.append(svg('path',{'data-arrow-end':side,d:'M 0 0 L -9 -4 L -9 4 Z',transform:`translate(${x} ${y}) rotate(${angle*180/Math.PI})`,fill:shade}));
+      if(art)g.setAttribute('transform',artTransform);
+      const shade=art?artboardColor(s.color,'var(--graph-art-ink)'):s.color||'#91a8be',width=s.width??1.6;
+      const hit=svg('path',{d:route.d,class:'gs-edge-hit'}),body=svg('path',{d:route.d,class:'gs-edge-line',stroke:shade});
+      if(art){hit.setAttribute('vector-effect','non-scaling-stroke');body.style.strokeWidth=active?width+2:width;}
+      g.append(hit,body);
+      const arrow=(tip,angle,side)=>{
+        const {x,y}=tip,open=s.arrowhead==='open';
+        if(art)g.append(svg('path',{'data-arrow-end':side,d:artboardArrowPath(tip,angle,width,s.arrowhead),
+          fill:open?'none':shade,stroke:open?shade:'none','stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none'}));
+        else g.append(svg('path',{'data-arrow-end':side,d:'M 0 0 L -9 -4 L -9 4 Z',transform:`translate(${x} ${y}) rotate(${angle*180/Math.PI})`,fill:shade}));
+      };
       const {start,end}=edgeMode(graph,i);
       if(start)arrow(route.startTip,route.startAngle,'start');if(end)arrow(route.tip,route.angle,'end');content.append(g);
-      if(s.label)textLabel(labels,s.label,route.x+(s.labelDx||0),route.y+(s.labelDy??-9),s.color||'#dae5ee',{'data-edge-label':i});
+      if(s.label)textLabel(labels,s.label,(art?f.x+k*route.x:route.x)+(s.labelDx||0)*k,
+        (art?f.y+k*route.y:route.y)+(s.labelDy??-9)*k,art?shade:s.color||'#dae5ee',{'data-edge-label':i});
     });
     if(!graph.shapesOnly)graph.nodes.forEach((n,i)=>{
       const p=pts[i],active=selectedNodes.has(n.id)||first===n.id;
       const g=svg('g',{'data-node':n.id,class:'gs-node'+(active?' gs-active':''),transform:`translate(${p.x} ${p.y})`});tip(g,n.label);
-      g.append(svg('rect',{x:-p.rx,y:-18,width:p.rx*2,height:36,rx:18,fill:n.color||'#e9f0f6'}),svg('text',{'text-anchor':'middle','dominant-baseline':'central',fill:n.textColor||'#152132'},p.label));
+      const fill=art?artboardColor(n.color,'var(--graph-art-paper)'):n.color||'#e9f0f6';
+      if(art){
+        const body=p.form==='square'?svg('rect',{x:-p.rx,y:-p.ry,width:2*p.rx,height:2*p.ry,fill}):svg('circle',{r:p.rx,fill});
+        body.classList.add('gs-artboard-node');body.style.setProperty('--gs-artboard-node-line',Math.max(.4,1.05*k));
+        g.append(body);
+      }else g.append(svg('rect',{x:-p.rx,y:-18,width:p.rx*2,height:36,rx:18,fill}));
+      g.append(stylize(svg('text',{'text-anchor':'middle','dominant-baseline':'central',
+        fill:art?artboardTextColor(n.color,n.textColor):n.textColor||'#152132'},p.label)));
       if(fixed.has(n.id)){
         g.setAttribute('data-force-fixed','true');
         const mark=svg('g',{transform:`translate(${p.rx-2} -16)`,'pointer-events':'none','aria-hidden':'true'});
@@ -543,9 +589,9 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
           svg('path',{d:'M -3 0 H 3 V 4 H -3 Z M -2 0 V -2 A 2 2 0 0 1 2 -2 V 0',stroke:'#d4fce4',fill:'none','stroke-width':1.2}));
         g.append(mark);
       }
-      nodeLayer.append(g);if(n.annotation)textLabel(labels,n.annotation,p.x+(n.annotationDx||0),p.y+(n.annotationDy??-35),n.annotationColor||'#9fcad8',{'data-note':n.id});
+      nodeLayer.append(g);if(n.annotation)textLabel(labels,n.annotation,p.x+(n.annotationDx||0)*k,p.y+(n.annotationDy??-35)*k,n.annotationColor||(art?'var(--graph-art-ink)':'#9fcad8'),{'data-note':n.id});
     });
-    figure.replaceChildren(layer,content,nodeLayer,labels,handles);renderCamera();readCoordinates();
+    figure.replaceChildren(paper,layer,content,nodeLayer,labels,handles);renderCamera();readCoordinates();
     releaseAll.hidden=!forceMode||!fixed.size;
     ins.querySelector('[data-force-pin]')?.setAttribute('aria-pressed',String([...selectedNodes].every(id=>fixed.has(id))));
     buttons.node.disabled=buttons.edge.disabled=force.disabled=layout.disabled=multiButton.disabled=!!graph.shapesOnly;
@@ -652,7 +698,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
         const i=graph.nodes.indexOf(node);motion.preview[i]=graphPoint(node,i,graph.nodes.length);
       }
     }
-    else{const off=v=>Math.round(Math.max(-100,Math.min(100,v)));const obj=d.kind==='note'?n:edgeStyle(d.i),key=d.kind==='note'?'annotation':'label';obj[key+'Dx']=off(d.start.x+dx);obj[key+'Dy']=off(d.start.y+dy);}
+    else{const off=v=>Math.round(Math.max(-100,Math.min(100,v)));const obj=d.kind==='note'?n:edgeStyle(d.i),key=d.kind==='note'?'annotation':'label';obj[key+'Dx']=off(d.start.x+dx/(d.scale??1));obj[key+'Dy']=off(d.start.y+dy/(d.scale??1));}
     if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});
   };
   const done=e=>{if(!drag||e.pointerId!==drag.ptr)return;const d=drag;drag=null;if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);
@@ -731,7 +777,7 @@ export function mountGraphStudio(host, original, {onChange, footer}={}) {
 export function openTutorialGraph(block, apply, opener) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=126',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=129',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
   const dialog=tag('dialog','gs-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
   const head=tag('header','gs-heading'),title=tag('div');

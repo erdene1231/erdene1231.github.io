@@ -1,3 +1,4 @@
+import {MAX_GRAPH_NODES} from './graph-limits.js?v=129';
 // Contest input only; never evaluates code, never changes the open graph itself.
 const integer = value => /^\d{1,3}$/.test(value) ? Number(value) : NaN;
 const round = value => Math.round(value * 100) / 100;
@@ -16,8 +17,8 @@ export function parseWeightedEdgeList(text, {base=1,directed=false,custom='auto'
  }
  const header=lines.length?split(lines.shift().body):[];
  const n=integer(header[0]),m=header.length===1?null:integer(header[1]);
- if(![1,2].includes(header.length)||!Number.isInteger(n)||n<1||n>30||(m!==null&&(!Number.isInteger(m)||m<0||m>100))){
-  throw Error('Эхний мөрөнд n эсвэл n m бичнэ. n: 1–30, m: 0–100.');
+ if(![1,2].includes(header.length)||!Number.isInteger(n)||n<1||n>MAX_GRAPH_NODES||(m!==null&&(!Number.isInteger(m)||m<0||m>100))){
+  throw Error('Эхний мөрөнд n эсвэл n m бичнэ. n: 1–32, m: 0–100.');
  }
  const endpoints=(fields)=>{
   const a=integer(fields[0]),b=integer(fields[1]);

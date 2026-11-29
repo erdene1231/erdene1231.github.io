@@ -606,7 +606,7 @@ export const tutorialLocale = {
   "Diagram тайлбар хэт урт.": "The diagram caption is too long.",
   "Diagram 1–20 мөртэй байна.": "A diagram must have 1–20 rows.",
   "Diagram мөр 1–30 нүдтэй байна.": "A diagram row must have 1–30 cells.",
-  "Graph 1–30 орой, 0–100 ирмэгтэй байна.": "A graph must have 1–30 nodes and 0–100 edges.",
+  "Graph 1–32 орой, 0–100 ирмэгтэй байна.": "A graph must have 1–32 nodes and 0–100 edges.",
   "Diagram оройн ID давхардсан.": "Duplicate diagram node ID.",
   "Оройн x нь 0–100 байна.": "The node's X coordinate must be 0–100.",
   "Оройн y нь 0–100 байна.": "The node's Y coordinate must be 0–100.",

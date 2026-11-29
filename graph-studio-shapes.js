@@ -1,6 +1,6 @@
-import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=126';
+import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=129';
 
-export const shapeNames={line:'Шугам',rect:'Тэгш өнцөгт',text:'Текст'};
+export const shapeNames={line:'Шугам',brace:'Муруй хаалт',rect:'Тэгш өнцөгт',text:'Текст'};
 export const isShapeTool=mode=>Object.hasOwn(shapeNames,mode);
 const NS='http://www.w3.org/2000/svg';
 const shapeTitle=(shape,i)=>shapeNames[shape.type]+' '+(i+1)+(shape.text?' · '+[...shape.text].slice(0,32).join(''):'');
@@ -17,10 +17,10 @@ function hitArea(element,type){
   element.prepend(hit);
 }
 
-export function studioShapeLayers(shapes,frame,selected,preview,zoom) {
+export function studioShapeLayers(shapes,frame,selected,preview,zoom,defaultColor='#bacddf') {
   const layer=document.createDocumentFragment(),handles=document.createDocumentFragment();
   shapes.forEach((shape,i)=>{
-    const item=shapeElement(shape,frame,'#bacddf');
+    const item=shapeElement(shape,frame,defaultColor);
     item.setAttribute('data-shape',i);
     hitArea(item,shape.type);
     if(i===selected){item.classList.add('gs-shape-active');
@@ -48,8 +48,10 @@ export function studioShapeLayers(shapes,frame,selected,preview,zoom) {
   return {layer,handles};
 }
 
+const endpoints=[['x1','Эхлэл X'],['y1','Эхлэл Y'],['x2','Төгсгөл X'],['y2','Төгсгөл Y']];
 const fields={
-  line:[['x1','Эхлэл X'],['y1','Эхлэл Y'],['x2','Төгсгөл X'],['y2','Төгсгөл Y']],
+  line:endpoints,
+  brace:[...endpoints,['depth','Хаалтын гүн (px)',1,30,5]],
   rect:[['x','X'],['y','Y'],['w','Өргөн'],['h','Өндөр'],['radius','Булангийн радиус (%)',0,50,0]],
   text:[['x','X'],['y','Y'],['size','Бичгийн хэмжээ (px)',8,36,14]]
 };
@@ -93,15 +95,20 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     input.onchange=()=>{validChange('text',input.value,input);input.value=read().text??'';};
     label.append(input);ins.append(label);
     color('Бичгийн өнгө',shape.textColor,'#dae5ee',(value)=>change('textColor',value));
+    if(shape.type==='text'){
+      const label=tag('label','gs-switch'),input=tag('input');input.type='checkbox';input.checked=!!shape.italic;
+      input.onchange=()=>validChange('italic',input.checked,input);
+      label.append(input,tag('span','','Налуу бичвэр'));ins.append(label);
+    }
   }
   if(shape.type!=='text'){
     num(ins,'width','Зураасны зузаан (px)',1,12,2);
-    choice('dash','Зураасны хэлбэр',[['solid','Үргэлжилсэн'],['dash','Тасархай'],['dot','Цэгэн']],shape.dash??'solid');
+    if(shape.type!=='brace')choice('dash','Зураасны хэлбэр',[['solid','Үргэлжилсэн'],['dash','Тасархай'],['dot','Цэгэн']],shape.dash??'solid');
     color('Зураасны өнгө',shape.stroke,'#bacddf',value=>change('stroke',value));
     if(shape.type==='rect'){
       color('Дүүргэлтийн өнгө',shape.fill,'#375a84',value=>change('fill',value));
       ins.append(tag('small','gs-muted','Дүүргэлтийн өнгийг ↺ товчоор арилгана. Булангийн радиус нь богино талын хувиар хэмжигдэнэ.'));
-    }else choice('arrow','Шугамын сум',[['none','Сумгүй'],['end','Төгсгөлд'],['both','Хоёр үзүүрт']],shape.arrow??'none');
+    }else if(shape.type==='line')choice('arrow','Шугамын сум',[['none','Сумгүй'],['end','Төгсгөлд'],['both','Хоёр үзүүрт']],shape.arrow??'none');
   }
   const actions=tag('div','gs-tools gs-shape-actions');
   const back=button('Давхарга ↓',()=>reorder(-1)),front=button('Давхарга ↑',()=>reorder(1));

@@ -158,3 +158,17 @@ html:has(.gs-workspace[data-fullscreen]) {overflow:hidden}
 @media(max-width:700px){
   .gs-workspace[data-fullscreen] .gs-tools .gs-shape-menu[open] .gs-shape-menu-items {position:fixed;inset:76px auto auto 16px}
 }
+
+/* Editable artboards keep the printed aspect ratio without changing the legacy grid. */
+.gs-artboard-fields {padding:7px 8px;border:1px solid var(--gs-line);border-radius:7px}
+.gs-artboard-fields summary {cursor:pointer;font-weight:620}
+.gs-artboard-fields label {margin-top:8px}
+.gs-canvas[data-artboard] {
+  --graph-art-paper:#fff;--graph-art-ink:#151515;--graph-art-highlight:#bdbdbd;--graph-art-focus:#117657;
+}
+.gs-artboard-paper {fill:var(--graph-art-paper);pointer-events:none}
+.gs-node .gs-artboard-node {stroke:var(--graph-art-ink);stroke-width:var(--gs-artboard-node-line,1)}
+.gs-node:hover .gs-artboard-node,.gs-node.gs-active .gs-artboard-node {stroke:var(--graph-art-focus);stroke-width:2}
+.gs-canvas[data-artboard] .gs-label {stroke:var(--graph-art-paper)}
+.gs-canvas[data-artboard-font=serif] .graph-shape text {font-family:"Times New Roman",Georgia,serif}
+.gs-canvas[data-mode=brace],.gs-canvas[data-mode=brace] .graph-shape {cursor:crosshair}
