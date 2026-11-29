@@ -1,0 +1,1622 @@
+[
+  {
+    "id": "cses-3361",
+    "number": 637,
+    "ref": "3361",
+    "title": "Two Array Average",
+    "source_url": "https://cses.fi/problemset/task/3361",
+    "source_html_sha256": "03c1c523fdca892f005f9d8033023728be936e7ab261c8f335b460a9ac8bedf4",
+    "statement": {
+      "id": "statement-cses-3361",
+      "levelKey": "beginner",
+      "order": 637,
+      "category": "Problem statement",
+      "title": "Хоёр массивын хамтарсан дундаж",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Массив тус бүр $n$ бүхэл тоотой. Хоёр массиваас тус бүр эхний нэг буюу түүнээс олон элементийг сонгоно. Сонгосон бүх тооны нийлбэрийг тэдгээрийн нийт тоонд хуваахад гарах дундаж хамгийн их байхаар хоёр эхний хэсгийг сонго."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд бүхэл тоо $n$ байна. Хоёр дахь мөрөнд эхний массивын $a_1,a_2,\\ldots,a_n$, гурав дахь мөрөнд хоёр дахь массивын $b_1,b_2,\\ldots,b_n$ утгууд өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний массив, дараа нь хоёр дахь массивын сонгосон эхний хэсгийн уртыг тус тус хэвлэ. Дунджийг өөрийг нь хэвлэхгүй. Сонголтын дундаж ба боломжит хамгийн их дунджийн абсолют эсвэл харьцангуй зөрүү $10^{-6}$-аас ихгүй бол хариу зөвд тооцогдоно."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^5$, $1\\le a_i,b_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n1 5 5 2\n3 1 3 1\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 1\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: $[1,5,5]$ болон $[3]$ эхний хэсгүүдийг сонгоход $\\frac{1+5+5+3}{4}=3.5$ буюу хамгийн их дундаж гарна."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Two Array Average",
+                  "href": "https://cses.fi/problemset/task/3361"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Two Array Average",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Each of two arrays contains $n$ integers. Choose a nonempty prefix from each array. Maximize the arithmetic mean over all the selected entries together: divide their combined sum by their combined length."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives $n$. The second line contains the first array, $a_1,a_2,\\ldots,a_n$. The third contains the second array, $b_1,b_2,\\ldots,b_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the two prefix lengths, first for the first array and then for the second. Do not print the average itself. The answer is accepted if the absolute or relative difference between its average and the maximum is at most $10^{-6}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^5$, $1\\le a_i,b_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n1 5 5 2\n3 1 3 1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: The prefixes $[1,5,5]$ and $[3]$ give the maximum average, $\\frac{1+5+5+3}{4}=3.5$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Two Array Average",
+                      "href": "https://cses.fi/problemset/task/3361"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3361",
+      "sourceSha256": "03c1c523fdca892f005f9d8033023728be936e7ab261c8f335b460a9ac8bedf4",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1747",
+    "number": 638,
+    "ref": "1747",
+    "title": "Pyramid Array",
+    "source_url": "https://cses.fi/problemset/task/1747",
+    "source_html_sha256": "d852be3b6d6f40a0fce5c372f7884c335753587b1a597184929cff150b62a0c7",
+    "statement": {
+      "id": "statement-cses-1747",
+      "levelKey": "beginner",
+      "order": 638,
+      "category": "Problem statement",
+      "title": "Пирамид хэлбэртэй массив",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Ялгаатай $n$ бүхэл тоотой массив өгөгдөнө. Нэг үйлдлээр зэргэлдээ хоёр утгыг сольж болно. Массивыг нэг оргил хүртэл дан өсөөд, тэндээс дан буурдаг болгоход шаардагдах хамгийн цөөн солилцоог ол. Оргил нь эхний эсвэл сүүлийн байрлалд байж болох тул зөвхөн буурах эсвэл зөвхөн өсөх массив ч зөв."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$, дараагийн мөрөнд ялгаатай $x_1,x_2,\\ldots,x_n$ бүхэл тоо өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Шаардагдах хамгийн цөөн солилцоог нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n2 1 5 3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: Эхний хоёр утгыг солиход $[1,2,5,3]$ пирамид массив гарна."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Pyramid Array",
+                  "href": "https://cses.fi/problemset/task/1747"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Pyramid Array",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The array contains $n$ distinct integers. A move swaps two neighboring entries. Find the fewest moves to make the array increase strictly up to a peak and then decrease strictly. The peak may be an endpoint, so an entirely increasing or decreasing array also qualifies."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$. The next line contains its distinct entries $x_1,x_2,\\ldots,x_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one integer: the minimum number of adjacent swaps."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n2 1 5 3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: Swapping the first two entries gives the pyramid array $[1,2,5,3]$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Pyramid Array",
+                      "href": "https://cses.fi/problemset/task/1747"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1747",
+      "sourceSha256": "d852be3b6d6f40a0fce5c372f7884c335753587b1a597184929cff150b62a0c7",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3404",
+    "number": 639,
+    "ref": "3404",
+    "title": "Permutation Subsequence",
+    "source_url": "https://cses.fi/problemset/task/3404",
+    "source_html_sha256": "42f37281db6aef1f1fc66c58da686dff1d7e7a5b6ea56c4368a82c7ceb46727c",
+    "statement": {
+      "id": "statement-cses-3404",
+      "levelKey": "beginner",
+      "order": 639,
+      "category": "Problem statement",
+      "title": "Сэлгэмлүүдийн хамгийн урт нийтлэг дэд дараалал",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хоёр сэлгэмлийн хамгийн урт нийтлэг дэд дарааллыг ол. Дэд дараалал нь зарим элементийг алгасаж болох ч үлдээсэн элементүүдийн зүүнээс баруун тийших дарааллыг хадгална. Нийтлэг дэд дараалал нь хоёр сэлгэмэлд хоёуланд нь ийм дарааллаар гарна."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хоёр массивын урт $n$, $m$ өгөгдөнө. Дараагийн мөрийн $a_1,a_2,\\ldots,a_n$ нь $1$-ээс $n$ хүртэлх тоонуудын сэлгэмэл. Гурав дахь мөрийн $b_1,b_2,\\ldots,b_m$ нь $1$-ээс $m$ хүртэлх тоонуудын сэлгэмэл."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхлээд хамгийн урт нийтлэг дэд дарааллын уртыг хэвлэ. Дараа нь ийм урттай нэг нийтлэг дэд дарааллыг хэвлэ. Олон зөв хариу байвал дурын нэгийг гарга."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,m\\le2\\cdot10^5$, $1\\le a_i\\le n$, $1\\le b_i\\le m$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 6\n3 1 2 8 5 7 6 4\n6 5 1 2 3 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n1 2 4\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Permutation Subsequence",
+                  "href": "https://cses.fi/problemset/task/3404"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Permutation Subsequence",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Find a longest common subsequence of two permutations. A subsequence may skip entries, but the entries it keeps must stay in left-to-right order. A common subsequence must occur in both permutations in that order."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array lengths $n$ and $m$. The second line gives $a_1,a_2,\\ldots,a_n$, a permutation of $1$ through $n$. The third line gives $b_1,b_2,\\ldots,b_m$, a permutation of $1$ through $m$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the length of a longest common subsequence first, followed by one subsequence of that length. If there are ties, any longest common subsequence is accepted."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,m\\le2\\cdot10^5$, $1\\le a_i\\le n$, $1\\le b_i\\le m$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 6\n3 1 2 8 5 7 6 4\n6 5 1 2 3 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n1 2 4\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Permutation Subsequence",
+                      "href": "https://cses.fi/problemset/task/3404"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3404",
+      "sourceSha256": "42f37281db6aef1f1fc66c58da686dff1d7e7a5b6ea56c4368a82c7ceb46727c",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1188",
+    "number": 640,
+    "ref": "1188",
+    "title": "Bit Inversions",
+    "source_url": "https://cses.fi/problemset/task/1188",
+    "source_html_sha256": "bdffaac53a23115cb93fbe9197fe498b6617bc12f757e75fdb1f4a30bc4fc428",
+    "statement": {
+      "id": "statement-cses-1188",
+      "levelKey": "beginner",
+      "order": 640,
+      "category": "Problem statement",
+      "title": "Битүүдийг урвуулсны дараах ижил хэсэг",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ биттэй мөрөнд дарааллаар нь өөрчлөлт хийнэ. Өөрчлөлт бүр нэг байрлал дахь битийг $0$ бол $1$, $1$ бол $0$ болгоно. Өөрчлөлт бүрийн дараа одоогийн мөрийн бүх бит нь ижил байх хамгийн урт залгаа хэсгийн уртыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд $n$ биттэй мөр өгөгдөнө. Байрлалыг $1$-ээс $n$ хүртэл дугаарлана. Хоёр дахь мөрөнд өөрчлөлтийн тоо $m$, сүүлийн мөрөнд өөрчлөх байрлалууд $x_1,x_2,\\ldots,x_m$ дарааллаараа өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Өөрчлөлт бүрийн дараах хариуг өөрчлөлтийн дарааллаар хэвлэ. Хариу бүр нь бүх бит нь ижил байх хамгийн урт залгаа хэсгийн урт."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le x_i\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "001011\n3\n3 2 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 2 3\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: Мөр өөрчлөлт бүрийн дараа $\\mathtt{000011}$, $\\mathtt{010011}$, $\\mathtt{010001}$ болно."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Bit Inversions",
+                  "href": "https://cses.fi/problemset/task/1188"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Bit Inversions",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Start with a string of $n$ bits. Each update flips the bit at one position: $0$ becomes $1$ and $1$ becomes $0$. After each update, find the longest contiguous substring consisting entirely of equal bits in the current string."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line contains the $n$-bit string. Its positions are numbered $1$ through $n$. The second line gives the number of updates $m$. The last line lists the positions to flip, $x_1,x_2,\\ldots,x_m$, in update order."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each update, print the length of the longest substring with all bits equal, in update order."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $1\\le m\\le2\\cdot10^5$, $1\\le x_i\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "001011\n3\n3 2 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 2 3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: After the three updates, the successive strings are $\\mathtt{000011}$, $\\mathtt{010011}$, and $\\mathtt{010001}$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Bit Inversions",
+                      "href": "https://cses.fi/problemset/task/1188"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1188",
+      "sourceSha256": "bdffaac53a23115cb93fbe9197fe498b6617bc12f757e75fdb1f4a30bc4fc428",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1086",
+    "number": 641,
+    "ref": "1086",
+    "title": "Writing Numbers",
+    "source_url": "https://cses.fi/problemset/task/1086",
+    "source_html_sha256": "e617d73cd2156455b511c289a7539f95d579d84eb69825f380a66940833beb33",
+    "statement": {
+      "id": "statement-cses-1086",
+      "levelKey": "beginner",
+      "order": 641,
+      "category": "Problem statement",
+      "title": "Тоонуудыг дарааллаар нь бичих",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1,2,3,\\ldots$ эерэг бүхэл тоонуудыг алгасалгүй, аравтын бичлэгээр нь дарааллаар бичнэ. $0$-ээс $9$ хүртэлх цифрийн товч тус бүрийг бүх бичлэгийн турш хамгийн ихдээ $n$ удаа дарж болно. Энэ нөхцөлийг зөрчихгүйгээр бичиж дуусгах хамгийн сүүлийн тоог ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролтын цорын ганц мөрөнд бүхэл тоо $n$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Бүрэн бичиж болох хамгийн сүүлийн тоог хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^{18}$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "12\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: $1$-ээс $12$ хүртэл бичихэд $1$ цифрийн товчийг таван удаа дарна. $13$-ыг нэмж бичихэд тэр товчийг дахин дарах шаардлагатай."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Writing Numbers",
+                  "href": "https://cses.fi/problemset/task/1086"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Writing Numbers",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Write the positive integers $1,2,3,\\ldots$ in order without skipping any, using their usual decimal representations. Across the entire list, you may use each digit key from $0$ through $9$ at most $n$ times. Find the last integer you can finish writing."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only input line gives the integer $n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the last integer that can be written in full."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^{18}$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "12\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: Writing the list from $1$ through $12$ uses the $1$ key five times. Writing $13$ would require one more use of that key."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Writing Numbers",
+                      "href": "https://cses.fi/problemset/task/1086"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1086",
+      "sourceSha256": "e617d73cd2156455b511c289a7539f95d579d84eb69825f380a66940833beb33",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2427",
+    "number": 642,
+    "ref": "2427",
+    "title": "Letter Pair Move Game",
+    "source_url": "https://cses.fi/problemset/task/2427",
+    "source_html_sha256": "554d07bf2385ef3ed1a353cd0d8c64f893d4c3f4842397c8bea5cf566848480b",
+    "statement": {
+      "id": "statement-cses-2427",
+      "levelKey": "beginner",
+      "order": 642,
+      "category": "Problem statement",
+      "title": "Хос үсэг зөөх тоглоом",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Нэг эгнээнд $2n$ хайрцаг байна. Зэргэлдээ хоёр хайрцаг хоосон, бусад хайрцагт A эсвэл B үсэг бий. Үсэг тус бүр яг $n-1$ хайрцагт байна. Нэг үйлдлээр үсэгтэй зэргэлдээ хоёр хайрцгийг сонгон, үсгүүдийг зүүнээс баруун тийших дарааллыг нь өөрчлөхгүйгээр зэргэлдээ хоёр хоосон хайрцагт зөөнө. Сонгосон хоёр хайрцаг хоосорно. Хоосон хайрцгуудыг алгасаж уншихад бүх A үсэг бүх B үсгийн өмнө байхаар болго. Хэрэв шийдэл байвал $10n$-ээс олонгүй үйлдэлтэй шийдэл оршино."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд $n$ өгөгдөнө. Хоёр дахь мөрөнд анхны байрлалыг илэрхийлэх $2n$ тэмдэгттэй мөр байна. A, B нь үсэг, цэг (.) нь хоосон хайрцаг."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Шийдэл байвал эхлээд үйлдлийн тоо $k$-г хэвлэ. Дараагийн $k$ мөрөнд жишээнд үзүүлсэнчлэн үйлдэл бүрийн дараах бүтэн тэмдэгт мөрийг хэвлэ. $k\\le1000$ байх дурын зөв шийдлийг гаргаж болно. Шийдэл байхгүй бол зөвхөн $-1$ гэж хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le100$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Жишээ 1"
+            },
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\nAB..BA\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2\nABBA..\nA..ABB\n"
+            },
+            {
+              "type": "p",
+              "text": "Жишээ 2"
+            },
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\nABAB..\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "-1\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Letter Pair Move Game",
+                  "href": "https://cses.fi/problemset/task/2427"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Letter Pair Move Game",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "There are $2n$ boxes in a row. Two neighboring boxes are empty; each other box holds A or B, with exactly $n-1$ copies of each letter. In one move, select two neighboring occupied boxes and move their letters into the two neighboring empty boxes, preserving their left-to-right order. The selected boxes become empty. Ignore the empty boxes when checking the goal: every A must appear before every B. Whenever a solution exists, there is one using at most $10n$ moves."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives $n$. The second line contains a $2n$-character string describing the initial row. A and B are letters and a dot (.) marks an empty box."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "If there is a solution, print the number of moves $k$, followed by $k$ lines showing the full state after each move, as in the samples. Any valid solution with $k\\le1000$ is accepted. If there is no solution, print only $-1$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le100$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Example 1"
+                },
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\nAB..BA\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2\nABBA..\nA..ABB\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Example 2"
+                },
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\nABAB..\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "-1\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Letter Pair Move Game",
+                      "href": "https://cses.fi/problemset/task/2427"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2427",
+      "sourceSha256": "554d07bf2385ef3ed1a353cd0d8c64f893d4c3f4842397c8bea5cf566848480b",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
