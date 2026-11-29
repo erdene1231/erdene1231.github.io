@@ -1,0 +1,1562 @@
+[
+  {
+    "id": "cses-2113",
+    "number": 529,
+    "ref": "2113",
+    "title": "Signal Processing",
+    "source_url": "https://cses.fi/problemset/task/2113",
+    "source_html_sha256": "e70495b6c7c299a9c54c95abbe55a9d549b9e7663b16410b87253dd833cb06d0",
+    "statement": {
+      "id": "statement-cses-2113",
+      "levelKey": "beginner",
+      "order": 529,
+      "category": "Problem statement",
+      "title": "Дохио боловсруулах",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Бүхэл тоон хоёр дараалал болох дохио ба маск өгөгдөнө. Маскийг эргүүлэлгүйгээр дохионы дээгүүр зүүнээс баруун тийш нэг байрлалаар гулсуул. Маскийн сүүлийн утга дохионы эхний утгатай таарах байрлалаас эхэлж, маскийн эхний утга дохионы сүүлийн утгатай таарах хүртэл үргэлжилнэ. Байрлал бүрд давхцсан хос утгуудыг үржүүлээд нийлбэрийг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд дохионы урт $n$, маскийн урт $m$ өгөгдөнө. Хоёр дахь мөрөнд дохионы $a_1,a_2,\\ldots,a_n$ утгууд, сүүлийн мөрөнд маскийн $b_1,b_2,\\ldots,b_m$ утгууд байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Маскийн байрлалыг зүүнээс баруун тийш дагуулан үржвэрүүдийн нийлбэрийг хэвлэ. Нийт $n+m-1$ бүхэл тоог нэг мөрөнд зайгаар тусгаарлана."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,m\\le2\\cdot10^5$, $1\\le a_i,b_i\\le100$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 3\n1 3 2 1 4\n1 2 3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 11 13 10 16 9 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Маскийн хоёр дахь байрлалд үржвэрүүдийн нийлбэр $2\\cdot1+3\\cdot3=11$."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Signal Processing",
+                  "href": "https://cses.fi/problemset/task/2113"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Signal Processing",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Given an integer signal and an integer mask, slide the mask from left to right without reversing it. Start with the last mask value aligned to the first signal value and finish with the first mask value aligned to the last signal value. At each shift, multiply the aligned values and sum the products over just the overlap."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the lengths $n$ of the signal and $m$ of the mask. The second line contains the signal values $a_1,a_2,\\ldots,a_n$. The last line contains the mask values $b_1,b_2,\\ldots,b_m$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $n+m-1$ integers on one line, giving the sums of aligned products in left-to-right shift order."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,m\\le2\\cdot10^5$, $1\\le a_i,b_i\\le100$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 3\n1 3 2 1 4\n1 2 3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 11 13 10 16 9 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "At the second mask position, the aligned products sum to $2\\cdot1+3\\cdot3=11$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Signal Processing",
+                      "href": "https://cses.fi/problemset/task/2113"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2113",
+      "sourceSha256": "e70495b6c7c299a9c54c95abbe55a9d549b9e7663b16410b87253dd833cb06d0",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2101",
+    "number": 530,
+    "ref": "2101",
+    "title": "New Roads Queries",
+    "source_url": "https://cses.fi/problemset/task/2101",
+    "source_html_sha256": "df8ee11ff723eb9d401cbecb2aaf0217301845e4d5ea5a56f7813af1be0e8851",
+    "statement": {
+      "id": "statement-cses-2101",
+      "levelKey": "beginner",
+      "order": 530,
+      "category": "Problem statement",
+      "title": "Шинэ замын асуулгууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Байтландад $n$ хот бий. Эхэндээ хотуудын хооронд зам байхгүй. Өдөр бүр өгөгдсөн дарааллаар нэг хоёр чиглэлтэй зам нэмнэ. Асуулга бүрд $a$ хотоос $b$ хот хүрэх зам анх хэд дэх өдөр бий болохыг ол. Шаардлагатай бол хэд хэдэн зам дамжин явж болно. $a=b$ бол зам барихаас өмнө буюу $0$ дэх өдөр боломжтой."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хотын тоо $n$, барих замын тоо $m$, асуулгын тоо $q$ өгөгдөнө. Хотууд $1$-ээс $n$ хүртэл дугаартай. Дараагийн $m$ мөр замуудыг барих дарааллаар өгнө: мөр бүрийн $a$, $b$ нь холбох хоёр хот. Үлдсэн $q$ мөр бүр явах хот $a$, хүрэх хот $b$-г өгнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Асуулга бүрд зорчих боломжтой болох хамгийн эхний өдрийг тусдаа мөрөнд хэвлэ. Бүх замыг бариад ч боломжгүй бол $-1$ хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n,m,q\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 4 3\n1 2\n2 3\n1 3\n2 5\n1 3\n3 4\n3 5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2\n-1\n4\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: New Roads Queries",
+                  "href": "https://cses.fi/problemset/task/2101"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "New Roads Queries",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Byteland starts with $n$ cities and no roads. Each day one new two-way road is built in the given order. For every query, find the first day on which you can travel from city $a$ to city $b$, possibly using several roads. For $a=b$, this is already possible on day $0$."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the numbers of cities $n$, roads $m$, and queries $q$. Cities are numbered from $1$ through $n$. Each of the next $m$ lines gives the endpoints $a$ and $b$ of a road, in construction order. Each of the final $q$ lines gives the departure city $a$ and destination city $b$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each query, print the first possible day, or $-1$ if travel is never possible. Print one answer per line."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n,m,q\\le2\\cdot10^5$, $1\\le a,b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 4 3\n1 2\n2 3\n1 3\n2 5\n1 3\n3 4\n3 5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2\n-1\n4\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: New Roads Queries",
+                      "href": "https://cses.fi/problemset/task/2101"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2101",
+      "sourceSha256": "df8ee11ff723eb9d401cbecb2aaf0217301845e4d5ea5a56f7813af1be0e8851",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2133",
+    "number": 531,
+    "ref": "2133",
+    "title": "Dynamic Connectivity",
+    "source_url": "https://cses.fi/problemset/task/2133",
+    "source_html_sha256": "82837f073b275ea61b5a0238307b9e9b606e82d8446a45240413d1fbd4746260",
+    "statement": {
+      "id": "statement-cses-2133",
+      "levelKey": "beginner",
+      "order": 531,
+      "category": "Problem statement",
+      "title": "Графын өөрчлөгдөх холбоост байдал",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ орой, $m$ ирмэгтэй чиглэлгүй граф өгөгдөнө. Үйл явдал бүрд нэг ирмэг нэмэх эсвэл хасна. Ирмэггүй дан орой ч өөрийн холбоост бүрэлдэхүүн болно. Эхний графын болон үйл явдал бүрийн дараах холбоост бүрэлдэхүүн хэсгийн тоог ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд оройн тоо $n$, анхны ирмэгийн тоо $m$, үйл явдлын тоо $k$ өгөгдөнө. Дараагийн $m$ мөр бүрд нэг ирмэгийн үзүүр болох $a$, $b$ байна. Нэг хос оройн хооронд нэгээс олон ирмэг байхгүй. Үлдсэн $k$ мөр бүр $t,a,b$ гэсэн гурван бүхэл тоотой. $t=1$ бол $a$, $b$-ийн хооронд ирмэг нэмнэ, $t=2$ бол тэр ирмэгийг хасна. Байхгүй ирмэгийг зөвхөн нэмэх, байгаа ирмэгийг зөвхөн хасах үйлдэл өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Нэг мөрөнд $k+1$ бүхэл тоог зайгаар тусгаарлан хэвлэ. Эхнийх нь өөрчлөлтийн өмнөх бүрэлдэхүүн хэсгийн тоо, үлдсэн нь үйл явдал бүрийн дараах тоо байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$2\\le n\\le10^5$, $1\\le m,k\\le10^5$, $1\\le a,b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 3 3\n1 4\n2 3\n3 5\n1 2 5\n2 3 5\n1 1 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2 2 2 1\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Dynamic Connectivity",
+                  "href": "https://cses.fi/problemset/task/2133"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Dynamic Connectivity",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "An undirected graph starts with $n$ vertices and $m$ edges. Every event adds or removes one edge. Even an isolated vertex forms a connected component of its own. Find the component count before any events and after each event."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the vertex count $n$, initial edge count $m$ and event count $k$. Each of the next $m$ lines gives the endpoints $a$ and $b$ of an edge. At most one edge is present between any pair. The final $k$ lines each give $t,a,b$. If $t=1$, add the edge between $a$ and $b$; if $t=2$, remove it. An added edge is absent immediately before that event, and a removed edge is present."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print $k+1$ integers on one line, separated by spaces: the initial component count, followed by the count after each event in order."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$2\\le n\\le10^5$, $1\\le m,k\\le10^5$, $1\\le a,b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 3 3\n1 4\n2 3\n3 5\n1 2 5\n2 3 5\n1 1 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2 2 2 1\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Dynamic Connectivity",
+                      "href": "https://cses.fi/problemset/task/2133"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2133",
+      "sourceSha256": "82837f073b275ea61b5a0238307b9e9b606e82d8446a45240413d1fbd4746260",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2121",
+    "number": 532,
+    "ref": "2121",
+    "title": "Parcel Delivery",
+    "source_url": "https://cses.fi/problemset/task/2121",
+    "source_html_sha256": "4750649fdb5d7a078c1b7c69ebd414df9f90876ce1eb4ec031c0356aef6872f1",
+    "statement": {
+      "id": "statement-cses-2121",
+      "levelKey": "beginner",
+      "order": 532,
+      "category": "Problem statement",
+      "title": "Илгээмж хүргэх",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Сюрьяля хотоос Лехмяля хот руу яг $k$ илгээмж хүргэх хэрэгтэй. Чиглэлтэй тээврийн холбоос бүрээр явуулж болох илгээмжийн дээд тоо болон нэг илгээмжийн үнэ өгөгдөнө. Нэг илгээмж хэд хэдэн холбоос дамжиж болох бөгөөд явсан холбоос бүрийн төлбөрийг төлнө. Бүх илгээмжийн хувьд холбоос бүрийн багтаамжийг хэтрүүлэлгүйгээр нийт зардлыг хамгийн бага байлга."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хотын тоо $n$, тээврийн холбоосын тоо $m$, илгээмжийн тоо $k$ өгөгдөнө. Хотууд $1$-ээс $n$ хүртэл дугаартай: Сюрьяля нь $1$, Лехмяля нь $n$. Дараагийн $m$ мөр бүрийн $a,b,r,c$ нь $a$-аас $b$ рүү чиглэсэн, ихдээ $r$ илгээмж тээвэрлэх, нэг илгээмж нь $c$ үнэтэй холбоосыг заана."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Бүх $k$ илгээмжийг хүргэх хамгийн бага нийт зардлыг нэг бүхэл тоогоор хэвлэ. Боломжгүй бол $-1$ хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$2\\le n\\le500$, $1\\le m\\le1000$, $1\\le k\\le100$, $1\\le a,b\\le n$, $1\\le r,c\\le1000$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4 5 3\n1 2 5 100\n1 3 10 50\n1 4 7 500\n2 4 8 350\n3 4 2 100\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "750\n"
+            },
+            {
+              "type": "p",
+              "text": "Нэг илгээмж $1\\rightarrow2\\rightarrow4$ замаар явж $1\\cdot450=450$ үнэтэй. Хоёр илгээмж $1\\rightarrow3\\rightarrow4$ замаар явж $2\\cdot150=300$ үнэтэй."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Parcel Delivery",
+                  "href": "https://cses.fi/problemset/task/2121"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Parcel Delivery",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Send exactly $k$ parcels from Syrjälä to Lehmälä. Each directed transport link has a parcel limit and a price per parcel. A parcel may use several links and incurs the price of each link it uses. Minimize the total price while respecting each link’s capacity across all parcels."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the numbers of cities $n$, links $m$, and parcels $k$. Cities are numbered from $1$ to $n$: Syrjälä is $1$ and Lehmälä is $n$. Each of the next $m$ lines is $a,b,r,c$, specifying a link from $a$ to $b$ that can carry at most $r$ parcels for $c$ per parcel."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the minimum total cost of delivering all $k$ parcels. If that is impossible, print $-1$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$2\\le n\\le500$, $1\\le m\\le1000$, $1\\le k\\le100$, $1\\le a,b\\le n$, $1\\le r,c\\le1000$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4 5 3\n1 2 5 100\n1 3 10 50\n1 4 7 500\n2 4 8 350\n3 4 2 100\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "750\n"
+                },
+                {
+                  "type": "p",
+                  "text": "One parcel follows $1\\rightarrow2\\rightarrow4$ for $1\\cdot450=450$. Two follow $1\\rightarrow3\\rightarrow4$ for $2\\cdot150=300$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Parcel Delivery",
+                      "href": "https://cses.fi/problemset/task/2121"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2121",
+      "sourceSha256": "4750649fdb5d7a078c1b7c69ebd414df9f90876ce1eb4ec031c0356aef6872f1",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2129",
+    "number": 533,
+    "ref": "2129",
+    "title": "Task Assignment",
+    "source_url": "https://cses.fi/problemset/task/2129",
+    "source_html_sha256": "7e306041743c89597db1a42f4b87f58567771a84d3383bf347cefa60cc0aec74",
+    "statement": {
+      "id": "statement-cses-2129",
+      "levelKey": "beginner",
+      "order": 533,
+      "category": "Problem statement",
+      "title": "Ажил үүрэг хуваарилах",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ ажилтан, гүйцэтгэх $n$ даалгавар байна. Ажилтан бүрд яг нэг даалгавар оноож, даалгавар бүрийг яг нэг ажилтнаар гүйцэтгүүлнэ. Ажилтан бүр даалгавар тус бүрийг гүйцэтгэхэд гарах зардал өгөгдсөн. Хамгийн бага нийт зардал болон түүнд хүрэх нэг хуваарилалтыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд ажилтан ба даалгаврын тоо $n$ өгөгдөнө. Дараагийн $n$ мөр бүрд $n$ бүхэл тоо байна. $i$-р мөрийн $c_{i1},c_{i2},\\ldots,c_{in}$ нь $i$-р ажилтанд даалгавар бүрийг оноох зардал."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд хамгийн бага нийт зардлыг хэвлэ. Дараагийн $n$ мөр бүрд $a$, $b$ гэсэн хоёр бүхэл тоогоор $a$-р ажилтанд $b$-р даалгаврыг оноосныг бич. Хамгийн бага зардалтай хуваарилалт олон байвал дурын нэгийг хэвлэж болно."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le200$, $1\\le c_{ij}\\le1000$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n17 8 16 9\n7 15 12 19\n6 9 10 11\n14 7 13 10\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "33\n1 4\n2 1\n3 3\n4 2\n"
+            },
+            {
+              "type": "p",
+              "text": "Ажилтнуудад дугаарынх нь дарааллаар $4$, $1$, $3$, $2$ дугаар даалгаврыг онооно. Нийт зардал $9+7+10+7=33$."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Task Assignment",
+                  "href": "https://cses.fi/problemset/task/2129"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Task Assignment",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Assign $n$ tasks to $n$ employees so each employee gets exactly one task and each task goes to exactly one employee. The cost of assigning any task to any employee is known. Find the minimum total cost and one assignment that achieves it."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the common number $n$ of employees and tasks. Each of the next $n$ lines contains $n$ integers. Row $i$ gives $c_{i1},c_{i2},\\ldots,c_{in}$, the costs of assigning each task to employee $i$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the minimum total cost first. Then print $n$ lines with two integers $a$ and $b$ each, meaning employee $a$ is assigned task $b$. Any minimum-cost assignment is accepted."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le200$, $1\\le c_{ij}\\le1000$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n17 8 16 9\n7 15 12 19\n6 9 10 11\n14 7 13 10\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "33\n1 4\n2 1\n3 3\n4 2\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Employees $1$ through $4$ take tasks $4$, $1$, $3$, and $2$, respectively. The total is $9+7+10+7=33$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Task Assignment",
+                      "href": "https://cses.fi/problemset/task/2129"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2129",
+      "sourceSha256": "7e306041743c89597db1a42f4b87f58567771a84d3383bf347cefa60cc0aec74",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2130",
+    "number": 534,
+    "ref": "2130",
+    "title": "Distinct Routes II",
+    "source_url": "https://cses.fi/problemset/task/2130",
+    "source_html_sha256": "da956caca5029eef9390753a83c7b9e9eb236548df544ecd06baa1045d49c76b",
+    "statement": {
+      "id": "statement-cses-2130",
+      "levelKey": "beginner",
+      "order": 534,
+      "category": "Problem statement",
+      "title": "Ирмэг давтахгүй замууд II",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Өрөөнүүдийг нэг чиглэлийн телепортерууд холбодог. Өдөр бүр $1$ дугаар өрөөнөөс эхэлж $n$ дугаар өрөөнд хүрнэ. Телепортер бүрийг бүх тоглоомын турш хамгийн ихдээ нэг удаа ашиглаж болно; өмнөх өдөр ашигласныг дахин ашиглахгүй. Ашигласан телепортер бүрд нэг зоос төлнө. Яг $k$ өдөр тоглоход төлөх хамгийн бага зоосны тоо болон тийм маршрутуудыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд өрөөний тоо $n$, телепортерын тоо $m$, тоглох өдрийн тоо $k$ өгөгдөнө. Өрөөнүүд $1$-ээс $n$ хүртэл дугаартай. Дараагийн $m$ мөр бүрийн $a$, $b$ нь $a$-аас $b$ руу чиглэсэн телепортерыг заана. Ижил эхлэл ба төгсгөлтэй хоёр телепортер байхгүй."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Боломжтой бол эхний мөрөнд төлөх хамгийн бага нийт зоосны тоог хэвлэ. Дараа нь $k$ маршрутыг хэвлэ. Маршрут бүрийн хувьд эхлээд замд орох өрөөний тоог, дараагийн мөрөнд $1$-ээс $n$ хүрэхдээ орох өрөөнүүдийн дугаарыг дарааллаар нь бич. Дурын оновчтой шийд хэвлэж болно. Яг $k$ өдөр тоглож болохгүй бол зөвхөн $-1$ хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$2\\le n\\le500$, $1\\le m\\le1000$, $1\\le k\\le n-1$, $1\\le a,b\\le n$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 10 2\n1 2\n1 3\n2 5\n2 4\n3 5 \n3 6\n4 8\n5 8\n6 7 \n7 8\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "6\n4\n1 2 4 8 \n4\n1 3 5 8 \n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Distinct Routes II",
+                  "href": "https://cses.fi/problemset/task/2130"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Distinct Routes II",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Each day of the game starts in room $1$ and must end in room $n$, using directed teleporters. You may use a teleporter at most once over the entire game, not once per day. Each use costs one coin. Find the minimum total coins and routes that let you play for exactly $k$ days."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the room count $n$, teleporter count $m$, and number of days $k$. Rooms are numbered from $1$ through $n$. Each of the next $m$ lines gives $a$ and $b$, specifying a teleporter from $a$ to $b$. No two teleporters have the same ordered pair of endpoints."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "If possible, print the minimum total coins, then describe $k$ routes. For each route, print the number of rooms on it, then the room labels on the next line in travel order, starting with $1$ and ending with $n$. Any optimal solution is accepted. If $k$ days cannot be completed, print only $-1$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$2\\le n\\le500$, $1\\le m\\le1000$, $1\\le k\\le n-1$, $1\\le a,b\\le n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 10 2\n1 2\n1 3\n2 5\n2 4\n3 5 \n3 6\n4 8\n5 8\n6 7 \n7 8\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "6\n4\n1 2 4 8 \n4\n1 3 5 8 \n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Distinct Routes II",
+                      "href": "https://cses.fi/problemset/task/2130"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2130",
+      "sourceSha256": "da956caca5029eef9390753a83c7b9e9eb236548df544ecd06baa1045d49c76b",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
