@@ -1,0 +1,1724 @@
+[
+  {
+    "id": "cses-3190",
+    "number": 619,
+    "ref": "3190",
+    "title": "Distinct Values Splits",
+    "source_url": "https://cses.fi/problemset/task/3190",
+    "source_html_sha256": "e089e18b2adf6f8af9aeddbf10d2b036bc3a2343ff45c2caf0b8bc2dfd58e382",
+    "statement": {
+      "id": "statement-cses-3190",
+      "levelKey": "beginner",
+      "order": 619,
+      "category": "Problem statement",
+      "title": "Ялгаатай утгатай хэсгүүдэд хуваах",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ бүхэл тоотой массивыг залгаа, хоосон биш хэсгүүдэд хуваа. Хэсэг бүрийн дотор утга давхцах ёсгүй. Өөр өөр хэсэгт ижил утга байж болно. Бүх элементийг өгсөн дарааллаар хамарсан ийм хуваалтын тоог ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$ байна. Дараагийн мөрөнд массивын $x_1,x_2,\\ldots,x_n$ бүхэл тоо байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хуваалтын тоог $10^9+7$-д хуваасан үлдэгдлийг нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n1 2 1 3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "6\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: Дараах зургаан хуваалт нөхцөлийг хангана."
+            },
+            {
+              "type": "list",
+              "items": [
+                "$[1], [2], [1], [3]$",
+                "$[1], [2], [1, 3]$",
+                "$[1], [2, 1], [3]$",
+                "$[1], [2, 1, 3]$",
+                "$[1, 2], [1], [3]$",
+                "$[1, 2], [1, 3]$"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Distinct Values Splits",
+                  "href": "https://cses.fi/problemset/task/3190"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Distinct Values Splits",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Split an array of $n$ integers into nonempty contiguous segments with no repeated value within any segment. Different segments may contain the same value. Count the splits that cover the entire array in its original order."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$. The second line contains the integers $x_1,x_2,\\ldots,x_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one integer: the number of splits modulo $10^9+7$."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n1 2 1 3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "6\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: These six splits meet the condition."
+                },
+                {
+                  "type": "list",
+                  "items": [
+                    "$[1], [2], [1], [3]$",
+                    "$[1], [2], [1, 3]$",
+                    "$[1], [2, 1], [3]$",
+                    "$[1], [2, 1, 3]$",
+                    "$[1, 2], [1], [3]$",
+                    "$[1, 2], [1, 3]$"
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Distinct Values Splits",
+                      "href": "https://cses.fi/problemset/task/3190"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3190",
+      "sourceSha256": "e089e18b2adf6f8af9aeddbf10d2b036bc3a2343ff45c2caf0b8bc2dfd58e382",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1670",
+    "number": 620,
+    "ref": "1670",
+    "title": "Swap Game",
+    "source_url": "https://cses.fi/problemset/task/1670",
+    "source_html_sha256": "e617f3c39c0200352f8aaade31e03e7476f13958192dd0e7ea521e6389fc5c1b",
+    "statement": {
+      "id": "statement-cses-1670",
+      "levelKey": "beginner",
+      "order": 620,
+      "category": "Problem statement",
+      "title": "Нүдний утга солих тоглоом",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$3\\times3$ хүснэгтэд $1$-ээс $9$ хүртэлх тоонууд байрласан. Нэг үйлдлээр нэг мөр эсвэл нэг баганад зэргэлдээ байгаа хоёр нүдний утгыг сольж болно. Диагоналиар зэргэлдээ нүднүүдийг ингэж сольж болохгүй. Доор үзүүлсэн байрлалд хүрэх хамгийн цөөн солилцоог ол."
+            },
+            {
+              "type": "diagram",
+              "kind": "array",
+              "rows": [
+                [
+                  "1",
+                  "2",
+                  "3"
+                ],
+                [
+                  "4",
+                  "5",
+                  "6"
+                ],
+                [
+                  "7",
+                  "8",
+                  "9"
+                ]
+              ],
+              "caption": "Зорилтот байрлал"
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт гурван мөртэй бөгөөд мөр бүрд гурван бүхэл тоо байна. Энэ нь хүснэгтийн анхны байрлал."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хүссэн байрлалд хүрэхэд шаардлагатай солилцооны хамгийн бага тоог нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хүснэгт $3\\times3$ хэмжээтэй. $1,2,\\ldots,9$ тоо бүр яг нэг удаа орно."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2 1 3\n7 5 9\n8 4 6\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "4\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Swap Game",
+                  "href": "https://cses.fi/problemset/task/1670"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Эхийн матрицыг нүдээр унших хүснэгт болгон дүрслэв. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Swap Game",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A $3\\times3$ grid contains the numbers $1$ through $9$. One move swaps the values in two squares sharing a side, horizontally or vertically. Diagonally adjacent squares cannot be swapped in one move. Find the fewest swaps needed to reach the target shown below."
+                },
+                {
+                  "type": "diagram",
+                  "kind": "array",
+                  "rows": [
+                    [
+                      "1",
+                      "2",
+                      "3"
+                    ],
+                    [
+                      "4",
+                      "5",
+                      "6"
+                    ],
+                    [
+                      "7",
+                      "8",
+                      "9"
+                    ]
+                  ],
+                  "caption": "Target grid"
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The input gives the initial grid in three lines of three integers each."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one integer: the minimum number of swaps needed to reach the target."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The grid is $3\\times3$ and contains each of $1,2,\\ldots,9$ exactly once."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2 1 3\n7 5 9\n8 4 6\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "4\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Swap Game",
+                      "href": "https://cses.fi/problemset/task/1670"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. The original matrix was redrawn as an accessible grid. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1670",
+      "sourceSha256": "e617f3c39c0200352f8aaade31e03e7476f13958192dd0e7ea521e6389fc5c1b",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. The official inline source matrix is presented as a native array diagram."
+    }
+  },
+  {
+    "id": "cses-3175",
+    "number": 621,
+    "ref": "3175",
+    "title": "Beautiful Permutation II",
+    "source_url": "https://cses.fi/problemset/task/3175",
+    "source_html_sha256": "3262363b1145c44b1e4443d0a113e3c5143928bc02d139de21402309b0adec9e",
+    "statement": {
+      "id": "statement-cses-3175",
+      "levelKey": "beginner",
+      "order": 621,
+      "category": "Problem statement",
+      "title": "Гоё сэлгэмэл II",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1,2,\\ldots,n$ тоонуудын сэлгэмэлд зэргэлдээ ямар ч хоёр утгын ялгаврын абсолют утга $1$ биш бол түүнийг гоё гэнэ. Ийм сэлгэмлүүдээс толь бичгийн дарааллаар хамгийн багыг байгуул. Сэлгэмлүүдийг харьцуулахад анх ялгаатай байрлалд бага тоотой нь өмнө орно."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролтын цорын ганц мөрөнд бүхэл тоо $n$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Боломжтой бол толь бичгийн дарааллаар хамгийн бага гоё сэлгэмлийг хэвлэ. Ийм сэлгэмэл байхгүй бол $\\mathtt{NO\\ SOLUTION}$ гэж хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le10^6$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Жишээ 1"
+            },
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "1 3 5 2 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Жишээ 2"
+            },
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "NO SOLUTION\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Beautiful Permutation II",
+                  "href": "https://cses.fi/problemset/task/3175"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Beautiful Permutation II",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A permutation of $1,2,\\ldots,n$ is beautiful if no two neighboring values differ by $1$ in absolute value. Construct the lexicographically smallest beautiful permutation. To compare two permutations, look at their first differing position; the permutation with the smaller value there comes first."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only input line gives the integer $n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the lexicographically smallest beautiful permutation, or $\\mathtt{NO\\ SOLUTION}$ if none exists."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le10^6$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Example 1"
+                },
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "1 3 5 2 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Example 2"
+                },
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "NO SOLUTION\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Beautiful Permutation II",
+                      "href": "https://cses.fi/problemset/task/3175"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3175",
+      "sourceSha256": "3262363b1145c44b1e4443d0a113e3c5143928bc02d139de21402309b0adec9e",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-2422",
+    "number": 622,
+    "ref": "2422",
+    "title": "Multiplication Table",
+    "source_url": "https://cses.fi/problemset/task/2422",
+    "source_html_sha256": "d266ff134efa6ca48cffcffa872f9aaae5eb07fc8ece95d869aa5dd8b54f4255",
+    "statement": {
+      "id": "statement-cses-2422",
+      "levelKey": "beginner",
+      "order": 622,
+      "category": "Problem statement",
+      "title": "Үржүүлэхийн хүснэгтийн медиан",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ сондгой тоо байг. $n\\times n$ үржүүлэхийн хүснэгтийн $i$-р мөр, $j$-р баганад $ij$ байна. Бүх $n^2$ утгыг давхардлыг нь хэвээр үлдээн багаас их рүү эрэмбэл. Үүссэн дарааллын голын утгыг ол."
+            },
+            {
+              "type": "diagram",
+              "kind": "array",
+              "rows": [
+                [
+                  "1",
+                  "2",
+                  "3"
+                ],
+                [
+                  "2",
+                  "4",
+                  "6"
+                ],
+                [
+                  "3",
+                  "6",
+                  "9"
+                ]
+              ],
+              "caption": "3 × 3 үржүүлэхийн хүснэгт"
+            },
+            {
+              "type": "p",
+              "text": "Эдгээрийг эрэмбэлбэл $[1,2,2,3,3,4,6,6,9]$ болно. Голын утга нь $3$."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролтын цорын ганц мөрөнд сондгой бүхэл тоо $n$ өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эрэмбэлсэн утгуудын голын утгыг нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n<10^6$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Multiplication Table",
+                  "href": "https://cses.fi/problemset/task/2422"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Эхийн матрицыг нүдээр унших хүснэгт болгон дүрслэв. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Multiplication Table",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Let $n$ be odd. Entry $(i,j)$ of an $n\\times n$ multiplication table is $ij$. Sort all $n^2$ entries from smallest to largest, keeping duplicates, and find the middle value."
+                },
+                {
+                  "type": "diagram",
+                  "kind": "array",
+                  "rows": [
+                    [
+                      "1",
+                      "2",
+                      "3"
+                    ],
+                    [
+                      "2",
+                      "4",
+                      "6"
+                    ],
+                    [
+                      "3",
+                      "6",
+                      "9"
+                    ]
+                  ],
+                  "caption": "Multiplication table with three rows and columns"
+                },
+                {
+                  "type": "p",
+                  "text": "Sorting the entries gives $[1,2,2,3,3,4,6,6,9]$. The middle value is $3$."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The only input line gives the odd integer $n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one integer: the middle entry of the sorted values."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n<10^6$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Multiplication Table",
+                      "href": "https://cses.fi/problemset/task/2422"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. The original matrix was redrawn as an accessible grid. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/2422",
+      "sourceSha256": "d266ff134efa6ca48cffcffa872f9aaae5eb07fc8ece95d869aa5dd8b54f4255",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged. The official inline source matrix is presented as a native array diagram."
+    }
+  },
+  {
+    "id": "cses-3151",
+    "number": 623,
+    "ref": "3151",
+    "title": "Bubble Sort Rounds I",
+    "source_url": "https://cses.fi/problemset/task/3151",
+    "source_html_sha256": "1ab885c840892536f94b44f26a12fdd4b8301fb19961bb0b87d5d9e8c4b396ee",
+    "statement": {
+      "id": "statement-cses-3151",
+      "levelKey": "beginner",
+      "order": 623,
+      "category": "Problem statement",
+      "title": "Bubble sort-ын тойролтын тоо I",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Bubble sort-ын нэг тойролт нь массивыг зүүнээс баруун тийш гүйлгэж, зэргэлдээ хос бүрийг шалгах үйлдэл. Тухайн агшинд зүүн утга баруун утгаасаа их байвал хоёрыг солино. Дараагийн хосыг шалгахдаа солилцооны дараах массивыг ашиглана. $n$ бүхэл тоотой массивыг багаас их рүү эрэмбэлэхэд хэдэн тойролт шаардагдахыг ол. Анхнаасаа эрэмбэлэгдсэн бол тойролт хийх шаардлагагүй."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$, дараагийн мөрөнд $x_1,x_2,\\ldots,x_n$ бүхэл тоо өгөгдөнө."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Массив эрэмбэлэгдэхэд шаардагдах тойролтын тоог нэг бүхэл тоогоор хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5\n3 2 4 1 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3\n"
+            },
+            {
+              "type": "p",
+              "text": "Тайлбар: Эхний тойролтын дараа $[2,3,1,4,4]$, хоёр дахь тойролтын дараа $[2,1,3,4,4]$, гурав дахь тойролтын дараа $[1,2,3,4,4]$ болно."
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Bubble Sort Rounds I",
+                  "href": "https://cses.fi/problemset/task/3151"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Bubble Sort Rounds I",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "On each bubble-sort round, scan the array from left to right. For each adjacent pair, swap the current values if the left value is greater. The next comparison uses the array as updated by earlier swaps in the round. Determine how many rounds it takes to sort the given array of $n$ integers in nondecreasing order. An array that is already sorted needs no rounds."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$. The second line contains the integers $x_1,x_2,\\ldots,x_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print one integer: the number of rounds needed to sort the array."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5\n3 2 4 1 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Explanation: The first round gives $[2,3,1,4,4]$, the second gives $[2,1,3,4,4]$, and the third leaves the array sorted as $[1,2,3,4,4]$."
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Bubble Sort Rounds I",
+                      "href": "https://cses.fi/problemset/task/3151"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3151",
+      "sourceSha256": "1ab885c840892536f94b44f26a12fdd4b8301fb19961bb0b87d5d9e8c4b396ee",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3152",
+    "number": 624,
+    "ref": "3152",
+    "title": "Bubble Sort Rounds II",
+    "source_url": "https://cses.fi/problemset/task/3152",
+    "source_html_sha256": "6098eea66d43454f96db004192a64c320aed214e9a1ce02ddcf299b5fabeaaca",
+    "statement": {
+      "id": "statement-cses-3152",
+      "levelKey": "beginner",
+      "order": 624,
+      "category": "Problem statement",
+      "title": "Bubble sort-ын тойролтын тоо II",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Bubble sort-ын нэг тойролт нь массивыг зүүнээс баруун тийш гүйлгэж, зэргэлдээ хос бүрийг шалгах үйлдэл. Тухайн агшинд зүүн утга баруун утгаасаа их байвал хоёрыг солино. Дараагийн хосыг шалгахдаа солилцооны дараах массивыг ашиглана. $n$ бүхэл тоотой массиваас эхлэн яг $k$ тойролт хийсний дараах массивыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын урт $n$, тойролтын тоо $k$ өгөгдөнө. Дараагийн мөрөнд $x_1,x_2,\\ldots,x_n$ бүхэл тоо байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$k$ тойролтын дараах массивын $n$ утгыг тухайн үеийн дарааллаар хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу хэвлэнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le2\\cdot10^5$, $0\\le k\\le10^9$, $1\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 2\n3 2 4 1 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2 1 3 4 4\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Bubble Sort Rounds II",
+                  "href": "https://cses.fi/problemset/task/3152"
+                },
+                {
+                  "text": " (төслийн албан ёсны холбоо барих хүн: Antti Laaksonen). Erdene Club эх нөхцөлийг англиар шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээний өгөгдлийг өөрчлөөгүй. Энэхүү хоёр хэлний нөхцөл болон түүнд орсон жишээнүүдийг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Bubble Sort Rounds II",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "On each bubble-sort round, scan the array from left to right. For each adjacent pair, swap the current values if the left value is greater. The next comparison uses the array as updated by earlier swaps in the round. Starting with the given array of $n$ integers, determine its contents after exactly $k$ rounds."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$ and round count $k$. The second line contains the integers $x_1,x_2,\\ldots,x_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the $n$ array entries in their resulting order after $k$ rounds."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le2\\cdot10^5$, $0\\le k\\le10^9$, $1\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 2\n3 2 4 1 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2 1 3 4 4\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Bubble Sort Rounds II",
+                      "href": "https://cses.fi/problemset/task/3152"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3152",
+      "sourceSha256": "6098eea66d43454f96db004192a64c320aed214e9a1ce02ddcf299b5fabeaaca",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  }
+]
