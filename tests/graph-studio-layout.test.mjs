@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {graphPoint,settleGraph} from '../graph-studio-layout.js';
+import {graphPoint,settleGraph,createForceLayout} from '../graph-studio-layout.js';
 
 const fixture = (points, links=[])=>({
   nodes:points.map(([x,y],i)=>({id:String(i+1),label:'V'+i,x,y})),
@@ -52,12 +52,12 @@ test('bounds normalized points and finishes at the document limit, including on 
   const start=performance.now();
   for (const [w,h] of [[320,390],[800,480],[0,0]]) {
     const p=settleGraph(g,w,h);
-    assert.ok(p.length===30 && p.every(({x,y})=>x>=5&&x<=95&&y>=5&&y<=95));
+    assert.ok(p.length===30 && p.every(({x,y})=>x>=0&&x<=100&&y>=0&&y<=100));
   }
   assert.ok(performance.now()-start<4000, 'bounded relaxation for maximum 30/100 inputs');
 });
 
-test('gravity preserves all pinned positions during group moves',()=>{
+test('force preserves all pinned positions during group moves',()=>{
   const graph={nodes:[
     {id:'a',label:'A',x:40,y:40},{id:'b',label:'B',x:60,y:60},
     {id:'c',label:'C',x:40,y:40}],edges:[['a','c'],['b','c']]};
@@ -92,4 +92,20 @@ test('BFS tree layout follows the selected root across a cycle, isolates compone
   assert.deepEqual(r,teachingLayout(graph,'tree',0,0,'2'));
   assert.equal(new Set(r.map(p=>p.x+','+p.y)).size,7);
   assert.deepEqual(teachingLayout(fixture([[8,9]]),'tree',1,2),[{x:50,y:50}]);
+});
+
+test('animated force separates vertices frame by frame and follows live 0/100 pins',()=>{
+  const g=fixture([[50,50],[50,50],[50,50],[50,50]],[[1,2],[1,1],[2,1],[2,3],[3,4]]);
+  const a=createForceLayout(g,420,360);
+  const init=a.read(),pins=new Map([['1',{x:0,y:100}]]);
+  for(let i=0;i<8;i++)a.step(pins,.8);
+  const moving=a.read();
+  assert.deepEqual(moving[0],{x:0,y:100});
+  assert.ok(moving.slice(1).some((p,i)=>Math.hypot(p.x-init[i+1].x,p.y-init[i+1].y)>2));
+  const closest=separation(moving,420,360);
+  assert.ok(closest>24, `visible separation before cooling: ${closest.toFixed(1)}px`);
+  pins.set('1',{x:100,y:0});
+  a.step(pins);
+  assert.deepEqual(a.read()[0],{x:100,y:0});
+  assert.deepEqual(g.nodes[0],{id:'1',label:'V0',x:50,y:50});
 });

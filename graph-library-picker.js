@@ -1,4 +1,4 @@
-import {listGraphs,getGraph,graphOptions} from './graph-library.js?v=107';
+import {listGraphs,getGraph,graphOptions} from './graph-library.js?v=108';
 
 function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e;}
 export function openGraphLibraryPicker({client,opener,valid,onChoose}){

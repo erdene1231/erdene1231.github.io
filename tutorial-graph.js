@@ -13,7 +13,7 @@ export function graphControls(root,b,change,validate,repaint) {
  const studio=document.createElement('button');studio.type='button';studio.dataset.openGraphStudio='';studio.textContent='Graph Visualizer Studio';studio.title='Графыг самбар дээр зурж засах';
  const studioError=document.createElement('span');studioError.setAttribute('role','status');root.append(studio,studioError);
  studio.onclick=async()=>{try{
-  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=107');
+  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=108');
   if(!studio.isConnected||studio.disabled)return;
   studioError.textContent='';
   openTutorialGraph(b,next=>{let applied=false;change(()=>{

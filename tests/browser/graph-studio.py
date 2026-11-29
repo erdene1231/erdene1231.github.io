@@ -106,14 +106,17 @@ def standalone(page, base):
     drag(page, lbl, 22, -24)
     assert abs(float(lbl.get_attribute('x')) - before - 22) < 2
 
-    work.get_by_role('button', name='Gravity', exact=True).click()
+    work.get_by_role('button', name='Force', exact=True).click()
+    expect(work).not_to_have_attribute('data-force-running','true')
     before = coordinates(canvas, '5')
     other = coordinates(canvas, '4')
     drag(page, canvas.locator('[data-node="5"] rect'), 34, 22)
+    expect(work).not_to_have_attribute('data-force-running','true')
+    expect(canvas.locator('[data-node="5"]')).to_have_attribute('data-force-fixed','true')
     after = coordinates(canvas, '5')
     assert abs(after[0] - before[0] - 34) < 2 and abs(after[1] - before[1] - 22) < 2
     assert coordinates(canvas, '4') != other
-    work.get_by_role('button', name='Gravity', exact=True).click()
+    work.get_by_role('button', name='Force', exact=True).click()
 
     page.reload()
     expect(canvas.locator('[data-node]')).to_have_count(6)
@@ -143,7 +146,7 @@ def standalone(page, base):
     expect(canvas).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     return ['desktop drag + undo/redo', 'graph construction and styled literal text',
-            'edge weight drag and direction', 'gravity pin from pointer drag',
+            'edge weight drag and direction', 'force pin and neighbour settling after pointer drag',
             'reload persistence and JSON download / invalid import', 'mobile no horizontal overflow']
 
 
@@ -350,13 +353,14 @@ def camera_and_layout(page, base):
     expect(btn('Харагдацыг 100% болгох')).to_have_text('50%')
     canvas.press('0')
     # Bounds from local text and curves must fit on all four sides after fit.
-    box,visible = [el.evaluate("e=>e.getBoundingClientRect().toJSON()") for el in (canvas,world)]
+    box,visible = [el.evaluate("e=>e.getBoundingClientRect().toJSON()") for el in (canvas,world.locator('.gs-figure'))]
     assert visible['x'] >= box['x']+18 and visible['y'] >= box['y']+18, (box,visible,world.get_attribute('transform'))
     assert visible['x']+visible['width'] <= box['x']+box['width']-18
     assert visible['y']+visible['height'] <= box['y']+box['height']-18
     canvas.press('1')
     rel=center(at('0'))
-    assert abs(rel[0]-box['x']-box['width']*.25)<1 and abs(rel[1]-box['y']-box['height']*.38)<1
+    frame=canvas.locator('.gs-coordinate-box').bounding_box()
+    assert abs(rel[0]-frame['x']-frame['width']*.25)<1 and abs(rel[1]-frame['y']-frame['height']*.38)<1
     btn('Тор').click()
     expect(work.locator('.gs-drawing')).to_have_attribute('data-grid','false')
     btn('Торонд тааруулах').click()
@@ -369,8 +373,8 @@ def camera_and_layout(page, base):
     drag(page, at('0'), 20, 12)
     btn('+ Орой').click()
     def world_point(x,y):
-        return world.evaluate("""(el,p)=>{const b=el.ownerSVGElement.getBoundingClientRect();
-          const q=new DOMPoint(b.width*p[0]/100,b.height*p[1]/100).matrixTransform(el.getScreenCTM());return [q.x,q.y];}""",[x,y])
+        return world.evaluate("""(el,p)=>{const {x,y,width,height}=el.querySelector('.gs-coordinate-box').getBBox();
+          const q=new DOMPoint(x+width*p[0]/100,y+height*p[1]/100).matrixTransform(el.getScreenCTM());return [q.x,q.y];}""",[x,y])
     page.mouse.click(*world_point(33.9,16.8))
     added = save_json(page)
     assert (added['nodes'][-1]['x'],added['nodes'][-1]['y'])==(35,15), (added, work.locator('.gs-status').inner_text())
@@ -510,6 +514,67 @@ def touch_navigation(browser,base):
         ctx.close()
 
 
+def coordinate_domain(page, base):
+    page.goto(base+'/graph-studio.html')
+    fixture={'type':'diagram','kind':'graph','nodes':[{'id':'a','label':'Corner vertex','x':0,'y':100},
+      {'id':'b','label':'B','x':100,'y':0}],'edges':[['a','b']]}
+    upload_json(page,fixture)
+    work=page.locator('.gs-workspace')
+    stage=work.locator('.gs-canvas')
+    frame=stage.locator('.gs-coordinate-box')
+    labels=stage.locator('.gs-coordinate-bounds text')
+    expect(labels).to_have_text(['0, 0','100, 0','0, 100','100, 100'])
+    expect(frame).to_be_visible()
+    expect(frame).to_have_css('stroke-dasharray','5px, 3px')
+    assert save_json(page)==fixture
+    screen=stage.bounding_box()
+    a=stage.locator('[data-node="a"] rect')
+    b=stage.locator('[data-node="b"] rect')
+    for node in (a,b):
+        box=node.bounding_box()
+        assert box['x']>=screen['x'] and box['y']>=screen['y']
+        assert box['x']+box['width']<=screen['x']+screen['width']
+        assert box['y']+box['height']<=screen['y']+screen['height']
+    work.get_by_role('button',name='Тор',exact=True).click()
+    expect(frame).to_be_visible()  # Bounds are independent of optional grid.
+    work.get_by_label('Засах элемент',exact=True).select_option('n0')
+    x,y=[work.get_by_label(key,exact=True) for key in ['X','Y']]
+    expect(x).to_have_value('0')
+    expect(y).to_have_value('100')
+    x.fill('100')
+    x.press('Tab')
+    assert save_json(page)['nodes'][0]['x']==100
+    x.fill('100.01')
+    x.press('Tab')
+    expect(x).to_have_value('100')
+    y.fill('0')
+    y.press('Tab')
+    assert save_json(page)['nodes'][0]['y']==0
+    work.get_by_role('button',name='Буцаах',exact=True).click()
+    work.get_by_role('button',name='Буцаах',exact=True).click()
+    assert save_json(page)==fixture
+    drag(page,a,-120,-1800)
+    moved=save_json(page)
+    assert moved['nodes'][0]['x']==0 and moved['nodes'][0]['y']==0
+    work.get_by_role('button',name='Буцаах',exact=True).click()
+    assert save_json(page)==fixture
+    page.reload()
+    expect(frame).to_be_visible()
+    assert save_json(page)==fixture
+    # Reader uses an inset only for diagrams using the newly supported edges.
+    page.goto(base+'/index.html')
+    page.evaluate("""async graph => {
+      const {renderExtendedBlock}=await import('/tutorial-block-renderer.js');
+      const article=document.createElement('article');article.id='reader-fixture';article.style.width='85%';
+      document.body.replaceChildren(article);renderExtendedBlock(graph,article);
+    }""",fixture)
+    node=page.locator('#reader-fixture [data-node-id=a]')
+    expect(node).to_be_visible()
+    assert node.evaluate("""e=>{const r=e.getBoundingClientRect(),c=e.parentElement.getBoundingClientRect();
+       return r.left>=c.left && r.bottom<=c.bottom && r.top>=c.top;}""")
+    return ['Visible 0–100 corner marks independent of grid; exact limits, clamped dragging, unchanged JSON and safe reader inset']
+
+
 def keyboard_history(browser, base):
     page = browser.new_page(accept_downloads=True, viewport={'width':1200,'height':860})
     try:
@@ -614,6 +679,96 @@ def fullscreen_view(browser, base):
     return validated
 
 
+def force_mode(page,base):
+    page.goto(base+'/graph-studio.html')
+    graph={'type':'diagram','kind':'graph','directed':True,
+           'nodes':[{'id':str(i),'label':str(i),'x':x,'y':y}
+                    for i,x,y in [(1,34,32),(3,63,33),(17,38,66),(22,67,63)]],
+           'edges':[['1','3'],['3','17'],['17','22'],['22','1']],
+           'edgeStyles':[{'direction':'both','color':'#d82450','label':'8'}]}
+    upload_json(page,graph)
+    work=page.locator('.gs-workspace')
+    canvas=work.locator('.gs-canvas')
+    at=lambda id_:canvas.locator(f'[data-node="{id_}"]')
+    btn=lambda name:work.get_by_role('button',name=name,exact=True)
+    running=lambda:expect(work).not_to_have_attribute('data-force-running','true',timeout=3000)
+    initial=save_json(page)
+    assert initial==graph
+    page.evaluate("""() => {
+      const key='erdene.graph-studio.v1',native=Storage.prototype.setItem;
+      window.forceWrites=0;window.forceFrames=new Set();
+      Storage.prototype.setItem=function(k,v){
+        if(this===localStorage&&k===key)window.forceWrites++;
+        return native.call(this,k,v);
+      };
+      const world=document.querySelector('.gs-world');
+      new MutationObserver(()=>{
+        if(document.querySelector('[data-force-running="true"]')){
+          const node=world.querySelector('[data-node="1"]');
+          if(node)forceFrames.add(node.getAttribute('transform'));
+        }
+      }).observe(world,{subtree:true,childList:true});
+    }""")
+    btn('Force').click()
+    expect(btn('Force')).to_have_attribute('aria-pressed','true')
+    page.wait_for_function('forceFrames.size>=3')
+    running()
+    assert page.evaluate('forceWrites')==1
+    settled=save_json(page)
+    assert settled['nodes']!=initial['nodes']
+    assert settled['edges']==initial['edges'] and settled['edgeStyles']==initial['edgeStyles']
+    canvas.press('Control+z')
+    assert save_json(page)==initial
+    canvas.press('Control+Shift+z')
+    assert save_json(page)==settled
+
+    at('17').locator('rect').click()
+    expect(at('17')).to_have_attribute('data-force-fixed','true')
+    expect(btn('Байрлал тогтоох')).to_have_attribute('aria-pressed','true')
+    at('1').locator('rect').click(modifiers=['Shift'])
+    expect(canvas.locator('.gs-node.gs-active')).to_have_count(2)
+    expect(at('1')).not_to_have_attribute('data-force-fixed','true')
+    start={i:coordinates(canvas,i) for i in ['1','17','3']}
+    drag(page,at('17').locator('rect'),28,15)
+    running()
+    for i in ['1','17']:
+        x,y=coordinates(canvas,i)
+        assert abs(x-start[i][0]-28)<2 and abs(y-start[i][1]-15)<2
+        expect(at(i)).to_have_attribute('data-force-fixed','true')
+    assert coordinates(canvas,'3')!=start['3']
+    after_drag=save_json(page)
+    assert after_drag['nodes'][0]['id']=='1'
+
+    # Deleting changes document IDs. Each pin follows the *same vertex*.
+    work.get_by_label('Засах элемент',exact=True).select_option('n1')
+    btn('Орой устгах').click()
+    running()
+    expect(at('2')).to_have_attribute('data-force-fixed','true')
+    expect(at('1')).to_have_attribute('data-force-fixed','true')
+    assert save_json(page)['nodes'][1]['x']==after_drag['nodes'][2]['x']
+    canvas.press('Control+z')
+    expect(at('17')).to_have_attribute('data-force-fixed','true')
+    assert save_json(page)==after_drag
+
+    at('17').locator('rect').click() # Simple click unfixes and reheats.
+    expect(at('17')).not_to_have_attribute('data-force-fixed','true')
+    expect(work).to_have_attribute('data-force-running','true')
+    # Export during an animation must freeze the very same snapshot that will
+    # survive reload, rather than saving an out-of-date pre-animation position.
+    unfixed=save_json(page)
+    running()
+    assert save_json(page)==unfixed
+    btn('Force').click()
+    expect(at('1')).not_to_have_attribute('data-force-fixed','true')
+    other=coordinates(canvas,'3')
+    drag(page,at('17').locator('rect'),20,20)
+    assert coordinates(canvas,'3')==other
+    assert not page.evaluate("!!document.querySelector('[data-force-running]')")
+    return ['Force paints multiple live frames, settles once, and undoes/redoes as one change',
+            'Force click pins and unpins, modifier selection does not pin, drag pins its group and moves neighbours',
+            'Force pins follow renumbering and undo, export flushes the displayed preview, manual mode stays still']
+
+
 def main():
     server = http.server.ThreadingHTTPServer(
         ('127.0.0.1', 0), functools.partial(QuietServer, directory=str(REPO)))
@@ -645,6 +800,9 @@ def main():
             cases += touch_navigation(browser,base)
             cases += fullscreen_view(browser,base)
             cases += keyboard_history(browser,base)
+            page.set_viewport_size({'width':1200,'height':860})
+            cases += coordinate_domain(page,base)
+            cases += force_mode(page,base)
             assert not errors, errors
             browser.close()
             print(json.dumps(cases, ensure_ascii=False))

@@ -23,3 +23,18 @@ copied.
 - The release does not implement an animation timeline, reusable visual
   states, external project-file compatibility or animated export. No database
   migration is required for this release.
+
+## Inclusive coordinates and interactive Force
+
+The editor marks the 0–100 coordinate rectangle and its corners independently
+of the optional grid. The gutter keeps a node at an exact bound visible. Graph
+JSON, account saves and tutorial validation accept the same inclusive values.
+
+Force independently adapts the public interaction pattern from the
+[CS Academy Graph Editor](https://csacademy.com/app/graph_editor/): vertices
+repel, incident edges pull together, and the graph is drawn toward the center.
+Click a vertex to pin/unpin it, or drag it and release to pin that position.
+Pins last for the current Force session; turning Force off preserves the
+current positions. The solver reduces collisions and crossings when feasible;
+it does not make nonplanar graphs planar. No CS Academy code or assets are
+included.

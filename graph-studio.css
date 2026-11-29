@@ -129,3 +129,8 @@ html:has(.gs-workspace[data-fullscreen]) {overflow:hidden}
   .gs-workspace[data-fullscreen] .gs-toolbar>.gs-tools:first-child>* {flex:none}
   .gs-workspace[data-fullscreen] .gs-toolbar>.gs-tools:last-child {justify-content:flex-end}
 }
+
+/* The coordinate frame remains visible even when the optional grid is hidden. */
+.gs-coordinate-bounds {pointer-events:none;color:var(--gs-accent)}
+.gs-coordinate-box {fill:none;stroke:currentColor;stroke-opacity:.7;stroke-width:1.5;vector-effect:non-scaling-stroke;stroke-dasharray:5 3}
+.gs-coordinate-bounds text {font:600 11px system-ui,sans-serif;fill:currentColor;paint-order:stroke;stroke:var(--gs-bg);stroke-width:3px;stroke-linejoin:round}
