@@ -1,3 +1,5 @@
+import {translateUI} from './site-i18n.js?v=115';
+const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('groups')));
 import {todayProblemItems,todayTutorialItems,appendActivity,loadOwnerActivity} from './report-activity.js?v=102';
 import {createReportLatex, createReportPdf} from './group-document.js?v=52';
 import {rpc} from './accounts.js?v=52';
@@ -227,7 +229,7 @@ export function setupGroups(ctx) {
     }
     async function memberRole(member, role) {
         if (mutating || !detail?.can_manage) return;
-        if (!confirm(`${personName(member)}: ${role === 'remove' ? 'группээс хасах уу? Өмнөх тэмдэглэл хадгалагдана.' : role === 'admin' ? 'группын админ болгох уу?' : 'гишүүн болгох уу?'}`)) return;
+        if (!confirmUI(`${personName(member)}: ${role === 'remove' ? 'группээс хасах уу? Өмнөх тэмдэглэл хадгалагдана.' : role === 'admin' ? 'группын админ болгох уу?' : 'гишүүн болгох уу?'}`)) return;
         const token = version, id = currentId; mutating = true;
         try {
             await rpc(ctx.client(), 'study_member_role', {p_group_id: id, p_user_id: member.user_id, p_role: role});

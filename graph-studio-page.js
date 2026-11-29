@@ -1,3 +1,4 @@
+import {translateUI} from './site-i18n.js?v=115';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=109';
 import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=112';
 import {deleteGraph,graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=113';
@@ -15,7 +16,7 @@ const comparableName=text=>text.trim().normalize('NFC').toLocaleLowerCase('mn');
 let studio,client,actor=null,epoch=0,version=0,job=null,listTurn=0,listing=false;
 let mode='local',record=null,savedVersion=0;
 const dirty=()=>mode==='account'&&(!record||version!==savedVersion||name.value.trim()!==record.name);
-const mayLeave=()=>{studio?.finishMotion();return !dirty()||window.confirm('Энэ графын хадгалаагүй өөрчлөлтийг орхих уу?');};
+const mayLeave=()=>{studio?.finishMotion();return !dirty()||window.confirm(translateUI('Энэ графын хадгалаагүй өөрчлөлтийг орхих уу?',document.body));};
 function readLocal(){
  try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):sampleGraph();}
  catch{return sampleGraph();}
@@ -136,7 +137,7 @@ name.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposi
 remove.onclick=async()=>{
  if(!actor||job||!record)return;
  const target=record;
- if(!window.confirm('«'+target.name+'» графыг бүрмөсөн устгах уу? Хадгалаагүй засвар алга болно. Хичээлд өмнө нь оруулсан граф өөрчлөгдөхгүй.'))return;
+ if(!window.confirm(translateUI('«'+target.name+'» графыг бүрмөсөн устгах уу? Хадгалаагүй засвар алга болно. Хичээлд өмнө нь оруулсан граф өөрчлөгдөхгүй.',document.body)))return;
  const turn=begin('delete');if(!turn)return;
  msg('Графыг устгаж байна…');
  try{
@@ -170,7 +171,7 @@ $('gs-edge-list-open').onclick=()=>{
   if(job)throw Error('Өмнөх үйлдэл дуусахыг хүлээнэ үү.');
   const doc=readEdgeList();
   if(mode==='local'){
-   if(!window.confirm('Шинэ графыг нээвэл энэ хөтчийн одоогийн ноорог солигдоно. Үргэлжлүүлэх үү?'))return;
+   if(!window.confirm(translateUI('Шинэ графыг нээвэл энэ хөтчийн одоогийн ноорог солигдоно. Үргэлжлүүлэх үү?',document.body)))return;
    studio.replace(doc);
   }else {
    if(!mayLeave())return;

@@ -1,0 +1,104 @@
+"""Actual bilingual navigation, reader and Graph Studio, with synthetic Auth/RPC."""
+import functools, http.server, json, os, threading
+from pathlib import Path
+from playwright.sync_api import expect, sync_playwright
+
+ROOT=Path(__file__).resolve().parents[2]
+tasks=json.loads((ROOT/'problems.json').read_text())['problems'][:3]
+tasks[0]['title']='Хадгалах'   # Literal user content must not become "Save."
+lesson={'id':'locale-lesson','title':'Монгол хичээл', 'summary':'Монгол тайлбар','order':1,'levelKey':'beginner','category':'Суурь',
+        'sections':[{'title':'Монгол хэсэг','blocks':[{'type':'p','text':'Хадгалах'}]}],
+        'translations':{'en':{'title':'English lesson','summary':'English summary',
+                              'sections':[{'title':'English section','blocks':[{'type':'p','text':'Source-authored English'}]}]}}}
+data=json.dumps({'catalog':{'problems':tasks,'knownIds':[x['id'] for x in tasks]},'lessons':[{'body':lesson,'revision':1}]})
+sdk="""export const createClient=()=>({
+ auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange(){}},
+ rpc:async name=>({data:name==='get_catalog'?window.fixture.catalog:name==='get_tutorials'?window.fixture.lessons:name==='is_admin'?false:[]})
+});"""
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*args):pass
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(ROOT)))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+base=f'http://127.0.0.1:{server.server_port}'
+try:
+ with sync_playwright() as pw:
+  browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
+  for width,theme in [(320,'light'),(390,'dark'),(1360,'light'),(1360,'dark')]:
+   context=browser.new_context(viewport={'width':width,'height':900},color_scheme=theme,reduced_motion='reduce')
+   errors=[]
+   def route(r):
+    if '@supabase/supabase-js' in r.request.url:r.fulfill(content_type='text/javascript',body=sdk)
+    elif r.request.url.startswith(base):r.continue_()
+    else:r.abort()
+   context.route('**/*',route)
+   context.add_init_script('window.fixture='+data)
+   def page():
+    p=context.new_page();p.set_default_timeout(8500);p.on('pageerror',lambda e:errors.append(str(e)));return p
+   p=page();p.goto(base+'/#home')
+   choice=p.locator('#site-language')
+   expect(choice).to_have_value('mn')
+   expect(p.locator('.site-nav [data-route=home]')).to_have_text('Нүүр')
+   choice.select_option('en')
+   expect(p.locator('html')).to_have_attribute('lang','en')
+   expect(p.locator('.site-nav [data-route=home]')).to_have_text('Home')
+   expect(p.locator('.site-nav [data-route=library]')).to_have_text('Problems')
+   expect(p.locator('#home-title')).to_have_text('Problems and algorithms')
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+   p.locator('#account').click()
+   auth=p.locator('#auth')
+   secret=p.locator('#password')
+   expect(auth.get_by_text('Password',exact=True)).to_be_visible()
+   secret.fill('unchanged fixture')
+   p.keyboard.press('Escape');expect(auth).to_be_hidden()
+   p.locator('.site-nav [data-route=library]').click()
+   expect(p.locator('#problems .problem')).to_have_count(3)
+   expect(p.locator('#problems .problem h3').filter(has_text='Хадгалах')).to_have_count(1)
+   if not p.locator('#catalog-filter-panel').evaluate('e=>e.open'):p.locator('#catalog-filter-panel > summary').click()
+   expect(p.locator('#search')).to_have_attribute('placeholder','Name, ID, or tag: binary search, grid, dp…')
+   expect(p.locator('#source .facet-trigger')).to_have_text('All sources')
+   p.locator('#search').fill('Хадгалах')
+   expect(p.locator('#results-count')).to_contain_text('1 / 3 problems')
+   choice.select_option('mn')
+   expect(p.locator('#source .facet-trigger')).to_have_text('Бүх эх сурвалж')
+   expect(p.locator('#search')).to_have_value('Хадгалах')
+   expect(p.locator('#results-count')).to_contain_text('1 / 3 бодлого')
+   p.locator('#account').click();expect(secret).to_have_value('unchanged fixture');p.keyboard.press('Escape')
+   choice.select_option('en')
+   p.goto(base+'/#tutorial/locale-lesson')
+   expect(p.locator('#tutorial-title')).to_have_text('English lesson',timeout=15000)
+   expect(p.locator('#tutorial-content')).to_contain_text('Source-authored English')
+   expect(p.locator('html')).to_have_attribute('lang','en')
+   choice.select_option('mn')
+   expect(p.locator('#tutorial-title')).to_have_text('Монгол хичээл')
+   expect(p.locator('#tutorial-content')).to_contain_text('Хадгалах')
+   choice.select_option('en')
+   p.goto(base+'/#plan/advanced')
+   expect(p.locator('.advanced-roadmap h2')).to_have_text('Advanced / IOI training roadmap',timeout=12000)
+   g=page();g.goto(base+'/graph-studio.html')
+   gchoice=g.locator('#site-language');expect(gchoice).to_have_value('en')
+   expect(g.locator('#gs-edge-list')).to_have_text('Edge list')
+   expect(g.locator('.gs-canvas')).to_have_attribute('aria-label','Graph canvas')
+   g.locator('#gs-edge-list').click()
+   g.locator('#gs-edge-list-text').fill('2 1\n1 2')
+   prompts=[]
+   def refuse(d):prompts.append(d.message);d.dismiss()
+   g.once('dialog',refuse)
+   g.locator('#gs-edge-list-open').click()
+   assert len(prompts)==1 and 'draft' in prompts[0], prompts
+   g.locator('#gs-edge-list-close').click()
+   g.locator('[data-node="0"] rect').click()
+   label=g.locator('.gs-inspector input[maxlength="500"]')
+   label.fill('Устгах')
+   expect(g.locator('[data-node="0"] title')).to_have_text('Устгах')
+   gchoice.select_option('mn')
+   expect(g.locator('#gs-edge-list')).to_have_text('Ирмэгийн жагсаалт')
+   expect(choice).to_have_value('mn')
+   expect(g.locator('[data-node="0"] title')).to_have_text('Устгах')
+   g.reload();expect(gchoice).to_have_value('mn')
+   expect(g.locator('[data-node="0"] title')).to_have_text('Устгах')
+   assert not errors,errors
+   print(f'{width} {theme}: persistent site switching, catalog/auth, authored MN/EN, roadmap, cross-tab Graph Studio, preserved drafts: PASS',flush=True)
+   context.close()
+  browser.close()
+finally:
+ server.shutdown();server.server_close()
