@@ -21,3 +21,7 @@ The `dynamic-programming` replacement adapts complete chapter7 (printed65–76):
 ## Handbook diagram redraws, Batch E
 
 [Flows and cuts, Number theory, and Combinatorics](HANDBOOK-DIAGRAM-REDRAW-BATCH-E.md) adapt the visual presentation of examples from printed pages 181–216 of the July 3, 2018 draft. Graph positions and colors, label offsets, and table highlights were adapted for the bilingual native reader; published lesson data and text are unchanged. These adapted figures retain the same author credit and CC BY-NC-SA 4.0 content license above.
+
+## Handbook diagram redraws, Batch F
+
+[Matrices, Probability, and Game theory](HANDBOOK-DIAGRAM-REDRAW-BATCH-F.md) adapt the visual presentation of examples from printed pages 217–241 of the July 3, 2018 draft. Graph coordinates, visual labels' offsets, and colors of selected nodes, edges or table cells were adapted for the bilingual native reader without changing data or text. These adapted figures retain the same author credit and CC BY-NC-SA 4.0 content license above.
