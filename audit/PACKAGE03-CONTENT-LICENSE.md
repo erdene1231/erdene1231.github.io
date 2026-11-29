@@ -25,3 +25,7 @@ The `dynamic-programming` replacement adapts complete chapter7 (printed65–76):
 ## Handbook diagram redraws, Batch F
 
 [Matrices, Probability, and Game theory](HANDBOOK-DIAGRAM-REDRAW-BATCH-F.md) adapt the visual presentation of examples from printed pages 217–241 of the July 3, 2018 draft. Graph coordinates, visual labels' offsets, and colors of selected nodes, edges or table cells were adapted for the bilingual native reader without changing data or text. These adapted figures retain the same author credit and CC BY-NC-SA 4.0 content license above.
+
+## Handbook diagram redraws, Batch G
+
+[Geometry and Sweep line](HANDBOOK-DIAGRAM-REDRAW-BATCH-G.md) adapt the visual presentation of examples from printed pages 265–279 of the July 3, 2018 draft. Colors, coordinates, and geometric guide lines were redrawn for Erdene Club's bilingual native reader. They are schematic illustrations and do not change the actual numeric examples. The figures retain the same author credit and CC BY-NC-SA 4.0 content license above.
