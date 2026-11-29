@@ -17,3 +17,7 @@ The `brute-force` replacement adapts complete chapter 5 (printed pages 47–55),
 The `greedy` replacement adapts full chapter 6 (printed pp.57–64), retaining the five subsection sequence and source examples, with MN/EN wording, native diagram redraws, added correctness arguments and explained bounded C++17 implementations. The same centralized attribution/change/CC BY-NC-SA 4.0 notice covers its adapted narrative/examples; there is no repeated source paragraph inside the lesson.
 
 The `dynamic-programming` replacement adapts complete chapter7 (printed65–76): coin optimisation/counting, LIS, grid paths, knapsack, edit distance and tilings, retaining source data, formulas and explanatory progression. Changes include MN/EN prose, native diagram redraws, complete explained C++17, safety/reconstruction details and a qualified numerical-product demonstration. The same centralized attribution/change/CC BY-NC-SA 4.0 notice covers the adapted narrative/examples.
+
+## Handbook diagram redraws, Batch E
+
+[Flows and cuts, Number theory, and Combinatorics](HANDBOOK-DIAGRAM-REDRAW-BATCH-E.md) adapt the visual presentation of examples from printed pages 181–216 of the July 3, 2018 draft. Graph positions and colors, label offsets, and table highlights were adapted for the bilingual native reader; published lesson data and text are unchanged. These adapted figures retain the same author credit and CC BY-NC-SA 4.0 content license above.
