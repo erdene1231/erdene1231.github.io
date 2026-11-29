@@ -1,0 +1,1513 @@
+[
+  {
+    "id": "cses-3219",
+    "number": 541,
+    "ref": "3219",
+    "title": "Sliding Window Mex",
+    "source_url": "https://cses.fi/problemset/task/3219",
+    "source_html_sha256": "49d61e0d9cdb45bbec93b78947e2e5f7566ecc21be8b35722882e144c5eec785",
+    "statement": {
+      "id": "statement-cses-3219",
+      "levelKey": "beginner",
+      "order": 541,
+      "category": "Problem statement",
+      "title": "Гулсах цонхны mex",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Өгөгдсөн массивын $k$ ширхэг залгаа элементийг агуулсан цонх бүрийн mex-ийг ол. Mex нь тухайн цонхонд огт байхгүй хамгийн бага сөрөг биш бүхэл тоо. Жишээ нь $[3,1,4,3,0,5]$ массивын mex нь $2$."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын хэмжээ $n$, цонхны хэмжээ $k$ өгөгдөнө. Хоёр дахь мөрөнд массивын $x_1,x_2,\\ldots,x_n$ утгууд байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цонхнуудын эхлэх байрлалын зүүнээс баруун тийших дарааллаар $n-k+1$ mex утгыг нэг мөрөнд зайгаар тусгаарлан хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le k\\le n\\le2\\cdot10^5$, $0\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 3\n1 2 1 0 5 1 1 0\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "0 3 2 2 0 2\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Sliding Window Mex",
+                  "href": "https://cses.fi/problemset/task/3219"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Sliding Window Mex",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "For each window of $k$ consecutive entries in the array, find its mex. This is the smallest nonnegative integer that does not occur in that window. For example, the mex of $[3,1,4,3,0,5]$ is $2$."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$ and window size $k$. The second line contains $x_1,x_2,\\ldots,x_n$, the array values."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the $n-k+1$ mex values on one line, separated by spaces, from the leftmost window to the rightmost."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le k\\le n\\le2\\cdot10^5$, $0\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 3\n1 2 1 0 5 1 1 0\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "0 3 2 2 0 2\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Sliding Window Mex",
+                      "href": "https://cses.fi/problemset/task/3219"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3219",
+      "sourceSha256": "49d61e0d9cdb45bbec93b78947e2e5f7566ecc21be8b35722882e144c5eec785",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1076",
+    "number": 542,
+    "ref": "1076",
+    "title": "Sliding Window Median",
+    "source_url": "https://cses.fi/problemset/task/1076",
+    "source_html_sha256": "e87418ef2aca57af6f03bd6268315b318e1a066d6eaf25f88eb8b196a9953f31",
+    "statement": {
+      "id": "statement-cses-1076",
+      "levelKey": "beginner",
+      "order": 542,
+      "category": "Problem statement",
+      "title": "Гулсах цонхны медиан",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Өгөгдсөн массивын $k$ ширхэг залгаа элементийг агуулсан цонх бүрийн медианыг ол. Цонхны утгуудыг өсөхөөр эрэмбэлэхэд голд буй утга нь медиан. $k$ тэгш бол голын хоёр утгын багыг сонгоно; дунджийг авахгүй."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын хэмжээ $n$, цонхны хэмжээ $k$ өгөгдөнө. Хоёр дахь мөрөнд массивын $x_1,x_2,\\ldots,x_n$ утгууд байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цонхнуудын эхлэх байрлалын зүүнээс баруун тийших дарааллаар $n-k+1$ медианыг нэг мөрөнд зайгаар тусгаарлан хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le k\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 3\n2 4 3 5 8 1 2 1\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "3 4 5 5 2 1\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Sliding Window Median",
+                  "href": "https://cses.fi/problemset/task/1076"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Sliding Window Median",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Find the median of every window of $k$ consecutive array entries. For odd $k$, take the middle value after sorting the window. For even $k$, take the smaller of the middle two values, not their average."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$ and window size $k$. The second line contains $x_1,x_2,\\ldots,x_n$, the array values."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the $n-k+1$ medians on one line, separated by spaces, in left-to-right window order."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le k\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 3\n2 4 3 5 8 1 2 1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "3 4 5 5 2 1\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Sliding Window Median",
+                      "href": "https://cses.fi/problemset/task/1076"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1076",
+      "sourceSha256": "e87418ef2aca57af6f03bd6268315b318e1a066d6eaf25f88eb8b196a9953f31",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-1077",
+    "number": 543,
+    "ref": "1077",
+    "title": "Sliding Window Cost",
+    "source_url": "https://cses.fi/problemset/task/1077",
+    "source_html_sha256": "9dcfe551243b8a3d289492ab921e8479c28c9be0d080981987f9c57ae110c057",
+    "statement": {
+      "id": "statement-cses-1077",
+      "levelKey": "beginner",
+      "order": 543,
+      "category": "Problem statement",
+      "title": "Гулсах цонхны өртөг",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$k$ ширхэг залгаа элементийг агуулсан цонх бүрийг тусад нь авч үз. Тухайн цонхны бүх элементийг ижил утгатай болгохын тулд элемент бүрийг өсгөж эсвэл бууруулж болно. Нэг элементийн өртөг нь шинэ ба анхны утгын зөрүүний абсолют утга. Бүх элементийн өртгийг нэмнэ. Цонх бүрийн боломжит хамгийн бага нийт өртгийг ол; нэг цонхны өөрчлөлт бусад цонхны өгөгдөлд нөлөөлөхгүй."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын хэмжээ $n$, цонхны хэмжээ $k$ өгөгдөнө. Хоёр дахь мөрөнд массивын $x_1,x_2,\\ldots,x_n$ утгууд байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цонхнуудын эхлэх байрлалын зүүнээс баруун тийших дарааллаар $n-k+1$ хамгийн бага өртгийг нэг мөрөнд зайгаар тусгаарлан хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le k\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 3\n2 4 3 5 8 1 2 1\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "2 2 5 7 7 1\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Sliding Window Cost",
+                  "href": "https://cses.fi/problemset/task/1077"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Sliding Window Cost",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Consider each window of $k$ consecutive entries independently. You may raise or lower its values so all entries in that window become equal. Changing one value costs the absolute difference between its old value and the common new value. Find the minimum sum of these costs for each window. Changes in one window do not affect any other window."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$ and window size $k$. The second line contains $x_1,x_2,\\ldots,x_n$, the array values."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the $n-k+1$ minimum costs on one line, separated by spaces, in left-to-right window order."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le k\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 3\n2 4 3 5 8 1 2 1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "2 2 5 7 7 1\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Sliding Window Cost",
+                      "href": "https://cses.fi/problemset/task/1077"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/1077",
+      "sourceSha256": "9dcfe551243b8a3d289492ab921e8479c28c9be0d080981987f9c57ae110c057",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3223",
+    "number": 544,
+    "ref": "3223",
+    "title": "Sliding Window Inversions",
+    "source_url": "https://cses.fi/problemset/task/3223",
+    "source_html_sha256": "7cc47e9f40b27513f982ef5d5179c4408e955e70c0d10baa93ab9504cd4a331a",
+    "statement": {
+      "id": "statement-cses-3223",
+      "levelKey": "beginner",
+      "order": 544,
+      "category": "Problem statement",
+      "title": "Гулсах цонхны урвуу хосууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зүүн талын элемент нь баруун талынхаасаа их байвал тэдгээрийн байрлалын хосыг урвуу хос гэнэ. Ижил утгатай хоёр элемент урвуу хос болохгүй. Массивын $k$ ширхэг залгаа элементийг агуулсан цонх бүрд, хоёр байрлал нь хоёулаа тухайн цонхонд багтах урвуу хосын тоог ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд массивын хэмжээ $n$, цонхны хэмжээ $k$ өгөгдөнө. Хоёр дахь мөрөнд массивын $x_1,x_2,\\ldots,x_n$ утгууд байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цонхнуудын эхлэх байрлалын зүүнээс баруун тийших дарааллаар $n-k+1$ урвуу хосын тоог нэг мөрөнд зайгаар тусгаарлан хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le k\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 3\n1 2 3 2 5 2 4 4\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "0 1 1 1 2 0\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Sliding Window Inversions",
+                  "href": "https://cses.fi/problemset/task/3223"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Sliding Window Inversions",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "An inversion is a pair of positions in which the earlier entry is strictly greater than the later entry. Equal values do not form an inversion. For every window of $k$ consecutive entries, count the inversions whose two positions both lie inside that window."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the array length $n$ and window size $k$. The second line contains $x_1,x_2,\\ldots,x_n$, the array values."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the $n-k+1$ inversion counts on one line, separated by spaces, in left-to-right window order."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le k\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 3\n1 2 3 2 5 2 4 4\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "0 1 1 1 2 0\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Sliding Window Inversions",
+                      "href": "https://cses.fi/problemset/task/3223"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3223",
+      "sourceSha256": "7cc47e9f40b27513f982ef5d5179c4408e955e70c0d10baa93ab9504cd4a331a",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3227",
+    "number": 545,
+    "ref": "3227",
+    "title": "Sliding Window Advertisement",
+    "source_url": "https://cses.fi/problemset/task/3227",
+    "source_html_sha256": "24de00f56c10119d8192e3df4033d50b7b5fd173a6f6a484057f4efa50f7a967",
+    "statement": {
+      "id": "statement-cses-3227",
+      "levelKey": "beginner",
+      "order": 545,
+      "category": "Problem statement",
+      "title": "Гулсах цонхны тэгш өнцөгт зар",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хашаа нь тус бүр $1$ нэгжийн өргөнтэй, өөр өөр өндөртэй байж болох $n$ босоо банзнаас тогтоно. $k$ ширхэг залгаа банз бүрийн цонхон дотор хашаанаас илүү гарахгүй тэгш өнцөгт зар өлгөнө. Зарыг цонхны бүх банзаар заавал дамнуулахгүй. Сонгосон залгаа банзууд дээр тэгш өнцөгтийн өндөр тэдгээрийн хамгийн намхан банзнаас өндөргүй байна. Цонх бүрд зарын байж болох хамгийн их талбайг ол."
+            }
+          ]
+        },
+        {
+          "title": "Оролт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд нийт банзны тоо $n$, цонхны банзны тоо $k$ өгөгдөнө. Хоёр дахь мөрөнд банзны өндрүүд $x_1,x_2,\\ldots,x_n$ байна."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт оролтоос уншина."
+            }
+          ]
+        },
+        {
+          "title": "Гаралт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цонхнуудын эхлэх байрлалын зүүнээс баруун тийших дарааллаар $n-k+1$ хамгийн их талбайг нэг мөрөнд зайгаар тусгаарлан хэвлэ."
+            },
+            {
+              "type": "p",
+              "text": "Стандарт гаралт руу бичнэ."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le k\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Оролт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "8 3\n4 1 5 3 3 2 4 1\n"
+            },
+            {
+              "type": "p",
+              "text": "Гаралт:"
+            },
+            {
+              "type": "code",
+              "language": "text",
+              "text": "5 6 9 6 6 4\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Sliding Window Advertisement",
+                  "href": "https://cses.fi/problemset/task/3227"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны жишээг өөрчлөөгүй. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Sliding Window Advertisement",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The fence has $n$ vertical boards of width $1$, with possibly different heights. In every window of $k$ consecutive boards, place a rectangular advertisement entirely within the fence and within the window. The rectangle need not span the whole window. For any stretch of consecutive boards it covers, its height is limited by the shortest of those boards. Find the maximum area for each window."
+                }
+              ]
+            },
+            {
+              "title": "Input",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line gives the numbers of boards $n$ in the fence and $k$ in a window. The second line contains their heights $x_1,x_2,\\ldots,x_n$."
+                },
+                {
+                  "type": "p",
+                  "text": "Read from standard input."
+                }
+              ]
+            },
+            {
+              "title": "Output",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Print the $n-k+1$ maximum areas on one line, separated by spaces, in left-to-right window order."
+                },
+                {
+                  "type": "p",
+                  "text": "Write to standard output."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le k\\le n\\le2\\cdot10^5$, $1\\le x_i\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                }
+              ]
+            },
+            {
+              "title": "Example",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Input:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "8 3\n4 1 5 3 3 2 4 1\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Output:"
+                },
+                {
+                  "type": "code",
+                  "language": "text",
+                  "text": "5 6 9 6 6 4\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Sliding Window Advertisement",
+                      "href": "https://cses.fi/problemset/task/3227"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official samples are unchanged. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3227",
+      "sourceSha256": "24de00f56c10119d8192e3df4033d50b7b5fd173a6f6a484057f4efa50f7a967",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; official samples unchanged."
+    }
+  },
+  {
+    "id": "cses-3112",
+    "number": 546,
+    "ref": "3112",
+    "title": "Hidden Integer",
+    "source_url": "https://cses.fi/problemset/task/3112",
+    "source_html_sha256": "0519befdda6b538e9cf2dfd9112b632956098f23cf37f1925e06f9984d84c03a",
+    "statement": {
+      "id": "statement-cses-3112",
+      "levelKey": "beginner",
+      "order": 546,
+      "category": "Problem statement",
+      "title": "Нууц бүхэл тоо",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Шалгагч $x$ гэсэн нэг бүхэл тоог нуусан. Та $y$ тоо сонгож, $y<x$ эсэхийг асууж болно. Нууц $x$-ийг ол."
+            }
+          ]
+        },
+        {
+          "title": "Харилцах журам",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Энэ нь интерактив бодлого. Таны програм шалгагчтай стандарт оролт, стандарт гаралтаар харилцана. Эхэнд унших өгөгдөл байхгүй; шууд асуултаа хэвлэж болно. $\\mathtt{?}\\ y$ гэж бичээд $y<x$ эсэхийг асууна. Энд $1\\le y\\le10^9$. Шалгагч $y<x$ бол $\\mathtt{YES}$, үгүй бол $\\mathtt{NO}$ гэж хариулна."
+            }
+          ]
+        },
+        {
+          "title": "Эцсийн хариулт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Нууц тоог тогтоосон бол $\\mathtt{!}\\ x$ гэж хэвлээд програмаа шууд дуусга. Асуулт болон эцсийн хариулт бүрийг шинэ мөрийн тэмдэгтээр төгсгөж, мөр бүрийг хэвлэсний дараа гаралтын буферийг заавал сулла."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le x\\le10^9$."
+            },
+            {
+              "type": "p",
+              "text": "Хугацааны хязгаар: 1 секунд. Санах ойн хязгаар: 512 MB."
+            },
+            {
+              "type": "p",
+              "text": "$\\mathtt{?}$ төрлийн асуултыг хамгийн ихдээ $30$ удаа асууж болно."
+            }
+          ]
+        },
+        {
+          "title": "Харилцааны жишээ",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Яригчийн шошгыг уншихад зориулж нэмсэн. Шошгыг хэвлэхгүй."
+            },
+            {
+              "type": "code",
+              "language": "Text",
+              "text": "[program] ? 3\n[grader] YES\n[program] ? 6\n[grader] YES\n[program] ? 7\n[grader] NO\n[program] ! 7\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Эх бодлого: "
+                },
+                {
+                  "text": "CSES Problem Set: Hidden Integer",
+                  "href": "https://cses.fi/problemset/task/3112"
+                },
+                {
+                  "text": " (төслийн холбоо барих хүн: Antti Laaksonen). Erdene Club англи эхийг шинэчлэн найруулж, монголоор хөрвүүлсэн. Албан ёсны харилцааны мөрийг өөрчлөлгүй, яригчийн шошго нэмсэн. Хоёр хэл дээрх нөхцөл болон жишээг "
+                },
+                {
+                  "text": "CC BY-NC-SA 4.0",
+                  "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                },
+                {
+                  "text": " лицензээр түгээж байна. "
+                },
+                {
+                  "text": "CSES-ийн лицензийн мэдэгдэл",
+                  "href": "https://cses.fi/problemset/text/2433"
+                },
+                {
+                  "text": "."
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Hidden Integer",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The grader has a hidden integer $x$. You may choose a number $y$ and ask whether $y<x$. Determine $x$."
+                }
+              ]
+            },
+            {
+              "title": "Interaction",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "This is an interactive task. Your program communicates with the grader using standard input and output. There is no initial value to read; you can ask a question immediately. Print $\\mathtt{?}\\ y$ to ask whether $y<x$, with $1\\le y\\le10^9$. The grader replies $\\mathtt{YES}$ if $y<x$ and $\\mathtt{NO}$ otherwise."
+                }
+              ]
+            },
+            {
+              "title": "Final answer",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "When you know the hidden integer, print $\\mathtt{!}\\ x$ and terminate your program. End every printed question or answer with a newline and flush the output after printing each line."
+                }
+              ]
+            },
+            {
+              "title": "Constraints",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le x\\le10^9$."
+                },
+                {
+                  "type": "p",
+                  "text": "Time limit: 1 second. Memory limit: 512 MB."
+                },
+                {
+                  "type": "p",
+                  "text": "You may ask at most $30$ questions of type $\\mathtt{?}$."
+                }
+              ]
+            },
+            {
+              "title": "Recorded interaction",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Speaker labels are for reading only. Do not print them."
+                },
+                {
+                  "type": "code",
+                  "language": "Text",
+                  "text": "[program] ? 3\n[grader] YES\n[program] ? 6\n[grader] YES\n[program] ? 7\n[grader] NO\n[program] ! 7\n"
+                }
+              ]
+            },
+            {
+              "title": "Source and license",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Original: "
+                    },
+                    {
+                      "text": "CSES Problem Set: Hidden Integer",
+                      "href": "https://cses.fi/problemset/task/3112"
+                    },
+                    {
+                      "text": " (listed project contact: Antti Laaksonen). Erdene Club rephrased the English statement and translated it into Mongolian. The official dialogue is unchanged apart from added speaker labels. This bilingual adaptation and its examples are provided under "
+                    },
+                    {
+                      "text": "CC BY-NC-SA 4.0",
+                      "href": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+                    },
+                    {
+                      "text": ". "
+                    },
+                    {
+                      "text": "CSES license notice",
+                      "href": "https://cses.fi/problemset/text/2433"
+                    },
+                    {
+                      "text": "."
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "exampleMode": "protocol-v1"
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://cses.fi/problemset/task/3112",
+      "sourceSha256": "0519befdda6b538e9cf2dfd9112b632956098f23cf37f1925e06f9984d84c03a",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://cses.fi/problemset/text/2433",
+      "reviewedAt": "2026-11-29",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      },
+      "license": "CC BY-NC-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "rightsReferenceSha256": "d227d1ee08cff3050b6fc340fe1cad7a6c90f14d98787014916188cfc21aabd8",
+      "creatorCredit": "CSES Problem Set",
+      "projectContact": "Antti Laaksonen",
+      "adaptation": "English rephrasing and Mongolian translation by Erdene Club; original dialogue preserved with speaker labels added for readability."
+    }
+  }
+]
