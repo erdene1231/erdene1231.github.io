@@ -1,4 +1,4 @@
-import {siteLanguage,onSiteLanguage} from './site-i18n.js?v=120';
+import {siteLanguage,onSiteLanguage} from './site-i18n.js?v=121';
 import {ratingColumns,highestSolvedProblem,averageSolvedRating,weeklyTutorialActivity,activityWindow} from './profile-progress.js?v=120';
 import {readState,tutorialActivity,sectionActivity} from './tutorial-activity.js?v=118';
 import {priorityLevel,priorityLabel} from './priority.js?v=52';
@@ -6,7 +6,7 @@ import {CHECKS,canonicalKey,problemIndex,planProblemDays,resolvePractice,tutoria
 import {createLearningStore} from './learning-store.js?v=87';
 import {ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {avatarUrl} from './accounts.js?v=52';
-import {typeset,drawArticle} from './tutorials.js?v=120';
+import {typeset,drawArticle} from './tutorials.js?v=121';
 import {view} from './tutorial-model.js?v=112';
 import {renderAdvancedRoadmap,roadmapNavigation} from './advanced-roadmap.js?v=114';
 const $=id=>document.getElementById(id);
@@ -185,11 +185,18 @@ export async function setupLearning(ctx) {
    if(!range.selectedYear)bounds.textContent+=' · Ирэх 30 хоног багтсан';
    grid.setAttribute('role','group');grid.setAttribute('aria-label','Өдөр бүрийн анх бодсон бодлогын тоо, Улаанбаатарын цагаар');
    grid.setAttribute('aria-description','Сумтай товчоор өдөр, долоо хоногоор шилжинэ. Home болон End нь харагдаж буй хугацааны эхлэл, төгсгөлд очно.');
+   const startOffset=(new Date(range.start+'T12:00:00Z').getUTCDay()+6)%7;
+   const weeks=Math.ceil((startOffset+range.days.length)/7);
+   grid.style.setProperty('--activity-weeks',weeks);
+   const months=[];
    const todayIndex=range.days.findIndex(day=>day.date===today);
    let active=todayIndex===-1?range.days.length-1:todayIndex;
    const details=el('p',dateLabel(range.days[active]),'activity-date');details.setAttribute('role','status');
    const cells=range.days.map((day,i)=>{
+    const index=startOffset+i,column=2+Math.floor(index/7),row=2+index%7;
     const cell=el('span',undefined,'activity-cell intensity-'+intensity(day.count));
+    cell.style.gridColumn=String(column);cell.style.gridRow=String(row);
+    if(i===0||day.date.endsWith('-01'))months.push({month:day.date.slice(0,7),column});
     cell.dataset.date=day.date;cell.dataset.solved=String(day.count);
     if(day.future)cell.classList.add('activity-future');
     if(day.date===today){cell.dataset.today='';cell.setAttribute('aria-current','date');}
@@ -207,8 +214,17 @@ export async function setupLearning(ctx) {
     if(delta===undefined&&e.key!=='Home'&&e.key!=='End')return;
     e.preventDefault();selectDay(e.key==='Home'?0:e.key==='End'?cells.length-1:active+delta,true);
    });
-   for(let day=monday(range.start);day<range.start;day=addDays(day,1)){
-    const blank=el('span',undefined,'activity-cell outside');blank.setAttribute('aria-hidden','true');grid.append(blank);
+   for(const [day,text] of [[0,'Дав'],[2,'Лха'],[4,'Баа']]){
+    const label=el('span',text,'activity-weekday');label.dataset.weekday=String(day);
+    label.setAttribute('aria-hidden','true');label.style.gridColumn='1';label.style.gridRow=String(day+2);grid.append(label);
+   }
+   // If the initial partial month occupies only one or two weeks, leave its label
+   // off so the next full month's label has room.
+   if(months[1]&&months[1].column-months[0].column<3)months.shift();
+   for(const {month,column} of months){
+    const text=Number(month.slice(5))+' сар',label=el('span',text,'activity-month');
+    label.dataset.activityMonth=month;label.setAttribute('aria-hidden','true');
+    label.style.gridColumn=column+' / span '+Math.min(3,weeks-column+2);label.style.gridRow='1';grid.append(label);
    }
    grid.append(...cells);
    const legend=el('ul',undefined,'activity-legend');legend.setAttribute('aria-label','Өнгөний тайлбар');
@@ -240,18 +256,39 @@ export async function setupLearning(ctx) {
    total=rows.reduce((sum,[,count])=>sum+count,0),palette=['#285e41','#4b8670','#73a78a','#9bc49d','#ad9a54','#6d86a3','#9b789e','#bf8c72'];
   if(!total){box.append(el('p','Бодсон tag байхгүй','muted'));parent.append(box);return;}
   const tagged=stats.solved.filter(p=>p.tags?.length).length,
-   body=el('div',undefined,'tag-chart'),donut=el('div',undefined,'tag-donut'),list=el('ul');
-  const stops=[];let angle=0;
+   body=el('div',undefined,'tag-chart'),plot=el('div',undefined,'tag-chart-plot'),donut=el('div',undefined,'tag-donut'),list=el('ul'),
+   tooltip=el('div',undefined,'tag-chart-tooltip'),tooltipSwatch=el('span',undefined,'tag-chart-swatch'),tooltipText=el('span');
+  tooltip.hidden=true;tooltip.setAttribute('aria-hidden','true');tooltip.append(tooltipSwatch,tooltipText);tooltipText.dataset.siteNoTranslate='';
+  const stops=[],slices=[];let angle=0;
   for(const [i,[tag,count]] of rows.entries()){
    const next=i===rows.length-1?360:angle+360*count/total,color=palette[i%palette.length];
-   stops.push(color+' '+angle+'deg '+next+'deg');angle=next;
+   stops.push(color+' '+angle+'deg '+next+'deg');slices.push({end:next,tag,count,color});angle=next;
    const row=el('li'),label=el('span',undefined,'tag-chart-label'),swatch=el('span',undefined,'tag-chart-swatch'),name=el('span',tag);
    swatch.setAttribute('aria-hidden','true');swatch.style.backgroundColor=color;
    name.dataset.siteNoTranslate='';label.append(swatch,name);row.append(label,el('strong',String(count)));list.append(row);
   }
   donut.style.background='conic-gradient('+stops.join(',')+')';
   donut.setAttribute('aria-hidden','true'); // The adjacent list exposes every tag and count without color.
-  body.append(donut,list);
+  function showSlice(event){
+   const rect=donut.getBoundingClientRect(),radius=rect.width/2;
+   const x=event.clientX-rect.left-radius,y=event.clientY-rect.top-radius,distance=Math.hypot(x,y);
+   const ringWidth=parseFloat(getComputedStyle(donut).getPropertyValue('--tag-ring-width'));
+   if(distance>radius||distance<radius-ringWidth){tooltip.hidden=true;return;}
+   const degrees=(Math.atan2(x,-y)*180/Math.PI+360)%360;
+   const slice=slices.find(s=>degrees<s.end);
+   if(!slice){tooltip.hidden=true;return;}
+   tooltipText.textContent=slice.tag+': '+slice.count;
+   tooltipSwatch.style.backgroundColor=slice.color;
+   tooltip.hidden=false;
+   const limit=body.getBoundingClientRect(),width=tooltip.offsetWidth;
+   const left=Math.max(limit.left,Math.min(event.clientX+10,limit.right-width));
+   tooltip.style.left=(left-rect.left)+'px';
+   tooltip.style.top=(event.clientY-rect.top-tooltip.offsetHeight-8)+'px';
+  }
+  donut.addEventListener('pointermove',event=>{if(event.pointerType!=='touch')showSlice(event);});
+  donut.addEventListener('pointerdown',event=>{if(event.pointerType==='touch')showSlice(event);});
+  donut.addEventListener('pointerleave',event=>{if(event.pointerType!=='touch')tooltip.hidden=true;});
+  plot.append(donut,tooltip);body.append(plot,list);
   box.append(body,el('p','Нийт '+stats.solved.length+' бодсон бодлогоос '+tagged+' нь шошготой. Нийт шошгоны тэмдэглэгээ: '+total+'.','muted tag-chart-total'),
    el('p','Диаграмын хэсэг бүр нь нийт шошгоны тэмдэглэгээнд тухайн шошгоны эзлэх хувийг харуулна. Нэг бодлого хэд хэдэн шошготой байж болно.','muted'));
   parent.append(box);

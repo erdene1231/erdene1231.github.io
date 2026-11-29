@@ -1,5 +1,6 @@
 """Native profile hash routes, synthetic dates and account, zero write path."""
 import functools
+import math
 import http.server
 import json
 import os
@@ -81,9 +82,28 @@ try:
             tags=page.locator('.tag-chart')
             expect(tags.locator('li')).to_have_count(3)
             assert tags.locator('li strong').all_text_contents()==['2','2','1']
-            assert tags.locator('.tag-chart-swatch').count()==3
-            assert tags.locator('.tag-chart-swatch').evaluate_all('(xs)=>new Set(xs.map(x=>getComputedStyle(x).backgroundColor)).size')==3
+            assert tags.locator('li .tag-chart-swatch').count()==3
+            assert tags.locator('li .tag-chart-swatch').evaluate_all('(xs)=>new Set(xs.map(x=>getComputedStyle(x).backgroundColor)).size')==3
             expect(tags.locator('.tag-donut')).to_have_attribute('aria-hidden','true')
+            ring=tags.locator('.tag-donut')
+            ring.scroll_into_view_if_needed()
+            size=ring.bounding_box(); cx=size['x']+size['width']/2; cy=size['y']+size['height']/2
+            def point(a):
+                rad=math.radians(a); rr=size['width']/2-8
+                return round(cx+rr*math.sin(rad)),round(cy-rr*math.cos(rad))
+            tip=tags.locator('.tag-chart-tooltip')
+            for angle,label in [(30,'dp: 2'),(200,'graph: 2'),(330,'maps: 1')]:
+                x,y=point(angle)
+                if width<700: page.touchscreen.tap(x,y)
+                else: page.mouse.move(x,y)
+                expect(tip).to_have_text(label);expect(tip).to_be_visible()
+            if width<700:page.touchscreen.tap(round(cx),round(cy))
+            else:page.mouse.move(cx,cy)
+            expect(tip).to_be_hidden()
+            if width>=700:
+                x,y=point(30);page.mouse.move(x,y);expect(tip).to_be_visible()
+                page.mouse.move(size['x']+size['width']+8,cy);expect(tip).to_be_hidden()
+
             expect(page.locator('.tag-chart-total')).to_have_text('Нийт 10 бодсон бодлогоос 3 нь шошготой. Нийт шошгоны тэмдэглэгээ: 5.')
             assert activity.locator('.learning-stat').first.inner_text()=='2\nОдоогийн streak'
             assert activity.locator('.learning-stat').nth(1).inner_text()=='2\nХамгийн урт streak'
@@ -97,6 +117,11 @@ try:
             expect(cells.nth(334)).to_have_attribute('data-solved','1')
             expect(activity.locator('.activity-grid [data-date].activity-future')).to_have_count(30)
             expect(cells.last).to_have_attribute('title','2026-12-08 · Ирээдүйн өдөр')
+            assert activity.locator('.activity-weekday').all_text_contents()==['Дав','Лха','Баа']
+            assert activity.locator('[data-activity-month="2026-01"]').text_content()=='1 сар'
+            assert cells.nth(334).evaluate("(e)=>getComputedStyle(e).gridRowStart")=='8'
+            assert activity.locator('[data-activity-month="2026-02"]').evaluate("(e)=>getComputedStyle(e).gridColumnStart") == activity.locator('[data-date="2026-02-01"]').evaluate("(e)=>getComputedStyle(e).gridColumnStart")
+
             assert cells.nth(335).get_attribute('data-date')=='2026-11-09'
             year.focus();page.keyboard.press('Tab')
             expect(cells.nth(334)).to_be_focused();page.keyboard.press('ArrowUp')
@@ -118,6 +143,9 @@ try:
             page.locator('#site-language').select_option('en')
             expect(page.locator('.tag-chart-total')).to_have_text('3 of 10 solved problems are tagged. Total tag assignments: 5.')
             expect(activity.get_by_role('combobox',name='Display year',exact=True)).to_have_value('2020')
+            assert activity.locator('.activity-weekday').all_text_contents()==['Mon','Wed','Fri']
+            assert activity.locator('[data-activity-month="2020-02"]').text_content()=='Feb'
+
             expect(summary).to_have_text('Displayed period: 1 recorded solve')
             expect(activity.locator('.activity-date')).to_have_text('2020-02-29 · 1 problem')
             expect(leap).to_have_attribute('title','2020-02-29 · 1 problem')

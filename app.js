@@ -1,19 +1,19 @@
-import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=120';
-import {columnPreference,effectiveColumns,statusPresentation} from './minimalist.js?v=1';
-import {setupAdminProfiles} from './admin-profile.js?v=120';
+import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=121';
+import {columnPreference,effectiveColumns} from './minimalist.js?v=121';
+import {setupAdminProfiles} from './admin-profile.js?v=121';
 import {createLearningStore} from './learning-store.js?v=87';
-import {setupProblemStatement} from './problem-statement.js?v=120';
-import {setupProblemEditorial} from './problem-editorial.js?v=120';
+import {setupProblemStatement} from './problem-statement.js?v=121';
+import {setupProblemEditorial} from './problem-editorial.js?v=121';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
-import {setupLearning} from './learning.js?v=120';
-import {setupTutorials,typeset} from './tutorials.js?v=120';
-import {setupGroups} from './groups.js?v=120';
+import {setupLearning} from './learning.js?v=121';
+import {setupTutorials,typeset} from './tutorials.js?v=121';
+import {setupGroups} from './groups.js?v=121';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows} from './progress.js?v=52';
 import {getSolvers} from './community.js?v=52';
-import {setupAdmin} from './admin.js?v=120';
+import {setupAdmin} from './admin.js?v=121';
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=112';
 import {rpc} from './accounts.js?v=52';
 import {ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=52';
@@ -104,10 +104,10 @@ function renderCatalog(restorePage) {
     const arrow=el('button','arrow','↗');arrow.setAttribute('aria-label',p.title+' нээх');arrow.disabled=loading||catalogLoading;arrow.onclick=()=>openProblem(p);
     const signals=el('div','problem-signals');signals.append(badge);
     if(minimalist){
-      const value=entry(p.id).status,presentation=statusPresentation(value),control=el('label','minimal-status'),icon=el('span','minimal-status-icon',presentation.icon),select=el('select','minimal-status-select');control.dataset.status=value;control.title=presentation.label;icon.setAttribute('aria-hidden','true');select.dataset.problemId=p.id;select.setAttribute('aria-label',p.title+' — төлөв');select.title=presentation.label;select.disabled=loading||catalogLoading;
+      const value=entry(p.id).status,control=el('label','minimal-status'),select=el('select','minimal-status-select');control.dataset.status=value;control.title=STATUS[value];select.dataset.problemId=p.id;select.setAttribute('aria-label',p.title+' — төлөв');select.title=STATUS[value];select.disabled=loading||catalogLoading;
       for(const[status,label]of Object.entries(STATUS)){const option=el('option','',label);option.value=status;select.append(option);}select.value=value;
       select.onchange=()=>{setEntry(p.id,{status:select.value});const current=[...document.querySelectorAll('.minimal-status-select')].find(x=>x.dataset.problemId===p.id);(current||$('status-filter')).focus({preventScroll:true});};
-      control.append(icon,select);row.append(n,b,control);
+      control.append(select);row.append(n,b,control);
     }else row.append(n,b,signals,arrow);const learningLinks=el('div','problem-learning-links');for(const t of (!minimalist&&($('show-tags').checked||entry(p.id).status==='solved')?learningUI?.linksForProblem(p)||[]:[])){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}const days=minimalist?[]:learningUI?.planDaysFor(p)||[];if(days.length){const a=el('a','','Өдөр '+days.slice(0,3).join(', ')+(days.length>3?'…':''));a.href='#plan/'+days[0];learningLinks.append(a);}if(learningLinks.children.length)row.append(learningLinks);rows.append(row);
   }
   if(!filtered.length)rows.append(el('p','muted','Тохирох бодлого олдсонгүй. Шүүлтүүрээ өөрчлөөрэй.'));
