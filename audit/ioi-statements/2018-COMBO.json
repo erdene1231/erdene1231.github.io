@@ -1,0 +1,540 @@
+{
+  "statement": {
+    "id": "statement-ioi18-combo",
+    "levelKey": "advanced",
+    "order": 5,
+    "category": "Problem statement",
+    "exampleMode": "grader-api-v1",
+    "title": "Combo",
+    "sections": [
+      {
+        "title": "Бодлогын нөхцөл",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Тоглоомын удирдлага A, B, X, Y гэсэн дөрвөн товчтой. Тоглоомд эдгээр үсгээс тогтох нууц $S$ тэмдэгт мөр бий. Та $S$-ийг мэдэхгүй ч урт $N$-ийг нь мэднэ. Эхний тэмдэгт нь $S$ дотор дахин гарахгүй. Жишээ нь ABXYY, XYYAA боломжтой, харин AAAAA, BXYBX боломжгүй."
+          },
+          {
+            "type": "p",
+            "text": "Нэг нүүдэлд товчнуудын $p$ дарааллыг дарна. Авах зоосны тоо нь $p$ дотор залгаа хэсэг болж орсон $S$-ийн хамгийн урт угтварын урттай тэнцүү. Угтвар нь $S$-ийн эхнээс эхэлнэ; хоосон угтвар ч зөвшөөрөгдөнө."
+          }
+        ]
+      },
+      {
+        "title": "Таны хэрэгжүүлэх функц",
+        "blocks": [
+          {
+            "type": "code",
+            "language": "C++",
+            "text": "std::string guess_sequence(int N);"
+          },
+          {
+            "type": "p",
+            "text": "Шалгагч тест бүрд guess_sequence(N)-ийг яг нэг удаа дуудна. $N$ нь нууц мөрийн урт. Аль болох цөөн нүүдлээр $S$-ийг олоод буцаа."
+          }
+        ]
+      },
+      {
+        "title": "Шалгагчийн функц",
+        "blocks": [
+          {
+            "type": "code",
+            "language": "C++",
+            "text": "int press(std::string p);"
+          },
+          {
+            "type": "p",
+            "text": "press(p) нь тухайн нүүдлээр авсан зоосны тоог буцаана. $p$-ийн урт $0$-ээс $4N$ хүртэл, хоёр хязгаарыг оруулна. Зөвхөн A, B, X, Y тэмдэгтийг хэрэглэнэ. Нэг тестэд хамгийн ихдээ $8\\,000$ удаа дуудна."
+          },
+          {
+            "type": "p",
+            "text": "Дуудлагын шаардлага зөрчсөн эсвэл $S$-ийг буруу буцаасан бол Wrong Answer. Үгүй бол Accepted бөгөөд оноо дуудлагын тооноос хамаарна."
+          }
+        ]
+      },
+      {
+        "title": "Хязгаарлалт ба оноо",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "$1\\le N\\le 2\\,000$. Шалгагч дасан зохицдоггүй: $S$ нь тест эхлэхээс өмнө тогтоогдсон, асуултуудаас хамаарч өөрчлөгдөхгүй. Дэд бодлого бүрийн оноо нь түүнд багтах тестүүдийн онооны хамгийн бага нь."
+          },
+          {
+            "type": "p",
+            "text": "1-р дэд бодлого (5 оноо): $N=3$. 2-р дэд бодлого (95 оноо): нэмэлт хязгаарлалтгүй. $q$ нь press функцийг дуудсан тоо."
+          },
+          {
+            "type": "table",
+            "headers": [
+              "2-р дэд бодлогын нөхцөл",
+              "Оноо"
+            ],
+            "rows": [
+              [
+                "$q\\le N+2$",
+                "95"
+              ],
+              [
+                "$N+2<q\\le N+10$",
+                "$95-3(q-N-2)$"
+              ],
+              [
+                "$N+10<q\\le 2N+1$",
+                "25"
+              ],
+              [
+                "$\\max\\{N+10,2N+1\\}<q\\le 4N$",
+                "5"
+              ],
+              [
+                "Бусад",
+                "0"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "title": "Албан ёсны функцийн жишээ",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Энд нууц мөр ABXYY. program нь таны код, grader нь шалгагч; call нь дуудлага, return нь буцаах утга. Энэ бол боломжит нэг дараалал, заавал ийм дарааллаар асуухгүй."
+          },
+          {
+            "type": "table",
+            "headers": [
+              "Функцийг ажиллуулах тал",
+              "Үйлдэл",
+              "Дуудлага эсвэл утга"
+            ],
+            "rows": [
+              [
+                "program",
+                "call",
+                "guess_sequence(5)"
+              ],
+              [
+                "grader",
+                "call",
+                "press(\"XXYYABYABXAY\")"
+              ],
+              [
+                "grader",
+                "return",
+                "3"
+              ],
+              [
+                "grader",
+                "call",
+                "press(\"ABXYY\")"
+              ],
+              [
+                "grader",
+                "return",
+                "5"
+              ],
+              [
+                "grader",
+                "call",
+                "press(\"ABXYYABXYY\")"
+              ],
+              [
+                "grader",
+                "return",
+                "5"
+              ],
+              [
+                "grader",
+                "call",
+                "press(\"\")"
+              ],
+              [
+                "grader",
+                "return",
+                "0"
+              ],
+              [
+                "grader",
+                "call",
+                "press(\"X\")"
+              ],
+              [
+                "grader",
+                "return",
+                "0"
+              ],
+              [
+                "grader",
+                "call",
+                "press(\"BXYY\")"
+              ],
+              [
+                "grader",
+                "return",
+                "0"
+              ],
+              [
+                "grader",
+                "call",
+                "press(\"YYXBA\")"
+              ],
+              [
+                "grader",
+                "return",
+                "1"
+              ],
+              [
+                "grader",
+                "call",
+                "press(\"AY\")"
+              ],
+              [
+                "grader",
+                "return",
+                "1"
+              ],
+              [
+                "program",
+                "return",
+                "\"ABXYY\""
+              ]
+            ]
+          },
+          {
+            "type": "p",
+            "text": "Эхний дуудлагад ABX нь XXYYABYABXAY дотор орсон ч ABXY ороогүй тул 3 буцна. Гурав дахь дуудлагад бүх мөр таарч 5 буцна. Зургаа дахь дуудлагад хоосноос өөр угтвар таарахгүй тул 0 буцна."
+          }
+        ]
+      },
+      {
+        "title": "Локал жишээ шалгагч",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Албан ёсны багцын in/sample-01.txt файлын ганц мөр нь ABXYY. Багц бэлэн гаралтын файлгүй. Таны функц зөв мөр буцаавал локал шалгагч Accepted: q гэж хэвлэнэ. $q$ нь таны кодын дуудлагын тоо; дээрх 8 дуудлагыг давтахад Accepted: 8 гарна."
+          },
+          {
+            "type": "p",
+            "text": "Wrong Answer: invalid press нь товчны дараалал буруу, Wrong Answer: too many moves нь дуудлага хэтэрсэн, Wrong Answer: wrong guess нь буцаасан мөр буруу гэсэн үг."
+          }
+        ]
+      },
+      {
+        "title": "Эх сурвалж ба лиценз",
+        "blocks": [
+          {
+            "type": "p",
+            "text": "Зохиогч: Ammar Fathin Sabili (Индонез). IOI 2018 зохион байгуулагч эхийг CC BY лицензээр нийтэлсэн. Энэ нь Erdene Club-ийн монгол, англи хувилбар. Найруулга болон хүснэгтийн хэлбэрийг тохируулсан."
+          },
+          {
+            "type": "links",
+            "items": [
+              {
+                "label": "Албан ёсны англи нөхцөл",
+                "url": "https://ioi2018.jp/tasks/contest1/day1-combo.pdf"
+              },
+              {
+                "label": "Албан ёсны монгол нөхцөл",
+                "url": "https://ioi2018.jp/tasks/contest1/MNG-combo.pdf"
+              },
+              {
+                "label": "Зохиогч ба лицензийн мэдэгдэл",
+                "url": "https://ioi2018.jp/competition/tasks/"
+              },
+              {
+                "label": "Албан ёсны локал шалгагч болон файлууд",
+                "url": "https://ioi2018.jp/tasks/contest1/combo.zip"
+              },
+              {
+                "label": "Гадаад шүүгч: oj.uz",
+                "url": "https://oj.uz/problem/view/IOI18_combo"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "translations": {
+      "en": {
+        "title": "Combo",
+        "sections": [
+          {
+            "title": "Task",
+            "blocks": [
+              {
+                "type": "p",
+                "text": "A game controller has four buttons: A, B, X and Y. A secret string $S$ consists of these letters. You know its length $N$ but not its contents. Its first letter never appears again in $S$. For example, ABXYY and XYYAA are possible, while AAAAA and BXYBX are not."
+              },
+              {
+                "type": "p",
+                "text": "In one move you press a sequence of buttons $p$. You earn as many coins as the length of the longest prefix of $S$ that occurs contiguously anywhere in $p$. A prefix starts at the beginning of $S$; the empty prefix is allowed."
+              }
+            ]
+          },
+          {
+            "title": "The function to implement",
+            "blocks": [
+              {
+                "type": "code",
+                "language": "C++",
+                "text": "std::string guess_sequence(int N);"
+              },
+              {
+                "type": "p",
+                "text": "The grader calls guess_sequence(N) exactly once per test case. $N$ is the length of the secret. Recover and return $S$ using as few moves as possible."
+              }
+            ]
+          },
+          {
+            "title": "Grader function",
+            "blocks": [
+              {
+                "type": "code",
+                "language": "C++",
+                "text": "int press(std::string p);"
+              },
+              {
+                "type": "p",
+                "text": "press(p) returns the coins earned by that move. The length of $p$ must be between $0$ and $4N$ inclusive, and its letters must all be A, B, X or Y. At most $8\\,000$ calls are allowed per test case."
+              },
+              {
+                "type": "p",
+                "text": "An invalid call or an incorrect guess gives Wrong Answer. Otherwise the verdict is Accepted, and the score depends on the number of calls."
+              }
+            ]
+          },
+          {
+            "title": "Constraints and scoring",
+            "blocks": [
+              {
+                "type": "p",
+                "text": "$1\\le N\\le 2\\,000$. The grader is not adaptive: $S$ is fixed before the test and does not change based on your queries. A subtask’s score is the minimum score over its test cases."
+              },
+              {
+                "type": "p",
+                "text": "Subtask 1 (5 points): $N=3$. Subtask 2 (95 points): no further constraints. Let $q$ be the number of calls to press."
+              },
+              {
+                "type": "table",
+                "headers": [
+                  "Subtask 2 condition",
+                  "Points"
+                ],
+                "rows": [
+                  [
+                    "$q\\le N+2$",
+                    "95"
+                  ],
+                  [
+                    "$N+2<q\\le N+10$",
+                    "$95-3(q-N-2)$"
+                  ],
+                  [
+                    "$N+10<q\\le 2N+1$",
+                    "25"
+                  ],
+                  [
+                    "$\\max\\{N+10,2N+1\\}<q\\le 4N$",
+                    "5"
+                  ],
+                  [
+                    "Otherwise",
+                    "0"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "title": "Official function-call example",
+            "blocks": [
+              {
+                "type": "p",
+                "text": "Here the secret is ABXYY. The program is your code; grader is the judging code. The table records calls and returns from one possible run; it does not prescribe a query sequence."
+              },
+              {
+                "type": "table",
+                "headers": [
+                  "Executing actor",
+                  "Event",
+                  "Call or value"
+                ],
+                "rows": [
+                  [
+                    "program",
+                    "call",
+                    "guess_sequence(5)"
+                  ],
+                  [
+                    "grader",
+                    "call",
+                    "press(\"XXYYABYABXAY\")"
+                  ],
+                  [
+                    "grader",
+                    "return",
+                    "3"
+                  ],
+                  [
+                    "grader",
+                    "call",
+                    "press(\"ABXYY\")"
+                  ],
+                  [
+                    "grader",
+                    "return",
+                    "5"
+                  ],
+                  [
+                    "grader",
+                    "call",
+                    "press(\"ABXYYABXYY\")"
+                  ],
+                  [
+                    "grader",
+                    "return",
+                    "5"
+                  ],
+                  [
+                    "grader",
+                    "call",
+                    "press(\"\")"
+                  ],
+                  [
+                    "grader",
+                    "return",
+                    "0"
+                  ],
+                  [
+                    "grader",
+                    "call",
+                    "press(\"X\")"
+                  ],
+                  [
+                    "grader",
+                    "return",
+                    "0"
+                  ],
+                  [
+                    "grader",
+                    "call",
+                    "press(\"BXYY\")"
+                  ],
+                  [
+                    "grader",
+                    "return",
+                    "0"
+                  ],
+                  [
+                    "grader",
+                    "call",
+                    "press(\"YYXBA\")"
+                  ],
+                  [
+                    "grader",
+                    "return",
+                    "1"
+                  ],
+                  [
+                    "grader",
+                    "call",
+                    "press(\"AY\")"
+                  ],
+                  [
+                    "grader",
+                    "return",
+                    "1"
+                  ],
+                  [
+                    "program",
+                    "return",
+                    "\"ABXYY\""
+                  ]
+                ]
+              },
+              {
+                "type": "p",
+                "text": "The first call returns 3 because XXYYABYABXAY contains ABX but not ABXY. The third matches the whole secret and returns 5. The sixth matches only the empty prefix and returns 0."
+              }
+            ]
+          },
+          {
+            "title": "Local sample grader",
+            "blocks": [
+              {
+                "type": "p",
+                "text": "The organizer’s in/sample-01.txt contains one line, ABXYY. The package does not supply an output file. The local grader prints Accepted: q if the guess is correct, where $q$ depends on your implementation. Replaying the eight calls above produces Accepted: 8."
+              },
+              {
+                "type": "p",
+                "text": "The local error messages are Wrong Answer: invalid press for an invalid button sequence, Wrong Answer: too many moves when the call limit is exceeded, and Wrong Answer: wrong guess for an incorrect returned string."
+              }
+            ]
+          },
+          {
+            "title": "Sources and license",
+            "blocks": [
+              {
+                "type": "p",
+                "text": "Author: Ammar Fathin Sabili (Indonesia). The IOI 2018 organizer released the source under CC BY. This is Erdene Club’s bilingual adaptation, with changes to wording and table presentation."
+              },
+              {
+                "type": "links",
+                "items": [
+                  {
+                    "label": "Official English statement",
+                    "url": "https://ioi2018.jp/tasks/contest1/day1-combo.pdf"
+                  },
+                  {
+                    "label": "Official Mongolian statement",
+                    "url": "https://ioi2018.jp/tasks/contest1/MNG-combo.pdf"
+                  },
+                  {
+                    "label": "Organizer attribution and license notice",
+                    "url": "https://ioi2018.jp/competition/tasks/"
+                  },
+                  {
+                    "label": "Official local grader and files",
+                    "url": "https://ioi2018.jp/tasks/contest1/combo.zip"
+                  },
+                  {
+                    "label": "External judge: oj.uz",
+                    "url": "https://oj.uz/problem/view/IOI18_combo"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "statementProvenance": {
+    "sourceUrl": "https://ioi2018.jp/tasks/contest1/day1-combo.pdf",
+    "sourceSha256": "8a0d6265227ba542dba0635a8d04fc7cab1efc7fca79661c87fd0e769ae4f343",
+    "sourceMnUrl": "https://ioi2018.jp/tasks/contest1/MNG-combo.pdf",
+    "sourceMnSha256": "f35420071d6adf5fb72d3bc4a7ba0c40e2b17289272e8565cbfcf9a5e88d6d9c",
+    "sourceAuthor": "Ammar Fathin Sabili",
+    "rightsBasis": "licensed",
+    "rightsReference": "https://ioi2018.jp/competition/tasks/",
+    "licenseLabel": "CC BY",
+    "judgeUrl": "https://oj.uz/problem/view/IOI18_combo",
+    "sourcePackage": "https://ioi2018.jp/tasks/contest1/combo.zip",
+    "attachmentSha256": "645d39c6a343a12a23f62d380b7672cf99bf0cad1a94f98ae725b6d4a6d527ff",
+    "testingToolUrl": "https://ioi2018.jp/tasks/contest1/combo.zip",
+    "fixtureMembers": {
+      "in/sample-01.txt": "ec1c0b49f3a5931c2a295113d9176433111fcf49388b10bb3dbba9a225933f11"
+    },
+    "reviewedAt": "2026-11-30",
+    "checks": {
+      "task": true,
+      "input": true,
+      "output": true,
+      "constraints": true,
+      "samples": true,
+      "translation": true,
+      "rights": true
+    }
+  }
+}
