@@ -1,4 +1,4 @@
-import {nodeBoundary} from './graph-node-geometry.js?v=134';
+import {nodeBoundary} from './graph-node-geometry.js?v=142';
 // Unset styles inherit the graph-wide setting used by legacy documents.
 export const edgeModes=Object.freeze({
   forward:{label:'Нэг чиглэлтэй (→)',symbol:'→',start:false,end:true},

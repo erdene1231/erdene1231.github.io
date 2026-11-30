@@ -1,10 +1,10 @@
 import {validateGraphLayers} from './graph-layer-order.js?v=140';
 import {validateGraphGroups} from './graph-groups.js?v=140';
-import {validateConnectors} from './graph-connectors.js?v=134';
-import {nodeBoundary} from './graph-node-geometry.js?v=134';
-import {validateArtboardStyle} from './graph-artboard.js?v=140';
-import {validateGraphShapes} from './graph-shapes.js?v=139';
-import {edgeRoutes,edgeModes,edgeTitle} from './graph-edge-routes.js?v=134';
+import {validateConnectors} from './graph-connectors.js?v=142';
+import {nodeBoundary} from './graph-node-geometry.js?v=142';
+import {validateArtboardStyle} from './graph-artboard.js?v=142';
+import {validateGraphShapes} from './graph-shapes.js?v=142';
+import {edgeRoutes,edgeModes,edgeTitle} from './graph-edge-routes.js?v=142';
 // Optional structured graph presentation; legacy pair-array edges remain unchanged.
 export function validateGraphStyle(b) {
  validateGraphShapes(b);
@@ -24,7 +24,7 @@ export function graphControls(root,b,change,validate,repaint) {
  const studio=document.createElement('button');studio.type='button';studio.dataset.openGraphStudio='';studio.textContent='Graph Visualizer Studio';studio.title='Графыг самбар дээр зурж засах';
  const studioError=document.createElement('span');studioError.setAttribute('role','status');root.append(studio,studioError);
  studio.onclick=async()=>{try{
-  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=141');
+  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=142');
   if(!studio.isConnected||studio.disabled)return;
   studioError.textContent='';
   openTutorialGraph(b,next=>{let applied=false;change(()=>{
@@ -101,7 +101,7 @@ const routed=new WeakMap();
 function positionSpecialEdges(canvas,graph,labels,arrows,box,nodeBoxes){
  let special=routed.get(canvas);
  if(!special){
-  const seen=new Map(),svg=canvas.querySelector('svg'),lines=svg.querySelectorAll('line[data-graph-edge]');
+  const seen=new Map(),svg=canvas.querySelector(':scope > svg'),lines=svg.querySelectorAll('line[data-graph-edge]');
   graph.edges.forEach(([a,b],i)=>{const key=JSON.stringify(a<b?[a,b]:[b,a]);if(!seen.has(key))seen.set(key,[]);seen.get(key).push(i);});
   let k=0;const edgeLabels=graph.edges.map((_,i)=>graph.edgeStyles?.[i]?.label?labels[k++]:null);
   special=[];

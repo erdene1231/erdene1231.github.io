@@ -88,6 +88,13 @@ export function enhanceGraphMath(label,source){
     size=Number(label.getAttribute('font-size')),ink=label.getAttribute('fill')||'currentColor';
   const wrap=el('g',{class:(label.getAttribute('class')||'')+' graph-math-label mathjax_ignore',role:'img','aria-label':source,
     color:ink,fill:ink,'font-size':size,'font-style':label.getAttribute('font-style')||'normal'});
+  // The group, not the disappearing fallback text, is now the Studio's
+  // selectable/draggable label and the item indexed by the layer painter.
+  for(const a of Array.from(label.attributes).filter(a=>a.name.startsWith('data-'))){
+    wrap.setAttribute(a.name,a.value);label.removeAttribute(a.name);
+  }
+  if(label.hasAttribute('style'))wrap.setAttribute('style',label.getAttribute('style'));
+  wrap.style.fontSize=size+'px';
   if(label.hasAttribute('pointer-events'))wrap.setAttribute('pointer-events',label.getAttribute('pointer-events'));
   wrap.append(label);
   void Promise.all(runs.map(r=>r.tex===undefined?null:formula(r.tex))).then(glyphs=>{
@@ -104,7 +111,7 @@ export function enhanceGraphMath(label,source){
         return {item:art,dx:-left*k,width:w*k,scale:k};
       }
       const item=el('text',{'text-anchor':'start','xml:space':'preserve','style':'white-space:pre','pointer-events':'none'});
-      item.textContent=run.text??run.source;group.append(item);
+      item.style.font='inherit';item.textContent=run.text??run.source;group.append(item);
       ascent=Math.max(ascent,size*.78);descent=Math.max(descent,size*.22);
       return {item};
     });
@@ -128,10 +135,39 @@ export function enhanceGraphMath(label,source){
     for(const p of parts){
       p.item.setAttribute('transform','translate('+(p.x+(p.dx||0))+' 0)'+(p.scale?' scale('+p.scale+')':''));
     }
-    group.setAttribute('transform','translate('+(x-width/2)+' '+(y+baseline)+')');
+    group.setAttribute('transform','translate('+(x-width/2)+' '+(y+(label.getAttribute('dominant-baseline')==='central'?baseline:0))+')');
     // A transparent, non-stroked hit target includes spaces and glyph holes.
-    group.prepend(el('rect',{x:0,y:-ascent,width:Math.max(1,width),height:Math.max(1,height),fill:'transparent','pointer-events':wrap.getAttribute('pointer-events')==='none'?'none':'all'}));
+    group.prepend(el('rect',{x:0,y:-ascent,width:Math.max(1,width),height:Math.max(1,height),fill:'transparent',stroke:'none','pointer-events':wrap.getAttribute('pointer-events')==='none'?'none':'all'}));
     label.remove();wrap.dataset.mathReady='true';
   }).catch(()=>{/* Literal fallback is already visible. */});
   return wrap;
+}
+
+
+// Responsive reader labels are real HTML boxes used for edge endpoints and
+// note placement. Keep that geometry and the original text fallback; reuse
+// the exact same sanitized vector cache as the fixed-artboard and Studio.
+export function enhanceGraphHtmlMath(label,source){
+  if(!source.includes('$'))return;
+  label.classList.add('mathjax_ignore');
+  const runs=graphMathRuns(source);
+  if(!runs.some(r=>r.tex!==undefined)){
+    if(runs.length===1&&runs[0].text!==source)label.textContent=runs[0].text;
+    return;
+  }
+  void Promise.all(runs.map(r=>r.tex===undefined?null:formula(r.tex))).then(glyphs=>{
+    if(!label.isConnected||!glyphs.some(Boolean))return;
+    const line=document.createElement('span');
+    line.setAttribute('aria-hidden','true');
+    runs.forEach((r,i)=>{
+      const glyph=glyphs[i];
+      if(!glyph){line.append(document.createTextNode(r.text??r.source));return;}
+      const [,top,w,h]=glyph.box;
+      const shape=el('svg',{viewBox:glyph.box.join(' '),width:w/1000+'em',height:h/1000+'em',focusable:'false','aria-hidden':'true'});
+      shape.style.verticalAlign=-(top+h)/1000+'em';
+      shape.append(glyph.output.cloneNode(true));line.append(shape);
+    });
+    label.replaceChildren(line);label.setAttribute('role','img');label.setAttribute('aria-label',source);
+    label.dataset.mathReady='true';
+  }).catch(()=>{/* Leave the exact author text in place on loading failure. */});
 }

@@ -1,4 +1,5 @@
-import {nodeBoundary,nodeGeometry,hasResponsiveNodeGeometry} from './graph-node-geometry.js?v=134';
+import {enhanceGraphMath} from './graph-math-label.js?v=142';
+import {nodeBoundary,nodeGeometry,hasResponsiveNodeGeometry} from './graph-node-geometry.js?v=142';
 
 // Decorative connectors follow drawing objects without changing graph topology.
 export const MAX_CONNECTORS=100;
@@ -12,6 +13,7 @@ const validProperties={
   arrowhead:includes('open','solid'),
   direction:includes('none','forward','reverse','both'),
   dash:includes('solid','dash','dot'),
+  labelSize:v=>inRange(v,8,96),
   label:v=>typeof v==='string'&&v.length<=100,
 };
 export function validateConnectors(graph){
@@ -186,7 +188,7 @@ export function renderConnectors(graph,frame,{selected=null,editor=false,ink='cu
       'stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none'}));
     if(s.direction==='reverse'||s.direction==='both')head(r.start,r.startAngle,'start');
     if(s.direction==='forward'||s.direction==='both')head(r.end,r.endAngle,'end');
-    if(s.label)g.append(svg('text',{x:r.x,y:r.y-6*k,'text-anchor':'middle','font-size':12*k,fill:color},s.label));
+    if(s.label)g.append(enhanceGraphMath(svg('text',{x:r.x,y:r.y-6*k,'text-anchor':'middle','font-size':(s.labelSize??12)*k,fill:color},s.label),s.label));
     layer.append(g);
   });
   return layer;

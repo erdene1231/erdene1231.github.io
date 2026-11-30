@@ -18,7 +18,7 @@ test('geometry, colors, enums, label length and per-shape allowlists are enforce
   for (const bad of [null,[],new Date(),{...line,type:'circle'},{...line,x1:'90'},{...line,y2:Infinity},
     {...line,arrow:'start'},{...line,fill:'#eeeeee'},{...line,dash:'dashed'},{...line,stroke:'url(#marker)'},{...line,stroke:'#dddddd\n'},
     {...rect,radius:51},{...rect,width:0},{...rect,w:.99},{...rect,y:61},{...rect,h:96.000002},
-    {...rect,text:'🙂'.repeat(51)},{...rect,onclick:'no'},{...text,text:'  '},{...text,size:7.99},{...text,size:37},
+    {...rect,text:'🙂'.repeat(51)},{...rect,onclick:'no'},{...text,text:'  '},{...text,size:7.99},{...text,size:96.01},
     {...text,textColor:'red'},{...text,radius:1},{...text,italic:'true'},
     {...brace,depth:0},{...brace,depth:31},{...brace,depth:'5'},{...brace,arrow:'both'},{...brace,dash:'dash'},{...brace,fill:'#ffffff'},
     {...rect,italic:true},{...line,italic:true}]) assert.throws(()=>validate(bad));

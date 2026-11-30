@@ -1,4 +1,4 @@
-import {validateTutorial} from './tutorial-model.js?v=141';
+import {validateTutorial} from './tutorial-model.js?v=142';
 export const STATEMENT_CHECKS=['task','input','output','constraints','samples','translation','rights'];
 export const PROTOCOL_EXAMPLE_MODE='protocol-v1';
 export const allowsProtocolExample=p=>p?.level==='Interactive'||(Array.isArray(p?.tags)&&p.tags.some(t=>typeof t==='string'&&['interactive','communication'].includes(t.trim().toLowerCase())));

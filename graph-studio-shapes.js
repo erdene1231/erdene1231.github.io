@@ -2,7 +2,7 @@ import {resizeImageNumeric} from './graph-raster-image.js?v=139';
 import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=135';
 import {dataInspector,dataNames} from './graph-studio-data.js?v=136';
 import {isDataShape} from './graph-data-shapes.js?v=135';
-import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=139';
+import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=142';
 
 import {pathInspector} from './graph-studio-pen.js?v=137';
 export const shapeNames={path:'Вектор зам',ellipse:'Зууван',triangle:'Гурвалжин',line:'Шугам',brace:'Муруй хаалт',rect:'Тэгш өнцөгт',text:'Текст',image:'Зураг',...dataNames};
@@ -81,7 +81,7 @@ const fields={
   line:endpoints,
   brace:[...endpoints,['depth','Хаалтын гүн (px)',1,30,5]],
   rect:[['x','X'],['y','Y'],['w','Өргөн'],['h','Өндөр'],['radius','Булангийн радиус (%)',0,50,0]],
-  text:[['x','X'],['y','Y'],['size','Бичгийн хэмжээ (px)',8,36,14]]
+  text:[['x','X'],['y','Y'],['size','Бичгийн хэмжээ (px)',8,96,14]]
 };
 
 export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,canReorder,remove,more=()=>ins,anchor=0,onAnchor,replace,heightUnits,pathAspect}){
