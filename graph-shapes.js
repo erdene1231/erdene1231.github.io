@@ -1,7 +1,7 @@
 import {validateRasterShape,imageBudget,imageErrors,rasterSourceInfo,imageDescription} from './graph-raster-image.js?v=139';
 import {isDataShape,validDataShape,seedDataShape,drawDataShape} from './graph-data-shapes.js?v=135';
 import {normalizedHeightMinimum} from './graph-height.js?v=135';
-import {enhanceGraphMath} from './graph-math-label.js?v=134';
+import {enhanceGraphMath} from './graph-math-label.js?v=142';
 // Decoration is independent of graph topology and force layout. Coordinates are
 // normalized against the same 0–100 drawing frame as the graph's vertices.
 import {validPathGeometry,pathHandles,movePath,movePathHandle,pathPreset,pathData} from './graph-vector-path.js?v=137';
@@ -11,7 +11,7 @@ const keys = {
   path: new Set(['type','points','closed','stroke','fill','width','dash']),
   line: new Set(['type','x1','y1','x2','y2','stroke','width','dash','arrow']),
   brace: new Set(['type','x1','y1','x2','y2','stroke','width','depth']),
-  rect: new Set(['type','x','y','w','h','radius','stroke','width','dash','fill','text','textColor']),
+  rect: new Set(['type','x','y','w','h','radius','stroke','width','dash','fill','text','textColor','labelSize']),
   text: new Set(['type','x','y','text','textColor','size','italic']),
 };
 const hasEndpoints=type=>type==='line'||type==='brace';
@@ -31,13 +31,13 @@ function validShape(s,minHeight) {
   const coords = s.type==='path'?[]:hasEndpoints(s.type) ? ['x1','y1','x2','y2'] : ['x','y'];
   if (!coords.every(key => Object.hasOwn(s,key) && inRange(s[key],0,100))) return false;
   if (!optional(s,'textColor',color) || !optional(s,'text',label)) return false;
-  if (s.type === 'text') return Object.hasOwn(s,'text') && !!s.text.trim() && optional(s,'size',v=>inRange(v,8,36)) && optional(s,'italic',v=>typeof v==='boolean');
+  if (s.type === 'text') return Object.hasOwn(s,'text') && !!s.text.trim() && optional(s,'size',v=>inRange(v,8,96)) && optional(s,'italic',v=>typeof v==='boolean');
   if(s.type==='path')return validPathGeometry(s)&&optional(s,'stroke',paint)&&optional(s,'fill',paint)&&optional(s,'width',v=>inRange(v,1,12))&&optional(s,'dash',anyOf('solid','dash','dot'));
   if (!optional(s,'width',v=>inRange(v,1,12)) || !optional(s,'dash',anyOf('solid','dash','dot')) || !optional(s,'stroke',paint)) return false;
   if (s.type === 'line') return optional(s,'arrow',anyOf('none','end','both'));
   if (s.type === 'brace') return optional(s,'depth',v=>inRange(v,1,30));
   return inRange(s.w,1,100) && inRange(s.h,minHeight<1?minHeight-1e-6:1,100) && s.x+s.w <= 100+1e-6 && s.y+s.h <= 100+1e-6
-    && optional(s,'radius',v=>inRange(v,0,50)) && optional(s,'fill',paint);
+    && optional(s,'labelSize',v=>inRange(v,8,96)) && optional(s,'radius',v=>inRange(v,0,50)) && optional(s,'fill',paint);
 }
 
 export function validateGraphShapes(graph) {
@@ -159,7 +159,7 @@ export function shapeElement(s,frame,defaultStroke='currentColor') {
   if(s.type==='rect'){
     const w=frame.w*s.w/100,h=frame.h*s.h/100,r=Math.min(w,h)*(s.radius??0)/100;
     el.append(svg('rect',{...attrs,x:px(s.x),y:py(s.y),width:w,height:h,rx:r,ry:r}));
-    if(s.text)el.append(enhanceGraphMath(svg('text',{...textAttrs(px(s.x+s.w/2),py(s.y+s.h/2),'graph-shape-label',14,s.textColor??defaultStroke),'pointer-events':'none'},s.text),s.text));
+    if(s.text)el.append(enhanceGraphMath(svg('text',{...textAttrs(px(s.x+s.w/2),py(s.y+s.h/2),'graph-shape-label',s.labelSize??14,s.textColor??defaultStroke),'pointer-events':'none'},s.text),s.text));
   }else{
     const x1=px(s.x1),x2=px(s.x2),y1=py(s.y1),y2=py(s.y2);
     if(s.type==='brace'){

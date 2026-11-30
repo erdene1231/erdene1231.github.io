@@ -1,6 +1,18 @@
 // Graph Studio chrome only. Do not translate graph names, IDs, labels, annotations,
 // sample input, SVG text, or tutorial authors' content.
 export const graphLocale = {
+  "Бичвэрийн хэмжээ": "Text size",
+  "Томьёог $...$ хооронд бичнэ.": "Write formulas between $...$.",
+  "Хэмжээг нь өөрчлөх бичвэрүүд": "Text labels to resize",
+  "Үсгийн хэмжээ (px)": "Font size (px)",
+  "Бүх бичвэрийг сонгох": "Select all text",
+  "Бичвэрийн сонголтыг арилгах": "Clear text selection",
+  "Автомат хэмжээнд буцаах": "Reset automatic size",
+  "Ялгаатай хэмжээ": "Mixed sizes",
+  "Оройн утга": "Vertex value",
+  "Оройн тайлбар": "Vertex note",
+  "Ирмэгийн жин": "Edge weight",
+
   "Үндсэн граф": "Main graph",
   "Урд талын объект эхэнд харагдана. Граф, дүрс, холбоосыг нэг жагсаалтаар эрэмбэлнэ.": "Frontmost objects are listed first. Graphs, shapes, and connectors share one stack.",
   "Зураг": "Image",

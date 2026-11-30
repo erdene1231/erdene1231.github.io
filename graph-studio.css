@@ -383,3 +383,12 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
 .gs-graph-layer-name {min-width:0;overflow-wrap:anywhere;font-size:12px;font-weight:600}
 .gs-graph-layer-actions .gs-tools {gap:5px}
 .gs-graph-layer-actions button {padding:5px 7px;font-size:11px}
+
+/* Font sizes apply to checked strings, not the whole scene or object geometry. */
+.gs-typography[hidden] {display:none}
+.gs-typography-list {display:grid;gap:4px;max-height:144px;overflow:auto;overscroll-behavior:contain}
+.gs-typography-list .gs-check {display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;min-height:26px}
+.gs-typography-source {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-typography-kind {font-size:11px;opacity:.8}
+.gs-typography-actions {gap:4px;flex-wrap:wrap}
+.gs-typography-actions button {font-size:11px;padding:4px 6px}
