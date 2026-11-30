@@ -4,7 +4,7 @@ import {isDataShape,dataDescription} from './graph-data-shapes.js?v=135';
 // share one design-pixel space in the Studio and in the reader.
 import {renderConnectors,connectorVisible,describeConnector} from './graph-connectors.js?v=134';
 import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=134';
-import {shapeElement} from './graph-shapes.js?v=135';
+import {shapeElement} from './graph-shapes.js?v=137';
 import {graphPoint} from './graph-studio-layout.js?v=135';
 
 import {artboardDimensions,validCanvasHeight} from './graph-height.js?v=135';

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validPathGeometry,pathData,pathPreset,pathHandles,movePath,movePathHandle,splitPathSegment} from '../graph-vector-path.js';
+import {validPathGeometry,pathData,pathPreset,pathHandles,movePath,movePathHandle,splitPathSegment,angleBetweenPathHandles,linkPathPoint,normalizeHandleAngle} from '../graph-vector-path.js';
 import {validateGraphShapes} from '../graph-shapes.js';
 import {splitGraphForLibrary,restoreTutorialGraph} from '../graph-format.js';
 const shape={type:'path',closed:true,points:[{x:5,y:10,ox:15,oy:15},{x:40,y:30,ix:38,iy:10},{x:70,y:50}],stroke:'none',fill:'#fedcba'};
@@ -47,4 +47,50 @@ test('multistep drafts discard canceled gestures, undo locally and publish a sin
   d.start({x:30,y:80},{x:200,y:15},100,13000);d.up(true,true,{},13100);assert.equal(d.count(),2);
   assert.equal(added.length,0);d.finish(true);assert.equal(d.count(),0);assert.equal(added.length,1);
   assert.equal(added[0].points[1].ix,16);assert.equal(added[0].points[1].oy,16);d.finish();assert.equal(added.length,1);
+});
+
+test('close by dragging previews a joined curve, preserves anchor identity and can cancel',()=>{
+  const output=[],draft=createPenDraft({paint(){},say(){},add:s=>output.push(s)});
+  const anchors=[{x:30,y:25},{x:75,y:50},{x:40,y:75}];
+  anchors.forEach((a,i)=>{draft.start(a,a,100,i*1000);draft.up(false,false,a,i*1000+2);});
+  const start={x:31,y:25};
+  assert.equal(draft.start(start,start,8,5000),true);
+  assert.equal(draft.preview().closing,true);
+  assert.equal(output.length,0);
+  draft.move(start,{x:45,y:30});
+  assert.deepEqual(draft.preview().points[0],{...anchors[0],linked:true,ix:16,iy:20,ox:44,oy:30});
+  draft.up(true,true,start,5100);
+  assert.deepEqual(draft.preview().points,anchors);assert.equal(draft.preview().closing,false);
+  // Larger touch hit area targets the existing anchor, not a duplicate.
+  assert.equal(draft.start(start,start,14,6000,'touch'),true);
+  draft.move(start,{x:45,y:30});draft.up(false,true,start,6100);
+  assert.equal(output.length,1);assert.equal(output[0].closed,true);
+  assert.equal(output[0].points.length,3);assert.match(pathData(output[0]),/C [^Z]+ 30 25 Z$/);
+  assert.equal(angleBetweenPathHandles(output[0].points[0]),180);
+});
+test('linked handles keep any clockwise angle in viewport coordinates while retaining both lengths',()=>{
+  const aspect=2.6,p={x:50,y:50,ox:55,oy:50,ix:46,iy:57};
+  const fixed=(angle,a,b,key='out:0')=>{
+    const l=linkPathPoint(p,true,8,3,{angle,aspect});
+    const doc={type:'path',closed:true,points:[l,{x:65,y:53}]};
+    assert.equal(validPathGeometry(doc),true);
+    const moved=movePathHandle(doc,key,a,b,aspect).points[0];
+    const error=Math.abs(normalizeHandleAngle(angleBetweenPathHandles(moved,aspect)-angle+180)-180);
+    assert.ok(error<.00008,{angle,moved,error});
+    const prefix=key==='out:0'?'i':'o',len=q=>Math.hypot((q[prefix+'x']-q.x)*aspect,q[prefix+'y']-q.y);
+    assert.ok(Math.abs(len(l)-len(moved))<.00001);
+    return moved;
+  };
+  for(const angle of [0,38.14,90,180,225,359.99]){fixed(angle,56,41);fixed(angle,45,57,'in:0');}
+  const moved=fixed(38.14,53,60),unlocked=linkPathPoint(moved,false);
+  assert.equal(unlocked.handleAngle,38.14);assert.ok(!('linked' in unlocked));
+  assert.equal(movePathHandle({points:[unlocked]},'out:0',54,62,aspect).points[0].ix,unlocked.ix);
+  assert.equal(linkPathPoint(unlocked,true,8,3,{aspect}).handleAngle,38.14);
+  const bounded=linkPathPoint({...p,x:99.5,y:45,ix:86,iy:45,ox:100,oy:45},true,8,3,{angle:135,aspect});
+  const clipped=movePathHandle({points:[bounded]},'in:0',97,68,aspect).points[0];
+  assert.ok(Object.values(clipped).filter((_,i)=>i<6).every(Number.isFinite));
+  assert.ok(Math.abs(angleBetweenPathHandles(clipped,aspect)-135)<.0002);
+  for(const handleAngle of [-1,360,Infinity,'90'])assert.equal(validPathGeometry({points:[{...p,handleAngle},{x:5,y:5}]}),false);
+  const doc={type:'diagram',kind:'graph',nodes:[{id:'1',label:'1'}],edges:[],shapes:[{type:'path',points:[moved,p]}]};
+  const split=splitGraphForLibrary(doc);assert.equal(restoreTutorialGraph(split.document,split.tutorialFields).shapes[0].points[0].handleAngle,38.14);
 });

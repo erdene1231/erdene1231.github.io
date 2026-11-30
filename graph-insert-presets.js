@@ -1,6 +1,6 @@
 // Original scene presets. Preview and insertion use the same native numeric
 // shapes/connectors, not raster assets, SVG strings or external icon packs.
-import {newShape} from './graph-shapes.js?v=134';
+import {newShape} from './graph-shapes.js?v=137';
 import {seedDataShape,sizedTable} from './graph-data-shapes.js?v=134';
 
 const palette={

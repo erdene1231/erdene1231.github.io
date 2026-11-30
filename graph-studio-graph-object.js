@@ -1,5 +1,5 @@
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=134';
-import {renderGraphArtboard} from './graph-artboard.js?v=134';
+import {renderGraphArtboard} from './graph-artboard.js?v=137';
 
 const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 const select=(entries)=>{const e=el('select');for(const [key,name] of entries)e.add(new Option(name,key));return e;};

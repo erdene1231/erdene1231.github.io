@@ -3,7 +3,7 @@ import {normalizedHeightMinimum} from './graph-height.js?v=135';
 import {enhanceGraphMath} from './graph-math-label.js?v=134';
 // Decoration is independent of graph topology and force layout. Coordinates are
 // normalized against the same 0–100 drawing frame as the graph's vertices.
-import {validPathGeometry,pathHandles,movePath,movePathHandle,pathPreset,pathData} from './graph-vector-path.js?v=134';
+import {validPathGeometry,pathHandles,movePath,movePathHandle,pathPreset,pathData} from './graph-vector-path.js?v=137';
 export const MAX_SHAPES = 60;
 
 const keys = {
@@ -82,8 +82,8 @@ export function translateShape(s,dx,dy) {
   return {...s,x:rounded(clamp(s.x+dx,0,100-(s.w??0))),y:rounded(clamp(s.y+dy,0,100-(s.h??0)))};
 }
 
-export function resizeShape(s,key,x,y,minHeight=1) {
-  if(s.type==='path')return movePathHandle(s,key,x,y);
+export function resizeShape(s,key,x,y,minHeight=1,pathAspect=1) {
+  if(s.type==='path')return movePathHandle(s,key,x,y,pathAspect);
   if(s.type==='text') return {...s};
   if(hasEndpoints(s.type)){
     if(key==='start') return {...s,x1:pct(x),y1:pct(y)};

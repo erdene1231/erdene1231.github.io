@@ -1,9 +1,9 @@
 import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=135';
 import {dataInspector,dataNames} from './graph-studio-data.js?v=136';
 import {isDataShape} from './graph-data-shapes.js?v=135';
-import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=135';
+import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=137';
 
-import {pathInspector} from './graph-studio-pen.js?v=135';
+import {pathInspector} from './graph-studio-pen.js?v=137';
 export const shapeNames={path:'Вектор зам',ellipse:'Зууван',triangle:'Гурвалжин',line:'Шугам',brace:'Муруй хаалт',rect:'Тэгш өнцөгт',text:'Текст',...dataNames};
 export const isShapeTool=mode=>Object.hasOwn(shapeNames,mode);
 const NS='http://www.w3.org/2000/svg';
@@ -22,7 +22,7 @@ function hitArea(element,type,closed){
   element.prepend(hit);
 }
 
-export function studioShapeLayers(shapes,frame,selected,preview,zoom,defaultColor='#bacddf') {
+export function studioShapeLayers(shapes,frame,selected,preview,zoom,defaultColor='#bacddf',activeAnchor=0) {
   const layer=document.createDocumentFragment(),handles=document.createDocumentFragment();
   shapes.forEach((shape,i)=>{
     const item=shapeElement(shape,frame,defaultColor);
@@ -47,6 +47,7 @@ export function studioShapeLayers(shapes,frame,selected,preview,zoom,defaultColo
         knob.setAttribute('data-shape',i);knob.setAttribute('data-shape-handle',key);
         knob.setAttribute('cx',frame.x+x*frame.w/100);knob.setAttribute('cy',frame.y+y*frame.h/100);
         knob.setAttribute('r',(tangent?4:shape.type==='path'?5:7)/zoom);knob.setAttribute('class','gs-shape-handle');
+        if(shape.type==='path'&&key.endsWith(':'+activeAnchor))knob.setAttribute('data-path-anchor-active','');
         knob.setAttribute('vector-effect','non-scaling-stroke');handles.append(knob);
       }
     }
@@ -70,7 +71,7 @@ const fields={
   text:[['x','X'],['y','Y'],['size','Бичгийн хэмжээ (px)',8,36,14]]
 };
 
-export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,remove,more=()=>ins,anchor=0,replace,heightUnits}){
+export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,remove,more=()=>ins,anchor=0,onAnchor,replace,heightUnits,pathAspect}){
   ins.append(tag('h3','',shapeTitle(shape,i)));
   const inputs=[],yUnits=heightUnits??100,minHeight=normalizedHeightMinimum(heightUnits);
   const yFields=new Set(['y','y1','y2','h']);
@@ -112,7 +113,7 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
   }
   if(isDataShape(shape.type))dataInspector(ins,{tag,button,read,replace,say,minHeight});
   const numeric=tag('div','gs-coordinates');fields[shape.type].filter(([key])=>key!=='radius'&&key!=='depth').forEach(args=>num(numeric,...args));ins.append(numeric);
-  if(shape.type==='path')inputs.push(pathInspector(ins,shape,{tag,button,change,read,heightUnits:yUnits},anchor));
+  if(shape.type==='path')inputs.push(pathInspector(ins,shape,{tag,button,change,read,heightUnits:yUnits,onAnchor,pathAspect},anchor));
   if(shape.type==='rect'||shape.type==='text'){
     const label=tag('label','gs-field','Дүрсний текст'),input=tag('input');input.maxLength=100;input.value=shape.text??'';
     input.onchange=()=>{validChange('text',input.value,input);input.value=read().text??'';};
