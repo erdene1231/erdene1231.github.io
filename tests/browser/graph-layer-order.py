@@ -38,6 +38,7 @@ def run(b,base,width):
    expect(typed).to_have_attribute('aria-pressed','true')
    expect(p.locator('.gs-graph-object-properties')).to_be_visible()
  else:typed.click()
+ expect(p.locator('.gs-ins-header [data-graph-layer-key="group:0"] [data-layer-shift="-1"]')).to_be_enabled()
  down(typed);down(typed)
  assert rows()==['graph:0','shape:0','group:0'] and draw()==['group:0','shape:0','graph:0']
  assert draft()['layerOrder']==[['group',0],['shape',0],['graph',0]]

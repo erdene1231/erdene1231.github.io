@@ -1,10 +1,10 @@
 import {segmentTreeControls} from './tutorial-segment-tree-editor.js?v=128';
 import {gridControls} from './tutorial-grid-editor.js?v=62';
 import {validateGridPresentation,validateGridDocument} from './tutorial-grid.js?v=62';
-import {graphControls} from './tutorial-graph.js?v=140';
+import {graphControls} from './tutorial-graph.js?v=141';
 import {openProblemSelection} from './problem-selection-dialog.js?v=118';
-import {BLOCK_TYPES,TONES,createBlock,safeLink,validateExtendedBlock,validTutorialAsset} from './tutorial-blocks.js?v=140';
-import {appendInline} from './tutorial-block-renderer.js?v=140';
+import {BLOCK_TYPES,TONES,createBlock,safeLink,validateExtendedBlock,validTutorialAsset} from './tutorial-blocks.js?v=141';
+import {appendInline} from './tutorial-block-renderer.js?v=141';
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const names={p:'Текст',rich:'Formatting бүхий текст',heading:'Гарчиг H1–H4',code:'Код',math:'Томъёо',list:'Жагсаалт',ordered:'Дугаартай жагсаалт',checklist:'Checklist',table:'Хүснэгт',links:'Эх сурвалжийн холбоос',quote:'Эшлэл',callout:'Тайлбарын хайрцаг',note:'Нээж унших тайлбар',divider:'Тусгаарлагч',image:'Зураг upload',diagram:'Diagram',problem:'Бодлого',tutorial:'Хичээлийн холбоос',quiz:'Сонголтот тест'};
 function inlineFromDOM(root){

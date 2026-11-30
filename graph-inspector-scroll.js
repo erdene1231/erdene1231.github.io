@@ -13,7 +13,7 @@ export function installLayerScrollGuard(aside){
   aside.addEventListener('click',event=>{
     const b=event.target.closest?.(selector);
     if(!b||b.disabled)return;
-    const list=b.closest('.gs-layer-list'),owner=b.closest('.gs-layer-row')?.querySelector('.gs-layer-select');
+    const list=b.closest('.gs-layer-list'),key=b.closest('[data-graph-layer-key]')?.dataset.graphLayerKey,owner=b.closest('.gs-layer-row')?.querySelector('.gs-layer-select');
     const scroll=[];
     for(let el=b.parentElement;el;el=el.parentElement){
       if(el===document.scrollingElement||/(scroll|auto)/.test(getComputedStyle(el).overflowY))
@@ -21,12 +21,12 @@ export function installLayerScrollGuard(aside){
     }
     const members=!owner||owner.getAttribute('aria-pressed')==='true'?memberPanels(aside)
       .map(({details,kind,list})=>[kind,details.open,list.scrollTop]):[];
-    pending.set(event,{list,dir:direction(b),top:b.getBoundingClientRect().top,scroll,members});
+    pending.set(event,{list,key,dir:direction(b),top:b.getBoundingClientRect().top,scroll,members});
   },true);
   aside.addEventListener('click',event=>{
     const keep=pending.get(event);
     if(!keep)return;
-    const {list,dir,top,scroll,members}=keep;
+    const {list,key,dir,top,scroll,members}=keep;
     // Graph Properties owns per-kind disclosures and scrollable member lists.
     for(const {kind,details,list:items} of members.length?memberPanels(aside):[]){
       const old=members.find(m=>m[0]===kind);if(old){details.open=old[1];items.scrollTop=old[2];}
@@ -34,7 +34,7 @@ export function installLayerScrollGuard(aside){
     const active=document.activeElement;
     const row=list?.contains(active)?active.closest('.gs-layer-row'):null;
     const zone=list?(row??list.querySelector('.gs-layer-select[aria-pressed=true]')?.closest('.gs-layer-row')):
-      aside.querySelector('.gs-ins-body');
+      key?[...aside.querySelectorAll('[data-graph-layer-key]')].find(row=>row.dataset.graphLayerKey===key):aside.querySelector('.gs-ins-body');
     const next=zone&&[...zone.querySelectorAll(selector)].find(b=>direction(b)===dir);
     if(next){
       // At an endpoint don't retarget a held Enter key to the opposite arrow.

@@ -1,4 +1,4 @@
-import {isGraphDiagram,splitGraphForLibrary} from './graph-format.js?v=140';
+import {isGraphDiagram,splitGraphForLibrary} from './graph-format.js?v=141';
 import {validTable} from './graph-data-shapes.js?v=135';
 import {graphPopupFallback} from './graph-local-workspace.js?v=140';
 
