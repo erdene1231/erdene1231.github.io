@@ -35,6 +35,18 @@ export function resolvePractice(list, problems, prebuiltIndex) {
   const index = prebuiltIndex ?? problemIndex(problems);
   return list.map(row => ({...row, problem: index.get(row.key) || index.get(row.problemId)}));
 }
+// Sort only the displayed practice panel. Authored links, priorities and
+// embedded problem blocks stay intact (and seed-only problems stay read-only).
+export function orderedTutorialPractice(rows, seedIndex = new Map()) {
+  const sortable = rows.map(row => {
+    const p = row.problem ?? seedIndex.get(String(row.key));
+    return {row, rating: p?.ratingKind !== 'unrated' && Number.isFinite(p?.rating) ? p.rating : Infinity,
+      number: Number.isSafeInteger(p?.number) && p.number > 0 ? p.number : Infinity,
+      id: String(p?.id ?? row.key)};
+  });
+  sortable.sort((a,b) => a.rating - b.rating || a.number - b.number || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return sortable.map(x => x.row);
+}
 export function tutorialMastery(id, record, practice, progress) {
   const confirmed = CHECKS.every(key => (record?.checks || []).includes(key));
   const priority = practice.filter(row => row.priority);

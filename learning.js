@@ -1,13 +1,13 @@
-import {siteLanguage,onSiteLanguage} from './site-i18n.js?v=145';
+import {siteLanguage,onSiteLanguage} from './site-i18n.js?v=146';
 import {ratingColumns,highestSolvedProblem,averageSolvedRating,weeklyTutorialActivity,activityWindow} from './profile-progress.js?v=120';
-import {readState,tutorialActivity,sectionActivity} from './tutorial-activity.js?v=118';
+import {readState,tutorialActivity,sectionActivity} from './tutorial-activity.js?v=146';
 import {priorityLevel,priorityLabel} from './priority.js?v=52';
-import {CHECKS,canonicalKey,problemIndex,planProblemDays,resolvePractice,tutorialMastery,dayCompletion,buildStatistics,weekStatistics,dateKey,addDays,monday,loadLearningContent,validateRelations,withArchivedProblems} from './learning-model.js?v=118';
+import {CHECKS,canonicalKey,problemIndex,planProblemDays,resolvePractice,orderedTutorialPractice,tutorialMastery,dayCompletion,buildStatistics,weekStatistics,dateKey,addDays,monday,loadLearningContent,validateRelations,withArchivedProblems} from './learning-model.js?v=146';
 import {createLearningStore} from './learning-store.js?v=87';
 import {ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {avatarUrl} from './accounts.js?v=52';
-import {typeset,drawArticle} from './tutorials.js?v=145';
-import {view} from './tutorial-model.js?v=145';
+import {typeset,drawArticle} from './tutorials.js?v=146';
+import {view} from './tutorial-model.js?v=146';
 import {renderAdvancedRoadmap,roadmapNavigation} from './advanced-roadmap.js?v=114';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;};
@@ -29,6 +29,7 @@ export async function setupLearning(ctx) {
   const id=typeof problem==='string'?current.get(problem)?.id:problem?.id;
   return indexedPlanDays.get(id)?.slice()||[];
  }
+ const seedIndex=problemIndex(content.catalog.problems);
  const allProblems=()=>content.catalog.problems.concat(ctx.problems());
  const message=text=>{if($('learning-save-status'))$('learning-save-status').textContent=text;if($('learning-retry-save'))$('learning-retry-save').hidden=!ctx.user();};
  const store=ctx.learningStore||createLearningStore({...ctx,message},schedule),recordFor=id=>store.get('tutorial',id);
@@ -42,7 +43,15 @@ export async function setupLearning(ctx) {
  }
  let relationTopics,relationProblems,relationMap,problemLessons;
  function ensureRelations(){if(relationTopics===topics&&relationProblems===ctx.problems())return;relationTopics=topics;relationProblems=ctx.problems();relationMap=new Map();problemLessons=new Map();const known=allProblems(),knownIndex=problemIndex(known);
-  for(const[id,base]of Object.entries(content.curriculum.lessons)){let rel=base;const t=topics.find(t=>t.id===id);if(t?.learningRelations)try{rel={...base,...validateRelations(t.learningRelations,id,topics,known,knownIndex)};}catch{}relationMap.set(id,rel);
+  const lessons=content.curriculum.lessons,byId=new Map(topics.map(t=>[t.id,t]));
+  const ids=new Set([...Object.keys(lessons),...topics.filter(t=>t.learningRelations&&t.published!==false).map(t=>t.id)]);
+  for(const id of ids){const base=Object.hasOwn(lessons,id)?lessons[id]:null,t=byId.get(id);let rel=base;
+   if(t?.learningRelations)try{
+    const native=validateRelations(t.learningRelations,id,topics,known,knownIndex);
+    if(base||native.practice.length||native.variants.length||native.next)rel={...base,...native};
+   }catch{/* Retain the static curriculum when a published override is invalid. */}
+   if(!rel)continue;
+   relationMap.set(id,rel);
    for(const row of rel.practice){const resolved=knownIndex.get(String(row.key)),linkKey=resolved?canonicalKey(resolved):row.key;const items=problemLessons.get(linkKey)||[];items.push({id,title:t?.title||id,primary:content.curriculum.primaryTopics?.[linkKey]===id});problemLessons.set(linkKey,items);}
   }for(const items of problemLessons.values())items.sort((a,b)=>Number(b.primary)-Number(a.primary));
  }
@@ -54,19 +63,19 @@ export async function setupLearning(ctx) {
  const open=p=>ctx.openProblem(p);
  function problemCard(item,lang='mn') {
   const en=lang==='en',p=item.problem,card=el('article',undefined,'learning-problem');
-  if(!p){const seed=content.catalog.problems.find(p=>canonicalKey(p)===item.key);if(!seed)return null;card.append(el('strong',seed.title),el('small',en?'Available after the teacher updates the library.':'Багш санг шинэчилсний дараа progress тэмдэглэх боломжтой.','muted'));const a=link(en?'Read on source ↗':'Эх сурвалжаас унших ↗',seed.url);a.target='_blank';a.rel='noopener noreferrer';card.append(a);return card;}
+  if(!p){const seed=seedIndex.get(String(item.key));if(!seed)return null;card.append(el('strong',(item.priority?'★ ':'')+seed.title),el('small',seed.source+' · '+ratingLabel(seed)),el('small',en?'Available after the teacher updates the library.':'Багш санг шинэчилсний дараа progress тэмдэглэх боломжтой.','muted'));const a=link(en?'Read on source ↗':'Эх сурвалжаас унших ↗',seed.url);a.target='_blank';a.rel='noopener noreferrer';card.append(a);return card;}
   card.dataset.problemId=p.id;card.dataset.lang=lang;
   const title=button('',()=>open(p),'learning-problem-open');title.append(el('strong',(item.priority?'★ ':'')+p.title),el('small',p.source+' · '+ratingLabel(p)+' · '+difficultyLabel(p,lang)+(item.stage?' · '+(en?item.stage:(stageMN[item.stage]||item.stage)):'')));card.append(title,el('span',en?priorityLabel(p):'Ач холбогдол: '+({low:'бага',medium:'дунд',high:'өндөр'}[priorityLevel(p)]),'priority-badge priority-'+priorityLevel(p)));
   const status=ctx.progress()[p.id]?.status||'new';card.append(el('span',statusText(status,en),'badge '+status));
   const save=button('',()=>{const saved=!store.get('bookmark',p.id).saved;store.set('bookmark',p.id,{saved});updateBookmark();});save.dataset.bookmark=p.id;
   function updateBookmark(){save.textContent=store.get('bookmark',p.id).saved?(en?'Saved ✓':'Хадгалсан ✓'):(en?'Save for later':'Дараа бодох');}updateBookmark();card.append(save);return card;
  }
- function renderTutorial(t,lang,parent) {lastTutorial={t,lang,parent};
+ function renderTutorial(t,lang,parent) {lastTutorial={t,lang,parent,catalog:ctx.problems()};tutorialStatusRefresh=null;
   const en=lang==='en',rel=relationsFor(t.id);if(!rel)return;
   const variants=el('section',undefined,'learning-extras');variants.append(el('h3',en?'Variants and related techniques':'Хувилбарууд ба холбогдох аргууд'));
   for(const v of rel.variants){const other=topics.find(t=>t.id===v.tutorialId);if(!other)continue;const row=el('div',undefined,'learning-variant');row.append(link(view(other,lang).title,'#tutorial/'+other.id),el('p',en?v.descriptionEn:v.description));variants.append(row);}
   if(!rel.variants.length)variants.append(el('p',en?'Continue with the prerequisite and next-lesson links.':'Урьдчилсан болон дараагийн хичээлийн холбоосоор үргэлжлүүлээрэй.'));parent.append(variants);
-  const practice=resolvePractice(rel.practice,ctx.problems(),index()),section=el('section',undefined,'learning-extras');section.append(el('h3',en?'Problems to master this topic':'Энэ сэдвийг эзэмших бодлогууд'),el('p',en?'Try before opening hints. Stars mark high-value practice for this lesson.':'Санамж нээхээс өмнө өөрөө оролд. ★ нь энэ хичээлд эхэлж бие даан бодох үндсэн дасгал.','muted'));
+  const practice=orderedTutorialPractice(resolvePractice(rel.practice,ctx.problems(),index()),seedIndex),section=el('section',undefined,'learning-extras');section.append(el('h3',en?'Problems to master this topic':'Энэ сэдвийг эзэмших бодлогууд'),el('p',en?'Lower ratings come first; unrated problems are last. ★ marks core practice. Try each problem before opening hints.':'Бага рейтингтэйгээс нь эхэлж жагсаав. Рейтинггүй бодлогууд төгсгөлд бий. ★ нь үндсэн дасгал. Санамж нээхээс өмнө өөрөө оролдоорой.','muted'));
   for(const item of practice){const card=problemCard(item,lang);if(card)section.append(card);}
   if(admin){const detail=el('details');detail.dataset.adminReasons='true';detail.append(el('summary','Багшид · Дасгал сонгосон үндэслэл'));for(const item of practice.filter(x=>x.priority))detail.append(el('p',(item.problem?.title||item.key)+': '+item.reason));section.append(detail);}parent.append(section);
   const box=el('section',undefined,'learning-extras learning-checklist');box.append(el('h3',en?'Reading and understanding are different':'Унших ба эзэмших нь өөр'));box.dataset.tutorialId=t.id;const status=el('p',undefined,'muted');
@@ -323,7 +332,11 @@ export async function setupLearning(ctx) {
   const seen=new Set(),duplicates=[];for(const p of ctx.problems()){const key=canonicalKey(p);if(seen.has(key))duplicates.push(p.title+' · '+key);seen.add(key);}reviewList('Давхардсан source/ID',duplicates);root.append(checks);
   const backlog=el('details');backlog.append(el('summary','Нийтлээгүй сэдвүүд · '+content.curriculum.backlog.length));for(const t of content.curriculum.backlog)backlog.append(el('p',t.id+' — '+t.reason));root.append(backlog);
  }
- function render(){window.dispatchEvent(new Event('erdene-learning-records'));for(const box of document.querySelectorAll('#tutorial-learning-extras [data-tutorial-id]'))for(const input of box.querySelectorAll('[data-tutorial-check]'))input.checked=(recordFor(box.dataset.tutorialId).checks||[]).includes(input.dataset.tutorialCheck);if(location.hash==='#tutorials')ctx.refreshTutorialLibrary?.();for(const card of document.querySelectorAll('#tutorial-learning-extras .learning-problem[data-problem-id],#tutorial-content .learning-problem[data-problem-id],#tutorial-preview-content .learning-problem[data-problem-id]')){const id=card.dataset.problemId,status=ctx.progress()[id]?.status||'new',en=card.dataset.lang==='en',badge=card.querySelector('.badge');if(badge){badge.className='badge '+status;badge.textContent=statusText(status,en);}const saved=card.querySelector('[data-bookmark]');if(saved)saved.textContent=store.get('bookmark',id).saved?(en?'Saved ✓':'Хадгалсан ✓'):(en?'Save for later':'Дараа бодох');}tutorialStatusRefresh?.();const state=store.get('plan',content.plan.id);if(state.startedAt){const summary=planSummary(),completedDays=content.plan.days.filter((_,i)=>summary.values[i].complete).map(d=>d.day),firstIncomplete=summary.values.findIndex(x=>!x.complete),currentDay=firstIncomplete<0?100:firstIncomplete+1;if(JSON.stringify(state.completedDays||[])!==JSON.stringify(completedDays)||state.currentDay!==currentDay)store.set('plan',content.plan.id,{...state,completedDays,currentDay});}if(location.hash.startsWith('#plan'))renderPlan();if(location.hash.startsWith('#profile'))renderProfile();if(location.hash==='#learning-admin'&&!importBusy)renderAdmin();}
+ function render(){
+  if(lastTutorial&&lastTutorial.catalog!==ctx.problems()&&location.hash.split('/').slice(0,2).join('/')==='#tutorial/'+lastTutorial.t.id){
+   const {t,lang,parent}=lastTutorial;parent.replaceChildren();renderTutorial(t,lang,parent);
+  }
+  window.dispatchEvent(new Event('erdene-learning-records'));for(const box of document.querySelectorAll('#tutorial-learning-extras [data-tutorial-id]'))for(const input of box.querySelectorAll('[data-tutorial-check]'))input.checked=(recordFor(box.dataset.tutorialId).checks||[]).includes(input.dataset.tutorialCheck);if(location.hash==='#tutorials')ctx.refreshTutorialLibrary?.();for(const card of document.querySelectorAll('#tutorial-learning-extras .learning-problem[data-problem-id],#tutorial-content .learning-problem[data-problem-id],#tutorial-preview-content .learning-problem[data-problem-id]')){const id=card.dataset.problemId,status=ctx.progress()[id]?.status||'new',en=card.dataset.lang==='en',badge=card.querySelector('.badge');if(badge){badge.className='badge '+status;badge.textContent=statusText(status,en);}const saved=card.querySelector('[data-bookmark]');if(saved)saved.textContent=store.get('bookmark',id).saved?(en?'Saved ✓':'Хадгалсан ✓'):(en?'Save for later':'Дараа бодох');}tutorialStatusRefresh?.();const state=store.get('plan',content.plan.id);if(state.startedAt){const summary=planSummary(),completedDays=content.plan.days.filter((_,i)=>summary.values[i].complete).map(d=>d.day),firstIncomplete=summary.values.findIndex(x=>!x.complete),currentDay=firstIncomplete<0?100:firstIncomplete+1;if(JSON.stringify(state.completedDays||[])!==JSON.stringify(completedDays)||state.currentDay!==currentDay)store.set('plan',content.plan.id,{...state,completedDays,currentDay});}if(location.hash.startsWith('#plan'))renderPlan();if(location.hash.startsWith('#profile'))renderProfile();if(location.hash==='#learning-admin'&&!importBusy)renderAdmin();}
  async function accountChanged(){const next=ctx.user()?.id||null;if(next===accountId)return;accountId=next;const loading=store.accountChanged();if(location.hash.startsWith('#profile'))void loadProfile();await loading;}
  onSiteLanguage(next=>{planLang=next;try{localStorage.setItem('erdene:plan-language',next);}catch{}if(location.hash.startsWith('#plan'))renderPlan();});
  window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#profile'))void loadProfile();else{profileToken++;render();}});window.addEventListener('erdene-admin',e=>{const next=e.detail===true,changed=admin!==next;admin=next;if(!admin)document.querySelectorAll('[data-admin-reasons]').forEach(x=>x.remove());if(changed&&lastTutorial){const {t,lang,parent}=lastTutorial;parent.replaceChildren();renderTutorial(t,lang,parent);}render();});$('learning-retry-save')?.addEventListener('click',()=>void store.flush());await store.accountChanged();if(location.hash.startsWith('#profile'))void loadProfile();render();

@@ -55,7 +55,7 @@ export const learningLocale=Object.freeze({
  'Хувилбарууд ба холбогдох аргууд':'Variants and related techniques',
  'Урьдчилсан болон дараагийн хичээлийн холбоосоор үргэлжлүүлээрэй.':'Continue with the prerequisite and next-lesson links.',
  'Энэ сэдвийг эзэмших бодлогууд':'Problems to master this topic',
- 'Санамж нээхээс өмнө өөрөө оролд. ★ нь энэ хичээлд эхэлж бие даан бодох үндсэн дасгал.':'Try before opening hints. Stars mark high-value practice for this lesson.',
+ 'Бага рейтингтэйгээс нь эхэлж жагсаав. Рейтинггүй бодлогууд төгсгөлд бий. ★ нь үндсэн дасгал. Санамж нээхээс өмнө өөрөө оролдоорой.':'Lower ratings come first; unrated problems are last. ★ marks core practice. Try each problem before opening hints.',
  'Багшид · Дасгал сонгосон үндэслэл':'For teachers · Why these exercises were chosen',
  'Унших ба эзэмших нь өөр':'Reading and understanding are different',
  'Өөрийн үнэлгээ ба үндсэн дасгалууд бүрдсэн.':'Self-check and priority practice completed.',
