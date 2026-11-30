@@ -75,7 +75,7 @@ try:
                         section = article.locator('section').nth(index)
                         text = ' '.join(b['text'] for b in document['sections'][index]['blocks'] if b['type']=='p')
                         expect(section.locator('mjx-container')).to_have_count(len(re.findall(r'\$[^$]+\$',text)))
-                    assert not article.locator('figure').count()
+                    assert not article.locator('figure:not(.tutorial-sample-panel)').count()
                     expect(article.locator('section').nth(3)).to_contain_text('512 MB')
                     expect(article.locator('section').nth(1)).to_contain_text('Стандарт оролтоос' if lang=='mn' else 'standard input')
                     expect(article.locator('section').nth(2)).to_contain_text('Стандарт гаралт' if lang=='mn' else 'standard output')

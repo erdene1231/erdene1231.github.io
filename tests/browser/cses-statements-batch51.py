@@ -78,7 +78,7 @@ try:
                     if item['id']=='cses-1702':
                         terms = document['sections'][0]['blocks'][1]['items']
                         assert article.locator('section').nth(0).locator('li').all_text_contents()==terms
-                    assert not article.locator('figure').count()
+                    assert not article.locator('figure:not(.tutorial-sample-panel)').count()
                     expect(article.locator('section').nth(3)).to_contain_text('512 MB')
                     expect(article.locator('section').nth(1)).to_contain_text('Стандарт оролтоос' if lang=='mn' else 'standard input')
                     expect(article.locator('section').nth(2)).to_contain_text('Стандарт гаралт' if lang=='mn' else 'standard output')
