@@ -1,6 +1,6 @@
 // Original scene presets. Preview and insertion use the same native numeric
 // shapes/connectors, not raster assets, SVG strings or external icon packs.
-import {newShape} from './graph-shapes.js?v=137';
+import {newShape} from './graph-shapes.js?v=139';
 import {seedDataShape,sizedTable} from './graph-data-shapes.js?v=134';
 
 const palette={
@@ -111,6 +111,7 @@ export const insertGroups=[
   {id:'text',mn:'Текст',en:'Text',items:[tool('text','Текст хайрцаг','Text box','text')]},
   {id:'table',mn:'Хүснэгт',en:'Table',items:[scene('table','Хоосон хүснэгт','Blank table',table)]},
   {id:'graph',mn:'Граф',en:'Graph',items:[graph,tool('vertex','Орой','Vertex','node'),tool('edge','Ирмэг','Edge','edge')]},
+  {id:'image',mn:'Зураг',en:'Image',items:[item('image-file','Файлаас зураг','Image from file','image',null)]},
   {id:'icons',mn:'Тэмдэг',en:'Icons',items:[icon('check','Зөв','Checkmark'),icon('cross','Чагт','Cross'),icon('play','Тоглуулах','Play'),
     icon('flag','Туг','Flag'),icon('clock','Цаг','Clock'),icon('lock','Цоож','Lock'),icon('bulb','Санаа','Idea'),icon('database','Өгөгдлийн сан','Database'),
     icon('terminal','Терминал','Terminal'),icon('code','Код','Code'),icon('network','Сүлжээ','Network'),icon('link','Холбоосын тэмдэг','Link')]},
@@ -126,10 +127,13 @@ const modesPreview={
   text:()=>({shapes:[{type:'rect',x:7,y:11,w:86,h:78,width:1.6,dash:'dash'},{...text(50,50,'Aa'),size:27}]}),
   node:()=>({shapes:[point(50,50,33)]}),
   edge:()=>({shapes:[point(15,50,11),point(85,50,11)],connectors:[link(0,1)]}),
+  image:()=>({shapes:[
+    {...rect(9,8,82,84,null,0,11),fill:'none'},
+    point(34,32,8),path([[12,76],[42,52],[56,67],[72,43],[89,64]],false,'none',palette.blue,2.4)]}),
   graph:()=>({shapes:[point(13,74,9),point(50,15,9),point(87,74,9),point(50,85,9)],
     connectors:[link(0,1,'none'),link(1,2,'none'),link(0,3,'none'),link(2,3,'none'),link(1,3,'none')]}),
 };
-export const previewScene=(entry,en,options)=>entry.how==='scene'?entry.value(en,options):modesPreview[entry.how==='graph'?'graph':entry.value]();
+export const previewScene=(entry,en,options)=>entry.how==='scene'?entry.value(en,options):modesPreview[entry.how==='graph'||entry.how==='image'?entry.how:entry.value]();
 
 // Only translate and scale known document coordinates, not validated styles.
 export function placeInsertScene(scene,{x,y,w,h}){

@@ -54,7 +54,7 @@ def save_json(page):
 
 
 def upload_json(page, value):
-    page.locator('input[type=file]').set_input_files({
+    page.locator('#gs-file').set_input_files({
         'name': 'studio-fixture.json',
         'mimeType': 'application/json',
         'buffer': json.dumps(value).encode(),

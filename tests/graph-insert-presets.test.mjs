@@ -5,7 +5,7 @@ import {validateGraphShapes} from '../graph-shapes.js';
 import {validateConnectors} from '../graph-connectors.js';
 test('every gallery option has unique ID, two language labels, and actual native SVG source geometry',()=>{
  const ids=new Set();
- assert.deepEqual(insertGroups.map(g=>g.id),['shapes','diagrams','charts','text','table','graph','icons']);
+ assert.deepEqual(insertGroups.map(g=>g.id),['shapes','diagrams','charts','text','table','graph','image','icons']);
  for(const group of insertGroups)for(const entry of group.items){
   assert(!ids.has(entry.id));ids.add(entry.id);
   assert(entry.mn&&entry.en);

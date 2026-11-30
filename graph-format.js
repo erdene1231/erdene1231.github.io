@@ -1,6 +1,6 @@
 // Studio and tutorials share a diagram shape. Legacy graph-wide direction is
 // read once per edge when writing the canonical explicit-direction format.
-import {validateExtendedBlock} from './tutorial-blocks.js?v=138';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=139';
 
 const graphFields=new Set(['type','kind','caption','highlights','nodes','edges','edgeStyles','shapes','shapesOnly','artboard','connectors','groups']);
 const nodeFields=new Set(['id','label','x','y','color','textColor','annotation','annotationColor','annotationDx','annotationDy','form','size','height','radius']);
@@ -54,7 +54,8 @@ export function restoreTutorialGraph(document,tutorialFields={}){
 
 // Keep the legacy estimate's treatment of prose and visual styles. Only omit
 // direction encoding and empty per-edge styles, so equivalent drawings cost
-// the same whether direction is inherited or materialized.
+// the same whether direction is inherited or materialized. Embedded picture
+// bytes are not text; picture annotations still count.
 export function graphIndependentReadingSize(sections){
  const comparable=sections.map(section=>{
   if(!Array.isArray(section.blocks)||!section.blocks.some(isGraphDiagram))return section;
@@ -68,6 +69,13 @@ export function graphIndependentReadingSize(sections){
     }).filter(style=>!object(style)||Object.keys(style).length);
     if(styles.length)copy.edgeStyles=styles;
    }else if(Object.hasOwn(block,'edgeStyles'))copy.edgeStyles=edgeStyles;
+   if(Array.isArray(copy.shapes)&&copy.shapes.some(shape=>shape?.type==='image')){
+    copy.shapes=copy.shapes.map(shape=>{
+     if(shape?.type!=='image')return shape;
+     const {src,...annotation}=shape;
+     return annotation;
+    });
+   }
    return copy;
   })};
  });

@@ -1,5 +1,5 @@
-import {splitGraphForLibrary} from './graph-format.js?v=138';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=138';
+import {splitGraphForLibrary} from './graph-format.js?v=139';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=139';
 import {graphPoint} from './graph-studio-layout.js?v=111';
 import {maxGraphNodes} from './graph-limits.js?v=130';
 import {MAX_GRAPH_GROUPS,isGraphObject,groupRefs} from './graph-groups.js?v=136';
