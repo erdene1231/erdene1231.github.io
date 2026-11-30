@@ -1,11 +1,11 @@
-import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=142';
+import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=145';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-editorial')));
 import {priorityLevel} from './priority.js?v=52';
-import {validateTutorial} from './tutorial-model.js?v=142';
-import {drawArticle,typeset} from './tutorials.js?v=143';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=142';
+import {validateTutorial} from './tutorial-model.js?v=145';
+import {drawArticle,typeset} from './tutorials.js?v=145';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=145';
 import {readProblemEditorial,problemBackend} from './problem-backend.js?v=86';
-import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=142';
+import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=145';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const clearMath=root=>{try{window.MathJax?.typesetClear?.([root]);}catch{}};
 const missing='Editorial одоогоор бэлтгэгдэж байна.';
@@ -48,7 +48,7 @@ export function setupProblemEditorialEditor(root,ctx){
  const locked=()=>loading||ctx.locked();
  function version(){if(lang==='mn')return doc;doc.translations??={};return doc.translations.en??={title:'',sections:[]};}
  function paint(){editor?.destroy();editor=null;body.replaceChildren();titleLabel.hidden=remove.hidden=label.hidden=!doc;create.hidden=!!doc;create.disabled=locked();remove.disabled=locked();language.disabled=locked();title.disabled=locked();if(!doc)return;const v=version();title.value=v.title||'';const generation=turn,actor=ctx.user()?.id,id=doc.id;
-  editor=mountBlockEditor(body,v.sections,{locked,changed:()=>{touched=true;},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,
+  editor=mountBlockEditor(body,v.sections,{typeset,locked,changed:()=>{touched=true;},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,
    uploadImage:async(file,current)=>{if(problemBackend().inlineEditorial)throw Error('Энэ editorial хадгалалтад зураг дэмжигдээгүй.');await ctx.requireBackend?.();return uploadTutorialImage(ctx.client(),id,file,actor,()=>generation===turn&&!locked()&&ctx.user()?.id===actor&&doc?.id===id&&current());},
    imageUrl:path=>tutorialImageUrl(ctx.client(),path,ctx.user()?.id,true)});
  }

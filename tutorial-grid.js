@@ -14,13 +14,24 @@ export function gridDimensions(b) {
     return {rows, cols};
 }
 
+export const validGridFontSize = value => Number.isFinite(value) && value >= 8 && value <= 96;
+
 export function validateGridPresentation(b) {
     if (!isCellGrid(b) || b.gridPresentation === undefined) return true;
     const {rows, cols} = gridDimensions(b), g = b.gridPresentation;
     const object = value => value && typeof value === 'object' && !Array.isArray(value);
     const keys = (value, allowed) => Object.keys(value).every(k => allowed.includes(k));
-    if (!object(g) || !keys(g, ['colors', 'merges'])) throw Error('Нүдний өнгө/нэгтгэлийн бүтэц буруу.');
-    const colors = g.colors ?? [], merges = g.merges ?? [];
+    if (!object(g) || !keys(g, ['colors', 'merges', 'fontSizes'])) throw Error('Нүдний өнгө/нэгтгэлийн бүтэц буруу.');
+    const colors = g.colors ?? [], merges = g.merges ?? [], sizes = g.fontSizes ?? [];
+    const headerOffset = b.type === 'table' ? 1 : 0;
+    if ((g.fontSizes !== undefined && !Array.isArray(g.fontSizes)) || sizes.length > (rows + headerOffset) * cols) throw Error('Нүдний үсгийн хэмжээний жагсаалт буруу.');
+    const sized = new Set();
+    for (const entry of sizes) {
+        if (!object(entry) || !keys(entry,['row','col','size']) || !Number.isInteger(entry.row) || !Number.isInteger(entry.col) ||
+            entry.row < -headerOffset || entry.row >= rows || entry.col < 0 || entry.col >= cols || !validGridFontSize(entry.size) ||
+            sized.has(gridKey(entry.row,entry.col))) throw Error('Нүдний үсгийн хэмжээ эсвэл байрлал буруу/давхардсан.');
+        sized.add(gridKey(entry.row,entry.col));
+    }
     if ((g.colors !== undefined && !Array.isArray(g.colors)) || (g.merges !== undefined && !Array.isArray(g.merges)) ||
         colors.length > rows * cols || merges.length > Math.floor(rows * cols / 2)) throw Error('Нүдний тохиргооны тоо буруу.');
     const validCell = v => object(v) && Number.isInteger(v.row) && Number.isInteger(v.col) &&
@@ -55,7 +66,8 @@ export function gridLayout(b) {
     for (const m of b.gridPresentation?.merges || []) {
         for (let r = m.row; r < m.row + m.rowSpan; r++) for (let c = m.col; c < m.col + m.colSpan; c++) regions.set(gridKey(r, c), m);
     }
-    return {colors, regions};
+    const fontSizes = new Map((b.gridPresentation?.fontSizes || []).map(v => [gridKey(v.row,v.col), v.size]));
+    return {colors, regions, fontSizes};
 }
 
 export function regionCells(m) {
@@ -64,10 +76,10 @@ export function regionCells(m) {
     return cells;
 }
 
-function selectedCells(b, selection) {
+function selectedCells(b, selection, headers=false) {
     const {rows, cols} = gridDimensions(b), cells = new Map();
     for (const pair of selection) {
-        if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(Number.isInteger) || pair[0] < 0 || pair[0] >= rows || pair[1] < 0 || pair[1] >= cols) throw Error('Сонгосон нүд хүснэгтийн гадна байна.');
+        if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(Number.isInteger) || pair[0] < (headers && b.type === 'table' ? -1 : 0) || pair[0] >= rows || pair[1] < 0 || pair[1] >= cols) throw Error('Сонгосон нүд хүснэгтийн гадна байна.');
         cells.set(gridKey(...pair), pair);
     }
     if (!cells.size) throw Error('Эхлээд нүд сонгоно уу.');
@@ -118,6 +130,21 @@ export function colorGridCells(b, selection, color) {
     return next;
 }
 
+// Coordinates address original strings, including individually inside a merged region.
+export function sizeGridText(b, selection, size) {
+    validateGridPresentation(b);
+    if (size !== undefined && !validGridFontSize(size)) throw Error('Үсгийн хэмжээ 8–96 px байна.');
+    const next = structuredClone(b.gridPresentation || {});
+    const sizes = new Map((next.fontSizes || []).map(v => [gridKey(v.row,v.col), v]));
+    for (const [row,col] of selectedCells(b, selection, true)) {
+        if (size === undefined) sizes.delete(gridKey(row,col));
+        else sizes.set(gridKey(row,col),{row,col,size});
+    }
+    if (sizes.size) next.fontSizes = [...sizes.values()].sort((a,b) => a.row-b.row || a.col-b.col);
+    else delete next.fontSizes;
+    return Object.keys(next).length ? next : undefined;
+}
+
 export function gridTextColor(color) {
     if (!safeGridColor(color)) return '';
     const rgb = [1,3,5].map(i => parseInt(color.slice(i,i+2),16)/255).map(v => v <= 0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4);
@@ -130,15 +157,60 @@ export function gridCellText(b, m) {
     return new Set(values).size === 1 ? values[0] : values.join(' · ');
 }
 
+// A single inline formatting context keeps the text and math on the same baseline.
+function cellContent(cell, b, region, fontSizes, options) {
+    const {editor=false,onCell}=options;
+    const content=document.createElement(editor?'button':'span');
+    content.className=editor?'grid-select-cell':'grid-cell-content';
+    const line=document.createElement('span');
+    line.className='grid-text-line';
+    line.dataset.siteNoTranslate='';
+    const parts=regionCells(region).map(([r,c])=>({text:r===-1?b.headers[c]:b.rows[r][c],size:fontSizes.get(gridKey(r,c))}));
+    const first=parts[0];
+    // Duplicate merged labels collapse only if they also look identical.
+    const visible=parts.every(p=>p.text===first.text && p.size===first.size)?[first]:parts;
+    for(const [i,part] of visible.entries()){
+        if(i)line.append(document.createTextNode(' · '));
+        const span=document.createElement('span');span.textContent=part.text;
+        if(part.size!==undefined)span.style.fontSize=part.size+'px';
+        line.append(span);
+    }
+    content.append(line);
+    if (editor) {
+        content.type='button';content.setAttribute('aria-pressed','false');
+        const address=region.row===-1?'Гарчиг':('Мөр '+(region.row+1));
+        content.setAttribute('aria-label',address+', багана '+(region.col+1)+': '+content.textContent);
+        content.onclick=e=>onCell?.(region,e);
+    }
+    cell.append(content);
+    return content;
+}
+// Font-only edits must not change unrelated row heights, column widths or text alignment.
+const hasGridGeometry = b => b.gridPresentation && (b.gridPresentation.fontSizes === undefined ||
+    b.gridPresentation.colors !== undefined || b.gridPresentation.merges !== undefined);
+
+export function renderGridHeaders(parent,b,options={}) {
+    const {fontSizes}=gridLayout(b),tr=document.createElement('tr'),buttons=[];
+    b.headers.forEach((_,col)=>{
+        const th=document.createElement('th'),region={row:-1,col,rowSpan:1,colSpan:1};
+        th.scope='col';th.dataset.gridRow=-1;th.dataset.gridCol=col;
+        if(options.editor)buttons.push({button:cellContent(th,b,region,fontSizes,options),region});
+        else {th.textContent=b.headers[col];const size=fontSizes.get(gridKey(-1,col));if(size!==undefined)th.style.fontSize=size+'px';}
+        tr.append(th);
+    });
+    parent.append(tr);
+    return buttons;
+}
+
 // Both native reader and editor preview use the same spans, colors and cell text.
 export function renderGridRows(parent, b, {editor=false, onCell}={}) {
-    const {colors, regions} = gridLayout(b), high = new Set(b.highlights || []), buttons = [];
+    const {colors, regions, fontSizes} = gridLayout(b), high = new Set(b.highlights || []), buttons = [];
     b.rows.forEach((row,r) => {
         const tr = document.createElement('tr');
         row.forEach((_,c) => {
             const m = regions.get(gridKey(r,c)) || {row:r,col:c,rowSpan:1,colSpan:1};
             if (m.row !== r || m.col !== c) return;
-            const td = document.createElement('td'), content = document.createElement(editor ? 'button' : 'span');
+            const td = document.createElement('td');
             td.rowSpan=m.rowSpan; td.colSpan=m.colSpan; td.dataset.gridRow=r; td.dataset.gridCol=c;
             const cells=regionCells(m), color=colors.get(gridKey(r,c));
             if (color) {td.style.backgroundColor=color;td.style.color=gridTextColor(color);}
@@ -146,11 +218,11 @@ export function renderGridRows(parent, b, {editor=false, onCell}={}) {
             for (const [side,neighbors] of [['left',Array.from({length:m.rowSpan},(_,i)=>[r+i,c-1])],['right',Array.from({length:m.rowSpan},(_,i)=>[r+i,c+m.colSpan])],['top',Array.from({length:m.colSpan},(_,i)=>[r-1,c+i])],['bottom',Array.from({length:m.colSpan},(_,i)=>[r+m.rowSpan,c+i])]]) {
                 if(neighbors.some(p=>high.has(gridKey(...p))))td.classList.add('highlight-border-'+side);
             }
-            content.className=editor?'grid-select-cell':'grid-cell-content'; content.textContent=gridCellText(b,m);
-            if(b.gridPresentation)content.style.minHeight=(48*m.rowSpan)+'px';
-            if(editor){content.type='button';content.setAttribute('aria-pressed','false');content.setAttribute('aria-label','Мөр '+(r+1)+', багана '+(c+1)+': '+content.textContent);content.onclick=e=>onCell?.(m,e);buttons.push({button:content,region:m});}
+            const content=cellContent(td,b,m,fontSizes,{editor,onCell});
+            if(hasGridGeometry(b))content.style.minHeight=(48*m.rowSpan)+'px';
+            if(editor)buttons.push({button:content,region:m});
             if(cells.length>1)td.title=cells.map(([y,x])=>(y+1)+':'+(x+1)+' '+b.rows[y][x]).join('; ');
-            td.append(content);tr.append(td);
+            tr.append(td);
         });
         parent.append(tr);
     });
@@ -158,7 +230,7 @@ export function renderGridRows(parent, b, {editor=false, onCell}={}) {
 }
 
 export function prepareGridTable(table,b,{fixed=b.type==='diagram'}={}) {
-    if(!b.gridPresentation)return;
+    if(!hasGridGeometry(b))return;
     table.classList.add('grid-presented');
     if(fixed){
         const{cols}=gridDimensions(b),width=(cols*48)+'px';

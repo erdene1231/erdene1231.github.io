@@ -1,5 +1,16 @@
 // Selected graph objects can expose more than one string (vertex value and
 // note, for example). Typography selection is separate from object geometry.
+export const typographySize=t=>t.mapField?t.item[t.mapField]?.[t.field]:t.item[t.field];
+export function setTypographySize(t,value){
+  if(t.mapField){
+    if(value!==undefined)(t.item[t.mapField]??={})[t.field]=value;
+    else if(t.item[t.mapField]){
+      delete t.item[t.mapField][t.field];
+      if(!Object.keys(t.item[t.mapField]).length)delete t.item[t.mapField];
+    }
+  }else if(value===undefined)delete t.item[t.field];
+  else t.item[t.field]=value;
+}
 export function createTypographyControls({tag,button,targets,apply}){
   const element=tag('details','gs-properties gs-typography');
   const summary=tag('summary','','Бичвэрийн хэмжээ');
@@ -20,20 +31,25 @@ export function createTypographyControls({tag,button,targets,apply}){
   let source=[],signature='',chosen=new Set();
   function marked(){return source.filter(t=>chosen.has(t.key));}
   function sync(){
-    const current=marked().map(t=>t.item[t.field]),distinct=new Set(current);
+    const current=marked().map(typographySize),distinct=new Set(current);
     size.disabled=reset.disabled=!current.length;
     size.value=distinct.size===1&&current[0]!==undefined?String(current[0]):'';
     size.placeholder=distinct.size>1?'Ялгаатай хэмжээ':'Автомат';
     selectAll.disabled=!!source.length&&current.length===source.length;
     selectNone.disabled=!current.length;
   }
-  function mark(on){
-    chosen=new Set(on?source.map(t=>t.key):[]);
+  function choose(predicate){
+    chosen=new Set(source.filter(predicate).map(t=>t.key));
     for(const input of list.querySelectorAll('input'))input.checked=chosen.has(input.dataset.typographyKey);
     sync();
   }
+  function mark(on){choose(()=>on);}
+  function editTargets(predicate){
+    choose(predicate);
+    if(chosen.size){element.open=true;size.focus();size.select();}
+  }
   function change(value){
-    const items=marked().filter(t=>t.item[t.field]!==value);
+    const items=marked().filter(t=>typographySize(t)!==value);
     if(items.length)apply(items,value);
     else sync();
   }
@@ -42,7 +58,7 @@ export function createTypographyControls({tag,button,targets,apply}){
   };
   size.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();size.blur();}};
   function refresh(){
-    const latest=targets(),next=JSON.stringify(latest.map(t=>[t.key,t.kind,t.text]));
+    const latest=targets(),next=JSON.stringify(latest.map(t=>[t.key,t.kind,t.position,t.text]));
     // Preserve edits and checkboxes while rerendering the board on a commit.
     const changed=next!==signature;
     if(changed){
@@ -56,11 +72,13 @@ export function createTypographyControls({tag,button,targets,apply}){
         checkbox.type='checkbox';checkbox.checked=chosen.has(t.key);checkbox.dataset.typographyKey=t.key;
         checkbox.onchange=()=>{if(checkbox.checked)chosen.add(t.key);else chosen.delete(t.key);sync();};
         const name=tag('span','gs-typography-kind',t.kind),value=tag('span','gs-typography-source',t.text);
-        value.dataset.siteNoTranslate='';row.append(checkbox,name,value);return row;
+        value.dataset.siteNoTranslate='';
+        if(t.position){value.textContent=t.position+(t.text?' · '+t.text:'');}
+        row.append(checkbox,name,value);return row;
       }));
       signature=next;
     }
     if(document.activeElement!==size)sync();
   }
-  return {element,refresh};
+  return {element,refresh,editTargets};
 }

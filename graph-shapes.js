@@ -1,7 +1,7 @@
 import {validateRasterShape,imageBudget,imageErrors,rasterSourceInfo,imageDescription} from './graph-raster-image.js?v=139';
-import {isDataShape,validDataShape,seedDataShape,drawDataShape} from './graph-data-shapes.js?v=135';
+import {isDataShape,validDataShape,seedDataShape,drawDataShape} from './graph-data-shapes.js?v=145';
 import {normalizedHeightMinimum} from './graph-height.js?v=135';
-import {enhanceGraphMath} from './graph-math-label.js?v=142';
+import {enhanceGraphMath} from './graph-math-label.js?v=145';
 // Decoration is independent of graph topology and force layout. Coordinates are
 // normalized against the same 0–100 drawing frame as the graph's vertices.
 import {validPathGeometry,pathHandles,movePath,movePathHandle,pathPreset,pathData} from './graph-vector-path.js?v=137';
@@ -140,7 +140,7 @@ export function shapeElement(s,frame,defaultStroke='currentColor') {
       'pointer-events':'none',role:'img','aria-label':imageDescription(s,document.documentElement?.lang==='en')}));
     return el;
   }
-  if(isDataShape(s.type)){drawDataShape(el,s,frame,defaultStroke,svg);return el;}
+  if(isDataShape(s.type)){drawDataShape(el,s,frame,defaultStroke,svg,enhanceGraphMath);return el;}
   const textAttrs=(x,y,cls,sz,fill)=>({class:cls,x,y,'font-size':sz*scale,'text-anchor':'middle','dominant-baseline':'central',fill});
   const weight=(s.width??2)*scale, stroke=s.stroke??defaultStroke;
   if(s.type==='text'){

@@ -1,4 +1,4 @@
-import {graphMathRuns} from './graph-math-label.js?v=142';
+import {graphMathRuns} from './graph-math-label.js?v=145';
 
 // Node body geometry is in design pixels on an artboard and CSS pixels on a
 // responsive graph. Nodes with no responsive opt-in keep their historic pills.

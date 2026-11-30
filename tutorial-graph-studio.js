@@ -1,5 +1,6 @@
-import {isGraphDiagram,splitGraphForLibrary} from './graph-format.js?v=142';
-import {validTable} from './graph-data-shapes.js?v=135';
+import {isGraphDiagram,splitGraphForLibrary} from './graph-format.js?v=145';
+import {graphMathRuns} from './graph-math-label.js?v=145';
+import {validTable} from './graph-data-shapes.js?v=145';
 import {graphPopupFallback} from './graph-local-workspace.js?v=140';
 
 const text={
@@ -17,16 +18,32 @@ const text={
 function asTable(block){
  if(!['array','dp'].includes(block.kind)||block.segmentTree||block.highlights?.length||block.gridPresentation?.colors?.length)return null;
  const rows=block.rows,merges=(block.gridPresentation?.merges||[]).map(m=>[m.row,m.col,m.rowSpan,m.colSpan]);
- if(!validTable(rows,merges)||rows.some(row=>row.some(val=>/\$|\\\(|\\\[/.test(val))))return null;
- // Different original values in a merged region are concatenated in the
- // reader. A native Studio table shows only the top left, so skip that case.
- for(const [r,c,h,w] of merges)for(let y=r;y<r+h;y++)for(let x=c;x<c+w;x++)if(rows[y][x]!==rows[r][c])return null;
- const cols=rows[0].length,h=rows.length,cellW=Math.max(48,...rows.flat().map(v=>([...v].length+2)*12));
- const width=Math.max(240,cols*cellW+24),height=Math.max(160,h*48+24);
- if(width>1600)return null; // Don't shorten labels to fit a maximum-width native artboard.
- const w=100*cols*cellW/width,hh=100*h*48/height;
+ if(!validTable(rows,merges))return null;
+ const cellFontSizes=Object.fromEntries((block.gridPresentation?.fontSizes||[]).map(({row,col,size})=>[row+','+col,size]));
+ // The Studio deliberately renders only dollar-delimited TeX. Leave older
+ // delimiter styles and ambiguous unmatched dollars in their native reader.
+ const runs=rows.map(row=>row.map(val=>graphMathRuns(val)));
+ if(rows.some((row,r)=>row.some((val,c)=>/\\\(|\\\[/.test(val)||runs[r][c].some(run=>run.text?.includes('$')))))return null;
+ // The legacy reader can show each distinct text/size inside a merged
+ // region. Studio draws only its origin: decline this conversion if doing
+ // so would discard a visible run (including automatic vs explicit sizes).
+ for(const [r,c,h,w] of merges)for(let y=r;y<r+h;y++)for(let x=c;x<c+w;x++)
+   if(rows[y][x]!==rows[r][c]||cellFontSizes[y+','+x]!==cellFontSizes[r+','+c])return null;
+ const cols=rows[0].length,h=rows.length;
+ let cellW=48,cellH=48;
+ rows.forEach((row,r)=>row.forEach((_,c)=>{
+   const size=cellFontSizes[r+','+c]??16,parts=runs[r][c];
+   // Bounding auto-sized math uses the rendered glyphs, not the TeX source.
+   // Avoid refusing a compact fraction just because its source has many bytes.
+   const chars=parts.reduce((n,run)=>n+(run.text!==undefined?[...run.text].length:Math.min(12,[...run.tex].length)),0);
+   cellW=Math.max(cellW,(chars+2)*size*.75);
+   cellH=Math.max(cellH,size*(parts.some(p=>p.tex!==undefined)?1.9:1.35)+8);
+ }));
+ const width=Math.ceil(Math.max(240,cols*cellW+24)),height=Math.ceil(Math.max(160,h*cellH+24));
+ if(width>1600||height>1200)return null; // Don't silently abbreviate an oversized legacy table.
+ const w=100*cols*cellW/width,hh=100*h*cellH/height;
  return {type:'diagram',kind:'graph',nodes:[{id:'1',label:'1',x:50,y:50}],edges:[],shapesOnly:true,artboard:{width,height},
-  ...(block.caption!==undefined?{caption:block.caption}:{}),shapes:[{type:'table',rows,merges,x:(100-w)/2,y:(100-hh)/2,w,h:hh}]};
+  ...(block.caption!==undefined?{caption:block.caption}:{}),shapes:[{type:'table',rows,merges,...(Object.keys(cellFontSizes).length?{cellFontSizes}:{}),x:(100-w)/2,y:(100-hh)/2,w,h:hh}]};
 }
 export function appendTutorialGraphAction(parent,block,lang){
  const source=isGraphDiagram(block)?block:asTable(block);
