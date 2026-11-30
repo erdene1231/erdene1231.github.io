@@ -71,6 +71,13 @@ export const graphLocale = {
   "Тогтмол харьцаатай самбар": "Fixed-aspect artboard",
   "Самбарын өргөн (px)": "Artboard width (px)",
   "Самбарын өндөр (px)": "Artboard height (px)",
+  "Самбарын өндөр (нэгж)": "Canvas height (units)",
+  "Өргөн 100 нэгж хэвээр. Өндөр 100–1000 нэгж; хоосон бол анхны харьцаагаар харуулна.": "Width stays at 100 units. Set height to 100–1000 units, or clear it to use the original aspect ratio.",
+  "Самбарыг багасгахад зарим дүрс, граф тасрах тул өндрийг өөрчилсөнгүй.": "The height was not changed because a smaller canvas would cut off part of the drawing.",
+  "Самбарын хүрээ дотор зурна уу.": "Draw inside the canvas bounds.",
+  "Орой нэмэхийн тулд самбарын хүрээ дотор дарна уу.": "Click inside the canvas bounds to add a vertex.",
+  "Өргөнөөр": "Fit width",
+  "Самбарыг өргөнөөр багтаах": "Fit canvas width",
   "Самбарын үсгийн хэлбэр": "Artboard typeface",
   "Самбарын бичгийн хэмжээ (px)": "Artboard font size (px)",
   "Оройн дүрс": "Vertex shape",
@@ -489,6 +496,8 @@ function graphPart(value) {
 
 // Match whole UI messages. The captures containing user values are copied as-is.
 export const graphPatterns = [
+  [/^Координат: X 0–100, Y 0–(\d+)\.$/u, 'Coordinates: X 0–100, Y 0–$1.'],
+  [/^Y координатыг 0–(\d+) хооронд оруулна уу\.$/u, 'Enter Y from 0 to $1.'],
   [/^Холбоос (\d+) · ([\s\S]+)$/u, (_, n, label)=>'Connector '+n+' · '+label],
   [/^(Өнгө|Ангилал|Утга|Ангилал хасах) (\d+)$/u, (_, label, n) => graphLocale[label]+' '+n],
   [/^(Дугуй диаграмм|Баганан диаграмм|Хүснэгт) (\d+)( сонгосон)?$/u, (_, kind, n, selected) => (selected?'Selected: ':'')+graphLocale[kind]+' '+n],

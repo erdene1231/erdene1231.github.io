@@ -1,3 +1,4 @@
+import {artboardDimensions} from './graph-height.js?v=135';
 import {nodeGeometry,hasResponsiveNodeGeometry} from './graph-node-geometry.js?v=134';
 import {preferredForceShape} from './graph-force-shapes.js?v=111';
 
@@ -36,7 +37,8 @@ export function createForceLayout(graph, width=800, height=480, {geometric=true}
   const pins=new Map(),velocity=p.map(()=>({x:0,y:0}));
   const source=p.map(pt=>({...pt}));
   let guide=null,guideKey;
-  const scale=graph.artboard?Math.min(w/graph.artboard.width,h/graph.artboard.height):1;
+  const native=graph.artboard&&artboardDimensions(graph.artboard);
+  const scale=native?Math.min(w/native.width,h/native.height):1;
   const boxes=nodes.map(n=>hasResponsiveNodeGeometry(n)?nodeGeometry(n):null);
   const vertical=boxes.map(b=>b?b.ry*scale:18);
   const radius=nodes.map(({label=''},i)=>boxes[i]?Math.max(boxes[i].rx,boxes[i].ry)*scale:Math.max(18,10+Math.min(14,[...label].length)*3.6));

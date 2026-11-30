@@ -39,7 +39,7 @@ export function startMarquee(stage,point){
 // Move all selected movable items by the largest common safe displacement.
 // Each shape implementation retains ownership of its own geometric bounds.
 const origin=s=>s.type==='path'?s.points[0]:s.x!==undefined?s:{x:s.x1,y:s.y1};
-export function moveSelection(nodePairs,shapePairs,dx,dy,translateShape){
+export function moveSelection(nodePairs,shapePairs,dx,dy,translateShape,round=(_,v)=>Math.round(v*100)/100){
   const restrict=(d,other)=>d>0?Math.min(d,Math.max(0,other)):Math.max(d,Math.min(0,other));
   let x=dx,y=dy;
   for(const [,p] of nodePairs){x=restrict(x,x>0?100-p.x:-p.x);y=restrict(y,y>0?100-p.y:-p.y);}
@@ -47,7 +47,7 @@ export function moveSelection(nodePairs,shapePairs,dx,dy,translateShape){
     const t=origin(translateShape(s,x,y)),o=origin(s);
     x=restrict(x,t.x-o.x);y=restrict(y,t.y-o.y);
   }
-  for(const [n,p] of nodePairs){n.x=Math.round((p.x+x)*100)/100;n.y=Math.round((p.y+y)*100)/100;}
+  for(const [n,p] of nodePairs){n.x=round('x',p.x+x);n.y=round('y',p.y+y);}
   return shapePairs.map(([i,s])=>[i,translateShape(s,x,y)]);
 }
 

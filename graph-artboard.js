@@ -1,24 +1,25 @@
-import {isDataShape,dataDescription} from './graph-data-shapes.js?v=134';
+import {isDataShape,dataDescription} from './graph-data-shapes.js?v=135';
 // Opt-in, resolution-independent drawing surface for ordinary graph documents.
 // Coordinates stay normalized in storage; all geometry, strokes and lettering
 // share one design-pixel space in the Studio and in the reader.
 import {renderConnectors,connectorVisible,describeConnector} from './graph-connectors.js?v=134';
 import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=134';
-import {shapeElement} from './graph-shapes.js?v=134';
-import {graphPoint} from './graph-studio-layout.js?v=134';
+import {shapeElement} from './graph-shapes.js?v=135';
+import {graphPoint} from './graph-studio-layout.js?v=135';
 
+import {artboardDimensions,validCanvasHeight} from './graph-height.js?v=135';
 import {nodeGeometry,nodeBoundary} from './graph-node-geometry.js?v=134';
 
 const owns=(o,k)=>Object.hasOwn(o,k);
 const bounded=(v,lo,hi)=>Number.isFinite(v)&&lo<=v&&v<=hi;
 const validIf=(o,k,f)=>!owns(o,k)||f(o[k]);
-const allowedArtboardKeys=new Set(['width','height','font','fontSize']);
+const allowedArtboardKeys=new Set(['width','height','font','fontSize','heightUnits']);
 export function validateArtboardStyle(graph) {
   if(owns(graph,'artboard')){
     const a=graph.artboard;
     if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>!allowedArtboardKeys.has(k))||
        !owns(a,'width')||!owns(a,'height')||!Number.isInteger(a.width)||!Number.isInteger(a.height)||
-       !bounded(a.width,240,1600)||!bounded(a.height,160,1200)||
+       !bounded(a.width,240,1600)||!bounded(a.height,160,1200)||!validIf(a,'heightUnits',validCanvasHeight)||
        !validIf(a,'font',v=>v==='sans'||v==='serif')||!validIf(a,'fontSize',v=>bounded(v,8,72)))
       throw Error('Самбарын хэмжээ эсвэл үсгийн тохиргоо буруу.');
   }
@@ -30,12 +31,13 @@ export function validateArtboardStyle(graph) {
     throw Error('Ирмэгийн өргөн эсвэл сумны хэлбэр буруу.');
   return true;
 }
-export function artboardFrame({width,height},{x=0,y=0,w,h}){
-  const scale=Math.min(w/width,h/height);
-  return {x:x+(w-width*scale)/2,y:y+(h-height*scale)/2,w:width*scale,h:height*scale,scale};
+export function artboardFrame(board,{x=0,y=0,w,h},{widthFirst=false}={}){
+  const {width,height}=artboardDimensions(board);
+  const scale=widthFirst?w/width:Math.min(w/width,h/height);
+  return {x:x+(w-width*scale)/2,y:widthFirst?y:y+(h-height*scale)/2,w:width*scale,h:height*scale,scale};
 }
 export function artboardNodePoint(graph,i,preview){
-  const n=graph.nodes[i],p=preview??graphPoint(n,i,graph.nodes.length),a=graph.artboard;
+  const n=graph.nodes[i],p=preview??graphPoint(n,i,graph.nodes.length),a=artboardDimensions(graph.artboard);
   return {x:p.x*a.width/100,y:p.y*a.height/100,...nodeGeometry(n)};
 }
 function framePort(frame,other){
@@ -64,6 +66,7 @@ export function artboardRoutes(graph,points=graph.nodes.map((_,i)=>artboardNodeP
   // An artboard meets the *actual* square exactly, including touching cells.
   const pts=points.map(p=>p.form==='rect'?{...p,precise:true}:p.boxed?{...p,rx:p.rx-3,ry:p.ry-3}:p);
   const routes=edgeRoutes(graph,pts),indices=new Map(graph.nodes.map((n,i)=>[n.id,i])),counts=new Map();
+  const midpoint=artboardDimensions(graph.artboard).height/2;
   for(const [i,[from,to]] of graph.edges.entries()){
     const a=points[indices.get(from)],b=points[indices.get(to)];
     if(from!==to){
@@ -71,7 +74,7 @@ export function artboardRoutes(graph,points=graph.nodes.map((_,i)=>artboardNodeP
       continue;
     }
     const p=a,rank=counts.get(from)||0;counts.set(from,rank+1);
-    const sign=p.y>graph.artboard.height/2?-1:1,dy=p.ry*(p.boxed?1:.8);
+    const sign=p.y>midpoint?-1:1,dy=p.ry*(p.boxed?1:.8);
     const dx=p.rx*.6,loopY=p.corner>0&&dx>p.rx-p.corner?p.ry-p.corner+Math.sqrt(Math.max(0,p.corner**2-(dx-p.rx+p.corner)**2)):dy,sy=p.y+sign*loopY,cy=sy+sign*(p.ry+22+12*rank),span=p.rx+20+12*rank;
     const startTip={x:p.x-dx,y:sy},tip={x:p.x+dx,y:sy};
     routes[i]={d:`M ${startTip.x} ${sy} C ${p.x-span} ${cy} ${p.x+span} ${cy} ${tip.x} ${sy}`,
@@ -124,10 +127,11 @@ function svg(tag,attrs={},text){
 const textAt=(x,y,fill,text,attrs={})=>svg('text',{x,y,'text-anchor':'middle','dominant-baseline':'central',fill,...attrs},text);
 let number=0;
 export function renderGraphArtboard(graph,options={}){
-  const {width,height,font='sans',fontSize=16}=graph.artboard;
+  const {font='sans',fontSize=16,heightUnits}=graph.artboard,{width,height}=artboardDimensions(graph.artboard);
   const root=svg('svg',{class:'graph-artboard-view',viewBox:`0 0 ${width} ${height}`,width,height,
     preserveAspectRatio:'xMidYMid meet',role:'img','font-size':fontSize,
-    'font-family':font==='serif'?'"Times New Roman", Georgia, serif':'system-ui, sans-serif'});
+    'font-family':font==='serif'?'"Times New Roman", Georgia, serif':'system-ui, sans-serif',
+    ...(heightUnits===undefined?{}:{'data-canvas-height':heightUnits})});
   const nonce=++number,lang=options.lang??document.documentElement?.lang,en=lang==='en',
     name=options.label||graph.caption||(en?'Diagram':'Диаграмм'),title=svg('title',{id:'graph-art-title-'+nonce},name);
   const points=graph.nodes.map((_,i)=>artboardNodePoint(graph,i)),high=new Set(graph.highlights||[]);

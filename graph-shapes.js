@@ -1,4 +1,5 @@
-import {isDataShape,validDataShape,seedDataShape,drawDataShape} from './graph-data-shapes.js?v=134';
+import {isDataShape,validDataShape,seedDataShape,drawDataShape} from './graph-data-shapes.js?v=135';
+import {normalizedHeightMinimum} from './graph-height.js?v=135';
 import {enhanceGraphMath} from './graph-math-label.js?v=134';
 // Decoration is independent of graph topology and force layout. Coordinates are
 // normalized against the same 0–100 drawing frame as the graph's vertices.
@@ -20,8 +21,8 @@ const label = value => typeof value === 'string' && value.length <= 100;
 const optional = (shape, key, valid) => !Object.hasOwn(shape,key) || valid(shape[key]);
 const anyOf = (...values) => value => values.includes(value);
 
-function validShape(s) {
-  if(isDataShape(s?.type))return validDataShape(s);
+function validShape(s,minHeight) {
+  if(isDataShape(s?.type))return validDataShape(s,minHeight);
   if (!s || typeof s !== 'object' || (Object.getPrototypeOf(s) !== Object.prototype && Object.getPrototypeOf(s) !== null)
       || !Object.hasOwn(s,'type') || typeof s.type !== 'string' || !Object.hasOwn(keys,s.type)
       || Object.keys(s).some(key => !keys[s.type].has(key))) return false;
@@ -33,7 +34,7 @@ function validShape(s) {
   if (!optional(s,'width',v=>inRange(v,1,12)) || !optional(s,'dash',anyOf('solid','dash','dot')) || !optional(s,'stroke',paint)) return false;
   if (s.type === 'line') return optional(s,'arrow',anyOf('none','end','both'));
   if (s.type === 'brace') return optional(s,'depth',v=>inRange(v,1,30));
-  return inRange(s.w,1,100) && inRange(s.h,1,100) && s.x+s.w <= 100+1e-6 && s.y+s.h <= 100+1e-6
+  return inRange(s.w,1,100) && inRange(s.h,minHeight<1?minHeight-1e-6:1,100) && s.x+s.w <= 100+1e-6 && s.y+s.h <= 100+1e-6
     && optional(s,'radius',v=>inRange(v,0,50)) && optional(s,'fill',paint);
 }
 
@@ -41,7 +42,8 @@ export function validateGraphShapes(graph) {
   if (Object.hasOwn(graph,'shapesOnly') && typeof graph.shapesOnly !== 'boolean') throw Error('Дүрс дангаар харуулах тохиргоо буруу.');
   if (!Object.hasOwn(graph,'shapes')) return true;
   if (!Array.isArray(graph.shapes) || graph.shapes.length > MAX_SHAPES) throw Error('Нэг самбарт 60 хүртэл дүрс нэмж болно.');
-  for (const shape of graph.shapes) if (!validShape(shape)) throw Error('Дүрсийн төрөл, хэмжээ, өнгө эсвэл бичвэр буруу.');
+  const minHeight=normalizedHeightMinimum(graph.artboard?.heightUnits);
+  for (const shape of graph.shapes) if (!validShape(shape,minHeight)) throw Error('Дүрсийн төрөл, хэмжээ, өнгө эсвэл бичвэр буруу.');
   return true;
 }
 
@@ -58,16 +60,16 @@ export function shapeHandles(s) {
           {key:'se',x:right,y:bottom},{key:'sw',x:s.x,y:bottom}];
 }
 
-export function newShape(type,start,end=start) {
+export function newShape(type,start,end=start,minHeight=1) {
   const x1=pct(start.x), y1=pct(start.y), x2=pct(end.x), y2=pct(end.y);
   if(type==='ellipse'||type==='triangle')return pathPreset(type,{x:x1,y:y1},{x:x2,y:y2});
   if(type==='text') return {type,x:x1,y:y1,text:'Текст'};
   if(type==='line') return {type,x1,y1,x2,y2,dash:'dash'};
   if(type==='brace') return {type,x1,y1,x2,y2};
-  if(isDataShape(type)){const {type:ignored,...box}=newShape('rect',start,end);return seedDataShape(type,box);}
+  if(isDataShape(type)){const {type:ignored,...box}=newShape('rect',start,end,minHeight);return seedDataShape(type,box);}
   if(type!=='rect') throw Error('Дүрсийн төрөл буруу.');
   // Clicking at the right or bottom boundary still produces a valid tiny rect.
-  return {type,x:Math.min(99,x1,x2),y:Math.min(99,y1,y2),w:rounded(Math.max(1,Math.abs(x2-x1))),h:rounded(Math.max(1,Math.abs(y2-y1)))};
+  return {type,x:Math.min(99,x1,x2),y:rounded(Math.min(100-minHeight,y1,y2)),w:rounded(Math.max(1,Math.abs(x2-x1))),h:rounded(Math.max(minHeight,Math.abs(y2-y1)))};
 }
 
 export function translateShape(s,dx,dy) {
@@ -80,7 +82,7 @@ export function translateShape(s,dx,dy) {
   return {...s,x:rounded(clamp(s.x+dx,0,100-(s.w??0))),y:rounded(clamp(s.y+dy,0,100-(s.h??0)))};
 }
 
-export function resizeShape(s,key,x,y) {
+export function resizeShape(s,key,x,y,minHeight=1) {
   if(s.type==='path')return movePathHandle(s,key,x,y);
   if(s.type==='text') return {...s};
   if(hasEndpoints(s.type)){
@@ -90,8 +92,8 @@ export function resizeShape(s,key,x,y) {
   }
   if(!['nw','ne','sw','se'].includes(key))return {...s};
   const right=pct(s.x+s.w), bottom=pct(s.y+s.h), west=key.endsWith('w'), north=key.startsWith('n');
-  const left=west?clamp(x,0,right-1):s.x, top=north?clamp(y,0,bottom-1):s.y;
-  const r=west?right:clamp(x,s.x+1,100), b=north?bottom:clamp(y,s.y+1,100);
+  const left=west?clamp(x,0,right-1):s.x, top=north?clamp(y,0,bottom-minHeight):s.y;
+  const r=west?right:clamp(x,s.x+1,100), b=north?bottom:clamp(y,s.y+minHeight,100);
   return {...s,x:rounded(left),y:rounded(top),w:rounded(r-left),h:rounded(b-top)};
 }
 

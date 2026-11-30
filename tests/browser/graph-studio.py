@@ -624,7 +624,7 @@ def keyboard_history(browser, base):
         assert page.evaluate('window.lastUndoPrevented===false')
         assert save_json(page)==edited
         page.locator('#gs-file-menu-toggle').click()
-        page.get_by_role('button',name='Ирмэгийн жагсаалт',exact=True).click()
+        page.locator('#gs-edge-list').click()
         page.locator('#gs-edge-list-text').press('Control+z')
         page.keyboard.press('Escape')
         assert save_json(page)==edited

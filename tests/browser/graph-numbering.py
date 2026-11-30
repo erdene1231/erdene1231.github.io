@@ -118,7 +118,7 @@ def contest_numbering(page,base):
     dialog=page.locator('#gs-edge-list-dialog')
     for base_id in [0,1]:
         page.locator('#gs-file-menu-toggle').click()
-        page.get_by_role('button',name='Ирмэгийн жагсаалт',exact=True).click()
+        page.locator('#gs-edge-list').click()
         dialog.get_by_label('Оролт',exact=True).fill(f'3 1\n{base_id} {base_id+2} 29')
         dialog.locator('#gs-edge-list-base').select_option(str(base_id))
         page.once('dialog',lambda d:d.accept())

@@ -1,8 +1,9 @@
-import {dataInspector,dataNames} from './graph-studio-data.js?v=134';
-import {isDataShape} from './graph-data-shapes.js?v=134';
-import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=134';
+import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=135';
+import {dataInspector,dataNames} from './graph-studio-data.js?v=135';
+import {isDataShape} from './graph-data-shapes.js?v=135';
+import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=135';
 
-import {pathInspector} from './graph-studio-pen.js?v=134';
+import {pathInspector} from './graph-studio-pen.js?v=135';
 export const shapeNames={path:'Вектор зам',ellipse:'Зууван',triangle:'Гурвалжин',line:'Шугам',brace:'Муруй хаалт',rect:'Тэгш өнцөгт',text:'Текст',...dataNames};
 export const isShapeTool=mode=>Object.hasOwn(shapeNames,mode);
 const NS='http://www.w3.org/2000/svg';
@@ -69,28 +70,35 @@ const fields={
   text:[['x','X'],['y','Y'],['size','Бичгийн хэмжээ (px)',8,36,14]]
 };
 
-export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,remove,more=()=>ins,anchor=0,replace}){
+export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,remove,more=()=>ins,anchor=0,replace,heightUnits}){
   ins.append(tag('h3','',shapeTitle(shape,i)));
-  const inputs=[];
+  const inputs=[],yUnits=heightUnits??100,minHeight=normalizedHeightMinimum(heightUnits);
+  const yFields=new Set(['y','y1','y2','h']);
   function validChange(key,val,input){
     const current=read(),candidate={...current,[key]:val};
-    try{validateGraphShapes({shapes:[candidate]});change(key,val,input);}
+    try{validateGraphShapes({shapes:[candidate],artboard:{heightUnits}});change(key,val,input);}
     catch(err){say(err.message);}
   }
   function num(parent,key,title,min=0,max=100,fallback){
     const lab=tag('label','gs-field',title),input=tag('input');input.type='number';
-    input.min=min;input.max=max;input.step=.01;input.inputMode='decimal';
-    const sync=()=>{input.value=read()[key]??fallback??'';};
+    const toDisplay=yFields.has(key)?v=>displayHeight(v,yUnits):v=>v;
+    const limit=yFields.has(key)?v=>v*yUnits/100:v=>v;
+    const floor=v=>yUnits===100?Math.round(v*100)/100:Math.floor((v+1e-9)*100)/100;
+    input.min=toDisplay(min);input.max=toDisplay(max);input.step=.01;input.inputMode='decimal';
+    const sync=()=>{const v=read()[key]??fallback;input.value=v===undefined?'':toDisplay(v);};
     const updateBounds=()=>{
       const s=read();
       if(s.type!=='rect'&&!isDataShape(s.type))return;
       if(key==='x')input.max=Math.round((100-s.w)*100)/100;
-      if(key==='y')input.max=Math.round((100-s.h)*100)/100;
+      if(key==='y')input.max=floor(limit(100-s.h));
       if(key==='w'){input.min=1;input.max=Math.round((100-s.x)*100)/100;}
-      if(key==='h'){input.min=1;input.max=Math.round((100-s.y)*100)/100;}
+      if(key==='h'){input.min=toDisplay(minHeight);input.max=floor(limit(100-s.y));}
     };
     input.onchange=()=>{const n=input.valueAsNumber;
-      if(Number.isFinite(n))validChange(key,Math.round(n*100)/100,input);
+      if(Number.isFinite(n)){
+        const normalized=yFields.has(key)?fromHeightUnits(n,yUnits):n,factor=yFields.has(key)&&yUnits!==100?1e6:100;
+        validChange(key,Math.round(normalized*factor)/factor,input);
+      }
       else say('Тоон утга оруулна уу.');
       sync();};
     lab.append(input);parent.append(lab);
@@ -103,7 +111,7 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     input.value=value;input.onchange=()=>validChange(key,input.value,input);label.append(input);parent.append(label);
   }
   const numeric=tag('div','gs-coordinates');fields[shape.type].filter(([key])=>key!=='radius'&&key!=='depth').forEach(args=>num(numeric,...args));ins.append(numeric);
-  if(shape.type==='path')inputs.push(pathInspector(ins,shape,{tag,button,change,read},anchor));
+  if(shape.type==='path')inputs.push(pathInspector(ins,shape,{tag,button,change,read,heightUnits:yUnits},anchor));
   if(shape.type==='rect'||shape.type==='text'){
     const label=tag('label','gs-field','Дүрсний текст'),input=tag('input');input.maxLength=100;input.value=shape.text??'';
     input.onchange=()=>{validChange('text',input.value,input);input.value=read().text??'';};
@@ -115,7 +123,7 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
       label.append(input,tag('span','','Налуу бичвэр'));ins.append(label);
     }
   }
-  if(isDataShape(shape.type)) dataInspector(ins,{tag,button,read,replace,say});
+  if(isDataShape(shape.type)) dataInspector(ins,{tag,button,read,replace,say,minHeight});
   else if(shape.type!=='text'){
     function paintControl(key,title,noneTitle,fallback){
       const label=tag('label','gs-switch'),check=tag('input'),row=tag('div','gs-paint-choice');

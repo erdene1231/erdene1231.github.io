@@ -1,3 +1,4 @@
+import {displayHeight,fromHeightUnits} from './graph-height.js?v=135';
 import {MAX_PATH_POINTS,smoothPoint,cornerPoint,splitPathSegment,pathData,pathHandles,movePathHandle} from './graph-vector-path.js?v=134';
 
 // Keep unfinished geometry out of undo history, exports, tutorial Apply and
@@ -43,7 +44,7 @@ export function drawPenDraft(draft,frame,z){
   }return g;
 }
 
-export function pathInspector(host,shape,{tag,button,read,change},initial=0){
+export function pathInspector(host,shape,{tag,button,read,change,heightUnits=100},initial=0){
   const wrap=tag('div','gs-path-edit'),label=tag('label','gs-field','Тулгуур цэг'),pick=tag('select');
   pick.setAttribute('aria-label','Тулгуур цэг');label.append(pick);wrap.append(label);
   const actions=tag('div','gs-tools');
@@ -52,11 +53,11 @@ export function pathInspector(host,shape,{tag,button,read,change},initial=0){
   const coordinates=tag('div','gs-coordinates'),xyInputs={};
   for(const [key,name] of [['x','Тулгуур X'],['y','Тулгуур Y']]){
     const label=tag('label','gs-field',name),input=tag('input');input.type='number';
-    input.min='0';input.max='100';input.step='0.01';input.inputMode='decimal';
+    input.min='0';input.max=key==='y'?heightUnits:100;input.step='0.01';input.inputMode='decimal';
     input.onchange=()=>{
       const s=read(),p=s.points[index],v=input.valueAsNumber;
-      if(Number.isFinite(v))change('points',movePathHandle(s,'anchor:'+index,key==='x'?v:p.x,key==='y'?v:p.y).points);
-      input.value=String(read().points[index][key]);sync();
+      if(Number.isFinite(v))change('points',movePathHandle(s,'anchor:'+index,key==='x'?v:p.x,key==='y'?fromHeightUnits(v,heightUnits):p.y).points);
+      const next=read().points[index][key];input.value=String(key==='y'?displayHeight(next,heightUnits):next);sync();
     };
     label.append(input);coordinates.append(label);xyInputs[key]=input;
   }
@@ -77,7 +78,7 @@ export function pathInspector(host,shape,{tag,button,read,change},initial=0){
     const s=read(),n=s.points.length;index=Math.min(n-1,Math.max(0,index));
     if(pick.length!==n){pick.replaceChildren();for(let i=0;i<n;i++)pick.add(new Option(String(i+1),String(i)));}
     pick.value=String(index);check.checked=!!s.closed;
-    for(const [key,input] of Object.entries(xyInputs))if(document.activeElement!==input)input.value=String(s.points[index][key]);
+    for(const [key,input] of Object.entries(xyInputs))if(document.activeElement!==input)input.value=String(key==='y'?displayHeight(s.points[index][key],heightUnits):s.points[index][key]);
     split.disabled=n>=MAX_PATH_POINTS||(!s.closed&&index===n-1);
     remove.disabled=n<=2;corner.disabled=!('ix' in s.points[index]||'ox' in s.points[index]);
   }
