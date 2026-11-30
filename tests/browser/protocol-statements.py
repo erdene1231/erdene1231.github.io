@@ -17,7 +17,8 @@ const c={...fixture({mode:false,blocks:['literal input\\n','literal output\\n'],
  id:'fixture-batch',number:9922,title:'Local batch fixture'};
 const invalid={...fixture({metadata:{level:'Practice',tags:['dp']}}),id:'fixture-invalid',number:9923,title:'Invalid protocol fixture'};
 const api={...c,...JSON.parse(fs.readFileSync('audit/apio-statements/2024-MAGIC-SHOW.json','utf8')),id:'task-1006',number:1006,title:'Magic Show',source:'APIO',ref:'APIO24_show',url:'https://oj.uz/problem/view/APIO24_show',tags:['communication']};
-console.log(JSON.stringify([p,c,invalid,api]));
+const combo={...api,...JSON.parse(fs.readFileSync('audit/ioi-statements/2018-COMBO.json','utf8')),id:'task-711',number:711,title:'IOI 2018 — Combo',source:'IOI',ref:'IOI18_combo',url:'https://oj.uz/problem/view/IOI18_combo',tags:['interactive']};
+console.log(JSON.stringify([p,c,invalid,api,combo]));
 """],cwd=ROOT,text=True))
 body_fields=['statement','statementProvenance']
 meta=[{**{k:v for k,v in p.items() if k not in body_fields},'revision':1,'hasStatement':True} for p in fixtures]
@@ -76,7 +77,7 @@ try:
             page.goto(base+'/index.html#library',wait_until='domcontentloaded')
             page.wait_for_function("calls.some(x=>x.name==='get_catalog')")
             assert page.evaluate("!meta.some(x=>Object.hasOwn(x,'statement')) && !calls.some(x=>x.name==='public-statement')")
-            for pid in ['fixture-protocol','fixture-batch','fixture-invalid','task-1006']:
+            for pid in ['fixture-protocol','fixture-batch','fixture-invalid','task-1006','task-711']:
                 page.goto(base+'/index.html#problem/'+pid,wait_until='domcontentloaded')
                 root=page.locator('#problem-statement')
                 if pid=='fixture-invalid':
@@ -92,7 +93,7 @@ try:
                     ver=bodies[pid]['body']['statement']
                     if lang=='en':ver=ver['translations']['en']
                     expected=[b['text']for b in ver['sections'][4]['blocks']if b['type']=='code']
-                    if pid=='task-1006':
+                    if pid in ('task-1006','task-711'):
                         trace=article.locator('section').nth(4).locator('tbody tr')
                         assert [row.locator('td').all_text_contents() for row in trace.all()]==next(b['rows'] for b in ver['sections'][4]['blocks'] if b['type']=='table')
                         assert not article.locator('section').nth(4).locator('pre code').count()
@@ -146,6 +147,6 @@ try:
             assert not errors,errors
             page.close()
         browser.close()
-        print('PASS: native v144 public 24 locale/theme/size scenarios including the API trace, exact readable protocol/batch, invalid format fails closed, no writes; authenticated native Editor saves protocol unchanged after re-review.')
+        print('PASS: native v144 public 32 locale/theme/size scenarios including both API traces, exact readable protocol/batch, invalid format fails closed, no writes; authenticated native Editor saves protocol unchanged after re-review.')
 finally:
     server.shutdown()
