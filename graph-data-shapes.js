@@ -1,8 +1,9 @@
 // Native editable chart/table objects. Only bounded numbers, six-digit colors,
 // strings and cell ranges are accepted; an imported document cannot supply SVG.
+import {gridTextColor} from './tutorial-grid.js?v=145';
 export const DATA_TYPES=['pie','bar','table'];
 export const isDataShape=type=>DATA_TYPES.includes(type);
-export const SERIES_LIMIT=12, TABLE_LIMIT=10, CHART_TEXT_LIMIT=96, CELL_TEXT_LIMIT=160;
+export const SERIES_LIMIT=12, TABLE_MAX_ROWS=20, TABLE_MAX_COLS=30, CHART_TEXT_LIMIT=96, CELL_TEXT_LIMIT=160;
 const palette=['#258f82','#4d81c0','#e3a13d','#ab68ad','#749543','#cf6f61'];
 export const seriesColor=i=>palette[i%palette.length];
 const object=v=>v!==null&&typeof v==='object'&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
@@ -20,10 +21,15 @@ export function dataGeometryValid(s,minHeight=1){
 }
 const validSize=n=>finite(n,8,96);
 const optional=(obj,key,valid)=>!Object.hasOwn(obj,key)||valid(obj[key]);
-function validCellSizes(sizes,rows){
-  return object(sizes)&&Object.entries(sizes).every(([key,n])=>
-    key.length===3&&/^[0-9],[0-9]$/.test(key)&&Number(key[0])<rows.length&&Number(key[2])<rows[0].length&&validSize(n));
+// Canonical decimal keys are safe plain-data addresses (no signs, padding or whitespace).
+const canonicalIndex=(key,n)=>Number.isInteger(+key)&&+key>=0&&+key<n&&String(+key)===key;
+function inBounds(key,h,w){
+  if(typeof key!=='string')return false;
+  const parts=key.split(',');
+  return parts.length===2&&canonicalIndex(parts[0],h)&&canonicalIndex(parts[1],w);
 }
+const validMap=(obj,keyOK,valueOK)=>object(obj)&&Object.entries(obj).every(([k,v])=>keyOK(k)&&valueOK(v));
+const rgb=v=>typeof v==='string'&&v.length===7&&/^#[0-9a-f]{6}$/i.test(v);
 export function validSeries(type,list){
   return fullArray(list,1,SERIES_LIMIT,v=>only(v,['label','value','color','labelSize','valueSize','valueText'])&&short(v.label,CHART_TEXT_LIMIT)&&v.label.trim()!==''
     &&optional(v,'labelSize',validSize)&&optional(v,'valueSize',validSize)
@@ -32,20 +38,27 @@ export function validSeries(type,list){
     &&finite(v.value,type==='pie'?0:-1e9,1e9))&&(type!=='pie'||list.some(v=>v.value>0));
 }
 export function validTable(rows,merges){
-  if(!fullArray(rows,1,TABLE_LIMIT,row=>fullArray(row,1,TABLE_LIMIT,c=>short(c,CELL_TEXT_LIMIT)))||!rows.every(row=>row.length===rows[0].length))return false;
+  if(!fullArray(rows,1,TABLE_MAX_ROWS,row=>fullArray(row,1,TABLE_MAX_COLS,c=>short(c,CELL_TEXT_LIMIT)))||!rows.every(row=>row.length===rows[0].length))return false;
   const seen=new Set();
   return fullArray(merges,0,Math.floor(rows.length*rows[0].length/2),span=>{
     if(!fullArray(span,4,4,Number.isInteger))return false;
     const [r,c,h,w]=span;
     if(r<0||c<0||h<1||w<1||h*w<2||r+h>rows.length||c+w>rows[0].length)return false;
-    for(let y=r;y<r+h;y++)for(let x=c;x<c+w;x++){const key=y*TABLE_LIMIT+x;if(seen.has(key))return false;seen.add(key);}
+    for(let y=r;y<r+h;y++)for(let x=c;x<c+w;x++){const key=y*TABLE_MAX_COLS+x;if(seen.has(key))return false;seen.add(key);}
     return true;
   });
 }
 export function validDataShape(s,minHeight=1){
   if(!object(s)||!isDataShape(s.type)||!dataGeometryValid(s,minHeight))return false;
   const common=['type','x','y','w','h'];
-  if(s.type==='table')return only(s,[...common,'rows','merges','cellFontSizes'])&&validTable(s.rows,s.merges)&&optional(s,'cellFontSizes',sizes=>validCellSizes(sizes,s.rows));
+  if(s.type==='table'){
+    if(!only(s,[...common,'rows','merges','cellFontSizes','cellColors','cellHighlights','colLabels','colLabelFontSizes'])||!validTable(s.rows,s.merges))return false;
+    const h=s.rows.length,w=s.rows[0].length,keyOK=k=>inBounds(k,h,w);
+    return optional(s,'cellFontSizes',m=>validMap(m,keyOK,validSize))&&optional(s,'cellColors',m=>validMap(m,keyOK,rgb))&&
+      optional(s,'cellHighlights',a=>fullArray(a,0,h*w,keyOK)&&new Set(a).size===a.length)&&
+      optional(s,'colLabels',a=>fullArray(a,w,w,v=>short(v,CELL_TEXT_LIMIT)))&&
+      optional(s,'colLabelFontSizes',m=>Object.hasOwn(s,'colLabels')&&validMap(m,k=>canonicalIndex(k,w),validSize));
+  }
   return only(s,[...common,'series'])&&validSeries(s.type,s.series);
 }
 export function seedDataShape(type,box){
@@ -75,22 +88,31 @@ export function unmergeAt(table,r,c){
   return {...table,merges:table.merges.filter(v=>v!==s)};
 }
 export function sizedTable(table,h,w){
-  if(!Number.isInteger(h)||!Number.isInteger(w)||h<1||w<1||h>TABLE_LIMIT||w>TABLE_LIMIT)return null;
+  if(!Number.isInteger(h)||!Number.isInteger(w)||h<1||w<1||h>TABLE_MAX_ROWS||w>TABLE_MAX_COLS)return null;
   const rows=Array.from({length:h},(_,r)=>Array.from({length:w},(_,c)=>table.rows[r]?.[c]??''));
   // A clipped merge is unmerged; every remaining underlying cell keeps its text.
   const next={...table,rows,merges:table.merges.filter(([r,c,hh,ww])=>r+hh<=h&&c+ww<=w)};
-  if(table.cellFontSizes){
-    const keep=Object.entries(table.cellFontSizes).filter(([k])=>Number(k[0])<h&&Number(k[2])<w);
-    if(keep.length)next.cellFontSizes=Object.fromEntries(keep);
-    else delete next.cellFontSizes;
+  if(table.colLabels)next.colLabels=Array.from({length:w},(_,c)=>table.colLabels[c]??'');
+  for(const field of ['cellFontSizes','cellColors','colLabelFontSizes'])if(table[field]){
+    const keep=Object.entries(table[field]).filter(([key])=>field==='colLabelFontSizes'?canonicalIndex(key,w):inBounds(key,h,w));
+    if(keep.length)next[field]=Object.fromEntries(keep);
+    else delete next[field];
+  }
+  if(table.cellHighlights){
+    const keep=table.cellHighlights.filter(k=>inBounds(k,h,w));
+    if(keep.length)next.cellHighlights=keep;else delete next.cellHighlights;
   }
   return next;
+}
+export function rangeHighlighted(cells,r,c,h,w){
+  if(cells.size)for(let i=r;i<r+h;i++)for(let j=c;j<c+w;j++)if(cells.has(i+','+j))return true;
+  return false;
 }
 const numberLabel=value=>Number.isInteger(value)&&Math.abs(value)<100000?String(value):Number(value.toPrecision(4)).toString();
 const shorten=(text,capacity)=>{const units=[...text];return units.length<=capacity?text:capacity>=2?units.slice(0,capacity-1).join('')+'…':'';};
 const seriesDescription=p=>p.label+': '+p.value+(p.valueText!==undefined?' ('+p.valueText+')':'');
 export function dataDescription(s){
-  return s.type==='table'?s.rows.map((row,r)=>row.filter((_,c)=>{const [y,x]=spanAt(s,r,c);return y===r&&x===c;}).join(' | ')).filter(Boolean).join('; '):
+  return s.type==='table'?(s.colLabels?[s.colLabels.join(' | ')]:[]).concat(s.rows.map((row,r)=>row.filter((_,c)=>{const [y,x]=spanAt(s,r,c);return y===r&&x===c;}).join(' | '))).filter(Boolean).join('; '):
     s.series.map(seriesDescription).join('; ');
 }
 // The editor and both reader layouts share these vector primitives. The first
@@ -101,25 +123,40 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
   const rect=(xx,yy,ww,hh,attrs)=>svg('rect',{x:xx,y:yy,width:Math.max(0,ww),height:Math.max(0,hh),...attrs});
   // Cropping a label before parsing TeX can drop its closing $. Only
   // abbreviate plain automatic labels; a manual size is an exact design size.
-  function text(xx,yy,source,manual,auto,anchor,maxWidth,maxHeight,attrs){
-    const size=manual===undefined?auto:manual*k,math=source.includes('$');
-    const visible=manual===undefined&&!math?shorten(source,Math.max(1,Math.floor(maxWidth/(.7*size)))):source;
-    const label=svg('text',{...attrs,x:xx,y:yy,'font-size':size,fill:ink,'text-anchor':anchor,'dominant-baseline':'central'},visible);
+  function text(xx,yy,source,manual,auto,anchor,maxWidth,maxHeight,attrs,fitWhole=false){
+    const math=source.includes('$');
+    const size=manual!==undefined?manual*k:fitWhole&&!math?Math.min(auto,maxWidth/(.82*Math.max(1,[...source].length))):auto;
+    const visible=!fitWhole&&manual===undefined&&!math?shorten(source,Math.max(1,Math.floor(maxWidth/(.7*size)))):source;
+    const label=svg('text',{x:xx,y:yy,'font-size':size,fill:ink,...attrs,'text-anchor':anchor,'dominant-baseline':'central'},visible);
     return math?enhanceMath(label,source,manual===undefined?{maxWidth,maxHeight}:undefined):label;
   }
   g.append(rect(x,y,w,h,{class:'graph-shape-body',fill:'none',stroke:'none'}));
   if(s.type==='table'){
-    const cw=w/s.rows[0].length,ch=h/s.rows.length,sz=Math.min(14*k,ch*.54,cw*.55);
+    const head=s.colLabels?1:0,cw=w/s.rows[0].length,ch=h/(s.rows.length+head),sz=Math.min(14*k,ch*.54,cw*.55);
+    const high=new Set(s.cellHighlights),outlines=[];
+    if(head)s.colLabels.forEach((label,c)=>{
+      if(label)g.append(text(x+(c+.5)*cw,y+ch/2,label,s.colLabelFontSizes?.[c],sz,'middle',cw*.93,ch*.88,
+        {'data-col-label':c,'font-weight':600},true));
+    });
     for(let r=0;r<s.rows.length;r++)for(let c=0;c<s.rows[r].length;c++){
       const [rr,cc,rh,cwCount]=spanAt(s,r,c);
       if(rr!==r||cc!==c)continue;
-      const width=cw*cwCount,height=ch*rh,xx=x+c*cw,yy=y+r*ch,key=r+','+c;
+      const width=cw*cwCount,height=ch*rh,xx=x+c*cw,yy=y+(r+head)*ch,key=r+','+c;
       const cell=svg('g',{'data-cell':key});
-      cell.append(rect(xx,yy,width,height,{stroke:ink,'stroke-width':thickness,fill:'none'}));
+      const color=s.cellColors?.[key];
+      const highlighted=rangeHighlighted(high,r,c,rh,cwCount);
+      cell.append(rect(xx,yy,width,height,{stroke:ink,'stroke-width':thickness,fill:color||(highlighted?'var(--gs-art-highlight, var(--block-highlight, #dfecd8))':'none')}));
+      if(highlighted){
+        cell.setAttribute('data-highlight','');
+        // A separate final border pass keeps neighboring ordinary grid lines from overpainting highlights.
+        outlines.push(rect(xx,yy,width,height,{fill:'none',stroke:'var(--gs-art-focus, var(--green, #318264))','stroke-width':thickness*1.6,'pointer-events':'none'}));
+      }
       const val=s.rows[r][c];
-      if(val)cell.append(text(xx+width/2,yy+height/2,val,s.cellFontSizes?.[key],sz,'middle',width*.93,height*.88,{'data-cell-text':key}),svg('title',{},val));
+      if(val)cell.append(text(xx+width/2,yy+height/2,val,s.cellFontSizes?.[key],sz,'middle',width*.93,height*.88,
+        {'data-cell-text':key,...(color?{fill:gridTextColor(color)}:{}),...(highlighted?{'font-weight':700}:{})},true),svg('title',{},val));
       g.append(cell);
     }
+    g.append(...outlines);
     return;
   }
   if(s.type==='pie'){

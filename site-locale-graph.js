@@ -1,6 +1,12 @@
 // Graph Studio chrome only. Do not translate graph names, IDs, labels, annotations,
 // sample input, SVG text, or tutorial authors' content.
 export const graphLocale = {
+  "Баганын гарчиг": "Column label",
+  "Өнгө хэрэглэх": "Apply color",
+  "Нүдний өнгө": "Cell color",
+  "Өнгө арилгах": "Remove color",
+  "Нүд тодруулах": "Highlight cells",
+  "Нүдний тодруулгыг арилгах": "Remove cell highlight",
   "Бичвэрийн хэмжээ": "Text size",
   "Томьёог $...$ хооронд бичнэ.": "Write formulas between $...$.",
   "Хэмжээг нь өөрчлөх бичвэрүүд": "Text labels to resize",

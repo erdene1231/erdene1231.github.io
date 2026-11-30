@@ -1,7 +1,8 @@
 import {renderConnectors} from './graph-connectors.js?v=145';
-import {shapeElement} from './graph-shapes.js?v=145';
-import {siteLanguage,translateUI} from './site-i18n.js?v=146';
-import {insertGroups,previewScene} from './graph-insert-presets.js?v=145';
+import {TABLE_MAX_ROWS,TABLE_MAX_COLS} from './graph-data-shapes.js?v=147';
+import {shapeElement} from './graph-shapes.js?v=147';
+import {siteLanguage,translateUI} from './site-i18n.js?v=147';
+import {insertGroups,previewScene} from './graph-insert-presets.js?v=147';
 
 const NS='http://www.w3.org/2000/svg';
 let nonce=0;
@@ -66,11 +67,12 @@ export function mountInsertGallery(root,{tag,button,trigger,place,append,openGra
   }
   function numberField(key,label,current,set){
     const wrapper=tag('label','gs-field',label),input=tag('input');
-    input.type='number';input.min='1';input.max='10';input.step='1';input.required=true;input.value=String(current);input.inputMode='numeric';
+    const limit=key==='rows'?TABLE_MAX_ROWS:TABLE_MAX_COLS;
+    input.type='number';input.min='1';input.max=String(limit);input.step='1';input.required=true;input.value=String(current);input.inputMode='numeric';
     input.dataset.insertDimension=key;
     input.oninput=()=>{
       const v=input.valueAsNumber;
-      if(!Number.isInteger(v)||v<1||v>10){apply.disabled=true;return;}
+      if(!Number.isInteger(v)||v<1||v>limit){apply.disabled=true;return;}
       set(v);apply.disabled=[...dimensions.querySelectorAll('input')].some(el=>!el.checkValidity());
       preview.replaceChildren(nativePreview(entry,en,{rows:row,cols:col},true));
     };

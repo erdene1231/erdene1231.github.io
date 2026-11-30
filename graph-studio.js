@@ -2,27 +2,27 @@ import {createTypographyControls,setTypographySize} from './graph-studio-typogra
 import {graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=140';
 import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=141';
 import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay} from './graph-studio-resize.js?v=139';
-import {splitGraphForLibrary} from './graph-format.js?v=146';
+import {splitGraphForLibrary} from './graph-format.js?v=147';
 import {fitImageBox,prepareRasterImage,imageBudget,imageErrors,MAX_IMAGE_SRC,MAX_IMAGE_TOTAL,MAX_IMAGES} from './graph-raster-image.js?v=139';
 import {artboardDimensions,canvasGeometrySpan,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,rebaseGraphHeight} from './graph-height.js?v=135';
-import {mountInsertGallery} from './graph-studio-insert.js?v=146';
-import {placeInsertScene} from './graph-insert-presets.js?v=145';
+import {mountInsertGallery} from './graph-studio-insert.js?v=147';
+import {placeInsertScene} from './graph-insert-presets.js?v=147';
 import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers} from './graph-studio-selection.js?v=140';
-import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=146';
-import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=145';
+import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=147';
+import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=147';
 import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=140';
 import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=145';
-import {dataModes,dataHelp,dataTypographyTargets} from './graph-studio-data.js?v=145';
+import {dataModes,dataHelp,dataTypographyTargets} from './graph-studio-data.js?v=147';
 import {MAX_GRAPH_NODES,maxGraphNodes} from './graph-limits.js?v=130';
-import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=145';
-import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=145';
+import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=147';
+import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=147';
 // The public workspace and the tutorial dialog edit the same diagram document.
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=145';
 import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=145';
 import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=145';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=146';
-import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=145';
-import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=145';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=147';
+import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=147';
+import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=147';
 
 import {createPenDraft,drawPenDraft} from './graph-studio-pen.js?v=137';
 import {enhanceGraphMath} from './graph-math-label.js?v=145';
@@ -565,9 +565,9 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const dims={diagrams:[80,64],charts:[55,58],table:[48,46],shapes:[28,35],icons:[28,35]};
     let [w,h]=dims[category];
     if(category==='table'){
-      // Keep a 10×10 table usable from its first insertion on a wide board.
-      w=Math.max(w,preset.shapes[0].rows[0].length*6);
-      h=Math.max(h,preset.shapes[0].rows.length*5.4);
+      // Give large tables as much space as possible without leaving the board.
+      w=Math.min(100,Math.max(w,preset.shapes[0].rows[0].length*6));
+      h=Math.min(100,Math.max(h,preset.shapes[0].rows.length*5.4));
     }
     if(heightUnits()!==undefined)h=readY(h);
     if(category==='icons'||category==='shapes'){
@@ -1623,7 +1623,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
 export function openTutorialGraph(block, apply, opener) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=145',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=147',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
   const dialog=tag('dialog','gs-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
   const head=tag('header','gs-heading'),title=tag('div');

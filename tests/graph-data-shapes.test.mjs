@@ -23,7 +23,7 @@ test('bounded chart data: reject unsafe keys, invalid input, sparse data; accept
 });
 test('strict table bounds; only rectangular nonempty matrices and fully contained nonoverlapping spans',()=>{
   const table=box('table');
-  for(const data of [{rows:[[]]},{rows:[['a'],['b','c']]},{rows:[Array(11).fill('')]},{rows:Array(11).fill([''])},{rows:[Array(2)]},{rows:[['x'.repeat(161)]]},
+  for(const data of [{rows:[[]]},{rows:[['a'],['b','c']]},{rows:[Array(31).fill('')]},{rows:Array(21).fill([''])},{rows:[Array(2)]},{rows:[['x'.repeat(161)]]},
     {merges:[[0,0,0,2]]},{merges:[[0,0,1,1]]},{merges:[[-1,0,2,1]]},{merges:[[2,1,2,2]]},{merges:[[0,0,2,1],[1,0,1,2]]},{merges:[[0,0,1,2,3]]},{bad:1}])assert(!validDataShape({...table,...data}),JSON.stringify(data));
   assert(validDataShape({...table,rows:[['🙂'.repeat(160)]]}));
 });
@@ -55,4 +55,27 @@ test('bounded chart/table typography and optional displayed value round-trip wit
   assert.deepEqual(sizedTable(table,2,2).cellFontSizes,{'0,0':18.5,'0,1':8});
   assert.deepEqual(sizedTable(table,10,10).cellFontSizes,table.cellFontSizes);
   assert(!Object.hasOwn(sizedTable({...table,cellFontSizes:{'1,1':16}},1,1),'cellFontSizes'));
+});
+
+test('rich grids round trip as a single editable shape, preserve hidden cells, clamp parallel fields on shrink',async()=>{
+  const {asTable}=await import('../tutorial-graph-studio.js');
+  const rows=Array.from({length:20},()=>Array(30).fill('•'));
+  const colLabels=rows[0].map((_,c)=>'$x_{'+c+'}$'),g={type:'diagram',kind:'dp',caption:'Example',key:'keep',rows,colLabels,
+    highlights:['19:29','0:1'],gridPresentation:{colors:[{row:19,col:29,color:'#aBcDef'}],merges:[{row:0,col:0,rowSpan:1,colSpan:2}],
+      fontSizes:[{row:19,col:29,size:30}]}},a=asTable(g);
+  assert(a);assert.equal(a.key,'keep');assert.equal(a.caption,g.caption);assert.equal(a.shapes.length,1);
+  const s={...a.shapes[0],colLabelFontSizes:{29:22}};a.shapes[0]=s;
+  assert.deepEqual(s.cellColors,{'19,29':'#aBcDef'});assert.deepEqual(s.rows,rows);assert.deepEqual(s.colLabels,colLabels);
+  assert.deepEqual(s.cellHighlights,['19,29','0,1']);assert.deepEqual(s.merges,[[0,0,1,2]]);
+  const lib=splitGraphForLibrary(a);assert.deepEqual(restoreTutorialGraph(lib.document,lib.tutorialFields),canonicalGraphDiagram(a));
+  assert.deepEqual(sizedTable(s,20,30),s);
+  const small=sizedTable(s,11,12);assert.deepEqual(small.cellHighlights,['0,1']);assert.equal(small.colLabels.length,12);
+  for(const key of ['cellColors','colLabelFontSizes','cellFontSizes'])assert(!Object.hasOwn(small,key));
+  for(const v of [{cellColors:{'0,0':'red'}},{cellColors:{'19,30':'#abcdef'}},{cellColors:{'010,0':'#123456'}},
+    {cellHighlights:['0,0','0,0']},{cellHighlights:[null]},{cellHighlights:['20,0']},{colLabels:['one']},
+    {colLabels:[...colLabels.slice(0,-1),11]},{colLabelFontSizes:{'00':20}},{colLabelFontSizes:{'1':7.9}}])
+    assert(!validDataShape({...s,...v}),JSON.stringify(v));
+  const {colLabels:unused,...noHeaders}=s;assert(!validDataShape(noHeaders));
+  for(const patch of [{segmentTree:{}},{rowLabels:['unknown']},{highlights:['01:0']},{highlights:['0,1']},{caption:'x',rows:[['not','same']],gridPresentation:{merges:g.gridPresentation.merges}}])
+    assert.equal(asTable({...g,...patch}),null);
 });

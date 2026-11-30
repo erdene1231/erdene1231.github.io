@@ -1,4 +1,4 @@
-"""Exact v146 native reader + admin entry paths; synthetic Supabase only."""
+"""Exact v147 native reader + admin entry paths; synthetic Supabase only."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -111,8 +111,8 @@ try:
                     else:expect(root.get_by_role('status')).to_have_text('')
             assert page.evaluate("!calls.some(c=>c.name.startsWith('admin_'))")
             for n in ('app','admin','problem-store','problem-statement','problem-statement-policy'):
-                assert any(f'/{n}.js?v=146' in u for u in seen),n
-                assert not any(f'/{n}.js?v=145' in u for u in seen),n
+                assert any(f'/{n}.js?v=147' in u for u in seen),n
+                assert not any(f'/{n}.js?v=146' in u for u in seen),n
             if width==1440 and theme=='dark':
                 page.evaluate("""window.login={user:{id:'00000000-0000-0000-0000-000000000001',email:'fixture@example.invalid'}};authCb('SIGNED_IN',login);""")
                 page.locator('#admin-nav').wait_for(state='visible')
@@ -147,6 +147,6 @@ try:
             assert not errors,errors
             page.close()
         browser.close()
-        print('PASS: native v146 public 32 locale/theme/size scenarios including both API traces, exact readable protocol/batch, invalid format fails closed, no writes; authenticated native Editor saves protocol unchanged after re-review.')
+        print('PASS: native v147 public 32 locale/theme/size scenarios including both API traces, exact readable protocol/batch, invalid format fails closed, no writes; authenticated native Editor saves protocol unchanged after re-review.')
 finally:
     server.shutdown()

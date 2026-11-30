@@ -56,11 +56,11 @@ def studio(page,base):
 
     dialog=open_gallery(page,'table')
     r=dialog.get_by_label('Мөрийн тоо',exact=True);c=dialog.get_by_label('Баганын тоо',exact=True)
-    r.fill('4');c.fill('11');expect(dialog.locator('.gs-primary')).to_be_disabled()
-    c.fill('5');expect(dialog.locator('.gs-insert-preview [data-cell]')).to_have_count(20)
+    r.fill('4');c.fill('31');expect(dialog.locator('.gs-primary')).to_be_disabled()
+    r.fill('20');c.fill('30');expect(dialog.locator('.gs-insert-preview [data-cell]')).to_have_count(600)
     apply(dialog)
     expect(workspace.get_by_role('heading',name='Хүснэгтийн тохиргоо')).to_be_visible()
-    expect(canvas.locator('[data-cell]')).to_have_count(20)
+    expect(canvas.locator('[data-cell]')).to_have_count(600)
 
     dialog=open_gallery(page,'diagrams','process')
     expect(dialog.locator('.gs-insert-preview .graph-connector')).to_have_count(2)
