@@ -1,11 +1,11 @@
-import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=147';
+import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=148';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-editorial')));
 import {priorityLevel} from './priority.js?v=52';
-import {validateTutorial} from './tutorial-model.js?v=147';
-import {drawArticle,typeset} from './tutorials.js?v=147';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=147';
+import {validateTutorial} from './tutorial-model.js?v=148';
+import {drawArticle,typeset} from './tutorials.js?v=148';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=148';
 import {readProblemEditorial,problemBackend} from './problem-backend.js?v=86';
-import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=147';
+import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=148';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const clearMath=root=>{try{window.MathJax?.typesetClear?.([root]);}catch{}};
 const missing='Editorial одоогоор бэлтгэгдэж байна.';
@@ -22,7 +22,7 @@ export function setupProblemEditorial(root,ctx){
   root.hidden=false;const generation=turn,details=node('details'),summary=node('summary','Editorial'),message=node('p','Тайлбарыг нээж унших боломжтой.','muted'),article=node('article',undefined,'tutorial-content'),language=node('select'),label=node('label','Editorial-ийн хэл');
   for(const [value,text]of [['mn','Монгол'],['en','English']]){const o=node('option',text);o.value=value;language.append(o);}language.value=siteLanguage();label.append(language);label.hidden=true;details.append(summary,label,message,article);root.append(details);
   let doc=null,pending=false;const valid=()=>turn===generation&&details.isConnected&&ctx.active(problem.id);
-  async function paint(){if(!valid()||!doc)return;clearMath(article);const target=node('div');article.replaceChildren(target);const lang=language.value;message.textContent=lang==='en'&&!doc.translations?.en?'English translation is not published yet; showing Монгол.':'';article.lang=lang==='en'&&!doc.translations?.en?'mn':lang;
+  async function paint(){if(!valid()||!doc)return;clearMath(article);article.replaceChildren();const lang=language.value;article.lang=lang;if(lang==='en'&&!doc.translations?.en){message.textContent='An English editorial has not been published. Select Mongolian to read the available version.';return;}message.textContent='';const target=node('div');article.append(target);
    // Draw readable prose and literal samples now, even if a previous formula's runtime is still loading.
    const current=()=>valid()&&language.value===lang&&target.isConnected;
    try{drawArticle(doc,target,lang,{client:ctx.client(),viewerId:ctx.user?.()?.id||'public'});

@@ -1,20 +1,20 @@
-import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=147';
+import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v=148';
 import {columnPreference,effectiveColumns} from './minimalist.js?v=121';
-import {setupAdminProfiles} from './admin-profile.js?v=147';
+import {setupAdminProfiles} from './admin-profile.js?v=148';
 import {createLearningStore} from './learning-store.js?v=87';
-import {setupProblemStatement} from './problem-statement.js?v=147';
-import {setupProblemEditorial} from './problem-editorial.js?v=147';
+import {setupProblemStatement} from './problem-statement.js?v=148';
+import {setupProblemEditorial} from './problem-editorial.js?v=148';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
-import {setupLearning} from './learning.js?v=147';
-import {setupTutorials,typeset} from './tutorials.js?v=147';
-import {setupGroups} from './groups.js?v=147';
+import {setupLearning} from './learning.js?v=148';
+import {setupTutorials,typeset} from './tutorials.js?v=148';
+import {setupGroups} from './groups.js?v=148';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows} from './progress.js?v=52';
 import {getSolvers} from './community.js?v=52';
-import {setupAdmin} from './admin.js?v=147';
-import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=147';
+import {setupAdmin} from './admin.js?v=148';
+import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=148';
 import {rpc} from './accounts.js?v=52';
 import {ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=52';
 import {setupSocial} from './social.js?v=52';
@@ -33,7 +33,7 @@ function updateMinimalColumns(){
   // The catalog keeps its last layout while a different route hides it.
   const effective=width>0?effectiveColumns(preferredColumns,width):Math.min(preferredColumns,Number(root.dataset.columns)||1);
   root.style.setProperty('--problem-columns',effective);root.dataset.columns=String(effective);
-  if($('minimalist-columns-note'))$('minimalist-columns-note').textContent=width>0&&effective<preferredColumns?effective+' багана · дэлгэцэд тааруулсан (сонголт '+preferredColumns+')':'';
+  if($('minimalist-columns-note'))$('minimalist-columns-note').textContent=width>0&&effective<preferredColumns?siteText(effective+' багана · дэлгэцэд тааруулсан (сонголт '+preferredColumns+')',effective+' '+(effective===1?'column':'columns')+' · fitted to screen (preference: '+preferredColumns+')'):'';
   return effective;
 }
 
@@ -69,7 +69,8 @@ function renderHome() {
   for(const problem of active.slice(0,3)) {
     const button=el('button','home-recent');button.type='button';button.disabled=loading||catalogLoading;
     const info=el('span','home-recent-info');
-    info.append(el('strong','',problem.title),el('small','',problem.source+' · '+ratingLabel(problem)));
+    const name=el('strong','',problem.title);name.dataset.siteNoTranslate='';
+    info.append(name,el('small','',problem.source+' · '+ratingLabel(problem)));
     const arrow=el('span','home-recent-arrow','↗');arrow.setAttribute('aria-hidden','true');
     button.append(info,arrow);button.onclick=()=>openProblem(problem);list.append(button);
   }
@@ -116,12 +117,12 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
     const row=el('article','problem'+(isHighPriority(p)?' is-priority':'')), n=el('span','number','#'+String(p.number).padStart(3,'0')), b=el('button','open');b.disabled=loading||catalogLoading;
     const heading=el('h3','',p.title);
     if(isHighPriority(p)){const star=el('span','priority-star','★');star.title='Priority бодлого';star.setAttribute('aria-label','Priority');heading.prepend(star);}
-    const meta=el('div','problem-meta');const rating=el('span','rating '+ratingClass(p),ratingLabel(p));rating.title=p.ratingKind==='unrated'?'Түвшин тогтоогоогүй':p.ratingKind==='official'?'Codeforces-ийн албан rating':(($('show-tags').checked||(!minimalist&&entry(p.id).status==='solved'))&&p.ratingBasis?p.ratingBasis:'Зохиогчийн CF difficulty-ийн estimate; official биш');
-    meta.append(rating,el('span','priority-badge priority-'+priorityLevel(p),priorityLabel(p)),el('small','',p.source+' · '+p.ref+' · '+difficultyLabel(p)+(p.level==='Interactive'?' · Interactive':'')));
+    const meta=el('div','problem-meta');const rating=el('span','rating '+ratingClass(p),ratingLabel(p));rating.title=p.ratingKind==='unrated'?'Түвшин тогтоогоогүй':p.ratingKind==='official'?'Codeforces-ийн албан rating':(($('show-tags').checked||(!minimalist&&entry(p.id).status==='solved'))&&p.ratingBasis&&(siteLanguage()!=='en'||!/\p{Script=Cyrillic}/u.test(p.ratingBasis))?p.ratingBasis:'Зохиогчийн CF difficulty-ийн estimate; official биш');
+    meta.append(rating,el('span','priority-badge priority-'+priorityLevel(p),priorityLabel(p)),el('small','',p.source+' · '+p.ref+' · '+difficultyLabel(p,siteLanguage())+(p.level==='Interactive'?' · Interactive':'')));
     b.dataset.problemId=p.id;b.append(heading,meta);b.onclick=()=>openProblem(p);
     {const tags=el('div','tag-chips');if($('show-tags').checked||(!minimalist&&entry(p.id).status==='solved')){if(minimalist&&p.tags.length)tags.classList.add('catalog-tag-strip');for(const tag of p.tags)tags.append(el('span','tag-chip',tag));tags.title=p.tags.join(' · ');}else tags.append(el('span','muted','Сэдэв нуусан'));b.append(tags);}
     const badge=el('span','badge '+entry(p.id).status,STATUS[entry(p.id).status]);
-    const arrow=el('button','arrow','↗');arrow.setAttribute('aria-label',p.title+' нээх');arrow.disabled=loading||catalogLoading;arrow.onclick=()=>openProblem(p);
+    const arrow=el('button','arrow','↗');arrow.setAttribute('aria-label',siteText(p.title+' нээх','Open '+p.title));arrow.disabled=loading||catalogLoading;arrow.onclick=()=>openProblem(p);
     const signals=el('div','problem-signals');signals.append(badge);
     if(minimalist){
       const value=entry(p.id).status,control=el('label','minimal-status'),select=el('select','minimal-status-select');control.dataset.status=value;control.title=STATUS[value];select.dataset.problemId=p.id;select.setAttribute('aria-label',p.title+' — төлөв');select.title=STATUS[value];select.disabled=loading||catalogLoading;
@@ -160,9 +161,9 @@ function syncProblemRoute(){
  }
  const id=currentProblemId(),p=data?.problems.find(p=>p.id===id)||data?.problems.find(p=>String(p.number)===id);
  if(p){if(id!==p.id){history.replaceState(history.state,'','#problem/'+encodeURIComponent(p.id));}showProblemPage(p);return;}
- leaveProblem();$('problem-share').disabled=true;$('problem-admin-edit').hidden=true;$('detail-title').textContent=catalogLoading?'Бодлого ачаалж байна…':'Бодлого олдсонгүй';$('detail-source').textContent='БОДЛОГЫН САН';$('detail-note').replaceChildren();$('problem-detail-body').hidden=true;$('problem-retry').hidden=catalogLoading;$('problem-route-state').textContent=catalogLoading?'Онлайн санг шалгаж байна…':'Энэ бодлого байхгүй эсвэл жагсаалтаас хасагдсан байж болно. ID-г шалгах эсвэл жагсаалт руу буцна уу.';
+ leaveProblem();$('problem-share').disabled=true;$('problem-admin-edit').hidden=true;delete $('detail-title').dataset.siteNoTranslate;$('detail-title').textContent=catalogLoading?'Бодлого ачаалж байна…':'Бодлого олдсонгүй';$('detail-source').textContent='БОДЛОГЫН САН';$('detail-note').replaceChildren();$('problem-detail-body').hidden=true;$('problem-retry').hidden=catalogLoading;$('problem-route-state').textContent=catalogLoading?'Онлайн санг шалгаж байна…':'Энэ бодлого байхгүй эсвэл жагсаалтаас хасагдсан байж болно. ID-г шалгах эсвэл жагсаалт руу буцна уу.';
 }
-function showProblemPage(p) {$('problem-share').disabled=false;$('problem-back').textContent=history.state?.erdeneProblemOrigin?.hash&&history.state.erdeneProblemOrigin.hash!=='#library'?'← Буцах':'← Бодлогын жагсаалт';const changed=selectedProblem?.id!==p.id;selectedProblem=p;if(changed){detailTagsShown=false;resetHintView();}$('problem-detail-body').hidden=false;$('problem-route-state').textContent='';$('problem-retry').hidden=true;$('detail-title').textContent=(isHighPriority(p)?'★ ':'')+p.title;$('detail-source').textContent='#'+p.number+' · '+p.source+' · '+p.ref;$('detail-note').textContent=(p.ratingKind==='unrated'?'Үнэлгээгүй':p.ratingKind==='official'?'CF албан rating':'CF difficulty-ийн баримжаа'+(p.ratingConfidence==='rough'?' · Урьдчилсан үнэлгээ':''))+(p.level==='Interactive'?' · Interactive':'')+(p.source==='EGOI'?' · Full task; subtask-аас эхэл':'')+' · '+priorityLabel(p);const detailRating=el('span','rating '+ratingClass(p),ratingLabel(p));$('detail-note').prepend(detailRating,document.createTextNode(' · '));$('problem-link').href=p.url;if(changed)$('notes').value=entry(p.id).notes;$('detail-feedback').textContent='';document.title=p.title+' — Erdene Club';renderDetail();if(changed){void loadSolvers();requestAnimationFrame(()=>$('detail-title').focus({preventScroll:true}));}}
+function showProblemPage(p) {$('problem-share').disabled=false;$('problem-back').textContent=history.state?.erdeneProblemOrigin?.hash&&history.state.erdeneProblemOrigin.hash!=='#library'?'← Буцах':'← Бодлогын жагсаалт';const changed=selectedProblem?.id!==p.id;selectedProblem=p;if(changed){detailTagsShown=false;resetHintView();}$('problem-detail-body').hidden=false;$('problem-route-state').textContent='';$('problem-retry').hidden=true;$('detail-title').dataset.siteNoTranslate='';$('detail-title').textContent=(isHighPriority(p)?'★ ':'')+p.title;$('detail-source').textContent='#'+p.number+' · '+p.source+' · '+p.ref;$('detail-note').textContent=(p.ratingKind==='unrated'?'Үнэлгээгүй':p.ratingKind==='official'?'CF албан rating':'CF difficulty-ийн баримжаа'+(p.ratingConfidence==='rough'?' · Урьдчилсан үнэлгээ':''))+(p.level==='Interactive'?' · Interactive':'')+(p.source==='EGOI'?' · Full task; subtask-аас эхэл':'')+' · '+priorityLabel(p);const detailRating=el('span','rating '+ratingClass(p),ratingLabel(p));$('detail-note').prepend(detailRating,document.createTextNode(' · '));$('problem-link').href=p.url;if(changed)$('notes').value=entry(p.id).notes;$('detail-feedback').textContent='';document.title=p.title+' — Erdene Club';renderDetail();if(changed){void loadSolvers();requestAnimationFrame(()=>$('detail-title').focus({preventScroll:true}));}}
 function renderDetail() {
   if(!selectedProblem)return;problemEditorialUI?.render(selectedProblem);problemStatementUI?.render(selectedProblem);const p=selectedProblem,e=entry(p.id),tagsVisible=$('show-tags').checked||detailTagsShown||e.status==='solved',learningLinks=$('detail-learning-links');learningLinks.replaceChildren();if(tagsVisible){for(const t of learningUI?.linksForProblem(p)||[]){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}}learningUI?.renderProblemLinks(p,learningLinks);const hintCount=hintTexts(p,'mn').length;$('hint-list').closest('.hints').hidden=priorityLevel(p)==='low'||!hintPanelOpen;$('problem-hints-button').hidden=priorityLevel(p)==='low'||!hintCount;$('problem-hints-button').setAttribute('aria-expanded',String(hintPanelOpen));$('problem-editorial-button').hidden=!p.hasEditorial&&!p.editorial;$('problem-admin-edit').hidden=!problemAdminAllowed;$('hint-language').closest('label').hidden=!hintCount;$('problem-status').value=e.status;$('problem-status').disabled=loading;$('notes').disabled=loading;$('save-note').disabled=loading;const hintTurn=++hintRenderTurn;try{window.MathJax?.typesetClear?.([$ ('hint-list')]);}catch{}const hintBody=el('div','hint-render-body');$('hint-list').replaceChildren(hintBody);
   hintTexts(p,hintLanguage).slice(0,revealedHintCount).forEach((hint,i)=>{const h=el('div','hint');const text=el('span');appendHintText(text,hint);h.append(el('b','','HINT '+(i+1)),text);hintBody.append(h);});
@@ -171,7 +172,7 @@ function renderDetail() {
   $('toggle-hints').hidden=!hintCount||revealedHintCount===0;
   $('toggle-hints').textContent=hintsVisible?'Hint-үүдийг нуух':'Нээсэн hint-үүдийг харуулах';
   $('toggle-hints').setAttribute('aria-expanded',String(hintsVisible&&revealedHintCount>0));
-  $('next-hint').hidden=revealedHintCount>=hintCount;$('next-hint').textContent='Дараагийн hint нээх';$('reflection').hidden=e.status!=='solved';$('tags').textContent=tagsVisible?'Сэдэв: '+p.tags.join(' · '):'';$('lesson').textContent=e.status==='solved'?p.lesson||'':'';$('lesson').hidden=!p.lesson;
+  $('next-hint').hidden=revealedHintCount>=hintCount;$('next-hint').textContent='Дараагийн hint нээх';$('reflection').hidden=e.status!=='solved';$('tags').textContent=tagsVisible?'Сэдэв: '+p.tags.join(' · '):'';$('lesson').textContent=e.status==='solved'?(siteLanguage()==='en'&&/\p{Script=Cyrillic}/u.test(p.lesson||'')?'A post-solve note is not available in English yet.':p.lesson||''):'';$('lesson').hidden=!$('lesson').textContent;
   $('problem-topics-hidden').hidden=tagsVisible;$('tags').hidden=!tagsVisible;$('detail-tags').hidden=!tagsVisible;$('detail-tags').replaceChildren();if(tagsVisible)for(const tag of p.tags)$('detail-tags').append(el('span','tag-chip',tag));
   $('reveal-detail-tags').hidden=$('show-tags').checked||e.status==='solved';$('reveal-detail-tags').textContent=detailTagsShown?'Tags нуух':'Tags харуулах';
   $('editorial-link').hidden=!p.editorialUrl;if(p.editorialUrl)$('editorial-link').href=p.editorialUrl;
@@ -285,7 +286,7 @@ async function init() {
   populateTags();populateSources();
   $('hint-language').value=hintLanguage;
   $('hint-language').onchange=()=>{hintLanguage=$('hint-language').value;renderDetail();};
-  onSiteLanguage(next=>{hintLanguage=next;$('hint-language').value=next;if(selectedProblem&&problemPageActive())renderDetail();});
+  onSiteLanguage(next=>{hintLanguage=next;$('hint-language').value=next;renderCatalog();if(selectedProblem&&problemPageActive())renderDetail();});
   $('refresh-catalog').onclick=()=>void refreshCatalog();
   try {const prefs=JSON.parse(localStorage.getItem('think-cp:catalog-preferences')||'{}');$('show-tags').checked=prefs.showTags===true;if(['rating-asc','rating-desc','priority','title','number-asc'].includes(prefs.sort))$('sort').value=prefs.sort;}catch{}
   const savePreferences=()=>{try{localStorage.setItem('think-cp:catalog-preferences',JSON.stringify({showTags:$('show-tags').checked,sort:$('sort').value}));}catch{}};

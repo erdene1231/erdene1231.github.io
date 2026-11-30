@@ -1,7 +1,7 @@
 // A prerequisite is a directed edge from a published prerequisite to the
 // published lesson that requires it. Study order, aliases and related
 // lessons are deliberately not dependency sources.
-import {view} from './tutorial-model.js?v=147';
+import {view,tutorialTitle} from './tutorial-model.js?v=148';
 
 const idFormat=/^[a-z0-9-]{1,80}$/;
 const treeChain=['dfs','tree-basics','lca','heavy-light-decomposition'];
@@ -34,7 +34,8 @@ export function prerequisiteGraph(published){
 export function eulerTourSection(graph,lang){
  if([...graph.nodes.values()].some(t=>eulerLessonId.test(t.id)||eulerLessonTitle.test(t.title||'')||eulerLessonTitle.test(t.translations?.en?.title||'')))return null;
  const lesson=graph.nodes.get('lca');if(!lesson)return null;
- const shown=lang==='en'&&lesson.translations?.en?'en':'mn',doc=view(lesson,shown);
+ if(lang==='en'&&!lesson.translations?.en)return null;
+ const shown=lang,doc=view(lesson,shown);
  const part=doc.sections?.findIndex(s=>eulerSection.test(s.title||''))??-1;
  return part<0?null:{id:lesson.id,part,title:doc.sections[part].title,lang:shown};
 }
@@ -52,8 +53,8 @@ export function mountPrerequisiteMap(placement){
  let topics,lang,graph,selected,needsRender=true;
  const text=(mn,en)=>lang==='en'?en:mn;
  const arrow=(visible=true)=>{const a=el('span',visible?'→':'','prerequisite-map-arrow');a.setAttribute('aria-hidden','true');return a;};
- function title(t){return view(t,lang).title;}
- function titleLanguage(t){return lang==='en'&&t.translations?.en?.title?'en':'mn';}
+ function title(t){return tutorialTitle(t,lang);}
+ function titleLanguage(){return lang;}
  function lessonLink(id){const t=graph.nodes.get(id);return openLesson(id,title(t),titleLanguage(t));}
  function render(){
   if(!shell.open||!needsRender)return;

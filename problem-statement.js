@@ -1,12 +1,12 @@
-import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=147';
+import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=148';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-statement')));
-import {assertProblemStatementReady,STATEMENT_CHECKS,PROTOCOL_EXAMPLE_MODE,GRADER_API_EXAMPLE_MODE,allowsProtocolExample} from './problem-statement-policy.js?v=147';
-import {validateTutorial} from './tutorial-model.js?v=147';
-import {drawArticle,typeset} from './tutorials.js?v=147';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=147';
+import {assertProblemStatementReady,STATEMENT_CHECKS,PROTOCOL_EXAMPLE_MODE,GRADER_API_EXAMPLE_MODE,allowsProtocolExample} from './problem-statement-policy.js?v=148';
+import {validateTutorial} from './tutorial-model.js?v=148';
+import {drawArticle,typeset} from './tutorials.js?v=148';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=148';
 import {normalizeStatementIO,statementSampleView} from './problem-statement-samples.js?v=143';
 import {readProblemStatement,problemBackend} from './problem-backend.js?v=86';
-import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=147';
+import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=148';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const protocolNote={
  mn:'Энд шүүгчтэй харилцах протоколыг тайлбарласан. Erdene Club энэ шүүгчийг ажиллуулахгүй. Нөхцөлд байгаа эх сурвалж, шүүгч эсвэл турших хэрэгслийн холбоосыг ашиглана уу.',
@@ -38,8 +38,10 @@ export function setupProblemStatement(root,ctx){
   root.hidden=false;const generation=turn,details=node('details'),summary=node('summary','Бодлогын нөхцөл / Statement'),message=node('p','Бодлогын нөхцөл, оролт/гаралт, хязгаарлалт, жишээ.','muted'),article=node('article',undefined,'tutorial-content'),language=node('select'),label=node('label','Statement-ийн хэл');
   for(const [value,text]of [['mn','Монгол'],['en','English']]){const o=node('option',text);o.value=value;language.append(o);}language.value=siteLanguage();message.setAttribute('role','status');label.append(language);label.hidden=true;details.append(summary,label,message,article);root.append(details);
   let doc=null,sampleCaptions=null,pending=false;const attribution=node('p',undefined,'muted');details.insertBefore(attribution,article);const valid=()=>turn===generation&&details.isConnected&&ctx.active(problem.id);
-  async function paint(){if(!valid()||!doc)return;clearMath(article);const target=node('div');article.replaceChildren(target);const requested=language.value,lang=requested==='en'&&!doc.translations?.en?'mn':requested;
-   message.textContent=requested!==lang?'English statement is not published yet; showing Mongolian.':doc.exampleMode===PROTOCOL_EXAMPLE_MODE?protocolNote[lang]:doc.exampleMode===GRADER_API_EXAMPLE_MODE?apiNote[lang]:'';article.lang=lang;
+  async function paint(){if(!valid()||!doc)return;clearMath(article);article.replaceChildren();const requested=language.value,lang=requested;article.lang=lang;
+   if(lang==='en'&&!doc.translations?.en){message.textContent='An English statement has not been published here. Open the original problem or select Mongolian to read the available version.';return;}
+   const target=node('div');article.append(target);
+   message.textContent=doc.exampleMode===PROTOCOL_EXAMPLE_MODE?protocolNote[lang]:doc.exampleMode===GRADER_API_EXAMPLE_MODE?apiNote[lang]:'';article.lang=lang;
    // Draw readable prose and literal samples now, even if a previous formula's runtime is still loading.
    const current=()=>valid()&&language.value===requested&&target.isConnected;
    try{drawArticle(doc,target,lang,{client:ctx.client(),viewerId:ctx.user?.()?.id||'public',sampleCaptions});

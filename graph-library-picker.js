@@ -1,4 +1,4 @@
-import {listGraphs,getGraph,graphOptions} from './graph-library.js?v=147';
+import {listGraphs,getGraph,graphOptions} from './graph-library.js?v=148';
 
 function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e;}
 export function openGraphLibraryPicker({client,opener,sectionLabel,valid,onChoose}){
@@ -21,7 +21,8 @@ export function openGraphLibraryPicker({client,opener,sectionLabel,valid,onChoos
   const t=++turn;refresh.disabled=choose.disabled=select.disabled=true;info.textContent='Графуудыг ачаалж байна…';
   try{
    const rows=await listGraphs(client);if(!current(t)){if(t===turn)close();return;}
-   select.replaceChildren(...graphOptions(rows));select.disabled=choose.disabled=!rows.length;
+   const options=graphOptions(rows);for(const option of options)if(option.value)option.dataset.savedGraphName='';
+   select.replaceChildren(...options);select.disabled=choose.disabled=!rows.length;
    info.textContent=rows.length?'':'Хадгалсан граф байхгүй байна. Graph Studio дээр эхлээд графаа хадгалаарай.';
   }catch(e){if(current(t))info.textContent=e.message;else if(t===turn)close();}
   finally{if(current(t))refresh.disabled=false;}

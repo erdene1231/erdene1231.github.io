@@ -1,4 +1,4 @@
-import {translateUI} from './site-i18n.js?v=147';
+import {translateUI} from './site-i18n.js?v=148';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-users')));
 import {normalizeUsername}from'./community.js?v=52';
 import {AVATAR_BUCKET,resizeAvatar,validateAvatar,avatarUrl,rpc}from'./accounts.js?v=52';

@@ -1,6 +1,17 @@
 // Graph Studio chrome only. Do not translate graph names, IDs, labels, annotations,
 // sample input, SVG text, or tutorial authors' content.
 export const graphLocale = {
+  "Граф зурж, орой, ирмэгийн өнгө, бичиг, байрлалыг засах бие даасан самбар.":"Draw graphs and edit vertex and edge colors, labels, and positions in a dedicated workspace.",
+ "Загвар":"Template",
+ "Загварууд":"Templates",
+ "Загварыг нээх":"Open template",
+ "Загварын урьдчилсан харагдац":"Template preview",
+ "Зураглалын загварууд":"Diagram templates",
+ "Сурах бичгийн хэв маягтай жишээг сонгоод самбар дээр засна уу.":"Choose a textbook-style example and edit it on the canvas.",
+ "Загварыг нээлээ. Зураглалаа самбар дээр засаж болно.":"Template opened. You can edit it on the canvas.",
+ "Нэг самбарт 60 хүртэл дүрс нэмнэ.":"Add up to 60 shapes per canvas.",
+ "түвшнээр байрлууллаа. Бүх ирмэг хэвээр үлдсэн.":"Arranged by level. All edges were preserved.",
+
   "Баганын гарчиг": "Column label",
   "Өнгө хэрэглэх": "Apply color",
   "Нүдний өнгө": "Cell color",
@@ -585,6 +596,15 @@ function graphPart(value) {
 
 // Match whole UI messages. The captures containing user values are copied as-is.
 export const graphPatterns = [
+  [/^Оройнуудыг түвшнээр байрлууллаа\. Бүх ирмэг хэвээр үлдсэн\.$/u,'Arranged vertices by level. All edges were preserved.'],
+  [/^Нэг самбарт (\d+) хүртэл дүрс нэмнэ\.$/u,'Add up to $1 shapes per canvas.'],
+  [/^Загварын урьдчилсан харагдац: (.+)$/u,'Template preview: $1'],
+  [/^([^\n]+) сонгосон$/u, (source,label)=>{
+    const translated=graphPart(label);
+    return translated!==label?'Selected: '+translated:source;
+  }],
+  [/^([\s\S]+) Хэрэв эхнийх нь утгын мөр бол ард нь \/\/ custom бичих эсвэл доорх тохиргооноос сонгоно уу\.$/u,
+    (_,message)=>graphPart(message)+' If the first row lists values, add // custom to it or select the appropriate option below.'],
   [/^Зураг (\d+)( · [\s\S]+?)?( сонгосон)?$/u, (_,n,rest,selected)=>(selected?'Selected: ':'')+'Image '+n+(rest??'')],
   [/^Координат: X 0–100, Y 0–(\d+)\.$/u, 'Coordinates: X 0–100, Y 0–$1.'],
   [/^Y координатыг 0–(\d+) хооронд оруулна уу\.$/u, 'Enter Y from 0 to $1.'],

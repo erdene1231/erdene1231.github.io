@@ -1,6 +1,6 @@
 import {validateGridPresentation} from './tutorial-grid.js?v=145';
 import {validatePriority} from './priority.js?v=52';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=147';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=148';
 export const levels=['beginner','intermediate','advanced'];
 export const levelNames={mn:['Анхан шат','Дунд шат','Ахисан шат'],en:['Beginner','Intermediate','Advanced']};
 export function validateTutorial(t){
@@ -28,5 +28,12 @@ export function validateTutorial(t){
  }
  for(const doc of [t,t.translations?.en].filter(Boolean)){const ids=new Set();for(const b of doc.sections.flatMap(s=>s.blocks)){if(b.type!=='quiz')continue;if(ids.has(b.quizId))fail('Quiz ID давхардсан.');ids.add(b.quizId);}}
  if(JSON.stringify(t).length>1000000)fail('Хичээл хэт том байна.');return t;
+}
+// English navigation never substitutes a Mongolian title when no English one has
+// been published. The stable lesson ID still makes such a lesson discoverable.
+export function tutorialTitle(t,lang){
+ if(lang!=='en')return t.title;
+ return t.translations?.en?.title||(!/\p{Script=Cyrillic}/u.test(t.title)?t.title:
+  t.id.split('-').filter(Boolean).map(part=>part[0].toUpperCase()+part.slice(1)).join(' '));
 }
 export const view=(t,lang)=>lang==='en'&&t.translations?.en?(t.translations.en.title?t.translations.en:{...t.translations.en,title:t.title}):t;
