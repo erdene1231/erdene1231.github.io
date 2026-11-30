@@ -1,4 +1,4 @@
-import {coreLocale,corePatterns} from './site-locale-core.js?v=115';
+import {coreLocale,corePatterns} from './site-locale-core.js?v=148';
 
 const key='erdene:site-language';
 let locale='mn';
@@ -6,11 +6,19 @@ try{if(globalThis.localStorage?.getItem(key)==='en')locale='en';}catch{}
 export const siteLanguage=()=>locale;
 export const siteText=(mn,en)=>locale==='en'?en:mn;
 export const onSiteLanguage=fn=>window.addEventListener('erdene:site-language',e=>fn(e.detail));
+// A local reading-language choice must not reopen an English-mode site in Mongolian.
+export function defaultReadingLanguage(key){
+ if(locale==='en')return 'en';
+ try{return localStorage.getItem(key)==='en'?'en':'mn';}catch{return 'mn';}
+}
+export function rememberReadingLanguage(key,value){
+ try{localStorage.setItem(key,value);}catch{}
+}
 
 const localeGroups=[
- {scope:'.gs-page,.gs-dialog,.graph-library-picker',load:()=>import('./site-locale-graph.js?v=147'),names:['graphLocale','graphPatterns']},
- {scope:'#tutorials,#tutorial-admin,#admin-tutorials,#tutorial-preview,#detail-learning-links,#problem-statement,#problem-editorial,#admin,#admin-hub,#admin-section,#admin-users',load:()=>import('./site-locale-tutorial.js?v=145'),names:['tutorialLocale','tutorialPatterns']},
- {scope:'#plan,#profile,#groups,#learning-admin,#admin-users,.learning-save,#tutorial-learning-extras,#public-profile,#community',load:()=>import('./site-locale-learning.js?v=146'),names:['learningLocale','learningPatterns']}
+ {scope:'.gs-page,.gs-dialog,.graph-library-picker,.gs-workbench',load:()=>import('./site-locale-graph.js?v=148'),names:['graphLocale','graphPatterns']},
+ {scope:'#tutorials,#tutorial-admin,#admin-tutorials,#tutorial-preview,#detail-learning-links,#problem-statement,#problem-editorial,#admin,#admin-hub,#admin-section,#admin-users',load:()=>import('./site-locale-tutorial.js?v=148'),names:['tutorialLocale','tutorialPatterns']},
+ {scope:'#plan,#profile,#groups,#learning-admin,#admin-users,.learning-save,#detail-learning-links,#tutorial-learning-extras,#public-profile,#community',load:()=>import('./site-locale-learning.js?v=148'),names:['learningLocale','learningPatterns']}
 ];
 let loadGroups;
 function ensureGroups(){
@@ -18,7 +26,7 @@ function ensureGroups(){
   try{const mod=await group.load();[group.locale,group.patterns]=group.names.map(name=>mod[name]);}catch{}
  }));
 }
-const groupsFor=el=>localeGroups.filter(group=>group.locale&&el?.closest(group.scope));
+const groupsFor=el=>localeGroups.filter(group=>group.locale&&(el===description?document.body:el)?.closest(group.scope));
 // Exported for browser-native dialogs which have no DOM message node.
 export function translateUI(text,el){
  if(locale!=='en'||typeof text!=='string'||!text)return text;
@@ -28,7 +36,7 @@ export function translateUI(text,el){
    const translated=group.locale[input];return text.replace(input,()=>translated);
   }
   for(const [pattern,replacement] of group.patterns??[]){
-   if(pattern.test(input))return text.replace(input,()=>input.replace(pattern,replacement));
+   if(pattern.test(input)){const output=input.replace(pattern,replacement);if(output!==input)return text.replace(input,()=>output);}
   }
  }
  return text;
@@ -37,23 +45,24 @@ export function translateUI(text,el){
 // intentionally outside the chrome translator. Existing bilingual documents
 // select their own authored version instead of translating arbitrary text.
 const untouched=[
- 'script','style','pre','code','textarea','[contenteditable]','[data-site-no-translate]',
+ 'script','style','pre','code','[data-site-no-translate]',
  '.tutorial-content','#tutorial-title','#tutorial-summary','#tutorial-prerequisites',
- '.tutorial-card h3','.tutorial-card .tutorial-card-title','#tutorial-toc a','.tutorial-related a',
- '.problem h3','#problem-title','#detail-title','.problem-page-header h1','.tag-chips',
+ '.tutorial-card h3','.tutorial-card .tutorial-card-title','.tutorial-card-summary','#tutorial-toc a','.tutorial-related a',
+ '.problem h3','#problem-title','.tag-chip','#lesson',
  '#hint-list','.advanced-roadmap','.plan-day h3','.plan-detail h3','.plan-detail .tutorial-lead',
  '#public-profile-name','.profile-page-head h2','.group-card h3','.group-report-card h4','.group-text',
  '#group-title','#group-description','#group-report-person','#group-teacher-person',
  '.group-member-list strong','.group-export-student strong','.catalog-facet .facet-option:not(.facet-mode) span',
- '.catalog-facet .facet-chip','#gs-saved-graphs option','.graph-library-picker select option',
+ '.catalog-facet .facet-chip','#gs-saved-graphs option','[data-saved-graph-name]',
  '[data-site-language-control]'
 ].join(',');
 const attrs=['aria-label','aria-description','title','placeholder','alt'];
 const textSources=new WeakMap(),attributeSources=new WeakMap();
 let observer;
 const queue=new Set();
-let frame=0,picker,refreshTitle,hasEnglish=false;
+let frame=0,picker,refreshTitle,description,hasEnglish=false;
 function canTranslate(el){return el&&!el.closest(untouched);}
+function canTranslateAttribute(el,attr){return canTranslate(el)||attr==='title'&&el.matches('.priority-star');}
 function translated(current,snapshot,el){
  const source=snapshot&&current===snapshot.en?snapshot.mn:current;
  const english=translateUI(source,el);
@@ -62,15 +71,16 @@ function translated(current,snapshot,el){
 }
 function textNode(n){
  const el=n.parentElement;
- if(!canTranslate(el)||el.closest('svg'))return;
+ if(!canTranslate(el)||el.closest('svg,textarea,[contenteditable]'))return;
  const {output,next}=translated(n.nodeValue,textSources.get(n),el);
  if(next)textSources.set(n,next);else textSources.delete(n);
  if(n.nodeValue!==output)n.nodeValue=output;
 }
 function attributes(el){
- if(!canTranslate(el)||el.closest('svg')&&el.localName!=='svg')return;
+ if(el.closest('svg')&&el.localName!=='svg')return;
  let previous=attributeSources.get(el);
- for(const attr of attrs){
+ for(const attr of el===description?[...attrs,'content']:attrs){
+  if(!canTranslateAttribute(el,attr))continue;
   const v=el.getAttribute(attr);if(v===null){previous?.delete(attr);continue;}
   const {output,next}=translated(v,previous?.get(attr),el);
   if(next){if(!previous){previous=new Map();attributeSources.set(el,previous);}previous.set(attr,next);}
@@ -101,10 +111,10 @@ function queueMutation(node){
 function refresh(){
  observer?.disconnect();observer=null;
  if(frame){cancelAnimationFrame(frame);frame=0;}queue.clear();
- if(picker)picker.value=locale;
+ if(picker){picker.value=locale;picker.setAttribute('aria-label',siteText('Сайтын хэл','Site language'));}
  if(!document.body)return;
  document.documentElement.lang=locale;
- if(locale==='en'||hasEnglish){localize(document.body);if(refreshTitle)localize(refreshTitle);}
+ if(locale==='en'||hasEnglish){localize(document.body);if(refreshTitle)localize(refreshTitle);if(description)attributes(description);}
  hasEnglish=locale==='en';
  if(locale==='en'){
   observer=new MutationObserver(records=>{
@@ -127,12 +137,13 @@ export function setSiteLanguage(value,{persist=true}={}){
  window.dispatchEvent(new CustomEvent('erdene:site-language',{detail:locale}));
 }
 function initialize(){
+ description=document.querySelector('meta[name=description]');
  document.documentElement.lang=locale;
  refreshTitle=document.querySelector('title');
  const host=document.querySelector('.top-actions,.gs-heading .gs-io');
  if(host&&!host.querySelector('[data-site-language-control]')){
   const label=document.createElement('label');label.className='site-language';label.dataset.siteLanguageControl='';
-  picker=document.createElement('select');picker.id='site-language';picker.setAttribute('aria-label','Сайтын хэл / Site language');
+  picker=document.createElement('select');picker.id='site-language';picker.setAttribute('aria-label',siteText('Сайтын хэл','Site language'));
   picker.add(new Option('Монгол','mn'));picker.add(new Option('English','en'));
   picker.options[0].lang='mn';picker.options[1].lang='en';
   picker.onchange=()=>setSiteLanguage(picker.value);label.append(picker);host.prepend(label);

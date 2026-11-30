@@ -1,6 +1,16 @@
 // Site chrome for courses, learning/profile and Groups. Lesson bodies, group/user
 // names, report values, and downloaded file contents do not belong in this table.
 export const learningLocale=Object.freeze({
+ "Алдаа":"Error",
+ "Бусад хавчуургалсан өдөр":"Other bookmarked days",
+ "Хавчуургалсан өдрүүд":"Bookmarked days",
+ "Хавчуургалсан өдөр алга. Өдрийн хуудсаас хавчуулна.":"No bookmarked days yet. Bookmark a day from its page.",
+ "Өдрийг хавчуулах":"Bookmark day",
+ "1–62 зөв огноо сонгоно уу.":"Choose a valid range of 1–62 days.",
+ "Тайлан хэт том байна. Цөөн өдөр сонгоод дахин export хийнэ үү.":"The report is too large. Select fewer days and export again.",
+ "Тайланд буруу тоон утга байна.":"The report contains an invalid number.",
+ "Өмнөх овог нэр":"Previously saved name",
+
  'СИСТЕМТЭЙ БЭЛТГЭЛ':'STRUCTURED TRAINING',
  '100 хоног':'100 days',
  '1300–1400 түвшнээс эхлэх хөтөлбөр. Өөрийн хурдаар суралцаж, дутагдсан prerequisite-ээ нөхөж үзээрэй.':'A course for learners starting around 1300–1400. Learn at your own pace and review any prerequisites you need.',
@@ -368,6 +378,8 @@ const exportStudentsLabel=(_match,chosen,total,needsSelection,matches)=>
 // out of this process. Preserved fragments (e.g. a phase name) are not translated
 // here; the original bilingual data renderer supplies those.
 export const learningPatterns=Object.freeze([
+ [/^([a-z0-9+\-]+) — Бүрэн тайлбар, баталгаа, шалгасан implementation болон practice review шаардлагатай\.$/u,
+  '$1 — Needs a complete explanation, a proof, a tested implementation, and reviewed practice problems.'],
  [/^(\d+) \/ 100 өдөр · (\d+)%$/u,'$1 / 100 days · $2%'],
  [/^Өдөр (\d+)-өөс үргэлжлүүлэх$/u,'Resume from Day $1'],
  [/^(✓ )?Өдөр (\d+) · (.+)$/u,'$1Day $2 · $3'],
