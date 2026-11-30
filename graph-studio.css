@@ -376,3 +376,10 @@ html:has(.gs-workspace[data-fullscreen]) {overflow:hidden}
 
 /* Keep the white editing guide readable against the light paper. */
 html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #25364c)}
+
+/* Whole-graph actions belong next to the selection, above Layers and fields. */
+.gs-graph-layer-controls:not([hidden]) {display:grid;gap:6px;margin:9px 0}
+.gs-graph-layer-actions {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.gs-graph-layer-name {min-width:0;overflow-wrap:anywhere;font-size:12px;font-weight:600}
+.gs-graph-layer-actions .gs-tools {gap:5px}
+.gs-graph-layer-actions button {padding:5px 7px;font-size:11px}

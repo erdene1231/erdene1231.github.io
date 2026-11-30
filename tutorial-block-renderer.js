@@ -1,4 +1,4 @@
-import {appendTutorialGraphAction} from './tutorial-graph-studio.js?v=140';
+import {appendTutorialGraphAction} from './tutorial-graph-studio.js?v=141';
 import {imageDescription} from './graph-raster-image.js?v=139';
 import {renderConnectors,isVertexEndpoint,connectorVisible,describeConnector} from './graph-connectors.js?v=134';
 import {isDataShape,dataDescription} from './graph-data-shapes.js?v=135';
@@ -9,9 +9,9 @@ import {shapeElement} from './graph-shapes.js?v=139';
 import {edgeMode} from './graph-edge-routes.js?v=134';
 import {renderQuiz} from './tutorial-quiz.js?v=95';
 import {renderGridRows,prepareGridTable} from './tutorial-grid.js?v=62';
-import {positionGraphLabels,positionGraphArrows} from './tutorial-graph.js?v=140';
-import {safeLink,validateExtendedBlock} from './tutorial-blocks.js?v=140';
-import {tutorialImageUrl} from './tutorial-media.js?v=140';
+import {positionGraphLabels,positionGraphArrows} from './tutorial-graph.js?v=141';
+import {safeLink,validateExtendedBlock} from './tutorial-blocks.js?v=141';
+import {tutorialImageUrl} from './tutorial-media.js?v=141';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 export function appendInline(parent,content){
  for(const run of content||[]){let e=document.createTextNode(run.text);for(const mark of run.marks||[]){const tag={bold:'strong',italic:'em',underline:'u',strike:'s',code:'code'}[mark];if(tag){const wrap=node(tag);wrap.append(e);e=wrap;}}

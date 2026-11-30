@@ -6,8 +6,8 @@ import {CHECKS,canonicalKey,problemIndex,planProblemDays,resolvePractice,tutoria
 import {createLearningStore} from './learning-store.js?v=87';
 import {ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {avatarUrl} from './accounts.js?v=52';
-import {typeset,drawArticle} from './tutorials.js?v=140';
-import {view} from './tutorial-model.js?v=140';
+import {typeset,drawArticle} from './tutorials.js?v=141';
+import {view} from './tutorial-model.js?v=141';
 import {renderAdvancedRoadmap,roadmapNavigation} from './advanced-roadmap.js?v=114';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;};

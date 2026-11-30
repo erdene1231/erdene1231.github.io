@@ -1,4 +1,4 @@
-import {validateTutorial} from './tutorial-model.js?v=140';
+import {validateTutorial} from './tutorial-model.js?v=141';
 import {validateRelations} from './learning-model.js?v=118';
 export function publicationBody(draft,topics,problems){
  const body=structuredClone(draft);
