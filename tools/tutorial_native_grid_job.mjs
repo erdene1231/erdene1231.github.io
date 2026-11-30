@@ -52,10 +52,10 @@ begin
   or (select array_agg(tgname::text order by tgname) from pg_trigger where tgrelid='public.tutorial_changes'::regclass and not tgisinternal) is distinct from array['tutorial_media_history_refs']
  then raise exception 'Native grid wave publication contract differs';end if;
  if md5(payload::text) is distinct from '${seal}' or jsonb_array_length(payload)<>${plan.length} then raise exception 'Native grid review scope differs';end if;
- select count(*),md5(coalesce(jsonb_agg(to_jsonb(x) order by id)::text,'[]')) into previousCount,old_rows from public.tutorial_catalog x
+ select count(*),md5(coalesce(string_agg(md5(to_jsonb(x)::text),'' order by id),'')) into previousCount,old_rows from public.tutorial_catalog x
    where not exists(select 1 from jsonb_array_elements(payload) item where item->>'id'=x.id);
- select count(*),md5(coalesce(jsonb_agg(to_jsonb(x) order by change_id)::text,'[]')) into previousHistory,old_history from public.tutorial_changes x;
- select md5(coalesce(jsonb_agg(to_jsonb(x) order by tutorial_id,editor_id)::text,'[]')) into drafts from public.tutorial_drafts x;
+ select count(*),md5(coalesce(string_agg(md5(to_jsonb(x)::text),'' order by change_id),'')) into previousHistory,old_history from public.tutorial_changes x;
+ select md5(coalesce(string_agg(md5(to_jsonb(x)::text),'' order by tutorial_id,editor_id),'')) into drafts from public.tutorial_drafts x;
  for t in select value from jsonb_array_elements(payload) loop
   select * into strict old from public.tutorial_catalog where id=t->>'id' for update;
   if old.id='mongolia' or not old.published or old.revision<>(t->>'revision')::int
@@ -87,9 +87,9 @@ begin
  end loop;
  if cardinality(changed)<>${plan.length} or (select count(*) from public.tutorial_catalog)<>previousCount+${plan.length}
   or (select count(*) from public.tutorial_changes)<>previousHistory+${plan.length}
-  or (select md5(coalesce(jsonb_agg(to_jsonb(x) order by id)::text,'[]')) from public.tutorial_catalog x where id<>all(changed)) is distinct from old_rows
-  or (select md5(coalesce(jsonb_agg(to_jsonb(x) order by change_id)::text,'[]')) from public.tutorial_changes x where change_id<>all(added_hist)) is distinct from old_history
-  or (select md5(coalesce(jsonb_agg(to_jsonb(x) order by tutorial_id,editor_id)::text,'[]')) from public.tutorial_drafts x) is distinct from drafts
+  or (select md5(coalesce(string_agg(md5(to_jsonb(x)::text),'' order by id),'')) from public.tutorial_catalog x where id<>all(changed)) is distinct from old_rows
+  or (select md5(coalesce(string_agg(md5(to_jsonb(x)::text),'' order by change_id),'')) from public.tutorial_changes x where change_id<>all(added_hist)) is distinct from old_history
+  or (select md5(coalesce(string_agg(md5(to_jsonb(x)::text),'' order by tutorial_id,editor_id),'')) from public.tutorial_drafts x) is distinct from drafts
  then raise exception 'Native grid unrelated rows changed';end if;
 end
 $migration$;
