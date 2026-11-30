@@ -20,9 +20,9 @@ test('every gallery option has unique ID, two language labels, and actual native
   }
  }
 });
-test('table/gallery presets start with empty 1..10 rows/columns; diagrams are localized without translating saved data',()=>{
+test('table/gallery presets start with empty up to 20 rows / 30 columns; diagrams are localized without translating saved data',()=>{
  const item=insertGroups.find(g=>g.id==='table').items[0];
- for(const [rows,cols] of [[1,1],[3,5],[10,10]])assert.equal(
+ for(const [rows,cols] of [[1,1],[3,5],[10,10],[20,30]])assert.equal(
    item.value(false,{rows,cols}).shapes[0].rows.flat().filter(x=>x==='').length,rows*cols);
  const item2=insertGroups.find(g=>g.id==='diagrams').items[0];
  assert.equal(item2.value(true).shapes[0].text,'Start');

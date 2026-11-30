@@ -1,13 +1,13 @@
 import {enhanceGraphMath} from './graph-math-label.js?v=145';
 import {usesLayerPaint,paintGraphLayers} from './graph-layer-order.js?v=140';
 import {imageDescription} from './graph-raster-image.js?v=139';
-import {isDataShape,dataDescription} from './graph-data-shapes.js?v=145';
+import {isDataShape,dataDescription} from './graph-data-shapes.js?v=147';
 // Opt-in, resolution-independent drawing surface for ordinary graph documents.
 // Coordinates stay normalized in storage; all geometry, strokes and lettering
 // share one design-pixel space in the Studio and in the reader.
 import {renderConnectors,connectorVisible,describeConnector} from './graph-connectors.js?v=145';
 import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=145';
-import {shapeElement} from './graph-shapes.js?v=145';
+import {shapeElement} from './graph-shapes.js?v=147';
 import {graphPoint} from './graph-studio-layout.js?v=145';
 
 import {artboardDimensions,validCanvasHeight} from './graph-height.js?v=135';

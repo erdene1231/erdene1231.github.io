@@ -321,6 +321,8 @@ html:has(.gs-workspace[data-fullscreen]) {overflow:hidden}
 .gs-data-scroll {max-width:100%;overflow:auto}
 .gs-data-grid {display:grid;grid-template-columns:repeat(var(--gs-table-cols),minmax(35px,1fr));gap:2px}
 .gs-data-grid button {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px;font-size:12px}
+.gs-data-grid button[data-cell-highlight] {border:2px solid var(--gs-art-focus)}
+.gs-data-grid button[aria-pressed="true"] {outline:2px solid var(--gs-accent);outline-offset:-3px}
 .gs-data-range {font:600 12px/1.4 monospace;color:var(--gs-muted)}
 .gs-canvas:is([data-mode=pie],[data-mode=bar],[data-mode=table]) {cursor:crosshair}
 

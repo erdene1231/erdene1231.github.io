@@ -1,4 +1,4 @@
-import {siteLanguage,onSiteLanguage} from './site-i18n.js?v=146';
+import {siteLanguage,onSiteLanguage} from './site-i18n.js?v=147';
 import {ratingColumns,highestSolvedProblem,averageSolvedRating,weeklyTutorialActivity,activityWindow} from './profile-progress.js?v=120';
 import {readState,tutorialActivity,sectionActivity} from './tutorial-activity.js?v=146';
 import {priorityLevel,priorityLabel} from './priority.js?v=52';
@@ -6,8 +6,8 @@ import {CHECKS,canonicalKey,problemIndex,planProblemDays,resolvePractice,ordered
 import {createLearningStore} from './learning-store.js?v=87';
 import {ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {avatarUrl} from './accounts.js?v=52';
-import {typeset,drawArticle} from './tutorials.js?v=146';
-import {view} from './tutorial-model.js?v=146';
+import {typeset,drawArticle} from './tutorials.js?v=147';
+import {view} from './tutorial-model.js?v=147';
 import {renderAdvancedRoadmap,roadmapNavigation} from './advanced-roadmap.js?v=114';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;};

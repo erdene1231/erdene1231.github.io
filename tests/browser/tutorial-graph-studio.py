@@ -42,13 +42,13 @@ def setup(browser,base,lang,width):
     page.goto(base+'/#tutorial/'+row['body']['id'],wait_until='domcontentloaded')
     expected='Graph Studio-д харах' if lang=='mn' else 'View in Graph Studio'
     buttons=page.locator('#tutorial-content').get_by_role('button',name=expected,exact=True)
-    expect(buttons).to_have_count(4)
+    expect(buttons).to_have_count(5)
     article=page.locator('#tutorial-content')
     expect(article.locator('.tutorial-diagram').get_by_role('button',name=expected,exact=True)).to_have_count(0)
     page.evaluate('(args)=>localStorage.setItem(args[0],JSON.stringify(args[1]))',[KEY,DEF])
     assert page.evaluate('Object.keys(localStorage).filter(k=>k.startsWith("erdene.graph-studio.v1.workspace.")).length')==0
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    for i,source in enumerate([FLAT,BOARD,TABLE,BOOK]):
+    for i,source in enumerate([FLAT,BOARD,TABLE,BOOK,COLOR]):
         if i==1:
             page.evaluate("window.oldOpen=window.open;window.open=()=>null")
             buttons.nth(i).click()
@@ -86,6 +86,9 @@ def setup(browser,base,lang,width):
         else:
             assert doc['shapes'][0]['rows']==TABLE['rows'] and doc['shapes'][0]['merges']==[[0,0,1,2]]
             expect(child.locator('.gs-canvas [data-shape-type=table] [data-cell]')).to_have_count(3)
+            if i==4:
+                assert doc['shapes'][0]['cellHighlights']==['0,0']
+                expect(child.locator('.gs-canvas [data-cell="0,0"]')).to_have_attribute('data-highlight','')
         assert child.evaluate('(k)=>JSON.parse(localStorage[k])',KEY)==DEF
         child.close()
     assert page.evaluate("window.testTutorials[0].body.sections[0].blocks[0]")==FLAT
