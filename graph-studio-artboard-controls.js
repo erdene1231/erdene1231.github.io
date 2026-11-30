@@ -1,4 +1,4 @@
-import {validateArtboardStyle} from './graph-artboard.js?v=135';
+import {validateArtboardStyle} from './graph-artboard.js?v=137';
 
 const defaults={width:800,height:480,font:'sans',fontSize:30};
 function text(tag,cls,value){

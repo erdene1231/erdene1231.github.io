@@ -50,3 +50,13 @@ test('shapes-only neutral placeholders are replaced but hidden actual topology r
  assert.deepEqual(composeGraphInsertion(hidden,source,{revealExisting:true}).document.nodes.slice(0,2),dest.nodes);
  assert.throws(()=>composeGraphInsertion({...dest,nodes:Array.from({length:31},(_,i)=>node('n'+i,10,10)),edges:[]},source),/багтаамжаас/);
 });
+
+test('inserting a saved graph preserves a locked pen angle on a tall board',()=>{
+ const model=structuredClone(source);
+ Object.assign(model.shapes[1].points[0],{ix:19,iy:36,linked:true,handleAngle:127.5});
+ const taller={...dest,artboard:{width:800,height:480,heightUnits:700}};
+ const placed=composeGraphInsertion(taller,model).document;
+ const anchor=placed.shapes[2].points[0];
+ assert.equal(anchor.linked,true);assert.equal(anchor.handleAngle,127.5);
+ assert.deepEqual(splitGraphForLibrary(placed).document.shapes[2].points[0],anchor);
+});

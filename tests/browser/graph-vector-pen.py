@@ -1,5 +1,5 @@
 """Exercise Pen and direct geometry editing through Graph Studio's public route."""
-import functools, http.server, json, os, re, threading
+import functools, http.server, json, math, os, re, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[2]
@@ -8,6 +8,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 def run(browser,base,mobile):
     page=browser.new_page(viewport={'width':390 if mobile else 1360,'height':860},is_mobile=mobile,has_touch=mobile)
     page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
+    page.set_default_timeout(8000)
     bad=[];page.on('pageerror',lambda e:bad.append(str(e)))
     page.goto(base+'/graph-studio.html')
     scope=page.locator('.gs-workspace'); canvas=scope.locator('.gs-canvas')
@@ -57,6 +58,74 @@ def run(browser,base,mobile):
     canvas.press('Control+Shift+z');expect(shapes).to_have_count(4)
     page.locator('#gs-file').set_input_files({'name':'paths.json','mimeType':'application/json','buffer':json.dumps(g).encode()})
     assert data()['shapes']==g['shapes']
+    # Pen closure happens on release, preview first; cancelling the gesture
+    # preserves all anchors and clears its tentative controls.
+    choose('✒ Үзэг');tap(16,25);tap(53,15);tap(23,71)
+    CdP=page.context.new_cdp_session(page) if mobile else None
+    def touch(kind,point=None):
+        CdP.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[] if point is None else [{'x':point[0],'y':point[1]}]})
+    def begin_close():
+        start=coords(16,25);end=coords(28,28)
+        if mobile:
+            touch('touchStart',(start[0]+12,start[1]));touch('touchMove',end)
+        else:
+            page.mouse.move(*start);page.mouse.down();page.mouse.move(*end,steps=4)
+        expect(canvas.locator('[data-pen-closing] [data-pen-closing-segment]')).to_have_attribute('d',re.compile('C '))
+        expect(shapes).to_have_count(4)
+    begin_close()
+    if mobile:touch('touchCancel')
+    else:canvas.press('Escape');page.mouse.up()
+    expect(canvas.locator('[data-pen-closing]')).to_have_count(0)
+    expect(shapes).to_have_count(4)
+    begin_close()
+    if mobile:touch('touchEnd')
+    else:page.mouse.up()
+    expect(shapes).to_have_count(5);expect(pen).to_be_hidden()
+    expect(scope.get_by_label('Тулгуур цэг',exact=True)).to_have_value('0')
+    expect(canvas.locator('[data-path-anchor-active]')).to_have_count(3)
+    def select_joined():
+        picker=scope.get_by_label('Засах элемент',exact=True)
+        if not picker.is_visible():scope.locator('.gs-inspector-toggle').click()
+        picker.select_option('s4')
+    canvas.press('Control+z');expect(shapes).to_have_count(4)
+    canvas.press('Control+Shift+z');expect(shapes).to_have_count(5)
+    select_joined()
+    joined=data()['shapes'][4]
+    p=joined['points'][0]
+    assert joined['closed'] and len(joined['points'])==3 and p['linked'] is True
+    assert abs(p['x']-16)<.6 and abs(p['y']-25)<.6
+    expect(shapes.nth(4).locator('.graph-shape-body')).to_have_attribute('d',re.compile('C .*C .*Z$'))
+    def actual(q):
+        f=canvas.locator('.gs-coordinate-box').evaluate('(e)=>{const b=e.getBBox(),m=e.getScreenCTM();return {width:b.width*Math.hypot(m.a,m.b),height:b.height*Math.hypot(m.c,m.d)};}')
+        def orient(k):return math.atan2((q[k+'y']-q['y'])*f['height'],(q[k+'x']-q['x'])*f['width'])
+        return math.degrees(orient('i')-orient('o'))%360
+    assert abs(actual(p)-180)<.01
+    # Lock a non-opposite angle, drag either handle without changing that
+    # angle, and retain the settings through JSON.
+    angle=scope.get_by_label('Бариул хоорондын өнцөг (°)',exact=True)
+    angle.fill('113.75');angle.press('Tab')
+    p=data()['shapes'][4]['points'][0];assert abs(actual(p)-113.75)<.01
+    drag(p['ox'],p['oy'],p['x']+7,p['y']-8)
+    p=data()['shapes'][4]['points'][0];assert abs(actual(p)-113.75)<.01
+    drag(p['ix'],p['iy'],p['x']+4,p['y']+7)
+    p=data()['shapes'][4]['points'][0];assert abs(actual(p)-113.75)<.01
+    lock=scope.get_by_label('Бариулын өнцгийг түгжих',exact=True)
+    lock.uncheck()
+    p=data()['shapes'][4]['points'][0]
+    drag(p['ox'],p['oy'],p['x']+6,p['y']+3)
+    q=data()['shapes'][4]['points'][0]
+    assert 'linked' not in q and q['ix']==p['ix'] and q['iy']==p['iy'] and abs(actual(q)-113.75)>1
+    scope.get_by_role('button',name='Одоогийн өнцгөөр түгжих',exact=True).click()
+    exported=data();q=exported['shapes'][4]['points'][0];assert abs(q['handleAngle']-actual(q))<.01
+    page.locator('#gs-file').set_input_files({'name':'handle-lock.json','mimeType':'application/json','buffer':json.dumps(exported).encode()})
+    assert data()['shapes'][4]==exported['shapes'][4]
+    select_joined()
+    expect(lock).to_be_checked()
+    scope.get_by_role('button',name='Булан цэг',exact=True).click()
+    expect(canvas.locator('[data-shape="4"][data-shape-handle="in:0"]')).to_have_count(0)
+    scope.get_by_role('button',name='Муруй цэг',exact=True).click()
+    expect(canvas.locator('[data-shape="4"][data-shape-handle="in:0"]')).to_have_count(1)
+    assert abs(actual(data()['shapes'][4]['points'][0])-180)<.01
     page.evaluate('''async doc=>{
       const {renderExtendedBlock}=await import('/tutorial-block-renderer.js');
       const root=document.createElement('main');document.body.replaceChildren(root);
@@ -77,6 +146,6 @@ try:
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
         for size in [False,True]:run(browser,'http://127.0.0.1:'+str(server.server_port),size)
-        print('Pen drawing, Bézier edits, native presets, undo/redo and JSON round-trip verified at 1360px and 390px')
+        print('Pen drawing, Bézier edits, closure and cancellation, arbitrary angle locking, presets, undo/redo and JSON verified at 1360px and 390px')
         browser.close()
 finally:server.shutdown()

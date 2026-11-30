@@ -1,5 +1,5 @@
-import {splitGraphForLibrary} from './graph-format.js?v=136';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=136';
+import {splitGraphForLibrary} from './graph-format.js?v=137';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=137';
 import {graphPoint} from './graph-studio-layout.js?v=111';
 import {maxGraphNodes} from './graph-limits.js?v=130';
 import {MAX_GRAPH_GROUPS,isGraphObject,groupRefs} from './graph-groups.js?v=136';
@@ -42,7 +42,7 @@ function sceneTransform(source,destination){
  return {x:n=>round(clamp(left+(n-l)*sy,0,100)),y:n=>round(clamp(top+(n-t)*sy*ratio,0,100)),scale:sy,scaleY:sy*ratio,minHeight:minHeight(destination)};
 }
 function putShape(s,{x,y,scale,scaleY,minHeight}){
- if(s.type==='path')return {...s,points:s.points.map(p=>({x:x(p.x),y:y(p.y),
+ if(s.type==='path')return {...s,points:s.points.map(p=>({...p,x:x(p.x),y:y(p.y),
    ...(p.ix===undefined?{}:{ix:x(p.ix),iy:y(p.iy)}),...(p.ox===undefined?{}:{ox:x(p.ox),oy:y(p.oy)})}))};
  if(s.type==='line'||s.type==='brace')return {...s,x1:x(s.x1),y1:y(s.y1),x2:x(s.x2),y2:y(s.y2)};
  if(s.w===undefined)return {...s,x:x(s.x),y:y(s.y)};

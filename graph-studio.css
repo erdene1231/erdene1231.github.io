@@ -355,3 +355,9 @@ html:has(.gs-workspace[data-fullscreen]) {overflow:hidden}
 .gs-graph-object-properties {display:grid;gap:8px;min-width:0}
 .gs-graph-object-properties .gs-graph-member-list {max-height:155px;overflow:auto;overscroll-behavior:contain}
 .gs-graph-member-list button {max-width:100%;text-align:start;overflow-wrap:anywhere}
+
+/* Highlight the active anchor and both of its editable Bézier handles. */
+.gs-shape-handle[data-path-anchor-active] {stroke:var(--gs-accent-ink);stroke-width:2.25}
+.gs-shape-handle[data-path-anchor-active][data-shape-handle^="anchor:"] {fill:var(--gs-panel);stroke:var(--gs-accent)}
+
+.gs-path-angles {display:grid;gap:5px}
