@@ -114,3 +114,13 @@ test('reading size is invariant for legacy and explicit edge directions while pr
  after[0].blocks[1].edgeStyles[0].label+=' and this longer weight label';
  assert.ok(graphIndependentReadingSize(after)>long);
 });
+
+test('embedded raster bytes do not inflate lesson reading time, but alt descriptions still count',()=>{
+ const sections=[{blocks:[{type:'diagram',kind:'graph',shapes:[{type:'image',src:'data:image/png;base64,AAAA',alt:'Diagram'}]}]}];
+ const original=graphIndependentReadingSize(sections), image=sections[0].blocks[0].shapes[0];
+ image.src+='A'.repeat(30000);
+ assert.equal(graphIndependentReadingSize(sections),original);
+ image.alt+=' showing the shortest paths';
+ assert.ok(graphIndependentReadingSize(sections)>original);
+ assert.equal(image.src.length,30026);
+});

@@ -1,22 +1,26 @@
+import {resizeImageNumeric} from './graph-raster-image.js?v=139';
 import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=135';
 import {dataInspector,dataNames} from './graph-studio-data.js?v=136';
 import {isDataShape} from './graph-data-shapes.js?v=135';
-import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=137';
+import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=139';
 
 import {pathInspector} from './graph-studio-pen.js?v=137';
-export const shapeNames={path:'Вектор зам',ellipse:'Зууван',triangle:'Гурвалжин',line:'Шугам',brace:'Муруй хаалт',rect:'Тэгш өнцөгт',text:'Текст',...dataNames};
-export const isShapeTool=mode=>Object.hasOwn(shapeNames,mode);
+export const shapeNames={path:'Вектор зам',ellipse:'Зууван',triangle:'Гурвалжин',line:'Шугам',brace:'Муруй хаалт',rect:'Тэгш өнцөгт',text:'Текст',image:'Зураг',...dataNames};
+export const isShapeTool=mode=>mode!=='image'&&Object.hasOwn(shapeNames,mode);
 const NS='http://www.w3.org/2000/svg';
-const shapeTitle=(shape,i)=>shapeNames[shape.type]+' '+(i+1)+(shape.text?' · '+[...shape.text].slice(0,32).join(''):'');
+const shapeTitle=(shape,i)=>shapeNames[shape.type]+' '+(i+1)+((shape.text||shape.alt)?' · '+[...(shape.text||shape.alt)].slice(0,32).join(''):'');
 export {shapeTitle};
 
 function hitArea(element,type,closed){
   if(type==='text')return;
-  const hit=element.firstElementChild.cloneNode(false);hit.setAttribute('class','gs-shape-hit');
+  // Image shapes begin with a blank geometry rect; clone that, never the
+  // raster/ARIA element that follows it.
+  const hit=element.firstElementChild.cloneNode(false);
+  hit.setAttribute('class','gs-shape-hit');hit.setAttribute('aria-hidden','true');
   for(const name of ['stroke-dasharray','vector-effect','stroke','fill'])hit.removeAttribute(name);
   hit.removeAttribute('style');hit.setAttribute('stroke','transparent');hit.setAttribute('stroke-width','18');
   hit.setAttribute('vector-effect','non-scaling-stroke');
-  const interior=type==='rect'||isDataShape(type)||(type==='path'&&closed);
+  const interior=type==='rect'||type==='image'||isDataShape(type)||(type==='path'&&closed);
   hit.setAttribute('fill',interior?'transparent':'none');
   hit.setAttribute('pointer-events',interior?'all':'stroke');
   element.prepend(hit);
@@ -28,6 +32,15 @@ export function studioShapeLayers(shapes,frame,selected,preview,zoom,defaultColo
     const item=shapeElement(shape,frame,defaultColor);
     item.setAttribute('data-shape',i);
     hitArea(item,shape.type,shape.closed);
+    // An unpainted path is still editable. This editor-only guide uses the
+    // rendered path geometry, never changes its saved stroke or reader output.
+    if(shape.type==='path'&&shape.stroke==='none'&&(shape.fill===undefined||shape.fill==='none')){
+      const outline=document.createElementNS(NS,'path');
+      const d=item.querySelector('.graph-shape-body').getAttribute('d');
+      for(const [key,value] of Object.entries({d,class:'gs-unpainted-path-guide',fill:'none',stroke:'#fff','stroke-width':1,
+        'vector-effect':'non-scaling-stroke','pointer-events':'none','aria-hidden':'true'}))outline.setAttribute(key,value);
+      item.append(outline);
+    }
     if(i===selected){item.classList.add('gs-shape-active');
       if(shape.type==='text'){
         // A compact marker under the text makes its anchor visible without
@@ -64,7 +77,7 @@ const endpoints=[['x1','Эхлэл X'],['y1','Эхлэл Y'],['x2','Төгсгө
 const boxFields=[['x','X'],['y','Y'],['w','Өргөн'],['h','Өндөр']];
 const fields={
   path:[],
-  pie:boxFields,bar:boxFields,table:boxFields,
+  pie:boxFields,bar:boxFields,table:boxFields,image:boxFields,
   line:endpoints,
   brace:[...endpoints,['depth','Хаалтын гүн (px)',1,30,5]],
   rect:[['x','X'],['y','Y'],['w','Өргөн'],['h','Өндөр'],['radius','Булангийн радиус (%)',0,50,0]],
@@ -76,8 +89,13 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
   const inputs=[],yUnits=heightUnits??100,minHeight=normalizedHeightMinimum(heightUnits);
   const yFields=new Set(['y','y1','y2','h']);
   function validChange(key,val,input){
-    const current=read(),candidate={...current,[key]:val};
-    try{validateGraphShapes({shapes:[candidate],artboard:{heightUnits}});change(key,val,input);}
+    const current=read(),proportional=current.type==='image'&&current.lockAspect&&(key==='w'||key==='h');
+    const candidate=proportional?resizeImageNumeric(current,key,val,minHeight):{...current,[key]:val};
+    try{
+      validateGraphShapes({shapes:[candidate],artboard:{heightUnits}});
+      if(proportional){if(candidate.w!==current.w||candidate.h!==current.h)replace(candidate,input);}
+      else change(key,val,input);
+    }
     catch(err){say(err.message);}
   }
   function num(parent,key,title,min=0,max=100,fallback){
@@ -89,7 +107,7 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     const sync=()=>{const v=read()[key]??fallback;input.value=v===undefined?'':toDisplay(v);};
     const updateBounds=()=>{
       const s=read();
-      if(s.type!=='rect'&&!isDataShape(s.type))return;
+      if(s.type!=='rect'&&s.type!=='image'&&!isDataShape(s.type))return;
       if(key==='x')input.max=Math.round((100-s.w)*100)/100;
       if(key==='y')input.max=floor(limit(100-s.h));
       if(key==='w'){input.min=1;input.max=Math.round((100-s.x)*100)/100;}
@@ -113,6 +131,15 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
   }
   if(isDataShape(shape.type))dataInspector(ins,{tag,button,read,replace,say,minHeight});
   const numeric=tag('div','gs-coordinates');fields[shape.type].filter(([key])=>key!=='radius'&&key!=='depth').forEach(args=>num(numeric,...args));ins.append(numeric);
+  if(shape.type==='image'){
+    const lock=tag('label','gs-switch'),check=tag('input');check.type='checkbox';check.checked=read().lockAspect;
+    check.onchange=()=>validChange('lockAspect',check.checked,check);
+    lock.append(check,tag('span','','Зургийн харьцааг түгжих'));ins.append(lock);
+    const label=tag('label','gs-field','Зургийн тайлбар'),alt=tag('input');
+    alt.maxLength=200;alt.value=read().alt??'';
+    alt.onchange=()=>{validChange('alt',[...alt.value.trim()].slice(0,100).join(''),alt);alt.value=read().alt??'';};
+    label.append(alt);ins.append(label);
+  }
   if(shape.type==='path')inputs.push(pathInspector(ins,shape,{tag,button,change,read,heightUnits:yUnits,onAnchor,pathAspect},anchor));
   if(shape.type==='rect'||shape.type==='text'){
     const label=tag('label','gs-field','Дүрсний текст'),input=tag('input');input.maxLength=100;input.value=shape.text??'';
@@ -125,7 +152,7 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
       label.append(input,tag('span','','Налуу бичвэр'));ins.append(label);
     }
   }
-  if(!isDataShape(shape.type)&&shape.type!=='text'){
+  if(!isDataShape(shape.type)&&shape.type!=='text'&&shape.type!=='image'){
     function paintControl(key,title,noneTitle,fallback){
       const label=tag('label','gs-switch'),check=tag('input'),row=tag('div','gs-paint-choice');
       const isNone=v=>v==='none'||(v===undefined&&key==='fill');

@@ -1,10 +1,11 @@
+import {imageDescription} from './graph-raster-image.js?v=139';
 import {isDataShape,dataDescription} from './graph-data-shapes.js?v=135';
 // Opt-in, resolution-independent drawing surface for ordinary graph documents.
 // Coordinates stay normalized in storage; all geometry, strokes and lettering
 // share one design-pixel space in the Studio and in the reader.
 import {renderConnectors,connectorVisible,describeConnector} from './graph-connectors.js?v=134';
 import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=134';
-import {shapeElement} from './graph-shapes.js?v=137';
+import {shapeElement} from './graph-shapes.js?v=139';
 import {graphPoint} from './graph-studio-layout.js?v=135';
 
 import {artboardDimensions,validCanvasHeight} from './graph-height.js?v=135';
@@ -144,7 +145,7 @@ export function renderGraphArtboard(graph,options={}){
   }
   const connectors=(graph.connectors??[]).filter(c=>connectorVisible(graph,c)).map(c=>describeConnector(graph,c,lang));
   if(connectors.length)descriptions.push((en?'Connectors: ':'Холбоос: ')+connectors.join('; '));
-  const written=(graph.shapes||[]).map(s=>isDataShape(s.type)?dataDescription(s):s.text).filter(Boolean);
+  const written=(graph.shapes||[]).map(s=>isDataShape(s.type)?dataDescription(s):s.type==='image'?imageDescription(s,en):s.text).filter(Boolean);
   if(written.length)descriptions.push((en?'Labels: ':'Тэмдэглэгээ: ')+written.join('; '));
   const desc=svg('desc',{id:'graph-art-desc-'+nonce},descriptions.join('. '));
   root.setAttribute('aria-labelledby',title.id);root.setAttribute('aria-describedby',desc.id);

@@ -1,3 +1,4 @@
+import {validateRasterShape,imageBudget,imageErrors,rasterSourceInfo,imageDescription} from './graph-raster-image.js?v=139';
 import {isDataShape,validDataShape,seedDataShape,drawDataShape} from './graph-data-shapes.js?v=135';
 import {normalizedHeightMinimum} from './graph-height.js?v=135';
 import {enhanceGraphMath} from './graph-math-label.js?v=134';
@@ -22,6 +23,7 @@ const optional = (shape, key, valid) => !Object.hasOwn(shape,key) || valid(shape
 const anyOf = (...values) => value => values.includes(value);
 
 function validShape(s,minHeight) {
+  if(s?.type==='image')return validateRasterShape(s,minHeight);
   if(isDataShape(s?.type))return validDataShape(s,minHeight);
   if (!s || typeof s !== 'object' || (Object.getPrototypeOf(s) !== Object.prototype && Object.getPrototypeOf(s) !== null)
       || !Object.hasOwn(s,'type') || typeof s.type !== 'string' || !Object.hasOwn(keys,s.type)
@@ -44,6 +46,7 @@ export function validateGraphShapes(graph) {
   if (!Array.isArray(graph.shapes) || graph.shapes.length > MAX_SHAPES) throw Error('Нэг самбарт 60 хүртэл дүрс нэмж болно.');
   const minHeight=normalizedHeightMinimum(graph.artboard?.heightUnits);
   for (const shape of graph.shapes) if (!validShape(shape,minHeight)) throw Error('Дүрсийн төрөл, хэмжээ, өнгө эсвэл бичвэр буруу.');
+  if(!imageBudget(graph.shapes).valid)throw Error(imageErrors.board);
   return true;
 }
 
@@ -129,6 +132,14 @@ export function shapeElement(s,frame,defaultStroke='currentColor') {
   // omit it to retain style sizes in CSS pixels.
   const scale=Number.isFinite(frame.scale)&&frame.scale>0?frame.scale:1;
   const el=svg('g',{class:'graph-shape','data-shape-type':s.type});
+  if(s.type==='image'){
+    const box={x:px(s.x),y:py(s.y),width:s.w*frame.w/100,height:s.h*frame.h/100};
+    el.append(svg('rect',{...box,class:'graph-shape-body',fill:'none',stroke:'none'}));
+    // Fail closed even for a direct reader/render call without prior validation.
+    if(rasterSourceInfo(s.src))el.append(svg('image',{...box,href:s.src,preserveAspectRatio:'none',
+      'pointer-events':'none',role:'img','aria-label':imageDescription(s,document.documentElement?.lang==='en')}));
+    return el;
+  }
   if(isDataShape(s.type)){drawDataShape(el,s,frame,defaultStroke,svg);return el;}
   const textAttrs=(x,y,cls,sz,fill)=>({class:cls,x,y,'font-size':sz*scale,'text-anchor':'middle','dominant-baseline':'central',fill});
   const weight=(s.width??2)*scale, stroke=s.stroke??defaultStroke;

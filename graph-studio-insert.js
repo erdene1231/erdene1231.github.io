@@ -1,7 +1,7 @@
 import {renderConnectors} from './graph-connectors.js?v=134';
-import {shapeElement} from './graph-shapes.js?v=137';
-import {siteLanguage,translateUI} from './site-i18n.js?v=138';
-import {insertGroups,previewScene} from './graph-insert-presets.js?v=137';
+import {shapeElement} from './graph-shapes.js?v=139';
+import {siteLanguage,translateUI} from './site-i18n.js?v=139';
+import {insertGroups,previewScene} from './graph-insert-presets.js?v=139';
 
 const NS='http://www.w3.org/2000/svg';
 let nonce=0;
@@ -24,18 +24,21 @@ const hints={
   graph:['Бодлогын оролт эсвэл хадгалсан графаас, самбараа солихгүйгээр нэмнэ.','Add from problem input or your saved graphs without replacing the board.'],
   text:['Самбар дээр бичвэр байрлуулна. $…$ дотор томьёо бичиж болно.','Place a text box on the board. Write formulas inside $…$.'],
   table:['Хоосон нүдтэй хүснэгт нэмнэ. Тохиргооны самбараас утгуудыг засаж, нүд нэгтгэж эсвэл салгана.','Insert a blank table. Edit values, merge or unmerge cells in the inspector.'],
+  image:['PNG, JPEG эсвэл хөдөлгөөнгүй WebP. Файлыг таны төхөөрөмж дээр багасгаад самбарт оруулна.',
+    'PNG, JPEG, or still WebP. The file is compressed on your device and then placed on the board.'],
   charts:['Өнгө, ангилал, тоон утгыг Тохиргооны самбараас өөрчилнө.','Edit colors, category names, and numbers in the inspector.'],
 };
 const langPair=(words,en)=>words[en?1:0];
 const textLabels={
   title:['Самбарт оруулах','Insert into the board'],
   intro:['Хэрэгсэл эсвэл бэлэн загвар сонгоно уу.','Choose a drawing tool or start from an editable preset.'],
+  selectImage:['Зураг сонгох','Choose image'],
   action:['Оруулах','Insert'], next:['Үргэлжлүүлэх','Continue'], use:['Хэрэгсэл сонгох','Use tool'],
   cancel:['Болих','Cancel'], close:['Хаах','Close'], rows:['Мөрийн тоо','Rows'], cols:['Баганын тоо','Columns'],
   search:['Тэмдэг хайх','Search icons'], noIcons:['Тохирох тэмдэг алга.','No matching icons.'],
   categories:['Объектын төрлүүд','Object categories'], options:['Оруулах объект','Object to insert'],
 };
-export function mountInsertGallery(root,{tag,button,trigger,place,append,openGraph}){
+export function mountInsertGallery(root,{tag,button,trigger,place,append,openGraph,openImage}){
   const dialog=tag('dialog','gs-dialog gs-insert-dialog');
   dialog.dataset.siteNoTranslate='';dialog.id='gs-insert-'+(++nonce);
   trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls',dialog.id);
@@ -84,7 +87,7 @@ export function mountInsertGallery(root,{tag,button,trigger,place,append,openGra
     desc.textContent=langPair(entry.description??hints[descKey],en);
     preview.replaceChildren(nativePreview(entry,en,options,true));dimensions.replaceChildren();
     err.hidden=true;err.textContent='';apply.disabled=false;
-    apply.textContent=langPair(textLabels[entry.how==='mode'?'use':entry.how==='graph'?'next':'action'],en);
+    apply.textContent=langPair(textLabels[entry.how==='mode'?'use':entry.how==='graph'?'next':entry.how==='image'?'selectImage':'action'],en);
     if(entry.id==='table')dimensions.append(numberField('rows',langPair(textLabels.rows,en),row,v=>row=v),
       numberField('cols',langPair(textLabels.cols,en),col,v=>col=v));
   }
@@ -147,7 +150,7 @@ export function mountInsertGallery(root,{tag,button,trigger,place,append,openGra
       dismiss();place(null);return;
     }
     dismiss();
-    if(entry.how==='graph')openGraph(trigger);else place(entry.value);
+    if(entry.how==='graph')openGraph(trigger);else if(entry.how==='image')openImage(trigger);else place(entry.value);
   }
   const onLanguage=()=>{if(dialog.open)reword();};
   window.addEventListener('erdene:site-language',onLanguage);
