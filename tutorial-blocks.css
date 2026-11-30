@@ -117,3 +117,11 @@ html[data-theme=dark] .segment-tree-figure {--stf-paper:#151d27;--stf-ink:#e7edf
 .stf-details {margin-top:8px;padding:7px 9px;min-height:1.5em;border-inline-start:2px solid var(--stf-focus);font-size:.8rem;line-height:1.45}
 .stf-hint {color:var(--muted);font-size:.75rem;margin:5px 0 0}
 @media(max-width:600px){.segment-tree-figure {padding:7px}.stf-chart text {font-weight:600}}
+
+/* A reader action, outside the figure: exported/printed artwork stays clean. */
+.tutorial-graph-action {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 12px;margin:-18px 0 24px;font-size:.875rem}
+.tutorial-graph-action button {min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--block-surface);color:var(--ink);font:inherit;cursor:pointer}
+.tutorial-graph-action button:hover {border-color:var(--green)}
+.tutorial-graph-action button:focus-visible,.tutorial-graph-action a:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+.tutorial-graph-action p {margin:0}.tutorial-graph-action [hidden],.tutorial-graph-action [role=status]:empty {display:none}
+@media print {.tutorial-graph-action {display:none!important}}

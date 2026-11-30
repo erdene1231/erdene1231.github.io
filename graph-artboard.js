@@ -1,3 +1,4 @@
+import {usesLayerPaint,paintGraphLayers} from './graph-layer-order.js?v=140';
 import {imageDescription} from './graph-raster-image.js?v=139';
 import {isDataShape,dataDescription} from './graph-data-shapes.js?v=135';
 // Opt-in, resolution-independent drawing surface for ordinary graph documents.
@@ -155,10 +156,12 @@ export function renderGraphArtboard(graph,options={}){
     el.setAttribute('data-shape-index',String(i));
     layer.append(el);
   });
-  if(graph.connectors?.length)root.append(renderConnectors(graph,{x:0,y:0,w:width,h:height},{ink,resolveColor:artboardColor,nodeBounds:new Map(points.map((p,i)=>[graph.nodes[i].id,p]))}));
-  if(graph.shapesOnly)return root;
+  const connectorLayer=graph.connectors?.length?renderConnectors(graph,{x:0,y:0,w:width,h:height},
+    {ink,resolveColor:artboardColor,nodeBounds:new Map(points.map((p,i)=>[graph.nodes[i].id,p]))}):svg('g',{});
+  const ordered=usesLayerPaint(graph);
+  if(!ordered&&graph.connectors?.length)root.append(connectorLayer);
   const frames=svg('g',{class:'artboard-frames'}),edges=svg('g',{class:'artboard-edges'}),nodes=svg('g',{class:'artboard-nodes'}),labels=svg('g',{class:'artboard-labels'});
-  artboardRoutes(graph,points).forEach((r,i)=>{
+  if(!graph.shapesOnly)artboardRoutes(graph,points).forEach((r,i)=>{
     const s=graph.edgeStyles?.[i]||{},mode=edgeMode(graph,i),color=artboardColor(s.color),weight=s.width??1.6,
       arrowhead=s.arrowhead??'solid',g=svg('g',{'data-graph-edge':i});
     g.append(svg('path',{class:'artboard-edge',d:r.d,fill:'none',stroke:color,'stroke-width':weight}));
@@ -169,7 +172,7 @@ export function renderGraphArtboard(graph,options={}){
     if(s.label)labels.append(textAt(r.x+(s.labelDx??0),r.y+(s.labelDy??-8),color,s.label,{'data-edge-label':i}));
     edges.append(g);
   });
-  graph.nodes.forEach((n,i)=>{
+  if(!graph.shapesOnly)graph.nodes.forEach((n,i)=>{
     const {x,y,rx:r,ry,corner,form,boxed,size}=points[i],g=svg('g',{'data-node-id':n.id});
     if(form==='frame'){
       g.setAttribute('data-node-form','frame');
@@ -184,7 +187,18 @@ export function renderGraphArtboard(graph,options={}){
     if(n.annotation)labels.append(textAt(x+(n.annotationDx??0),y+(n.annotationDy??-35),artboardColor(n.annotationColor),n.annotation,{'data-node-note':n.id}));
     nodes.append(g);
   });
-  if(points.some(p=>p.form==='frame'))root.append(frames);
-  root.append(edges,nodes,labels);
+  if(ordered){
+    const items=(source,type,key,id=Number)=>[...source.children].map(el=>[type,id(el.getAttribute(key)),el]);
+    root.append(...paintGraphLayers(graph,[
+      ...items(layer,'shape','data-shape-index'),...items(connectorLayer,'connector','data-connector'),
+      ...items(frames,'node','data-node-id',String),...items(edges,'edge','data-graph-edge'),
+      ...items(nodes,'node','data-node-id',String),
+      ...[...labels.children].map(el=>el.hasAttribute('data-node-note')?['node',el.getAttribute('data-node-note'),el]:
+        ['edge',+el.getAttribute('data-edge-label'),el])
+    ]));
+  }else if(!graph.shapesOnly){
+    if(points.some(p=>p.form==='frame'))root.append(frames);
+    root.append(edges,nodes,labels);
+  }
   return root;
 }

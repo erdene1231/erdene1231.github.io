@@ -84,7 +84,7 @@ const fields={
   text:[['x','X'],['y','Y'],['size','Бичгийн хэмжээ (px)',8,36,14]]
 };
 
-export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,remove,more=()=>ins,anchor=0,onAnchor,replace,heightUnits,pathAspect}){
+export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,canReorder,remove,more=()=>ins,anchor=0,onAnchor,replace,heightUnits,pathAspect}){
   ins.append(tag('h3','',shapeTitle(shape,i)));
   const inputs=[],yUnits=heightUnits??100,minHeight=normalizedHeightMinimum(heightUnits);
   const yFields=new Set(['y','y1','y2','h']);
@@ -180,8 +180,9 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
   }
   const actions=tag('div','gs-tools gs-shape-actions');
   const back=button('Давхарга ↓',()=>reorder(-1)),front=button('Давхарга ↑',()=>reorder(1));
+  back.dataset.layerShift='-1';front.dataset.layerShift='1';
   back.setAttribute('aria-label','Дүрсийг ард шилжүүлэх');front.setAttribute('aria-label','Дүрсийг урд шилжүүлэх');
-  back.disabled=i===0;front.disabled=i===len-1;
+  back.disabled=canReorder?!canReorder(-1):i===0;front.disabled=canReorder?!canReorder(1):i===len-1;
   actions.append(back,front,button('Дүрс устгах',remove,'gs-danger'));ins.append(actions);
   return ()=>inputs.forEach(read=>read());
 }

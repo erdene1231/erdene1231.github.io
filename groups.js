@@ -1,4 +1,4 @@
-import {translateUI} from './site-i18n.js?v=139';
+import {translateUI} from './site-i18n.js?v=140';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('groups')));
 import {todayProblemItems,todayTutorialItems,appendActivity,loadOwnerActivity} from './report-activity.js?v=120';
 import {createReportLatex, createReportPdf} from './group-document.js?v=52';

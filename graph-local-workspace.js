@@ -56,10 +56,10 @@ export function createGraphDestination(initial){
  return {element,reset(){choices[initial].checked=true;},get value(){return choices.new.checked?'new':'layer';}};
 }
 
-export function graphPopupFallback(){
+export function graphPopupFallback(linkText='Шинэ самбарыг тусдаа табд нээх'){
  const element=document.createElement('p');element.className='gs-cp-popup-fallback';element.hidden=true;
  const link=document.createElement('a');link.target='_blank';link.rel='noopener noreferrer';
- link.textContent='Шинэ самбарыг тусдаа табд нээх';element.append(link);
+ link.textContent=linkText;element.append(link);
  let pending=null;
  const clear=()=>{element.hidden=true;link.removeAttribute('href');pending=null;};
  return {
