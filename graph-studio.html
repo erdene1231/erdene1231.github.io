@@ -6,10 +6,10 @@
   <meta name="description" content="Граф зурж, орой, ирмэгийн өнгө, бичиг, байрлалыг засах бие даасан самбар.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>try{if(localStorage.getItem('erdene-club:theme')==='light')document.documentElement.dataset.theme='light';}catch{}</script>
-  <link rel="stylesheet" href="graph-studio.css?v=132" data-graph-studio-css>
-  <link rel="stylesheet" href="graph-library.css?v=132">
+  <link rel="stylesheet" href="graph-studio.css?v=134" data-graph-studio-css>
+  <link rel="stylesheet" href="graph-library.css?v=134">
   <link rel="stylesheet" href="site-language.css?v=115">
-  <script type="module" src="site-i18n.js?v=132"></script>
+  <script type="module" src="site-i18n.js?v=134"></script>
   <link rel="stylesheet" href="graph-artboard.css?v=129" data-graph-artboard-css>
 </head>
 <body class="gs-page">
@@ -20,11 +20,15 @@
         <h1>Graph Studio</h1>
       </div>
       <div class="gs-io gs-product-actions">
+        <button id="gs-edge-list-primary" type="button" aria-haspopup="dialog" aria-controls="gs-edge-list-dialog" aria-label="Оролтоор граф үүсгэх">
+          <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5 1.8 10 6 15m8-10 4.2 5-4.2 5m-2-11-4 12"/></svg>
+          <span>Оролт</span>
+        </button>
         <details class="gs-file-menu" id="gs-file-menu">
           <summary id="gs-file-menu-toggle">Файл</summary>
           <div class="gs-file-actions" role="group" aria-label="Файлын үйлдлүүд">
             <button id="gs-template" type="button" data-site-no-translate>Загварууд</button>
-            <button id="gs-edge-list" type="button">Ирмэгийн жагсаалт</button>
+            <button id="gs-edge-list" type="button" aria-haspopup="dialog" aria-controls="gs-edge-list-dialog">Оролтоор граф үүсгэх</button>
             <button id="gs-import" type="button">JSON оруулах</button>
             <button id="gs-export" type="button">JSON татах</button>
           </div>
@@ -44,6 +48,7 @@
         <div class="gs-library-toolbar gs-io">
           <label>Хадгалсан графууд<select id="gs-saved-graphs"></select></label>
           <button id="gs-open-graph" type="button">Нээх</button>
+          <button id="gs-rename-graph" type="button" aria-haspopup="dialog" aria-controls="gs-rename-dialog">Нэр өөрчлөх</button>
           <button id="gs-refresh-graphs" type="button">Жагсаалт шинэчлэх</button>
           <button id="gs-new-graph" type="button">+ Шинэ граф</button>
           <button id="gs-local-graph" type="button" hidden>Хөтчийн ноорог руу</button>
@@ -87,28 +92,49 @@
       </div>
     </form>
   </dialog>
+  <dialog class="graph-library-picker gs-library-dialog" id="gs-rename-dialog" aria-labelledby="gs-rename-title" aria-describedby="gs-rename-help">
+    <h2 id="gs-rename-title">Графын нэр өөрчлөх</h2>
+    <p id="gs-rename-help">Зөвхөн сан дахь нэр өөрчлөгдөнө. Самбар дээрх засвар хадгалагдахгүй.</p>
+    <form id="gs-rename-form">
+      <label for="gs-rename-name">Шинэ нэр</label>
+      <input id="gs-rename-name" type="text" maxlength="100" autocomplete="off" aria-describedby="gs-rename-feedback">
+      <p id="gs-rename-feedback" role="status"></p>
+      <div class="graph-library-picker-actions">
+        <button id="gs-rename-submit" type="submit">Нэр өөрчлөх</button><button id="gs-rename-cancel" type="button">Болих</button>
+      </div>
+    </form>
+  </dialog>
   <dialog class="graph-library-picker gs-library-dialog gs-edge-list-dialog" id="gs-edge-list-dialog" aria-labelledby="gs-edge-list-title">
-    <h2 id="gs-edge-list-title">Ирмэгийн жагсаалтаас граф үүсгэх</h2>
+    <h2 id="gs-edge-list-title">Оролтоор граф үүсгэх</h2>
     <p id="gs-edge-list-format">Эхний мөрөнд <code>n</code> эсвэл <code>n m</code>, дараа нь <code>u v</code> эсвэл <code>u v жин</code> бичнэ. <code>m</code> байхгүй бол ирмэгийн тоог мөрөөс тооцно. Холбоогүй орой ч үүснэ.</p>
     <details class="gs-edge-list-examples">
       <summary>Оролтын 3 жишээ</summary>
-      <div><figure><figcaption>Зөвхөн n</figcaption><pre><code>5
+      <div><figure><figcaption>Мод (n)</figcaption><pre><code>5
 1 2
 2 3
-2 4
-1 5</code></pre></figure>
-      <figure><figcaption>n ба m</figcaption><pre><code>5 3
+3 4
+5 4</code></pre><button type="button" data-edge-example>Ашиглах</button></figure>
+      <figure><figcaption>Ой (n m)</figcaption><pre><code>5 3
 1 2
-2 3
-1 3</code></pre></figure>
+3 5
+5 4</code></pre><button type="button" data-edge-example>Ашиглах</button></figure>
       <figure><figcaption>Утгын мөртэй</figcaption><pre><code>5 3
 5 9 10 //custom утгууд
 1 2
 2 3
-3 5</code></pre></figure></div>
+3 5</code></pre><button type="button" data-edge-example>Ашиглах</button></figure></div>
     </details>
-    <label for="gs-edge-list-text">Оролт</label>
-    <textarea id="gs-edge-list-text" rows="6" maxlength="16000" spellcheck="false" aria-describedby="gs-edge-list-format" placeholder="5 3&#10;1 2&#10;2 3&#10;1 3"></textarea>
+    <div class="gs-edge-list-grid">
+      <div>
+        <label for="gs-edge-list-text">Оролт</label>
+        <textarea id="gs-edge-list-text" rows="6" maxlength="16000" spellcheck="false" aria-describedby="gs-edge-list-format gs-edge-list-feedback" placeholder="5 3&#10;1 2&#10;3 5&#10;5 4"></textarea>
+      </div>
+      <section class="gs-edge-list-preview" aria-labelledby="gs-edge-list-preview-title">
+        <h3 id="gs-edge-list-preview-title">Урьдчилсан харагдац</h3>
+        <div id="gs-edge-list-preview"></div>
+        <p id="gs-edge-list-preview-empty">Зөв оролт оруулахад граф энд харагдана.</p>
+      </section>
+    </div>
     <div class="gs-edge-list-options">
       <div><label for="gs-edge-list-base">Дугаарлалт</label> <select id="gs-edge-list-base"><option value="1">1-ээс</option><option value="0">0-ээс</option></select></div>
       <label><input type="checkbox" id="gs-edge-list-directed"> Чиглэлтэй</label>
@@ -129,6 +155,6 @@
       <button id="gs-edge-list-open" type="button">Граф үүсгэх</button><button id="gs-edge-list-close" type="button">Болих</button>
     </div>
   </dialog>
-  <script type="module" src="graph-studio-page.js?v=132"></script>
+  <script type="module" src="graph-studio-page.js?v=134"></script>
 </body>
 </html>

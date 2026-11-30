@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {deleteGraph,saveGraph} from '../graph-library.js';
+import {deleteGraph,graphFileName,renameGraph,saveGraph} from '../graph-library.js';
 
 const id='443594ae-1e00-4153-af8c-2bed23059857';
 const other='bc64db92-65cf-42aa-96a1-edb67d5f47b2';
@@ -33,4 +33,28 @@ test('an old directed diagram saves in the same explicit format as tutorial grap
  assert.deepEqual(result.document.nodes,document.nodes);
  assert.equal(document.directed,true);
  assert.ok(!('directed' in calls[0].p_document)&&!('key' in calls[0].p_document));
+});
+
+const doc={type:'diagram',kind:'graph',nodes:[{id:'1',label:'1',x:0,y:0}],edges:[]};
+test('metadata-only rename targets the exact graph revision, not a serialized canvas',async()=>{
+ const calls=[],result={id,name:'Шинэ',revision:3,document:doc};
+ const client={rpc:async(...args)=>{calls.push(args);return {data:result};}};
+ const row=await renameGraph(client,{id,name:'  Шинэ ',revision:2,document:{shouldNotBeSent:true}});
+ assert.equal(row.id,id);assert.equal(row.revision,3);
+ assert.deepEqual(calls,[['rename_my_studio_graph',{p_id:id,p_name:'Шинэ',p_revision:2}]]);
+ for(const spec of [{id,name:'  ',revision:2},{id:'not-a-uuid',name:'ok',revision:2},{id,name:'ok',revision:0}])
+  await assert.rejects(renameGraph(client,spec));
+ assert.equal(calls.length,1);
+ for(const patch of [{id:other},{revision:2},{revision:4},{name:'wrong'}])
+  await assert.rejects(renameGraph({rpc:async()=>({data:{...result,...patch}})},{id,name:'Шинэ',revision:2}),/баталгаажуулж чадсангүй/);
+});
+test('both save & rename report account name collisions; unrelated unique errors are not mislabeled',async()=>{
+ const client={rpc:async()=>({error:{code:'23505',message:'GRAPH_NAME_TAKEN'}})};
+ for(const fn of [saveGraph,renameGraph])await assert.rejects(fn(client,{id,document:doc,name:'Тест',revision:3}),e=>e.code==='GRAPH_NAME_TAKEN'&&e.message.includes('өөр нэр'));
+ await assert.rejects(renameGraph({rpc:async()=>({error:{code:'23505',message:'other constraint'}})},{id,name:'ok',revision:2}),/other constraint/);
+});
+test('downloads keep the saved title without invalid paths or an oversized basename',()=>{
+ assert.equal(graphFileName(null),'graph.json');assert.equal(graphFileName('Гүн хайлт'),'Гүн хайлт.json');
+ assert.equal(graphFileName('CON'),'_CON.json');assert.equal(graphFileName('a/b:c? d'),'a_b_c_ d.json');
+ assert.ok(Buffer.byteLength(graphFileName('🟢'.repeat(100)))<256);
 });

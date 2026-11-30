@@ -1,4 +1,5 @@
 import {MAX_GRAPH_NODES,MAX_ARTBOARD_NODES} from './graph-limits.js?v=130';
+import {arrangeInputForest} from './graph-edge-list-layout.js?v=134';
 // Contest input only; never evaluates code, never changes the open graph itself.
 const integer = value => /^\d{1,3}$/.test(value) ? Number(value) : NaN;
 const round = value => Math.round(value * 100) / 100;
@@ -64,5 +65,6 @@ export function parseWeightedEdgeList(text, {base=1,directed=false,custom='auto'
   if(label?.length>100)throw Error(number+'-р мөр: жин эсвэл шошго хэт урт.');
   edges.push(pair.map(String));edgeStyles.push(label?{label}:{});
  }
+ if(n<=MAX_GRAPH_NODES)arrangeInputForest(nodes,edges,directed===true);
  return {type:'diagram',kind:'graph',nodes,edges,...(edgeStyles.some(e=>e.label)?{edgeStyles}:{}),...(directed===true?{directed:true}:{}),...(large?{artboard:{width:1200,height:800,fontSize:16}}:{})};
 }

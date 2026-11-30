@@ -1,24 +1,23 @@
-import {siteLanguage,onSiteLanguage} from './site-i18n.js?v=132';
-import {graphIndependentReadingSize} from './graph-format.js?v=132';
-import {createMathJaxLoader} from './mathjax-loader.js?v=3';
+import {siteLanguage,onSiteLanguage} from './site-i18n.js?v=134';
+import {graphIndependentReadingSize} from './graph-format.js?v=134';
+import {siteMathJaxLoader as loader} from './mathjax-loader.js?v=134';
 import {orderTutorials,handbookChapterNumbers} from './tutorial-order.js?v=95';
 import {renderGridRows,prepareGridTable} from './tutorial-grid.js?v=62';
 import {refreshInlineMath} from './tutorial-math-layout.js?v=102';
 import {priorityLevel,priorityLabel,priorityRank} from './priority.js?v=52';
-import {renderExtendedBlock} from './tutorial-block-renderer.js?v=132';
-import {clearMediaCache} from './tutorial-media.js?v=132';
+import {renderExtendedBlock} from './tutorial-block-renderer.js?v=134';
+import {clearMediaCache} from './tutorial-media.js?v=134';
 import {loadLearningContent,bodyHash} from './learning-model.js?v=118';
 import {algorithmDemo} from './algorithm-demos.js?v=52';
 import {segmentTreeDemo} from './segment-tree-demo.js?v=52';
-import {levels,levelNames,validateTutorial,view} from './tutorial-model.js?v=132';
-import {setupTutorialEditor} from './tutorial-editor.js?v=132';
-import {mountPrerequisiteMap} from './tutorial-prerequisite-map.js?v=132';
+import {levels,levelNames,validateTutorial,view} from './tutorial-model.js?v=134';
+import {setupTutorialEditor} from './tutorial-editor.js?v=134';
+import {mountPrerequisiteMap} from './tutorial-prerequisite-map.js?v=134';
 const $=id=>document.getElementById(id);
 const handbookChapter=id=>Object.hasOwn(handbookChapterNumbers,id)?handbookChapterNumbers[id]:null;
 const hideSupplementsKey='erdene:tutorial-hide-supplements';
 export const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
-let mathLoader=null,mathQueue=Promise.resolve();
-function loader(){return mathLoader??=createMathJaxLoader({window,document,onLateReady:()=>window.dispatchEvent(new Event('erdene-mathjax-ready'))});}
+let mathQueue=Promise.resolve();
 function mathjax(){return loader().ready();}
 // Clear registered MathItems while their old output nodes are still descendants.
 // Clearing after replaceChildren() cannot find detached nodes for the contextual menu.

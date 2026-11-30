@@ -1,9 +1,13 @@
+import {isDataShape,dataDescription} from './graph-data-shapes.js?v=134';
 // Opt-in, resolution-independent drawing surface for ordinary graph documents.
 // Coordinates stay normalized in storage; all geometry, strokes and lettering
 // share one design-pixel space in the Studio and in the reader.
-import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=103';
-import {shapeElement} from './graph-shapes.js?v=129';
-import {graphPoint} from './graph-studio-layout.js?v=111';
+import {renderConnectors,connectorVisible,describeConnector} from './graph-connectors.js?v=134';
+import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=134';
+import {shapeElement} from './graph-shapes.js?v=134';
+import {graphPoint} from './graph-studio-layout.js?v=134';
+
+import {nodeGeometry,nodeBoundary} from './graph-node-geometry.js?v=134';
 
 const owns=(o,k)=>Object.hasOwn(o,k);
 const bounded=(v,lo,hi)=>Number.isFinite(v)&&lo<=v&&v<=hi;
@@ -18,10 +22,11 @@ export function validateArtboardStyle(graph) {
        !validIf(a,'font',v=>v==='sans'||v==='serif')||!validIf(a,'fontSize',v=>bounded(v,8,72)))
       throw Error('Самбарын хэмжээ эсвэл үсгийн тохиргоо буруу.');
   }
-  for(const n of graph.nodes||[])if(!validIf(n,'form',v=>v==='circle'||v==='square'||v==='frame')||!validIf(n,'size',v=>bounded(v,8,200))
-    ||!validIf(n,'height',v=>n.form==='frame'&&bounded(v,8,320)))
+  for(const n of graph.nodes||[])if(!validIf(n,'form',v=>v==='circle'||v==='square'||v==='frame'||v==='rect')||!validIf(n,'size',v=>bounded(v,8,200))
+    ||!validIf(n,'height',v=>(n.form==='frame'||n.form==='rect')&&bounded(v,8,320))
+    ||!validIf(n,'radius',v=>n.form==='rect'&&bounded(v,0,100)))
     throw Error('Оройн хэлбэр эсвэл хэмжээ буруу.');
-  for(const e of graph.edgeStyles||[])if(e&&(!validIf(e,'width',v=>bounded(v,1,12))||!validIf(e,'arrowhead',v=>v==='open'||v==='solid')))
+  for(const e of graph.edgeStyles||[])if(e&&(!validIf(e,'width',v=>bounded(v,1,12))||!validIf(e,'arrowhead',v=>v==='open'||v==='solid')||!validIf(e,'arrowSize',v=>bounded(v,4,36))))
     throw Error('Ирмэгийн өргөн эсвэл сумны хэлбэр буруу.');
   return true;
 }
@@ -31,9 +36,7 @@ export function artboardFrame({width,height},{x=0,y=0,w,h}){
 }
 export function artboardNodePoint(graph,i,preview){
   const n=graph.nodes[i],p=preview??graphPoint(n,i,graph.nodes.length),a=graph.artboard;
-  const size=n.size??36,form=n.form??'circle';
-  const ry=(form==='frame'?(n.height??size):size)/2;
-  return {x:p.x*a.width/100,y:p.y*a.height/100,rx:size/2,ry,boxed:form!=='circle',form,size};
+  return {x:p.x*a.width/100,y:p.y*a.height/100,...nodeGeometry(n)};
 }
 function framePort(frame,other){
   const dx=other.x-frame.x,dy=other.y-frame.y;
@@ -42,8 +45,7 @@ function framePort(frame,other){
 }
 function outlinePoint(p,near){
   const dx=near.x-p.x,dy=near.y-p.y;
-  const t=p.boxed?Math.max(Math.abs(dx)/p.rx,Math.abs(dy)/p.ry):Math.hypot(dx/p.rx,dy/p.ry);
-  return t>0?{x:p.x+dx/t,y:p.y+dy/t}:{x:p.x,y:p.y};
+  return nodeBoundary(p,dx,dy);
 }
 function frameRoute(old,a,b){
   const p=a.form==='frame'?framePort(a,b):a,q=b.form==='frame'?framePort(b,a):b;
@@ -60,7 +62,7 @@ function frameRoute(old,a,b){
 export function artboardRoutes(graph,points=graph.nodes.map((_,i)=>artboardNodePoint(graph,i))){
   // Legacy pill/HTML nodes have a 3px clearance on rectangular intersections.
   // An artboard meets the *actual* square exactly, including touching cells.
-  const pts=points.map(p=>p.boxed?{...p,rx:p.rx-3,ry:p.ry-3}:p);
+  const pts=points.map(p=>p.form==='rect'?{...p,precise:true}:p.boxed?{...p,rx:p.rx-3,ry:p.ry-3}:p);
   const routes=edgeRoutes(graph,pts),indices=new Map(graph.nodes.map((n,i)=>[n.id,i])),counts=new Map();
   for(const [i,[from,to]] of graph.edges.entries()){
     const a=points[indices.get(from)],b=points[indices.get(to)];
@@ -70,15 +72,15 @@ export function artboardRoutes(graph,points=graph.nodes.map((_,i)=>artboardNodeP
     }
     const p=a,rank=counts.get(from)||0;counts.set(from,rank+1);
     const sign=p.y>graph.artboard.height/2?-1:1,dy=p.ry*(p.boxed?1:.8);
-    const dx=p.rx*.6,sy=p.y+sign*dy,cy=sy+sign*(p.ry+22+12*rank),span=p.rx+20+12*rank;
+    const dx=p.rx*.6,loopY=p.corner>0&&dx>p.rx-p.corner?p.ry-p.corner+Math.sqrt(Math.max(0,p.corner**2-(dx-p.rx+p.corner)**2)):dy,sy=p.y+sign*loopY,cy=sy+sign*(p.ry+22+12*rank),span=p.rx+20+12*rank;
     const startTip={x:p.x-dx,y:sy},tip={x:p.x+dx,y:sy};
     routes[i]={d:`M ${startTip.x} ${sy} C ${p.x-span} ${cy} ${p.x+span} ${cy} ${tip.x} ${sy}`,
       x:p.x,y:(sy+3*cy)/4,startTip,tip,startAngle:Math.atan2(sy-cy,span-dx),angle:Math.atan2(sy-cy,dx-span)};
   }
   return routes;
 }
-export function artboardArrowPath({x,y},angle,width=2,style='solid'){
-  const len=Math.max(8,2.8*width),half=len*.46,dx=Math.cos(angle),dy=Math.sin(angle);
+export function artboardArrowPath({x,y},angle,width=2,style='solid',arrowSize){
+  const len=arrowSize??Math.max(8,2.8*width),half=len*.46,dx=Math.cos(angle),dy=Math.sin(angle);
   const pos=(along,across)=>(x-along*dx-across*dy)+' '+(y-along*dy+across*dx);
   return style==='open'?`M ${pos(len,-half)} Q ${pos(len*.73,0)} ${x} ${y} Q ${pos(len*.73,0)} ${pos(len,half)}`:
     `M ${x} ${y} L ${pos(len,-half)} L ${pos(len,half)} Z`;
@@ -88,6 +90,7 @@ const ink='var(--graph-art-ink, #111111)',paper='var(--graph-art-paper, #ffffff)
 export function artboardColor(value,fallback=ink){
   if(!value)return fallback;
   switch(value.toLowerCase()){
+    case 'none':return 'none';
     case '#000000':return ink;
     case '#ffffff':return paper;
     default:return value;
@@ -108,7 +111,7 @@ export function artboardShapePresentation(s){
   const colors={...s};
   if(s.stroke)colors.stroke=artboardColor(s.stroke);
   if(s.fill)colors.fill=artboardColor(s.fill);
-  if(s.textColor||s.fill)colors.textColor=artboardTextColor(s.fill,s.textColor);
+  if(s.textColor||(s.fill&&s.fill!=='none'))colors.textColor=artboardTextColor(s.fill==='none'?undefined:s.fill,s.textColor);
   return colors;
 }
 const NS='http://www.w3.org/2000/svg';
@@ -135,7 +138,9 @@ export function renderGraphArtboard(graph,options={}){
     descriptions.push((en?'Vertices: ':'Орой: ')+vertices.join('; '));
     if(links.length)descriptions.push((en?'Edges: ':'Ирмэг: ')+links.join('; '));
   }
-  const written=(graph.shapes||[]).map(s=>s.text).filter(Boolean);
+  const connectors=(graph.connectors??[]).filter(c=>connectorVisible(graph,c)).map(c=>describeConnector(graph,c,lang));
+  if(connectors.length)descriptions.push((en?'Connectors: ':'Холбоос: ')+connectors.join('; '));
+  const written=(graph.shapes||[]).map(s=>isDataShape(s.type)?dataDescription(s):s.text).filter(Boolean);
   if(written.length)descriptions.push((en?'Labels: ':'Тэмдэглэгээ: ')+written.join('; '));
   const desc=svg('desc',{id:'graph-art-desc-'+nonce},descriptions.join('. '));
   root.setAttribute('aria-labelledby',title.id);root.setAttribute('aria-describedby',desc.id);
@@ -145,6 +150,7 @@ export function renderGraphArtboard(graph,options={}){
     el.setAttribute('data-shape-index',String(i));
     layer.append(el);
   });
+  if(graph.connectors?.length)root.append(renderConnectors(graph,{x:0,y:0,w:width,h:height},{ink,resolveColor:artboardColor,nodeBounds:new Map(points.map((p,i)=>[graph.nodes[i].id,p]))}));
   if(graph.shapesOnly)return root;
   const frames=svg('g',{class:'artboard-frames'}),edges=svg('g',{class:'artboard-edges'}),nodes=svg('g',{class:'artboard-nodes'}),labels=svg('g',{class:'artboard-labels'});
   artboardRoutes(graph,points).forEach((r,i)=>{
@@ -152,14 +158,14 @@ export function renderGraphArtboard(graph,options={}){
       arrowhead=s.arrowhead??'solid',g=svg('g',{'data-graph-edge':i});
     g.append(svg('path',{class:'artboard-edge',d:r.d,fill:'none',stroke:color,'stroke-width':weight}));
     const head=(tip,angle,side)=>g.append(svg('path',{class:'artboard-arrow','data-arrow-end':side,
-      d:artboardArrowPath(tip,angle,weight,arrowhead),fill:arrowhead==='open'?'none':color,
+      d:artboardArrowPath(tip,angle,weight,arrowhead,s.arrowSize),fill:arrowhead==='open'?'none':color,
       stroke:arrowhead==='open'?color:'none','stroke-width':weight,'stroke-linejoin':'round','stroke-linecap':'round'}));
     if(mode.start)head(r.startTip,r.startAngle,'start');if(mode.end)head(r.tip,r.angle,'end');
     if(s.label)labels.append(textAt(r.x+(s.labelDx??0),r.y+(s.labelDy??-8),color,s.label,{'data-edge-label':i}));
     edges.append(g);
   });
   graph.nodes.forEach((n,i)=>{
-    const {x,y,rx:r,ry,form,boxed,size}=points[i],g=svg('g',{'data-node-id':n.id});
+    const {x,y,rx:r,ry,corner,form,boxed,size}=points[i],g=svg('g',{'data-node-id':n.id});
     if(form==='frame'){
       g.setAttribute('data-node-form','frame');
       g.append(svg('rect',{x:x-r,y:y-ry,width:size,height:2*ry,fill:'none',stroke:artboardColor(n.color),
@@ -168,7 +174,7 @@ export function renderGraphArtboard(graph,options={}){
     }
     const fill=artboardColor(n.color,high.has(n.id)?'var(--graph-art-highlight,#c5c5c5)':paper),
       attrs={fill,stroke:ink,'stroke-width':1.15,class:'artboard-node-body'};
-    g.append(boxed?svg('rect',{...attrs,x:x-r,y:y-r,width:size,height:size}):
+    g.append(boxed?svg('rect',{...attrs,x:x-r,y:y-ry,width:size,height:ry*2,...(form==='rect'?{rx:corner,ry:corner}:{})}):
       svg('circle',{...attrs,cx:x,cy:y,r}),textAt(x,y,artboardTextColor(n.color,n.textColor),n.label,{class:'artboard-node-label'}));
     if(n.annotation)labels.append(textAt(x+(n.annotationDx??0),y+(n.annotationDy??-35),artboardColor(n.annotationColor),n.annotation,{'data-node-note':n.id}));
     nodes.append(g);

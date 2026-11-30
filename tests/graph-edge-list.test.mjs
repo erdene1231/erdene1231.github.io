@@ -88,3 +88,31 @@ test('the explicit artboard import accepts up to 64 vertices and lays out a grid
  assert.throws(()=>parseWeightedEdgeList('64 0'));
  assert.throws(()=>parseWeightedEdgeList('65 0',{artboard:true}));
 });
+
+test('exact contest path and forest get connected readable arrangements without reordering IDs',()=>{
+ const t=parseWeightedEdgeList('5\n1 2\n2 3\n3 4\n5 4');
+ assert.deepEqual(t.edges,[['1','2'],['2','3'],['3','4'],['5','4']]);
+ assert.deepEqual(t.nodes.map(({id,x,y})=>[id,x,y]),[
+  ['1',12,50],['2',31,50],['3',50,50],['4',69,50],['5',88,50]]);
+ const f=parseWeightedEdgeList('5 3\n1 2\n3 5\n5 4');
+ assert.deepEqual(f.edges,[['1','2'],['3','5'],['5','4']]);
+ const byId=Object.fromEntries(f.nodes.map(n=>[n.id,n]));
+ assert(byId['1'].x<byId['2'].x&&byId['2'].x<byId['3'].x&&byId['3'].x<byId['5'].x&&byId['5'].x<byId['4'].x);
+ assert(byId['3'].x-byId['2'].x>byId['5'].x-byId['3'].x);
+ assert(f.nodes.every(n=>n.y===50));
+ const isolated=parseWeightedEdgeList('7 3\n1 2\n3 5\n5 4');
+ assert.deepEqual(isolated.nodes.slice(-2).map(n=>n.id),['6','7']);
+ assert(new Set(isolated.nodes.map(n=>[n.x,n.y].join(','))).size===7);
+});
+test('roots branching trees by direction and packs a long path without overlaps in normalized points',()=>{
+ const directed=parseWeightedEdgeList('5 4\n4 5\n4 1\n4 2\n2 3',{directed:true});
+ const byId=Object.fromEntries(directed.nodes.map(n=>[n.id,n]));
+ assert(byId['4'].y<byId['2'].y&&byId['2'].y<byId['3'].y);
+ assert.deepEqual(directed.edges,[['4','5'],['4','1'],['4','2'],['2','3']]);
+ const cols=Array.from({length:31},(_,i)=>i+1+' '+(i+2)).join('\n');
+ const chain=parseWeightedEdgeList('32\n'+cols);
+ assert(new Set(chain.nodes.map(n=>[n.x,n.y].join(','))).size===32);
+ assert(new Set(chain.nodes.map(n=>n.y)).size>1);
+ const cycle=parseWeightedEdgeList('3 3\n1 2\n2 3\n3 1');
+ assert.deepEqual(cycle.nodes[0],{id:'1',label:'1',x:50,y:12});
+});

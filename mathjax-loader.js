@@ -97,3 +97,9 @@ export function createMathJaxLoader({window: win, document: doc, timeoutMs = 300
     }
     return {ready, retry, status: () => state};
 }
+
+// Shared by the tutorial reader and graph text (including the standalone Studio).
+let siteLoader;
+export function siteMathJaxLoader(){
+    return siteLoader??=createMathJaxLoader({window,document,onLateReady:()=>window.dispatchEvent(new Event('erdene-mathjax-ready'))});
+}

@@ -1,4 +1,5 @@
-import {graphPoint} from './graph-studio-layout.js?v=111';
+import {remapConnectors} from './graph-connectors.js?v=134';
+import {graphPoint} from './graph-studio-layout.js?v=134';
 
 const numericId = id => /^[0-9]+$/.test(id) ? BigInt(id) : null;
 
@@ -32,6 +33,7 @@ export function removeGraphItems(graph, nodeIds, edgeIndices) {
     // input order among nonnumeric IDs and numeric ties like 007 and 7.
     ranked.sort((a,b)=>a.num===b.num?0:a.num===null?1:b.num===null?-1:a.num<b.num?-1:1);
     ids=new Map(ranked.map(({id},i)=>[id,String(i+1)]));
+    remapConnectors(next,undefined,id=>ids.get(id));
     next.nodes=nodes.map((node,i)=>{
       const id=ids.get(node.id);
       const updated={...node,id};

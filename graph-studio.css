@@ -1,8 +1,8 @@
 /* Isolated design system shared by the public board and tutorial modal. */
 .gs-page,.gs-dialog {
   color-scheme:dark;
-  --gs-bg:#111821;--gs-panel:#17232e;--gs-chrome:#1c2935;--gs-line:#334657;
-  --gs-ink:#eff5f9;--gs-dim:#b2c2ce;--gs-accent:#a9ebc6;--gs-accent-ink:#102d22;
+  --gs-bg:#10161d;--gs-panel:#17222e;--gs-chrome:#1c2935;--gs-line:#304151;
+  --gs-ink:#f0f5f8;--gs-dim:#b3c3cf;--gs-accent:#abf1c8;--gs-accent-ink:#102d22;
   --gs-control:#263644;--gs-hover:#334b5d;--gs-border-strong:#536b7f;--gs-shadow:#070c1466;
   --gs-canvas-bg:#121c25;--gs-grid-major:#7895ab37;--gs-grid-minor:#6385a524;
   --gs-node-outline:#7893a8;--gs-edge-stroke:#91a9be;--gs-edge-text:#dae5ee;--gs-shape-stroke:#bacddf;
@@ -52,8 +52,8 @@ html[data-theme=light] :is(.gs-page,.gs-dialog) {
 .gs-node,.gs-label {cursor:grab}
 .gs-canvas[data-mode=edge] .gs-node {cursor:crosshair}
 .gs-node:active,.gs-label:active {cursor:grabbing}
-.gs-node rect {stroke:var(--gs-node-outline);stroke-width:1.5}
-.gs-node:hover rect,.gs-node.gs-active rect {stroke:var(--gs-accent);stroke-width:3}
+.gs-node rect,.gs-node .gs-responsive-node {stroke:var(--gs-node-outline);stroke-width:1.5}
+.gs-node:hover rect,.gs-node.gs-active rect,.gs-node:hover .gs-responsive-node,.gs-node.gs-active .gs-responsive-node {stroke:var(--gs-accent);stroke-width:3}
 .gs-node text,.gs-label {font:600 13px system-ui,sans-serif}
 .gs-edge {cursor:pointer}
 .gs-edge-hit {stroke:transparent;stroke-width:18;fill:none}
@@ -286,3 +286,56 @@ html:has(.gs-workspace[data-fullscreen]) {overflow:hidden}
   .gs-workspace[data-fullscreen] .gs-toolgroup[data-toolgroup=view] :is([data-mode-tool=pan],.gs-layout-menu summary) {min-width:40px}
   .gs-workspace[data-fullscreen] .gs-layout-menu .gs-popover-body {inset-inline-start:auto;inset-inline-end:0}
 }
+
+.gs-canvas[data-mode="connector"],.gs-canvas[data-mode="connector"] :is(.gs-node,.gs-label,.graph-shape,[data-shape]) { cursor: crosshair; }
+/* In connecting mode only the node/shape targets get pointer hits. */
+.gs-canvas[data-mode="connector"] :is(.gs-edge,.gs-edge *,[data-edge-label]) { pointer-events:none; }
+.gs-shape-menu-group {display:grid;gap:4px}
+.gs-shape-menu-group + .gs-shape-menu-group {border-block-start:1px solid var(--gs-line);padding-block-start:5px}
+.gs-shape-menu-heading {font-size:11px;font-weight:650;color:var(--gs-muted);padding:3px 5px}
+.gs-edge.gs-active .graph-connector-body {
+  filter: drop-shadow(0 0 2px var(--gs-edge-active, currentColor));
+}
+
+/* Pen-specific controls are visible only while a path is being drafted. */
+.gs-pen-controls[hidden] {display:none}
+.gs-pen-controls:not([hidden]) {display:flex;flex-wrap:wrap;gap:4px}
+.gs-path-edit {display:grid;gap:6px}
+.gs-workspace .gs-canvas:is([data-mode=path],[data-mode=ellipse],[data-mode=triangle]) {cursor:crosshair}
+.gs-shape-menu-items {max-height:min(50vh,360px);overflow-y:auto}
+
+/* Native chart and table data stays in the inspector, off the drawing surface. */
+.gs-data-editor {display:grid;gap:8px;min-width:0;margin-block:4px 10px}
+.gs-data-editor h4 {margin:0;font-size:13px}
+.gs-data-editor input {min-width:0;width:100%;box-sizing:border-box}
+.gs-series-row,.gs-series-legend {display:grid;grid-template-columns:32px minmax(0,1.4fr) minmax(0,1fr) 29px;align-items:center;gap:5px}
+.gs-series-legend {font-size:11px;color:var(--gs-muted)}
+.gs-series-row input[type=color] {height:32px;padding:2px;cursor:pointer}
+.gs-series-row button {padding:2px;min-width:0;font-size:17px}
+.gs-data-actions {display:flex;flex-wrap:wrap;gap:5px}
+.gs-data-actions button {min-width:0;white-space:normal}
+.gs-data-size {padding-block-start:5px;border-block-start:1px solid var(--gs-line)}
+.gs-data-scroll {max-width:100%;overflow:auto}
+.gs-data-grid {display:grid;grid-template-columns:repeat(var(--gs-table-cols),minmax(35px,1fr));gap:2px}
+.gs-data-grid button {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px;font-size:12px}
+.gs-data-range {font:600 12px/1.4 monospace;color:var(--gs-muted)}
+.gs-canvas:is([data-mode=pie],[data-mode=bar],[data-mode=table]) {cursor:crosshair}
+
+.gs-node-resize {cursor:nwse-resize}
+.gs-node-resize-mark {fill:var(--gs-accent);stroke:var(--gs-surface,Canvas);stroke-width:1.5}
+/* A screen-space selection box remains a thin blue outline at every zoom. */
+.gs-canvas .gs-marquee {fill:#3389ff;fill-opacity:.16;stroke:#398cff;stroke-width:1;vector-effect:non-scaling-stroke;pointer-events:none}
+.gs-canvas[data-multiselect] {cursor:crosshair}
+.gs-canvas .gs-multi-active {filter:drop-shadow(0 0 2px var(--gs-accent))}
+.gs-layers {margin-top:8px;border:1px solid var(--gs-line);border-radius:6px}
+.gs-layers>summary {padding:7px 10px;cursor:pointer;font-weight:650;color:var(--gs-ink)}
+.gs-layer-list {padding:0 7px 7px;max-height:260px;overflow:auto;overscroll-behavior:contain}
+.gs-layer-list .gs-layer-note {color:var(--gs-dim);font-size:11px;margin:2px 1px 6px}
+.gs-layer-list .gs-layer-kind {margin:9px 1px 3px;font-size:12px;color:var(--gs-dim)}
+.gs-layer-row {display:flex;align-items:center;gap:3px;margin:2px 0;min-width:0}
+.gs-layer-row button {min-height:28px;padding:3px 7px}
+.gs-layer-row .gs-layer-select {flex:1;text-align:start;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-layer-select[aria-pressed=true] {border-color:var(--gs-accent);background:var(--gs-hover)}
+.gs-layer-step {flex:none}
+
+.gs-group-actions button {width:100%}

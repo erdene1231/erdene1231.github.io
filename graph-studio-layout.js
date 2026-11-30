@@ -1,3 +1,4 @@
+import {nodeGeometry,hasResponsiveNodeGeometry} from './graph-node-geometry.js?v=134';
 import {preferredForceShape} from './graph-force-shapes.js?v=111';
 
 // Work in screen pixels so that "overlap" means the same thing on a tall phone
@@ -35,7 +36,10 @@ export function createForceLayout(graph, width=800, height=480, {geometric=true}
   const pins=new Map(),velocity=p.map(()=>({x:0,y:0}));
   const source=p.map(pt=>({...pt}));
   let guide=null,guideKey;
-  const radius=nodes.map(({label=''})=>Math.max(18,10+Math.min(14,[...label].length)*3.6));
+  const scale=graph.artboard?Math.min(w/graph.artboard.width,h/graph.artboard.height):1;
+  const boxes=nodes.map(n=>hasResponsiveNodeGeometry(n)?nodeGeometry(n):null);
+  const vertical=boxes.map(b=>b?b.ry*scale:18);
+  const radius=nodes.map(({label=''},i)=>boxes[i]?Math.max(boxes[i].rx,boxes[i].ry)*scale:Math.max(18,10+Math.min(14,[...label].length)*3.6));
   const index = new Map(nodes.map((v,i)=>[v.id,i]));
   // Parallel/reverse edges share one attraction; loops need no spring.
   const seen = new Set(), edges = [];
@@ -107,7 +111,7 @@ export function createForceLayout(graph, width=800, height=480, {geometric=true}
     let score=0;
     for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
       const a=points[i],b=points[j];
-      const gap=Math.hypot((a.x-b.x)/(radius[i]+radius[j]+8),(a.y-b.y)/43);
+      const gap=Math.hypot((a.x-b.x)/(radius[i]+radius[j]+8),(a.y-b.y)/(vertical[i]+vertical[j]+7));
       score+=Math.max(0,1-gap)**2;
     }
     return score;
@@ -155,7 +159,7 @@ export function createForceLayout(graph, width=800, height=480, {geometric=true}
       }
       v.x=(v.x+.48*heat*f.x)*.72;v.y=(v.y+.48*heat*f.y)*.72;
       const scale=Math.min(1,maxStep/Math.max(.0001,Math.hypot(v.x,v.y)));
-      const mx=Math.min(w*.22,radius[i]+5),my=Math.min(h*.22,23);
+      const mx=Math.min(w*.22,radius[i]+5),my=Math.min(h*.22,vertical[i]+5);
       const x=p[i].x+v.x*scale,y=p[i].y+v.y*scale;
       p[i].x=clamp(x,mx,w-mx);p[i].y=clamp(y,my,h-my);
       if(x!==p[i].x)v.x=0;if(y!==p[i].y)v.y=0;

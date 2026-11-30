@@ -78,7 +78,7 @@
 .gs-library-dialog button:hover:not(:disabled) {border-color:var(--gs-border-strong,var(--gs-line));background:var(--gs-hover,var(--gs-control))}
 .gs-library-dialog .graph-library-picker-actions button:first-child:hover:not(:disabled) {border-color:var(--gs-accent);background:var(--gs-accent);filter:brightness(.93)}
 .gs-library-dialog :focus-visible {outline:2px solid var(--gs-accent);outline-offset:2px}
-#gs-save-as-form input {display:block;box-sizing:border-box;width:100%;margin-top:4px;font:inherit}
+:is(#gs-save-as-form,#gs-rename-form) input {display:block;box-sizing:border-box;width:100%;margin-top:4px;font:inherit}
 .gs-edge-list-dialog input[type=checkbox] {accent-color:var(--gs-accent)}
 .gs-edge-list-examples {margin-block:.6rem .8rem;color:var(--gs-dim)}
 .gs-edge-list-examples summary {cursor:pointer}
@@ -89,3 +89,33 @@
 .gs-edge-list-custom {display:grid;gap:.35rem;margin-top:.65rem}
 .gs-edge-list-custom select {max-width:100%;min-width:0;width:fit-content}
 #gs-edge-list-custom-help {font-size:.85rem;margin:.4rem 0}
+
+/* Contest input is discoverable without opening the File menu. */
+.gs-product-actions.gs-io > #gs-edge-list-primary {
+ display:inline-flex;align-items:center;justify-content:center;gap:.35rem;color:var(--gs-accent);
+}
+.gs-product-actions.gs-io > #gs-edge-list-primary:disabled {opacity:.45;cursor:not-allowed}
+@media(max-width:550px){
+ .gs-product-actions.gs-io > #gs-edge-list-primary {min-width:30px}
+ #gs-edge-list-primary span {display:none}
+}
+.gs-edge-list-dialog {width:min(880px,94vw)}
+.gs-edge-list-grid {display:grid;gap:.8rem}
+.gs-edge-list-grid > * {min-width:0}
+.gs-edge-list-grid label {display:block}
+.gs-edge-list-preview h3 {margin:0 0 .4rem;font-size:inherit;font-weight:650}
+.gs-edge-list-preview h3 + div:empty {display:none}
+.gs-edge-list-preview svg,
+#gs-edge-list-preview-empty {display:block;width:100%;box-sizing:border-box;border:1px solid var(--gs-line);border-radius:8px;background:var(--gs-bg)}
+.gs-edge-list-preview svg {max-height:min(34dvh,320px)}
+#gs-edge-list-preview-empty {margin:0;padding:.75rem}
+#gs-edge-list-preview-empty[hidden] {display:none}
+.gs-edge-list-examples button {margin-top:.3rem}
+.gs-edge-list-dialog textarea[aria-invalid=true] {border-color:var(--gs-danger-line,var(--gs-line))}
+.gs-edge-list-dialog #gs-edge-list-feedback {min-height:1.3em;margin:.6rem 0}
+@media(min-width:740px){
+ .gs-edge-list-grid {grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+ .gs-edge-list-grid textarea {height:calc(100% - 2rem);min-height:8rem}
+ .gs-edge-list-examples > div {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .gs-edge-list-examples figure:last-child {grid-column:auto}
+}

@@ -1,4 +1,4 @@
-import {validateArtboardStyle} from './graph-artboard.js?v=131';
+import {validateArtboardStyle} from './graph-artboard.js?v=134';
 
 const defaults={width:800,height:480,font:'sans',fontSize:30};
 function text(tag,cls,value){
@@ -45,15 +45,17 @@ export function artboardControls(parent,board,apply){
   }
   parent.append(tab);
 }
-export function artboardNodeControls(parent,{form,size,height},change){
-  const mode=select(parent,'Оройн дүрс',form,[['','Анхны дугуй'],['circle','Дугуй'],['square','Дөрвөлжин'],['frame','Хүрээ']],
+export function artboardNodeControls(parent,{form,size,height,radius},change,isArtboard=true){
+  const mode=select(parent,'Оройн дүрс',form,[['',isArtboard?'Анхны дугуй':'Автомат'],['circle','Дугуй'],['square','Дөрвөлжин'],['rect','Тэгш өнцөгт'],...(isArtboard?[['frame','Хүрээ']]:[])],
     (v,e)=>change('form',v,e));
   mode.dataset.artboardForm='';
-  const frame=form==='frame';
-  number(parent,frame?'Хүрээний өргөн (px)':'Оройн хэмжээ (px)',size,8,200,'any',(v,e)=>change('size',v,e),true);
-  if(frame)number(parent,'Хүрээний өндөр (px)',height,8,320,'any',(v,e)=>change('height',v,e),true);
+  const frame=form==='frame',rect=form==='rect';
+  number(parent,frame?'Хүрээний өргөн (px)':rect?'Оройн өргөн (px)':'Оройн хэмжээ (px)',size,8,200,'any',(v,e)=>change('size',v,e),true);
+  if(rect)number(parent,'Булангийн радиус (px)',radius,0,100,'any',(v,e)=>change('radius',v,e),true).placeholder='0';
+  if(frame||rect)number(parent,frame?'Хүрээний өндөр (px)':'Оройн өндөр (px)',height,8,320,'any',(v,e)=>change('height',v,e),true);
 }
-export function artboardEdgeControls(parent,width,arrowhead,change){
+export function artboardEdgeControls(parent,width,arrowhead,change,arrowSize){
   number(parent,'Ирмэгийн зузаан (px)',width,1,12,'any',(v,e)=>change('width',v,e),true);
+  number(parent,'Сумны хэмжээ (px)',arrowSize,4,36,'any',(v,e)=>change('arrowSize',v,e),true);
   select(parent,'Сумны үзүүр',arrowhead,[['','Анхны'],['solid','Дүүргэлттэй'],['open','Задгай']],(v,e)=>change('arrowhead',v,e));
 }
