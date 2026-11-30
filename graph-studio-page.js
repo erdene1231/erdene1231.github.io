@@ -1,9 +1,10 @@
-import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=132';
-import {parseWeightedEdgeList} from './graph-edge-list.js?v=130';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=132';
-import {deleteGraph,graphName,getGraph,listGraphs,graphOptions,saveGraph} from './graph-library.js?v=132';
+import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=134';
+import {parseWeightedEdgeList} from './graph-edge-list.js?v=134';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=134';
+import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=134';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=126';
-import {shapeElement} from './graph-shapes.js?v=129';
+import {shapeElement} from './graph-shapes.js?v=134';
+import {renderGraphArtboard} from './graph-artboard.js?v=134';
 
 
 const $=id=>document.getElementById(id);
@@ -13,6 +14,9 @@ const open=$('gs-open-graph'),refresh=$('gs-refresh-graphs'),create=$('gs-new-gr
 const save=$('gs-save-graph'),saveNew=$('gs-save-new-graph'),remove=$('gs-delete-graph');
 const saveDialog=$('gs-save-as-dialog'),newName=$('gs-save-as-name'),newStatus=$('gs-save-as-feedback');
 const newSubmit=$('gs-save-as-submit'),newCancel=$('gs-save-as-cancel');
+const rename=$('gs-rename-graph'),renameDialog=$('gs-rename-dialog'),renameName=$('gs-rename-name');
+const renameStatus=$('gs-rename-feedback'),renameSubmit=$('gs-rename-submit'),renameCancel=$('gs-rename-cancel');
+let renameTarget=null,listedRows=[];
 const file=$('gs-file'),fileMenu=$('gs-file-menu'),fileToggle=$('gs-file-menu-toggle');
 const library=$('gs-library'),libraryToggle=$('gs-library-toggle');
 const theme=$('theme-toggle'),themeKey='erdene-club:theme';
@@ -80,12 +84,12 @@ function updateControls(){
  $('gs-account-controls').hidden=!actor;$('gs-login').hidden=!!actor;
  home.hidden=mode==='local';save.hidden=remove.hidden=!record;
  select.disabled=!select.options.length||listing||!!job;
- open.disabled=select.disabled;refresh.disabled=listing||!!job;
- for(const input of [create,home,saveNew,newSubmit,newCancel])input.disabled=!!job;
+ open.disabled=rename.disabled=select.disabled;refresh.disabled=listing||!!job;
+ for(const input of [create,home,saveNew,newSubmit,newCancel,renameSubmit,renameCancel])input.disabled=!!job;
  save.disabled=remove.disabled=!record||!!job;
- newName.readOnly=!!job;
+ newName.readOnly=renameName.readOnly=!!job;
  $('gs-app').inert=job?.kind==='delete';
- $('gs-import').disabled=$('gs-template').disabled=$('gs-edge-list').disabled=!!job;
+ $('gs-import').disabled=$('gs-template').disabled=$('gs-edge-list').disabled=$('gs-edge-list-primary').disabled=!!job;
 }
 function localSave(){
  try{localStorage.setItem(key,JSON.stringify(studio.value({finishMotion:false})));draftNote('saved','Ноорог энэ хөтөч дээр хадгалагдлаа.');}
@@ -104,6 +108,10 @@ function openLocal(){
 function openAccount(doc,row){
  mount(doc);mode='account';record=row;name.value=row?.name??'';name.removeAttribute('aria-invalid');updateStorage();updateControls();
 }
+function renderList(rows,preferred){
+ listedRows=rows;select.replaceChildren(...graphOptions(rows));
+ if(rows.some(r=>r.id===preferred))select.value=preferred;
+}
 async function loadList(preferred,quiet=false){
  if(!actor)return;
  const turn=++listTurn,uid=actor,generation=epoch;
@@ -111,8 +119,7 @@ async function loadList(preferred,quiet=false){
  const current=()=>turn===listTurn&&uid===actor&&generation===epoch;
  try{
   const rows=await listGraphs(client);if(!current())return;
-  const old=preferred||select.value;select.replaceChildren(...graphOptions(rows));
-  if(rows.some(r=>r.id===old))select.value=old;
+  renderList(rows,preferred||select.value);
   if(!quiet)msg(rows.length?'Графууд зөвхөн таны бүртгэлд харагдана.':'Таны санд граф алга. Нэр өгөөд одоо зурж буй графаа хадгалах боломжтой.');
  }catch(e){if(current())msg(quiet?status.textContent+' Жагсаалтыг шинэчилж чадсангүй: '+e.message:e.message);}
  finally{if(current()){listing=false;updateControls();}}
@@ -160,10 +167,12 @@ async function store(kind,fromDialog=false){
   mode='account';record=row;savedVersion=edited;
   if(fromDialog||name.value.trim()===providedName)name.value=row.name;
   if(fromDialog)saveDialog.close();
+  renderList([{id:row.id,name:row.name},...listedRows.filter(r=>r.id!==row.id)],row.id);
   updateStorage();msg('«'+row.name+'» граф хадгалагдлаа.');void loadList(row.id,true);
  }catch(e){if(current(turn)){
   msg(e.message);
   if(fromDialog)newStatus.textContent=e.message;
+  if(e.code==='GRAPH_NAME_TAKEN')nameError=true;
   if(nameError)(fromDialog?newName:name).setAttribute('aria-invalid','true');
  }}
  finally{if(current(turn)){
@@ -185,6 +194,52 @@ newCancel.onclick=()=>{if(!job)saveDialog.close();};
 saveDialog.oncancel=event=>{if(job)event.preventDefault();};
 $('gs-save-as-form').onsubmit=event=>{event.preventDefault();if(record&&saveDialog.open)void store('new',true);};
 name.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();void store(record?'update':'new');}});
+// Rename the selected library entry, not necessarily the open document. Keep the
+// revision captured for this operation: fetching the latest revision of the
+// *open* graph here would let a subsequent Save overwrite remote canvas edits.
+rename.onclick=async()=>{
+ const id=select.value;if(!id||renameDialog.open)return;
+ const turn=begin('rename-prepare');if(!turn)return;
+ try{
+  const target=record?.id===id?record:await getGraph(client,id);
+  if(!current(turn))return;
+  renameTarget=target;renameName.value=target.name;renameName.removeAttribute('aria-invalid');
+  renameStatus.textContent='';renameDialog.showModal();
+ }catch(e){if(current(turn))msg(e.message);}
+ finally{if(current(turn)){finish(turn);if(renameDialog.open){renameName.focus();renameName.select();}}}
+};
+renameName.oninput=()=>{renameStatus.textContent='';renameName.removeAttribute('aria-invalid');};
+renameCancel.onclick=()=>{if(!job){renameTarget=null;renameDialog.close();rename.focus();}};
+renameDialog.oncancel=event=>{if(job)event.preventDefault();else renameTarget=null;};
+$('gs-rename-form').onsubmit=async event=>{
+ event.preventDefault();
+ const target=renameTarget;
+ if(!target||!renameDialog.open)return;
+ const turn=begin('rename');if(!turn)return;
+ let badName=false;
+ try{
+  let title;try{title=graphName(renameName.value);}catch(e){badName=true;throw e;}
+  if(title===target.name){renameDialog.close();renameTarget=null;msg('Графын нэр өөрчлөгдсөнгүй.');return;}
+  renameStatus.textContent='Нэрийг өөрчилж байна…';
+  const row=await renameGraph(client,{id:target.id,revision:target.revision,name:title});
+  if(!current(turn))return;
+  if(record?.id===row.id){
+   if(name.value.trim()===record.name)name.value=row.name; // preserve unrelated draft title changes
+   record=row;updateStorage(); // don't reset savedVersion, canvas, or undo history
+  }
+  // Preserve the committed title even when the independent list refresh fails.
+  renderList(listedRows.map(r=>r.id===row.id?{id:row.id,name:row.name}:r),row.id);
+  renameTarget=null;renameDialog.close();msg('Графын нэрийг өөрчиллөө.');void loadList(row.id,true);
+ }catch(e){if(current(turn)){
+  badName=badName||e.code==='GRAPH_NAME_TAKEN';
+  if(badName)renameName.setAttribute('aria-invalid','true');
+  renameStatus.textContent=e.message;msg(e.message);
+ }}finally{if(current(turn)){
+  finish(turn);
+  if(badName)renameName.focus();
+  else if(!renameDialog.open)(rename.disabled?libraryToggle:rename).focus({preventScroll:true});
+ }}
+};
 remove.onclick=async()=>{
  if(!actor||job||!record)return;
  const target=record;
@@ -193,7 +248,7 @@ remove.onclick=async()=>{
  msg('Графыг устгаж байна…');
  try{
   await deleteGraph(client,target);if(!current(turn))return;
-  for(const option of select.options)if(option.value===target.id){option.remove();break;}
+  renderList(listedRows.filter(r=>r.id!==target.id),select.value);
   openLocal();msg('«'+target.name+'» графыг устгалаа.');void loadList(undefined,true);
  }catch(e){if(current(turn))msg(e.message);}
  finally{if(current(turn)){finish(turn);(record?remove:saveNew).focus({preventScroll:true});}}
@@ -275,23 +330,51 @@ $('gs-template-form').onsubmit=event=>{
 };
 const edgeDialog=$('gs-edge-list-dialog'),edgeText=$('gs-edge-list-text'),edgeNote=$('gs-edge-list-feedback');
 const edgeBase=$('gs-edge-list-base'),edgeDirected=$('gs-edge-list-directed'),edgeCustom=$('gs-edge-list-custom'),edgeArtboard=$('gs-edge-list-artboard');
+const edgePreview=$('gs-edge-list-preview'),edgePlaceholder=$('gs-edge-list-preview-empty'),edgeSubmit=$('gs-edge-list-open');
+const edgePrimary=$('gs-edge-list-primary');
 const readEdgeList=()=>parseWeightedEdgeList(edgeText.value,{base:Number(edgeBase.value),directed:edgeDirected.checked,custom:edgeCustom.value,artboard:edgeArtboard.checked});
-let edgeSummaryTimer;
+let edgeSummaryTimer,edgeTrigger=null;
 function updateEdgeSummary(){
  clearTimeout(edgeSummaryTimer);
  if(!edgeDialog.open)return;
- if(!edgeText.value.trim()){edgeNote.textContent='Графыг нээхээс өмнө оролтыг шалгана.';return;}
+ const populated=!!edgeText.value.trim();
+ edgeText.removeAttribute('aria-invalid');
+ edgeSubmit.disabled=!populated;
+ edgePreview.replaceChildren();edgePlaceholder.hidden=false;
+ if(!populated){edgeNote.textContent='Графыг нээхээс өмнө оролтыг шалгана.';return;}
  try{
   const doc=readEdgeList();
+  const count=doc.nodes.length,size=count>40?16:count>16?23:32;
+  // Reuse the actual graph SVG renderer, not an extra editable canvas/session.
+  // Preview sizes only affect display; the saved positions are those parsed here.
+  const preview=renderGraphArtboard({...doc,artboard:{width:600,height:340,fontSize:count>25?14:18},
+   nodes:doc.nodes.map(n=>({...n,size}))},{lang:siteLanguage(),
+    label:siteText('Оролтоор үүсэх граф','Graph created from input')});
+  preview.dataset.siteNoTranslate='';
+  edgePreview.append(preview);edgePlaceholder.hidden=true;
   const notes=doc.nodes.filter(n=>n.annotation).length,weights=doc.edgeStyles?.filter(s=>s.label).length??0;
   edgeNote.textContent=doc.nodes.length+' орой, '+doc.edges.length+' ирмэг'+(notes?' · '+notes+' оройн утга':'')+(weights?' · '+weights+' ирмэгийн жин/шошго':'')+'.';
- }catch(e){edgeNote.textContent=e.message;}
+ }catch(e){edgeText.setAttribute('aria-invalid','true');edgeNote.textContent=e.message;}
 }
-edgeText.addEventListener('input',()=>{clearTimeout(edgeSummaryTimer);edgeSummaryTimer=setTimeout(updateEdgeSummary,180);});
+edgeText.addEventListener('input',()=>{clearTimeout(edgeSummaryTimer);edgeSummaryTimer=setTimeout(updateEdgeSummary,140);});
 for(const option of [edgeBase,edgeDirected,edgeCustom,edgeArtboard])option.addEventListener('change',updateEdgeSummary);
-$('gs-edge-list').onclick=()=>{closeFiles(true);edgeCustom.value='auto';edgeArtboard.checked=false;edgeDialog.showModal();edgeText.focus();updateEdgeSummary();};
+onSiteLanguage(updateEdgeSummary);
+function openEdgeDialog(trigger){
+ if(job||edgeDialog.open)return;
+ edgeTrigger=trigger;closeFiles(trigger===fileToggle);
+ edgeCustom.value='auto';edgeArtboard.checked=false;
+ edgeDialog.showModal();edgeText.focus();updateEdgeSummary();
+}
+$('gs-edge-list').onclick=()=>openEdgeDialog(fileToggle);
+edgePrimary.onclick=()=>openEdgeDialog(edgePrimary);
+edgeDialog.addEventListener('close',()=>{clearTimeout(edgeSummaryTimer);edgeTrigger?.focus({preventScroll:true});edgeTrigger=null;});
+for(const example of edgeDialog.querySelectorAll('[data-edge-example]'))example.addEventListener('click',()=>{
+ edgeText.value=example.closest('figure').querySelector('code').textContent;
+ edgeBase.value='1';edgeDirected.checked=false;edgeCustom.value='auto';
+ updateEdgeSummary();edgeText.focus({preventScroll:true});
+});
 $('gs-edge-list-close').onclick=()=>edgeDialog.close();
-$('gs-edge-list-open').onclick=()=>{
+edgeSubmit.onclick=()=>{
  try{
   clearTimeout(edgeSummaryTimer);
   if(job)throw Error('Өмнөх үйлдэл дуусахыг хүлээнэ үү.');
@@ -304,7 +387,10 @@ $('gs-edge-list-open').onclick=()=>{
    openAccount(doc,null);
   }
   edgeDialog.close();studio.message(doc.nodes.length+' орой, '+doc.edges.length+' ирмэгтэй граф үүсгэлээ.');
- }catch(e){edgeNote.textContent=e.message;}
+ }catch(e){
+  updateEdgeSummary();
+  edgeNote.textContent=e.message;
+ }
 };
 $('gs-import').onclick=()=>{closeFiles(true);file.click();};
 file.onchange=async()=>{
@@ -326,7 +412,7 @@ $('gs-export').onclick=()=>{
  try{
   const doc=studio.value(),blob=new Blob([JSON.stringify(doc,null,2)],{type:'application/json'});
   if(blob.size>100000)throw Error('Графын JSON файл 100KB-ээс ихгүй байна.');
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='graph.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=graphFileName(record?.name);a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   studio.message('Графыг JSON хэлбэрээр татлаа.');
  }catch(e){studio.message(e.message);}
 };
@@ -337,7 +423,8 @@ function authChanged(session){
  if(authKnown&&uid===actor)return;
  if(authKnown&&templateDialog.open)templateDialog.close();
  authKnown=true;const previousDirty=dirty();
- actor=uid;epoch++;job=null;listTurn++;listing=false;select.replaceChildren();
+ actor=uid;epoch++;job=null;listTurn++;listing=false;select.replaceChildren();listedRows=[];renameTarget=null;
+ if(renameDialog.open)renameDialog.close();renameName.value='';renameStatus.textContent='';
  if(saveDialog.open)saveDialog.close();newName.value='';newStatus.textContent='';
  if(mode==='account')openLocal();else{name.value='';name.removeAttribute('aria-invalid');}
  updateControls();

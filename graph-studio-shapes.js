@@ -1,19 +1,23 @@
-import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=129';
+import {dataInspector,dataNames} from './graph-studio-data.js?v=134';
+import {isDataShape} from './graph-data-shapes.js?v=134';
+import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=134';
 
-export const shapeNames={line:'Шугам',brace:'Муруй хаалт',rect:'Тэгш өнцөгт',text:'Текст'};
+import {pathInspector} from './graph-studio-pen.js?v=134';
+export const shapeNames={path:'Вектор зам',ellipse:'Зууван',triangle:'Гурвалжин',line:'Шугам',brace:'Муруй хаалт',rect:'Тэгш өнцөгт',text:'Текст',...dataNames};
 export const isShapeTool=mode=>Object.hasOwn(shapeNames,mode);
 const NS='http://www.w3.org/2000/svg';
 const shapeTitle=(shape,i)=>shapeNames[shape.type]+' '+(i+1)+(shape.text?' · '+[...shape.text].slice(0,32).join(''):'');
 export {shapeTitle};
 
-function hitArea(element,type){
+function hitArea(element,type,closed){
   if(type==='text')return;
   const hit=element.firstElementChild.cloneNode(false);hit.setAttribute('class','gs-shape-hit');
   for(const name of ['stroke-dasharray','vector-effect','stroke','fill'])hit.removeAttribute(name);
   hit.removeAttribute('style');hit.setAttribute('stroke','transparent');hit.setAttribute('stroke-width','18');
   hit.setAttribute('vector-effect','non-scaling-stroke');
-  hit.setAttribute('fill',type==='rect'?'transparent':'none');
-  hit.setAttribute('pointer-events',type==='rect'?'all':'stroke');
+  const interior=type==='rect'||isDataShape(type)||(type==='path'&&closed);
+  hit.setAttribute('fill',interior?'transparent':'none');
+  hit.setAttribute('pointer-events',interior?'all':'stroke');
   element.prepend(hit);
 }
 
@@ -22,7 +26,7 @@ export function studioShapeLayers(shapes,frame,selected,preview,zoom,defaultColo
   shapes.forEach((shape,i)=>{
     const item=shapeElement(shape,frame,defaultColor);
     item.setAttribute('data-shape',i);
-    hitArea(item,shape.type);
+    hitArea(item,shape.type,shape.closed);
     if(i===selected){item.classList.add('gs-shape-active');
       if(shape.type==='text'){
         // A compact marker under the text makes its anchor visible without
@@ -31,11 +35,17 @@ export function studioShapeLayers(shapes,frame,selected,preview,zoom,defaultColo
         pin.setAttribute('cx',frame.x+shape.x*frame.w/100); pin.setAttribute('cy',frame.y+shape.y*frame.h/100+11/zoom);
         pin.setAttribute('r',2/zoom);pin.setAttribute('class','gs-text-anchor');handles.append(pin);
       }
-      for(const {key,x,y} of shapeHandles(shape)){
+      for(const {key,x,y,anchor,tangent} of shapeHandles(shape)){
+        if(tangent){
+          const guide=document.createElementNS(NS,'line');
+          for(const [attr,v] of Object.entries({x1:frame.x+anchor.x*frame.w/100,y1:frame.y+anchor.y*frame.h/100,x2:frame.x+x*frame.w/100,y2:frame.y+y*frame.h/100,
+            style:'stroke:var(--gs-accent);stroke-width:1;pointer-events:none', 'vector-effect':'non-scaling-stroke'}))guide.setAttribute(attr,v);
+          handles.append(guide);
+        }
         const knob=document.createElementNS(NS,'circle');
         knob.setAttribute('data-shape',i);knob.setAttribute('data-shape-handle',key);
         knob.setAttribute('cx',frame.x+x*frame.w/100);knob.setAttribute('cy',frame.y+y*frame.h/100);
-        knob.setAttribute('r',7/zoom);knob.setAttribute('class','gs-shape-handle');
+        knob.setAttribute('r',(tangent?4:shape.type==='path'?5:7)/zoom);knob.setAttribute('class','gs-shape-handle');
         knob.setAttribute('vector-effect','non-scaling-stroke');handles.append(knob);
       }
     }
@@ -49,14 +59,17 @@ export function studioShapeLayers(shapes,frame,selected,preview,zoom,defaultColo
 }
 
 const endpoints=[['x1','Эхлэл X'],['y1','Эхлэл Y'],['x2','Төгсгөл X'],['y2','Төгсгөл Y']];
+const boxFields=[['x','X'],['y','Y'],['w','Өргөн'],['h','Өндөр']];
 const fields={
+  path:[],
+  pie:boxFields,bar:boxFields,table:boxFields,
   line:endpoints,
   brace:[...endpoints,['depth','Хаалтын гүн (px)',1,30,5]],
   rect:[['x','X'],['y','Y'],['w','Өргөн'],['h','Өндөр'],['radius','Булангийн радиус (%)',0,50,0]],
   text:[['x','X'],['y','Y'],['size','Бичгийн хэмжээ (px)',8,36,14]]
 };
 
-export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,remove,more=()=>ins}){
+export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,remove,more=()=>ins,anchor=0,replace}){
   ins.append(tag('h3','',shapeTitle(shape,i)));
   const inputs=[];
   function validChange(key,val,input){
@@ -70,7 +83,7 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     const sync=()=>{input.value=read()[key]??fallback??'';};
     const updateBounds=()=>{
       const s=read();
-      if(s.type!=='rect')return;
+      if(s.type!=='rect'&&!isDataShape(s.type))return;
       if(key==='x')input.max=Math.round((100-s.w)*100)/100;
       if(key==='y')input.max=Math.round((100-s.h)*100)/100;
       if(key==='w'){input.min=1;input.max=Math.round((100-s.x)*100)/100;}
@@ -90,10 +103,11 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     input.value=value;input.onchange=()=>validChange(key,input.value,input);label.append(input);parent.append(label);
   }
   const numeric=tag('div','gs-coordinates');fields[shape.type].filter(([key])=>key!=='radius'&&key!=='depth').forEach(args=>num(numeric,...args));ins.append(numeric);
+  if(shape.type==='path')inputs.push(pathInspector(ins,shape,{tag,button,change,read},anchor));
   if(shape.type==='rect'||shape.type==='text'){
     const label=tag('label','gs-field','Дүрсний текст'),input=tag('input');input.maxLength=100;input.value=shape.text??'';
     input.onchange=()=>{validChange('text',input.value,input);input.value=read().text??'';};
-    label.append(input);ins.append(label);
+    label.append(input);ins.append(label,tag('small','gs-muted','Томьёогоо $…$ дотор бичээрэй. Жишээ: $x^2$.'));
     color('Бичгийн өнгө',shape.textColor,'#dae5ee',(value)=>change('textColor',value));
     if(shape.type==='text'){
       const label=tag('label','gs-switch'),input=tag('input');input.type='checkbox';input.checked=!!shape.italic;
@@ -101,14 +115,31 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
       label.append(input,tag('span','','Налуу бичвэр'));ins.append(label);
     }
   }
-  if(shape.type!=='text'){
-    color('Зураасны өнгө',shape.stroke,'#bacddf',value=>change('stroke',value));
-    if(shape.type==='rect')color('Дүүргэлтийн өнгө',shape.fill,'#375a84',value=>change('fill',value));
+  if(isDataShape(shape.type)) dataInspector(ins,{tag,button,read,replace,say});
+  else if(shape.type!=='text'){
+    function paintControl(key,title,noneTitle,fallback){
+      const label=tag('label','gs-switch'),check=tag('input'),row=tag('div','gs-paint-choice');
+      const isNone=v=>v==='none'||(v===undefined&&key==='fill');
+      check.type='checkbox';check.checked=isNone(read()[key]);label.append(check,tag('span','',noneTitle));ins.append(label,row);
+      let previous=check.checked?undefined:read()[key];
+      color(title,previous,fallback,value=>{previous=value;check.checked=isNone(value);change(key,value);},row);
+      check.onchange=()=>{
+        if(check.checked&&!isNone(read()[key]))previous=read()[key];
+        change(key,check.checked?'none':previous??(key==='fill'?fallback:undefined),check);
+        if(!check.checked){
+          const shade=previous??fallback;
+          const swatch=row.querySelector('input[type=color]'),hex=row.querySelector('input[type=text]');
+          swatch.value=hex.value=shade;
+        }
+      };
+    }
+    paintControl('stroke','Зураасны өнгө','Хүрээгүй','#bacddf');
+    if(shape.type==='rect'||shape.type==='path')paintControl('fill','Дүүргэлтийн өнгө','Дүүргэлтгүй','#375a84');
     const advanced=more();
     for(const args of fields[shape.type].filter(([key])=>key==='radius'||key==='depth'))num(advanced,...args);
     num(advanced,'width','Зураасны зузаан (px)',1,12,2);
     if(shape.type!=='brace')choice('dash','Зураасны хэлбэр',[['solid','Үргэлжилсэн'],['dash','Тасархай'],['dot','Цэгэн']],shape.dash??'solid',advanced);
-    if(shape.type==='rect')advanced.append(tag('small','gs-muted','Дүүргэлтийн өнгийг ↺ товчоор арилгана. Булангийн радиус нь богино талын хувиар хэмжигдэнэ.'));
+    if(shape.type==='rect')advanced.append(tag('small','gs-muted','Булангийн радиус нь богино талын хувиар хэмжигдэнэ.'));
     else if(shape.type==='line')choice('arrow','Шугамын сум',[['none','Сумгүй'],['end','Төгсгөлд'],['both','Хоёр үзүүрт']],shape.arrow??'none',advanced);
   }
   const actions=tag('div','gs-tools gs-shape-actions');

@@ -51,7 +51,7 @@ test('opt-in bounds, enums, strict field types and unknown artboard keys are enf
   for(const obj of [null,[],{},'800×600',{width:240,height:159},{width:1601,height:160},{width:500.5,height:200},
     {...artboard,font:'url(bad)'},{...artboard,fontSize:.8},{...artboard,fontSize:'16'},{...artboard,html:'bad'}])
     assert.throws(()=>validateArtboardStyle({...g,artboard:obj}));
-  for(const attrs of [{form:'rect'},{size:7.9},{size:201},{size:'36'}])assert.throws(()=>validateArtboardStyle({...g,nodes:[attrs]}));
+  for(const attrs of [{form:'star'},{size:7.9},{size:201},{size:'36'}])assert.throws(()=>validateArtboardStyle({...g,nodes:[attrs]}));
   for(const attrs of [{arrowhead:'<>bad'},{width:12.1},{width:'2'},{width:Infinity}])assert.throws(()=>validateArtboardStyle({...g,edgeStyles:[attrs]}));
   for(const [width,height] of [[240,160],[1600,1200]])assert.equal(validateArtboardStyle({artboard:{width,height}}),true);
 });

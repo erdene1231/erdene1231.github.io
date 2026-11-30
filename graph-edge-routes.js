@@ -1,3 +1,4 @@
+import {nodeBoundary} from './graph-node-geometry.js?v=134';
 // Unset styles inherit the graph-wide setting used by legacy documents.
 export const edgeModes=Object.freeze({
   forward:{label:'Нэг чиглэлтэй (→)',symbol:'→',start:false,end:true},
@@ -20,7 +21,7 @@ export function edgeRoutes(graph,pts) {
   return graph.edges.map(([from,to],i)=>{
     const u=indexOf.get(from),v=indexOf.get(to),a=pts[u],b=pts[v],list=groups.get(keys[i]),rank=list.indexOf(i);
     if (u===v) {
-      const ry=a.ry||18, r=a.rx+14+10*rank, span=a.rx*.6,side=a.y>75?-1:1,sy=a.y+side*(ry+2),cy=sy+side*(28+10*rank);
+      const ry=a.ry||18, r=a.rx+14+10*rank, span=a.rx*.6,side=a.y>75?-1:1,dy=a.precise?(a.boxed?(a.corner>0&&span>a.rx-a.corner?ry-a.corner+Math.sqrt(Math.max(0,a.corner**2-(span-a.rx+a.corner)**2)):ry):ry*.8):(ry+2),sy=a.y+side*dy,cy=sy+side*(28+10*rank);
       return {d:`M ${a.x-span} ${sy} C ${a.x-r} ${cy} ${a.x+r} ${cy} ${a.x+span} ${sy}`,
         x:a.x,y:(sy+3*cy)/4,startTip:{x:a.x-span,y:sy},startAngle:Math.atan2(sy-cy,r-span),tip:{x:a.x+span,y:sy},angle:Math.atan2(sy-cy,span-r)};
     }
@@ -28,6 +29,7 @@ export function edgeRoutes(graph,pts) {
     const offset=(rank-(list.length-1)/2)*32*(u<v?1:-1);
     const cx=(a.x+b.x)/2-offset*dy/len,cy=(a.y+b.y)/2+offset*dx/len;
     const boundary=(p,qx,qy)=>{const xx=qx-p.x,yy=qy-p.y;
+      if(p.precise)return nodeBoundary(p,xx,yy);
       const ry=p.ry||18;
       const scale=(p.boxed?Math.max(Math.abs(xx)/(p.rx+3),Math.abs(yy)/(ry+3)):Math.hypot(xx/p.rx,yy/ry))||1;
       return {x:p.x+xx/scale,y:p.y+yy/scale};};

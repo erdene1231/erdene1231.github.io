@@ -2,7 +2,7 @@ import {maxGraphNodes} from './graph-limits.js?v=130';
 import {validateSegmentTree} from './tutorial-segment-tree.js?v=128';
 import {validateQuiz,createQuiz} from './tutorial-quiz.js?v=95';
 import {validateGridPresentation} from './tutorial-grid.js?v=62';
-import {validateGraphStyle} from './tutorial-graph.js?v=132';
+import {validateGraphStyle} from './tutorial-graph.js?v=134';
 // Typed content, never arbitrary HTML. Old block shapes stay valid.
 export const BLOCK_TYPES=['p','rich','heading','code','math','list','ordered','checklist','table','links','quote','callout','note','divider','image','diagram','problem','tutorial','quiz'];
 export const MARKS=['bold','italic','underline','strike','code'];
@@ -38,6 +38,8 @@ export function validateExtendedBlock(b){
  if(b.type==='diagram'){
   validateSegmentTree(b);
   validateGridPresentation(b);
+  if(Object.hasOwn(b,'connectors')&&!['graph','tree'].includes(b.kind))throw Error('Дүрс хоорондын холбоосын тохиргоо буруу.');
+  if(Object.hasOwn(b,'groups')&&!['graph','tree'].includes(b.kind))throw Error('Объектын бүлэг зөвхөн граф, модонд хамаарна.');
   if(Object.hasOwn(b,'artboard')&&!['graph','tree'].includes(b.kind))throw Error('Самбарын хэмжээ зөвхөн граф, модонд хамаарна.');
   if(!['array','graph','tree','dp'].includes(b.kind))throw new Error('Diagram төрөл буруу.');if(b.caption!==undefined&&String(b.caption).length>2000)throw new Error('Diagram тайлбар хэт урт.');
   if(['array','dp'].includes(b.kind)){if(!Array.isArray(b.rows)||!b.rows.length||b.rows.length>20)throw new Error('Diagram 1–20 мөртэй байна.');for(const row of b.rows){if(!Array.isArray(row)||!row.length||row.length>30)throw new Error('Diagram мөр 1–30 нүдтэй байна.');for(const value of row)text(value,500);}}

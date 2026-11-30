@@ -22,6 +22,9 @@ sdk = """
 let user={id:'user-A',email:'author@example.invalid'},listen;
 const key=()=> 'fixture-cloud-'+user?.id;
 const rows=(owner=key())=>JSON.parse(localStorage.getItem(owner)??'[]');
+const norm=s=>s.trim().toLowerCase();
+const taken=(all,id,title)=>all.some(r=>r.id!==id&&norm(r.name)===norm(title));
+const collision={error:{code:'23505',message:'GRAPH_NAME_TAKEN'}};
 window.graphWrites=[];
 window.fixtureAuth=id=>{user=id?{id,email:'author@example.invalid'}:null;listen?.('SIGNED_IN',user?{user}:null);};
 export function createClient(){return {
@@ -46,8 +49,19 @@ export function createClient(){return {
     graphWrites.push({name,args,owner});
     if(args.p_id&&!old)return {error:{code:'P0002'}};
     if(old&&old.revision!==args.p_revision)return {error:{code:'40001'}};
+    if((!old||norm(old.name)!==norm(args.p_name))&&taken(all,args.p_id,args.p_name))return collision;
     const row={id:old?.id??crypto.randomUUID(),name:args.p_name,document:args.p_document,revision:(old?.revision??0)+1};
     localStorage.setItem(owner,JSON.stringify([row,...all.filter(r=>r.id!==row.id)]));return {data:row};
+   }
+   if(name==='rename_my_studio_graph'){
+    const owner=key();graphWrites.push({name,args,owner});
+    if(window.delayRename)await new Promise(resolve=>window.finishRename=resolve);
+    const all=rows(owner),old=all.find(r=>r.id===args.p_id);
+    if(!old)return {error:{code:'P0002'}};
+    if(old.revision!==args.p_revision)return {error:{code:'40001'}};
+    if(norm(old.name)!==norm(args.p_name)&&taken(all,args.p_id,args.p_name))return collision;
+    old.name=args.p_name;old.revision++;
+    localStorage.setItem(owner,JSON.stringify(all));return {data:old};
    }
    if(name==='delete_my_studio_graph'){
     const owner=key();graphWrites.push({name,args,owner});
@@ -61,6 +75,74 @@ export function createClient(){return {
  }
 };}
 """
+
+def check_library_names(g):
+    """A separate account has its own namespace; selected and open need not match."""
+    g.evaluate('window.delayOpen=false')
+    select=g.locator('#gs-saved-graphs'); rename=g.locator('#gs-rename-graph')
+    name=g.locator('#gs-graph-name'); save=g.locator('#gs-save-graph')
+    new=g.locator('#gs-save-new-graph'); save_as=g.locator('#gs-save-as-name')
+    dialog=g.locator('#gs-rename-dialog'); title=dialog.get_by_role('textbox')
+    feedback=dialog.get_by_role('status'); status=g.locator('#gs-account-status')
+    def rename_to(text):
+        rename.click();expect(title).to_be_focused();title.fill(text);title.press('Enter')
+    def wait_selected(text):
+        expect(select.locator('option:checked')).to_have_text(text);expect(rename).to_be_enabled()
+    def row(id):
+        return g.evaluate("id=>JSON.parse(localStorage.getItem('fixture-cloud-user-B')).find(r=>r.id===id)",id)
+    expect(rename).to_be_disabled()
+    name.fill('Alpha');new.click();wait_selected('Alpha');a=select.input_value()
+    new.click();save_as.fill('Beta');save_as.press('Enter');wait_selected('Beta');b=select.input_value()
+    assert a!=b
+    # An unselected document is renamed in the library without switching the open canvas.
+    original_a=row(a)['document'];original_b=row(b)['document']
+    g.locator('.gs-canvas [data-node="0"]').click()
+    g.get_by_label('Оройн текст',exact=True).fill('Uncommitted label');name.fill('Uncommitted name')
+    select.select_option(a);rename_to(' bETA ')
+    expect(feedback).to_contain_text('өөр нэр');expect(title).to_have_attribute('aria-invalid','true')
+    expect(title).to_be_focused();assert row(a)['name']=='Alpha'
+    title.fill('Euler');title.press('Enter');expect(dialog).to_be_hidden();wait_selected('Euler')
+    assert row(a)['revision']==2 and row(a)['document']==original_a
+    expect(name).to_have_value('Uncommitted name')
+    expect(g.locator('.gs-canvas [data-node="0"] title')).to_have_text('Uncommitted label')
+    # Renaming the open item must advance its revision without saving the edited title/canvas.
+    select.select_option(b);rename_to('bETA');expect(dialog).to_be_hidden();wait_selected('bETA')
+    assert row(b)['revision']==2 and row(b)['document']==original_b
+    assert g.evaluate("Object.keys(graphWrites.at(-1).args).sort().join(',')==='p_id,p_name,p_revision'")
+    expect(name).to_have_value('Uncommitted name');expect(g.locator('#gs-storage')).to_have_attribute('data-state','pending')
+    g.locator('#gs-file-menu-toggle').click()
+    with g.expect_download() as dl:g.locator('#gs-export').click()
+    assert dl.value.suggested_filename=='bETA.json'
+    # Server-side collisions surface for Save and Save as; do not change either graph.
+    name.fill(' EULER ');save.click();expect(status).to_contain_text('өөр нэр')
+    expect(name).to_have_attribute('aria-invalid','true');expect(name).to_be_focused()
+    new.click();save_as.fill('eUlEr');save_as.press('Enter')
+    expect(g.locator('#gs-save-as-feedback')).to_contain_text('өөр нэр')
+    expect(save_as).to_have_attribute('aria-invalid','true');g.locator('#gs-save-as-cancel').click()
+    assert row(b)['revision']==2 and row(a)['revision']==2
+    name.fill('Final');save.click();wait_selected('Final')
+    assert row(b)['revision']==3 and row(b)['document']['nodes'][0]['label']=='Uncommitted label'
+    # Stale CAS while the dialog is open must not rewrite either revision or the canvas.
+    g.locator('[data-site-language-control] select').select_option('en')
+    expect(rename).to_have_text('Rename')
+    rename.click();expect(dialog).to_have_accessible_name('Rename graph')
+    g.evaluate("""id=>{const key='fixture-cloud-user-B',all=JSON.parse(localStorage.getItem(key));
+        all.find(r=>r.id===id).revision++;localStorage.setItem(key,JSON.stringify(all));}""",b)
+    title.fill('Stale');title.press('Enter')
+    expect(feedback).to_contain_text('changed elsewhere');assert row(b)['name']=='Final'
+    g.locator('#gs-rename-cancel').click();g.locator('#gs-open-graph').click()
+    expect(status).to_contain_text('Final')
+    # Duplicate errors translate even when received after switching UI language.
+    rename_to(' euler ');expect(feedback).to_contain_text('Choose a different name.')
+    title.fill('Final III');g.evaluate('window.delayRename=true');title.press('Enter')
+    g.wait_for_function('typeof finishRename==="function"')
+    g.evaluate("fixtureAuth('user-C')");expect(dialog).to_be_hidden();expect(select.locator('option')).to_have_count(0)
+    g.evaluate('finishRename()')
+    g.wait_for_function("JSON.parse(localStorage.getItem('fixture-cloud-user-B')).some(r=>r.name==='Final III')")
+    expect(status).not_to_contain_text('Graph renamed.')
+    name.fill('Euler');new.click();wait_selected('Euler')
+    g.locator('[data-site-language-control] select').select_option('mn')
+
 
 def run():
     with sync_playwright() as pw:
@@ -243,6 +325,7 @@ def run():
         graph.evaluate('finishOpen()')
         expect(graph.locator('.gs-canvas [data-node="0"] title')).to_have_text('0')
         expect(graph.locator('#gs-saved-graphs option')).to_have_count(0)
+        check_library_names(graph)
         graph.evaluate('window.missingRpc=true')
         graph.locator('#gs-refresh-graphs').click()
         expect(graph.locator('#gs-account-status')).to_contain_text('хараахан идэвхжээгүй')
@@ -253,7 +336,8 @@ def run():
         expect(remove).to_be_hidden()
         assert not errors, errors
         browser.close()
-    print('PASS: native first save, update and save-as, cancel/current/stale deletion, cross-account races, isolated tutorial snapshot, unavailable/guest, mobile')
+    print('PASS: native first save, update and save-as, cancel/current/stale deletion, per-owner duplicate names, metadata-only rename, cross-account races, isolated tutorial snapshot, unavailable/guest, mobile')
 
-try: run()
-finally: server.shutdown()
+if __name__=='__main__':
+    try: run()
+    finally: server.shutdown()

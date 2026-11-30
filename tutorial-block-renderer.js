@@ -1,12 +1,15 @@
-import {renderGraphArtboard} from './graph-artboard.js?v=131';
+import {renderConnectors,isVertexEndpoint,connectorVisible,describeConnector} from './graph-connectors.js?v=134';
+import {isDataShape,dataDescription} from './graph-data-shapes.js?v=134';
+import {styleResponsiveReaderNode} from './graph-node-geometry.js?v=134';
+import {renderGraphArtboard} from './graph-artboard.js?v=134';
 import {renderSegmentTree} from './tutorial-segment-tree.js?v=128';
-import {shapeElement} from './graph-shapes.js?v=129';
-import {edgeMode} from './graph-edge-routes.js?v=103';
+import {shapeElement} from './graph-shapes.js?v=134';
+import {edgeMode} from './graph-edge-routes.js?v=134';
 import {renderQuiz} from './tutorial-quiz.js?v=95';
 import {renderGridRows,prepareGridTable} from './tutorial-grid.js?v=62';
-import {positionGraphLabels,positionGraphArrows} from './tutorial-graph.js?v=132';
-import {safeLink,validateExtendedBlock} from './tutorial-blocks.js?v=132';
-import {tutorialImageUrl} from './tutorial-media.js?v=132';
+import {positionGraphLabels,positionGraphArrows} from './tutorial-graph.js?v=134';
+import {safeLink,validateExtendedBlock} from './tutorial-blocks.js?v=134';
+import {tutorialImageUrl} from './tutorial-media.js?v=134';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 export function appendInline(parent,content){
  for(const run of content||[]){let e=document.createTextNode(run.text);for(const mark of run.marks||[]){const tag={bold:'strong',italic:'em',underline:'u',strike:'s',code:'code'}[mark];if(tag){const wrap=node(tag);wrap.append(e);e=wrap;}}
@@ -38,21 +41,42 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
   if(b.segmentTree){figure.classList.add('segment-tree-figure');figure.append(renderSegmentTree(b,lang));}
   else if(b.artboard){figure.classList.add('tutorial-artboard');figure.append(renderGraphArtboard(b,{lang,label:b.caption}));}
   else if(['array','dp'].includes(b.kind)){const wrap=node('div',undefined,'diagram-grid-wrap'),table=node('table',undefined,'diagram-grid');prepareGridTable(table,b);renderGridRows(table,b);wrap.append(table);figure.append(wrap);}
-  else {const labels=[],arrows=[],canvas=node('div',undefined,'diagram-graph'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 600 320');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');const positions=new Map(),fullDomain=!!b.shapes?.length||b.nodes.some(n=>[n.x,n.y].some(v=>v<5||v>95)),display=v=>fullDomain?10+v*.8:v;
-    if(!b.shapesOnly){b.nodes.forEach((n,i)=>{const angle=2*Math.PI*i/b.nodes.length-Math.PI/2;positions.set(n.id,{x:display(n.x??50+38*Math.cos(angle)),y:display(n.y??50+35*Math.sin(angle))});});for(const[index,[a,z]]of b.edges.entries()){const p=positions.get(a),q=positions.get(z),line=document.createElementNS('http://www.w3.org/2000/svg','line');line.dataset.graphEdge='';line.setAttribute('x1',p.x*6);line.setAttribute('y1',p.y*3.2);line.setAttribute('x2',q.x*6);line.setAttribute('y2',q.y*3.2);const style=b.edgeStyles?.[index]||{};if(style.color)line.style.stroke=style.color;const {start,end}=edgeMode(b,index),makeArrow=(side)=>{const arrow=document.createElementNS(svg.namespaceURI,'polygon');arrow.classList.add('graph-arrow');arrow.dataset.arrowEnd=side;arrow.style.fill=style.color||'var(--muted)';svg.append(arrow);return arrow;};arrows.push({line,startArrow:start?makeArrow('start'):null,arrow:end?makeArrow('end'):null,from:a,to:z});svg.append(line);if(style.label){const text=node('span',style.label,'graph-edge-label');text.style.color=style.color||'var(--ink)';canvas.append(text);labels.push({element:text,x:(p.x+q.x)/2,y:(p.y+q.y)/2,dx:style.labelDx||0,dy:style.labelDy??-8});}}canvas.append(svg);for(const n of b.nodes){const p=positions.get(n.id),item=node('span',n.label,'diagram-node'+(high.has(n.id)?' highlight':''));if(n.color)item.style.background=n.color;if(n.textColor)item.style.color=n.textColor;item.dataset.nodeId=n.id;item.style.left=p.x+'%';item.style.top=p.y+'%';canvas.append(item);if(n.annotation){const annotation=node('span',n.annotation,'graph-annotation');annotation.style.left=p.x+'%';annotation.style.top=p.y+'%';annotation.style.transform='translate(calc(-50% + '+(n.annotationDx||0)+'px),calc(-50% + '+(n.annotationDy??-35)+'px))';if(n.annotationColor)annotation.style.color=n.annotationColor;canvas.append(annotation);labels.push({element:annotation,x:p.x,y:p.y,dx:n.annotationDx||0,dy:n.annotationDy??-35});}}}else canvas.append(svg);figure.append(canvas);const description=node('ul',undefined,'graph-accessible-summary');if(!b.shapesOnly)for(const[i,[a,z]]of b.edges.entries()){const from=b.nodes.find(n=>n.id===a),to=b.nodes.find(n=>n.id===z),label=b.edgeStyles?.[i]?.label;description.append(node('li',from.label+(' '+edgeMode(b,i).symbol+' ')+to.label+(label?' : '+label:'')));}for(const shape of b.shapes||[])if(shape.text)description.append(node('li',shape.text));
+  else {const labels=[],arrows=[],canvas=node('div',undefined,'diagram-graph'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 600 320');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');const positions=new Map(),vertexElements=new Map(),fullDomain=!!b.shapes?.length||b.nodes.some(n=>[n.x,n.y].some(v=>v<5||v>95)),display=v=>fullDomain?10+v*.8:v;
+    if(!b.shapesOnly){b.nodes.forEach((n,i)=>{const angle=2*Math.PI*i/b.nodes.length-Math.PI/2;positions.set(n.id,{x:display(n.x??50+38*Math.cos(angle)),y:display(n.y??50+35*Math.sin(angle))});});for(const[index,[a,z]]of b.edges.entries()){const p=positions.get(a),q=positions.get(z),line=document.createElementNS('http://www.w3.org/2000/svg','line');line.dataset.graphEdge='';line.setAttribute('x1',p.x*6);line.setAttribute('y1',p.y*3.2);line.setAttribute('x2',q.x*6);line.setAttribute('y2',q.y*3.2);const style=b.edgeStyles?.[index]||{};if(style.color)line.style.stroke=style.color;if(style.width!==undefined)line.style.strokeWidth=style.width+'px';const {start,end}=edgeMode(b,index),makeArrow=(side)=>{const open=style.arrowhead==='open',arrow=document.createElementNS(svg.namespaceURI,open?'polyline':'polygon');arrow.classList.add('graph-arrow');arrow.dataset.arrowEnd=side;arrow.style.fill=open?'none':style.color||'var(--muted)';if(open){arrow.style.stroke=style.color||'var(--muted)';arrow.style.strokeWidth=(style.width??1.5)+'px';arrow.style.strokeLinejoin='round';arrow.setAttribute('vector-effect','non-scaling-stroke');}svg.append(arrow);return arrow;};arrows.push({line,startArrow:start?makeArrow('start'):null,arrow:end?makeArrow('end'):null,from:a,to:z,arrowSize:style.arrowSize});svg.append(line);if(style.label){const text=node('span',style.label,'graph-edge-label');text.style.color=style.color||'var(--ink)';canvas.append(text);labels.push({element:text,x:(p.x+q.x)/2,y:(p.y+q.y)/2,dx:style.labelDx||0,dy:style.labelDy??-8});}}canvas.append(svg);for(const n of b.nodes){const p=positions.get(n.id),item=node('span',n.label,'diagram-node'+(high.has(n.id)?' highlight':''));if(n.color)item.style.background=n.color;if(n.textColor)item.style.color=n.textColor;item.dataset.nodeId=n.id;styleResponsiveReaderNode(item,n);vertexElements.set(n.id,item);item.style.left=p.x+'%';item.style.top=p.y+'%';canvas.append(item);if(n.annotation){const annotation=node('span',n.annotation,'graph-annotation');annotation.style.left=p.x+'%';annotation.style.top=p.y+'%';annotation.style.transform='translate(calc(-50% + '+(n.annotationDx||0)+'px),calc(-50% + '+(n.annotationDy??-35)+'px))';if(n.annotationColor)annotation.style.color=n.annotationColor;canvas.append(annotation);labels.push({element:annotation,x:p.x,y:p.y,dx:n.annotationDx||0,dy:n.annotationDy??-35});}}}else canvas.append(svg);figure.append(canvas);const description=node('ul',undefined,'graph-accessible-summary');if(!b.shapesOnly)for(const[i,[a,z]]of b.edges.entries()){const from=b.nodes.find(n=>n.id===a),to=b.nodes.find(n=>n.id===z),label=b.edgeStyles?.[i]?.label;description.append(node('li',from.label+(' '+edgeMode(b,i).symbol+' ')+to.label+(label?' : '+label:'')));}for(const shape of b.shapes||[]){const value=isDataShape(shape.type)?dataDescription(shape):shape.text;if(value)description.append(node('li',value));}
+    const shown=(b.connectors??[]).filter(c=>connectorVisible(b,c));
+    for(const c of shown)description.append(node('li',describeConnector(b,c,lang)));
     figure.append(description);
     const shapeLayer=b.shapes?.length?document.createElementNS(svg.namespaceURI,'g'):null;
     if(shapeLayer){shapeLayer.setAttribute('class','graph-shape-overlay');svg.prepend(shapeLayer);}
-    let previousW=0,previousH=0;
+    let previousW=0,previousH=0,previousPorts='';
+    const vertexIds=new Set(shown.flatMap(c=>[c.from,c.to]).filter(isVertexEndpoint));
+    const connectorLayer=shown.length?document.createElementNS(svg.namespaceURI,'g'):null;
     positionGraphLabels(canvas,labels,()=>{
       if(!b.shapesOnly)positionGraphArrows(canvas,arrows,b,labels);
       if(!shapeLayer)return;
-      const w=canvas.clientWidth,h=canvas.clientHeight;if(w===previousW&&h===previousH)return;
-      previousW=w;previousH=h;
-      // Preserve native stroke weights/circular corners in non-uniform viewports.
-      shapeLayer.setAttribute('transform',`scale(${600/w} ${320/h})`);
+      const w=canvas.clientWidth,h=canvas.clientHeight,changed=w!==previousW||h!==previousH;
       const frame={x:w*.1,y:h*.1,w:w*.8,h:h*.8};
-      shapeLayer.replaceChildren(...b.shapes.map(shape=>shapeElement(shape,frame,'var(--ink)')));
+      if(changed){
+        previousW=w;previousH=h;
+        // Preserve native stroke weights/circular corners in non-uniform viewports.
+        shapeLayer.setAttribute('transform',`scale(${600/w} ${320/h})`);
+        shapeLayer.replaceChildren(...b.shapes.map(shape=>shapeElement(shape,frame,'var(--ink)')));
+        if(connectorLayer)shapeLayer.append(connectorLayer);
+      }
+      if(!connectorLayer)return;
+      const nodeBounds=new Map();
+      // The legacy reader uses HTML nodes, whose width may change after font
+      // loading even when the canvas did not resize. Track only linked nodes.
+      const box=vertexIds.size?canvas.getBoundingClientRect():null;
+      for(const id of vertexIds){
+        const n=vertexElements.get(id),r=n?.getBoundingClientRect();if(!r?.width||!r.height)continue;
+        const {nodeForm,corner}=n.dataset;
+        nodeBounds.set(id,{x:(r.left+r.right)/2-box.left,y:(r.top+r.bottom)/2-box.top,rx:r.width/2,ry:r.height/2,
+          boxed:nodeForm!=='circle',corner:nodeForm?+corner||0:Math.min(30,r.width/2,r.height/2)});
+      }
+      const ports=JSON.stringify([...nodeBounds]);
+      if(changed||ports!==previousPorts)connectorLayer.replaceChildren(renderConnectors(b,frame,{ink:'var(--ink)',nodeBounds}));
+      previousPorts=ports;
     });}
   if(b.caption)figure.append(node('figcaption',b.caption));parent.append(figure);
  }

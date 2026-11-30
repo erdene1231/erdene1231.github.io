@@ -1,9 +1,14 @@
-import {validateArtboardStyle} from './graph-artboard.js?v=131';
-import {validateGraphShapes} from './graph-shapes.js?v=129';
-import {edgeRoutes,edgeModes,edgeTitle} from './graph-edge-routes.js?v=103';
+import {validateGraphGroups} from './graph-groups.js?v=134';
+import {validateConnectors} from './graph-connectors.js?v=134';
+import {nodeBoundary} from './graph-node-geometry.js?v=134';
+import {validateArtboardStyle} from './graph-artboard.js?v=134';
+import {validateGraphShapes} from './graph-shapes.js?v=134';
+import {edgeRoutes,edgeModes,edgeTitle} from './graph-edge-routes.js?v=134';
 // Optional structured graph presentation; legacy pair-array edges remain unchanged.
 export function validateGraphStyle(b) {
  validateGraphShapes(b);
+ validateConnectors(b);
+ validateGraphGroups(b);
  const color=v=>v===undefined||(typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v));
  const label=v=>v===undefined||(typeof v==='string'&&v.length<=100);
  const offset=v=>v===undefined||(Number.isFinite(v)&&Math.abs(v)<=100);
@@ -17,12 +22,12 @@ export function graphControls(root,b,change,validate,repaint) {
  const studio=document.createElement('button');studio.type='button';studio.dataset.openGraphStudio='';studio.textContent='Graph Visualizer Studio';studio.title='Графыг самбар дээр зурж засах';
  const studioError=document.createElement('span');studioError.setAttribute('role','status');root.append(studio,studioError);
  studio.onclick=async()=>{try{
-  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=132');
+  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=134');
   if(!studio.isConnected||studio.disabled)return;
   studioError.textContent='';
   openTutorialGraph(b,next=>{let applied=false;change(()=>{
    // Only replace fields the studio owns. Preserve identity and opaque metadata.
-   for(const key of ['nodes','edges','edgeStyles','highlights','directed','shapes','shapesOnly','artboard']){
+   for(const key of ['nodes','edges','edgeStyles','highlights','directed','shapes','shapesOnly','artboard','connectors','groups']){
     if(Object.hasOwn(next,key))b[key]=next[key];else delete b[key];
    }
    applied=true;
@@ -53,25 +58,39 @@ export function positionGraphLabels(canvas,labels,afterLayout=()=>{}){
 export function positionGraphArrows(canvas, arrows, graph, labels=[]) {
  const box=canvas.getBoundingClientRect();
  if(!box.width||!box.height)return;
- const nodes=new Map([...canvas.querySelectorAll('.diagram-node')].map(n=>[n.dataset.nodeId,n.getBoundingClientRect()]));
+ const nodes=new Map([...canvas.querySelectorAll('.diagram-node')].map(n=>{
+  const {left,right,top,bottom,width,height}=n.getBoundingClientRect();
+  return [n.dataset.nodeId,{left,right,top,bottom,width,height,form:n.dataset.nodeForm,corner:+n.dataset.corner||0}];
+ }));
  const point=(x,y)=>(x/box.width*600)+','+(y/box.height*320);
- for(const {line,arrow,startArrow,from,to}of arrows){
+ for(const {line,arrow,startArrow,from,to,arrowSize=8}of arrows){
   if(!arrow&&!startArrow)continue;
   const a=nodes.get(from),b=nodes.get(to);if(!a||!b)continue;
   const ax=(a.left+a.right)/2-box.left,ay=(a.top+a.bottom)/2-box.top;
   const bx=(b.left+b.right)/2-box.left,by=(b.top+b.bottom)/2-box.top;
   const len=Math.hypot(bx-ax,by-ay);if(len<1){for(const tip of [arrow,startArrow])tip?.setAttribute('points','');continue;}
   const ux=(bx-ax)/len,uy=(by-ay)/len;
-  const boundary=r=>Math.min(Math.abs(ux)>1e-8?r.width/2/Math.abs(ux):Infinity,Math.abs(uy)>1e-8?r.height/2/Math.abs(uy):Infinity);
+  const boundary=r=>{
+   if(!r.form)return Math.min(Math.abs(ux)>1e-8?r.width/2/Math.abs(ux):Infinity,Math.abs(uy)>1e-8?r.height/2/Math.abs(uy):Infinity);
+   const offset=nodeBoundary({x:0,y:0,rx:r.width/2,ry:r.height/2,boxed:r.form!=='circle',corner:r.corner},ux,uy);
+   return Math.hypot(offset.x,offset.y);
+  };
   const start=boundary(a)+(startArrow?3:1),end=boundary(b)+(arrow?3:1);
-  if(start+end+(arrow&&startArrow?16:8)>=len){for(const tip of [arrow,startArrow])tip?.setAttribute('points','');continue;}
+  if(start+end+(arrow&&startArrow?arrowSize*2:arrowSize)>=len){for(const tip of [arrow,startArrow])tip?.setAttribute('points','');continue;}
   const x=bx-ux*end,y=by-uy*end;
   line.setAttribute('x1',(ax+ux*start)/box.width*600);line.setAttribute('y1',(ay+uy*start)/box.height*320);
   line.setAttribute('x2',x/box.width*600);line.setAttribute('y2',y/box.height*320);
-  const place=(tip,x,y,ux,uy)=>tip?.setAttribute('points',[point(x,y),point(x-ux*8-uy*4,y-uy*8+ux*4),point(x-ux*8+uy*4,y-uy*8-ux*4)].join(' '));
+  const place=(tip,x,y,ux,uy)=>setArrowPoints(tip,point,x,y,ux,uy,arrowSize);
   place(arrow,x,y,ux,uy);place(startArrow,ax+ux*start,ay+uy*start,-ux,-uy);
  }
  if(graph)positionSpecialEdges(canvas,graph,labels,arrows,box,nodes);
+}
+
+function setArrowPoints(tip,point,x,y,ux,uy,length){
+ if(!tip)return;
+ const half=length*.5,peak=point(x,y);
+ const left=point(x-ux*length-uy*half,y-uy*length+ux*half),right=point(x-ux*length+uy*half,y-uy*length-ux*half);
+ tip.setAttribute('points',(tip.localName==='polyline'?[left,peak,right]:[peak,left,right]).join(' '));
 }
 
 // Keep the original lightweight lines for ordinary edges. Only loops and duplicate
@@ -88,19 +107,20 @@ function positionSpecialEdges(canvas,graph,labels,arrows,box,nodeBoxes){
    if(indices.length===1&&graph.edges[i][0]!==graph.edges[i][1])continue;
    const line=lines[i],path=document.createElementNS(svg.namespaceURI,'path');
    path.setAttribute('fill','none');path.setAttribute('vector-effect','non-scaling-stroke');
-   path.style.stroke=line.style.stroke||'var(--muted)';path.style.strokeWidth='1.5px';line.before(path);line.style.display='none';
+   path.style.stroke=line.style.stroke||'var(--muted)';path.style.strokeWidth=line.style.strokeWidth||'1.5px';line.before(path);line.style.display='none';
    special.push({i,path,arrow:arrows[i]?.arrow,startArrow:arrows[i]?.startArrow,label:edgeLabels[i]});
   }
   routed.set(canvas,special);
  }
  if(!special.length)return;
- const pts=graph.nodes.map(n=>{const r=nodeBoxes.get(n.id);return {x:(r.left+r.right)/2-box.left,y:(r.top+r.bottom)/2-box.top,rx:r.width/2,ry:r.height/2,boxed:true};});
+ const pts=graph.nodes.map(n=>{const r=nodeBoxes.get(n.id);return {x:(r.left+r.right)/2-box.left,y:(r.top+r.bottom)/2-box.top,rx:r.width/2,ry:r.height/2,boxed:r.form!=='circle',corner:r.corner,precise:!!r.form};});
  const routes=edgeRoutes(graph,pts),sx=600/box.width,sy=320/box.height;
  for(const {i,path,arrow,startArrow,label}of special){
+  const arrowSize=graph.edgeStyles?.[i]?.arrowSize??8;
   const r=routes[i];path.setAttribute('d',r.d);path.setAttribute('transform','scale('+sx+' '+sy+')');
   if(label){label.x=r.x/box.width*100;label.y=r.y/box.height*100;}
   const place=(tip,{x,y},angle)=>{if(!tip)return;const ux=Math.cos(angle),uy=Math.sin(angle),point=(a,b)=>a*sx+','+b*sy;
-   tip.setAttribute('points',[point(x,y),point(x-ux*8-uy*4,y-uy*8+ux*4),point(x-ux*8+uy*4,y-uy*8-ux*4)].join(' '));};
+   setArrowPoints(tip,point,x,y,ux,uy,arrowSize);};
   place(startArrow,r.startTip,r.startAngle);place(arrow,r.tip,r.angle);
  }
 }

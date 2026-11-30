@@ -1,0 +1,91 @@
+// Inspector for native chart series and table data. Each gesture replaces the
+// complete shape in one history entry. Ranges and focus never enter the file.
+import {cellRange,mergeRange,unmergeAt,spanAt,sizedTable,SERIES_LIMIT,TABLE_LIMIT,seriesColor,validDataShape} from './graph-data-shapes.js?v=134';
+
+export const dataNames={pie:'Дугуй диаграмм',bar:'Баганан диаграмм',table:'Хүснэгт'};
+export const dataModes={pie:'+ Дугуй диаграмм',bar:'+ Баганан диаграмм',table:'+ Хүснэгт'};
+export const dataHelp='Диаграмм эсвэл хүснэгтийн хүрээг чирж зурна. Өгөгдлийг Тохиргоонд засна.';
+const labelCell=(r,c)=>String.fromCharCode(65+c)+(r+1);
+
+export function dataInspector(container,{tag,button,read,replace,say}){
+  const area=tag('div','gs-data-editor');container.append(area);
+  const apply=(s,input)=>{
+    if(!s||!validDataShape(s)){say('Өгөгдөл буруу байна.');return false;}
+    replace(s,input);return true;
+  };
+  const field=(name,input,into)=>{const lab=tag('label','gs-field',name);lab.append(input);into.append(lab);return input;};
+  if(read().type!=='table'){
+    const draw=()=>{
+      area.replaceChildren(tag('h4','','Диаграммын өгөгдөл'));
+      const shape=read(),pie=shape.type==='pie';
+      const heading=tag('div','gs-series-legend');
+      for(const name of ['Өнгө','Ангилал','Утга'])heading.append(tag('span','',name));area.append(heading);
+      for(const [i,entry] of shape.series.entries()){
+        const row=tag('div','gs-series-row'),color=tag('input'),name=tag('input'),value=tag('input');
+        const update=(key,v,input)=>{const s=read(),next={...s,series:s.series.map((p,j)=>i===j?{...p,[key]:v}:p)};
+          if(!validDataShape(next)){say(pie?'Дугуй диаграммын утга сөрөг байж болохгүй, ядаж нэг нь эерэг байна. Нэр хоосон байж болохгүй.':'Ангиллын нэр ба тоон утга оруулна уу.');return false;}
+          return apply(next,input);};
+        color.type='color';color.value=entry.color;color.setAttribute('aria-label','Өнгө '+(i+1));color.onchange=()=>update('color',color.value,color);
+        name.type='text';name.value=entry.label;name.setAttribute('aria-label','Ангилал '+(i+1));
+        name.onchange=()=>{if(!update('label',name.value.trim(),name))name.value=read().series[i].label;else name.value=name.value.trim();};
+        value.type='number';value.step='any';value.min=pie?0:-1e9;value.max=1e9;value.value=entry.value;value.setAttribute('aria-label','Утга '+(i+1));
+        value.onchange=()=>{if(!update('value',value.valueAsNumber,value))value.value=read().series[i].value;};
+        const remove=button('×',()=>{const s=read(),next={...s,series:s.series.filter((_,j)=>j!==i)};
+          if(apply(next))draw();});
+        remove.title='Ангилал хасах';remove.setAttribute('aria-label','Ангилал хасах '+(i+1));
+        remove.disabled=shape.series.length===1||(pie&&entry.value>0&&shape.series.filter(e=>e.value>0).length===1);
+        row.append(color,name,value,remove);area.append(row);
+      }
+      const add=button('Ангилал нэмэх',()=>{const s=read(),count=s.series.length;
+        if(apply({...s,series:[...s.series,{label:String.fromCharCode(65+count),value:1,color:seriesColor(count)}]}))draw();});
+      add.disabled=shape.series.length>=SERIES_LIMIT;area.append(add);
+      // Validity of removing a segment can change when an author types a value.
+      area.onchange=()=>{const s=read(),positive=s.series.filter(e=>e.value>0).length;
+        area.querySelectorAll('.gs-series-row button').forEach((b,j)=>b.disabled=s.series.length===1||(s.type==='pie'&&positive===1&&s.series[j].value>0));};
+    };
+    draw();return;
+  }
+  let start=[0,0],end=[0,0],picking=false;
+  function draw(focusKey=null){
+    const s=read(),H=s.rows.length,W=s.rows[0].length;
+    for(const p of [start,end]){p[0]=Math.min(p[0],H-1);p[1]=Math.min(p[1],W-1);}
+    const range=cellRange(s,start,end),[rr,cc,rh,cw]=range,primary=spanAt(s,...start);
+    const group=tag('div','gs-data-actions'),rangeButton=button('Муж сонгох',()=>{picking=!picking;end=[...start];draw('range');});
+    rangeButton.dataset.field='range';rangeButton.setAttribute('aria-pressed',String(picking));group.append(rangeButton);
+    const place=(r,c,extend)=>{if(extend||picking){end=[r,c];picking=false;}else{start=[r,c];end=[r,c];}draw(labelCell(r,c));};
+    const grid=tag('div','gs-data-grid'),scroll=tag('div','gs-data-scroll');scroll.append(grid);
+    grid.style.setProperty('--gs-table-cols',W);
+    grid.setAttribute('role','group');grid.setAttribute('aria-label','Хүснэгтийн нүд');
+    for(let r=0;r<H;r++)for(let c=0;c<W;c++){
+      const [y,x,h,w]=spanAt(s,r,c);if(y!==r||x!==c)continue;
+      const name=labelCell(r,c),text=s.rows[r][c];
+      const b=button(text||name,e=>place(r,c,e.shiftKey));b.dataset.field=name;
+      b.dataset.siteNoTranslate='';b.setAttribute('aria-label',name+(text?': '+text:''));b.title=b.getAttribute('aria-label');
+      b.setAttribute('aria-pressed',String(r>=rr&&r<rr+rh&&c>=cc&&c<cc+cw));
+      b.style.gridArea=`${r+1} / ${c+1} / span ${h} / span ${w}`;grid.append(b);
+    }
+    const merge=button('Нүд нэгтгэх',()=>{const next=mergeRange(read(),range);if(apply(next)){start=[rr,cc];end=[rr,cc];draw(labelCell(rr,cc));}});
+    const split=button('Нүд салгах',()=>{if(apply(unmergeAt(read(),...start))){end=[...start];draw(labelCell(...start));}});
+    merge.disabled=!mergeRange(s,range);split.disabled=rh!==primary[2]||cw!==primary[3]||primary[2]*primary[3]===1;
+    group.append(merge,split);
+    const input=tag('input');input.type='text';input.value=s.rows[primary[0]][primary[1]];
+    input.setAttribute('aria-label','Нүдний утга');input.dataset.field='value';
+    input.onchange=()=>{const now=read(),[r,c]=primary;const rows=now.rows.map((a,y)=>y===r?a.map((v,x)=>x===c?input.value:v):a);
+      if(apply({...now,rows},input)){
+        const name=labelCell(r,c),b=grid.querySelector('[data-field="'+name+'"]');
+        if(b){b.textContent=input.value||name;b.setAttribute('aria-label',name+(input.value?': '+input.value:''));b.title=b.getAttribute('aria-label');}
+      }else input.value=now.rows[r][c];};
+    const fields=tag('div','gs-data-value');field('Нүдний утга',input,fields);
+    const shapeActions=tag('div','gs-data-actions gs-data-size'),resize=(h,w)=>{const next=sizedTable(read(),h,w);if(apply(next)){picking=false;draw();}};
+    for(const [label,h,w,disabled] of [['Мөр нэмэх',H+1,W,H===TABLE_LIMIT],['Багана нэмэх',H,W+1,W===TABLE_LIMIT],['Сүүлийн мөр хасах',H-1,W,H===1],['Сүүлийн багана хасах',H,W-1,W===1]]){
+      const btn=button(label,()=>resize(h,w));btn.disabled=disabled;shapeActions.append(btn);
+    }
+    const status=tag('output','gs-data-range',labelCell(rr,cc)+(rh*cw>1?' : '+labelCell(rr+rh-1,cc+cw-1):''));
+    status.dataset.siteNoTranslate='';status.setAttribute('aria-live','polite');
+    area.replaceChildren(tag('h4','','Хүснэгтийн өгөгдөл'),
+      tag('small','gs-muted',picking?'Мужийн нөгөө захын нүдийг сонгоно уу.':'Нэг нүд сонгоно. Муж сонгох товч эсвэл Shift ашиглан нөгөө захыг тэмдэглэнэ.'),
+      scroll,status,group,fields,shapeActions);
+    if(focusKey)area.querySelector('[data-field="'+focusKey+'"]')?.focus({preventScroll:true});
+  }
+  draw();
+}

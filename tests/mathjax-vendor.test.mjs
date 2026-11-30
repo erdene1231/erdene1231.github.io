@@ -10,5 +10,17 @@ test('optional MathJax components, fonts and speech maps match the pinned offici
 });
 test('every current reverse importer shares the renderer singleton and fresh loader',()=>{
  const closure=JSON.parse(fs.readFileSync('audit/mathjax-saved-settings/cache-closure.json'));
- for(const file of fs.readdirSync('.').filter(p=>/\.(js|html)$/.test(p))){const text=fs.readFileSync(file,'utf8');for(const match of text.matchAll(/([\w.-]+\.js)\?v=(\d+)/g)){if(closure.includes(match[1]))assert.equal(match[2],'127',file+' -> '+match[1]);if(match[1]==='mathjax-loader.js')assert.equal(match[2],'3');}}
+ const loader=fs.readFileSync('tutorials.js','utf8').match(/from '\.\/mathjax-loader\.js\?v=(\d+)'/)?.[1];
+ assert.ok(loader);
+ const versions=new Map(closure.map(file=>[file,new Set()]));
+ let graphAndReader=0;
+ for(const file of fs.readdirSync('.').filter(p=>/\.(js|html)$/.test(p))){
+  const text=fs.readFileSync(file,'utf8');
+  for(const match of text.matchAll(/([\w.-]+\.js)\?v=(\d+)/g)){
+   if(versions.has(match[1]))versions.get(match[1]).add(match[2]);
+   if(match[1]==='mathjax-loader.js'){assert.equal(match[2],loader,file);graphAndReader++;}
+  }
+ }
+ for(const [file,set] of versions)assert.equal(set.size,1,file+' must have exactly one versioned module URL');
+ assert.ok(graphAndReader>=2,'Graph Studio and prose both use the shared loader');
 });

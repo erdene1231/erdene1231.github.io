@@ -1,8 +1,12 @@
+import {isDataShape,validDataShape,seedDataShape,drawDataShape} from './graph-data-shapes.js?v=134';
+import {enhanceGraphMath} from './graph-math-label.js?v=134';
 // Decoration is independent of graph topology and force layout. Coordinates are
 // normalized against the same 0–100 drawing frame as the graph's vertices.
+import {validPathGeometry,pathHandles,movePath,movePathHandle,pathPreset,pathData} from './graph-vector-path.js?v=134';
 export const MAX_SHAPES = 60;
 
 const keys = {
+  path: new Set(['type','points','closed','stroke','fill','width','dash']),
   line: new Set(['type','x1','y1','x2','y2','stroke','width','dash','arrow']),
   brace: new Set(['type','x1','y1','x2','y2','stroke','width','depth']),
   rect: new Set(['type','x','y','w','h','radius','stroke','width','dash','fill','text','textColor']),
@@ -11,23 +15,26 @@ const keys = {
 const hasEndpoints=type=>type==='line'||type==='brace';
 const inRange = (value, lo, hi) => Number.isFinite(value) && value >= lo && value <= hi;
 const color = value => typeof value === 'string' && /^#[a-fA-F0-9]{6}$/.test(value) && value.length === 7;
+const paint = value => value === 'none' || color(value);
 const label = value => typeof value === 'string' && value.length <= 100;
 const optional = (shape, key, valid) => !Object.hasOwn(shape,key) || valid(shape[key]);
 const anyOf = (...values) => value => values.includes(value);
 
 function validShape(s) {
+  if(isDataShape(s?.type))return validDataShape(s);
   if (!s || typeof s !== 'object' || (Object.getPrototypeOf(s) !== Object.prototype && Object.getPrototypeOf(s) !== null)
       || !Object.hasOwn(s,'type') || typeof s.type !== 'string' || !Object.hasOwn(keys,s.type)
       || Object.keys(s).some(key => !keys[s.type].has(key))) return false;
-  const coords = hasEndpoints(s.type) ? ['x1','y1','x2','y2'] : ['x','y'];
+  const coords = s.type==='path'?[]:hasEndpoints(s.type) ? ['x1','y1','x2','y2'] : ['x','y'];
   if (!coords.every(key => Object.hasOwn(s,key) && inRange(s[key],0,100))) return false;
   if (!optional(s,'textColor',color) || !optional(s,'text',label)) return false;
   if (s.type === 'text') return Object.hasOwn(s,'text') && !!s.text.trim() && optional(s,'size',v=>inRange(v,8,36)) && optional(s,'italic',v=>typeof v==='boolean');
-  if (!optional(s,'width',v=>inRange(v,1,12)) || !optional(s,'dash',anyOf('solid','dash','dot')) || !optional(s,'stroke',color)) return false;
+  if(s.type==='path')return validPathGeometry(s)&&optional(s,'stroke',paint)&&optional(s,'fill',paint)&&optional(s,'width',v=>inRange(v,1,12))&&optional(s,'dash',anyOf('solid','dash','dot'));
+  if (!optional(s,'width',v=>inRange(v,1,12)) || !optional(s,'dash',anyOf('solid','dash','dot')) || !optional(s,'stroke',paint)) return false;
   if (s.type === 'line') return optional(s,'arrow',anyOf('none','end','both'));
   if (s.type === 'brace') return optional(s,'depth',v=>inRange(v,1,30));
   return inRange(s.w,1,100) && inRange(s.h,1,100) && s.x+s.w <= 100+1e-6 && s.y+s.h <= 100+1e-6
-    && optional(s,'radius',v=>inRange(v,0,50)) && optional(s,'fill',color);
+    && optional(s,'radius',v=>inRange(v,0,50)) && optional(s,'fill',paint);
 }
 
 export function validateGraphShapes(graph) {
@@ -43,6 +50,7 @@ const pct=n=>clamp(n,0,100);
 const rounded=n=>Math.round(n*1e6)/1e6;
 
 export function shapeHandles(s) {
+  if(s.type==='path')return pathHandles(s);
   if (s.type === 'text') return [];
   if (hasEndpoints(s.type)) return [{key:'start',x:s.x1,y:s.y1},{key:'end',x:s.x2,y:s.y2}];
   const right=s.x+s.w, bottom=s.y+s.h;
@@ -52,15 +60,18 @@ export function shapeHandles(s) {
 
 export function newShape(type,start,end=start) {
   const x1=pct(start.x), y1=pct(start.y), x2=pct(end.x), y2=pct(end.y);
+  if(type==='ellipse'||type==='triangle')return pathPreset(type,{x:x1,y:y1},{x:x2,y:y2});
   if(type==='text') return {type,x:x1,y:y1,text:'Текст'};
   if(type==='line') return {type,x1,y1,x2,y2,dash:'dash'};
   if(type==='brace') return {type,x1,y1,x2,y2};
+  if(isDataShape(type)){const {type:ignored,...box}=newShape('rect',start,end);return seedDataShape(type,box);}
   if(type!=='rect') throw Error('Дүрсийн төрөл буруу.');
   // Clicking at the right or bottom boundary still produces a valid tiny rect.
   return {type,x:Math.min(99,x1,x2),y:Math.min(99,y1,y2),w:rounded(Math.max(1,Math.abs(x2-x1))),h:rounded(Math.max(1,Math.abs(y2-y1)))};
 }
 
 export function translateShape(s,dx,dy) {
+  if(s.type==='path')return movePath(s,dx,dy);
   if(hasEndpoints(s.type)){
     const x = clamp(dx,-Math.min(s.x1,s.x2),100-Math.max(s.x1,s.x2));
     const y = clamp(dy,-Math.min(s.y1,s.y2),100-Math.max(s.y1,s.y2));
@@ -70,6 +81,7 @@ export function translateShape(s,dx,dy) {
 }
 
 export function resizeShape(s,key,x,y) {
+  if(s.type==='path')return movePathHandle(s,key,x,y);
   if(s.type==='text') return {...s};
   if(hasEndpoints(s.type)){
     if(key==='start') return {...s,x1:pct(x),y1:pct(y)};
@@ -115,21 +127,26 @@ export function shapeElement(s,frame,defaultStroke='currentColor') {
   // omit it to retain style sizes in CSS pixels.
   const scale=Number.isFinite(frame.scale)&&frame.scale>0?frame.scale:1;
   const el=svg('g',{class:'graph-shape','data-shape-type':s.type});
+  if(isDataShape(s.type)){drawDataShape(el,s,frame,defaultStroke,svg);return el;}
   const textAttrs=(x,y,cls,sz,fill)=>({class:cls,x,y,'font-size':sz*scale,'text-anchor':'middle','dominant-baseline':'central',fill});
   const weight=(s.width??2)*scale, stroke=s.stroke??defaultStroke;
   if(s.type==='text'){
-    el.append(svg('text',{...textAttrs(px(s.x),py(s.y),'graph-shape-body',s.size??14,s.textColor??defaultStroke),
-      'font-style':s.italic?'italic':'normal'},s.text));
+    el.append(enhanceGraphMath(svg('text',{...textAttrs(px(s.x),py(s.y),'graph-shape-body',s.size??14,s.textColor??defaultStroke),
+      'font-style':s.italic?'italic':'normal'},s.text),s.text));
     return el;
   }
   const attrs={class:'graph-shape-body','vector-effect':frame.scaleStrokeWithTransform?'none':'non-scaling-stroke',stroke,'stroke-width':weight,fill:s.fill??'none'};
   if(s.dash==='dash')attrs['stroke-dasharray']=`${weight*4} ${weight*2.5}`;
   if(s.dash==='dot')attrs['stroke-dasharray']=`0 ${weight*2.5}`;
   attrs['stroke-linecap']=s.dash==='dot'?'round':'butt';
+  if(s.type==='path'){
+    el.append(svg('path',{...attrs,d:pathData(s,px,py),'stroke-linejoin':'round'}));
+    return el;
+  }
   if(s.type==='rect'){
     const w=frame.w*s.w/100,h=frame.h*s.h/100,r=Math.min(w,h)*(s.radius??0)/100;
     el.append(svg('rect',{...attrs,x:px(s.x),y:py(s.y),width:w,height:h,rx:r,ry:r}));
-    if(s.text)el.append(svg('text',{...textAttrs(px(s.x+s.w/2),py(s.y+s.h/2),'graph-shape-label',14,s.textColor??defaultStroke),'pointer-events':'none'},s.text));
+    if(s.text)el.append(enhanceGraphMath(svg('text',{...textAttrs(px(s.x+s.w/2),py(s.y+s.h/2),'graph-shape-label',14,s.textColor??defaultStroke),'pointer-events':'none'},s.text),s.text));
   }else{
     const x1=px(s.x1),x2=px(s.x2),y1=py(s.y1),y2=py(s.y2);
     if(s.type==='brace'){
@@ -145,7 +162,7 @@ export function shapeElement(s,frame,defaultStroke='currentColor') {
     const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),head=Math.max(7*scale,weight*3.5),half=head*.46;
     const put=(x,y,angle,side)=>el.append(svg('path',{class:'graph-shape-arrow','data-arrow-end':side,d:`M 0 0 L ${-head} ${-half} L ${-head} ${half} Z`,
       transform:`translate(${x} ${y}) rotate(${angle})`,fill:stroke,stroke:'none','pointer-events':'none'}));
-    if((s.arrow==='end'||s.arrow==='both') && len>head*(s.arrow==='both'?2:1)){
+    if(stroke!=='none'&&(s.arrow==='end'||s.arrow==='both') && len>head*(s.arrow==='both'?2:1)){
       const angle=Math.atan2(dy,dx)*180/Math.PI;
       put(x2,y2,angle,'end');
       if(s.arrow==='both')put(x1,y1,angle+180,'start');
