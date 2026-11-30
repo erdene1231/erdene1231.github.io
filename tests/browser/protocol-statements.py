@@ -1,4 +1,4 @@
-"""Exact v133 native reader + admin entry paths; synthetic Supabase only."""
+"""Exact v144 native reader + admin entry paths; synthetic Supabase only."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -10,12 +10,14 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT=Path(__file__).resolve().parents[2]
 fixtures=json.loads(subprocess.check_output(['node','--input-type=module','-e',"""
+import fs from 'node:fs';
 import {fixture,multiPhase,multiInstance} from './tests/protocol-statement-fixture.mjs';
 const p=fixture({blocks:[multiPhase,multiInstance]});
 const c={...fixture({mode:false,blocks:['literal input\\n','literal output\\n'],metadata:{level:'Practice'}}),
  id:'fixture-batch',number:9922,title:'Local batch fixture'};
 const invalid={...fixture({metadata:{level:'Practice',tags:['dp']}}),id:'fixture-invalid',number:9923,title:'Invalid protocol fixture'};
-console.log(JSON.stringify([p,c,invalid]));
+const api={...c,...JSON.parse(fs.readFileSync('audit/apio-statements/2024-MAGIC-SHOW.json','utf8')),id:'task-1006',number:1006,title:'Magic Show',source:'APIO',ref:'APIO24_show',url:'https://oj.uz/problem/view/APIO24_show',tags:['communication']};
+console.log(JSON.stringify([p,c,invalid,api]));
 """],cwd=ROOT,text=True))
 body_fields=['statement','statementProvenance']
 meta=[{**{k:v for k,v in p.items() if k not in body_fields},'revision':1,'hasStatement':True} for p in fixtures]
@@ -74,7 +76,7 @@ try:
             page.goto(base+'/index.html#library',wait_until='domcontentloaded')
             page.wait_for_function("calls.some(x=>x.name==='get_catalog')")
             assert page.evaluate("!meta.some(x=>Object.hasOwn(x,'statement')) && !calls.some(x=>x.name==='public-statement')")
-            for pid in ['fixture-protocol','fixture-batch','fixture-invalid']:
+            for pid in ['fixture-protocol','fixture-batch','fixture-invalid','task-1006']:
                 page.goto(base+'/index.html#problem/'+pid,wait_until='domcontentloaded')
                 root=page.locator('#problem-statement')
                 if pid=='fixture-invalid':
@@ -90,6 +92,14 @@ try:
                     ver=bodies[pid]['body']['statement']
                     if lang=='en':ver=ver['translations']['en']
                     expected=[b['text']for b in ver['sections'][4]['blocks']if b['type']=='code']
+                    if pid=='task-1006':
+                        trace=article.locator('section').nth(4).locator('tbody tr')
+                        assert [row.locator('td').all_text_contents() for row in trace.all()]==next(b['rows'] for b in ver['sections'][4]['blocks'] if b['type']=='table')
+                        assert not article.locator('section').nth(4).locator('pre code').count()
+                        expect(root.get_by_role('status')).to_contain_text('Erdene Club')
+                        assert article.get_by_role('link',name='oj.uz',exact=False).count()>0
+                        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(pid,lang,width)
+                        continue
                     assert article.locator('pre code').all_text_contents()==expected,(pid,lang)
                     assert article.locator('section').last.locator('a').get_attribute('rel')=='noopener noreferrer'
                     assert article.locator('section').last.locator('a').get_attribute('href')==fixtures[0]['url']
@@ -100,7 +110,7 @@ try:
                     else:expect(root.get_by_role('status')).to_have_text('')
             assert page.evaluate("!calls.some(c=>c.name.startsWith('admin_'))")
             for n in ('app','admin','problem-store','problem-statement','problem-statement-policy'):
-                assert any(f'/{n}.js?v=133' in u for u in seen),n
+                assert any(f'/{n}.js?v=144' in u for u in seen),n
                 assert not any(f'/{n}.js?v=132' in u for u in seen),n
             if width==1440 and theme=='dark':
                 page.evaluate("""window.login={user:{id:'00000000-0000-0000-0000-000000000001',email:'fixture@example.invalid'}};authCb('SIGNED_IN',login);""")
@@ -116,6 +126,8 @@ try:
                 picker=editor.locator('select[aria-describedby=admin-statement-example-mode-help]')
                 expect(picker).to_have_value('protocol-v1')
                 expect(editor.locator('#admin-statement-example-mode-help')).to_contain_text('[grader phase=1]')
+                picker.select_option('grader-api-v1')
+                expect(editor.locator('#admin-statement-example-mode-help')).to_contain_text('grader/program')
                 picker.select_option('')
                 expect(editor.locator('#admin-statement-example-mode-help')).to_be_hidden()
                 picker.select_option('protocol-v1')
@@ -134,6 +146,6 @@ try:
             assert not errors,errors
             page.close()
         browser.close()
-        print('PASS: native v133 public 16 locale/theme/size scenarios, exact readable protocol/batch, invalid format fails closed, no writes; authenticated native Editor saves protocol unchanged after re-review.')
+        print('PASS: native v144 public 24 locale/theme/size scenarios including the API trace, exact readable protocol/batch, invalid format fails closed, no writes; authenticated native Editor saves protocol unchanged after re-review.')
 finally:
     server.shutdown()

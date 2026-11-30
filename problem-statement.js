@@ -1,6 +1,6 @@
 import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=142';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-statement')));
-import {assertProblemStatementReady,STATEMENT_CHECKS,PROTOCOL_EXAMPLE_MODE,allowsProtocolExample} from './problem-statement-policy.js?v=142';
+import {assertProblemStatementReady,STATEMENT_CHECKS,PROTOCOL_EXAMPLE_MODE,GRADER_API_EXAMPLE_MODE,allowsProtocolExample} from './problem-statement-policy.js?v=144';
 import {validateTutorial} from './tutorial-model.js?v=142';
 import {drawArticle,typeset} from './tutorials.js?v=143';
 import {mountBlockEditor} from './tutorial-block-editor.js?v=142';
@@ -15,6 +15,14 @@ const protocolNote={
 const protocolEditorText={
  mn:'Жишээ хэсэгт нэг бүтэн ярианы бичлэгийг нэг Text code блокт оруулна. Мөр бүрийг [grader] эсвэл [program] гэж эхлүүл. Дараа нь зай аваад эх мөрийг яг хэвээр бич. Хоосон мөр бол зөвхөн тэмдэглэгээг бич. Олон үе эсвэл зэрэг ажиллах програмыг [grader phase=1] эсвэл [grader instance=0] гэж тэмдэглэ. Хоёр хэлний бичлэг ижил байна.',
  en:'Put one complete transcript in each Text code block in the Examples section. Begin each line with [grader] or [program], then a space and the exact original line. For an empty message, write only the label. For phases or parallel programs, use labels such as [grader phase=1] or [grader instance=0]. Keep the transcript identical in both languages.'
+};
+const apiNote={
+ mn:'Энд шалгагч функцүүдийг хэрхэн дууддагийг үзүүлэв. Erdene Club энэ шалгагчийг ажиллуулахгүй. Бодохдоо доорх гадаад шүүгчийн холбоосыг ашиглана уу.',
+ en:'These examples show grader function calls. Erdene Club does not run this grader. Submit to the linked external judge.'
+};
+const apiEditorText={
+ mn:'Жишээний хэсэгт гурван баганатай хүснэгт ашиглана: функц ажиллуулах тал (grader/program), үйлдэл (call/return), дуудлага эсвэл буцаах утга. Хоёр хэлэнд зөвхөн баганын гарчгийг орчуулна. Буцаах утгагүй функцийг <void> гэж тэмдэглэнэ.',
+ en:'Use a three-column table in Examples: executing actor (grader/program), event (call/return), and the call or result. Localize only the headings. Mark a function with no return value as <void>.'
 };
 const clearMath=root=>{try{window.MathJax?.typesetClear?.([root]);}catch{}};
 
@@ -31,7 +39,7 @@ export function setupProblemStatement(root,ctx){
   for(const [value,text]of [['mn','Монгол'],['en','English']]){const o=node('option',text);o.value=value;language.append(o);}language.value=siteLanguage();message.setAttribute('role','status');label.append(language);label.hidden=true;details.append(summary,label,message,article);root.append(details);
   let doc=null,sampleCaptions=null,pending=false;const attribution=node('p',undefined,'muted');details.insertBefore(attribution,article);const valid=()=>turn===generation&&details.isConnected&&ctx.active(problem.id);
   async function paint(){if(!valid()||!doc)return;clearMath(article);const target=node('div');article.replaceChildren(target);const requested=language.value,lang=requested==='en'&&!doc.translations?.en?'mn':requested;
-   message.textContent=requested!==lang?'English statement is not published yet; showing Mongolian.':doc.exampleMode===PROTOCOL_EXAMPLE_MODE?protocolNote[lang]:'';article.lang=lang;
+   message.textContent=requested!==lang?'English statement is not published yet; showing Mongolian.':doc.exampleMode===PROTOCOL_EXAMPLE_MODE?protocolNote[lang]:doc.exampleMode===GRADER_API_EXAMPLE_MODE?apiNote[lang]:'';article.lang=lang;
    // Draw readable prose and literal samples now, even if a previous formula's runtime is still loading.
    const current=()=>valid()&&language.value===requested&&target.isConnected;
    try{drawArticle(doc,target,lang,{client:ctx.client(),viewerId:ctx.user?.()?.id||'public',sampleCaptions});
@@ -58,21 +66,23 @@ export function setupProblemStatementEditor(root,ctx){
  for(const[value,text]of[['original-functional-restatement','Өөрийн functional restatement'],['licensed','License / permission'],['public-domain','Public domain']]){const option=node('option',text);option.value=value;rights.append(option);}
  sourceInput.type=rightsReference.type='url';sourceInput.maxLength=rightsReference.maxLength=1000;hashInput.maxLength=64;reviewDate.type='date';reviewed.type='checkbox';
  for(const[text,input]of[['Authoritative source URL',sourceInput],['Source SHA-256',hashInput],['Rights basis',rights],['License/permission reference',rightsReference],['Reviewed date',reviewDate],['Task, input/output, exact constraints/samples, MN/EN meaning ба rights-ийг шалгасан',reviewed]]){const label=node('label',text);label.append(input);metadata.append(label);input.addEventListener('input',()=>{touched=true;if(input!==reviewed)reviewed.checked=false;});}details.insertBefore(metadata,body);
- const batchOption=node('option'),protocolOption=node('option');batchOption.value='';protocolOption.value=PROTOCOL_EXAMPLE_MODE;exampleMode.append(batchOption,protocolOption);
+ const batchOption=node('option'),protocolOption=node('option'),apiOption=node('option');batchOption.value='';protocolOption.value=PROTOCOL_EXAMPLE_MODE;apiOption.value=GRADER_API_EXAMPLE_MODE;exampleMode.append(batchOption,protocolOption,apiOption);
  modeLabel.append(document.createTextNode(''),exampleMode);modeHelp.id='admin-statement-example-mode-help';exampleMode.setAttribute('aria-describedby',modeHelp.id);metadata.append(modeLabel,modeHelp);
  const problemContext=()=>ctx.statementProblem?.()||target||{};
  function refreshExampleMode(){
-  const en=siteLanguage()==='en',eligible=allowsProtocolExample(problemContext()),active=doc?.exampleMode===PROTOCOL_EXAMPLE_MODE;
+  const en=siteLanguage()==='en',eligible=allowsProtocolExample(problemContext()),mode=doc?.exampleMode;
   modeLabel.firstChild.textContent=en?'Example format':'Жишээний формат';batchOption.textContent=en?'Input / output pairs':'Оролт / гаралтын хос';protocolOption.textContent=en?'Interactive protocol transcript':'Интерактив протоколын бичлэг';
-  modeLabel.hidden=!eligible&&!active;protocolOption.disabled=!eligible;exampleMode.disabled=locked();
-  modeHelp.hidden=!active;modeHelp.textContent=protocolEditorText[en?'en':'mn'];
+  apiOption.textContent=en?'Grader function calls':'Шалгагчийн функцийн дуудлага';
+  modeLabel.hidden=!doc;protocolOption.disabled=!eligible;exampleMode.disabled=locked();
+  modeHelp.hidden=!mode;modeHelp.textContent=(mode===GRADER_API_EXAMPLE_MODE?apiEditorText:protocolEditorText)[en?'en':'mn'];
  }
  exampleMode.onchange=()=>{
   if(!doc||locked())return;
   if(exampleMode.value===PROTOCOL_EXAMPLE_MODE){
    if(!allowsProtocolExample(problemContext())){exampleMode.value=doc.exampleMode||'';return;}
    doc.exampleMode=PROTOCOL_EXAMPLE_MODE;
-  }else delete doc.exampleMode;
+  }else if(exampleMode.value===GRADER_API_EXAMPLE_MODE)doc.exampleMode=GRADER_API_EXAMPLE_MODE;
+  else delete doc.exampleMode;
   touched=true;reviewed.checked=false;refreshExampleMode();
  };
  onSiteLanguage(refreshExampleMode);
