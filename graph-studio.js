@@ -2,13 +2,13 @@ import {createTypographyControls,setTypographySize} from './graph-studio-typogra
 import {graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=140';
 import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=141';
 import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay} from './graph-studio-resize.js?v=139';
-import {splitGraphForLibrary} from './graph-format.js?v=145';
+import {splitGraphForLibrary} from './graph-format.js?v=146';
 import {fitImageBox,prepareRasterImage,imageBudget,imageErrors,MAX_IMAGE_SRC,MAX_IMAGE_TOTAL,MAX_IMAGES} from './graph-raster-image.js?v=139';
 import {artboardDimensions,canvasGeometrySpan,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,rebaseGraphHeight} from './graph-height.js?v=135';
-import {mountInsertGallery} from './graph-studio-insert.js?v=145';
+import {mountInsertGallery} from './graph-studio-insert.js?v=146';
 import {placeInsertScene} from './graph-insert-presets.js?v=145';
 import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers} from './graph-studio-selection.js?v=140';
-import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=145';
+import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=146';
 import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=145';
 import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=140';
 import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=145';
@@ -20,7 +20,7 @@ import {artboardControls,artboardNodeControls,artboardEdgeControls} from './grap
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=145';
 import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=145';
 import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=145';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=145';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=146';
 import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=145';
 import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=145';
 

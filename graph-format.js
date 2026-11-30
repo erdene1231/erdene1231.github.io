@@ -1,6 +1,6 @@
 // Studio and tutorials share a diagram shape. Legacy graph-wide direction is
 // read once per edge when writing the canonical explicit-direction format.
-import {validateExtendedBlock} from './tutorial-blocks.js?v=145';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=146';
 
 const graphFields=new Set(['type','kind','caption','highlights','nodes','edges','edgeStyles','shapes','shapesOnly','artboard','connectors','groups','layerOrder']);
 const nodeFields=new Set(['id','label','x','y','color','textColor','labelSize','annotationSize','annotation','annotationColor','annotationDx','annotationDy','form','size','height','radius']);
