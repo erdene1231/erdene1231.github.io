@@ -10,7 +10,7 @@ from pathlib import Path
 import threading
 
 from playwright.sync_api import expect, sync_playwright
-from graph_workbench_controls import inspector
+from graph_workbench_controls import inspector, workspace_popup
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -112,19 +112,20 @@ def vertex_numbering(page, base):
 
 def contest_numbering(page,base):
     page.goto(base+'/graph-studio.html')
-    work=page.locator('.gs-workspace')
-    btn=lambda name:work.get_by_role('button',name=name,exact=True)
-    canvas=work.locator('.gs-canvas')
     dialog=page.locator('#gs-edge-list-dialog')
+    child=None
     for base_id in [0,1]:
+        if child:child.close()
         page.locator('#gs-file-menu-toggle').click()
         page.locator('#gs-edge-list').click()
         dialog.get_by_label('Оролт',exact=True).fill(f'3 1\n{base_id} {base_id+2} 29')
         dialog.locator('#gs-edge-list-base').select_option(str(base_id))
-        page.once('dialog',lambda d:d.accept())
-        dialog.get_by_role('button',name='Граф үүсгэх',exact=True).click()
+        child=workspace_popup(page,dialog.get_by_role('button',name='Граф үүсгэх',exact=True))
         expect(dialog).to_be_hidden()
-        imported=save_json(page)
+        work=child.locator('.gs-workspace')
+        btn=lambda name:work.get_by_role('button',name=name,exact=True)
+        canvas=work.locator('.gs-canvas')
+        imported=save_json(child)
         assert [n['id'] for n in imported['nodes']]==[str(base_id+i) for i in range(3)]
         btn('+ Орой').click()
         canvas.click(position={'x':85,'y':60})
@@ -132,20 +133,21 @@ def contest_numbering(page,base):
         btn('Сонгох').click()
         inspector(work);work.get_by_label('Засах элемент',exact=True).select_option('n1')
         btn('Орой устгах').click()
-        compacted=save_json(page)
+        compacted=save_json(child)
         assert [n['id'] for n in compacted['nodes']]==['1','2','3']
         assert [n['label'] for n in compacted['nodes']]==['1','2','3']
         assert compacted['edges']==[['1','2']] and compacted['edgeStyles']==[{'label':'29'}]
     huge='9'*50
     fixture={'type':'diagram','kind':'graph','nodes':[{'id':huge,'label':'Max','x':50,'y':50}], 'edges':[]}
-    upload_json(page,fixture)
+    upload_json(child,fixture)
     btn('+ Орой').click()
     canvas.click(position={'x':85,'y':60})
     expect(work.locator('.gs-status')).to_contain_text('50')
-    assert save_json(page)==fixture
+    assert save_json(child)==fixture
     btn('Буцаах').click()
-    assert save_json(page)==compacted  # Rejected add didn't create an undo item.
-    return ['zero- and one-based contest paste add/delete, plus oversize successor safe no-op']
+    assert save_json(child)==compacted  # Rejected add didn't create an undo item.
+    child.close()
+    return ['zero- and one-based CP workspaces add/delete, plus oversize successor safe no-op']
 
 def tutorial_numbering(page,base):
     page.goto(base+'/index.html')
@@ -193,7 +195,7 @@ def main():
             page.set_default_timeout(6000)
             errors=[]
             page.on('pageerror',lambda error:errors.append(str(error)))
-            page.route('**/*',lambda route:route.continue_() if
+            page.context.route('**/*',lambda route:route.continue_() if
                        route.request.url.startswith(base) and '/app.js?' not in route.request.url else route.abort())
             cases=vertex_numbering(page,base)+contest_numbering(page,base)+tutorial_numbering(page,base)
             assert not errors,errors

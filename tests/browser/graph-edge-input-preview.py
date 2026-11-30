@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import threading
 from playwright.sync_api import expect,sync_playwright
+from graph_workbench_controls import workspace_popup
 
 ROOT=Path(__file__).resolve().parents[2]
 class Quiet(SimpleHTTPRequestHandler):
@@ -26,7 +27,7 @@ def exercise(page,base,lang):
         if '@supabase/supabase-js' in route.request.url:route.fulfill(content_type='text/javascript',body=SDK)
         elif route.request.url.startswith(base):route.continue_()
         else:route.abort()
-    page.route('**/*',intercept)
+    page.context.route('**/*',intercept)
     page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
     prefix='#gs-edge-list'
     trigger=page.locator(prefix+'-primary')
@@ -69,21 +70,26 @@ def exercise(page,base,lang):
 
     trigger.click()
     expect(preview.locator('[data-graph-edge]')).to_have_count(3)
-    submit.click()
+    child=workspace_popup(page,submit)
     expect(dialog).to_be_hidden()
-    expect(stage.locator('[data-edge]')).to_have_count(3)
-    assert len(changes)==1 and source()['edges']==[['1','2'],['3','5'],['5','4']]
-    assert [n['id'] for n in source()['nodes']]==['1','2','3','4','5']
-    undo=page.get_by_role('button',name='Undo' if lang=='en' else 'Буцаах',exact=True)
-    undo.click()
-    assert source()==ORIGINAL
+    expect(child.locator('.gs-canvas [data-edge]')).to_have_count(3)
+    workspace=child.evaluate("() => JSON.parse(localStorage.getItem('erdene.graph-studio.v1.workspace.'+new URL(location.href).searchParams.get('workspace')))")
+    assert workspace['edges']==[['1','2'],['3','5'],['5','4']]
+    assert [n['id'] for n in workspace['nodes']]==['1','2','3','4','5']
+    child.reload()
+    expect(child.locator('.gs-canvas [data-edge]')).to_have_count(3)
+    child.close()
+    assert source()==ORIGINAL and changes==[]
 
     trigger.click()
     entry.fill(TREE)
     expect(preview.locator('[data-graph-edge]')).to_have_count(4)
+    dialog.locator('[data-cp-destination] input[value=layer]').check()
     submit.click()
     expect(stage.locator('[data-edge]')).to_have_count(4)
-    assert len(changes)==2 and source()['edges']==[['1','2'],['2','3'],['3','4'],['5','4']]
+    assert changes==[] and source()['edges']==[['1','2'],['2','3'],['3','4'],['5','4']]
+    assert source()['nodes'][0]==ORIGINAL['nodes'][0] and source()['groups'][-1]['kind']=='graph'
+    undo=page.get_by_role('button',name='Undo' if lang=='en' else 'Буцаах',exact=True)
     undo.click()
     assert source()==ORIGINAL
     assert not errors,errors

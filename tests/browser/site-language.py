@@ -2,6 +2,7 @@
 import functools, http.server, json, os, threading
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
+from graph_workbench_controls import workspace_popup
 
 ROOT=Path(__file__).resolve().parents[2]
 tasks=json.loads((ROOT/'problems.json').read_text())['problems'][:3]
@@ -76,23 +77,24 @@ try:
    expect(p.locator('.advanced-roadmap h2')).to_have_text('Advanced / IOI training roadmap',timeout=12000)
    g=page();g.goto(base+'/graph-studio.html')
    gchoice=g.locator('#site-language');expect(gchoice).to_have_value('en')
-   expect(g.locator('#gs-edge-list')).to_have_text('Edge list')
+   expect(g.locator('#gs-edge-list')).to_have_text('Create graph from input')
    expect(g.locator('.gs-canvas')).to_have_attribute('aria-label','Graph canvas')
    g.locator('#gs-file-menu-toggle').click()
    g.locator('#gs-edge-list').click()
    g.locator('#gs-edge-list-text').fill('2 1\n1 2')
-   prompts=[]
-   def refuse(d):prompts.append(d.message);d.dismiss()
-   g.once('dialog',refuse)
-   g.locator('#gs-edge-list-open').click()
-   assert len(prompts)==1 and 'draft' in prompts[0], prompts
-   g.locator('#gs-edge-list-close').click()
+   expect(g.get_by_role('radio',name='New canvas (separate tab)',exact=True)).to_be_checked()
+   expect(g.get_by_role('radio',name='New layer on the current canvas',exact=True)).to_be_visible()
+   fresh=workspace_popup(g,g.locator('#gs-edge-list-open'))
+   expect(fresh.locator('html')).to_have_attribute('lang','en')
+   expect(fresh.locator('.gs-canvas [data-node]')).to_have_count(2)
+   expect(g.locator('.gs-canvas [data-node]')).to_have_count(5)
+   fresh.close()
    g.locator('[data-node="0"] rect').click()
    label=g.locator('.gs-inspector input[maxlength="500"]')
    label.fill('Устгах')
    expect(g.locator('[data-node="0"] title')).to_have_text('Устгах')
    gchoice.select_option('mn')
-   expect(g.locator('#gs-edge-list')).to_have_text('Ирмэгийн жагсаалт')
+   expect(g.locator('#gs-edge-list')).to_have_text('Оролтоор граф үүсгэх')
    expect(choice).to_have_value('mn')
    expect(g.locator('[data-node="0"] title')).to_have_text('Устгах')
    g.reload();expect(gchoice).to_have_value('mn')

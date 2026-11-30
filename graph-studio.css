@@ -361,3 +361,11 @@ html:has(.gs-workspace[data-fullscreen]) {overflow:hidden}
 .gs-shape-handle[data-path-anchor-active][data-shape-handle^="anchor:"] {fill:var(--gs-panel);stroke:var(--gs-accent)}
 
 .gs-path-angles {display:grid;gap:5px}
+
+/* Both CP input entry points choose a workspace without mutating the preview. */
+.gs-cp-destination {display:grid;gap:.3rem;min-width:0;margin:10px 0;padding:6px 10px 8px;border:1px solid var(--gs-line);border-radius:7px}
+.gs-cp-destination legend {padding:0 .35rem;font-weight:650}
+.gs-cp-destination label {display:flex;align-items:center;gap:.5rem;min-height:31px;cursor:pointer;overflow-wrap:anywhere}
+.gs-cp-destination input[type=radio] {accent-color:var(--gs-accent);flex:none}
+.gs-cp-destination[hidden],.gs-cp-popup-fallback[hidden],#gs-edge-list-reveal-label[hidden] {display:none}
+.gs-cp-popup-fallback a {color:var(--gs-accent);text-decoration:underline;text-underline-offset:.14em}

@@ -24,3 +24,14 @@ def board(scope):
     control=scope.locator('.gs-board-options')
     if control.is_visible():
         control.click()
+
+
+def workspace_popup(page, action):
+    """Open a CP input's independent browser workspace through a real click."""
+    with page.context.expect_page() as popup:
+        action.click()
+    child=popup.value
+    child.wait_for_url('**/graph-studio.html?workspace=*')
+    child.locator('.gs-canvas').wait_for(state='visible')
+    assert child.evaluate('window.opener===null')
+    return child
