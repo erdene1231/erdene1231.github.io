@@ -82,7 +82,9 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
     }
     const status=tag('output','gs-data-range',labelCell(rr,cc)+(rh*cw>1?' : '+labelCell(rr+rh-1,cc+cw-1):''));
     status.dataset.siteNoTranslate='';status.setAttribute('aria-live','polite');
-    area.replaceChildren(tag('h4','','Хүснэгтийн өгөгдөл'),
+    const caption=tag('div','gs-data-heading');
+    caption.append(tag('h4','','Хүснэгтийн өгөгдөл'),tag('span','gs-data-range',H+' × '+W));
+    area.replaceChildren(caption,
       tag('small','gs-muted',picking?'Мужийн нөгөө захын нүдийг сонгоно уу.':'Нэг нүд сонгоно. Муж сонгох товч эсвэл Shift ашиглан нөгөө захыг тэмдэглэнэ.'),
       scroll,status,group,fields,shapeActions);
     if(focusKey)area.querySelector('[data-field="'+focusKey+'"]')?.focus({preventScroll:true});

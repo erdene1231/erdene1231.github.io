@@ -1,5 +1,5 @@
 import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=135';
-import {dataInspector,dataNames} from './graph-studio-data.js?v=135';
+import {dataInspector,dataNames} from './graph-studio-data.js?v=136';
 import {isDataShape} from './graph-data-shapes.js?v=135';
 import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=135';
 
@@ -110,6 +110,7 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     for(const [v,name] of values)input.add(new Option(name,v));
     input.value=value;input.onchange=()=>validChange(key,input.value,input);label.append(input);parent.append(label);
   }
+  if(isDataShape(shape.type))dataInspector(ins,{tag,button,read,replace,say,minHeight});
   const numeric=tag('div','gs-coordinates');fields[shape.type].filter(([key])=>key!=='radius'&&key!=='depth').forEach(args=>num(numeric,...args));ins.append(numeric);
   if(shape.type==='path')inputs.push(pathInspector(ins,shape,{tag,button,change,read,heightUnits:yUnits},anchor));
   if(shape.type==='rect'||shape.type==='text'){
@@ -123,8 +124,7 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
       label.append(input,tag('span','','Налуу бичвэр'));ins.append(label);
     }
   }
-  if(isDataShape(shape.type)) dataInspector(ins,{tag,button,read,replace,say,minHeight});
-  else if(shape.type!=='text'){
+  if(!isDataShape(shape.type)&&shape.type!=='text'){
     function paintControl(key,title,noneTitle,fallback){
       const label=tag('label','gs-switch'),check=tag('input'),row=tag('div','gs-paint-choice');
       const isNone=v=>v==='none'||(v===undefined&&key==='fill');

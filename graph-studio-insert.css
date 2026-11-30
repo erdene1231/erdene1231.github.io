@@ -1,0 +1,52 @@
+/* Preview-first drawing object chooser: compact desktop columns and a single
+   overflow-scoped phone view. Match the editor's surface, ink and accent. */
+dialog.gs-insert-dialog {padding:0;width:min(895px,96vw);max-width:96vw;max-height:min(740px,94dvh);overflow:auto;background:var(--gs-panel);color:var(--gs-ink)}
+dialog.gs-insert-dialog::backdrop {background:#070b119f}
+.gs-insert-shell {display:flex;flex-direction:column;min-height:0}
+.gs-insert-header,.gs-insert-footer {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 17px;background:var(--gs-chrome)}
+.gs-insert-header {border-bottom:1px solid var(--gs-line)}
+.gs-insert-header h3 {margin:0;font-size:19px;line-height:1.35}
+.gs-insert-header p,.gs-insert-caption p {margin:4px 0 0;color:var(--gs-dim);font-size:12px}
+.gs-insert-footer {position:sticky;bottom:0;z-index:1;justify-content:flex-end;border-top:1px solid var(--gs-line)}
+.gs-insert-footer .gs-primary {min-width:100px}
+.gs-insert-dialog button:focus-visible {outline:2px solid var(--gs-accent);outline-offset:1px}
+.gs-insert-dialog .gs-insert-close {width:35px;height:35px;min-width:35px;padding:0;font-size:24px;line-height:1}
+.gs-insert-body {display:grid;grid-template-columns:134px minmax(0,1fr) minmax(168px,.55fr);min-height:318px}
+.gs-insert-tabs {display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:10px;background:var(--gs-chrome);border-inline-end:1px solid var(--gs-line)}
+.gs-insert-tabs button {text-align:start;white-space:nowrap}
+.gs-insert-dialog :is(.gs-insert-tabs,.gs-insert-cards) button[aria-pressed=true] {border-color:var(--gs-accent);background:var(--gs-hover);color:var(--gs-ink)}
+.gs-insert-content {min-width:0;max-height:52dvh;overflow:auto}
+.gs-insert-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;padding:10px;align-items:stretch}
+.gs-insert-card {min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:4px 5px;color:var(--gs-ink)}
+.gs-insert-card svg {width:min(100%,100px);height:53px;flex-shrink:0}
+.gs-insert-card span {text-align:center;white-space:normal;font-size:11px;line-height:1.35}
+.gs-insert-detail {padding:12px;background:var(--gs-bg);border-inline-start:1px solid var(--gs-line);min-width:0}
+.gs-insert-preview {display:grid;place-items:center;background:var(--gs-canvas-bg);border:1px solid var(--gs-line);border-radius:7px;min-height:112px}
+.gs-insert-preview svg {width:100%;max-height:130px}
+.gs-insert-caption h4 {font-size:14px;margin:10px 0 0}
+.gs-insert-caption .gs-insert-warning {color:var(--gs-danger)}
+.gs-insert-dimensions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding-top:5px}
+.gs-insert-dimensions:empty {display:none}
+.gs-insert-dimensions input {box-sizing:border-box;width:100%;min-width:0}
+.gs-insert-launch svg {width:14px;height:14px}
+@media (max-width:710px){
+  dialog.gs-insert-dialog {width:min(570px,96vw);max-width:96vw;max-height:93dvh}
+  .gs-insert-header,.gs-insert-footer {padding:8px 11px}
+  .gs-insert-body {grid-template-columns:minmax(0,1fr)}
+  .gs-insert-tabs {flex-direction:row;overflow-x:auto;gap:4px;padding:6px 9px;border-inline-end:0;border-bottom:1px solid var(--gs-line)}
+  .gs-insert-tabs button {flex:none}
+  .gs-insert-content {max-height:43dvh}
+  .gs-insert-cards {grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:4px;padding:7px 9px}
+  .gs-insert-card svg {height:43px}
+  .gs-insert-detail {display:grid;grid-template-columns:minmax(66px,.5fr) minmax(0,1fr);gap:8px;padding:8px 9px;border-inline-start:0;border-top:1px solid var(--gs-line)}
+  .gs-insert-preview {min-height:63px}
+  .gs-insert-preview svg {max-height:94px}
+  .gs-insert-caption h4 {margin:0}
+}
+.gs-insert-search {padding:10px 10px 0}
+.gs-insert-search input {box-sizing:border-box;width:100%}
+.gs-insert-empty {grid-column:1/-1;padding:8px;color:var(--gs-dim);font-size:13px}
+.gs-data-heading {display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+@media (max-width:420px){
+  .gs-toolgroup[data-toolgroup=draw] .gs-shape-menu summary .gs-tool-label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}

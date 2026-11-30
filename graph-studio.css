@@ -1,3 +1,5 @@
+@import url("./graph-studio-insert.css?v=136");
+
 /* Isolated design system shared by the public board and tutorial modal. */
 .gs-page,.gs-dialog {
   color-scheme:dark;
@@ -339,3 +341,17 @@ html:has(.gs-workspace[data-fullscreen]) {overflow:hidden}
 .gs-layer-step {flex:none}
 
 .gs-group-actions button {width:100%}
+
+.gs-graph-insert-dialog {width:min(720px,94vw);max-width:94vw}
+.gs-graph-insert-dialog .gs-field {display:grid;gap:4px;margin-block:8px}
+.gs-graph-insert-dialog .gs-field[hidden] {display:none}
+.gs-graph-insert-dialog :is(select,textarea) {width:100%;min-width:0;max-width:100%;background:var(--gs-control);color:var(--gs-ink);padding:7px;border:1px solid var(--gs-line);border-radius:6px}
+.gs-graph-insert-dialog textarea {resize:vertical}
+.gs-graph-insert-controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 8px}
+.gs-graph-insert-controls[hidden] {display:none}
+.gs-graph-insert-controls label:first-child {grid-column:1/-1}
+.gs-graph-insert-preview {max-height:260px;overflow:auto;overscroll-behavior:contain}
+.gs-graph-insert-preview svg {max-height:260px}
+.gs-graph-object-properties {display:grid;gap:8px;min-width:0}
+.gs-graph-object-properties .gs-graph-member-list {max-height:155px;overflow:auto;overscroll-behavior:contain}
+.gs-graph-member-list button {max-width:100%;text-align:start;overflow-wrap:anywhere}

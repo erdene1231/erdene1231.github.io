@@ -1,7 +1,7 @@
-import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=135';
+import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=136';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=134';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=135';
-import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=135';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=136';
+import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=136';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=126';
 import {shapeElement} from './graph-shapes.js?v=135';
 import {renderGraphArtboard} from './graph-artboard.js?v=135';
@@ -95,9 +95,21 @@ function localSave(){
  try{localStorage.setItem(key,JSON.stringify(studio.value({finishMotion:false})));draftNote('saved','Ноорог энэ хөтөч дээр хадгалагдлаа.');}
  catch{draftNote('pending','Энэ өөрчлөлт хадгалагдаагүй. Оройн текст хоосон эсэх, хөтчийн хадгалах эрхийг шалгана уу.');}
 }
+const insertLibrary={
+ available:()=>!!actor&&!!client&&!job,
+ async read(run){
+  if(!this.available())throw Error('Графын санд нэвтэрнэ үү.');
+  const uid=actor,generation=epoch,instance=studio;
+  const result=await run(client);
+  if(uid!==actor||generation!==epoch||instance!==studio)throw Error('Санд дахин нэвтрэх шаардлагатай.');
+  return result;
+ },
+ list(){return this.read(listGraphs);},
+ get(id){return this.read(c=>getGraph(c,id));}
+};
 function mount(doc){
  // Separate instances also isolate Undo history across documents and accounts.
- const next=mountGraphStudio($('gs-app'),doc,{onChange(){version++;if(mode==='local')localSave();else updateStorage();}});
+ const next=mountGraphStudio($('gs-app'),doc,{graphLibrary:insertLibrary,onChange(){version++;if(mode==='local')localSave();else updateStorage();}});
  studio?.destroy();studio=next;version=0;savedVersion=0;
 }
 function openLocal(){
@@ -422,6 +434,7 @@ function authChanged(session){
  const uid=session?.user?.id??null;
  if(authKnown&&uid===actor)return;
  if(authKnown&&templateDialog.open)templateDialog.close();
+ if(authKnown)studio?.closeGraphInsert();
  authKnown=true;const previousDirty=dirty();
  actor=uid;epoch++;job=null;listTurn++;listing=false;select.replaceChildren();listedRows=[];renameTarget=null;
  if(renameDialog.open)renameDialog.close();renameName.value='';renameStatus.textContent='';
