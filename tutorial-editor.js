@@ -1,25 +1,25 @@
-import {translateUI} from './site-i18n.js?v=142';
+import {translateUI} from './site-i18n.js?v=145';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-tutorials')));
 import {mountTutorialStudio} from './tutorial-studio.js?v=102';
 import {priorityLevel} from './priority.js?v=52';
 import {mountTutorialReset} from './tutorial-reset.js?v=52';
 import {sameEditorBody} from './tutorial-workflow.js?v=118';
-import {mountBackupImport} from './tutorial-backup.js?v=142';
+import {mountBackupImport} from './tutorial-backup.js?v=145';
 import {normalizeProblemReferences} from './learning-model.js?v=118';
 import {openProblemSelection} from './problem-selection-dialog.js?v=118';
 import {tutorialSlug} from './tutorial-slug.js?v=52';
 import {mountTutorialLifecycle} from './tutorial-lifecycle.js?v=52';
-import {createBlock} from './tutorial-blocks.js?v=142';
-import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=142';
-import {mountPublication} from './tutorial-publication.js?v=142';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=142';
+import {createBlock} from './tutorial-blocks.js?v=145';
+import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=145';
+import {mountPublication} from './tutorial-publication.js?v=145';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=145';
 import {mountDraftRecovery} from './tutorial-draft-recovery.js?v=52';
 import {createDraftSession} from './tutorial-drafts.js?v=52';
 import {editableVersion} from './tutorial-editor-compat.js?v=52';
 import {validateRelations} from './learning-model.js?v=118';
-import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=142';
-import {node,drawArticle,typeset} from './tutorials.js?v=143';
-import {openGraphLibraryPicker} from './graph-library-picker.js?v=142';
+import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=145';
+import {node,drawArticle,typeset} from './tutorials.js?v=145';
+import {openGraphLibraryPicker} from './graph-library-picker.js?v=145';
 const $=id=>document.getElementById(id);
 export function setupTutorialEditor(ctx){
  let allowed=false,token=0,draft=null,revision=0,lang='mn',busy=false,accountId,blockEditor,workspace=[],catalogCurrent=null;
@@ -125,7 +125,7 @@ export function setupTutorialEditor(ctx){
   }catch(e){if(turn===token){clearDocument();message(e.message);}}finally{if(turn===token)setBusy(false);}
  }
  function paint(){if(!draft)return;prioritySelect.value=priorityLevel(draft);priorityReason.value=draft.priorityReason||'';draft=normalizeProblemReferences(draft,availableProblems());$('tutorial-admin-id').value=draft.id;$('tutorial-admin-aliases').value=draft.aliases||'';$('tutorial-admin-related').value=(draft.related||[]).join(', ');const v=editableVersion(draft,lang);$('tutorial-admin-title').value=v.title;$('tutorial-admin-summary').value=v.summary;$('tutorial-admin-prerequisites').value=v.prerequisites;$('tutorial-admin-prerequisite-ids').value=(draft.prerequisiteIds||[]).join(', ');const rel=draft.learningRelations;relationsInput.disabled=busy||!allowed;relationsInput.value=draft._draftRelationsText??JSON.stringify(rel?{variants:rel.variants,next:rel.next,practice:rel.practice}:{variants:[],next:null,practice:[]},null,2);$('tutorial-admin-sections').replaceChildren();
-  blockEditor?.destroy();blockEditor=mountBlockEditor($('tutorial-admin-sections'),v.sections,{changed,message,outlineChanged:studio.outlineChanged,locked:()=>busy||!allowed,
+  blockEditor?.destroy();blockEditor=mountBlockEditor($('tutorial-admin-sections'),v.sections,{typeset,changed,message,outlineChanged:studio.outlineChanged,locked:()=>busy||!allowed,
    openGraphLibrary:(opener,sectionLabel,onChoose)=>{
     const actor=ctx.user()?.id,turn=token,client=ctx.client(),activeEditor=blockEditor;
     const valid=()=>turn===token&&actor===ctx.user()?.id&&activeEditor===blockEditor&&allowed&&!busy&&!form.hidden&&!$('admin-tutorials').hidden;

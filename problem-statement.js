@@ -1,12 +1,12 @@
-import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=142';
+import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=145';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-statement')));
-import {assertProblemStatementReady,STATEMENT_CHECKS,PROTOCOL_EXAMPLE_MODE,GRADER_API_EXAMPLE_MODE,allowsProtocolExample} from './problem-statement-policy.js?v=144';
-import {validateTutorial} from './tutorial-model.js?v=142';
-import {drawArticle,typeset} from './tutorials.js?v=143';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=142';
+import {assertProblemStatementReady,STATEMENT_CHECKS,PROTOCOL_EXAMPLE_MODE,GRADER_API_EXAMPLE_MODE,allowsProtocolExample} from './problem-statement-policy.js?v=145';
+import {validateTutorial} from './tutorial-model.js?v=145';
+import {drawArticle,typeset} from './tutorials.js?v=145';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=145';
 import {normalizeStatementIO,statementSampleView} from './problem-statement-samples.js?v=143';
 import {readProblemStatement,problemBackend} from './problem-backend.js?v=86';
-import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=142';
+import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=145';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const protocolNote={
  mn:'Энд шүүгчтэй харилцах протоколыг тайлбарласан. Erdene Club энэ шүүгчийг ажиллуулахгүй. Нөхцөлд байгаа эх сурвалж, шүүгч эсвэл турших хэрэгслийн холбоосыг ашиглана уу.',
@@ -83,7 +83,7 @@ export function setupProblemStatementEditor(root,ctx){
    doc.exampleMode=PROTOCOL_EXAMPLE_MODE;
   }else if(exampleMode.value===GRADER_API_EXAMPLE_MODE)doc.exampleMode=GRADER_API_EXAMPLE_MODE;
   else delete doc.exampleMode;
-  touched=true;reviewed.checked=false;refreshExampleMode();
+  touched=true;reviewed.checked=false;refreshExampleMode();editor?.refresh();
  };
  onSiteLanguage(refreshExampleMode);
 
@@ -92,7 +92,7 @@ export function setupProblemStatementEditor(root,ctx){
  const locked=()=>loading||ctx.locked();
  function version(){if(lang==='mn')return doc;doc.translations??={};return doc.translations.en??={title:'',sections:['Task','Input','Output','Constraints','Samples'].map(title=>({title,blocks:[]}))};}
  function paint(){metadata.hidden=!doc;for(const input of metadata.querySelectorAll('input,select'))input.disabled=locked();editor?.destroy();editor=null;body.replaceChildren();titleLabel.hidden=remove.hidden=label.hidden=!doc;create.hidden=!!doc;create.disabled=locked();remove.disabled=locked();language.disabled=locked();title.disabled=locked();exampleMode.value=doc?.exampleMode||'';refreshExampleMode();if(!doc)return;const v=version();title.value=v.title||'';const generation=turn,actor=ctx.user()?.id,id=doc.id;
-  editor=mountBlockEditor(body,v.sections,{locked,changed:()=>{touched=true;reviewed.checked=false;},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,
+  editor=mountBlockEditor(body,v.sections,{typeset,locked,gridPresentationAllowed:si=>doc?.exampleMode!==GRADER_API_EXAMPLE_MODE||si!==4,changed:()=>{touched=true;reviewed.checked=false;},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,
    uploadImage:async(file,current)=>{if(problemBackend().inlineStatement)throw Error('Энэ statement хадгалалтад зураг дэмжигдээгүй.');await ctx.requireBackend?.();return uploadTutorialImage(ctx.client(),id,file,actor,()=>generation===turn&&!locked()&&ctx.user()?.id===actor&&doc?.id===id&&current());},
    imageUrl:path=>tutorialImageUrl(ctx.client(),path,ctx.user()?.id,true)});
  }

@@ -77,7 +77,7 @@ function formula(tex){
 
 // Called only when "text" contains at least one formula. The fallback remains
 // readable and selectable while loading or if MathJax cannot render.
-export function enhanceGraphMath(label,source){
+export function enhanceGraphMath(label,source,{maxWidth=Infinity,maxHeight=Infinity}={}){
   if(!source.includes('$'))return label;
   const runs=graphMathRuns(source);
   if(!runs.some(r=>r.tex!==undefined)){
@@ -135,7 +135,11 @@ export function enhanceGraphMath(label,source){
     for(const p of parts){
       p.item.setAttribute('transform','translate('+(p.x+(p.dx||0))+' 0)'+(p.scale?' scale('+p.scale+')':''));
     }
-    group.setAttribute('transform','translate('+(x-width/2)+' '+(y+(label.getAttribute('dominant-baseline')==='central'?baseline:0))+')');
+    // Only automatic chart/table typography supplies bounds. Measure the
+    // compiled line, never its TeX source, and preserve explicit author sizes.
+    const fit=Math.min(1,maxWidth/(width||1),maxHeight/(height||1));
+    const anchor=label.getAttribute('text-anchor')||'start',offset=anchor==='start'?0:anchor==='end'?width:width/2;
+    group.setAttribute('transform','translate('+(x-offset*fit)+' '+(y+(label.getAttribute('dominant-baseline')==='central'?baseline*fit:0))+')'+(fit<1?' scale('+fit+')':''));
     // A transparent, non-stroked hit target includes spaces and glyph holes.
     group.prepend(el('rect',{x:0,y:-ascent,width:Math.max(1,width),height:Math.max(1,height),fill:'transparent',stroke:'none','pointer-events':wrap.getAttribute('pointer-events')==='none'?'none':'all'}));
     label.remove();wrap.dataset.mathReady='true';

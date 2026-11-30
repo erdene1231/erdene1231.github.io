@@ -1,13 +1,34 @@
 // Inspector for native chart series and table data. Each gesture replaces the
 // complete shape in one history entry. Ranges and focus never enter the file.
-import {cellRange,mergeRange,unmergeAt,spanAt,sizedTable,SERIES_LIMIT,TABLE_LIMIT,seriesColor,validDataShape} from './graph-data-shapes.js?v=135';
+import {cellRange,mergeRange,unmergeAt,spanAt,sizedTable,SERIES_LIMIT,TABLE_LIMIT,CHART_TEXT_LIMIT,CELL_TEXT_LIMIT,seriesColor,validDataShape} from './graph-data-shapes.js?v=145';
 
 export const dataNames={pie:'Дугуй диаграмм',bar:'Баганан диаграмм',table:'Хүснэгт'};
 export const dataModes={pie:'+ Дугуй диаграмм',bar:'+ Баганан диаграмм',table:'+ Хүснэгт'};
 export const dataHelp='Диаграмм эсвэл хүснэгтийн хүрээг чирж зурна. Өгөгдлийг Тохиргоонд засна.';
 const labelCell=(r,c)=>String.fromCharCode(65+c)+(r+1);
 
-export function dataInspector(container,{tag,button,read,replace,say,minHeight=1}){
+// Objects are addressed by their current shape index. Preferences belong to
+// the actual series entry / cell rather than to the displayed label string.
+export function dataTypographyTargets(shape,shapeIndex){
+  const result=[],prefix=(shapeIndex+1)+' / ';
+  if(shape.type==='table'){
+    shape.rows.forEach((row,r)=>row.forEach((text,c)=>{
+      const [y,x]=spanAt(shape,r,c);if(y!==r||x!==c)return;
+      const field=r+','+c;
+      result.push({key:JSON.stringify(['cell',shapeIndex,r,c]),kind:'Нүд',position:prefix+labelCell(r,c),
+        item:shape,mapField:'cellFontSizes',field,text});
+    }));
+  }else if(shape.type==='pie'||shape.type==='bar'){
+    shape.series.forEach((entry,i)=>{
+      const position=prefix+(i+1);
+      for(const [field,kind,text] of [['labelSize','Ангилал',entry.label],['valueSize','Утга',entry.valueText??String(entry.value)]])
+        result.push({key:JSON.stringify(['series',shapeIndex,i,field]),kind,position,text,item:entry,field});
+    });
+  }
+  return result;
+}
+
+export function dataInspector(container,{tag,button,read,replace,say,minHeight=1,editCellFonts}){
   const area=tag('div','gs-data-editor');container.append(area);
   const apply=(s,input)=>{
     if(!s||!validDataShape(s,minHeight)){say('Өгөгдөл буруу байна.');return false;}
@@ -22,23 +43,37 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
       for(const name of ['Өнгө','Ангилал','Утга'])heading.append(tag('span','',name));area.append(heading);
       for(const [i,entry] of shape.series.entries()){
         const row=tag('div','gs-series-row'),color=tag('input'),name=tag('input'),value=tag('input');
-        const update=(key,v,input)=>{const s=read(),next={...s,series:s.series.map((p,j)=>i===j?{...p,[key]:v}:p)};
+        const update=(key,v,input)=>{const s=read(),entry={...s.series[i]};
+          if(v===undefined)delete entry[key];else entry[key]=v;
+          const next={...s,series:s.series.map((p,j)=>i===j?entry:p)};
           if(!validDataShape(next,minHeight)){say(pie?'Дугуй диаграммын утга сөрөг байж болохгүй, ядаж нэг нь эерэг байна. Нэр хоосон байж болохгүй.':'Ангиллын нэр ба тоон утга оруулна уу.');return false;}
           return apply(next,input);};
         color.type='color';color.value=entry.color;color.setAttribute('aria-label','Өнгө '+(i+1));color.onchange=()=>update('color',color.value,color);
-        name.type='text';name.value=entry.label;name.setAttribute('aria-label','Ангилал '+(i+1));
-        name.onchange=()=>{if(!update('label',name.value.trim(),name))name.value=read().series[i].label;else name.value=name.value.trim();};
+        // Native maxLength counts UTF-16 code units. Leave room for astral characters; the model checks actual Unicode code points.
+        name.type='text';name.maxLength=2*CHART_TEXT_LIMIT;name.value=entry.label;name.setAttribute('aria-label','Ангилал '+(i+1));
+        name.onchange=()=>{if([...name.value.trim()].length>CHART_TEXT_LIMIT){say('Ангиллын нэр 96 тэмдэгтээс урт байж болохгүй.');name.value=read().series[i].label;return;}if(!update('label',name.value.trim(),name))name.value=read().series[i].label;else name.value=name.value.trim();};
         value.type='number';value.step='any';value.min=pie?0:-1e9;value.max=1e9;value.value=entry.value;value.setAttribute('aria-label','Утга '+(i+1));
         value.onchange=()=>{if(!update('value',value.valueAsNumber,value))value.value=read().series[i].value;};
         const remove=button('×',()=>{const s=read(),next={...s,series:s.series.filter((_,j)=>j!==i)};
           if(apply(next))draw();});
         remove.title='Ангилал хасах';remove.setAttribute('aria-label','Ангилал хасах '+(i+1));
         remove.disabled=shape.series.length===1||(pie&&entry.value>0&&shape.series.filter(e=>e.value>0).length===1);
-        row.append(color,name,value,remove);area.append(row);
+        row.append(color,name,value,remove);
+        const custom=tag('input');custom.type='text';custom.maxLength=2*CHART_TEXT_LIMIT;custom.value=entry.valueText??'';
+        custom.setAttribute('aria-label','Утгын бичвэр '+(i+1));custom.placeholder=String(entry.value);
+        custom.onchange=()=>{const text=custom.value.trim();
+          if([...text].length>CHART_TEXT_LIMIT){say('Утгын бичвэр 96 тэмдэгтээс урт байж болохгүй.');custom.value=read().series[i].valueText??'';return;}
+          if(text!==(read().series[i].valueText??''))update('valueText',text||undefined,custom);
+          custom.value=read().series[i].valueText??'';
+        };
+        value.addEventListener('change',()=>{custom.placeholder=String(read().series[i].value);});
+        const lab=tag('label','gs-series-display');lab.append(tag('span','','Утгын бичвэр'),custom);
+        row.append(lab);area.append(row);
       }
       const add=button('Ангилал нэмэх',()=>{const s=read(),count=s.series.length;
         if(apply({...s,series:[...s.series,{label:String.fromCharCode(65+count),value:1,color:seriesColor(count)}]}))draw();});
-      add.disabled=shape.series.length>=SERIES_LIMIT;area.append(add);
+      add.disabled=shape.series.length>=SERIES_LIMIT;area.append(add,
+        tag('small','gs-muted','Утгын бичвэрийг хоосон үлдээвэл тоог харуулна. $...$ томьёо бичиж болно. Диаграммын хэмжээ тоон утгаар хэвээр тооцогдоно.'));
       // Validity of removing a segment can change when an author types a value.
       area.onchange=()=>{const s=read(),positive=s.series.filter(e=>e.value>0).length;
         area.querySelectorAll('.gs-series-row button').forEach((b,j)=>b.disabled=s.series.length===1||(s.type==='pie'&&positive===1&&s.series[j].value>0));};
@@ -68,9 +103,16 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
     const split=button('Нүд салгах',()=>{if(apply(unmergeAt(read(),...start))){end=[...start];draw(labelCell(...start));}});
     merge.disabled=!mergeRange(s,range);split.disabled=rh!==primary[2]||cw!==primary[3]||primary[2]*primary[3]===1;
     group.append(merge,split);
-    const input=tag('input');input.type='text';input.value=s.rows[primary[0]][primary[1]];
+    if(editCellFonts)group.append(button('Сонгосон нүдний үсгийн хэмжээ',()=>{
+      const live=read(),cells=new Set();
+      for(let r=rr;r<rr+rh;r++)for(let c=cc;c<cc+cw;c++){const [y,x]=spanAt(live,r,c);cells.add(y+','+x);}
+      editCellFonts(cells);
+    }));
+    const input=tag('input');input.type='text';input.maxLength=2*CELL_TEXT_LIMIT;input.value=s.rows[primary[0]][primary[1]];
     input.setAttribute('aria-label','Нүдний утга');input.dataset.field='value';
-    input.onchange=()=>{const now=read(),[r,c]=primary;const rows=now.rows.map((a,y)=>y===r?a.map((v,x)=>x===c?input.value:v):a);
+    input.onchange=()=>{const now=read(),[r,c]=primary;
+      if([...input.value].length>CELL_TEXT_LIMIT){say('Нүдний бичвэр 160 тэмдэгтээс урт байж болохгүй.');input.value=now.rows[r][c];return;}
+      const rows=now.rows.map((a,y)=>y===r?a.map((v,x)=>x===c?input.value:v):a);
       if(apply({...now,rows},input)){
         const name=labelCell(r,c),b=grid.querySelector('[data-field="'+name+'"]');
         if(b){b.textContent=input.value||name;b.setAttribute('aria-label',name+(input.value?': '+input.value:''));b.title=b.getAttribute('aria-label');}

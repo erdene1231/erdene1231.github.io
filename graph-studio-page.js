@@ -1,11 +1,12 @@
-import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=142';
+import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=145';
 import {graphWorkspaceScope,createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=140';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=134';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=142';
-import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=142';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=145';
+import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=145';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=126';
-import {shapeElement} from './graph-shapes.js?v=142';
-import {renderGraphArtboard} from './graph-artboard.js?v=142';
+import {shapeElement} from './graph-shapes.js?v=145';
+import {enhanceGraphMath} from './graph-math-label.js?v=145';
+import {renderGraphArtboard} from './graph-artboard.js?v=145';
 
 
 const $=id=>document.getElementById(id);
@@ -297,13 +298,13 @@ function drawTemplatePreview(doc){
    const stroke=st.color??'#64748B';
    art.append(shapeElement({type:'line',x1:a.x+dx*trim,y1:a.y+dy*trim,x2:b.x-dx*trim,y2:b.y-dy*trim,stroke,
     arrow:st.direction==='both'?'both':['forward','reverse'].includes(st.direction)?'end':'none'},templateFrame));
-   if(st.label)art.append(svgEl('text',{x:px((a.x+b.x)/2),y:py((a.y+b.y)/2)-7,
-    'text-anchor':'middle',fill:'currentColor','font-size':11},st.label));
+   if(st.label)art.append(enhanceGraphMath(svgEl('text',{x:px((a.x+b.x)/2),y:py((a.y+b.y)/2)-7,
+    'text-anchor':'middle',fill:'currentColor','font-size':st.labelSize??11},st.label),st.label));
   }
   for(const node of doc.nodes){
    art.append(svgEl('circle',{cx:px(node.x),cy:py(node.y),r:12,fill:node.color??'#F5F8FC',stroke:'#64748B'}));
-   art.append(svgEl('text',{x:px(node.x),y:py(node.y),fill:node.textColor??'#17263A','font-size':11,
-    'text-anchor':'middle','dominant-baseline':'central'},node.label));
+   art.append(enhanceGraphMath(svgEl('text',{x:px(node.x),y:py(node.y),fill:node.textColor??'#17263A','font-size':node.labelSize??11,
+    'text-anchor':'middle','dominant-baseline':'central'},node.label),node.label));
   }
  }
  preview.replaceChildren(art);

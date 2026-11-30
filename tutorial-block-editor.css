@@ -37,13 +37,13 @@
 .grid-controls {margin:16px 0;border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0;}
 .grid-controls>summary {cursor:pointer;font-weight:650;}
 .grid-controls p,.grid-controls small {font-size:13px;line-height:1.7;}
-.grid-actions,.grid-colors,.grid-palette,.grid-files {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;}
+.grid-actions,.grid-colors,.grid-palette,.grid-files,.grid-typography {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0;}
 .grid-colors label {display:flex;align-items:center;gap:8px;}
 .grid-colors input[type=color] {width:48px;min-height:44px;padding:3px;}
 .grid-controls button {min-height:44px;}
 .grid-editor-scroll {max-width:100%;overflow-x:auto;margin:14px 0;}
 .grid-editor-preview {border-collapse:collapse;margin:0 auto;}
-.grid-editor-preview td {border:1px solid var(--line);padding:0;vertical-align:middle;}
+.grid-editor-preview :is(th,td) {border:1px solid var(--line);padding:0;vertical-align:middle;}
 .grid-select-cell {display:flex;align-items:center;justify-content:center;width:100%;min-width:48px;min-height:48px;padding:6px!important;border:0!important;border-radius:0!important;background:transparent!important;color:inherit!important;white-space:pre-wrap;overflow-wrap:anywhere;box-sizing:border-box;}
 .grid-select-cell.selected {outline:3px solid var(--green);outline-offset:-3px;box-shadow:inset 0 0 0 1px var(--block-surface);font-weight:700;}
 .grid-select-cell:focus-visible {outline:3px solid var(--green);outline-offset:-3px;}
@@ -61,3 +61,6 @@ html[data-theme=dark] :is(.inline-toolbar,.recovery-version) button[aria-pressed
 .editor-graph-entry button {min-height:44px;font-size:13px;font-weight:650}
 .editor-graph-entry span {min-width:0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
 .graph-library-picker select {display:block;width:100%;min-width:0;margin-top:4px}
+
+.grid-typography label,.grid-typography select {min-width:0;max-width:100%;}
+.grid-typography input {width:7em;}

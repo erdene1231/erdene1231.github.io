@@ -18,14 +18,14 @@ test('bounded chart data: reject unsafe keys, invalid input, sparse data; accept
   const pie=box('pie'),bar=box('bar'),base=pie.series[0];const item=(type,series)=>({...box(type),series});
   for(const c of [new Date(),{...pie,extra:1},{...pie,y:-.1},{...bar,w:100, x:.1},{...pie,series:[]},{...pie,series:Array(13).fill(base)},{...pie,series:Array(2)},
     item('pie',[{...base,value:-1}]),item('pie',[{...base,value:0}]),item('bar',[{...base,value:1e9+1}]),item('bar',[{...base,value:NaN}]),
-    item('pie',[{...base,label:' '}]),item('pie',[{...base,label:'🙂'.repeat(33)}]),item('pie',[{...base,bad:'key'}]),item('pie',[{...base,color:'url(#x)'}])])assert.throws(()=>validateGraphShapes(graph([c])));
-  for(const c of [item('pie',[{...base,label:'🙂'.repeat(32),value:1e-20}]),item('bar',[{...base,value:0}]),item('bar',[{...base,value:-1e9}])])assert(validDataShape(c));
+    item('pie',[{...base,label:' '}]),item('pie',[{...base,label:'🙂'.repeat(97)}]),item('pie',[{...base,bad:'key'}]),item('pie',[{...base,color:'url(#x)'}])])assert.throws(()=>validateGraphShapes(graph([c])));
+  for(const c of [item('pie',[{...base,label:'🙂'.repeat(96),value:1e-20}]),item('bar',[{...base,value:0}]),item('bar',[{...base,value:-1e9}])])assert(validDataShape(c));
 });
 test('strict table bounds; only rectangular nonempty matrices and fully contained nonoverlapping spans',()=>{
   const table=box('table');
-  for(const data of [{rows:[[]]},{rows:[['a'],['b','c']]},{rows:[Array(11).fill('')]},{rows:Array(11).fill([''])},{rows:[Array(2)]},{rows:[['x'.repeat(65)]]},
+  for(const data of [{rows:[[]]},{rows:[['a'],['b','c']]},{rows:[Array(11).fill('')]},{rows:Array(11).fill([''])},{rows:[Array(2)]},{rows:[['x'.repeat(161)]]},
     {merges:[[0,0,0,2]]},{merges:[[0,0,1,1]]},{merges:[[-1,0,2,1]]},{merges:[[2,1,2,2]]},{merges:[[0,0,2,1],[1,0,1,2]]},{merges:[[0,0,1,2,3]]},{bad:1}])assert(!validDataShape({...table,...data}),JSON.stringify(data));
-  assert(validDataShape({...table,rows:[['🙂'.repeat(64)]]}));
+  assert(validDataShape({...table,rows:[['🙂'.repeat(160)]]}));
 });
 test('non-destructive merge, expand over complete cells, reject partial overlap, resize after merge',()=>{
   const t=box('table'),orig=structuredClone(t);
@@ -36,4 +36,23 @@ test('non-destructive merge, expand over complete cells, reject partial overlap,
   assert.deepEqual(sizedTable(z,2,2).merges,[]);assert.deepEqual(sizedTable(z,4,4).merges,z.merges);
   assert.deepEqual(sizedTable(z,4,4).rows.at(-1),['','','','']);
   assert.deepEqual(t,orig);assert.equal(dataDescription(s),'A | C; 3; 4 | 5 | 6');
+});
+test('bounded chart/table typography and optional displayed value round-trip without changing chart geometry',()=>{
+  const table={...box('table'),cellFontSizes:{'0,1':8,'2,2':96,'0,0':18.5}};
+  const chart=type=>({...box(type),series:[{label:'$x_i$',value:2,color:'#223344',labelSize:25,valueSize:16.5,valueText:'$2^{1}$'}]});
+  const doc=graph([table,chart('pie'),chart('bar')]),split=splitGraphForLibrary(doc);
+  assert.deepEqual(restoreTutorialGraph(split.document,split.tutorialFields),canonicalGraphDiagram(doc));
+  for(const s of doc.shapes)assert(validDataShape(s));
+  const v=chart('pie').series[0],seriesWith=props=>({...chart('pie'),series:[{...v,...props}]});
+  for(const bad of [7.9,96.1,null,'12',NaN,Infinity])for(const name of ['valueSize','labelSize'])assert(!validDataShape(seriesWith({[name]:bad})));
+  for(const bad of [null,23,' ','🙂'.repeat(97)])assert(!validDataShape(seriesWith({valueText:bad})));
+  assert(validDataShape(seriesWith({valueText:'🙂'.repeat(96)})));
+  assert(!validDataShape(seriesWith({value:'$2$'})));
+  assert(!validDataShape({...chart('bar'),cellFontSizes:{}}));
+  for(const map of [null,[],new Date(),{'0,0':7},{'1,2':'16'},{'3,0':9},{'0,3':9},{'00,1':9},{'1,0\n':9},{'-1,0':9},JSON.parse('{"__proto__":12}')])assert(!validDataShape({...table,cellFontSizes:map}));
+  assert(validDataShape({...table,cellFontSizes:Object.assign(Object.create(null),{'0,2':96})}));
+  assert.deepEqual(unmergeAt(mergeRange(table,[0,0,2,2]),1,1),table);
+  assert.deepEqual(sizedTable(table,2,2).cellFontSizes,{'0,0':18.5,'0,1':8});
+  assert.deepEqual(sizedTable(table,10,10).cellFontSizes,table.cellFontSizes);
+  assert(!Object.hasOwn(sizedTable({...table,cellFontSizes:{'1,1':16}},1,1),'cellFontSizes'));
 });
