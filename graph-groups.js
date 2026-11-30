@@ -1,5 +1,6 @@
 // Editor metadata. A group contains existing drawable objects, not geometry
 // of its own. Legacy documents stay byte-for-byte unchanged until grouped.
+import {remapGraphLayers} from './graph-layer-order.js?v=140';
 export const MAX_GRAPH_GROUPS=60;
 export const MAX_GROUP_MEMBERS=120;
 export const MAX_GRAPH_OBJECT_MEMBERS=324;
@@ -47,16 +48,20 @@ export function groupIndex(groups,obj,{ordinaryOnly=false}={}){
 // Remap object references after a full edit. Unmentioned kinds keep their
 // identities. A deleted reference maps to undefined and prunes only its member.
 export function remapGraphGroups(graph,maps){
- if(!graph.groups)return;
- graph.groups=graph.groups.flatMap(row=>{
+ const groupIndexMap=new Map();
+ let nextGroup=0;
+ if(graph.groups)graph.groups=graph.groups.flatMap((row,i)=>{
+
   const members=groupRefs(row).flatMap(([type,value])=>{
    const next=maps[type]?maps[type](value):value;
    return next===undefined?[]:[[type,next]];
   });
-  if(isGraphObject(row))return members.some(([kind])=>kind==='node')?[{...row,members}]:[];
-  return members.length>=2?[members]:[];
+  if(isGraphObject(row)?!members.some(([kind])=>kind==='node'):members.length<2)return [];
+  groupIndexMap.set(i,nextGroup++);
+  return [isGraphObject(row)?{...row,members}:members];
  });
- if(!graph.groups.length)delete graph.groups;
+ if(!graph.groups?.length)delete graph.groups;
+ remapGraphLayers(graph,{...maps,group:i=>groupIndexMap.get(i)});
 }
 
 const indexMapper=(items,removed)=>{
@@ -66,7 +71,7 @@ const indexMapper=(items,removed)=>{
 // Survivor arrays preserve order, even when vertex IDs are compacted. Edge
 // or connector removals caused by deleted endpoints must be included in maps.
 export function remapDeletedGraphGroups(before,after,deleted){
- if(!before.groups)return;
+ if(!before.groups&&!before.layerOrder)return;
  const {nodes,edges,shapes,connectors}=deleted;
  const didDeleteEndpoint=end=>typeof end==='number'?shapes.has(end):nodes.has(end);
  const node=new Map(before.nodes.filter(n=>!nodes.has(n.id)).map((n,i)=>[n.id,after.nodes[i].id]));

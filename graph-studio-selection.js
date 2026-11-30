@@ -1,4 +1,4 @@
-import {connectorVisible} from './graph-connectors.js?v=134';
+import {graphLayerPlan} from './graph-layer-order.js?v=140';
 // Marquee selection is view-only. Resolve actual rendered object boxes in CSS pixels,
 // so the same rule applies under pan, zoom, responsive sizes and fixed artboards.
 const OBJECTS=[
@@ -70,40 +70,28 @@ export function createLayers(parent,{graph,shapeTitle,connectorTitle,edgeTitle,v
   // Keeps the label editor's focus stable: rendering is lazy and signatures
   // ignore all positions/styles that do not alter rows or their order.
   let signature='';
-  const grouped=()=>{
-    const g=graph(),groups=[];
-    const bundles=(g.groups??[]).flatMap((_,i)=>visibleGroup(i)?[[{type:'group',i},groupTitle(i)]]:[]);
-    if(bundles.length)groups.push(['Бүлгүүд',bundles]);
-    if(!g.shapesOnly&&g.nodes.length)groups.push(['Оройнууд',g.nodes.map(n=>[{type:'node',id:n.id},n.label])]);
-    if(!g.shapesOnly&&g.edges.length)groups.push(['Ирмэгүүд',g.edges.map((_,i)=>[{type:'edge',i},edgeTitle(g,i)])]);
-    const links=g.connectors?.flatMap((c,i)=>connectorVisible(g,c)?[[{type:'connector',i},connectorTitle(c,i)]]:[]);
-    if(links?.length)groups.push(['Холбоосууд',links]);
-    if(g.shapes?.length)groups.push(['Дүрсүүд',g.shapes.map((s,i)=>[{type:'shape',i},shapeTitle(s,i)])]);
-    return groups;
-  };
   function refresh(){
     if(!details.open)return;
-    const groups=grouped(),sig=JSON.stringify(groups.map(([name,rows])=>[name,rows.map(([o,t])=>[o,t,selected(o)])]));
-    if(sig===signature)return;signature=sig;
-    const frag=document.createDocumentFragment();frag.append(make('p','gs-layer-note','Урд талын объект эхэнд харагдана. Дүрс, холбоосын дарааллыг бүлэг дотор нь солино.'));
-    for(const [name,rows] of groups){
-      const head=make('h4','gs-layer-kind',name);frag.append(head);
-      [...rows].reverse().forEach(([obj,title],rank)=>{
-        const row=make('div','gs-layer-row'),index=rows.length-1-rank;
-        const select=make('button','gs-layer-select',title||'∅');select.type='button';select.title=title;select.dataset.layerType=obj.type;
-        select.dataset.layerId=obj.type==='node'?obj.id:String(obj.i);
-        if(obj.type==='node'||obj.type==='edge')select.dataset.siteNoTranslate='';
-        select.setAttribute('aria-pressed',String(selected(obj)));
-        select.onclick=()=>{pick(obj);focus(obj);};
-        row.append(select);
-        if(obj.type==='shape'||obj.type==='connector'){
-          for(const [dir,icon,label] of [[1,'↑','Нэг давхаргаар урагшлуулах'],[-1,'↓','Нэг давхаргаар хойшлуулах']]){
-            const b=make('button','gs-layer-step',icon);b.type='button';b.setAttribute('aria-label',label);b.title=label;
-            b.disabled=dir===1?index===rows.length-1:index===0;b.onclick=()=>{step(obj,dir);focus({...obj,i:obj.i+dir});};row.append(b);
-          }
-        }
-        frag.append(row);
-      });
+    const g=graph(),{stack}=graphLayerPlan(g);
+    const main=stack.map(([type,i],rank)=>[{type,i},type==='group'?groupTitle(i):
+      type==='graph'?'Үндсэн граф':type==='shape'?shapeTitle(g.shapes[i],i):connectorTitle(g.connectors[i],i),rank]).reverse();
+    const groups=(g.groups??[]).flatMap((row,i)=>Array.isArray(row)&&visibleGroup(i)?[[{type:'group',i},groupTitle(i)]]:[]);
+    const signatureNext=JSON.stringify([...main,...groups].map(([o,title,rank])=>[o,title,rank,selected(o)]));
+    if(signatureNext===signature)return;signature=signatureNext;
+    const frag=document.createDocumentFragment();
+    frag.append(make('p','gs-layer-note','Урд талын объект эхэнд харагдана. Граф, дүрс, холбоосыг нэг жагсаалтаар эрэмбэлнэ.'));
+    for(const [obj,title,rank] of [...main,...groups]){
+      if(obj===groups[0]?.[0])frag.append(make('h4','gs-layer-kind','Бүлгүүд'));
+      const row=make('div','gs-layer-row'),select=make('button','gs-layer-select',title||'∅');
+      select.type='button';select.title=title;select.dataset.layerType=obj.type;select.dataset.layerId=String(obj.i);
+      select.setAttribute('aria-pressed',String(selected(obj)));
+      select.onclick=()=>{pick(obj);focus(obj);};row.append(select);
+      if(rank!==undefined)for(const [dir,icon,label] of [[1,'↑','Нэг давхаргаар урагшлуулах'],[-1,'↓','Нэг давхаргаар хойшлуулах']]){
+        const b=make('button','gs-layer-step',icon);b.type='button';b.setAttribute('aria-label',label);b.title=label;
+        b.dataset.layerShift=String(dir);b.disabled=dir===1?rank===main.length-1:rank===0;
+        b.onclick=()=>{focus(step(obj,dir)??obj);};row.append(b);
+      }
+      frag.append(row);
     }
     body.replaceChildren(frag);
   }

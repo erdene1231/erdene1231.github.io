@@ -1,6 +1,8 @@
 // Graph Studio chrome only. Do not translate graph names, IDs, labels, annotations,
 // sample input, SVG text, or tutorial authors' content.
 export const graphLocale = {
+  "Үндсэн граф": "Main graph",
+  "Урд талын объект эхэнд харагдана. Граф, дүрс, холбоосыг нэг жагсаалтаар эрэмбэлнэ.": "Frontmost objects are listed first. Graphs, shapes, and connectors share one stack.",
   "Зураг": "Image",
   "Зургийн тохиргоо": "Image properties",
   "Зургийн тохиргоог дагах": "Use the image setting",
@@ -362,7 +364,7 @@ export const graphLocale = {
   "+ Орой": "+ Vertex",
   "+ Ирмэг": "+ Edge",
   "Самбарыг чирж эсвэл сумтай товчоор зөөж харна. + / − томруулж, 0 дарж графыг бүхэлд нь харна.": "Drag or use the arrow keys to pan. Use + / − to zoom, or press 0 to fit the whole graph.",
-  "Чирж байрлуулна. Shift: олон сонгох. Ctrl/⌘: хэмжээг чөлөөтэй, Ctrl/⌘ + Alt: харьцаатай өөрчлөх. Зай + чирэх: самбар зөөх.": "Drag to move. Shift: select multiple. Ctrl/⌘: resize freely. Ctrl/⌘ + Alt: keep aspect ratio. Space + drag: pan.",
+  "Чирж байрлуулна. Shift: олон сонгох. Ctrl/⌘: хэмжээг чөлөөтэй, Ctrl/⌘ + Alt: харьцаатай өөрчлөх. Ctrl/⌘ + Shift: графыг бүхэлд нь сонгох. Зай + чирэх: самбар зөөх.": "Drag to move. Shift: select multiple. Ctrl/⌘: resize freely. Ctrl/⌘ + Alt: keep aspect ratio. Ctrl/⌘ + Shift: select the whole graph. Space + drag: pan.",
   "Самбар дээр дарж орой нэмнэ. Гараас нэмэх бол самбарт Tab-аар очоод Enter дарна.": "Click the canvas to add a vertex. With the keyboard, Tab to the canvas and press Enter.",
   "Холбох хоёр оройг дарааллаар нь сонгоно уу.": "Select the two vertices to connect in order.",
   "Граф зурах хэрэгслүүд": "Graph drawing tools",

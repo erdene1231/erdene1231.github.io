@@ -1,8 +1,8 @@
-import {splitGraphForLibrary} from './graph-format.js?v=139';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=139';
+import {splitGraphForLibrary} from './graph-format.js?v=140';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=140';
 import {graphPoint} from './graph-studio-layout.js?v=111';
 import {maxGraphNodes} from './graph-limits.js?v=130';
-import {MAX_GRAPH_GROUPS,isGraphObject,groupRefs} from './graph-groups.js?v=136';
+import {MAX_GRAPH_GROUPS,isGraphObject,groupRefs} from './graph-groups.js?v=140';
 
 const size=items=>items?.length??0;
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
