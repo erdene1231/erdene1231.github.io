@@ -18,7 +18,8 @@ const c={...fixture({mode:false,blocks:['literal input\\n','literal output\\n'],
 const invalid={...fixture({metadata:{level:'Practice',tags:['dp']}}),id:'fixture-invalid',number:9923,title:'Invalid protocol fixture'};
 const api={...c,...JSON.parse(fs.readFileSync('audit/apio-statements/2024-MAGIC-SHOW.json','utf8')),id:'task-1006',number:1006,title:'Magic Show',source:'APIO',ref:'APIO24_show',url:'https://oj.uz/problem/view/APIO24_show',tags:['communication']};
 const combo={...api,...JSON.parse(fs.readFileSync('audit/ioi-statements/2018-COMBO.json','utf8')),id:'task-711',number:711,title:'IOI 2018 — Combo',source:'IOI',ref:'IOI18_combo',url:'https://oj.uz/problem/view/IOI18_combo',tags:['interactive']};
-console.log(JSON.stringify([p,c,invalid,api,combo]));
+const doll={...api,...JSON.parse(fs.readFileSync('audit/ioi-statements/2018-DOLL.json','utf8')),id:'task-927',number:927,title:'Mechanical Doll',source:'IOI',ref:'IOI18_doll',url:'https://oj.uz/problem/view/IOI18_doll',tags:['constructive algorithms','bitmasks']};
+console.log(JSON.stringify([p,c,invalid,api,combo,doll]));
 """],cwd=ROOT,text=True))
 body_fields=['statement','statementProvenance']
 meta=[{**{k:v for k,v in p.items() if k not in body_fields},'revision':1,'hasStatement':True} for p in fixtures]
@@ -77,7 +78,7 @@ try:
             page.goto(base+'/index.html#library',wait_until='domcontentloaded')
             page.wait_for_function("calls.some(x=>x.name==='get_catalog')")
             assert page.evaluate("!meta.some(x=>Object.hasOwn(x,'statement')) && !calls.some(x=>x.name==='public-statement')")
-            for pid in ['fixture-protocol','fixture-batch','fixture-invalid','task-1006','task-711']:
+            for pid in ['fixture-protocol','fixture-batch','fixture-invalid','task-1006','task-711','task-927']:
                 page.goto(base+'/index.html#problem/'+pid,wait_until='domcontentloaded')
                 root=page.locator('#problem-statement')
                 if pid=='fixture-invalid':
@@ -93,13 +94,24 @@ try:
                     ver=bodies[pid]['body']['statement']
                     if lang=='en':ver=ver['translations']['en']
                     expected=[b['text']for b in ver['sections'][4]['blocks']if b['type']=='code']
-                    if pid in ('task-1006','task-711'):
+                    if pid in ('task-1006','task-711','task-927'):
                         trace=article.locator('section').nth(4).locator('tbody tr')
                         assert [row.locator('td').all_text_contents() for row in trace.all()]==next(b['rows'] for b in ver['sections'][4]['blocks'] if b['type']=='table')
                         assert not article.locator('section').nth(4).locator('pre code').count()
                         expect(root.get_by_role('status')).to_contain_text('Erdene Club')
                         assert article.get_by_role('link',name='oj.uz',exact=False).count()>0
                         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(pid,lang,width)
+                        if pid=='task-927':
+                            # Exercise the real typed graph renderer, not just the example data.
+                            graphs=article.locator('.graph-artboard-view')
+                            expect(graphs).to_have_count(4)
+                            for graph in graphs.all():
+                                graph.scroll_into_view_if_needed()
+                                expect(graph.locator('.graph-shape').first).to_be_visible()
+                            assert sorted(graphs.last.locator('text').all_text_contents()) == sorted(['0','1','2','3','4','-1','-2','X','Y','X','Y'])
+                            assert article.locator('section').nth(5).locator('pre code').inner_text().strip()=='4 4\n1 2 1 3'
+                            assert not article.locator('section').nth(4).locator('pre').count()
+                            assert article.locator('a[href$=".jpg"]').count()==4
                         continue
                     assert article.locator('pre code').all_text_contents()==expected,(pid,lang)
                     assert article.locator('section').last.locator('a').get_attribute('rel')=='noopener noreferrer'
@@ -147,6 +159,6 @@ try:
             assert not errors,errors
             page.close()
         browser.close()
-        print('PASS: native v147 public 32 locale/theme/size scenarios including both API traces, exact readable protocol/batch, invalid format fails closed, no writes; authenticated native Editor saves protocol unchanged after re-review.')
+        print('PASS: native v147 public 40 valid locale/theme/size scenarios including all three API traces and four native Doll figures, exact readable protocol/batch, invalid format fails closed, no writes; authenticated native Editor saves protocol unchanged after re-review.')
 finally:
     server.shutdown()
