@@ -18,7 +18,7 @@ import {createDraftSession} from './tutorial-drafts.js?v=52';
 import {editableVersion} from './tutorial-editor-compat.js?v=52';
 import {validateRelations} from './learning-model.js?v=118';
 import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=142';
-import {node,drawArticle,typeset} from './tutorials.js?v=142';
+import {node,drawArticle,typeset} from './tutorials.js?v=143';
 import {openGraphLibraryPicker} from './graph-library-picker.js?v=142';
 const $=id=>document.getElementById(id);
 export function setupTutorialEditor(ctx){
