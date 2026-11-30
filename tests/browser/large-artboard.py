@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import threading
 from playwright.sync_api import expect, sync_playwright
-from graph_workbench_controls import layout as open_layout, board
+from graph_workbench_controls import layout as open_layout, board, workspace_popup
 
 ROOT=Path(__file__).resolve().parents[2]
 
@@ -118,16 +118,17 @@ def studio(page,base):
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
 
     # Explicit plaintext import stays separate from the standard graph limit.
-    page.on('dialog',lambda d:d.accept())
     page.locator('#gs-file-menu-toggle').click()
     page.locator('#gs-edge-list').click()
     page.locator('#gs-edge-list-text').fill('64 2\n1 64\n8 57 5')
     expect(page.locator('#gs-edge-list-feedback')).to_contain_text('1–32')
     page.locator('#gs-edge-list-artboard').check()
     expect(page.locator('#gs-edge-list-feedback')).to_contain_text('64 орой, 2 ирмэг')
-    page.locator('#gs-edge-list-open').click()
-    expect(canvas.locator('[data-node]')).to_have_count(64)
-    assert len(export(page)['edges'])==2
+    child=workspace_popup(page,page.locator('#gs-edge-list-open'))
+    expect(child.locator('.gs-canvas [data-node]')).to_have_count(64)
+    assert len(export(child)['edges'])==2
+    child.close()
+    assert export(page)==graph
 
     small=specimen(32)
     upload(page,small)
@@ -165,7 +166,7 @@ def main():
         with sync_playwright() as pw:
             b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),args=['--no-sandbox','--disable-gpu'])
             page=b.new_page(viewport={'width':1320,'height':932},accept_downloads=True)
-            page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
+            page.context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
             errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
             metrics=studio(page,base);reader(page,base)
             assert not errors,errors

@@ -1,17 +1,17 @@
-import {translateUI} from './site-i18n.js?v=137';
+import {translateUI} from './site-i18n.js?v=138';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-section')));
 import {createProblemDocumentBases,problemMetadata,documentSavePayload} from './problem-document-actions.js?v=86';
 import {problemBackend,prepareProblemSave,requireProblemMetadataBackend,requireInlineStatementBackend,requireInlineEditorialBackend} from './problem-backend.js?v=86';
-import {assertProblemStatementReady} from './problem-statement-policy.js?v=137';
-import {setupProblemStatementEditor} from './problem-statement.js?v=137';
+import {assertProblemStatementReady} from './problem-statement-policy.js?v=138';
+import {setupProblemStatementEditor} from './problem-statement.js?v=138';
 import {problemUrlIdentity} from './problem-url.js?v=52';
-import {setupProblemEditorialEditor} from './problem-editorial.js?v=137';
-import {assertNewProblemRatingReady,assertProblemContentReady} from './problem-content-policy.js?v=137';
+import {setupProblemEditorialEditor} from './problem-editorial.js?v=138';
+import {assertNewProblemRatingReady,assertProblemContentReady} from './problem-content-policy.js?v=138';
 import {priorityLevel} from './priority.js?v=52';
 import {openProblemSelection} from './problem-selection-dialog.js?v=118';
 import {setAdminRoute} from './navigation.js?v=52';
 import {rpc,accountError} from './accounts.js?v=52';
-import {validateProblem,parseProblemImport,validateSource,getSources} from './problem-store.js?v=137';
+import {validateProblem,parseProblemImport,validateSource,getSources} from './problem-store.js?v=138';
 export function setupAdmin(ctx) {
  const capabilities=problemBackend();const $=id=>document.getElementById(id);let rows=[],selected=null,admin=false,accountId=null,token=0,busy=false,pendingImport=[],grantTarget=null,fileToken=0,documentTurn=0,metadataDirty=false;
  const documentBases=createProblemDocumentBases();

@@ -1,9 +1,9 @@
 import {artboardDimensions,canvasGeometrySpan,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,rebaseGraphHeight} from './graph-height.js?v=135';
-import {mountInsertGallery} from './graph-studio-insert.js?v=137';
+import {mountInsertGallery} from './graph-studio-insert.js?v=138';
 import {placeInsertScene} from './graph-insert-presets.js?v=137';
 import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers} from './graph-studio-selection.js?v=135';
-import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=137';
-import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=137';
+import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=138';
+import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=138';
 import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=136';
 import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=134';
 import {dataModes,dataHelp} from './graph-studio-data.js?v=136';
@@ -14,7 +14,7 @@ import {artboardControls,artboardNodeControls,artboardEdgeControls} from './grap
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=134';
 import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=135';
 import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=135';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=137';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=138';
 import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=137';
 import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=137';
 
@@ -1380,7 +1380,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       library:graphLibrary,revealRequired:needsTopologyReveal(graph),trigger,onClose:()=>{graphInsertDialog=null;}});
   }
   const observer=new ResizeObserver(paint);observer.observe(stage);inspect();choose('select');updateHistory();
-  return {insertGraph,openGraphInsert,closeGraphInsert(){graphInsertDialog?.close();},value({finishMotion=true}={}){if(finishMotion)finishForce();validate(graph);return clone(graph);},
+  return {insertGraph,openGraphInsert,requiresTopologyReveal:()=>needsTopologyReveal(graph),closeGraphInsert(){graphInsertDialog?.close();},value({finishMotion=true}={}){if(finishMotion)finishForce();validate(graph);return clone(graph);},
     finishMotion:finishForce,replace(doc){validate(doc);if(mode==='path')choose('select');if(forceMode)setForceMode(false);record();graph=clone(doc);clear();first=null;firstConnectorEnd=null;resetView();renderList();inspect();commit();say('Граф орууллаа.');},
     message:say,destroy(){disposed=true;gallery.destroy();graphInsertDialog?.close();cancelAnimationFrame(penFrame);cancelAnimationFrame(forceFrame);motion=null;setFullscreen(false,false);releaseSpace();
       smallInspector.removeEventListener('change',onInspectorMedia);
@@ -1394,7 +1394,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
 export function openTutorialGraph(block, apply, opener) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=137',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=138',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
   const dialog=tag('dialog','gs-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
   const head=tag('header','gs-heading'),title=tag('div');

@@ -250,7 +250,7 @@ def tutorial(page, base):
        });
     }''')
     trigger = page.get_by_role('button', name='Graph Visualizer Studio', exact=True)
-    dialog = page.locator('.gs-dialog')
+    dialog = page.get_by_role('dialog',name='Graph Visualizer Studio',exact=True)
     trigger.click()
     expect(dialog).to_be_visible()
     dialog.get_by_label('Засах элемент', exact=True).select_option('n0')

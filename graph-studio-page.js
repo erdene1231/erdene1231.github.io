@@ -1,14 +1,15 @@
-import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=137';
+import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=138';
+import {graphWorkspaceScope,createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=138';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=134';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=137';
-import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=137';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=138';
+import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=138';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=126';
 import {shapeElement} from './graph-shapes.js?v=137';
 import {renderGraphArtboard} from './graph-artboard.js?v=137';
 
 
 const $=id=>document.getElementById(id);
-const key='erdene.graph-studio.v1';
+const workspace=graphWorkspaceScope(window.location.href);
 const storage=$('gs-storage'),status=$('gs-account-status'),select=$('gs-saved-graphs'),name=$('gs-graph-name');
 const open=$('gs-open-graph'),refresh=$('gs-refresh-graphs'),create=$('gs-new-graph'),home=$('gs-local-graph');
 const save=$('gs-save-graph'),saveNew=$('gs-save-new-graph'),remove=$('gs-delete-graph');
@@ -68,10 +69,7 @@ let studio,client,actor=null,epoch=0,version=0,job=null,listTurn=0,listing=false
 let mode='local',record=null,savedVersion=0;
 const dirty=()=>mode==='account'&&(!record||version!==savedVersion||name.value.trim()!==record.name);
 const mayLeave=()=>{studio?.finishMotion();return !dirty()||window.confirm(translateUI('Энэ графын хадгалаагүй өөрчлөлтийг орхих уу?',document.body));};
-function readLocal(){
- try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):sampleGraph();}
- catch{return sampleGraph();}
-}
+const blankWorkspace=()=>({type:'diagram',kind:'graph',nodes:[{id:'1',label:'1',x:50,y:50}],edges:[]});
 function draftNote(state,text){if(storage.dataset.state!==state)storage.dataset.state=state;if(storage.textContent!==text)storage.textContent=text;}
 function updateStorage(){
  if(mode==='account'){
@@ -92,7 +90,11 @@ function updateControls(){
  $('gs-import').disabled=$('gs-template').disabled=$('gs-edge-list').disabled=$('gs-edge-list-primary').disabled=!!job;
 }
 function localSave(){
- try{localStorage.setItem(key,JSON.stringify(studio.value({finishMotion:false})));draftNote('saved','Ноорог энэ хөтөч дээр хадгалагдлаа.');}
+ try{
+  if(!workspace.key)throw Error();
+  localStorage.setItem(workspace.key,JSON.stringify(studio.value({finishMotion:false})));
+  draftNote('saved',workspace.separate?'Тусдаа самбарын ноорог энэ хөтөч дээр хадгалагдлаа.':'Ноорог энэ хөтөч дээр хадгалагдлаа.');
+ }
  catch{draftNote('pending','Энэ өөрчлөлт хадгалагдаагүй. Оройн текст хоосон эсэх, хөтчийн хадгалах эрхийг шалгана уу.');}
 }
 const insertLibrary={
@@ -113,8 +115,16 @@ function mount(doc){
  studio?.destroy();studio=next;version=0;savedVersion=0;
 }
 function openLocal(){
- try{mount(readLocal());draftNote('local','Энэ хөтөч дээр нооргийг автоматаар хадгална.');}
- catch{mount(sampleGraph());draftNote('pending','Хадгалсан нооргийг уншиж чадсангүй. Жишээ граф нээлээ.');}
+ try{
+  if(!workspace.key)throw Error();
+  const raw=localStorage.getItem(workspace.key);
+  mount(raw?JSON.parse(raw):workspace.separate?blankWorkspace():sampleGraph());
+  draftNote('local',workspace.separate?(raw?'Энэ тусдаа самбарын ноорог зөвхөн энэ хөтөч дээр хадгалагдана.':'Энэ тусдаа самбарын ноорог олдсонгүй. Хоосон самбар нээлээ.'):
+   'Энэ хөтөч дээр нооргийг автоматаар хадгална.');
+ }catch{
+  mount(workspace.separate?blankWorkspace():sampleGraph());
+  draftNote('pending',workspace.separate?'Тусдаа самбарын холбоос эсвэл нооргийг уншиж чадсангүй. Үндсэн самбар өөрчлөгдөөгүй.':'Хадгалсан нооргийг уншиж чадсангүй. Жишээ граф нээлээ.');
+ }
  mode='local';record=null;name.value='';name.removeAttribute('aria-invalid');updateControls();
 }
 function openAccount(doc,row){
@@ -343,9 +353,17 @@ $('gs-template-form').onsubmit=event=>{
 const edgeDialog=$('gs-edge-list-dialog'),edgeText=$('gs-edge-list-text'),edgeNote=$('gs-edge-list-feedback');
 const edgeBase=$('gs-edge-list-base'),edgeDirected=$('gs-edge-list-directed'),edgeCustom=$('gs-edge-list-custom'),edgeArtboard=$('gs-edge-list-artboard');
 const edgePreview=$('gs-edge-list-preview'),edgePlaceholder=$('gs-edge-list-preview-empty'),edgeSubmit=$('gs-edge-list-open');
-const edgePrimary=$('gs-edge-list-primary');
+const edgePrimary=$('gs-edge-list-primary'),edgeDestination=createGraphDestination('new'),edgePopup=graphPopupFallback();
+const edgeReveal=$('gs-edge-list-reveal'),edgeRevealLabel=$('gs-edge-list-reveal-label');
+$('gs-edge-list-destination').append(edgeDestination.element);
+edgeNote.after(edgePopup.element);
+function updateEdgeDestination(){
+ const adding=edgeDestination.value==='layer';
+ edgeSubmit.textContent=adding?'Давхарга нэмэх':'Граф үүсгэх';
+ edgeRevealLabel.hidden=!adding||!studio?.requiresTopologyReveal();
+}
 const readEdgeList=()=>parseWeightedEdgeList(edgeText.value,{base:Number(edgeBase.value),directed:edgeDirected.checked,custom:edgeCustom.value,artboard:edgeArtboard.checked});
-let edgeSummaryTimer,edgeTrigger=null;
+let edgeSummaryTimer,edgeTrigger=null,edgeStudio=null,edgeEpoch=0;
 function updateEdgeSummary(){
  clearTimeout(edgeSummaryTimer);
  if(!edgeDialog.open)return;
@@ -368,22 +386,24 @@ function updateEdgeSummary(){
   edgeNote.textContent=doc.nodes.length+' орой, '+doc.edges.length+' ирмэг'+(notes?' · '+notes+' оройн утга':'')+(weights?' · '+weights+' ирмэгийн жин/шошго':'')+'.';
  }catch(e){edgeText.setAttribute('aria-invalid','true');edgeNote.textContent=e.message;}
 }
-edgeText.addEventListener('input',()=>{clearTimeout(edgeSummaryTimer);edgeSummaryTimer=setTimeout(updateEdgeSummary,140);});
-for(const option of [edgeBase,edgeDirected,edgeCustom,edgeArtboard])option.addEventListener('change',updateEdgeSummary);
+edgeText.addEventListener('input',()=>{edgePopup.clear();clearTimeout(edgeSummaryTimer);edgeSummaryTimer=setTimeout(updateEdgeSummary,140);});
+for(const option of [edgeBase,edgeDirected,edgeCustom,edgeArtboard])option.addEventListener('change',()=>{edgePopup.clear();updateEdgeSummary();});
+edgeDestination.element.addEventListener('change',()=>{edgePopup.clear();updateEdgeDestination();updateEdgeSummary();});
 onSiteLanguage(updateEdgeSummary);
 function openEdgeDialog(trigger){
  if(job||edgeDialog.open)return;
- edgeTrigger=trigger;closeFiles(trigger===fileToggle);
- edgeCustom.value='auto';edgeArtboard.checked=false;
+ edgeTrigger=trigger;edgeStudio=studio;edgeEpoch=epoch;closeFiles(trigger===fileToggle);
+ edgeCustom.value='auto';edgeArtboard.checked=false;edgeReveal.checked=false;
+ edgeDestination.reset();edgePopup.clear();updateEdgeDestination();
  edgeDialog.showModal();edgeText.focus();updateEdgeSummary();
 }
 $('gs-edge-list').onclick=()=>openEdgeDialog(fileToggle);
 edgePrimary.onclick=()=>openEdgeDialog(edgePrimary);
-edgeDialog.addEventListener('close',()=>{clearTimeout(edgeSummaryTimer);edgeTrigger?.focus({preventScroll:true});edgeTrigger=null;});
+edgeDialog.addEventListener('close',()=>{clearTimeout(edgeSummaryTimer);edgeTrigger?.focus({preventScroll:true});edgeTrigger=null;edgeStudio=null;edgePopup.clear();});
 for(const example of edgeDialog.querySelectorAll('[data-edge-example]'))example.addEventListener('click',()=>{
  edgeText.value=example.closest('figure').querySelector('code').textContent;
  edgeBase.value='1';edgeDirected.checked=false;edgeCustom.value='auto';
- updateEdgeSummary();edgeText.focus({preventScroll:true});
+ edgePopup.clear();updateEdgeSummary();edgeText.focus({preventScroll:true});
 });
 $('gs-edge-list-close').onclick=()=>edgeDialog.close();
 edgeSubmit.onclick=()=>{
@@ -391,14 +411,14 @@ edgeSubmit.onclick=()=>{
   clearTimeout(edgeSummaryTimer);
   if(job)throw Error('Өмнөх үйлдэл дуусахыг хүлээнэ үү.');
   const doc=readEdgeList();
-  if(mode==='local'){
-   if(!window.confirm(translateUI('Шинэ графыг нээвэл энэ хөтчийн одоогийн ноорог солигдоно. Үргэлжлүүлэх үү?',document.body)))return;
-   studio.replace(doc);
-  }else {
-   if(!mayLeave())return;
-   openAccount(doc,null);
+  if(edgeDestination.value==='new'){
+   if(!edgePopup.launch(doc)){edgeNote.textContent='Шинэ таб автоматаар нээгдсэнгүй. Доорх холбоосоор нээнэ үү.';return;}
+   edgeDialog.close();studio.message('Графыг тусдаа самбарт нээлээ. Одоогийн самбар өөрчлөгдөөгүй.');
+  }else{
+   if(edgeStudio!==studio||edgeEpoch!==epoch)throw Error('Самбар өөрчлөгдсөн байна. Оролтыг дахин нээнэ үү.');
+   studio.insertGraph(doc,{revealExisting:edgeReveal.checked});
+   edgeDialog.close();
   }
-  edgeDialog.close();studio.message(doc.nodes.length+' орой, '+doc.edges.length+' ирмэгтэй граф үүсгэлээ.');
  }catch(e){
   updateEdgeSummary();
   edgeNote.textContent=e.message;
@@ -434,7 +454,7 @@ function authChanged(session){
  const uid=session?.user?.id??null;
  if(authKnown&&uid===actor)return;
  if(authKnown&&templateDialog.open)templateDialog.close();
- if(authKnown)studio?.closeGraphInsert();
+ if(authKnown){studio?.closeGraphInsert();if(edgeDialog.open)edgeDialog.close();}
  authKnown=true;const previousDirty=dirty();
  actor=uid;epoch++;job=null;listTurn++;listing=false;select.replaceChildren();listedRows=[];renameTarget=null;
  if(renameDialog.open)renameDialog.close();renameName.value='';renameStatus.textContent='';

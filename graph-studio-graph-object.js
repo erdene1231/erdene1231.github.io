@@ -1,3 +1,4 @@
+import {createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=138';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=134';
 import {renderGraphArtboard} from './graph-artboard.js?v=137';
 
@@ -36,6 +37,7 @@ export function renderGraphObjectProperties(parent,row,objects,{title,name,chang
 
 export function openGraphInsertDialog({within,insert,library,artboard,revealRequired,trigger,onClose}){
  const dialog=el('dialog'),title=el('h2','Граф оруулах'),explainer=el('p','Оруулсан граф одоогийн самбар дээр тусдаа объект болно.');
+ const destination=createGraphDestination('layer'),popup=graphPopupFallback();
  dialog.className='gs-dialog gs-graph-insert-dialog';dialog.setAttribute('aria-label','Граф оруулах');
  const sources=select([['input','CP оролтоор'],...(library?.available()?[['library','Графын сангаас']]:[])]);
  const text=el('textarea');text.rows=7;text.maxLength=16000;text.spellcheck=false;text.placeholder='5 3\n1 2\n2 3\n4 5';
@@ -49,7 +51,14 @@ export function openGraphInsertDialog({within,insert,library,artboard,revealRequ
  const status=el('p');status.setAttribute('role','status');status.className='gs-muted';
  const insertButton=button('Самбарт оруулах'),cancel=button('Болих'),actions=el('div');actions.className='gs-tools';
  insertButton.className='gs-primary';cancel.onclick=()=>dialog.close();actions.append(insertButton,cancel);
- dialog.append(title,explainer,field('Эх үүсвэр',sources),input,lib,revealField,preview,status,actions);
+ dialog.append(title,explainer,field('Эх үүсвэр',sources),input,lib,destination.element,revealField,preview,status,popup.element,actions);
+ function isSeparate(){return sources.value==='input'&&destination.value==='new';}
+ function updateDestination(){
+  const librarySource=sources.value==='library',separate=isSeparate();
+  destination.element.hidden=librarySource;revealField.hidden=separate||!revealRequired;
+  explainer.textContent=separate?'Шинэ самбар тусдаа табд нээгдэнэ. Одоогийн самбар хэвээр үлдэнэ.':'Оруулсан граф одоогийн самбар дээр тусдаа объект болно.';
+  insertButton.textContent=separate?'Шинэ самбар нээх':'Самбарт оруулах';
+ }
  let turn=0,entry=null,timer=null;
  function previewDoc(doc,name){
   entry={doc,name};insertButton.disabled=false;
@@ -75,7 +84,7 @@ export function openGraphInsertDialog({within,insert,library,artboard,revealRequ
   }catch(e){if(dialog.open&&t===turn)status.textContent=e.message;}
  }
  async function updateSource(){
-  const t=++turn,isLibrary=sources.value==='library';
+  const t=++turn,isLibrary=sources.value==='library';popup.clear();updateDestination();
   input.hidden=isLibrary;lib.hidden=!isLibrary;preview.replaceChildren();
   status.textContent='';entry=null;insertButton.disabled=true;
   if(!isLibrary){parse();return;}
@@ -89,16 +98,22 @@ export function openGraphInsertDialog({within,insert,library,artboard,revealRequ
    }
   }catch(e){if(dialog.open&&t===turn)status.textContent=e.message;}
  }
- for(const option of [base,directed,custom])option.onchange=parse;
- text.oninput=()=>{clearTimeout(timer);entry=null;insertButton.disabled=true;timer=setTimeout(parse,110);};
+ for(const option of [base,directed,custom])option.onchange=()=>{popup.clear();parse();};
+ destination.element.addEventListener('change',()=>{popup.clear();updateDestination();parse();});
+ text.oninput=()=>{popup.clear();clearTimeout(timer);entry=null;insertButton.disabled=true;timer=setTimeout(parse,110);};
  saved.onchange=()=>void readSaved();sources.onchange=()=>void updateSource();
  insertButton.onclick=()=>{
   if(sources.value==='input'){clearTimeout(timer);parse();}
   if(!entry)return;
-  try{insert(entry.doc,{name:entry.name,revealExisting:reveal.checked});dialog.close();}
+  try{
+   if(isSeparate()){
+    if(!popup.launch(entry.doc)){status.textContent='Шинэ таб автоматаар нээгдсэнгүй. Доорх холбоосоор нээнэ үү.';return;}
+   }else insert(entry.doc,{name:entry.name,revealExisting:reveal.checked});
+   dialog.close();
+  }
   catch(e){status.textContent=e.message;}
  };
  dialog.addEventListener('close',()=>{++turn;clearTimeout(timer);dialog.remove();onClose?.();if(trigger?.isConnected&&trigger.getClientRects().length)trigger.focus({preventScroll:true});});
- within.append(dialog);dialog.showModal();parse();text.focus();
+ within.append(dialog);dialog.showModal();updateDestination();parse();text.focus();
  return dialog;
 }
