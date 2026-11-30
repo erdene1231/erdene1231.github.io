@@ -6,6 +6,9 @@
   --graph-art-highlight:#c5c5c5;
   display:block;width:100%;height:auto;max-width:100%;margin-inline:auto;background:var(--graph-art-paper);
 }
+/* The tutorial uses the content width and scrolls in normal document flow,
+   including canvases up to ten times taller than wide. */
+.graph-artboard-view[data-canvas-height] {max-height:none}
 html[data-theme=dark] .graph-artboard-view {
   --graph-art-ink:#edf0f2;
   --graph-art-paper:#1a2026;

@@ -1,16 +1,16 @@
 // Inspector for native chart series and table data. Each gesture replaces the
 // complete shape in one history entry. Ranges and focus never enter the file.
-import {cellRange,mergeRange,unmergeAt,spanAt,sizedTable,SERIES_LIMIT,TABLE_LIMIT,seriesColor,validDataShape} from './graph-data-shapes.js?v=134';
+import {cellRange,mergeRange,unmergeAt,spanAt,sizedTable,SERIES_LIMIT,TABLE_LIMIT,seriesColor,validDataShape} from './graph-data-shapes.js?v=135';
 
 export const dataNames={pie:'Дугуй диаграмм',bar:'Баганан диаграмм',table:'Хүснэгт'};
 export const dataModes={pie:'+ Дугуй диаграмм',bar:'+ Баганан диаграмм',table:'+ Хүснэгт'};
 export const dataHelp='Диаграмм эсвэл хүснэгтийн хүрээг чирж зурна. Өгөгдлийг Тохиргоонд засна.';
 const labelCell=(r,c)=>String.fromCharCode(65+c)+(r+1);
 
-export function dataInspector(container,{tag,button,read,replace,say}){
+export function dataInspector(container,{tag,button,read,replace,say,minHeight=1}){
   const area=tag('div','gs-data-editor');container.append(area);
   const apply=(s,input)=>{
-    if(!s||!validDataShape(s)){say('Өгөгдөл буруу байна.');return false;}
+    if(!s||!validDataShape(s,minHeight)){say('Өгөгдөл буруу байна.');return false;}
     replace(s,input);return true;
   };
   const field=(name,input,into)=>{const lab=tag('label','gs-field',name);lab.append(input);into.append(lab);return input;};
@@ -23,7 +23,7 @@ export function dataInspector(container,{tag,button,read,replace,say}){
       for(const [i,entry] of shape.series.entries()){
         const row=tag('div','gs-series-row'),color=tag('input'),name=tag('input'),value=tag('input');
         const update=(key,v,input)=>{const s=read(),next={...s,series:s.series.map((p,j)=>i===j?{...p,[key]:v}:p)};
-          if(!validDataShape(next)){say(pie?'Дугуй диаграммын утга сөрөг байж болохгүй, ядаж нэг нь эерэг байна. Нэр хоосон байж болохгүй.':'Ангиллын нэр ба тоон утга оруулна уу.');return false;}
+          if(!validDataShape(next,minHeight)){say(pie?'Дугуй диаграммын утга сөрөг байж болохгүй, ядаж нэг нь эерэг байна. Нэр хоосон байж болохгүй.':'Ангиллын нэр ба тоон утга оруулна уу.');return false;}
           return apply(next,input);};
         color.type='color';color.value=entry.color;color.setAttribute('aria-label','Өнгө '+(i+1));color.onchange=()=>update('color',color.value,color);
         name.type='text';name.value=entry.label;name.setAttribute('aria-label','Ангилал '+(i+1));

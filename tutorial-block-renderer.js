@@ -1,15 +1,15 @@
 import {renderConnectors,isVertexEndpoint,connectorVisible,describeConnector} from './graph-connectors.js?v=134';
-import {isDataShape,dataDescription} from './graph-data-shapes.js?v=134';
+import {isDataShape,dataDescription} from './graph-data-shapes.js?v=135';
 import {styleResponsiveReaderNode} from './graph-node-geometry.js?v=134';
-import {renderGraphArtboard} from './graph-artboard.js?v=134';
+import {renderGraphArtboard} from './graph-artboard.js?v=135';
 import {renderSegmentTree} from './tutorial-segment-tree.js?v=128';
-import {shapeElement} from './graph-shapes.js?v=134';
+import {shapeElement} from './graph-shapes.js?v=135';
 import {edgeMode} from './graph-edge-routes.js?v=134';
 import {renderQuiz} from './tutorial-quiz.js?v=95';
 import {renderGridRows,prepareGridTable} from './tutorial-grid.js?v=62';
-import {positionGraphLabels,positionGraphArrows} from './tutorial-graph.js?v=134';
-import {safeLink,validateExtendedBlock} from './tutorial-blocks.js?v=134';
-import {tutorialImageUrl} from './tutorial-media.js?v=134';
+import {positionGraphLabels,positionGraphArrows} from './tutorial-graph.js?v=135';
+import {safeLink,validateExtendedBlock} from './tutorial-blocks.js?v=135';
+import {tutorialImageUrl} from './tutorial-media.js?v=135';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 export function appendInline(parent,content){
  for(const run of content||[]){let e=document.createTextNode(run.text);for(const mark of run.marks||[]){const tag={bold:'strong',italic:'em',underline:'u',strike:'s',code:'code'}[mark];if(tag){const wrap=node(tag);wrap.append(e);e=wrap;}}

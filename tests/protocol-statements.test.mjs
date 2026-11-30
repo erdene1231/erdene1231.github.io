@@ -38,12 +38,15 @@ test('client protocol docs keep exact same literal text, cannot opt in a batch t
  }
  for(const p of negative)assert.throws(()=>assertProblemStatementReady(p));
 });
-test('cached asset dependency closure uniformly references v133 for the 5 protocol script nodes',()=>{
+test('protocol script dependencies have one versioned URL each',()=>{
  const names=['app','admin','problem-statement','problem-statement-policy','problem-store'];
- for(const f of ['index.html',...names.map(v=>v+'.js')]){
+ const refs=new Map(names.map(n=>[n,new Set()]));
+ for(const f of fs.readdirSync('.').filter(f=>/\.(js|html)$/.test(f))){
   const src=fs.readFileSync(f,'utf8');
-  for(const n of names)for(const m of src.matchAll(new RegExp('(?:[.\\/]|")'+n+'\\.js\\?v=([0-9]+)','g'))) assert.equal(m[1],'133',f+': '+n);
+  for(const n of names)for(const m of src.matchAll(new RegExp('(?:[.\\/]|")'+n+'\\.js\\?v=([0-9]+)','g')))
+   refs.get(n).add(m[1]);
  }
+ for(const [n,versions] of refs)assert.equal(versions.size,1,n+' must have one versioned URL');
 });
 async function dbWithCurrentValidators(){
  const db=await editorialDatabase({installPriority:false});

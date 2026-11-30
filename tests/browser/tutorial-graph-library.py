@@ -77,6 +77,7 @@ def run():
             return p
         graph=page()
         graph.goto(base+'/graph-studio.html')
+        graph.locator('#gs-library-toggle').click()
         name=graph.locator('#gs-graph-name')
         expect(name).to_be_visible()
         graph.locator('.gs-canvas [data-node="0"]').click()

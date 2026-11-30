@@ -14,8 +14,8 @@ function fullArray(a,min,max,fn){
   for(let i=0;i<a.length;i++)if(!Object.hasOwn(a,i)||!fn(a[i]))return false;
   return true;
 }
-export function dataGeometryValid(s){
-  return ['x','y','w','h'].every(k=>Object.hasOwn(s,k)&&finite(s[k],k==='w'||k==='h'?1:0,100))
+export function dataGeometryValid(s,minHeight=1){
+  return ['x','y','w','h'].every(k=>Object.hasOwn(s,k)&&finite(s[k],k==='w'?1:k==='h'?(minHeight<1?minHeight-1e-6:1):0,100))
     &&s.x+s.w<=100.000001&&s.y+s.h<=100.000001;
 }
 export function validSeries(type,list){
@@ -34,8 +34,8 @@ export function validTable(rows,merges){
     return true;
   });
 }
-export function validDataShape(s){
-  if(!object(s)||!isDataShape(s.type)||!dataGeometryValid(s))return false;
+export function validDataShape(s,minHeight=1){
+  if(!object(s)||!isDataShape(s.type)||!dataGeometryValid(s,minHeight))return false;
   const common=['type','x','y','w','h'];
   if(s.type==='table')return only(s,[...common,'rows','merges'])&&validTable(s.rows,s.merges);
   return only(s,[...common,'series'])&&validSeries(s.type,s.series);
