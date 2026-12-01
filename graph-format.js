@@ -1,6 +1,7 @@
 // Studio and tutorials share a diagram shape. Legacy graph-wide direction is
 // read once per edge when writing the canonical explicit-direction format.
-import {validateExtendedBlock} from './tutorial-blocks.js?v=153';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=154';
+import {compactNativeLessonGrid} from './tutorial-native-grid.js?v=151';
 
 const graphFields=new Set(['type','kind','caption','highlights','nodes','edges','edgeStyles','shapes','shapesOnly','artboard','connectors','groups','layerOrder','layers']);
 const nodeFields=new Set(['id','label','x','y','color','textColor','labelSize','annotationSize','annotation','annotationColor','annotationDx','annotationDy','form','size','height','radius','fixed']);
@@ -61,6 +62,13 @@ export function graphIndependentReadingSize(sections){
   if(!Array.isArray(section.blocks)||!section.blocks.some(isGraphDiagram))return section;
   return {...section,blocks:section.blocks.map(block=>{
    if(!isGraphDiagram(block))return block;
+   // A reviewed native semantic table has an exact legacy table projection.
+   // Count that semantic content, not the extra Studio serialization fields,
+   // so old/default and canonical readers keep the same reading estimate.
+   if(block.lessonGrid?.kind==='table'){
+    const table=compactNativeLessonGrid(block);
+    if(table?.type==='table')return table;
+   }
    const {directed,edgeStyles,...copy}=block;
    if(Array.isArray(edgeStyles)){
     const styles=edgeStyles.map(style=>{

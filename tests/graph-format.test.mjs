@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {canonicalGraphDiagram,splitGraphForLibrary,restoreTutorialGraph,graphIndependentReadingSize} from '../graph-format.js';
+import {asSemanticTable} from '../tutorial-graph-studio.js';
 import {previewTutorialGraphCorpus} from '../tools/check_tutorial_graph_format.mjs';
 import {graphSnapshot} from '../graph-library.js';
 import {edgeMode,edgeRoutes} from '../graph-edge-routes.js';
@@ -123,4 +124,17 @@ test('embedded raster bytes do not inflate lesson reading time, but alt descript
  image.alt+=' showing the shortest paths';
  assert.ok(graphIndependentReadingSize(sections)>original);
  assert.equal(image.src.length,30026);
+});
+
+test('reviewed semantic table reading size is identical in legacy and canonical public views',()=>{
+ const table={type:'table',key:'reading-grid',headers:['$x$','Cost'],rows:[['2','5'],['6','9']],
+  gridPresentation:{colors:[{row:0,col:1,color:'#112233'}],fontSizes:[{row:-1,col:1,size:18}]}};
+ const native=asSemanticTable(table);
+ const sections=[{title:'See data',blocks:[{type:'p',text:'Read the table'},table]}];
+ const canonical=[{...sections[0],blocks:[sections[0].blocks[0],native]}];
+ assert.equal(graphIndependentReadingSize(canonical),graphIndependentReadingSize(sections));
+ const before=structuredClone(canonical);
+ graphIndependentReadingSize(canonical);assert.deepEqual(canonical,before);
+ const changed=structuredClone(table);changed.rows[1][1]='9 plus more details';
+ assert.ok(graphIndependentReadingSize([{blocks:[asSemanticTable(changed)]}])>graphIndependentReadingSize([{blocks:[native]}]));
 });

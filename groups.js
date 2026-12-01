@@ -1,3 +1,4 @@
+import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {translateUI} from './site-i18n.js?v=153';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('groups')));
 import {todayProblemItems,todayTutorialItems,appendActivity,loadOwnerActivity} from './report-activity.js?v=146';
@@ -205,7 +206,7 @@ export function setupGroups(ctx) {
                 if(!ctx.problems)throw new Error('Бодлогын сан бэлэн болоогүй.');
                 items=todayProblemItems(data,ctx.problems(),today,base);
             } else {
-                const [records,tutorials]=await Promise.all([loadOwnerActivity(client,'learning_records','kind,key,value',actor),client.rpc('get_tutorials')]);
+                const [records,tutorials]=await Promise.all([loadOwnerActivity(client,'learning_records','kind,key,value',actor),getPublicTutorials(client)]);
                 if(tutorials.error)throw tutorials.error;
                 if(!Array.isArray(tutorials.data))throw new Error('Хичээлийн үйлдлийг бүрэн ачаалж чадсангүй.');
                 items=todayTutorialItems(records,tutorials.data,today,base);

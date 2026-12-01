@@ -1,6 +1,6 @@
 import {validateGridPresentation} from './tutorial-grid.js?v=145';
 import {validatePriority} from './priority.js?v=52';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=153';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=154';
 export const levels=['beginner','intermediate','advanced'];
 export const levelNames={mn:['Анхан шат','Дунд шат','Ахисан шат'],en:['Beginner','Intermediate','Advanced']};
 export function validateTutorial(t){

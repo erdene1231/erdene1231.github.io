@@ -1,17 +1,18 @@
+import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {onSiteLanguage,defaultReadingLanguage,rememberReadingLanguage} from './site-i18n.js?v=153';
-import {graphIndependentReadingSize} from './graph-format.js?v=153';
+import {graphIndependentReadingSize} from './graph-format.js?v=154';
 import {siteMathJaxLoader as loader} from './mathjax-loader.js?v=149';
 import {orderTutorials,handbookChapterNumbers} from './tutorial-order.js?v=95';
 import {refreshInlineMath} from './tutorial-math-layout.js?v=102';
 import {priorityLevel,priorityLabel,priorityRank} from './priority.js?v=52';
-import {renderExtendedBlock} from './tutorial-block-renderer.js?v=153';
-import {clearMediaCache} from './tutorial-media.js?v=153';
+import {renderExtendedBlock} from './tutorial-block-renderer.js?v=154';
+import {clearMediaCache} from './tutorial-media.js?v=154';
 import {loadLearningContent,bodyHash} from './learning-model.js?v=146';
 import {algorithmDemo} from './algorithm-demos.js?v=52';
 import {segmentTreeDemo} from './segment-tree-demo.js?v=52';
-import {levels,levelNames,validateTutorial,view,tutorialTitle} from './tutorial-model.js?v=153';
-import {setupTutorialEditor} from './tutorial-editor.js?v=153';
-import {mountPrerequisiteMap} from './tutorial-prerequisite-map.js?v=153';
+import {levels,levelNames,validateTutorial,view,tutorialTitle} from './tutorial-model.js?v=154';
+import {setupTutorialEditor} from './tutorial-editor.js?v=154';
+import {mountPrerequisiteMap} from './tutorial-prerequisite-map.js?v=154';
 const $=id=>document.getElementById(id);
 const handbookChapter=id=>Object.hasOwn(handbookChapterNumbers,id)?handbookChapterNumbers[id]:null;
 const hideSupplementsKey='erdene:tutorial-hide-supplements';
@@ -194,7 +195,7 @@ export function setupTutorials(ctx){
  }
  async function connected(){
   if(!ctx.client())return;const turn=++loadTurn;
-  try{const {data,error}=await ctx.client().rpc('get_tutorials');if(error)throw error;if(turn!==loadTurn)return;if(!Array.isArray(data))throw new Error('Tutorial data missing');$('tutorial-message').textContent='';await accept(data,true);if(turn!==loadTurn)return;onlineReady=true;hasLive=true;editor?.refresh();}
+  try{const {data,error}=await getPublicTutorials(ctx.client());if(error)throw error;if(turn!==loadTurn)return;if(!Array.isArray(data))throw new Error('Tutorial data missing');$('tutorial-message').textContent='';await accept(data,true);if(turn!==loadTurn)return;onlineReady=true;hasLive=true;editor?.refresh();}
   catch{if(turn===loadTurn){onlineReady=false;editor?.refresh();if(!hasLive){await accept([],true);$('tutorial-message').textContent=tr('Хичээлийн санг баталгаажуулж чадсангүй. Холболтоо шалгаад хуудсаа дахин ачаална уу.','Could not verify the tutorial library. Check your connection and reload.');}}}
   editor?.accountChanged(true);
  }
