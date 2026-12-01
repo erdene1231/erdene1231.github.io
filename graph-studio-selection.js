@@ -106,7 +106,7 @@ function layerGlyph(btn,key,caption,tooltip=caption){
   }
 }
 
-export function createLayers(parent,{graph,shapeTitle,connectorTitle,edgeTitle,visibleGroup,groupTitle,selected,active,pick,step,selectAll,editLayer,groupAction,activeFolder,openFolders,chosenLayers,discloseFolder,editFolder}){
+export function createLayers(parent,{graph,layerTitles,visibleGroup,groupTitle,selected,active,pick,step,selectAll,editLayer,groupAction,activeFolder,openFolders,chosenLayers,discloseFolder,editFolder}){
   const make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!==undefined)e.textContent=text;return e;};
   const details=make('details','gs-layers'),summary=make('summary','','Давхарга'),body=make('div','gs-layer-list');
   const tools=make('div','gs-layer-tools'),settings=make('div','gs-layer-settings'),name=make('input','gs-layer-name');
@@ -150,8 +150,8 @@ export function createLayers(parent,{graph,shapeTitle,connectorTitle,edgeTitle,v
     layerGlyph(hide,setting?.hidden?'show':'hide',setting?.hidden?'Харуулах':'Нуух');hide.setAttribute('aria-pressed',String(!!setting?.hidden));
     layerGlyph(lock,setting?.locked?'unlock':'lock',setting?.locked?'Тайлах':'Түгжих');lock.setAttribute('aria-pressed',String(!!setting?.locked));
     const grouping=groupAction(false);group.disabled=!grouping;layerGlyph(group,grouping==='ungroup'?'ungroup':'group',grouping==='ungroup'?'Бүлэг задлах':'Бүлэг болгох');
-    const makeLayer=([type,i],rank)=>[{type,i},type==='layer'?g.layers[i].name:type==='group'?groupTitle(i):
-      type==='graph'?'Үндсэн граф':type==='shape'?shapeTitle(g.shapes[i],i):connectorTitle(g.connectors[i],i),rank];
+    const titles=layerTitles();
+    const makeLayer=([type,i],rank)=>[{type,i},titles.get(type+':'+i),rank];
     const blocks=[],folders=new Map();
     stack.forEach((ref,i)=>{
       const folder=ref[0]==='layer'?g.layers[ref[1]].folder:null;
@@ -164,10 +164,10 @@ export function createLayers(parent,{graph,shapeTitle,connectorTitle,edgeTitle,v
       if(openFolders.has(folder))block.splice(1,0,[...makeLayer(ref,i),folder]);
     });
     const main=blocks.reverse().flat();
-    const groups=(g.groups??[]).flatMap((row,i)=>visibleGroup(i)&&!main.some(([o,title])=>o.type==='group'&&o.i===i||o.type==='layer'&&!Array.isArray(row)&&title===groupTitle(i)&&g.layers[o.i].members.length===row.members.length)?[[{type:'group',i},groupTitle(i)]]:[]);
+    const groups=(g.groups??[]).flatMap((row,i)=>visibleGroup(i)&&!main.some(([o,title])=>o.type==='group'&&o.i===i||o.type==='layer'&&!Array.isArray(row)&&g.layers[o.i].members.length===row.members.length&&row.members.every(ref=>g.layers[o.i].members.some(member=>member[0]===ref[0]&&member[1]===ref[1])))?[[{type:'group',i},groupTitle(i)]]:[]);
     const currentTitle=main.find(([o])=>o.type+':'+o.i===key)?.[1]??'';
     const implicitMain=current?.[0]==='graph';
-    if(implicitMain){if(!name.hasAttribute('placeholder'))name.placeholder='Үндсэн граф';}
+    if(implicitMain)name.placeholder=currentTitle;
     else name.removeAttribute('placeholder');
     if(name.dataset.currentLayer!==key||name!==document.activeElement)name.value=implicitMain?'':currentTitle;
     name.dataset.currentLayer=key??'';
@@ -197,13 +197,7 @@ export function createLayers(parent,{graph,shapeTitle,connectorTitle,edgeTitle,v
       if(rank!==undefined&&obj.type+':'+obj.i===key)select.setAttribute('aria-current','true');
       if(obj.type==='layer'){
         const state=g.layers[obj.i];
-        const [[kind,id]=[]]=state.members;
-        // Localize the names produced by the editor, not names the author
-        // typed. The editable value and serialized document stay verbatim.
-        const auto=/^Давхарга \d+$/u.test(state.name)||state.name==='Үндсэн граф'||state.name==='Оруулсан граф'||
-          (state.members.length===1&&(kind==='shape'&&state.name===shapeTitle(g.shapes[id],id)||
-           kind==='connector'&&state.name==='Холбоос '+(id+1)));
-        if(!auto)select.dataset.siteNoTranslate='';
+        select.dataset.siteNoTranslate='';
         if(state.hidden||state.locked){
           const status=make('small','gs-layer-state',[state.hidden?'Далд':'',state.locked?'Түгжээтэй':''].filter(Boolean).join(' · '));
           row.append(status);

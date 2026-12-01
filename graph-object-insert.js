@@ -1,10 +1,10 @@
 import {hasNeutralDrawingPlaceholder} from './graph-layer-order.js?v=158';
 import {scaleEdgeCurve} from './graph-edge-curves.js?v=158';
-import {splitGraphForLibrary} from './graph-format.js?v=160';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=160';
+import {splitGraphForLibrary} from './graph-format.js?v=161';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=161';
 import {nodeGeometry} from './graph-node-geometry.js?v=158';
 import {artboardDimensions} from './graph-height.js?v=158';
-import {graphPoint} from './graph-studio-layout.js?v=158';
+import {graphPoint} from './graph-studio-layout.js?v=161';
 import {maxGraphNodes} from './graph-limits.js?v=130';
 import {MAX_GRAPH_GROUPS,isGraphObject,groupRefs} from './graph-groups.js?v=158';
 

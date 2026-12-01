@@ -1,12 +1,12 @@
-import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=160';
+import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=161';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-statement')));
-import {assertProblemStatementReady,STATEMENT_CHECKS,PROTOCOL_EXAMPLE_MODE,GRADER_API_EXAMPLE_MODE,allowsProtocolExample} from './problem-statement-policy.js?v=160';
-import {validateTutorial} from './tutorial-model.js?v=160';
-import {drawArticle,typeset} from './tutorials.js?v=160';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=160';
+import {assertProblemStatementReady,STATEMENT_CHECKS,PROTOCOL_EXAMPLE_MODE,GRADER_API_EXAMPLE_MODE,allowsProtocolExample} from './problem-statement-policy.js?v=161';
+import {validateTutorial} from './tutorial-model.js?v=161';
+import {drawArticle,typeset} from './tutorials.js?v=161';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=161';
 import {normalizeStatementIO,statementSampleView} from './problem-statement-samples.js?v=143';
 import {readProblemStatement,problemBackend} from './problem-backend.js?v=86';
-import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=160';
+import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=161';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const protocolNote={
  mn:'Энд шүүгчтэй харилцах протоколыг тайлбарласан. Erdene Club энэ шүүгчийг ажиллуулахгүй. Нөхцөлд байгаа эх сурвалж, шүүгч эсвэл турших хэрэгслийн холбоосыг ашиглана уу.',

@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {graphPoint,settleGraph,createForceLayout} from '../graph-studio-layout.js';
+import {graphPoint,settleGraph,createForceLayout,createLayerForceLayout} from '../graph-studio-layout.js';
 
 const fixture = (points, links=[])=>({
   nodes:points.map(([x,y],i)=>({id:String(i+1),label:'V'+i,x,y})),
@@ -227,4 +227,18 @@ test('Force respects multiple pinned coordinates, even exactly on the frame edge
   const p=settleGraph(g,400,340,new Set(['1','3']));
   assert.deepEqual(p[0],{x:0,y:100});
   assert.deepEqual(p[2],{x:100,y:0});
+});
+
+test('a layer force run ignores coincident vertices and edges belonging to other layers',()=>{
+  const own=fixture([[21,50],[70,50],[47,80]],[[1,2],[2,3]]);
+  const scope={nodes:own.nodes,edges:own.edges.map(([u,v])=>({u,v}))};
+  const extra={nodes:[...own.nodes,{id:'x',label:'X',x:21,y:50,size:100},{id:'y',label:'Y',x:46,y:50,size:120}],
+    edges:[...own.edges,['x','y'],['x','2']]};
+  const one=createLayerForceLayout(own,scope,800,550),two=createLayerForceLayout(extra,scope,800,550);
+  const before=structuredClone(extra);
+  const pins=new Map([['1',{x:28,y:51}]]);
+  for(let i=0;i<75;i++){one.step(pins);two.step(pins);}
+  assert.deepEqual(one.read(),two.read());
+  assert.deepEqual(one.settledTarget(),two.settledTarget());
+  assert.deepEqual(extra,before);
 });

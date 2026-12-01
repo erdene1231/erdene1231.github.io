@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inheritedVertexStyle,graphLayerTopology,setGraphLayerIndex,readGraphLayerWeights} from '../graph-layer-topology.js';
+import {inheritedVertexStyle,graphLayerTopology,setGraphLayerIndex,readGraphLayerWeights,graphLayerDirection,setGraphLayerDirection} from '../graph-layer-topology.js';
 import {parseWeightedEdgeList} from '../graph-edge-list.js';
 import {artboardRoutes,artboardNodePoint} from '../graph-artboard.js';
 import {composeGraphInsertion} from '../graph-object-insert.js';
@@ -38,4 +38,22 @@ test('unconnected near vertices make space without dragging a remote component',
  const f=createForceLayout({nodes,edges:[]},600,320,{geometric:false});
  for(let i=0;i<150;i++)f.step();
  const [a,b,c]=f.read();assert(Math.hypot((b.x-a.x)*6,(b.y-a.y)*3.2)>53);assert.equal(c.x,85);
+});
+
+test('whole-graph direction stays within its topology and does not destroy existing arrow directions or labels',()=>{
+ const doc={nodes:['a','b','x','y'].map((id,i)=>({id,label:String(i+1)})),
+  directed:true,edges:[['a','b'],['a','b'],['x','y']],
+  edgeStyles:[{direction:'reverse',label:'A'},{direction:'none',label:'B'},{label:'Other'}],
+  layers:[{name:'Layer 1',members:[['node','a'],['node','b'],['edge',0],['edge',1]]},{name:'Layer 2',members:[['node','x'],['node','y'],['edge',2]]}]};
+ const one=graphLayerTopology(doc,['layer',0]),two=graphLayerTopology(doc,['layer',1]);
+ assert.equal(graphLayerDirection(doc,one),'mixed');
+ assert.equal(setGraphLayerDirection(doc,one,'directed'),true);
+ assert.deepEqual(doc.edgeStyles,[{direction:'reverse',label:'A'},{direction:'forward',label:'B'},{label:'Other'}]);
+ assert.equal(graphLayerDirection(doc,one),'directed');
+ assert.equal(setGraphLayerDirection(doc,one,'directed'),false);
+ assert.equal(setGraphLayerDirection(doc,one,'undirected'),true);
+ assert.deepEqual(doc.edgeStyles,[{direction:'none',label:'A'},{direction:'none',label:'B'},{label:'Other'}]);
+ assert.equal(graphLayerDirection(doc,one),'undirected');
+ assert.equal(graphLayerDirection(doc,two),'directed');
+ assert.equal(doc.directed,true);
 });

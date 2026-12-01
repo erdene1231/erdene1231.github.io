@@ -242,3 +242,11 @@ export function teachingLayout(graph, kind, width, height, rootId) {
   }
   return xs.map((x,i)=>rounded(slots.length===1?50:10+80*x/(slots.length-1),maxDepth?12+76*level[i]/maxDepth:50));
 }
+
+// Isolate a topology before the solver computes springs or collisions. Keep
+// the locations shown on the full canvas even for legacy implicit positions.
+export function createLayerForceLayout(graph,scope,width,height,options){
+  const indices=new Map(graph.nodes.map((n,i)=>[n.id,i]));
+  const nodes=scope.nodes.map(n=>({...n,...graphPoint(n,indices.get(n.id),graph.nodes.length)}));
+  return createForceLayout({nodes,artboard:graph.artboard,edges:scope.edges.map(({u,v})=>[u,v])},width,height,options);
+}

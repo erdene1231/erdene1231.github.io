@@ -1,4 +1,4 @@
-import {listGraphs,getGraph,graphOptions} from './graph-library.js?v=160';
+import {listGraphs,getGraph,graphOptions} from './graph-library.js?v=161';
 import {prepareRasterImage,fitImageBox} from './graph-raster-image.js?v=156';
 import {defaultCanvasBoard,artboardDimensions,normalizedHeightMinimum} from './graph-height.js?v=158';
 
@@ -75,7 +75,7 @@ export function openGraphLibraryPicker({client,opener,sectionLabel,valid,onChoos
   if(busy||!destinationCurrent()||!targetPosition())return;
   busy=true;controls();
   try{
-   const {openTutorialGraph}=await import('./graph-studio.js?v=160');
+   const {openTutorialGraph}=await import('./graph-studio.js?v=161');
    if(!destinationCurrent()){close('context');return;}
    let document=stage.document;
    if(!document){

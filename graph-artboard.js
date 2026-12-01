@@ -9,7 +9,7 @@ import {renderConnectors,connectorVisible,describeConnector} from './graph-conne
 import {withEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=158';
 import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=158';
 import {shapeElement} from './graph-shapes.js?v=158';
-import {graphPoint} from './graph-studio-layout.js?v=158';
+import {graphPoint} from './graph-studio-layout.js?v=161';
 
 import {artboardDimensions,canvasGeometrySpan,validCanvasHeight,MIN_CONTENT_SCALE} from './graph-height.js?v=158';
 import {nodeGeometry,nodeBoundary,vertexLabelSize} from './graph-node-geometry.js?v=158';

@@ -17,7 +17,7 @@ test('only exact server compatibility rejection receives localized local table g
  assert.equal(JSON.stringify(doc),before);
 });
 
-test('v155 local guidance has a complete exact reverse JS/cache closure with no stale importer',()=>{
+test('v155 local guidance has a complete reverse JS/cache closure with no stale importer',()=>{
  const m=JSON.parse(fs.readFileSync('audit/tutorial-native-table-publish/guidance-cache-closure.json','utf8'));
  assert.equal(m.cache_version,155);assert.deepEqual(m.changed_assets,['tutorial-editor.js','tutorial-native-table-guidance.js','tutorial-publication.js']);
  const files=fs.readdirSync('.').filter(n=>/\.(?:js|css|html)$/.test(n)),edges=new Map(files.map(n=>[n,[...fs.readFileSync(n,'utf8').matchAll(/([\w.-]+\.(?:js|css))(?:\?v=(\d+))?(?=['"])/g)]]));
@@ -25,6 +25,6 @@ test('v155 local guidance has a complete exact reverse JS/cache closure with no 
  while(changed){changed=false;for(const [name,refs] of edges)if(!actual.has(name)&&refs.some(r=>actual.has(r[1]))){actual.add(name);changed=true;}}
  assert.deepEqual([...actual].sort(),m.closure);assert(actual.has('index.html'));assert(actual.has('app.js'));
  for(const [name,refs] of edges)for(const r of refs)if(actual.has(r[1])){
-  assert(actual.has(name));assert.equal(Number(r[2]),155,`${name} loads stale ${r[1]}`);
+  assert(actual.has(name));assert(Number(r[2])>=m.cache_version,`${name} loads stale ${r[1]}`);
  }
 });
