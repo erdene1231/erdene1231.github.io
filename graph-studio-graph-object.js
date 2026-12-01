@@ -1,15 +1,13 @@
 import {createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=140';
-import {parseWeightedEdgeList} from './graph-edge-list.js?v=134';
-import {renderGraphArtboard} from './graph-artboard.js?v=150';
+import {parseWeightedEdgeList} from './graph-edge-list.js?v=151';
+import {renderGraphArtboard} from './graph-artboard.js?v=151';
 
 const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 const select=(entries)=>{const e=el('select');for(const [key,name] of entries)e.add(new Option(name,key));return e;};
 const button=(text)=>{const b=el('button',text);b.type='button';return b;};
-const field=(label,input)=>{const row=el('label',label);row.className='gs-field';row.append(input);return row;};
+const field=(label,input)=>{const row=el('label',label);row.className='gs-field';input.setAttribute('aria-label',label);row.append(input);return row;};
 
-export function renderGraphObjectProperties(parent,row,objects,{title,name,changeName,editMember,describe,detach}){
- const section=el('section');section.className='gs-graph-object-properties';
- const heading=el('h3',title);
+function graphName(section,name,changeName){
  const input=el('input');input.value=name??'';input.maxLength=200;input.placeholder='Графын нэр';
  const sync=()=>{
   const value=input.value.trim();
@@ -20,18 +18,52 @@ export function renderGraphObjectProperties(parent,row,objects,{title,name,chang
   input.setCustomValidity('');changeName(value||undefined);
  };
  input.oninput=()=>input.setCustomValidity('');input.onchange=sync;
- const back=button('Графын объектыг задлах');back.onclick=detach;
- section.append(heading,field('Графын нэр',input));
- for(const [kind,name] of [['node','Графын оройнууд'],['edge','Графын ирмэгүүд'],['shape','Графын дүрсүүд'],['connector','Графын холбоосууд']]){
+ section.append(field('Графын нэр',input));
+}
+
+export function renderGraphObjectProperties(parent,objects,{title,name,changeName,editMember,describe,addNode,addPair,duplicateShape,detach}){
+ const graph=!!changeName,section=el('section');section.className='gs-graph-object-properties';
+ section.append(el('h3',title));
+ if(graph)graphName(section,name,changeName);
+ for(const [kind,heading] of [['node','Графын оройнууд'],['edge','Графын ирмэгүүд'],['shape','Графын дүрсүүд'],['connector','Графын холбоосууд']]){
   const members=objects.filter(o=>o.type===kind);if(!members.length)continue;
-  const details=el('details');details.className='gs-properties';details.open=kind==='node'||kind==='edge';
-  const summary=el('summary',name+' · '+members.length),list=el('div');
+  const details=el('details');details.className='gs-properties';details.open=!graph||kind==='node'||kind==='edge';
+  const summary=el('summary'),list=el('div');
+  if(graph)summary.textContent=heading+' · '+members.length;
+  else{
+   const label={node:'Оройнууд',edge:'Ирмэгүүд',shape:'Дүрсүүд',connector:'Холбоосууд'}[kind];
+   summary.append(el('span',label),' · '+members.length);
+  }
   list.className='gs-properties-body gs-graph-member-list';
   for(const obj of members){
-   const item=button(describe(obj));item.dataset.graphMember=obj.type;item.dataset.siteNoTranslate='';item.onclick=()=>editMember(obj);list.append(item);
+   const item=button(describe(obj));item.dataset.graphMember=obj.type;item.dataset.memberId=obj.id??obj.i;
+   item.dataset.siteNoTranslate='';item.onclick=()=>editMember(obj);list.append(item);
   }
   details.append(summary,list);section.append(details);
  }
+ const nodes=objects.filter(o=>o.type==='node'),shapes=objects.filter(o=>o.type==='shape');
+ if(addNode&&nodes.length){
+  const add=button('Орой нэмэх');add.onclick=addNode;section.append(add);
+ }
+ if(duplicateShape&&shapes.length){
+  const entries=shapes.map(o=>[o.i,describe(o)]),source=select(entries),add=button('Сонгосон хэсгийг хувилах');
+  for(const option of source.options)option.dataset.siteNoTranslate='';
+  add.onclick=()=>duplicateShape(Number(source.value));
+  section.append(field('Хувилах хэсэг',source),add);
+ }
+ const endpoints=graph?nodes:shapes;
+ if(endpoints.length>=(graph?1:2)){
+  const entries=endpoints.map(o=>[o.id??o.i,describe(o)]),from=select(entries),to=select(entries);
+  for(const option of [...from.options,...to.options])option.dataset.siteNoTranslate='';
+  to.selectedIndex=Math.min(1,endpoints.length-1);
+  const add=button(graph?'Ирмэг нэмэх':'Холбоос нэмэх');
+  const sync=()=>{add.disabled=!graph&&from.value===to.value;};
+  from.onchange=to.onchange=sync;sync();
+  add.onclick=()=>addPair(graph?from.value:Number(from.value),graph?to.value:Number(to.value));
+  section.append(field(graph?'Эхлэх орой':'Эхлэх дүрс',from),field(graph?'Төгсөх орой':'Төгсөх дүрс',to),add);
+ }
+ const back=button(graph?'Графын объектыг задлах':'Бүлэг задлах');back.onclick=detach;
+ if(!graph)back.dataset.ungroup='';
  section.append(back);parent.append(section);
 }
 
@@ -72,7 +104,7 @@ export function openGraphInsertDialog({within,insert,library,artboard,revealRequ
   if(!dialog.open||sources.value!=='input')return;
   preview.replaceChildren();entry=null;insertButton.disabled=true;status.textContent='';text.removeAttribute('aria-invalid');
   if(!text.value.trim())return;
-  try{previewDoc(parseWeightedEdgeList(text.value,{base:Number(base.value),directed:directed.checked,custom:custom.value,artboard}));}
+  try{previewDoc(parseWeightedEdgeList(text.value,{base:Number(base.value),directed:directed.checked,custom:custom.value,artboard:artboard||isSeparate()}));}
   catch(e){text.setAttribute('aria-invalid','true');status.textContent=e.message;}
  }
  async function readSaved(){

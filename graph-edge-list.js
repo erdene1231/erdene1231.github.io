@@ -1,5 +1,6 @@
 import {MAX_GRAPH_NODES,MAX_ARTBOARD_NODES} from './graph-limits.js?v=130';
 import {arrangeInputForest} from './graph-edge-list-layout.js?v=134';
+import {defaultCanvasBoard,defaultCanvasVertex} from './graph-height.js?v=151';
 // Contest input only; never evaluates code, never changes the open graph itself.
 const integer = value => /^\d{1,3}$/.test(value) ? Number(value) : NaN;
 const round = value => Math.round(value * 100) / 100;
@@ -66,5 +67,11 @@ export function parseWeightedEdgeList(text, {base=1,directed=false,custom='auto'
   edges.push(pair.map(String));edgeStyles.push(label?{label}:{});
  }
  if(n<=MAX_GRAPH_NODES)arrangeInputForest(nodes,edges,directed===true);
- return {type:'diagram',kind:'graph',nodes,edges,...(edgeStyles.some(e=>e.label)?{edgeStyles}:{}),...(directed===true?{directed:true}:{}),...(large?{artboard:{width:1200,height:800,fontSize:16}}:{})};
+ // Keep small authored imports readable at ordinary phone widths. Dense
+ // graphs have a larger design-pixel reference for their many vertices.
+ const board=large?(n<=5?defaultCanvasBoard():n<=32?
+  {width:600,height:400,heightUnits:100*400/600,fontSize:18}:
+  {width:1200,height:800,heightUnits:100*800/1200,fontSize:16}):null;
+ if(large&&n<=5)nodes.forEach(node=>Object.assign(node,defaultCanvasVertex()));
+ return {type:'diagram',kind:'graph',nodes,edges,...(edgeStyles.some(e=>e.label)?{edgeStyles}:{}),...(directed===true?{directed:true}:{}),...(board?{artboard:board}:{})};
 }

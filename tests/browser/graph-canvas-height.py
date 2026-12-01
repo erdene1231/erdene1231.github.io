@@ -1,4 +1,4 @@
-"""Real Studio route and tutorial reader; height values 100, 275 and 1000."""
+"""Real Studio route and tutorial reader; height values 50, 100, 200, 275 and 1000."""
 import functools
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -18,11 +18,13 @@ SDK="""export function createClient(){return {
  name==='get_catalog'?{problems:[],knownIds:[]}:name==='is_admin'?false:[]})
 };}"""
 KEY='erdene.graph-studio.v1'
-HEIGHTS=(100,275,1000)
+HEIGHTS=(50,100,200,275,1000)
 
 def scene(height):
     y=lambda visible:visible*100/height
-    return dict(type='diagram',kind='graph',artboard=dict(width=800,height=480,heightUnits=height),
+    if height==50: # Keep this deliberately short demo within its own extent.
+        y=lambda visible:visible
+    return dict(type='diagram',kind='graph',artboard=dict(width=800,height=480,heightUnits=height,font="serif",fontSize=22),
        nodes=[dict(id='1',label='A',x=25,y=y(25)),dict(id='2',label='B',x=70,y=y(68),annotation='second')],
        edges=[['1','2']],
        shapes=[dict(type='rect',x=12,y=y(30),w=30,h=y(1)),
@@ -38,6 +40,32 @@ def stored(page):
 def pin_xy(locator):
     return locator.evaluate("g=>[g.transform.baseVal.getItem(0).matrix.e,g.transform.baseVal.getItem(0).matrix.f]")
 
+def export(page):
+    with page.expect_download() as event:
+        page.locator('#gs-file-menu-toggle').click();page.locator('#gs-export').click()
+    return json.loads(Path(event.value.path()).read_text())
+
+def new_sample(page,base,width,lang):
+    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    work=page.locator('#gs-app .gs-workspace');canvas=work.locator('.gs-canvas')
+    expect(canvas).to_have_attribute('data-canvas-height','100')
+    bbox=canvas.bounding_box();frame=canvas.locator('.gs-coordinate-box').bounding_box()
+    assert math.isclose(frame['height']/frame['width'],1,abs_tol=.002)
+    assert (frame['x']>=bbox['x']-1 and frame['x']+frame['width']<=bbox['x']+bbox['width']+1
+        and frame['y']>=bbox['y']-1 and frame['y']+frame['height']<=bbox['y']+bbox['height']+1),(bbox,frame)
+    body=canvas.locator('.gs-node .gs-artboard-node').first
+    label=canvas.locator('.gs-node text').first
+    assert body.bounding_box()['width']>=32,body.bounding_box()
+    assert label.bounding_box()['height']>=11,label.bounding_box()
+    for theme in ('light','dark'):
+        page.evaluate('v=>document.documentElement.dataset.theme=v',theme)
+        assert body.evaluate('e=>getComputedStyle(e).fill')=='rgb(233, 240, 246)'
+        assert label.evaluate('e=>getComputedStyle(e).fill')=='rgb(21, 33, 50)'
+        if out:=os.getenv('ARTBOARD_SCREENSHOTS'):
+            dest=Path(out);dest.mkdir(parents=True,exist_ok=True)
+            page.screenshot(path=dest/f'new-canvas-{lang}-{width}-{theme}.png',animations='disabled')
+
+
 def editor(page,base,lang):
     p=page
     p.add_init_script(f"localStorage.setItem({json.dumps(KEY)},JSON.stringify({json.dumps(scene(100))}));")
@@ -47,7 +75,7 @@ def editor(page,base,lang):
     ht=work.locator('[data-canvas-height-input]');frame=canvas.locator('.gs-coordinate-box')
     wide=work.get_by_role('button',name='Fit canvas width' if lang=='en' else 'Самбарыг өргөнөөр багтаах',exact=True)
     fit=work.get_by_role('button',name='Fit the whole graph on the canvas' if lang=='en' else 'Графыг бүхэлд нь багтаах',exact=True)
-    board(work);expect(ht).to_have_value('100');expect(ht).to_have_attribute('min','100');expect(ht).to_have_attribute('max','1000')
+    board(work);expect(ht).to_have_value('100');expect(ht).to_have_attribute('min','50');expect(ht).to_have_attribute('max','1000')
     a=canvas.locator('[data-node="1"]')
     scale_before=pin_xy(a)
     frame_width=float(frame.get_attribute('width'))
@@ -102,13 +130,88 @@ def editor(page,base,lang):
     work.get_by_role('button',name='Undo' if lang=='en' else 'Буцаах',exact=True).click()
     assert abs(stored(p)['nodes'][0]['y']*10-25)<.00001
 
+def short_editor(page,base,lang):
+    work=page.locator('#gs-app .gs-workspace');canvas=work.locator('.gs-canvas')
+    page.locator('#gs-file').set_input_files(dict(name='short.json',mimeType='application/json',buffer=json.dumps(scene(50)).encode()))
+    board(work)
+    ht=work.locator('[data-canvas-height-input]');frame=canvas.locator('.gs-coordinate-box')
+    expect(ht).to_have_value('50')
+    expect(canvas).to_have_attribute('data-canvas-height','50')
+    assert math.isclose(float(frame.get_attribute('height'))/float(frame.get_attribute('width')),.5)
+    face=canvas.locator('[data-node="1"] text').evaluate("el=>[getComputedStyle(el).fontFamily,getComputedStyle(el).fontSize]")
+    assert 'Times New Roman' in face[0]
+    for height in (100,200,1000,50):
+        update(ht,height)
+        expect(canvas).to_have_attribute('data-canvas-height',str(height))
+        assert math.isclose(float(frame.get_attribute('height'))/float(frame.get_attribute('width')),height/100)
+        doc=export(page)
+        assert doc['artboard']['heightUnits']==height
+        assert doc['artboard']['fontSize']==22 and doc['artboard']['font']=='serif'
+        assert canvas.locator('[data-node="1"] text').evaluate("el=>[getComputedStyle(el).fontFamily,getComputedStyle(el).fontSize]")==face
+    for height in (49,1001):
+        update(ht,height)
+        expect(ht).to_have_value('50')
+        assert export(page)['artboard']['heightUnits']==50
+    assert work.get_by_label('Fixed-aspect artboard' if lang=='en' else 'Тогтмол харьцаатай самбар',exact=True).count()==0
+    exported=export(page)
+    assert exported['artboard']['heightUnits']==50
+    assert exported['artboard']['width']==800
+    assert exported['nodes'][1]['annotation']=='second'
+
+def legacy_editor(page,base,lang):
+    # Opening a fixed design board reports its actual 100:60 canvas without
+    # writing back or modifying the legacy geometry and typography.
+    legacy=scene(50)
+    del legacy['artboard']['heightUnits']
+    page.locator('#gs-file').set_input_files(dict(name='legacy.json',mimeType='application/json',buffer=json.dumps(legacy).encode()))
+    work=page.locator('#gs-app .gs-workspace');canvas=work.locator('.gs-canvas')
+    board(work);ht=work.locator('[data-canvas-height-input]');frame=canvas.locator('.gs-coordinate-box')
+    expect(ht).to_have_value('60')
+    assert math.isclose(float(frame.get_attribute('height'))/float(frame.get_attribute('width')),.6)
+    assert export(page)==legacy
+    before=pin_xy(canvas.locator('[data-node="1"]'))
+    update(ht,100)
+    expect(ht).to_have_value('100')
+    after=export(page)
+    assert after['artboard']['heightUnits']==100
+    assert after['artboard']['fontSize']==legacy['artboard']['fontSize']
+    assert after['artboard']['font']==legacy['artboard']['font']
+    assert all(abs(a-b)<.001 for a,b in zip(before,pin_xy(canvas.locator('[data-node="1"]'))))
+    work.get_by_role('button',name='Undo' if lang=='en' else 'Буцаах',exact=True).click()
+    assert export(page)==legacy
+
+
+def legacy_padding(page,lang):
+    legacy=scene(50)
+    legacy['artboard'].update(width=1600,height=160)
+    del legacy['artboard']['heightUnits']
+    page.locator('#gs-file').set_input_files(dict(name='legacy-wide.json',mimeType='application/json',buffer=json.dumps(legacy).encode()))
+    work=page.locator('#gs-app .gs-workspace');canvas=work.locator('.gs-canvas');board(work)
+    ht=work.locator('[data-canvas-height-input]')
+    expect(ht).to_have_value('')
+    expect(work.locator('[data-legacy-canvas-height]')).to_have_text('10')
+    expect(canvas).to_have_attribute('data-canvas-height','10')
+    assert export(page)==legacy
+    update(ht,50);expect(ht).to_have_value('50')
+    padded=export(page)
+    assert padded['artboard']['heightUnits']==50
+    for before,after in zip(legacy['nodes'],padded['nodes']):
+        assert math.isclose(before['y']*160,after['y']*800,abs_tol=.001)
+    assert math.isclose(legacy['shapes'][0]['h']*160,padded['shapes'][0]['h']*800)
+    assert math.isclose(legacy['shapes'][2]['points'][0]['oy']*160,padded['shapes'][2]['points'][0]['oy']*800)
+    assert padded['artboard']['width']==1600
+    work.get_by_role('button',name='Undo' if lang=='en' else 'Буцаах',exact=True).click()
+    assert export(page)==legacy
+
+
 def reader(page,base):
     b=dict(id='canvas-height-qa',title='Canvas height',summary='Scene',category='Graph',levelKey='advanced',
            level='Advanced',order=1,sections=[dict(key='scenes',title='Scenes',blocks=[scene(y) for y in HEIGHTS])])
-    page.add_init_script('window.testTutorials='+json.dumps([dict(body=b,revision=1)])+';')
+    b['translations']={'en':{'title':b['title'],'summary':b['summary'],'sections':b['sections']}}
+    page.add_init_script('window.testTutorials='+json.dumps([dict(body=b,revision=1,published=True)])+';')
     page.goto(base+'/#tutorial/canvas-height-qa',wait_until='domcontentloaded')
     figs=page.locator('#tutorial-content svg.graph-artboard-view')
-    expect(figs).to_have_count(3)
+    expect(figs).to_have_count(len(HEIGHTS))
     widths=[]
     for i,units in enumerate(HEIGHTS):
         svg=figs.nth(i)
@@ -127,18 +230,18 @@ def run():
         with sync_playwright() as pw:
             b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),args=['--no-sandbox','--disable-gpu'])
             for lang,width in [('mn',390),('en',1320)]:
-                p=b.new_page(viewport=dict(width=width,height=860))
+                p=b.new_page(viewport=dict(width=width,height=860),accept_downloads=True)
                 errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
                 def route(r):
                     if '@supabase/supabase-js' in r.request.url:r.fulfill(content_type='text/javascript',body=SDK)
                     elif r.request.url.startswith(base):r.continue_()
                     else:r.abort()
                 p.route('**/*',route)
-                p.add_init_script(f"localStorage.setItem('erdene:site-language','{lang}');")
-                editor(p,base,lang);reader(p,base)
+                p.add_init_script(f"localStorage.setItem('erdene:site-language','{lang}');localStorage.setItem('erdene:tutorial-language','{lang}');")
+                new_sample(p,base,width,lang);editor(p,base,lang);short_editor(p,base,lang);legacy_editor(p,base,lang);legacy_padding(p,lang);reader(p,base)
                 assert not errors,errors;p.close()
             b.close()
-        print('PASS fixed-width heights 100/275/1000; preserved scene thin shape, real Y edits, chart/path inspector, guarded shrink, Fit, drag/Undo, full-width tutorial SVG at 390/1320px.')
+        print('PASS fixed-width heights 50/100/200/275/1000; new sample legibility, legacy 100:60/padded 100:10, preserved scene thin shape, real Y edits, chart/path inspector, guarded shrink, Fit, drag/Undo, full-width tutorial SVG at 390/1320px.')
     finally:
         server.shutdown();server.server_close()
 

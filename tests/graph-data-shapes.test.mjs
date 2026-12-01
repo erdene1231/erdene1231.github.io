@@ -79,3 +79,37 @@ test('rich grids round trip as a single editable shape, preserve hidden cells, c
   for(const patch of [{segmentTree:{}},{rowLabels:['unknown']},{highlights:['01:0']},{highlights:['0,1']},{caption:'x',rows:[['not','same']],gridPresentation:{merges:g.gridPresentation.merges}}])
     assert.equal(asTable({...g,...patch}),null);
 });
+
+test('inserting and deleting a track remaps table text, spans and cell typography without changing the input',async()=>{
+  const {editTableTrack}=await import('../graph-table-structure.js');
+  const t={...box('table'),merges:[[0,0,2,2]],cellColors:{'0,1':'#123456'},cellHighlights:['1,1'],
+    cellFontSizes:{'1,1':24},colLabels:['A','B','C'],colLabelFontSizes:{'1':32}};
+  const original=structuredClone(t);
+  const row=editTableTrack(t,'row',1,1);
+  assert.deepEqual(row.rows[1],['','','']);assert.deepEqual(row.merges,[[0,0,3,2]]);
+  assert.deepEqual(row.cellHighlights,['2,1']);assert.deepEqual(row.cellFontSizes,{'2,1':24});
+  assert.deepEqual(editTableTrack(row,'row',1,-1),t);
+  const column=editTableTrack(t,'column',1,1);
+  assert.deepEqual(column.merges,[[0,0,2,3]]);
+  assert.deepEqual(column.colLabels,['A','','B','C']);assert.deepEqual(column.colLabelFontSizes,{'2':32});
+  assert.deepEqual(column.cellColors,{'0,2':'#123456'});assert.deepEqual(column.cellHighlights,['1,2']);
+  assert.deepEqual(editTableTrack(column,'column',1,-1),t);
+  const removed=editTableTrack(t,'column',1,-1);
+  assert.deepEqual(removed.merges,[[0,0,2,1]]);assert.deepEqual(removed.rows[1],['1','3']);
+  assert.deepEqual(removed.cellHighlights,[]);assert.deepEqual(removed.colLabels,['A','C']);
+  assert(validDataShape(removed));assert.deepEqual(t,original);
+  assert.deepEqual(editTableTrack(removed,'row',1,-1).merges,[]);
+  assert.deepEqual(editTableTrack(t,'row',0,1).merges,[[1,0,2,2]]);
+  assert.deepEqual(editTableTrack(t,'column',3,1).colLabels,['A','B','C','']);
+  for(const [axis,n,delta] of [['row',3,-1],['column',-1,1],['invalid',0,1]])assert.equal(editTableTrack(t,axis,n,delta),null);
+  assert.equal(editTableTrack(sizedTable(t,1,1),'row',0,-1),null);
+  assert.equal(editTableTrack(sizedTable(t,20,30),'column',4,1),null);
+});
+
+test('unmerge a selected row or column without unmerging a partially selected neighbor',async()=>{
+  const {unmergeTableRange}=await import('../graph-table-structure.js');
+  const t={...sizedTable(box('table'),3,5),merges:[[0,0,1,2],[0,2,1,2],[0,4,2,1]]};
+  assert.deepEqual(unmergeTableRange(t,[0,0,1,5]),{...t,merges:[[0,4,2,1]]});
+  assert.deepEqual(unmergeTableRange(t,[0,4,3,1]),{...t,merges:[[0,0,1,2],[0,2,1,2]]});
+  assert.equal(unmergeTableRange(t,[2,0,1,5]),null);
+});

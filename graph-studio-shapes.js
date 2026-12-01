@@ -1,10 +1,10 @@
 import {resizeImageNumeric} from './graph-raster-image.js?v=139';
-import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=150';
-import {dataInspector,dataNames} from './graph-studio-data.js?v=147';
+import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=151';
+import {dataInspector,dataNames} from './graph-studio-data.js?v=151';
 import {isDataShape} from './graph-data-shapes.js?v=147';
-import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=150';
+import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=151';
 
-import {pathInspector} from './graph-studio-pen.js?v=150';
+import {pathInspector} from './graph-studio-pen.js?v=151';
 export const shapeNames={path:'Вектор зам',ellipse:'Зууван',triangle:'Гурвалжин',line:'Шугам',brace:'Муруй хаалт',rect:'Тэгш өнцөгт',text:'Текст',image:'Зураг',...dataNames};
 export const isShapeTool=mode=>mode!=='image'&&Object.hasOwn(shapeNames,mode);
 const NS='http://www.w3.org/2000/svg';
@@ -84,15 +84,15 @@ const fields={
   text:[['x','X'],['y','Y'],['size','Бичгийн хэмжээ (px)',8,96,14]]
 };
 
-export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,canReorder,remove,more=()=>ins,anchor=0,onAnchor,replace,heightUnits,pathAspect,editCellFonts,onPlacePoint,placingPoint}){
+export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,canReorder,remove,more=()=>ins,anchor=0,onAnchor,replace,heightUnits,storedHeightUnits=heightUnits,pathAspect,editCellFonts,onPlacePoint,placingPoint}){
   ins.append(tag('h3','',shapeTitle(shape,i)));
-  const inputs=[],yUnits=heightUnits??100,minHeight=normalizedHeightMinimum(heightUnits);
+  const inputs=[],yUnits=heightUnits??100,minHeight=normalizedHeightMinimum(storedHeightUnits??undefined);
   const yFields=new Set(['y','y1','y2','h']);
   function validChange(key,val,input){
     const current=read(),proportional=current.type==='image'&&current.lockAspect&&(key==='w'||key==='h');
     const candidate=proportional?resizeImageNumeric(current,key,val,minHeight):{...current,[key]:val};
     try{
-      validateGraphShapes({shapes:[candidate],artboard:{heightUnits}});
+      validateGraphShapes({shapes:[candidate],artboard:{heightUnits:storedHeightUnits??undefined}});
       if(proportional){if(candidate.w!==current.w||candidate.h!==current.h)replace(candidate,input);}
       else change(key,val,input);
     }
@@ -175,6 +175,12 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     for(const args of fields[shape.type].filter(([key])=>key==='radius'||key==='depth'))num(advanced,...args);
     num(advanced,'width','Зураасны зузаан (px)',1,12,2);
     if(shape.type!=='brace')choice('dash','Зураасны хэлбэр',[['solid','Үргэлжилсэн'],['dash','Тасархай'],['dot','Цэгэн']],shape.dash??'solid',advanced);
+    if(shape.type==='line'||shape.type==='brace'){
+      advanced.append(button('Эхлэл ба төгсгөлийг солих',()=>{
+        const s=read();
+        replace({...s,x1:s.x2,y1:s.y2,x2:s.x1,y2:s.y1});
+      }));
+    }
     if(shape.type==='rect')advanced.append(tag('small','gs-muted','Булангийн радиус нь богино талын хувиар хэмжигдэнэ.'));
     else if(shape.type==='line')choice('arrow','Шугамын сум',[['none','Сумгүй'],['end','Төгсгөлд'],['both','Хоёр үзүүрт']],shape.arrow??'none',advanced);
   }

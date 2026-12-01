@@ -86,3 +86,15 @@ html[data-theme=dark] .ts-header::after {background:repeating-linear-gradient(13
 html[data-theme=dark] .ts-header :is(.ts-breadcrumb,p:last-child) {color:var(--muted)}
 html[data-theme=dark] .ts-header .ts-kicker {color:var(--green)}
 html[data-theme=dark] .ts-outline-list button[aria-current] {background:var(--dark-control);border-color:var(--line)}
+
+/* The dedicated editor reuses the authorized form, outline and inspector. */
+body.ts-window:has(#admin-tutorials:not([hidden]))>.site-nav,
+body.ts-window:has(#admin-tutorials:not([hidden]))>main>footer,
+.ts-window #admin-tutorials .ts-header>:is(.ts-breadcrumb,.ts-kicker,p:last-child){display:none}
+.ts-window #admin-tutorials .ts-header{padding-block:12px}
+.ts-window #tutorial-studio-heading{font-size:1.4rem}
+.ts-window #admin-tutorials{margin-block:8px}
+.ts-window #tutorial-admin-form>.tutorial-editor-savebar{position:sticky;top:0;bottom:auto;margin-block:10px}
+@media(max-width:779px){
+ .ts-window #tutorial-admin-form>.tutorial-editor-savebar{position:static}
+}

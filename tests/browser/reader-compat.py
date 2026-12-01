@@ -143,7 +143,7 @@ try:
   page.evaluate('window.draftOffline=true')
   page.locator('#tutorial-admin-title').fill('Offline recoverable title')
   page.wait_for_function("document.querySelector('#tutorial-admin-message').textContent.includes('Онлайн хадгалалт амжилтгүй')")
-  assert page.evaluate("JSON.parse(localStorage.getItem('erdene:tutorial-draft:v3:fixture-admin:'+fixture.id)).body.title")=='Offline recoverable title'
+  assert page.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('erdene:tutorial-draft:v3:fixture-admin:'+fixture.id+':unsynced:')).some(k=>JSON.parse(localStorage.getItem(k)).body?.title==='Offline recoverable title')")
   page.evaluate('window.draftOffline=false')
   page.locator('#tutorial-admin-save').click()
   page.wait_for_function("savedPayload.title==='Offline recoverable title'")

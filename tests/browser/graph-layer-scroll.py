@@ -1,6 +1,7 @@
 """Layer steps keep the real Properties pane, nested layer list and keyboard target."""
 import functools, http.server, json, os, threading
 from pathlib import Path
+from graph_workbench_controls import expand
 from playwright.sync_api import expect,sync_playwright
 ROOT=Path(__file__).resolve().parents[2]
 DOC={'type':'diagram','kind':'graph','nodes':[{'id':'a','label':'A','x':5,'y':6}],'edges':[],
@@ -48,7 +49,7 @@ def run(p,base,tutorial):
     expect(front).to_be_focused()
     assert max(abs(pos()[k]-v) for k,v in before.items())<=1,(before,pos())
     expect(panel.locator('.gs-selection')).to_contain_text('shape 10')
-    layers=panel.locator('.gs-layers');layers.locator('summary').click()
+    layers=panel.locator('.gs-layers');expand(panel,'.gs-layers')
     inner=layers.locator('.gs-layer-list')
     # Match a dedicated fixture label unambiguously by its last characters.
     import re

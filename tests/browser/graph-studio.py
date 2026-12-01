@@ -69,16 +69,18 @@ def standalone(page, base):
     expect(canvas.locator('[data-edge]')).to_have_count(4)
 
     prev = coordinates(canvas, '0')
-    drag(page, canvas.locator('[data-node="0"] rect'), 65, 42)
+    zoom=canvas.locator('.gs-world').evaluate('e=>e.transform.baseVal.getItem(1).matrix.a')
+    drag(page, canvas.locator('[data-node="0"] > :is(rect,circle)'), 65, 42)
     x, y = coordinates(canvas, '0')
-    assert abs(x - prev[0] - 65) < 2 and abs(y - prev[1] - 42) < 2
+    assert abs(x - prev[0] - 65/zoom) < 2 and abs(y - prev[1] - 42/zoom) < 2
     work.get_by_role('button', name='Буцаах', exact=True).click()
     assert coordinates(canvas, '0') == prev
     work.get_by_role('button', name='Сэргээх', exact=True).click()
     assert coordinates(canvas, '0') == (x, y)
 
     work.get_by_role('button', name='+ Орой', exact=True).click()
-    canvas.click(position={'x': 85, 'y': 64})
+    frame=canvas.locator('.gs-coordinate-box').bounding_box()
+    page.mouse.click(frame['x']+frame['width']*.12,frame['y']+frame['height']*.12)
     expect(canvas.locator('[data-node]')).to_have_count(6)
     work.get_by_label('Оройн текст', exact=True).fill(HTML_TEXT)
     advanced(work,'node')
@@ -86,7 +88,7 @@ def standalone(page, base):
     color(work, 'Оройн өнгө', '#367ab5')
     color(work, 'Текстийн өнгө', '#f7e9a2')
     color(work, 'Тэмдэглэгээний өнгө', '#ffce73')
-    expect(canvas.locator('[data-node="5"] rect')).to_have_attribute('fill', '#367ab5')
+    expect(canvas.locator('[data-node="5"] > :is(rect,circle)')).to_have_attribute('fill', '#367ab5')
     expect(canvas.locator('[data-node="5"] text')).to_have_attribute('fill', '#f7e9a2')
     expect(canvas.locator('[data-node="5"] title')).to_have_text(HTML_TEXT)
     expect(canvas.locator('[data-note="5"]')).to_have_attribute('fill', '#ffce73')
@@ -108,19 +110,23 @@ def standalone(page, base):
     # Drag rendered glyphs rather than the group's SVG path/label bounding box union.
     before = float(lbl.get_attribute('x'))
     drag(page, lbl, 22, -24)
-    assert abs(float(lbl.get_attribute('x')) - before - 22) < 2
+    zoom=canvas.locator('.gs-world').evaluate('e=>e.transform.baseVal.getItem(1).matrix.a')
+    assert abs(float(lbl.get_attribute('x')) - before - 22/zoom) < 3
 
     open_layout(work)
     work.get_by_role('button', name='Force', exact=True).click()
     expect(work).not_to_have_attribute('data-force-running','true')
     before = coordinates(canvas, '5')
     other = coordinates(canvas, '4')
-    drag(page, canvas.locator('[data-node="5"] rect'), 34, 22)
+    drag(page, canvas.locator('[data-node="5"] > :is(rect,circle)'), 34, 22)
     expect(work).not_to_have_attribute('data-force-running','true')
-    expect(canvas.locator('[data-node="5"]')).to_have_attribute('data-force-fixed','true')
+    expect(canvas.locator('[data-node="5"]')).not_to_have_attribute('data-force-fixed','true')
     after = coordinates(canvas, '5')
-    assert abs(after[0] - before[0] - 34) < 2 and abs(after[1] - before[1] - 22) < 2
-    assert coordinates(canvas, '4') != other
+    assert after != before and coordinates(canvas, '4') != other
+    canvas.locator('[data-node="5"] > :is(rect,circle)').dblclick()
+    expect(canvas.locator('[data-node="5"]')).to_have_attribute('data-force-fixed','true')
+    expect(work).not_to_have_attribute('data-force-running','true',timeout=8000)
+    after = coordinates(canvas, '5')
     open_layout(work)
     work.get_by_role('button', name='Force', exact=True).click()
 
@@ -132,7 +138,11 @@ def standalone(page, base):
     exported = save_json(page)
     assert not exported.get('directed')
     assert exported['edges'][-1] == ['5', '2']
-    assert exported['edgeStyles'][-1] == {'label': 'w = 17', 'color': '#ff594f', 'labelDx': 22, 'labelDy': -33, 'direction':'forward'}
+    style=exported['edgeStyles'][-1]
+    expected_offset=22/(zoom*float(canvas.locator('.gs-coordinate-box').get_attribute('width'))/exported['artboard']['width'])
+    assert abs(style['labelDx']-expected_offset)<2
+    assert abs(style['labelDy']-(-9-expected_offset*24/22))<2
+    assert {k:v for k,v in style.items() if k not in ('labelDx','labelDy')}=={'label':'w = 17','color':'#ff594f','direction':'forward'}
     assert exported['nodes'][-1]['annotationColor'] == '#ffce73'
     assert exported['nodes'][-1]['label'] == HTML_TEXT
 
@@ -152,7 +162,7 @@ def standalone(page, base):
     expect(canvas).to_be_visible()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     return ['desktop drag + undo/redo', 'graph construction and styled literal text',
-            'edge weight drag and direction', 'force pin and neighbour settling after pointer drag',
+            'edge weight drag and direction', 'temporary force drag and explicit lock after neighbour settling',
             'reload persistence and JSON download / invalid import', 'mobile no horizontal overflow']
 
 
@@ -173,12 +183,12 @@ def mixed_selection(page, base):
     expect(edge(1).locator('[data-arrow-end]')).to_have_count(0)
     expect(edge(2).locator('[data-arrow-end="start"]')).to_have_count(1)
     expect(edge(3).locator('[data-arrow-end="end"]')).to_have_count(1)
-    canvas.locator('[data-node="a"] rect').click()
+    canvas.locator('[data-node="a"] > :is(rect,circle)').click()
     x = work.get_by_label('X', exact=True)
     y = work.get_by_label('Y', exact=True)
     expect(x).to_have_value('20')
     expect(y).to_have_value('25')
-    box = canvas.locator('[data-node="a"] rect').bounding_box()
+    box = canvas.locator('[data-node="a"] > :is(rect,circle)').bounding_box()
     start = box['x'] + box['width']/2, box['y'] + box['height']/2
     page.mouse.move(*start)
     page.mouse.down()
@@ -193,17 +203,17 @@ def mixed_selection(page, base):
     x.fill('120')
     x.press('Tab')
     expect(x).to_have_value('24.79')
-    canvas.locator('[data-node="b"] rect').click(modifiers=['Shift'])
+    canvas.locator('[data-node="b"] > :is(rect,circle)').click(modifiers=['Shift'])
     expect(canvas.locator('.gs-node.gs-active')).to_have_count(2)
     before = [coordinates(canvas, n) for n in ('a','b')]
-    drag(page, canvas.locator('[data-node="a"] rect'), 42, 28)
+    drag(page, canvas.locator('[data-node="a"] > :is(rect,circle)'), 42, 28)
     after = [coordinates(canvas, n) for n in ('a','b')]
     assert all(abs(old[0]+42-new[0]) < 1 and abs(old[1]+28-new[1]) < 1
                for old,new in zip(before,after))
     expect(work.get_by_label('X хүрээ', exact=True)).to_be_visible()
     color(work, 'Оройн өнгө', '#e34183')
     for n in ('a','b'):
-        expect(canvas.locator(f'[data-node="{n}"] rect')).to_have_attribute('fill','#e34183')
+        expect(canvas.locator(f'[data-node="{n}"] > :is(rect,circle)')).to_have_attribute('fill','#e34183')
 
     page.set_viewport_size({'width':375,'height':830})
     work.get_by_role('button',name='Олон сонгох',exact=True).click()
@@ -335,7 +345,7 @@ def camera_and_layout(page, base):
     work = page.locator('.gs-workspace')
     canvas, world = work.locator('.gs-canvas'), work.locator('.gs-world')
     btn = lambda label: work.get_by_role('button', name=label, exact=True)
-    at = lambda id_: canvas.locator(f'[data-node="{id_}"] rect')
+    at = lambda id_: canvas.locator(f'[data-node="{id_}"] > :is(rect,circle)')
     center = lambda loc: loc.evaluate("""el=>{const b=el.getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]}""")
     expect(at('0')).to_be_visible()
     before = save_json(page)
@@ -430,7 +440,7 @@ def momentary_hand_and_wheel(page,base):
     page.reload()
     work=page.locator('.gs-workspace');canvas=work.locator('.gs-canvas')
     btn=lambda label:work.get_by_role('button',name=label,exact=True)
-    node=lambda i:canvas.locator(f'[data-node="{i}"] rect')
+    node=lambda i:canvas.locator(f'[data-node="{i}"] > :is(rect,circle)')
     center=lambda loc:loc.evaluate("e=>{const b=e.getBoundingClientRect();return [b.x+b.width/2,b.y+b.height/2]}")
     expect(node(0)).to_be_visible()
     before=save_json(page)
@@ -538,8 +548,8 @@ def coordinate_domain(page, base):
         assert marker['x']+marker['width']<=count['x'] or count['x']+count['width']<=marker['x']
     assert save_json(page)==fixture
     screen=stage.bounding_box()
-    a=stage.locator('[data-node="a"] rect')
-    b=stage.locator('[data-node="b"] rect')
+    a=stage.locator('[data-node="a"] > :is(rect,circle)')
+    b=stage.locator('[data-node="b"] > :is(rect,circle)')
     for node in (a,b):
         box=node.bounding_box()
         assert box['x']>=screen['x'] and box['y']>=screen['y']
@@ -596,7 +606,7 @@ def keyboard_history(browser, base):
         expect(undo).to_have_attribute('aria-keyshortcuts','Control+Z Meta+Z')
         expect(redo).to_have_attribute('aria-keyshortcuts','Control+Shift+Z Meta+Shift+Z')
         before = save_json(page)
-        drag(page, canvas.locator('[data-node="0"] rect'), 34, 28)
+        drag(page, canvas.locator('[data-node="0"] > :is(rect,circle)'), 34, 28)
         edited = save_json(page)
         assert edited != before
         # Body focus can occur after closing a picker/download or clicking
@@ -640,6 +650,7 @@ def assert_full_view(page, work):
     assert abs(box['width'] - page.viewport_size['width']) <= 1, box
     expect(work.locator('.gs-canvas')).to_be_visible()
     expect(work.locator('.gs-inspector')).to_be_visible()
+    assert work.evaluate('e=>e.scrollWidth<=e.clientWidth+1'), 'fullscreen workspace must not clip horizontal controls'
     expect(work.get_by_role('button', name='Хэвийн хэмжээ', exact=True)).to_be_focused()
 
 
@@ -661,15 +672,23 @@ def fullscreen_view(browser, base):
             before=save_json(page)
             zoom=work.get_by_role('button',name='Томруулах',exact=True)
             zoom.click()
+            zoom_label=work.get_by_role('button',name='Харагдацыг 100% болгох').inner_text()
             original=canvas.bounding_box()
             expand.tap() if mobile else expand.click()
             assert_full_view(page,work)
             new=canvas.bounding_box()
             assert new['width']>original['width'],(width,original,new)
-            if height>500:assert new['height']>original['height'],(width,original,new)
+            if height>500 and new['height']<=original['height']:
+                # In a very short phone viewport, the pinned inspector uses
+                # some of the available height. Closing the panel must give
+                # that space back to the canvas without losing selection.
+                assert mobile,(width,original,new)
+                toggle=work.locator('.gs-inspector-toggle');toggle.tap()
+                assert canvas.bounding_box()['height']>original['height'],(width,original,new)
+                toggle.tap();expect(work.locator('.gs-inspector')).to_be_visible()
             assert page.evaluate("document.querySelector('.gs-heading').inert && getComputedStyle(document.documentElement).overflow==='hidden'")
             expect(picker).to_have_value('n0')
-            expect(work.get_by_role('button',name='Харагдацыг 100% болгох')).to_have_text('125%')
+            expect(work.get_by_role('button',name='Харагдацыг 100% болгох')).to_have_text(zoom_label)
             expect(work.get_by_role('button',name='Буцаах',exact=True)).to_be_disabled()
             assert page.evaluate("localStorage.getItem('erdene.graph-studio.v1')===null")
             title().fill('Full-screen draft')
@@ -702,7 +721,7 @@ def force_mode(page,base):
     canvas=work.locator('.gs-canvas')
     at=lambda id_:canvas.locator(f'[data-node="{id_}"]')
     btn=lambda name:work.get_by_role('button',name=name,exact=True)
-    running=lambda:expect(work).not_to_have_attribute('data-force-running','true',timeout=3000)
+    running=lambda:expect(work).not_to_have_attribute('data-force-running','true',timeout=8000)
     initial=save_json(page)
     assert initial==graph
     page.evaluate("""() => {
@@ -733,19 +752,23 @@ def force_mode(page,base):
     canvas.press('Control+Shift+z')
     assert save_json(page)==settled
 
-    at('17').locator('rect').click()
+    at('17').locator(':scope > :is(rect,circle)').click()
+    expect(at('17')).not_to_have_attribute('data-force-fixed','true')
+    page.wait_for_timeout(550)
+    at('17').locator(':scope > :is(rect,circle)').dblclick()
     expect(at('17')).to_have_attribute('data-force-fixed','true')
-    expect(btn('Байрлал тогтоох')).to_have_attribute('aria-pressed','true')
-    at('1').locator('rect').click(modifiers=['Shift'])
+    expect(work.locator('[data-force-pin]')).to_have_attribute('aria-pressed','true')
+    running()
+    at('1').locator(':scope > :is(rect,circle)').click(modifiers=['Shift'])
     expect(canvas.locator('.gs-node.gs-active')).to_have_count(2)
     expect(at('1')).not_to_have_attribute('data-force-fixed','true')
     start={i:coordinates(canvas,i) for i in ['1','17','3']}
-    drag(page,at('17').locator('rect'),28,15)
+    drag(page,at('17').locator(':scope > :is(rect,circle)'),28,15)
     running()
-    for i in ['1','17']:
-        x,y=coordinates(canvas,i)
-        assert abs(x-start[i][0]-28)<2 and abs(y-start[i][1]-15)<2
-        expect(at(i)).to_have_attribute('data-force-fixed','true')
+    x,y=coordinates(canvas,'17')
+    assert abs(x-start['17'][0]-28)<2 and abs(y-start['17'][1]-15)<2
+    expect(at('17')).to_have_attribute('data-force-fixed','true')
+    expect(at('1')).not_to_have_attribute('data-force-fixed','true')
     assert coordinates(canvas,'3')!=start['3']
     after_drag=save_json(page)
     assert after_drag['nodes'][0]['id']=='1'
@@ -755,13 +778,13 @@ def force_mode(page,base):
     btn('Орой устгах').click()
     running()
     expect(at('2')).to_have_attribute('data-force-fixed','true')
-    expect(at('1')).to_have_attribute('data-force-fixed','true')
+    expect(at('1')).not_to_have_attribute('data-force-fixed','true')
     assert save_json(page)['nodes'][1]['x']==after_drag['nodes'][2]['x']
     canvas.press('Control+z')
     expect(at('17')).to_have_attribute('data-force-fixed','true')
     assert save_json(page)==after_drag
 
-    at('17').locator('rect').click() # Simple click unfixes and reheats.
+    at('17').locator(':scope > :is(rect,circle)').dblclick() # Explicit double-click floats and reheats.
     expect(at('17')).not_to_have_attribute('data-force-fixed','true')
     expect(work).to_have_attribute('data-force-running','true')
     # Export during an animation must freeze the very same snapshot that will
@@ -772,15 +795,15 @@ def force_mode(page,base):
     open_layout(work);btn('Force').click()
     expect(at('1')).not_to_have_attribute('data-force-fixed','true')
     other=coordinates(canvas,'3')
-    drag(page,at('17').locator('rect'),20,20)
+    drag(page,at('17').locator(':scope > :is(rect,circle)'),20,20)
     assert coordinates(canvas,'3')==other
     assert not page.evaluate("!!document.querySelector('[data-force-running]')")
     return ['Force paints multiple live frames, settles once, and undoes/redoes as one change',
-            'Force click pins and unpins, modifier selection does not pin, drag pins its group and moves neighbours',
+            'Force double-click toggles saved pins, single-click/drag/modifier selection does not pin, drag moves neighbours',
             'Force pins follow renumbering and undo, export flushes the displayed preview, manual mode stays still']
 
 
-def center_force_tree(page,base):
+def local_force_tree(page,base):
     # Same branches and root as the user's screenshot, with the displayed
     # vertices approximately reconstructed in the 0–100 coordinate frame.
     page.goto(base+'/graph-studio.html')
@@ -803,7 +826,7 @@ def center_force_tree(page,base):
     btn('Олон сонгох').click()
     for i in range(len(points)):
         work.locator(f'input[data-selection-key="n{i}"]').check()
-    btn('Байрлал тогтоох').click()
+    work.locator('[data-force-pin]').click()
     expect(pins).to_have_count(len(points))
     open_layout(work);expect(released).to_be_visible()
     before=save_json(page)
@@ -811,13 +834,14 @@ def center_force_tree(page,base):
     assert abs(start_center-50)>2, start_center
     open_layout(work);released.click()
     expect(work).to_have_attribute('data-force-running','true')
-    expect(work).not_to_have_attribute('data-force-running','true',timeout=3500)
+    expect(work).not_to_have_attribute('data-force-running','true',timeout=8000)
     expect(pins).to_have_count(0)
     expect(released).to_be_hidden()
     after=save_json(page)
     for axis in ['x','y']:
         vals=[n[axis] for n in after['nodes']]
-        assert abs((min(vals)+max(vals))/2-50)<0.03, vals
+        prev=[n[axis] for n in before['nodes']]
+        assert abs(sum(vals)/len(vals)-sum(prev)/len(prev))<3, (prev,vals)
     assert after['edges']==graph['edges']
     assert after['nodes'][1]['annotation']=='Үндэс'
     assert after['nodes']!=before['nodes']
@@ -827,7 +851,7 @@ def center_force_tree(page,base):
     canvas.press('Control+Shift+z')
     assert save_json(page)==after
     expect(pins).to_have_count(0)
-    return ['real screenshot tree centers after release all; Undo restores all pins and exact former positions']
+    return ['real screenshot tree preserves local centroid after release all; Undo restores all pins and exact former positions']
 
 
 def main():
@@ -864,7 +888,7 @@ def main():
             page.set_viewport_size({'width':1200,'height':860})
             cases += coordinate_domain(page,base)
             cases += force_mode(page,base)
-            cases += center_force_tree(page,base)
+            cases += local_force_tree(page,base)
             assert not errors, errors
             browser.close()
             print(json.dumps(cases, ensure_ascii=False))

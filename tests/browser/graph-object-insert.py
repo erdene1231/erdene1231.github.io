@@ -3,6 +3,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+from graph_workbench_controls import expand
 from playwright.sync_api import expect, sync_playwright
 
 root=Path(__file__).resolve().parents[2]
@@ -103,7 +104,7 @@ def main():
             assert local()==before
             page.reload()
             expect(stage.locator('[data-node]')).to_have_count(11)
-            layers=page.locator('.gs-layers');layers.locator('summary').click()
+            layers=page.locator('.gs-layers');expand(page,'.gs-layers')
             layers.get_by_role('button',name='Граф · Stored graph').click()
             expect(prop.locator('[data-graph-member=node]').first).to_have_text('Saved A')
             prop.get_by_text('Графын дүрсүүд · 2',exact=True).click()

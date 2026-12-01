@@ -39,6 +39,26 @@ def run(browser,base,mobile):
     expect(shapes).to_have_count(1);expect(pen).to_be_hidden()
     g=data();s=g['shapes'][0]
     assert s['closed'] and len(s['points'])==3 and 'ix' in s['points'][1] and 'ox' in s['points'][1],s
+    # Convert the first anchor of an already closed path in place.
+    # Alt on a handle remains an independent drag. Alt-click on the anchor
+    # itself switches between handles and a corner. Touch uses Properties.
+    first=canvas.locator('[data-shape="0"][data-shape-handle="anchor:0"]')
+    def toggle(adding):
+        if mobile:
+            scope.get_by_role('button',name='Бариул нэмэх' if adding else 'Бариул арилгах',exact=True).tap()
+        else:
+            first.click(modifiers=['Alt'])
+    original=data()['shapes'][0]
+    toggle(True)
+    converted=data()['shapes'][0]
+    a=converted['points'][0]
+    assert 'ix' in a and 'ox' in a, a
+    assert (a['x'],a['y'])==(original['points'][0]['x'],original['points'][0]['y'])
+    assert converted['points'][1:]==original['points'][1:] and converted['closed']
+    toggle(False)
+    assert data()['shapes'][0]==original
+    canvas.press('Control+z');assert data()['shapes'][0]==converted
+    canvas.press('Control+Shift+z');assert data()['shapes'][0]==original
     # Direct anchor move, independent tangent edit and insertion/removal.
     a=s['points'][1];drag(a['x'],a['y'],a['x']+4,a['y']+3)
     g=data();p=g['shapes'][0]['points'][1];assert p['x']>a['x']+3 and p['y']>a['y']+2
@@ -58,7 +78,10 @@ def run(browser,base,mobile):
     def line_at(t):return ((1-t)*a['x']+t*b['x'],(1-t)*a['y']+t*b['y'])
     place=scope.get_by_role('button',name='Самбар дээр цэг нэмэх',exact=True)
     place.click();expect(place).to_have_attribute('aria-pressed','true')
-    x,y=line_at(.21);tap(x,y)
+    x,y=line_at(.21)
+    sx,sy=coords(x,y)
+    assert 0<=sx<page.viewport_size['width'] and 0<=sy<page.viewport_size['height'],(sx,sy)
+    tap(x,y)
     new=data()['shapes'][0]
     assert new['closed'] and len(new['points'])==4
     n=new['points'][-1];assert abs(n['x']-x)<1 and abs(n['y']-y)<1 and 'ix' in n and 'ox' in n
@@ -148,9 +171,9 @@ def run(browser,base,mobile):
     assert data()['shapes'][4]==exported['shapes'][4]
     select_joined()
     expect(lock).to_be_checked()
-    scope.get_by_role('button',name='Булан цэг',exact=True).click()
+    scope.get_by_role('button',name='Бариул арилгах',exact=True).click()
     expect(canvas.locator('[data-shape="4"][data-shape-handle="in:0"]')).to_have_count(0)
-    scope.get_by_role('button',name='Муруй цэг',exact=True).click()
+    scope.get_by_role('button',name='Бариул нэмэх',exact=True).click()
     expect(canvas.locator('[data-shape="4"][data-shape-handle="in:0"]')).to_have_count(1)
     assert abs(actual(data()['shapes'][4]['points'][0])-180)<.01
     page.evaluate('''async doc=>{

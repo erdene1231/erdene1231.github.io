@@ -101,8 +101,9 @@ def test_reader(page,base,doc):
     page.evaluate("""async doc=>{
       const {renderExtendedBlock}=await import('/tutorial-block-renderer.js');
       document.body.replaceChildren();
+      const {artboard,layerOrder,layers,...fluid}=doc;
       for(const fixed of [false,true]){const host=document.createElement('main');host.id=fixed?'fixed':'fluid';document.body.append(host);
-        renderExtendedBlock({...doc,shapesOnly:true,...(fixed?{artboard:{width:600,height:300}}:{})},host);}
+        renderExtendedBlock(fixed?{...doc,shapesOnly:true,artboard:{width:600,height:300}}:{...fluid,shapesOnly:true},host);}
     }""",doc)
     for mode in ('#fixed','#fluid'):
         expect(page.locator(mode+' [data-sector]')).to_have_count(2)

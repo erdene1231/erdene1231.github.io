@@ -1,5 +1,5 @@
 """Real browser codecs/editor with mocked Storage/Auth. No live upload or user data."""
-import functools,http.server,json,threading
+import functools,http.server,json,os,threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[2]
@@ -12,7 +12,7 @@ report={}
 preview_bytes=b''
 try:
  with sync_playwright() as p:
-  browser=p.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+  browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox'])
   page=browser.new_page(viewport={'width':1200,'height':900});errors=[]
   page.on('pageerror',lambda e:errors.append(str(e)))
   def route(r):
@@ -104,7 +104,8 @@ try:
   # Existing enclosing sections can be hidden by the app shell; reveal only ancestors.
   page.locator('#tutorial-admin-form').evaluate("e=>{for(let p=e;p;p=p.parentElement){p.hidden=false;if(p.tagName==='DETAILS')p.open=true;} }")
   form=page.locator('#tutorial-admin-form')
-  form.get_by_label('Нэмэх block төрөл').select_option('image');form.get_by_role('button',name='+ Block нэмэх',exact=True).click()
+  form.locator('[data-insert-graph]').click()
+  page.get_by_role('dialog',name='Graph Studio-оос оруулах').get_by_role('button',name='Хичээлийн зураг байршуулах').click()
   png=page.evaluate("async()=>{const c=document.createElement('canvas');c.width=20;c.height=10;return Array.from(new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/png'))).arrayBuffer()));}")
   form.get_by_label('Tutorial зураг upload').set_input_files({'name':'real.png','mimeType':'image/png','buffer':bytes(png)})
   page.wait_for_function('window.didUpload===true')

@@ -109,6 +109,33 @@ def studio(page,base):
     button(dialog,'Cancel').click()
     assert save_json(page)==stable
 
+def short_boards(page):
+    page.locator('#site-language').select_option('mn')
+    for width,height in [(1280,50),(1280,60),(390,50),(390,60)]:
+        page.set_viewport_size({'width':width,'height':840})
+        doc={'type':'diagram','kind':'graph','artboard':{'width':320,'height':320,'heightUnits':height},
+             'nodes':[{'id':'1','label':'A','x':25,'y':25}],'edges':[]}
+        page.locator('#gs-file').set_input_files({'name':'short.json','mimeType':'application/json',
+                                                  'buffer':json.dumps(doc).encode()})
+        expect(page.locator('.gs-canvas [data-node]')).to_have_count(1)
+        dialog=open_gallery(page,'table')
+        dialog.get_by_label('Мөрийн тоо',exact=True).fill('20')
+        dialog.get_by_label('Баганын тоо',exact=True).fill('30')
+        apply(dialog)
+        expect(page.locator('.gs-canvas [data-shape-type="table"] [data-cell]')).to_have_count(600)
+        saved=save_json(page)
+        assert saved['artboard']==doc['artboard']
+        shape=saved['shapes'][0]
+        assert 0<=shape['y'] and shape['y']+shape['h']<=100
+        for category,item in [('charts','pie'),('diagrams','hierarchy')]:
+            apply(open_gallery(page,category,item))
+        saved=save_json(page)
+        assert saved['shapes'][0]==shape and saved['artboard']==doc['artboard']
+        assert len(saved['shapes'])==5 and len(saved['connectors'])==2
+        for obj in saved['shapes']:
+            assert obj['x']>=0 and obj['x']+obj['w']<=100.000001
+            assert obj['y']>=0 and obj['y']+obj['h']<=100.000001
+
 def tutorial(page,base):
     page.set_viewport_size({'width':1280,'height':875})
     page.evaluate("localStorage.setItem('erdene:site-language','mn')")
@@ -144,7 +171,7 @@ def run():
         page.on('pageerror',lambda e:errors.append(str(e)))
         page.route('**/*',lambda r:r.abort() if not r.request.url.startswith(base)
           else r.fulfill(body='',content_type='text/javascript') if '/app.js?' in r.request.url else r.continue_())
-        studio(page,base);tutorial(page,base);assert not errors,errors
+        studio(page,base);short_boards(page);tutorial(page,base);assert not errors,errors
         print('PASS: editable inserts, native previews, chart & table properties, limits and dimensions, icon search, bilingual phone/desktop, focused fullscreen cancel, tutorial Apply.')
     finally: server.shutdown();server.server_close()
 

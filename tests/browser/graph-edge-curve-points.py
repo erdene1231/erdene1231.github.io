@@ -94,6 +94,24 @@ def run(browser, base, board):
     assert data()['edges']==DOC['edges'] and data()['nodes']==DOC['nodes']
     assert {k:v for k,v in data()['edgeStyles'][0].items() if k!='curve'}==STYLE
 
+    # Alt-click a point to collapse its two controls; the point, endpoints
+    # and edge styling stay put. Restoring handles participates in history.
+    anchor=canvas.locator('[data-edge-anchor="0"][data-edge-part="anchor"]')
+    before=data()['edgeStyles'][0]['curve']
+    anchor.click(modifiers=['Alt'])
+    corner=data()['edgeStyles'][0]['curve']
+    def position(p):
+        return (p['t'],p['x'],p['y'])
+    assert len(corner['points'])==1 and position(before['points'][0])==position(corner['points'][0])
+    assert all(corner['points'][0][key]==0 for key in ('ix','iy','ox','oy'))
+    expect(canvas.locator('[data-edge-part="in"],[data-edge-part="out"]')).to_have_count(0)
+    work.locator('[data-edge-handles]').click()
+    expect(canvas.locator('[data-edge-part="in"],[data-edge-part="out"]')).to_have_count(2)
+    restored=data()['edgeStyles'][0]['curve']
+    assert position(restored['points'][0])==position(corner['points'][0])
+    canvas.press('Control+z');assert data()['edgeStyles'][0]['curve']==corner
+    canvas.press('Control+Shift+z');assert data()['edgeStyles'][0]['curve']==restored
+    pick(0);anchor.click()
     # Break symmetry with Alt; the next ordinary drag must preserve *that*
     # arbitrary angle and the existing opposite length, not snap back to 180°.
     a0,b0=handles()
@@ -207,21 +225,25 @@ def run(browser, base, board):
     page.close()
 
 
-def touch_run(browser,base):
+def touch_run(browser,base,board=False):
     page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
     page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
     page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
-    page.locator('#gs-file').set_input_files(dict(name='edge.json',mimeType='application/json',buffer=json.dumps(DOC).encode()))
+    fixture={**DOC,**({'artboard':{'width':400,'height':400,'heightUnits':100}} if board else {})}
+    page.locator('#gs-file').set_input_files(dict(name='edge.json',mimeType='application/json',buffer=json.dumps(fixture).encode()))
     work=page.locator('.gs-workspace');canvas=work.locator('.gs-canvas')
-    def tap_edge(fraction):
+    def tap_edge(fraction,scroll=True):
         el=canvas.locator('[data-edge="0"] .gs-edge-hit')
-        canvas.scroll_into_view_if_needed()
+        if scroll:canvas.scroll_into_view_if_needed()
         point=el.evaluate('''(el,t)=>{const p=el.getPointAtLength(el.getTotalLength()*t).matrixTransform(el.getScreenCTM());
           return [p.x,p.y]}''',fraction)
+        assert 0<=point[0]<390 and 0<=point[1]<844,point
         page.touchscreen.tap(*point)
     tap_edge(.31)
     add=work.locator('[data-edge-add-point]');expect(add).to_be_visible()
-    add.tap();tap_edge(.33)
+    # The inspector is below the phone viewport. The explicit placement
+    # action must bring the canvas onscreen without help from this test.
+    add.tap();tap_edge(.33,scroll=False)
     anchor=canvas.locator('[data-edge-part="anchor"]');expect(anchor).to_have_count(1)
     grip=canvas.locator('[data-edge-part="out"]')
     grip.scroll_into_view_if_needed();box=grip.bounding_box()
@@ -233,6 +255,14 @@ def touch_run(browser,base):
         session.send('Input.dispatchTouchEvent',{'type':typ,'touchPoints':[{'x':pos[0],'y':pos[1],'id':1}] if pos else []})
     new=read()
     assert old!=new
+    handles=work.locator('[data-edge-handles]')
+    handles.tap()
+    expect(anchor).to_have_count(1)
+    expect(grip).to_have_count(0)
+    corner=read()['points'][0]
+    assert (corner['x'],corner['y'],corner['t'])==tuple(new['points'][0][k] for k in ('x','y','t'))
+    handles.tap()
+    expect(grip).to_have_count(1)
     work.locator('[data-edge-remove-point]').tap()
     expect(anchor).to_have_count(0,timeout=1250)
     assert read() is None
@@ -247,7 +277,8 @@ if __name__=='__main__':
             browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'])
             for fixed in (False, True):
                 run(browser,'http://127.0.0.1:'+str(server.server_port),fixed)
-            touch_run(browser,'http://127.0.0.1:'+str(server.server_port))
+            for fixed in (False, True):
+                touch_run(browser,'http://127.0.0.1:'+str(server.server_port),fixed)
             browser.close()
         print('Edge handles, modifier gestures, legacy routes, history, JSON/library and readers verified.')
     finally:

@@ -1,5 +1,5 @@
-import {displayHeight,fromHeightUnits} from './graph-height.js?v=150';
-import {MAX_PATH_POINTS,smoothPoint,cornerPoint,splitPathSegment,removePathPoint,pathData,pathHandles,movePathHandle,linkPathPoint,angleBetweenPathHandles,normalizeHandleAngle} from './graph-vector-path.js?v=150';
+import {displayHeight,fromHeightUnits} from './graph-height.js?v=151';
+import {MAX_PATH_POINTS,hasPathHandles,pathTangentDelta,smoothPoint,cornerPoint,splitPathSegment,removePathPoint,pathData,pathHandles,movePathHandle,linkPathPoint,angleBetweenPathHandles,normalizeHandleAngle} from './graph-vector-path.js?v=151';
 
 // Keep unfinished geometry out of undo history, exports, tutorial Apply and
 // account saves. Only finish() sends a validated shape to the shared model.
@@ -95,21 +95,15 @@ export function pathInspector(host,shape,{tag,button,read,change,heightUnits=100
   place.dataset.pathPlacePoint='';place.setAttribute('aria-pressed',String(placingPoint));
   const split=button('Дунд цэг нэмэх',()=>{const s=read(),result=splitPathSegment(s,index);if(result!==s){index++;onAnchor?.(index);change('points',result.points);sync();}});
   const remove=button('Цэг хасах',()=>{const s=read(),result=removePathPoint(s,index);if(result!==s){index=Math.min(index,result.points.length-1);onAnchor?.(index);change('points',result.points);sync();}});
-  function smoothDelta(s,p){
-    const prev=s.points[index-1]??(s.closed?s.points.at(-1):p),next=s.points[index+1]??(s.closed?s.points[0]:p);
-    let dx=(next.x-prev.x)/6,dy=(next.y-prev.y)/6;
-    if((p.x===0||p.x===100)&&p.y>0&&p.y<100&&Math.abs(dy)<.05){dx=0;dy=4;}
-    else if((p.y===0||p.y===100)&&p.x>0&&p.x<100&&Math.abs(dx)<.05){dx=4;dy=0;}
-    else if(Math.hypot(dx,dy)<.05){dx=4;dy=0;}
-    return [dx,dy];
-  }
   const updatePoint=fn=>{const s=read();change('points',s.points.map((p,i)=>i===index?fn(p,s):p));sync();};
-  const smooth=button('Муруй цэг',()=>updatePoint((p,s)=>smoothPoint(p,...smoothDelta(s,p))));
-  const corner=button('Булан цэг',()=>updatePoint(cornerPoint));
+  const smooth=button('Муруй цэг',()=>updatePoint((p,s)=>smoothPoint(p,...pathTangentDelta(s,index))));
+  const corner=button('Бариул арилгах',()=>updatePoint(cornerPoint));
+  let hadHandles;
+  smooth.title=corner.title='Alt + товшилт: тулгуур цэгийн бариулыг нэмэх эсвэл арилгах.';
   const linkedLabel=tag('label','gs-switch'),linked=tag('input');linked.type='checkbox';
-  const setAngle=value=>updatePoint((p,s)=>linkPathPoint(p,true,...smoothDelta(s,p),{angle:value,aspect:pathAspect()}));
+  const setAngle=value=>updatePoint((p,s)=>linkPathPoint(p,true,...pathTangentDelta(s,index),{angle:value,aspect:pathAspect()}));
   const readableAngle=()=>String(Math.round((read().points[index].handleAngle??180)*100)/100);
-  linked.onchange=()=>updatePoint((p,s)=>linkPathPoint(p,linked.checked,...smoothDelta(s,p),{aspect:pathAspect()}));
+  linked.onchange=()=>updatePoint((p,s)=>linkPathPoint(p,linked.checked,...pathTangentDelta(s,index),{aspect:pathAspect()}));
   linkedLabel.append(linked,tag('span','','Бариулын өнцгийг түгжих'));wrap.append(linkedLabel);
   const angleGroup=tag('div','gs-path-angles'),angleLabel=tag('label','gs-field','Бариул хоорондын өнцөг (°)'),angle=tag('input');
   angle.title='Гарах бариулаас орох бариул руу цагийн зүүний дагуу хэмжинэ.';
@@ -135,7 +129,9 @@ export function pathInspector(host,shape,{tag,button,read,change,heightUnits=100
     const p=s.points[index],current=angleBetweenPathHandles(p,pathAspect());
     if(document.activeElement!==angle)angle.value=readableAngle();
     angle.disabled=!linked.checked;capture.disabled=current===null;
-    corner.disabled=!('ix' in p||'ox' in p||p.linked===true);
+    const handles=hasPathHandles(p);
+    if(handles!==hadHandles){smooth.textContent=handles?'Муруй цэг':'Бариул нэмэх';hadHandles=handles;}
+    corner.disabled=!handles&&p.linked!==true;
     for(const [key,input] of Object.entries(xyInputs))if(document.activeElement!==input)input.value=String(key==='y'?displayHeight(s.points[index][key],heightUnits):s.points[index][key]);
     place.disabled=n>=MAX_PATH_POINTS;
     split.disabled=n>=MAX_PATH_POINTS||(!s.closed&&index===n-1);

@@ -1,7 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createDraftSession} from '../tutorial-drafts.js';
 const tick=()=>new Promise(r=>setTimeout(r,20));
-function fixture(rpc){const values=new Map();let actor='a';const s=createDraftSession({storage:{getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)},user:()=>({id:actor}),client:()=>({rpc}),delay:100000});s.open({actor:'a',id:'lesson',body:{id:'lesson'},baseRevision:5,draftRevision:0});return {s,values,actor:v=>actor=v};}
+const sharedStorage=values=>({get length(){return values.size;},key:i=>[...values.keys()][i]??null,getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)});
+function fixture(rpc){const values=new Map();let actor='a';const s=createDraftSession({storage:sharedStorage(values),user:()=>({id:actor}),client:()=>({rpc}),delay:100000});s.open({actor:'a',id:'lesson',body:{id:'lesson'},baseRevision:5,draftRevision:0});return {s,values,actor:v=>actor=v};}
 test('offline edits persist and retry uses expected revision, never publication RPC',async()=>{
  let fail=true,calls=[];const {s}=fixture(async(name,args)=>{calls.push([name,args]);return fail?{error:Error('offline')}:{data:{revision:1}};});
  s.changed({id:'lesson',title:''});await s.flush();assert.equal(s.dirty(),true);assert.equal(s.local('a','lesson').body.title,'');assert.equal(s.local('b','lesson'),null);
@@ -53,4 +54,44 @@ test('detaching a conflicted session preserves another tab newer local record',(
  const {s,values}=fixture(async()=>({data:{revision:1}}));s.changed({id:'lesson',title:'older tab'});
  values.set('erdene:tutorial-draft:v3:a:lesson',JSON.stringify({actor:'a',id:'lesson',body:{id:'lesson',title:'newer tab'},unsynced:true}));
  s.invalidate({saveLocal:false});assert.equal(s.local('a','lesson').body.title,'newer tab');assert.equal(s.snapshot(),null);
+});
+
+
+test('same-account tabs have independent recovery slots; a clean stale tab cannot erase either',async()=>{
+ const values=new Map(),storage=sharedStorage(values);let rpcCalls=0;
+ const ctx={storage,user:()=>({id:'a'}),client:()=>({rpc:async()=>{rpcCalls++;return {error:{message:'REVISION_CONFLICT'}};}}),autoSave:()=>false};
+ const open=()=>{const s=createDraftSession(ctx);s.open({actor:'a',id:'lesson',body:{id:'lesson'},baseRevision:5,draftRevision:1});return s;};
+ const clean=open(),left=open(),right=open(),reader=open();
+ left.changed({id:'lesson',title:'Left tab'});right.changed({id:'lesson',title:'Right tab'});
+ clean.invalidate();
+ assert.deepEqual(new Set(reader.recoveries('a','lesson').map(x=>x.body.title)),new Set(['Left tab','Right tab']));
+ assert.equal(reader.recoveries('other','lesson').length,0);
+ // A reviewed tab can change while comparison is open. Acknowledging the
+ // exact reviewed bodies must leave any newer edits independently recoverable.
+ const reviewed=reader.recoveries('a','lesson');reader.preserveRecoveries(reviewed);
+ right.changed({id:'lesson',title:'Right tab newer edit'});
+ reader.resolveRecoveries(reviewed);left.invalidate();
+ assert.deepEqual(reader.recoveries('a','lesson').map(x=>x.body.title),['Right tab newer edit']);
+ assert.deepEqual(new Set([...values].filter(([k])=>k.includes(':before-rebase')).map(([,v])=>JSON.parse(v).body.title)),new Set(['Left tab','Right tab']));
+ await right.flush();assert.equal(right.conflicted(),true);assert.equal(rpcCalls,1);
+ right.invalidate();reader.invalidate();
+});
+
+test('legacy unsynced cache survives another tab saving and participates in explicit comparison',async()=>{
+ const values=new Map(),storage=sharedStorage(values),legacy='erdene:tutorial-draft:v3:a:lesson';
+ storage.setItem(legacy,JSON.stringify({actor:'a',id:'lesson',body:{id:'lesson',title:'legacy'},baseRevision:4,draftRevision:1,unsynced:true}));
+ const ctx={storage,user:()=>({id:'a'}),client:()=>({rpc:async()=>({data:{revision:3}})}),autoSave:()=>false};
+ const s=createDraftSession(ctx);s.open({actor:'a',id:'lesson',body:{id:'lesson'},baseRevision:5,draftRevision:2});
+ s.changed({id:'lesson',title:'new tab saved'});await s.flush();
+ assert.equal(s.recoveries('a','lesson')[0].body.title,'legacy');
+ const recovery=s.recoveries('a','lesson');s.preserveRecoveries(recovery);s.resolveRecoveries(recovery);s.checkpoint();
+ assert.equal(s.recoveries('a','lesson').length,0);assert.equal(s.local('a','lesson').body.title,'new tab saved');
+ assert.equal(s.local('a','lesson:before-rebase').body.title,'legacy');s.invalidate();
+});
+
+test('published changes remain volatile until save is attempted; failed explicit save is recoverable',async()=>{
+ const values=new Map(),s=createDraftSession({storage:sharedStorage(values),user:()=>({id:'a'}),client:()=>({rpc:async()=>({error:{message:'REVISION_CONFLICT'}})}),autoSave:()=>false,persistUnsaved:()=>false});
+ s.open({actor:'a',id:'lesson',body:{id:'lesson'},baseRevision:5,draftRevision:1});s.changed({id:'lesson',title:'published edit'});
+ assert.equal(s.recoveries('a','lesson').length,0);await s.flush();assert.equal(s.conflicted(),true);
+ assert.equal(s.recoveries('a','lesson')[0].body.title,'published edit');s.invalidate();
 });

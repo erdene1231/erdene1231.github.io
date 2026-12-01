@@ -7,7 +7,7 @@ export const topologyLayer=['graph',0];
 const groupRefs=row=>typed(row)?row.members:[];
 const visibleConnector=(g,c)=>!g.shapesOnly||(typeof c.from==='number'&&typeof c.to==='number');
 
-export function graphLayerPlan(g,{all=false}={}){
+function legacyLayerPlan(g,all){
   const owner=new Map(),graphs=[];
   (g.groups??[]).forEach((row,i)=>{
     if(!typed(row))return;
@@ -32,7 +32,75 @@ export function graphLayerPlan(g,{all=false}={}){
   const resolve=(kind,ref)=>owner.get(layerKey([kind,ref]))??(kind==='node'||kind==='edge'?topologyLayer:[kind,ref]);
   return {stack,resolve};
 }
+// The drawing-only template needs one placeholder to satisfy the old node
+// contract. Preserve genuinely authored references, but never promote this
+// invisible sentinel to an editable layer when a shape is renamed or locked.
+export function hasNeutralDrawingPlaceholder(g){
+  const node=g.nodes[0],namesCanvas=([kind,id])=>kind==='node'&&id==='canvas';
+  return g.shapesOnly&&g.nodes.length===1&&g.edges.length===0&&
+    node.id==='canvas'&&node.label==='·'&&node.x===50&&node.y===50&&Object.keys(node).length===4&&
+    !g.highlights?.length&&!(g.connectors??[]).some(c=>c.from==='canvas'||c.to==='canvas')&&
+    !(g.groups??[]).some(row=>(typed(row)?row.members:row).some(namesCanvas))&&
+    !(g.layers??[]).some(row=>row.members.some(namesCanvas));
+}
+export const MAX_DRAWING_LAYERS=256;
+export function drawableRefs(g){
+  return [...g.nodes.map(n=>['node',n.id]),...g.edges.map((_,i)=>['edge',i]),
+    ...(g.shapes??[]).map((_,i)=>['shape',i]),...(g.connectors??[]).map((_,i)=>['connector',i])];
+}
+export function isLayerEditable(g,ref){
+  if(!ref)return false;
+  if(ref[0]!=='layer')return true;
+  const row=g.layers?.[ref[1]];
+  return !!row&&!row.hidden&&!row.locked;
+}
+export function graphLayerPlan(g,{all=false,includeHidden=false}={}){
+  const legacy=legacyLayerPlan(g,all);
+  if(!g.layers)return legacy;
+  const owner=new Map();
+  g.layers.forEach((row,i)=>row.members.forEach(ref=>owner.set(layerKey(ref),['layer',i])));
+  const resolve=(k,id)=>owner.get(layerKey([k,id]))??legacy.resolve(k,id);
+  const remaining=new Set(drawableRefs(g).filter(ref=>!owner.has(layerKey(ref))).map(ref=>layerKey(legacy.resolve(...ref))));
+  const stack=g.layers.flatMap((row,i)=>row.hidden&&!all&&!includeHidden?[]:[['layer',i]]);
+  stack.push(...legacy.stack.filter(ref=>remaining.has(layerKey(ref))));
+  return {stack,resolve};
+}
+// Capture the existing paint stack only when a layer is authored. All references
+// point to the original geometry, including topology hidden in shapes-only mode.
+export function materializeGraphLayers(g,name){
+  const {stack,resolve}=graphLayerPlan(g,{all:true}),members=new Map();
+  const skipPlaceholder=hasNeutralDrawingPlaceholder(g);
+  for(const ref of drawableRefs(g)){
+    if(skipPlaceholder&&ref[0]==='node')continue;
+    const key=layerKey(resolve(...ref));
+    if(!members.has(key))members.set(key,[]);
+    members.get(key).push(ref);
+  }
+  const mapping=new Map();
+  const rows=stack.filter(ref=>ref[0]==='layer'||members.has(layerKey(ref))).map((ref,i)=>{
+    mapping.set(layerKey(ref),i);
+    return ref[0]==='layer'?g.layers[ref[1]]:{name:[...name(ref)].slice(0,100).join(''),members:members.get(layerKey(ref))??[]};
+  });
+  if(rows.length>MAX_DRAWING_LAYERS)throw Error('Давхаргын тоо хэтэрсэн.');
+  g.layers=rows;delete g.layerOrder;
+  return mapping;
+}
+
 export function validateGraphLayers(g){
+  if(Object.hasOwn(g,'layers')){
+    if(Object.hasOwn(g,'layerOrder')||!Array.isArray(g.layers)||!g.layers.length||g.layers.length>MAX_DRAWING_LAYERS)throw Error('Давхаргын тохиргоо буруу.');
+    const available=new Set(drawableRefs(g).map(layerKey));
+    for(const row of g.layers){
+      if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).some(k=>!['name','members','hidden','locked'].includes(k))||
+        typeof row.name!=='string'||!row.name.trim()||[...row.name].length>100||
+        !Array.isArray(row.members)||row.members.length>324||['hidden','locked'].some(k=>Object.hasOwn(row,k)&&typeof row[k]!=='boolean'))
+        throw Error('Давхаргын тохиргоо буруу.');
+      for(const ref of row.members){
+        if(!Array.isArray(ref)||ref.length!==2||!['node','shape','edge','connector'].includes(ref[0])||
+          (ref[0]==='node'?typeof ref[1]!=='string':!Number.isInteger(ref[1]))||!available.delete(layerKey(ref)))throw Error('Давхаргын объект буруу.');
+      }
+    }
+  }
   if(!Object.hasOwn(g,'layerOrder'))return true;
   const rows=g.layerOrder,limit={shape:g.shapes?.length??0,connector:g.connectors?.length??0,group:g.groups?.length??0,graph:1};
   const seen=new Set();
@@ -52,6 +120,10 @@ export function shiftedGraphLayers(g,ref,delta){
   return full;
 }
 export function remapGraphLayers(g,maps){
+  if(g.layers)g.layers=g.layers.map(row=>({...row,members:row.members.flatMap(([kind,ref])=>{
+    const next=maps[kind]?maps[kind](ref):ref;
+    return next===undefined?[]:[[kind,next]];
+  })}));
   if(!g.layerOrder)return;
   const rest=g.layerOrder.flatMap(([kind,ref])=>{
     const value=maps[kind]?maps[kind](ref):ref;
@@ -59,7 +131,7 @@ export function remapGraphLayers(g,maps){
   });
   if(rest.length)g.layerOrder=rest;else delete g.layerOrder;
 }
-export const usesLayerPaint=g=>!!g.layerOrder?.length||(g.groups??[]).some(typed);
+export const usesLayerPaint=g=>!!g.layers?.length||!!g.layerOrder?.length||(g.groups??[]).some(typed);
 export function paintGraphLayers(g,items){
   const {stack,resolve}=graphLayerPlan(g),buckets=new Map(stack.map(ref=>[layerKey(ref),[]]));
   for(const [kind,ref,element] of items)buckets.get(layerKey(resolve(kind,ref)))?.push(element);
@@ -67,6 +139,7 @@ export function paintGraphLayers(g,items){
     const key=layerKey(ref),contents=buckets.get(key);
     if(!contents?.length)return [];
     const layer=document.createElementNS('http://www.w3.org/2000/svg','g');
+    if(ref[0]==='layer'&&g.layers[ref[1]].locked)layer.dataset.layerLocked='';
     layer.setAttribute('data-scene-layer',key);layer.append(...contents);
     return [layer];
   });

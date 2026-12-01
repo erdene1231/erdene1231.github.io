@@ -78,7 +78,7 @@ test('a 32-node graph remains fully editable; the 33rd exceeds the bound',()=>{
 
 test('the explicit artboard import accepts up to 64 vertices and lays out a grid',()=>{
  const result=parseWeightedEdgeList('64 2\n1 64\n8 57 5',{artboard:true});
- assert.deepEqual(result.artboard,{width:1200,height:800,fontSize:16});
+ assert.deepEqual(result.artboard,{width:1200,height:800,heightUnits:100*800/1200,fontSize:16});
  assert.equal(result.nodes.length,64);
  assert.deepEqual(result.edges,[['1','64'],['8','57']]);
  assert.equal(result.edgeStyles[1].label,'5');

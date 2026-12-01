@@ -1,23 +1,34 @@
-// Portable diagram geometry stays normalized. This optional teaching scale
-// only changes the drawing aspect and the coordinates shown to the author.
-import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=150';
-export const MIN_CANVAS_HEIGHT=100,MAX_CANVAS_HEIGHT=1000;
-export const graphHeightUnits=graph=>graph.artboard?.heightUnits??100;
-// Existing fixed-aspect artboards have known dimensions. Use their real
-// vertical span for resize math, while their historic inspector stays 0–100.
+// Storage remains normalized 0–100 in both axes. Authored canvas coordinates
+// are width=100 units and height=50–1000 units. The legacy width/height fields
+// are design-pixel reference dimensions, not editable canvas units.
+import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=151';
+export const MIN_CANVAS_HEIGHT=50,MAX_CANVAS_HEIGHT=1000;
+export const DEFAULT_CANVAS_HEIGHT=100;
+// New documents use a compact design-pixel reference so ordinary vertex
+// lettering and bodies remain legible and reachable at a phone's fitted width.
+// Imported author-specific design dimensions are never rewritten.
+export const defaultCanvasBoard=()=>({width:320,height:320,heightUnits:DEFAULT_CANVAS_HEIGHT,font:'sans',fontSize:18});
+export const defaultCanvasVertex=()=>({size:48,labelSize:18,color:'#e9f0f6',textColor:'#152132'});
+// The exact old aspect may be fractional. Do not round it: rounding changes
+// the ratio and stretches a previously published figure.
 export const canvasGeometrySpan=board=>board?board.heightUnits??100*board.height/board.width:100;
-export const validCanvasHeight=value=>Number.isInteger(value)&&value>=MIN_CANVAS_HEIGHT&&value<=MAX_CANVAS_HEIGHT;
-export const artboardDimensions=({width,height,heightUnits})=>({width,height:heightUnits===undefined?height:width*heightUnits/100});
+export const graphHeightUnits=graph=>canvasGeometrySpan(graph.artboard);
+export const validCanvasHeight=value=>Number.isFinite(value)&&value>=MIN_CANVAS_HEIGHT&&value<=MAX_CANVAS_HEIGHT;
+export const artboardDimensions=board=>({width:board.width,height:board.heightUnits===undefined?board.height:board.width*board.heightUnits/100});
 export const normalizedHeightMinimum=heightUnits=>heightUnits===undefined?1:10/heightUnits;
 export const toHeightUnits=(y,heightUnits)=>y*heightUnits/100;
 export const fromHeightUnits=(y,heightUnits)=>y*100/heightUnits;
+const defaultPosition=(n,i,count)=>{
+  const angle=2*Math.PI*i/Math.max(count,1)-Math.PI/2;
+  return {x:n.x??50+38*Math.cos(angle),y:n.y??50+35*Math.sin(angle)};
+};
 const round=(n,digits)=>Math.round(n*10**digits)/10**digits;
 export const displayHeight=(y,heightUnits)=>round(toHeightUnits(y,heightUnits),2);
 export const storedY=(y,heightUnits)=>round(Math.max(0,Math.min(100,y)),heightUnits===100?2:6);
 
 // Resize the canvas, not its artwork. Fixed legacy graphs preserve their
 // physical aspect; responsive legacy graphs use their displayed 0–100 span.
-export function rebaseGraphHeight(graph,targetBoard,position) {
+export function rebaseGraphHeight(graph,targetBoard,position=defaultPosition) {
   const sourceHeight=canvasGeometrySpan(graph.artboard),targetHeight=canvasGeometrySpan(targetBoard);
   if(targetHeight===sourceHeight)return graph;
   const ratio=sourceHeight/targetHeight,min=normalizedHeightMinimum(targetBoard?.heightUnits);
@@ -47,4 +58,34 @@ export function rebaseGraphHeight(graph,targetBoard,position) {
     return {...s,y:move(s.y),h:targetBoard?.heightUnits===undefined&&h<1?1:h};
   });
   return clipped?null:next;
+}
+
+// Read-only migration planner. It never changes the supplied diagram or
+// invokes storage. Responsive legacy HTML has non-proportional CSS heights,
+// so equivalence at all screen widths cannot be proved; keep its old reader.
+// Preserve compact semantic grids on read and skip automatic changes to them:
+// their metadata deliberately checks the original geometry.
+export function planGraphHeight(graph){
+  const board=graph.artboard;
+  if(!board)return {kind:'legacy-responsive',heightUnits:null,reason:'Responsive legacy layout has no single width-relative aspect.'};
+  if(board.heightUnits!==undefined){
+    return validCanvasHeight(board.heightUnits)?
+      {kind:'canonical',heightUnits:board.heightUnits,document:graph}:
+      {kind:'blocked',heightUnits:null,reason:'Invalid authored canvas height.'};
+  }
+  const span=canvasGeometrySpan(board);
+  if(!Number.isFinite(span)||span<=0||span>MAX_CANVAS_HEIGHT)
+    return {kind:'blocked',heightUnits:null,reason:'Legacy aspect cannot fit the allowed canvas without cropping.'};
+  const heightUnits=Math.max(MIN_CANVAS_HEIGHT,span),target={...board,heightUnits};
+  if(graph.lessonGrid)return {kind:'blocked',heightUnits,reason:'Semantic lesson grid: preserve the existing compact projection until intentional resize.'};
+  if(span<MIN_CANVAS_HEIGHT){
+    const nodes=new Map((graph.nodes??[]).map((n,i,list)=>[n.id,n.y??defaultPosition(n,i,list.length).y]));
+    const flip=(graph.edges??[]).some(([u,v])=>u===v&&nodes.get(u)>50&&nodes.get(u)*span/100<=heightUnits/2);
+    if(flip)return {kind:'blocked',heightUnits,reason:'Padding would reverse an automatic self-loop; preserve the original geometry.'};
+  }
+  const document=rebaseGraphHeight(graph,target);
+  if(!document)return {kind:'blocked',heightUnits,reason:'Artwork cannot be rebased without clipping or invalid geometry.'};
+  return {kind:span<MIN_CANVAS_HEIGHT?'padded':'exact',heightUnits,
+    document:{...document,artboard:target},
+    ...(span<MIN_CANVAS_HEIGHT?{reason:'Bottom padding preserves the original artwork and design-pixel scale.'}:{})};
 }

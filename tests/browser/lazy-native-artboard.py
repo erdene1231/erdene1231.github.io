@@ -12,7 +12,7 @@ from pathlib import Path
 import sys
 import threading
 from playwright.sync_api import expect, sync_playwright
-from graph_workbench_controls import advanced, inspector
+from graph_workbench_controls import advanced, inspector, board
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
@@ -126,9 +126,14 @@ def audit_studio(page,base):
     advanced(scope,'shape')
     edit_number(scope,'Хаалтын гүн (px)',12)
     scope.get_by_role('button',name='Буцаах',exact=True).click()
-    expect(scope.get_by_label('Самбарын өргөн (px)',exact=True)).to_have_value('989')
-    edit_number(scope,'Самбарын өргөн (px)',1000)
-    assert abs(canvas.locator('.gs-artboard-paper').evaluate('(e)=>e.width.baseVal.value/e.height.baseVal.value')-1000/571)<.01
+    board(scope)
+    height=scope.locator('[data-canvas-height-input]')
+    assert math.isclose(float(height.input_value()),100*571/989)
+    before=canvas.locator('[data-node="1"] circle').get_attribute('r')
+    edit_number(scope,'Самбарын өндөр (нэгж)',100)
+    assert abs(canvas.locator('.gs-artboard-paper').evaluate('(e)=>e.width.baseVal.value/e.height.baseVal.value')-1)<.01
+    assert canvas.locator('[data-node="1"] circle').get_attribute('r')==before
+    assert scope.get_by_label('Самбарын өргөн (px)',exact=True).count()==0
     scope.get_by_role('button',name='Буцаах',exact=True).click()
     with page.expect_download() as event:
         page.locator('#gs-file-menu-toggle').click()

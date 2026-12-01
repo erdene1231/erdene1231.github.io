@@ -1,10 +1,11 @@
 import {segmentTreeControls} from './tutorial-segment-tree-editor.js?v=128';
 import {gridControls} from './tutorial-grid-editor.js?v=145';
 import {validateGridPresentation,validateGridDocument} from './tutorial-grid.js?v=145';
-import {graphControls} from './tutorial-graph.js?v=150';
+import {graphControls} from './tutorial-graph.js?v=151';
 import {openProblemSelection} from './problem-selection-dialog.js?v=146';
-import {BLOCK_TYPES,TONES,createBlock,safeLink,validateExtendedBlock,validTutorialAsset} from './tutorial-blocks.js?v=150';
-import {appendInline} from './tutorial-block-renderer.js?v=150';
+import {BLOCK_TYPES,TONES,createBlock,safeLink,validateExtendedBlock,validTutorialAsset} from './tutorial-blocks.js?v=151';
+import {appendInline} from './tutorial-block-renderer.js?v=151';
+import {visualDestination,restoreVisualDestination} from './tutorial-visual-stages.js?v=151';
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const names={p:'Текст',rich:'Formatting бүхий текст',heading:'Гарчиг H1–H4',code:'Код',math:'Томъёо',list:'Жагсаалт',ordered:'Дугаартай жагсаалт',checklist:'Checklist',table:'Хүснэгт',links:'Эх сурвалжийн холбоос',quote:'Эшлэл',callout:'Тайлбарын хайрцаг',note:'Нээж унших тайлбар',divider:'Тусгаарлагч',image:'Зураг upload',diagram:'Diagram',problem:'Бодлого',tutorial:'Хичээлийн холбоос',quiz:'Сонголтот тест'};
 function inlineFromDOM(root){
@@ -13,7 +14,7 @@ function inlineFromDOM(root){
  for(const n of root.childNodes)visit(n);return result.length?result:[{text:'',marks:[]}];
 }
 export function mountBlockEditor(root,sections,options={}){
- let destroyed=false,lastUndo=0,lastField=null;const undo=[],redo=[],opened=new Set(sections.slice(0,1).map((s,i)=>s.key||String(i)));let selectedRange=null,closeGraphLibrary=null;const uploads=new WeakMap();let richCaptures=[];
+ let destroyed=false,lastUndo=0,lastField=null;const undo=[],redo=[],opened=new Set(sections.slice(0,1).map((s,i)=>s.key||String(i)));let selectedRange=null,closeGraphLibrary=null,activeVisualSection=null;const uploads=new WeakMap(),stagedVisuals=options.visualStages||new Map();let richCaptures=[];
  const selectionChanged=()=>richCaptures.forEach(fn=>fn());document.addEventListener('selectionchange',selectionChanged);
  const note=text=>options.message?.(text),changed=()=>{if(!destroyed)options.changed?.();};
  function remember(field,force=false){if(force||field!==lastField||Date.now()-lastUndo>1200){undo.push(structuredClone(sections));if(undo.length>25)undo.shift();redo.length=0;lastUndo=Date.now();lastField=field;}}
@@ -37,7 +38,13 @@ export function mountBlockEditor(root,sections,options={}){
   toolbar.setAttribute('role','group');toolbar.setAttribute('aria-label','Текст форматлах');const code=button('</>',()=>wrap('code'));code.className='format-icon format-code';code.setAttribute('aria-label','Inline code');code.title='Inline code';code.onmousedown=e=>e.preventDefault();toolbar.append(code);
   editable.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&['b','i','u'].includes(e.key.toLowerCase())){e.preventDefault();format({b:'bold',i:'italic',u:'underline'}[e.key.toLowerCase()]);}};
   const link=make('input');link.type='url';link.placeholder='https://… эсвэл #tutorial/id';link.setAttribute('aria-label','Текстийн холбоос');const applyLink=()=>{const url=safeLink(link.value.trim());if(!url){note('HTTPS эсвэл дотоод хичээлийн холбоос оруулна уу.');return;}wrap('a',url);};link.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();applyLink();}};toolbar.append(link,button('Link',applyLink));
-  editable.onpaste=e=>{e.preventDefault();const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));if(file){void addImage(si,bi+1,file);return;}insertAtSelection(editable,e.clipboardData.getData('text/plain'));};editable.ondragover=e=>e.preventDefault();editable.ondrop=e=>{e.preventDefault();const file=e.dataTransfer.files[0];if(file)void addImage(si,bi+1,file);else insertAtSelection(editable,e.dataTransfer.getData('text/plain'));};
+  function transfer(data,isDrop=false){
+   const files=[...(data.files||[])];
+   const file=files.find(f=>f.type.startsWith('image/'))||[...(data.items||[])].find(item=>item.kind==='file'&&item.type.startsWith('image/'))?.getAsFile()||(!options.openGraphLibrary&&isDrop?files[0]:null);
+   if(file){if(options.openGraphLibrary)stageRichImage(b,si,file,editable);else void addImage(si,bi+1,file);return;}
+   insertAtSelection(editable,data.getData('text/plain'));
+  }
+  editable.onpaste=e=>{e.preventDefault();transfer(e.clipboardData);};editable.ondragover=e=>e.preventDefault();editable.ondrop=e=>{e.preventDefault();transfer(e.dataTransfer,true);};
   container.append(toolbar,editable,make('small','Текстээ сонгоод formatting хийнэ. $…$ — inline math, $$…$$ — block math. Хувьсагч: $L$, $R$, $n$, $m$. Code/URL-г томьёонд оруулахгүй. Paste нь гаднын HTML-ийг оруулахгүй.','muted'));
  }
  async function addImage(si,index,file){if(destroyed||options.locked?.())return;if(sections[si].blocks.length>=100){note('Нэг хэсэгт 100 хүртэл block нэмнэ. Шинэ хэсэг үүсгэнэ үү.');return;}if(!options.uploadImage){note('Image upload холболт шаардлагатай.');return;}const block=createBlock('image');change(()=>sections[si].blocks.splice(index,0,block),'insert-image',true);await upload(block,file);}
@@ -110,35 +117,97 @@ export function mountBlockEditor(root,sections,options={}){
   else if(b.type==='links')field(container,'Мөр бүр: нэр | https://…',b.items.map(x=>x.label+' | '+x.url).join('\n'),v=>b.items=v.split('\n').filter(Boolean).map(line=>{const at=line.lastIndexOf('|');return {label:line.slice(0,at).trim(),url:line.slice(at+1).trim()};}),{rows:4});
   else if(['note','quote','callout'].includes(b.type)){if(b.type==='callout'){select(container,'Callout төрөл',TONES,b.tone,v=>b.tone=v);field(container,'Товч гарчиг',b.title,v=>b.title=v,{rows:0});}if(b.content)richEditor(container,b,si,bi);else field(container,'Агуулга',b.text,v=>b.text=v,{rows:5});if(b.type==='note'){const l=make('label','Нээж унших тайлбар'),c=make('input');c.type='checkbox';c.checked=!!b.collapsible;c.onchange=()=>change(()=>b.collapsible=c.checked,c);l.prepend(c);container.append(l);field(container,'Нээх товчны нэр',b.label||'Тайлбар харах',v=>b.label=v,{rows:0});}}
  }
+ function openVisualEntry(s,detail,opener,{file,after,record,initialPosition}={}){
+  if(destroyed||options.locked?.()||!sections.includes(s)||!options.openGraphLibrary)return;
+  closeGraphLibrary?.();closeGraphLibrary=null;
+  const targets=s.blocks.slice(),afterIndex=after?targets.indexOf(after)+1:-1;
+  const initial=initialPosition!==undefined?initialPosition:after&&afterIndex>0?afterIndex:targets.length;
+  record??={id:crypto.randomUUID(),...(file?{file}:{}),...(initial===null?{}:{origin:visualDestination(s,initial,after)})};
+  const remember=stage=>{if(stage.file||stage.document)stagedVisuals.set(stage.id,stage);};
+  remember(record);
+  if(s.blocks.length>=100){note('Нэг хэсэгт 100 хүртэл block нэмнэ. Шинэ хэсэг үүсгэнэ үү.');renderPendingVisuals();return;}
+  const sectionLabel=(sections.indexOf(s)+1)+'. '+(s.title?.trim()||'Шинэ хэсэг');
+  const valid=()=>!destroyed&&!options.locked?.()&&opener.isConnected&&detail?.open&&sections.includes(s)&&s.blocks.length<100&&(!after||s.blocks.includes(after));
+  const insert=(snapshot,name,index=targets.length)=>{
+   if(!valid())return false;
+   const at=after&&index===afterIndex?s.blocks.indexOf(after)+1:index===targets.length?s.blocks.length:s.blocks.indexOf(targets[index]);
+   if(!Number.isInteger(index)||index<0||index>targets.length||at<0)return false;
+   const block={...snapshot,key:crypto.randomUUID()};
+   change(()=>s.blocks.splice(at,0,block),s,true);
+   const section=root.querySelectorAll(':scope > .editor-section')[sections.indexOf(s)];
+   const heading=section?.querySelectorAll('.editor-section-body > .editor-block')[at]?.querySelector('.block-actions > strong');
+   if(heading){heading.tabIndex=-1;requestAnimationFrame(()=>{if(heading.isConnected&&!document.querySelector('dialog[open]'))heading.focus();});}
+   if(name)note('«'+name+'» графыг ноорогт хууллаа. Нийтлэгдээгүй.');
+   else if(block.type==='image'&&block.path)note('Зураг upload хийгдлээ. Alt text болон caption-аа бөглөөрэй.');
+   return true;
+  };
+  activeVisualSection=s;
+  closeGraphLibrary=options.openGraphLibrary(opener,sectionLabel,insert,{
+   stage:record,initialPosition:initial,destinationValid:valid,
+   blockLabels:targets.map((b,i)=>(i+1)+'. '+(names[b.type]||b.type)),
+   imageBlock:options.uploadImage?()=>createBlock('image'):null,
+   uploadOriginal:options.uploadImage?((file,current)=>options.uploadImage(file,()=>valid()&&current())):null,
+   onPosition(index){const current=after&&index===afterIndex?s.blocks.indexOf(after)+1:index===targets.length?s.blocks.length:s.blocks.indexOf(targets[index]);if(current>=0){record.origin=visualDestination(s,current,after);remember(record);}},
+   onStage:remember,
+   onClose(reason){
+    activeVisualSection=null;closeGraphLibrary=null;
+    if(reason==='inserted'||reason==='cancel')stagedVisuals.delete(record.id);else remember(record);
+    if(!destroyed)renderPendingVisuals();
+   }
+  });
+  if(!closeGraphLibrary){activeVisualSection=null;renderPendingVisuals();}
+ }
+ function stageRichImage(b,si,file,editable){
+  if(destroyed||options.locked?.())return;
+  const section=sections[si],index=section?.blocks.indexOf(b);if(index==null||index<0)return;
+  openVisualEntry(section,editable.closest('.editor-section'),editable,{file,after:b});
+ }
+ function downloadVisual(data,name,type){
+  const url=URL.createObjectURL(type?new Blob([data],{type}):data),a=make('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }
+ function renderPendingVisuals(){
+  const host=root.querySelector(':scope > [data-pending-visuals]');if(!host)return;
+  host.replaceChildren();host.hidden=!stagedVisuals.size;
+  if(!stagedVisuals.size)return;
+  host.append(make('h4','Дуусаагүй Graph Studio ажил'),make('p','Оруулаагүй ажил зөвхөн энэ табд үлдэнэ. Табыг хаахаас өмнө татаж хадгална уу. Байршлаа шалгаад үргэлжлүүлнэ үү.','muted'));
+  for(const record of stagedVisuals.values()){
+   const row=make('div',undefined,'editor-pending-visual');row.dataset.visualStage=record.id;
+   row.append(make('strong',record.file?.name||'Graph Studio'),make('small',record.document?'Graph Studio-ийн засвар хадгалагдсан':'Эх зураг бэлэн байна','muted'));
+   const original=restoreVisualDestination(sections,record.origin),sectionLabel=make('label','Оруулах хэсэг'),select=make('select');
+   select.setAttribute('aria-label','Оруулах хэсэг');select.add(new Option('Хэсэг сонгоно уу',''));
+   sections.forEach((s,i)=>{if(s.blocks.length<100)select.add(new Option((i+1)+'. '+(s.title?.trim()||'Шинэ хэсэг'),String(i)));});
+   select.value=original&&[...select.options].some(o=>o.value===String(original.section))?String(original.section):'';
+   sectionLabel.append(select);row.append(sectionLabel);
+   const resume=button('Үргэлжлүүлэх',()=>{
+    const index=select.value===''?-1:Number(select.value),section=sections[index],detail=root.querySelectorAll(':scope > .editor-section')[index];
+    if(!section||!detail||destroyed||options.locked?.())return;
+    detail.open=true;
+    const restore=original?.section===index?original:null;
+    openVisualEntry(section,detail,resume,{record,initialPosition:restore?.index??null,...(restore?.side==='after'&&restore.index!==null?{after:section.blocks[restore.index-1]}:{})});
+   },'primary');
+   const toggle=()=>boundary(resume,select.value==='');select.onchange=toggle;toggle();
+   row.append(resume);
+   if(record.file)row.append(button('Эх зураг татах',()=>downloadVisual(record.file,record.file.name)));
+   if(record.document)row.append(button('Graph Studio JSON татах',()=>downloadVisual(JSON.stringify(record.document,null,2),'graph-studio-visual.json','application/json')));
+   row.append(button('Орхих',()=>{stagedVisuals.delete(record.id);renderPendingVisuals();}));host.append(row);
+  }
+ }
  function graphEntry(s,detail){
   const group=make('div',undefined,'editor-graph-entry');
-  const library=button('Граф оруулах',()=>{
-   if(destroyed||options.locked?.()||s.blocks.length>=100)return;
-   const position=sections.indexOf(s);
-   const sectionLabel=(position+1)+'. '+(s.title?.trim()||'Шинэ хэсэг');
-   closeGraphLibrary=options.openGraphLibrary(library,sectionLabel,(snapshot,name)=>{
-    if(destroyed||options.locked?.()||!library.isConnected||!detail.open||!sections.includes(s)||s.blocks.length>=100)return;
-    const block={...snapshot,key:crypto.randomUUID()};
-    change(()=>s.blocks.push(block),s,true);
-    const heading=root.querySelectorAll(':scope > .editor-section')[sections.indexOf(s)]
-      ?.querySelector(':scope > .editor-section-body > .editor-block:last-of-type > .block-actions > strong');
-    if(heading){heading.tabIndex=-1;heading.focus();}
-    note('«'+name+'» графыг ноорогт хууллаа. Нийтлэгдээгүй.');
-   });
-  },'primary');
+  const library=button('Graph Studio-оос оруулах',()=>openVisualEntry(s,detail,library),'primary');
   library.dataset.insertGraph='';library.setAttribute('aria-haspopup','dialog');boundary(library,s.blocks.length>=100);
-  const help=make('span',s.blocks.length>=100?'Энэ хэсэг дүүрсэн. Өөр хэсэг сонгох эсвэл шинээр нэмээрэй.':'Graph Studio-д хадгалсан графаас сонгоно.');
+  const help=make('span',s.blocks.length>=100?'Энэ хэсэг дүүрсэн. Өөр хэсэг сонгох эсвэл шинээр нэмээрэй.':'');
   group.append(library,help);return group;
  }
  function boundary(button,disabled){button.dataset.boundaryDisabled=String(disabled);button.disabled=disabled||!!options.locked?.();}
  function refreshControls(){const isLocked=destroyed||!!options.locked?.();for(const el of root.querySelectorAll('input,textarea,select,button,[contenteditable]')){if(el.hasAttribute('contenteditable'))el.contentEditable=String(!isLocked);else el.disabled=isLocked;}for(const button of root.querySelectorAll('[data-boundary-disabled]'))button.disabled=destroyed||!!options.locked?.()||button.dataset.boundaryDisabled==='true';const locked=destroyed||options.locked?.();root.querySelector('[data-undo]')?.toggleAttribute('disabled',locked||!undo.length);root.querySelector('[data-redo]')?.toggleAttribute('disabled',locked||!redo.length);}
- function render(){closeGraphLibrary?.();closeGraphLibrary=null;richCaptures=[];selectedRange=null;clearGridMath(root);root.replaceChildren();const actions=make('div',undefined,'block-editor-actions');const back=button('↶ Undo',()=>{if(destroyed||options.locked?.()||!undo.length)return;redo.push(structuredClone(sections));sections.splice(0,sections.length,...undo.pop());render();changed();}),forward=button('↷ Redo',()=>{if(destroyed||options.locked?.()||!redo.length)return;undo.push(structuredClone(sections));sections.splice(0,sections.length,...redo.pop());render();changed();});back.dataset.undo='true';forward.dataset.redo='true';back.disabled=!undo.length;forward.disabled=!redo.length;const addSection=button('+ Шинэ хэсэг',()=>{if(sections.length>=80)return;change(()=>{const section={key:crypto.randomUUID(),title:'',blocks:[]};sections.push(section);opened.add(section.key);},sections,true);});boundary(addSection,sections.length>=80);actions.append(back,forward,addSection);root.append(actions);const count=make('span',sections.length+' / 80 хэсэг','editor-section-count');actions.append(count);if(!sections.length)root.append(make('p','Хичээл хоосон байна. «Шинэ хэсэг» нэмээд текст, зураг эсвэл код оруулаарай.','editor-empty-state'));
+ function render(){closeGraphLibrary?.();closeGraphLibrary=null;richCaptures=[];selectedRange=null;clearGridMath(root);root.replaceChildren();const actions=make('div',undefined,'block-editor-actions');const back=button('↶ Undo',()=>{if(destroyed||options.locked?.()||!undo.length)return;redo.push(structuredClone(sections));sections.splice(0,sections.length,...undo.pop());render();changed();}),forward=button('↷ Redo',()=>{if(destroyed||options.locked?.()||!redo.length)return;undo.push(structuredClone(sections));sections.splice(0,sections.length,...redo.pop());render();changed();});back.dataset.undo='true';forward.dataset.redo='true';back.disabled=!undo.length;forward.disabled=!redo.length;const addSection=button('+ Шинэ хэсэг',()=>{if(sections.length>=80)return;change(()=>{const section={key:crypto.randomUUID(),title:'',blocks:[]};sections.push(section);opened.add(section.key);},sections,true);});boundary(addSection,sections.length>=80);actions.append(back,forward,addSection);root.append(actions);if(options.openGraphLibrary){const pending=make('section',undefined,'editor-pending-visuals');pending.dataset.pendingVisuals='';root.append(pending);renderPendingVisuals();}const count=make('span',sections.length+' / 80 хэсэг','editor-section-count');actions.append(count);if(!sections.length)root.append(make('p','Хичээл хоосон байна. «Шинэ хэсэг» нэмээд текст, зураг эсвэл код оруулаарай.','editor-empty-state'));
   sections.forEach((s,si)=>{const detail=make('details',undefined,'editor-section'),sectionKey=s.key||String(si);detail.open=opened.has(sectionKey);const summary=make('summary',(si+1)+'. '+(s.title||'Шинэ хэсэг')),body=make('div',undefined,'editor-section-body');detail.append(summary,body);let mounted=false;function mount(){if(mounted)return;mounted=true;const bar=make('div',undefined,'block-actions');bar.append(button('↑ Хэсэг',()=>{if(si>0)change(()=>[sections[si-1],sections[si]]=[sections[si],sections[si-1]],s,true);}),button('↓ Хэсэг',()=>{if(si<sections.length-1)change(()=>[sections[si+1],sections[si]]=[sections[si],sections[si+1]],s,true);}),button('Хэсэг хувилах',()=>{if(sections.length>=80)return;change(()=>{const copy={...structuredClone(s),key:crypto.randomUUID()};for(const block of copy.blocks)if(block.type==='quiz')block.quizId='q-'+crypto.randomUUID();sections.splice(si+1,0,copy);opened.add(copy.key);},s,true);}),button('Хэсэг хасах',()=>change(()=>sections.splice(si,1),s,true)));boundary(bar.children[0],si===0);boundary(bar.children[1],si===sections.length-1);boundary(bar.children[2],sections.length>=80);body.append(bar);field(body,'Хэсгийн гарчиг',s.title,v=>{s.title=v;summary.textContent=(si+1)+'. '+(v||'Шинэ хэсэг');options.outlineChanged?.(sections,si);},{rows:0});
    if(options.openGraphLibrary)body.append(graphEntry(s,detail));
    s.blocks.forEach((b,bi)=>{const card=make('article',undefined,'editor-block'),bar=make('div',undefined,'block-actions');bar.append(make('strong',(bi+1)+'. '+(names[b.type]||b.type)),button('↑',()=>{if(bi>0)change(()=>[s.blocks[bi-1],s.blocks[bi]]=[s.blocks[bi],s.blocks[bi-1]],b,true);}),button('↓',()=>{if(bi<s.blocks.length-1)change(()=>[s.blocks[bi+1],s.blocks[bi]]=[s.blocks[bi],s.blocks[bi+1]],b,true);}),button('Хувилах',()=>{if(s.blocks.length<100)change(()=>s.blocks.splice(bi+1,0,{...structuredClone(b),key:crypto.randomUUID(),...(b.type==='quiz'?{quizId:'q-'+crypto.randomUUID()}: {})}),b,true);}),button('Хасах',()=>{change(()=>s.blocks.splice(bi,1),b,true);}));boundary(bar.children[1],bi===0);boundary(bar.children[2],bi===s.blocks.length-1);boundary(bar.children[3],s.blocks.length>=100);bar.children[1].setAttribute('aria-label','Block дээш зөөх');bar.children[2].setAttribute('aria-label','Block доош зөөх');card.append(bar);blockFields(card,b,si,bi);body.append(card);});
-   const insert=make('div',undefined,'editor-insert'),type=make('select');type.setAttribute('aria-label','Нэмэх block төрөл');for(const kind of BLOCK_TYPES.filter(t=>t!=='p'&&(t!=='image'||options.uploadImage)&&(t!=='quiz'||globalThis.THINK_CP_CONFIG?.nativeQuizVersion===1))){const o=make('option',kind==='diagram'?'Шинэ зураглал (Diagram)':names[kind]);o.value=kind;type.append(o);}insert.append(type,button('+ Block нэмэх',()=>{if(s.blocks.length<100)change(()=>s.blocks.push(createBlock(type.value)),s,true);}));
+   const insert=make('div',undefined,'editor-insert'),type=make('select');type.setAttribute('aria-label','Нэмэх block төрөл');for(const kind of BLOCK_TYPES.filter(t=>t!=='p'&&(!options.openGraphLibrary||!['table','image','diagram'].includes(t))&&(t!=='image'||options.uploadImage)&&(t!=='quiz'||globalThis.THINK_CP_CONFIG?.nativeQuizVersion===1))){const o=make('option',kind==='diagram'?'Шинэ зураглал (Diagram)':names[kind]);o.value=kind;type.append(o);}insert.append(type,button('+ Block нэмэх',()=>{if(s.blocks.length<100)change(()=>s.blocks.push(createBlock(type.value)),s,true);}));
    const reusable=make('select');reusable.setAttribute('aria-label','Сургалтын block');for(const [value,label]of [['observation','Ажиглалт'],['proof','Баталгаа'],['complexity','Complexity'],['example','Жишээ'],['mistake','Түгээмэл алдаа'],['important','Implementation тайлбар']]){const o=make('option',label);o.value=value;reusable.append(o);}insert.append(reusable,button('+ Сургалтын хайрцаг',()=>{if(s.blocks.length<100)change(()=>s.blocks.push({...createBlock('callout'),tone:reusable.value,title:reusable.selectedOptions[0].textContent}),s,true);}));boundary(insert.children[1],s.blocks.length>=100);boundary(insert.children[3],s.blocks.length>=100);body.append(insert);refreshControls();}
-   detail.ontoggle=()=>{if(detail.open){opened.add(sectionKey);mount();}else opened.delete(sectionKey);};if(detail.open)mount();root.append(detail);
+   detail.ontoggle=()=>{if(detail.open){opened.add(sectionKey);mount();}else{opened.delete(sectionKey);if(activeVisualSection===s)closeGraphLibrary?.();}};if(detail.open)mount();root.append(detail);
   });refreshControls();options.outlineChanged?.(sections);
  }
  render();return {destroy(){destroyed=true;closeGraphLibrary?.();document.removeEventListener('selectionchange',selectionChanged);richCaptures=[];clearGridMath(root);root.replaceChildren();},refresh:render,refreshControls,sections};

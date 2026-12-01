@@ -1,6 +1,7 @@
 """Real Studio pointer selection, layers, link remap, storage and undo."""
 import functools, http.server, json, os, threading
 from pathlib import Path
+from graph_workbench_controls import expand
 from playwright.sync_api import expect, sync_playwright
 ROOT=Path(__file__).resolve().parents[2]
 DOC={'type':'diagram','kind':'graph','nodes':[{'id':'A','label':'A','x':20,'y':25},{'id':'B','label':'B','x':48,'y':25},{'id':'C','label':'C','x':85,'y':75}],
@@ -58,7 +59,7 @@ def main():
             drag(page,coords(7,30),coords(31,57));assert checked()=={'s0'},checked()
             canvas.focus();page.keyboard.press('Delete');assert len(read()['shapes'])==2 and not read().get('connectors');btn('Буцаах').click()
             # Layers: selection via separate accessible rows, move shape one level and keep link identity.
-            btn('Олон сонгох').click();layers=work.locator('.gs-layers');layers.locator('summary').click()
+            btn('Олон сонгох').click();layers=work.locator('.gs-layers');expand(work,'.gs-layers')
             first=layers.locator('[data-layer-type=shape][data-layer-id="0"]');first.click()
             assert work.locator('.gs-selection').inner_text().find('first')!=-1
             first.locator('..').get_by_role('button',name='Нэг давхаргаар урагшлуулах').click()
