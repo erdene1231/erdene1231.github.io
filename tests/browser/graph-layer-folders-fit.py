@@ -58,6 +58,12 @@ def run(browser, url):
         saved = lambda: p.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v2'))")
         tools = lambda name: p.locator(f'[data-layer-action="{name}"]')
 
+        icon=tools('new')
+        expect(icon.locator('svg[aria-hidden="true"]')).to_have_count(1)
+        expect(icon).to_have_attribute('aria-label','New layer')
+        expect(icon).to_have_attribute('title','New layer')
+        assert icon.bounding_box()['width'] <= 34
+
         def open_doc(doc):
             p.locator('#gs-file').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':json.dumps(doc).encode()})
             p.wait_for_function('(doc)=>localStorage.getItem("erdene.graph-studio.v2")!==null && JSON.parse(localStorage.getItem("erdene.graph-studio.v2")).nodes.length===doc.nodes.length && (JSON.parse(localStorage.getItem("erdene.graph-studio.v2")).shapes?.length??0)===(doc.shapes?.length??0)', arg=doc)
