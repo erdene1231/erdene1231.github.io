@@ -1,0 +1,820 @@
+{
+  "task-930": {
+    "statement": {
+      "id": "statement-ioi20-stations",
+      "levelKey": "advanced",
+      "order": 1,
+      "category": "Problem statement",
+      "exampleMode": "grader-api-v1",
+      "title": "Станцууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Сингапурын интернэтийн гол сүлжээ (SIB) нь $0$-ээс $n-1$ хүртэл индекстэй $n$ станцаас тогтоно. $0$-ээс $n-2$ хүртэл дугаарласан $n-1$ хоёр чиглэлтэй холболт бий. Нэг холболтын хоёр үзүүрт өөр өөр станц байна. Шууд холбогдсон станцуудыг хөрш гэнэ. Аль ч хоёр станцын хооронд, станц давтагдахгүй яг нэг зам бий."
+            },
+            {
+              "type": "p",
+              "text": "Өгөгдлийн багц зорьсон станцдаа тэр цорын ганц замаар очно. Замын явцад багцыг эзэмшиж буй станц зорьсон станц руу хөтлөх хөршөө олж, багцыг түүнд дамжуулна. Станцууд холболтын бүтэн жагсаалтыг санах ойдоо хадгалж чадахгүй."
+            },
+            {
+              "type": "p",
+              "text": "Нэг функцээр бүх станцад давтагдашгүй шошго оноож, нөгөөгөөр нь зөвхөн одоогийн станц, зорьсон станц, хөршүүдийн шошгыг ашиглан дараагийн станцыг ол. Сүүлийн дэд бодлогын оноо ашигласан хамгийн их шошгоос хамаарна."
+            }
+          ]
+        },
+        {
+          "title": "Хэрэгжүүлэх функцүүд",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "cpp",
+              "text": "std::vector<int> label(int n, int k, std::vector<int> u, std::vector<int> v);"
+            },
+            {
+              "type": "p",
+              "text": "Энд $n$ нь станцын тоо, $k$ нь зөвшөөрсөн хамгийн их шошго. $u$, $v$ нь $n-1$ урттай; $i$-р холболт $u[i]$ ба $v[i]$ индекстэй станцуудыг холбоно. $n$ урттай $L$ массив буцаа. $L[i]$ нь $i$ индекстэй станцын шошго бөгөөд бүх шошго ялгаатай, $0$-ээс $k$ хүртэлх бүхэл тоо байна."
+            },
+            {
+              "type": "code",
+              "language": "cpp",
+              "text": "int find_next_station(int s, int t, std::vector<int> c);"
+            },
+            {
+              "type": "p",
+              "text": "Тухайн багцыг эзэмшиж буй станцын шошго $s$, зорьсон станцын шошго $t$, мөн одоогийн станцын бүх хөршийн шошгыг өсөхөөр эрэмбэлсэн $c$ массив өгнө. Хүрэх замын дараагийн хөршийн шошгыг буцаана; индексийг нь биш."
+            }
+          ]
+        },
+        {
+          "title": "Шалгагчийн хоёр ажиллуулалт",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Нэг тестэд өөр өөр сүлжээтэй $r$ бие даасан тохиолдол байна. Програмыг яг хоёр удаа тусад нь ажиллуулна."
+            },
+            {
+              "type": "p",
+              "text": "Эхний ажиллуулалтад `label`-ийг тохиолдол бүрт нэг удаа дуудан, буцаасан шошгуудыг шалгагч хадгална. `find_next_station` дуудагдахгүй."
+            },
+            {
+              "type": "p",
+              "text": "Хоёр дахь ажиллуулалтад `label` дуудагдахгүй. `find_next_station` хэд хэдэн удаа дуудагдаж болох бөгөөд дуудлага бүрийн оролт эхний ажиллуулалтын дурын нэг тохиолдлын шошгоор өгөгдөнө. Эхний ажиллуулалтын статик болон глобал хувьсагчдын мэдээлэл хоёр дахь ажиллуулалтад дамжихгүй."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт ба оноо",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le r\\le 10$. `label`-ийн дуудлага бүрд $2\\le n\\le1000$, $k\\ge n-1$ ба $0\\le u[i],v[i]\\le n-1$ ($0\\le i\\le n-2$). Чиглүүлэх дуудлага бүрд $s,t$ нь ялгаатай станцуудын шошго. Нэг тестийн бүх тохиолдолд дамжуулсан $c$ массивуудын нийт урт $100000$-аас хэтрэхгүй."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Дэд бодлого",
+                "Оноо",
+                "Нөхцөл"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "5",
+                  "$k=1000$; станц бүр дээд тал нь хоёр хөрштэй."
+                ],
+                [
+                  "2",
+                  "8",
+                  "$k=1000$; $i$-р холболт $i+1$ ба $\\lfloor i/2\\rfloor$ индекстэй станцыг холбоно."
+                ],
+                [
+                  "3",
+                  "16",
+                  "$k=10^6$; хоёроос олон хөрштэй станц хамгийн ихдээ нэг байна."
+                ],
+                [
+                  "4",
+                  "10",
+                  "$n\\le 8$, $k=10^9$."
+                ],
+                [
+                  "5",
+                  "61",
+                  "$k=10^9$."
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Бүх тохиолдолд `label` функцийн буцаасан шошгуудын хамгийн ихийг $m$ гэе. 5-р дэд бодлогын хэсэгчилсэн оноог доорх хүснэгтээр олно."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Хамгийн их шошго",
+                "Оноо"
+              ],
+              "rows": [
+                [
+                  "$m\\ge 10^9$",
+                  "0"
+                ],
+                [
+                  "$2000\\le m<10^9$",
+                  "$50\\cdot\\log_{5\\cdot 10^5}(10^9/m)$"
+                ],
+                [
+                  "$1000<m<2000$",
+                  "50"
+                ],
+                [
+                  "$m\\le1000$",
+                  "61"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Жишээ: функцийн дуудлагууд",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний ажиллуулалтад таван станцыг дөрвөн холболтоор холбоно. Боломжит нэг шошгололт:"
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "label(5, 10, [0,1,1,2], [1,2,3,4])"
+                ],
+                [
+                  "program",
+                  "return",
+                  "[6,2,9,3,7]"
+                ]
+              ]
+            },
+            {
+              "type": "diagram",
+              "kind": "graph",
+              "caption": "Зүүн талд станцын индексүүд, баруун талд оноосон шошгууд.",
+              "artboard": {
+                "width": 440,
+                "height": 240,
+                "font": "sans"
+              },
+              "nodes": [
+                {
+                  "id": "i0",
+                  "label": "0",
+                  "x": 35,
+                  "y": 70,
+                  "size": 32
+                },
+                {
+                  "id": "i1",
+                  "label": "1",
+                  "x": 35,
+                  "y": 35,
+                  "size": 32
+                },
+                {
+                  "id": "i2",
+                  "label": "2",
+                  "x": 13,
+                  "y": 52,
+                  "size": 32
+                },
+                {
+                  "id": "i3",
+                  "label": "3",
+                  "x": 13,
+                  "y": 16,
+                  "size": 32
+                },
+                {
+                  "id": "i4",
+                  "label": "4",
+                  "x": 13,
+                  "y": 84,
+                  "size": 32
+                },
+                {
+                  "id": "l0",
+                  "label": "6",
+                  "x": 87,
+                  "y": 70,
+                  "size": 32
+                },
+                {
+                  "id": "l1",
+                  "label": "2",
+                  "x": 87,
+                  "y": 35,
+                  "size": 32
+                },
+                {
+                  "id": "l2",
+                  "label": "9",
+                  "x": 65,
+                  "y": 52,
+                  "size": 32
+                },
+                {
+                  "id": "l3",
+                  "label": "3",
+                  "x": 65,
+                  "y": 16,
+                  "size": 32
+                },
+                {
+                  "id": "l4",
+                  "label": "7",
+                  "x": 65,
+                  "y": 84,
+                  "size": 32
+                }
+              ],
+              "edges": [
+                [
+                  "i0",
+                  "i1"
+                ],
+                [
+                  "i1",
+                  "i2"
+                ],
+                [
+                  "i1",
+                  "i3"
+                ],
+                [
+                  "i2",
+                  "i4"
+                ],
+                [
+                  "l0",
+                  "l1"
+                ],
+                [
+                  "l1",
+                  "l2"
+                ],
+                [
+                  "l1",
+                  "l3"
+                ],
+                [
+                  "l2",
+                  "l4"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Хоёр дахь ажиллуулалтад $9$-өөс $6$ хүрэх замын шошгууд $[9,2,6]$. Иймээс буцаах шошго $2$ бөгөөд энэ нь $1$ индекстэй станц."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "find_next_station(9, 6, [2,7])"
+                ],
+                [
+                  "program",
+                  "return",
+                  "2"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "$3$ шошготой станц $2$ шошготой станцын шууд хөрш тул энэ удаа $3$-ыг буцаана."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "find_next_station(2, 3, [3,6,9])"
+                ],
+                [
+                  "program",
+                  "return",
+                  "3"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Локал жишээ шалгагч",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрд $r$ байна. Тохиолдол бүрт эхлээд $n,k$, дараа нь $n-1$ мөрд $u[i],v[i]$, нэг мөрд чиглүүлэх дуудлагын тоо $q$, эцэст нь $q$ мөрд $z[j],y[j],w[j]$ өгнө. Эдгээр гурван утга нь багцыг эзэмшиж буй, зорьсон, дараагийн станцын индексүүд."
+            },
+            {
+              "type": "p",
+              "text": "Шалгагч эхлээд $m$-ийг, дараа нь дуудлага бүрд буцаасан шошготой станцын индексийг нэг нэг мөрөөр хэвлэнэ. Локал шалгагч хоёр функцийг нэг ажиллуулалтад дууддаг; жинхэнэ шалгалтад тэдгээрийг тусад нь ажиллуулна."
+            },
+            {
+              "type": "p",
+              "text": "Доорх жишээ гаралт нь дээрх шошгололтод таарна. Өөр зөв шошгололтын үед эхний мөр өөр байж болно."
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "1\n5 10\n0 1\n1 2\n1 3\n2 4\n2\n2 0 1\n1 3 3\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "9\n1\n3\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зохиогч: Mikhail Tikhomirov. IOI 2020-ийн зохион байгуулагч бодлогуудыг CC BY лицензээр нийтэлсэн. Erdene Club хоёр хэлний нөхцөлийг вебд зориулан найруулж, жишээний модыг дахин зурж, функцийн дуудлагуудыг хүснэгтээр үзүүлэв."
+            },
+            {
+              "type": "links",
+              "items": [
+                {
+                  "label": "Албан ёсны англи нөхцөл",
+                  "url": "https://ioi2020.sg/wp-content/uploads/sites/4/2020/09/day2-stations-ISC.pdf"
+                },
+                {
+                  "label": "Архив дахь монгол нөхцөл",
+                  "url": "https://ioi.te.lv/locations/ioi20/contest/day2/Stations/MNG.pdf"
+                },
+                {
+                  "label": "Зохиогч ба лиценз",
+                  "url": "https://ioi2020.sg/ioi-2020-tasks/index.html"
+                },
+                {
+                  "label": "Гадаад шүүгч",
+                  "url": "https://oj.uz/problem/view/IOI20_stations"
+                },
+                {
+                  "label": "Шүүгчийн жишээ багц",
+                  "url": "https://static.oj.uz/problem/a2dcdd2b33749a2cb9aaa9638161ed38/attachment/9d88e7219959a932a85ffe2891353c1d12256e26377c94619ba9537e1fe9c81d/public.zip"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Stations",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Singapore’s Internet Backbone (SIB) has $n$ stations with indices $0$ through $n-1$. The $n-1$ bidirectional links, indexed from $0$ to $n-2$, each join two distinct stations. Stations joined directly are neighbours. Between any two distinct stations there is exactly one path that visits no station twice."
+                },
+                {
+                  "type": "p",
+                  "text": "A packet travels to its destination along this unique path. At each step, the current station finds the neighbour leading towards the destination and forwards the packet to it. Stations do not have the memory to keep the complete link list."
+                },
+                {
+                  "type": "p",
+                  "text": "Implement one function that assigns distinct labels and another that routes a packet using only the current label, the destination label and the neighbour labels. In the final subtask, the maximum assigned label affects the score."
+                }
+              ]
+            },
+            {
+              "title": "Procedures to implement",
+              "blocks": [
+                {
+                  "type": "code",
+                  "language": "cpp",
+                  "text": "std::vector<int> label(int n, int k, std::vector<int> u, std::vector<int> v);"
+                },
+                {
+                  "type": "p",
+                  "text": "Here $n$ is the number of stations and $k$ is the largest permitted label. The arrays $u,v$ have length $n-1$; link $i$ joins station indices $u[i]$ and $v[i]$. Return an array $L$ of length $n$, where $L[i]$ is the label of station index $i$. The labels must be distinct integers in $[0,k]$."
+                },
+                {
+                  "type": "code",
+                  "language": "cpp",
+                  "text": "int find_next_station(int s, int t, std::vector<int> c);"
+                },
+                {
+                  "type": "p",
+                  "text": "Given the current station’s label $s$, destination label $t$ and an ascending list $c$ of all the current station’s neighbour labels, return the label of the next neighbour on the path, not its station index."
+                }
+              ]
+            },
+            {
+              "title": "Two grading runs",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A test case contains $r$ independent network scenarios. The judge launches the program twice, in separate runs."
+                },
+                {
+                  "type": "p",
+                  "text": "In the first run, the judge calls `label` once per scenario and stores the returned labels. It does not call `find_next_station`."
+                },
+                {
+                  "type": "p",
+                  "text": "In the second run, the judge does not call `label`. It may call `find_next_station` multiple times, with each call using labels from an arbitrary scenario from the first run. Information in static or global variables does not carry over."
+                }
+              ]
+            },
+            {
+              "title": "Constraints and scoring",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le r\\le 10$. In each call to `label`, $2\\le n\\le1000$, $k\\ge n-1$ and $0\\le u[i],v[i]\\le n-1$ for $0\\le i\\le n-2$. Each routing call has labels $s,t$ for distinct stations. Across all scenarios in a test case, the total length of all arrays $c$ is at most $100000$."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Subtask",
+                    "Points",
+                    "Conditions"
+                  ],
+                  "rows": [
+                    [
+                      "1",
+                      "5",
+                      "$k=1000$; no station has more than two neighbours."
+                    ],
+                    [
+                      "2",
+                      "8",
+                      "$k=1000$; link $i$ joins $i+1$ and $\\lfloor i/2\\rfloor$."
+                    ],
+                    [
+                      "3",
+                      "16",
+                      "$k=10^6$; at most one station has more than two neighbours."
+                    ],
+                    [
+                      "4",
+                      "10",
+                      "$n\\le 8$, $k=10^9$."
+                    ],
+                    [
+                      "5",
+                      "61",
+                      "$k=10^9$."
+                    ]
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "Let $m$ be the largest label returned by `label` across all scenarios. The score for subtask 5 is determined by the table below."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Maximum label",
+                    "Score"
+                  ],
+                  "rows": [
+                    [
+                      "$m\\ge 10^9$",
+                      "0"
+                    ],
+                    [
+                      "$2000\\le m<10^9$",
+                      "$50\\cdot\\log_{5\\cdot 10^5}(10^9/m)$"
+                    ],
+                    [
+                      "$1000<m<2000$",
+                      "50"
+                    ],
+                    [
+                      "$m\\le1000$",
+                      "61"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Example: procedure calls",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "In the first run, five stations are joined by four links. One valid assignment of labels is:"
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Procedure owner",
+                    "Event",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "label(5, 10, [0,1,1,2], [1,2,3,4])"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "[6,2,9,3,7]"
+                    ]
+                  ]
+                },
+                {
+                  "type": "diagram",
+                  "kind": "graph",
+                  "caption": "Station indices on the left; assigned labels on the right.",
+                  "artboard": {
+                    "width": 440,
+                    "height": 240,
+                    "font": "sans"
+                  },
+                  "nodes": [
+                    {
+                      "id": "i0",
+                      "label": "0",
+                      "x": 35,
+                      "y": 70,
+                      "size": 32
+                    },
+                    {
+                      "id": "i1",
+                      "label": "1",
+                      "x": 35,
+                      "y": 35,
+                      "size": 32
+                    },
+                    {
+                      "id": "i2",
+                      "label": "2",
+                      "x": 13,
+                      "y": 52,
+                      "size": 32
+                    },
+                    {
+                      "id": "i3",
+                      "label": "3",
+                      "x": 13,
+                      "y": 16,
+                      "size": 32
+                    },
+                    {
+                      "id": "i4",
+                      "label": "4",
+                      "x": 13,
+                      "y": 84,
+                      "size": 32
+                    },
+                    {
+                      "id": "l0",
+                      "label": "6",
+                      "x": 87,
+                      "y": 70,
+                      "size": 32
+                    },
+                    {
+                      "id": "l1",
+                      "label": "2",
+                      "x": 87,
+                      "y": 35,
+                      "size": 32
+                    },
+                    {
+                      "id": "l2",
+                      "label": "9",
+                      "x": 65,
+                      "y": 52,
+                      "size": 32
+                    },
+                    {
+                      "id": "l3",
+                      "label": "3",
+                      "x": 65,
+                      "y": 16,
+                      "size": 32
+                    },
+                    {
+                      "id": "l4",
+                      "label": "7",
+                      "x": 65,
+                      "y": 84,
+                      "size": 32
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "i0",
+                      "i1"
+                    ],
+                    [
+                      "i1",
+                      "i2"
+                    ],
+                    [
+                      "i1",
+                      "i3"
+                    ],
+                    [
+                      "i2",
+                      "i4"
+                    ],
+                    [
+                      "l0",
+                      "l1"
+                    ],
+                    [
+                      "l1",
+                      "l2"
+                    ],
+                    [
+                      "l1",
+                      "l3"
+                    ],
+                    [
+                      "l2",
+                      "l4"
+                    ]
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "In the second run, the labels along the route from $9$ to $6$ are $[9,2,6]$. Return label $2$, which belongs to station index $1$."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Procedure owner",
+                    "Event",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "find_next_station(9, 6, [2,7])"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "2"
+                    ]
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "The station labelled $3$ is a direct neighbour of the station labelled $2$, so return $3$."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Procedure owner",
+                    "Event",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "find_next_station(2, 3, [3,6,9])"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "3"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Local sample grader",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The input starts with $r$. For each scenario, read $n,k$, then $n-1$ lines with $u[i],v[i]$, then the number of routing calls $q$, then $q$ lines of $z[j],y[j],w[j]$. These three numbers are the indices of the current station, the destination, and the expected next station."
+                },
+                {
+                  "type": "p",
+                  "text": "The grader prints $m$ first, then one line per routing call with the station index corresponding to the returned label. The local grader calls both routines in one run; the actual judging separates them."
+                },
+                {
+                  "type": "p",
+                  "text": "The sample output below uses the labels above. The first line can differ for another valid labelling."
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "1\n5 10\n0 1\n1 2\n1 3\n2 4\n2\n2 0 1\n1 3 3\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "9\n1\n3\n"
+                }
+              ]
+            },
+            {
+              "title": "Sources and license",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Author: Mikhail Tikhomirov. The IOI 2020 organizers released the contest tasks under CC BY. Erdene Club adapted both statements for the web, redrew the example trees, and presented the example calls as tables."
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "Official English statement",
+                      "url": "https://ioi2020.sg/wp-content/uploads/sites/4/2020/09/day2-stations-ISC.pdf"
+                    },
+                    {
+                      "label": "Archived Mongolian statement",
+                      "url": "https://ioi.te.lv/locations/ioi20/contest/day2/Stations/MNG.pdf"
+                    },
+                    {
+                      "label": "Author and license",
+                      "url": "https://ioi2020.sg/ioi-2020-tasks/index.html"
+                    },
+                    {
+                      "label": "External judge",
+                      "url": "https://oj.uz/problem/view/IOI20_stations"
+                    },
+                    {
+                      "label": "Public sample archive",
+                      "url": "https://static.oj.uz/problem/a2dcdd2b33749a2cb9aaa9638161ed38/attachment/9d88e7219959a932a85ffe2891353c1d12256e26377c94619ba9537e1fe9c81d/public.zip"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://ioi2020.sg/wp-content/uploads/sites/4/2020/09/day2-stations-ISC.pdf",
+      "sourceSha256": "c2e5da686207f2d1f1a913a62655b296d62d59200eaf8307839cf66ecb3f3ab0",
+      "sourceMnUrl": "https://ioi.te.lv/locations/ioi20/contest/day2/Stations/MNG.pdf",
+      "sourceMnSha256": "63a1b6aedf671bb9941a3a6d3bbc7c9e8e4f3565a2bc480a8862cfda28bb61f5",
+      "sourceAuthor": "Mikhail Tikhomirov",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://ioi2020.sg/ioi-2020-tasks/index.html",
+      "licenseLabel": "CC BY",
+      "judgeUrl": "https://oj.uz/problem/view/IOI20_stations",
+      "testingToolUrl": "https://static.oj.uz/problem/a2dcdd2b33749a2cb9aaa9638161ed38/attachment/9d88e7219959a932a85ffe2891353c1d12256e26377c94619ba9537e1fe9c81d/public.zip",
+      "testingToolSha256": "1e7d5eab71e23ec87ed58aa02305d855681c58ff2e82295225e10f60d5adc956",
+      "fixtureMembers": {
+        "examples/01.in": "99d5716cd3a7458425460097ba5777d5009e5f06b244996f32200809006b1d6c",
+        "examples/01.out": "6c8aade637e337c00bb7fb50e0085e52d398eb65839748c2af93fd0f1d6a5b96"
+      },
+      "toolMembers": {
+        "cpp/stub.cpp": "a9cba755859d8442c728f3b0a4d727fb1fa24f0ecbccd0bdc042c3c52026de1a",
+        "cpp/stations.h": "bea72d067150c4671abe95e32df46b1eadcc095020d6577b348fb9632219ed0d"
+      },
+      "reviewedAt": "2026-12-01",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      }
+    }
+  }
+}
