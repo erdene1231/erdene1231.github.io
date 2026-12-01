@@ -23,13 +23,16 @@ test('semantic table proposal accepts exact public candidates after the layer va
   const block=asSemanticTable(sample);
   await assert.rejects(check(block),{code:'22023'});
   const review=JSON.parse(gunzipSync(fs.readFileSync('audit/tutorial-visual-inventory/public-review.json.gz')));
-  await assert.rejects(db.exec(lessonBatch(review.plans[0],'apply')),/Reviewed publication validators required/);
+  assert.throws(()=>lessonBatch(review.plans[0],'apply'),/READER_COMPATIBILITY_DEFERRED/);
+  await assert.rejects(db.exec(lessonBatch(review.plans[0],'rollback')),/Reviewed publication validators required/);
   await db.exec('rollback');
   await db.exec(proposal);await check(block);
   assert.deepEqual(compactNativeLessonGrid(block),sample);
   const protectedIds=new Set(['sorting','segment-tree','complexity','binary-search','monotonic-stack']);
   for(const p of review.plans){
    assert(!protectedIds.has(p.id));
+   assert.throws(()=>lessonBatch(p,'apply'),/READER_COMPATIBILITY_DEFERRED/);
+   assert.match(lessonBatch(p,'rollback'),/reviewed visual position/);
    for(const {before,after} of p.positions){
     assert.deepEqual(compactNativeLessonGrid(after),before);
     assert.deepEqual(asSemanticTable(before),after);
@@ -56,23 +59,28 @@ test('semantic table proposal accepts exact public candidates after the layer va
   const after=structuredClone(before);
   for(const edition of [after,after.translations.en])edition.sections[0].blocks[0]=block;
   const plan={id,revision,positions,beforePgSha256:await pgBodyHash(db,before),afterPgSha256:await pgBodyHash(db,after)};
-  const apply=lessonBatch(plan,'apply'),undo=lessonBatch(plan,'rollback');
+  assert.throws(()=>lessonBatch(plan,'apply'),/READER_COMPATIBILITY_DEFERRED/);
+  const undo=lessonBatch(plan,'rollback');
   const read=async()=>(await db.query('select body,revision from tutorial_catalog where id=$1',[id])).rows[0];
   const denied=async(query,match)=>{await assert.rejects(db.exec(query),match);await db.exec('rollback');};
-  await db.query('insert into tutorial_catalog(id,body,revision,published) values($1,$2,$3,true)',[id,before,revision]);
-  for(const protectedId of protectedIds)assert.throws(()=>lessonBatch({...plan,id:protectedId},'apply'),/protected/);
+  // Seed a synthetic conversion already performed by the historical tool so
+  // the owner rollback contract remains exercised without allowing new
+  // incompatible forward publication while v150 readers remain.
+  await db.query('insert into tutorial_catalog(id,body,revision,published) values($1,$2,$3,true)',[id,after,revision+1]);
+  await db.query('insert into tutorial_changes(tutorial_id,actor_id,revision,previous_body,new_body) values($1,null,8,$2,$3)',[id,before,after]);
+  for(const protectedId of protectedIds)assert.throws(()=>lessonBatch({...plan,id:protectedId},'rollback'),/protected/);
   const actor='00000000-0000-0000-0000-000000000078';
-  await db.query('insert into tutorial_drafts(tutorial_id,editor_id,body,base_revision,revision) values($1,$2,$3,7,1)',[id,actor,before]);
-  await denied(apply,/active draft/);
-  assert.deepEqual(await read(),{body:before,revision});
+  await db.query('insert into tutorial_drafts(tutorial_id,editor_id,body,base_revision,revision) values($1,$2,$3,8,1)',[id,actor,before]);
+  await denied(undo,/active draft/);
+  assert.deepEqual(await read(),{body:after,revision:8});
   await db.query('delete from tutorial_drafts where tutorial_id=$1 and editor_id=$2',[id,actor]);
-  await denied(lessonBatch({...plan,revision:6},'apply'),/revision differs/);
-  await denied(lessonBatch({...plan,beforePgSha256:'0'.repeat(64)},'apply'),/revision differs/);
-  await denied(lessonBatch({...plan,positions:[{...positions[0],before:{...sample,headers:['X','B']}}]},'apply'),/Source differs/);
-  await denied(lessonBatch({...plan,afterPgSha256:'0'.repeat(64)},'apply'),/target differs/);
-  assert.deepEqual(await read(),{body:before,revision});
-  await db.exec(apply);assert.deepEqual(await read(),{body:after,revision:8});
-  await denied(apply,/revision differs/);
+  await denied(lessonBatch({...plan,revision:6},'rollback'),/revision differs/);
+  await denied(lessonBatch({...plan,afterPgSha256:'0'.repeat(64)},'rollback'),/revision differs/);
+  const other={...sample,headers:['X','B']};
+  assert.throws(()=>lessonBatch({...plan,positions:[{...positions[0],before:other}]},'rollback'),/Invalid visual conversion/);
+  await denied(lessonBatch({...plan,positions:[{...positions[0],before:other,after:asSemanticTable(other)}]},'rollback'),/Source differs/);
+  await denied(lessonBatch({...plan,beforePgSha256:'0'.repeat(64)},'rollback'),/target differs/);
+  assert.deepEqual(await read(),{body:after,revision:8});
   await db.exec(undo);assert.deepEqual(await read(),{body:before,revision:9});
   const changes=await db.query('select previous_body,new_body from tutorial_changes where tutorial_id=$1 order by revision',[id]);
   assert.deepEqual(changes.rows,[{previous_body:before,new_body:after},{previous_body:after,new_body:before}]);
@@ -80,7 +88,9 @@ test('semantic table proposal accepts exact public candidates after the layer va
   await db.exec(sql('proposals/graph-canvas-height-force.sql'));
   for(const p of review.plans)for(const {after} of p.positions)await check(after);
   const latest={...plan,revision:9};
-  await db.exec(lessonBatch(latest,'apply'));assert.deepEqual(await read(),{body:after,revision:10});
+  assert.throws(()=>lessonBatch(latest,'apply'),/READER_COMPATIBILITY_DEFERRED/);
+  await db.query('update tutorial_catalog set body=$2,revision=10 where id=$1',[id,after]);
+  await db.query('insert into tutorial_changes(tutorial_id,actor_id,revision,previous_body,new_body) values($1,null,10,$2,$3)',[id,before,after]);
   await db.exec(lessonBatch(latest,'rollback'));assert.deepEqual(await read(),{body:before,revision:11});
   await assert.rejects(db.exec(proposal),/reviewed layer validator/);
  }finally{await db.close();}

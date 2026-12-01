@@ -1,5 +1,7 @@
 # Published diagram artboard review (50–1000 units)
 
+**Current reader compatibility gate:** this historical broad geometry review includes intentionally incompatible v150 candidates. Only the two exact KMP 100-unit paths are legacy-safe review candidates; defer the other 28. See [reader compatibility](../tutorial-reader-compatibility/README.md) for the tested forward gate and exact safe subset.
+
 This is an offline, read-only review of the same December 1, 2026 public guest
 snapshot as [the visual inventory](README.md). The new authoring coordinate
 width is 100 units; the height is 50–1000. The legacy `width` and `height`
@@ -60,7 +62,8 @@ original array order.
 
 ```sh
 node tools/tutorial-artboard-inventory.mjs published-tutorials.json > artboard-review.json
-gzip -dc audit/tutorial-visual-inventory/artboard-review.json.gz | cmp - artboard-review.json
+ # The current generator adds compatibility annotations to the historical review.
+# Compare existing plans/source hashes and the new compatibility classification separately.
 node --test tests/tutorial-artboard-inventory.test.mjs
 ```
 

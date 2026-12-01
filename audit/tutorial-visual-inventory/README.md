@@ -1,5 +1,7 @@
 # Published tutorial visual inventory
 
+**Current reader compatibility gate:** this historical geometry/semantic review is not permission to migrate. All 376 table forward plans now defer while v150 readers remain; see [reader compatibility](../tutorial-reader-compatibility/README.md). Exact rollback remains available.
+
 The 1 December 2026 guest reader snapshot contains 76 published lessons and 1,304 localized diagram, table and image blocks. The compressed review includes the lesson ID, published revision, language, zero-based block path and SHA-256 of every source block.
 
 The separate [artboard-height review](ARTBOARD.md) classifies all 888 diagram
@@ -28,15 +30,15 @@ node tools/tutorial-visual-inventory.mjs published-tutorials.json > public-revie
 gzip -dc audit/tutorial-visual-inventory/public-review.json.gz | cmp - public-review.json
 ```
 
-[The one-lesson generator](../../tools/tutorial-visual-batch.mjs) reads the compressed review and emits one standalone SQL transaction. These commands list the available batches and write a forward and reverse script for one lesson.
+[The one-lesson generator](../../tools/tutorial-visual-batch.mjs) reads the compressed review and emits one standalone SQL transaction. These commands list the deferred batches and write a reverse script for an already-converted exact lesson. Forward table emission is now deliberately blocked.
 
 ```sh
 node tools/tutorial-visual-batch.mjs --list
-node tools/tutorial-visual-batch.mjs introduction apply > introduction-apply.sql
+node tools/tutorial-visual-batch.mjs introduction apply # deferred; no SQL emitted
 node tools/tutorial-visual-batch.mjs introduction rollback > introduction-rollback.sql
 ```
 
-The SQL expects the [named layer validator](../../supabase/proposals/graph-studio-layers.sql) followed by the [semantic table validator](../../supabase/proposals/semantic-table-projection.sql) and the corresponding reader. The subsequent [canvas height and force pin validator](../../supabase/proposals/graph-canvas-height-force.sql) also accepts the reviewed tables. The generator recognizes the exact validator definitions after stage two and stage three. It checks the full source revision and PostgreSQL body hash, compares the exact old block at each path, validates the assembled target and its hash, advances the revision, and records the change in history. Rollback restores the previous body at the following revision and also records its history. A changed revision or an active draft by **any** editor aborts either direction inside the transaction. The public reader snapshot does not expose draft status. The protected IDs `sorting`, `segment-tree`, `complexity`, `binary-search` and `monotonic-stack` have no candidate changes. All 130 forward and reverse scripts were generated locally. In an isolated PGlite database the validator proposals ran in order. All 376 proposed blocks passed after stage two and again after stage three. A synthetic bilingual lesson completed an exact apply/rollback round trip at each stage. The test also exercised stale revision, source, block, target and active draft guards.
+The SQL expects the [named layer validator](../../supabase/proposals/graph-studio-layers.sql) followed by the [semantic table validator](../../supabase/proposals/semantic-table-projection.sql) and the corresponding reader. The subsequent [canvas height and force pin validator](../../supabase/proposals/graph-canvas-height-force.sql) also accepts the reviewed tables. The generator recognizes the exact validator definitions after stage two and stage three. It checks the full source revision and PostgreSQL body hash, compares the exact old block at each path, validates the assembled target and its hash, advances the revision, and records the change in history. Rollback restores the previous body at the following revision and also records its history. A changed revision or an active draft by **any** editor aborts either direction inside the transaction. The public reader snapshot does not expose draft status. The protected IDs `sorting`, `segment-tree`, `complexity`, `binary-search` and `monotonic-stack` have no candidate changes. All 130 forward and reverse scripts were generated locally during the original review; old forward artifacts must not be used now. In an isolated PGlite database the validator proposals ran in order. All 376 proposed blocks passed after stage two and again after stage three. A synthetic bilingual lesson completed an exact apply/rollback round trip at each stage. The test also exercised stale revision, source, block, target and active draft guards.
 
 ## Reader and Studio checks
 
