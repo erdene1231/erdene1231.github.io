@@ -114,7 +114,7 @@ try:
             else:
                 display.locator('use,mjx-c').first.click(force=True)
             assert display.locator('[data-toggle],mjx-maction,[data-mml-node="maction"]').count() == 0
-            assert display.evaluate(measure)['gap'] >= 0
+            assert math.nth(0).evaluate(measure)['gap'] >= 0
             page.locator('#tutorial-language').select_option('en')
             page.wait_for_function('document.querySelector("#tutorial-content").lang==="en" && document.querySelectorAll("#tutorial-content mjx-container").length>20 && document.querySelector("#tutorial-content").getAttribute("aria-busy")==="false"')
             assert page.locator('#tutorial-content section').nth(3).locator('.tutorial-math').first.evaluate(measure)['gap'] >= (0.01 if renderer == 'SVG' else 0)
