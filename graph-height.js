@@ -1,7 +1,7 @@
 // Storage remains normalized 0–100 in both axes. Authored canvas coordinates
 // are width=100 units and height=30–1000 units. The legacy width/height fields
 // are design-pixel reference dimensions, not editable canvas units.
-import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=158';
+import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=164';
 export const MIN_CANVAS_HEIGHT=30,MAX_CANVAS_HEIGHT=1000;
 export const DEFAULT_CANVAS_HEIGHT=100;
 // New documents use a compact design-pixel reference so ordinary vertex

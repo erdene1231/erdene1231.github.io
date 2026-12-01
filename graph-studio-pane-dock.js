@@ -1,5 +1,5 @@
 // Docking is a workspace preference; it never changes the graph or its history.
-import {siteText} from './site-i18n.js?v=162';
+import {siteText} from './site-i18n.js?v=164';
 
 const storageKey='erdene.graph-studio.layer-dock';
 const modes=['left','top','right'];

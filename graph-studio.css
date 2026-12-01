@@ -608,3 +608,20 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
 .gs-dock-targets[data-preview=right] [data-dock-target=right] {
   border-style:solid;background:var(--gs-accent);color:var(--gs-accent-ink)
 }
+
+/* Layer stack order is edited directly rather than with row arrow buttons. */
+.gs-layer-row[data-stack-type] {position:relative}
+.gs-layer-row[data-stack-type] .gs-layer-select {cursor:grab;user-select:none}
+.gs-layer-list[data-layer-dragging] :is(.gs-layer-select,.gs-layer-row) {cursor:grabbing}
+.gs-layer-row[data-layer-dragging] {opacity:.52}
+.gs-stack-boundary {position:relative;height:6px}
+:is(.gs-layer-row,.gs-stack-boundary)[data-layer-drop=above]::before,
+:is(.gs-layer-row,.gs-stack-boundary)[data-layer-drop=below]::before {
+  content:"";position:absolute;left:0;right:0;height:2px;background:var(--gs-accent);border-radius:2px;z-index:2;pointer-events:none
+}
+[data-layer-drop=above]::before {top:-1px}
+[data-layer-drop=below]::before {bottom:-1px}
+.gs-layer-row[data-layer-drop=inside] {outline:2px solid var(--gs-accent);outline-offset:-1px;border-radius:7px;background:var(--gs-hover)}
+.gs-workspace .gs-layer-row .gs-layer-inline-name {flex:1;min-width:0;min-height:27px;width:100%;padding:4px 6px}
+
+.gs-layer-settings[data-no-layer] {visibility:hidden}

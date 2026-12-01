@@ -1,6 +1,6 @@
-import {validateArtboardStyle} from './graph-artboard.js?v=161';
+import {validateArtboardStyle} from './graph-artboard.js?v=164';
 
-import {canvasGeometrySpan,defaultCanvasBoard,validCanvasHeight,MIN_CANVAS_HEIGHT,MAX_CANVAS_HEIGHT} from './graph-height.js?v=158';
+import {canvasGeometrySpan,defaultCanvasBoard,validCanvasHeight,MIN_CANVAS_HEIGHT,MAX_CANVAS_HEIGHT} from './graph-height.js?v=164';
 function text(tag,cls,value){
   const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e;
 }

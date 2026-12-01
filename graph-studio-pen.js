@@ -1,4 +1,4 @@
-import {displayHeight,fromHeightUnits} from './graph-height.js?v=158';
+import {displayHeight,fromHeightUnits} from './graph-height.js?v=164';
 import {MAX_PATH_POINTS,hasPathHandles,pathTangentDelta,smoothPoint,cornerPoint,splitPathSegment,removePathPoint,pathData,pathHandles,movePathHandle,linkPathPoint,angleBetweenPathHandles,normalizeHandleAngle} from './graph-vector-path.js?v=156';
 
 // Keep unfinished geometry out of undo history, exports, tutorial Apply and

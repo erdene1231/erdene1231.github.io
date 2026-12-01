@@ -1,6 +1,9 @@
 // Graph Studio chrome only. Do not translate graph names, IDs, labels, annotations,
 // sample input, SVG text, or tutorial authors' content.
 export const graphLocale = {
+  'Давхаргыг чирж эрэмбэлнэ. Нэрийг давхар товшиж солино.':'Drag layers to reorder. Double-click a name to rename it.',
+  'Чирж эрэмбэлнэ. Давхар товшиж нэр солино.':'Drag to reorder. Double-click to rename.',
+  'Бүлгийн нэр':'Group name',
   'Жагсаалтаас сонгосон мөрийг устгалаа. Буцаах боломжтой.':'Deleted the selected row from the list. You can undo this.',
   'Зөвхөн энэ графт Force ашиглана. Оройг давхар товшиж түгжих эсвэл хөвүүлнэ.':'Use Force only on this graph. Double-click a vertex to pin or release it.',
   'Энэ графын түгжээтэй оройг суллах':'Release pinned vertices in this graph',

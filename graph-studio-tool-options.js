@@ -1,4 +1,4 @@
-import {edgeModes} from './graph-edge-routes.js?v=158';
+import {edgeModes} from './graph-edge-routes.js?v=164';
 
 // Creation defaults are workspace-local controls, not part of the saved graph.
 // They apply only to objects the user creates with the active drawing tool.

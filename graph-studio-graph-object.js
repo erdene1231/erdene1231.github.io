@@ -1,6 +1,6 @@
 import {createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=153';
-import {parseWeightedEdgeList} from './graph-edge-list.js?v=158';
-import {renderGraphArtboard} from './graph-artboard.js?v=161';
+import {parseWeightedEdgeList} from './graph-edge-list.js?v=164';
+import {renderGraphArtboard} from './graph-artboard.js?v=164';
 
 const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 const select=(entries)=>{const e=el('select');for(const [key,name] of entries)e.add(new Option(name,key));return e;};

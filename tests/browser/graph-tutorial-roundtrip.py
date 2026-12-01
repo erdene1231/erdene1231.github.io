@@ -159,11 +159,7 @@ def run(browser, width, managed=False):
         expand(studio, '.gs-layers')
         row = (studio.get_by_role('button',name='Topology',exact=True) if managed else
                studio.locator('.gs-layer-select[data-layer-type=graph]')).locator('..')
-        lower = row.locator('[data-layer-shift="-1"]')
-        if mobile:
-            lower.tap()
-        else:
-            lower.click()
+        row.locator('.gs-layer-select').press('Alt+ArrowDown')
         for lang in ('en', 'mn'):
             studio.locator('#site-language').select_option(lang)
             expect(studio.locator('html')).to_have_attribute('lang', lang)

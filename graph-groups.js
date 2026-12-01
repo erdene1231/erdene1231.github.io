@@ -1,6 +1,6 @@
 // Editor metadata. A group contains existing drawable objects, not geometry
 // of its own. Legacy documents stay byte-for-byte unchanged until grouped.
-import {remapGraphLayers} from './graph-layer-order.js?v=158';
+import {remapGraphLayers} from './graph-layer-order.js?v=164';
 export const MAX_GRAPH_GROUPS=60;
 export const MAX_GROUP_MEMBERS=120;
 export const MAX_GRAPH_OBJECT_MEMBERS=324;

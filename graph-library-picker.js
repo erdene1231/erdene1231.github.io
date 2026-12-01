@@ -1,6 +1,6 @@
-import {listGraphs,getGraph,graphOptions} from './graph-library.js?v=163';
+import {listGraphs,getGraph,graphOptions} from './graph-library.js?v=164';
 import {prepareRasterImage,fitImageBox} from './graph-raster-image.js?v=156';
-import {defaultCanvasBoard,artboardDimensions,normalizedHeightMinimum} from './graph-height.js?v=158';
+import {defaultCanvasBoard,artboardDimensions,normalizedHeightMinimum} from './graph-height.js?v=164';
 
 function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e;}
 const newBoard=()=>({type:'diagram',kind:'graph',shapesOnly:true,nodes:[{id:'canvas',label:'·',x:50,y:50}],edges:[],artboard:defaultCanvasBoard()});
@@ -75,7 +75,7 @@ export function openGraphLibraryPicker({client,opener,sectionLabel,valid,onChoos
   if(busy||!destinationCurrent()||!targetPosition())return;
   busy=true;controls();
   try{
-   const {openTutorialGraph}=await import('./graph-studio.js?v=163');
+   const {openTutorialGraph}=await import('./graph-studio.js?v=164');
    if(!destinationCurrent()){close('context');return;}
    let document=stage.document;
    if(!document){
