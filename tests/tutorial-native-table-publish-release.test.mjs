@@ -101,3 +101,22 @@ test('atomic v154 native publication install and exact schema rollback never alt
   await role(db,'postgres');const held=await state(db);assert.deepEqual(held.catalog,after.catalog);assert.deepEqual(held.maps,after.maps);assert.deepEqual(held.history,after.history);assert.equal(held.draft.length,1);
  }finally{await db.close();}
 });
+
+
+test('existing admin document ACL order may differ but extra or missing privileges still abort install',async()=>{
+ const db=await dualReaderDatabase({actors:[fixtureActor]});
+ try{
+  const sig='public.admin_tutorial_document(text)', f=()=>routines(db,beforeFingerprints.filter(r=>r[0]===sig));
+  await db.exec('revoke execute on function '+sig+' from authenticated; grant execute on function '+sig+' to authenticated');
+  const live=(await f())[0];
+  assert.equal(live.acl,'{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}');
+  await db.exec('grant execute on function '+sig+' to anon');
+  await assert.rejects(db.exec(nativeTablePublishProposalSql()),/reviewed routine differs: public.admin_tutorial_document/);await db.exec('rollback');
+  await db.exec('revoke execute on function '+sig+' from anon');
+  await db.exec('revoke execute on function '+sig+' from authenticated');
+  await assert.rejects(db.exec(nativeTablePublishProposalSql()),/reviewed routine differs: public.admin_tutorial_document/);await db.exec('rollback');
+  await db.exec('grant execute on function '+sig+' to authenticated');
+  await db.exec(nativeTablePublishProposalSql());assert.deepEqual(await f(),[live]);
+  await db.exec(nativeTablePublishRollbackSql());assert.deepEqual(await f(),[live]);
+ }finally{await db.close();}
+});

@@ -120,8 +120,8 @@ sha256sum audit/tutorial-native-table-publish/{release,rollback}.sql
 
 | Artifact | SHA-256 |
 | --- | --- |
-| `release.sql` | `2814b3adf17efa6330c7a5fb77249f3f3bbaf216116dd8c1d0a0651849c9b556` |
-| `rollback.sql` | `3b5c271b9a97efa72d97e61a61731135721a3b918f35c242d7bf5ff0076501f5` |
+| `release.sql` | `3b978c8524d6cfcba70267a72632b0c306967263c550700027a8045d70fbd0d0` |
+| `rollback.sql` | `4f6490f0c11b292641380d570394937be437f7a9295c77a8afb8a47059a97c16` |
 | `tutorial-native-table-projector.sql` | `527af78dae383f1c1550da7325903cfba0e480f8c21fad6ea447736b748a1a44` |
 | `tutorial-native-table-publish.sql` | `ddd0814af7a011f960ac2ccd411f9a2fe07fb32341298503720636a701dcb3b2` |
 
@@ -289,3 +289,5 @@ node --test tests/tutorial-native-table-publish-merged-track.test.mjs
  The server artifact SHA, guarded function
 fingerprints, rollback artifact, earlier browser proofs and exact old
 writer contract are unchanged.
+
+The unchanged admin document RPC has the same three execute grants in either previously known order. The gate accepts these two exact ACL strings and rejects any extra or missing grant. The function source, owner, volatility, search path and all security settings are still pinned. The original browser proof predates this metadata-only guard correction.
