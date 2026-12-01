@@ -234,18 +234,19 @@ test('combined release rolls back the graph guard on tutorial baseline drift and
   const saved=await call('admin_save_tutorial_draft',body.id,marked(legacyBody(body.id,'New supported',[layered])),0,draft.revision,actor);
   assert.equal(saved.body.sections[0].blocks[0].layers[0].hidden,true);
   assert(!Object.hasOwn(saved.body,'__erdeneGraphWriter'));
-  // Existing owner-reviewed, hash/revision/draft-guarded migration plans are
-  // unchanged by the writer protocol. Exercise one synthetic semantic table
-  // forward/rollback, never a production lesson or protected draft.
+  // Writer compatibility is not reader compatibility. The new offline gate
+  // defers semantic-table forward migration while v150 readers remain;
+  // a synthetic already-converted row must still support exact rollback.
   await login('postgres');
   const table={type:'table',headers:['A'],rows:[['B']]},native=asSemanticTable(table);
   const beforeBatch=legacyBody('writer-visual-batch-fixture','Synthetic visual batch',[table]);
   const afterBatch=legacyBody(beforeBatch.id,beforeBatch.title,[native]);
   const plan={id:beforeBatch.id,revision:7,positions:[{path:['sections',0,'blocks',0],before:table,after:native}],
    beforePgSha256:await pgBodyHash(db,beforeBatch),afterPgSha256:await pgBodyHash(db,afterBatch)};
-  await db.query('insert into tutorial_catalog(id,body,revision,published) values($1,$2,7,true)',[plan.id,beforeBatch]);
+  assert.throws(()=>lessonBatch(plan,'apply'),/READER_COMPATIBILITY_DEFERRED/);
+  await db.query('insert into tutorial_catalog(id,body,revision,published) values($1,$2,8,true)',[plan.id,afterBatch]);
   const readBatch=async()=>(await db.query('select body,revision from tutorial_catalog where id=$1',[plan.id])).rows[0];
-  await db.exec(lessonBatch(plan,'apply'));assert.deepEqual(await readBatch(),{body:afterBatch,revision:8});
+  assert.deepEqual(await readBatch(),{body:afterBatch,revision:8});
   await db.exec(lessonBatch(plan,'rollback'));assert.deepEqual(await readBatch(),{body:beforeBatch,revision:9});
   assert.deepEqual(await validatorFingerprints(),validatorsBefore);
  }finally{await db.close();}
