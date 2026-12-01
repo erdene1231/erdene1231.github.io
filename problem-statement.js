@@ -2,7 +2,7 @@ import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=153';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-statement')));
 import {assertProblemStatementReady,STATEMENT_CHECKS,PROTOCOL_EXAMPLE_MODE,GRADER_API_EXAMPLE_MODE,allowsProtocolExample} from './problem-statement-policy.js?v=154';
 import {validateTutorial} from './tutorial-model.js?v=154';
-import {drawArticle,typeset} from './tutorials.js?v=154';
+import {drawArticle,typeset} from './tutorials.js?v=155';
 import {mountBlockEditor} from './tutorial-block-editor.js?v=154';
 import {normalizeStatementIO,statementSampleView} from './problem-statement-samples.js?v=143';
 import {readProblemStatement,problemBackend} from './problem-backend.js?v=86';

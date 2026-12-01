@@ -12,8 +12,11 @@ import {validateTutorial} from '../../tutorial-model.js';
 import {dualReaderHash,dualReaderLessonBatch} from '../../tools/tutorial-dual-reader-batch.mjs';
 import {pgBodyHash} from '../../tools/tutorial-visual-batch.mjs';
 
-const id='synthetic-dual-reader-browser-fixture',control='synthetic-dual-reader-ordinary-fixture',unpublished='synthetic-dual-reader-unpublished-fixture';
-const revision=7,token=randomUUID(),headerKey='x-erdene-tutorial-reader';
+const editorMode=process.env.NATIVE_TABLE_EDITOR_FIXTURE==='1';
+const id=editorMode?'synthetic-string-hashing':'synthetic-dual-reader-browser-fixture',control='synthetic-dual-reader-ordinary-fixture',unpublished='synthetic-dual-reader-unpublished-fixture';
+const revision=editorMode?6:7,token=randomUUID(),headerKey='x-erdene-tutorial-reader';
+const editorToken=randomUUID();
+const editorActor=headers=>editorMode&&headers.authorization==='Bearer '+editorToken?fixtureActor:null;
 const cloned=x=>structuredClone(x);
 const groupsMode=process.env.DUAL_READER_GROUPS_FIXTURE==='1';
 const groupId='00000000-0000-0000-0000-000000000003',otherActor='00000000-0000-0000-0000-000000000098';
@@ -34,22 +37,44 @@ const original={id,title:'Synthetic dual reader · MN',summary:'MN public summar
  translations:{en:{title:'Synthetic dual reader · EN',summary:'EN public summary',sections:sections('en')}}};
 const plain=(name,order)=>({...original,id:name,title:'Ordinary fixture '+name,summary:'Ordinary public control',order,related:[],
  sections:[{title:'Ordinary',blocks:[{type:'p',text:'Ordinary unchanged body'}]}],translations:{en:{title:'Ordinary fixture '+name,summary:'Ordinary public control',sections:[{title:'Ordinary',blocks:[{type:'p',text:'Ordinary unchanged body'}]}]}}});
+if(editorMode){
+ // Same two bilingual positions and plain 3×4 table layout as the String
+ // Hashing pilot; every string, revision and actor here belongs to this fixture.
+ for(const lang of ['mn','en']){
+  const edition=lang==='mn'?original:original.translations.en;
+  edition.title='Synthetic String Hashing '+lang;
+  edition.prerequisites='';
+  const prefix=lang==='mn'?'МН':'EN';
+  edition.sections=[
+   {title:prefix+' Intro',blocks:[{type:'p',text:prefix+' intro'}]},
+   {title:prefix+' Hash table',blocks:[{type:'p',text:prefix+' first'},{type:'p',text:prefix+' second'},
+    {type:'table',headers:[prefix+' index',prefix+' value',prefix+' key'],rows:[
+     ['1','$a_1$',prefix+' one'],['2',prefix+' editable',prefix+' two'],
+     ['3','$a_3$',prefix+' three'],['4',prefix+' last',prefix+' four']
+    ]}]}
+  ];
+ }
+}
 const canonical=cloned(original),positions=[];
 for(const scope of [[],['translations','en']]){
  const before=scope.reduce((o,k)=>o[k],original),after=scope.reduce((o,k)=>o[k],canonical);
- for(const i of [1,2,3]){
-  const source=before.sections[0].blocks[i];let target;
-  if(i===1)target=asSemanticTable(source);
+ const section=editorMode?1:0;
+ for(const i of editorMode?[2]:[1,2,3]){
+  const source=before.sections[section].blocks[i];let target;
+  if(source.type==='table')target=asSemanticTable(source);
   else{const plan=planGraphHeight(source);assert.equal(plan.kind,'exact');target=plan.document;}
   assert(target);assert.notDeepEqual(target,source);
-  after.sections[0].blocks[i]=target;
-  positions.push({path:[...scope,'sections',0,'blocks',i],source,target});
+  after.sections[section].blocks[i]=target;
+  positions.push({path:[...scope,'sections',section,'blocks',i],source,target});
  }
 }
 validateTutorial(original);validateTutorial(canonical);
-assert.equal(canonical.sections[0].blocks[2].artboard.heightUnits,60);
-assert.equal(canonical.sections[0].blocks[3].artboard.heightUnits,100.5);
+if(!editorMode){
+ assert.equal(canonical.sections[0].blocks[2].artboard.heightUnits,60);
+ assert.equal(canonical.sections[0].blocks[3].artboard.heightUnits,100.5);
+}
 
+const newPublisher=editorMode&&process.env.NATIVE_TABLE_PUBLISH_PREIMAGE!=='1';
 const db=await dualReaderBaselineDatabase({actors:groupsMode?[fixtureActor,otherActor]:[fixtureActor]});
 const baselineSqlFingerprints=(await db.query(`select p.oid::regprocedure::text signature,md5(pg_get_functiondef(p.oid)) definition_md5
  from pg_proc p where p.oid in ('public.get_tutorials()'::regprocedure,'public.get_published_tutorial(text)'::regprocedure,
@@ -101,6 +126,12 @@ async function migrate(){
  const before=await state(),old=before.catalog[0];assert.deepEqual(old.body,original);assert.equal(before.overlays.length,0);assert.equal(before.drafts.length,0);
  activePlan=await plan(old.revision);
  await db.exec(dualReaderLessonBatch(activePlan,'apply'));
+ // Reproduce the proposed rollout order: the exact v154 migration checks
+ // the old trigger fingerprint before staging the original reviewed mapping.
+ if(newPublisher){
+  const {installNativeTablePublish}=await import('../tutorial-native-table-publish-database.mjs');
+  await installNativeTablePublish(db);
+ }
  const after=await state();assert.deepEqual(after.catalog[0].body,canonical);assert.equal(after.catalog[0].revision,old.revision+1);
  assert.equal(after.overlays.length,positions.length);assert.equal(after.history.length,before.history.length+1);
  assert.deepEqual(after.history.at(-1),{actor_id:null,revision:old.revision+1,previous_body:original,new_body:canonical});
@@ -157,7 +188,7 @@ async function readGroupsActivity(req,res){
 async function readPublic(name,args,headers){
  assert(['get_tutorials','get_published_tutorial'].includes(name));
  if(name==='get_published_tutorial')assert.equal(typeof args.p_id,'string');
- const actor=groupActor(headers);await db.exec(actor?'begin; set local role authenticated;':'begin; set local role anon;');
+ const actor=editorActor(headers)??groupActor(headers);await db.exec(actor?'begin; set local role authenticated;':'begin; set local role anon;');
  try{
   // Preserve unrelated existing metadata and replace stale repeated mode
   // acknowledgments and cache-control. This also exercises Vary union.
@@ -174,9 +205,36 @@ async function readPublic(name,args,headers){
   let responseHeaders={};for(const group of groups)Object.assign(responseHeaders,group);
   const row=name==='get_tutorials'?value.find(r=>r.body.id===id):value;
   events.push({name,p_id:args.p_id??null,origin:headers.origin??null,requestHeader:headers[headerKey]??null,role:who.role,uid:who.uid,migrated,phase,
-   returnedRevision:row?.revision??null,modern:row?.body?.sections?.[0]?.blocks?.[1]?.lessonGrid?.kind==='table',responseHeaders});
+   returnedRevision:row?.revision??null,modern:row?.body?.sections?.[editorMode?1:0]?.blocks?.[editorMode?2:1]?.lessonGrid?.kind==='table',responseHeaders});
   await db.exec('rollback');return {value,responseHeaders};
  }catch(e){await db.exec('rollback');throw e;}
+}
+// The opt-in editor test may read/write only this one synthetic tutorial in
+// this disposable PGlite session. All authenticated writes use its actual RPCs.
+const editorArgs={
+ is_admin:[],
+ get_my_studio_graph:['p_id'],
+ admin_tutorial_document:['p_id'],
+ admin_save_tutorial_draft:['p_id','p_body','p_base_revision','p_draft_revision','p_actor'],
+ admin_publish_tutorial_draft:['p_id','p_body','p_base_revision','p_draft_revision','p_actor']
+};
+async function editTutorial(req,res,name,args){
+ if(editorActor(req.headers)!==fixtureActor){send(res,{message:'Synthetic editor required'},403);return;}
+ if(name==='get_my_studio_graph')assert.equal(args.p_id,null);
+ if(name.startsWith('admin_'))assert.equal(args.p_id,id);
+ const keys=editorArgs[name];
+ const write=keys.includes('p_body');
+ const counters=write?{baseRevision:args.p_base_revision,draftRevision:args.p_draft_revision}:{};
+ if(write){assert.equal(args.p_actor,fixtureActor);assert.equal(args.p_body.id,id);assert.equal(args.p_body.__erdeneGraphWriter,152);}
+ await db.exec('begin; set local role authenticated;');
+ try{
+  await db.query("select set_config('request.jwt.claim.sub',$1,true)",[fixtureActor]);
+  const result=await db.query('select public.'+name+'('+keys.map((_,i)=>'$'+(i+1)).join(',')+') as value',keys.map(k=>args[k]));
+  await db.exec('commit');events.push({name,ok:true,...counters});send(res,result.rows[0].value);
+ }catch(error){
+  await db.exec('rollback');events.push({name,ok:false,code:error.code,message:error.message,...counters});
+  send(res,{code:error.code,message:error.message},400);
+ }
 }
 async function handle(req,res){
  const path=new URL(req.url,'http://127.0.0.1').pathname;
@@ -187,6 +245,7 @@ async function handle(req,res){
   events.push({preflight:true,path,origin:req.headers.origin??null,requested});
   res.writeHead(204,{'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':groupsMode?'GET, POST, OPTIONS':'POST, OPTIONS','Access-Control-Allow-Headers':requested,'Access-Control-Max-Age':'0'});res.end();return;
  }
+ if(editorMode&&path==='/__fixture_editor_state'&&req.method==='GET'&&req.headers['x-fixture-control']===token){send(res,await state());return;}
  if(path==='/__fixture_migrate'&&req.method==='POST'&&req.headers['x-fixture-control']===token){send(res,await migrate());return;}
  if(path==='/__fixture_rollback'&&req.method==='POST'&&req.headers['x-fixture-control']===token){send(res,await rollback());return;}
  if(path==='/__fixture_stale_rollback'&&req.method==='POST'&&req.headers['x-fixture-control']===token){send(res,await laterEditAndDenyRollback());return;}
@@ -198,6 +257,12 @@ async function handle(req,res){
   const name=path.split('/').at(-1),args=await payload(req);
   if(['get_tutorials','get_published_tutorial'].includes(name)){
    const {value,responseHeaders}=await readPublic(name,args,req.headers);send(res,value,200,responseHeaders);return;
+  }
+  if(editorMode&&Object.hasOwn(editorArgs,name)){
+   await editTutorial(req,res,name,args);return;
+  }
+  if(editorMode&&name==='admin_tutorial_workspace'&&editorActor(req.headers)){
+   send(res,{catalog:[{id,title:original.title,published:true}],drafts:[]});return;
   }
   if(groupsMode&&name.startsWith('study_')){
    const actor=groupActor(req.headers);assert.equal(actor,fixtureActor);
@@ -222,6 +287,6 @@ const server=http.createServer((req,res)=>{
  run.catch(e=>{console.error(e);if(!res.headersSent)send(res,{message:e.message,code:e.code||'FIXTURE_ERROR'},500);else res.end();});
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-console.log(JSON.stringify({url:`http://127.0.0.1:${server.address().port}`,token,id,control,unpublished,revision,original,canonical,positions:positions.length,baselineSqlFingerprints,sqlFingerprints,...(groupsMode?{group:{actor:fixtureActor,otherActor,id:groupId,token:groupToken,date:groupDate,report:groupReport}}:{})}));
+console.log(JSON.stringify({url:`http://127.0.0.1:${server.address().port}`,token,id,control,unpublished,revision,original,canonical,positions:positions.length,baselineSqlFingerprints,sqlFingerprints,...(editorMode?{editor:{actor:fixtureActor,token:editorToken}}:{}),...(groupsMode?{group:{actor:fixtureActor,otherActor,id:groupId,token:groupToken,date:groupDate,report:groupReport}}:{})}));
 const stop=async()=>{server.close();await queue;await db.close();process.exit(0);};
 process.on('SIGTERM',()=>void stop());process.on('SIGINT',()=>void stop());

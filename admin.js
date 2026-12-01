@@ -3,9 +3,9 @@ const confirmUI=message=>window.confirm(translateUI(message,document.getElementB
 import {createProblemDocumentBases,problemMetadata,documentSavePayload} from './problem-document-actions.js?v=86';
 import {problemBackend,prepareProblemSave,requireProblemMetadataBackend,requireInlineStatementBackend,requireInlineEditorialBackend} from './problem-backend.js?v=86';
 import {assertProblemStatementReady} from './problem-statement-policy.js?v=154';
-import {setupProblemStatementEditor} from './problem-statement.js?v=154';
+import {setupProblemStatementEditor} from './problem-statement.js?v=155';
 import {problemUrlIdentity} from './problem-url.js?v=52';
-import {setupProblemEditorialEditor} from './problem-editorial.js?v=154';
+import {setupProblemEditorialEditor} from './problem-editorial.js?v=155';
 import {assertNewProblemRatingReady,assertProblemContentReady} from './problem-content-policy.js?v=154';
 import {priorityLevel} from './priority.js?v=52';
 import {openProblemSelection} from './problem-selection-dialog.js?v=146';
