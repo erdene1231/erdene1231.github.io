@@ -16,7 +16,7 @@ function incompatible(kind){
 function protectedGraph(block){
  if(block?.type!=='diagram'||!['graph','tree'].includes(block.kind))return false;
  const height=block.artboard?.heightUnits;
- return Object.hasOwn(block,'layers')||block.lessonGrid?.kind==='table'||
+ return Object.hasOwn(block,'layers')||block.nodes?.length===0||block.artboard?.contentScale!==undefined||(Array.isArray(block.shapes)&&block.shapes.some(s=>object(s)&&Object.hasOwn(s,'visualScale')))||block.lessonGrid?.kind==='table'||
   (typeof height==='number'&&(height<100||!Number.isInteger(height)))||
   (Array.isArray(block.nodes)&&block.nodes.some(n=>object(n)&&Object.hasOwn(n,'fixed')));
 }

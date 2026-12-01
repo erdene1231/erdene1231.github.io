@@ -17,7 +17,8 @@ test('height 50–1000 and explicit force pins pass both publication and private
   for(const invalid of [49.99,1000.1,'50',null]){
    const bad={...graph,artboard:{...graph.artboard,heightUnits:invalid}};
    await assert.rejects(validate(bad),{code:'22023'});
-   assert.throws(()=>splitGraphForLibrary(bad));
+   if(invalid===49.99)assert.doesNotThrow(()=>splitGraphForLibrary(bad)); // Newer client accepts 30–1000.
+   else assert.throws(()=>splitGraphForLibrary(bad));
   }
   for(const fixed of [null,1,'true']){
    const bad={...graph,nodes:[{...graph.nodes[0],fixed},graph.nodes[1]]};

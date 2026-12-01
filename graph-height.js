@@ -1,8 +1,8 @@
 // Storage remains normalized 0–100 in both axes. Authored canvas coordinates
-// are width=100 units and height=50–1000 units. The legacy width/height fields
+// are width=100 units and height=30–1000 units. The legacy width/height fields
 // are design-pixel reference dimensions, not editable canvas units.
-import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=151';
-export const MIN_CANVAS_HEIGHT=50,MAX_CANVAS_HEIGHT=1000;
+import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=156';
+export const MIN_CANVAS_HEIGHT=30,MAX_CANVAS_HEIGHT=1000;
 export const DEFAULT_CANVAS_HEIGHT=100;
 // New documents use a compact design-pixel reference so ordinary vertex
 // lettering and bodies remain legible and reachable at a phone's fitted width.
@@ -14,8 +14,13 @@ export const defaultCanvasVertex=()=>({size:48,labelSize:18,color:'#e9f0f6',text
 export const canvasGeometrySpan=board=>board?board.heightUnits??100*board.height/board.width:100;
 export const graphHeightUnits=graph=>canvasGeometrySpan(graph.artboard);
 export const validCanvasHeight=value=>Number.isFinite(value)&&value>=MIN_CANVAS_HEIGHT&&value<=MAX_CANVAS_HEIGHT;
-export const artboardDimensions=board=>({width:board.width,height:board.heightUnits===undefined?board.height:board.width*board.heightUnits/100});
-export const normalizedHeightMinimum=heightUnits=>heightUnits===undefined?1:10/heightUnits;
+export const MIN_CONTENT_SCALE=.0001;
+export const artboardDimensions=board=>{
+  const scale=board.contentScale??1,width=board.width/scale;
+  return {width,height:board.heightUnits===undefined?board.height/scale:width*board.heightUnits/100};
+};
+export const normalizedHeightMinimum=(heightUnits,scale=1)=>heightUnits===undefined?scale:10*scale/heightUnits;
+export const normalizedWidthMinimum=board=>board?.contentScale??1;
 export const toHeightUnits=(y,heightUnits)=>y*heightUnits/100;
 export const fromHeightUnits=(y,heightUnits)=>y*100/heightUnits;
 const defaultPosition=(n,i,count)=>{
@@ -31,7 +36,7 @@ export const storedY=(y,heightUnits)=>round(Math.max(0,Math.min(100,y)),heightUn
 export function rebaseGraphHeight(graph,targetBoard,position=defaultPosition) {
   const sourceHeight=canvasGeometrySpan(graph.artboard),targetHeight=canvasGeometrySpan(targetBoard);
   if(targetHeight===sourceHeight)return graph;
-  const ratio=sourceHeight/targetHeight,min=normalizedHeightMinimum(targetBoard?.heightUnits);
+  const ratio=sourceHeight/targetHeight,min=normalizedHeightMinimum(targetBoard?.heightUnits,targetBoard?.contentScale);
   let clipped=false;
   const move=y=>{
     const v=y*ratio;
@@ -60,6 +65,30 @@ export function rebaseGraphHeight(graph,targetBoard,position=defaultPosition) {
   return clipped?null:next;
 }
 
+// Shrink the old canvas as a single unit. Normalized Y stays the same
+// because the canvas becomes equally shorter; normalized X shrinks. Design
+// pixels scale together, including default text, arrowheads and strokes.
+export function fitGraphHeight(graph,board,{overflows=false,position=defaultPosition}={}){
+  const from=canvasGeometrySpan(graph.artboard),to=canvasGeometrySpan(board);
+  const ordinary=overflows&&to<from?null:rebaseGraphHeight(graph,board,position);
+  if(ordinary)return {document:{...ordinary,artboard:board},scaled:false};
+  if(to>=from)return null;
+  const factor=to/from,contentScale=(graph.artboard?.contentScale??1)*factor;
+  if(contentScale<MIN_CONTENT_SCALE)return null;
+  const x=v=>round(v*factor,8);
+  const nodes=graph.nodes.map((n,i)=>{const p=position(n,i,graph.nodes.length);return {...n,x:x(n.x??p.x),y:n.y??p.y};});
+  const document={...graph,nodes,artboard:{...board,contentScale}};
+  if(graph.edgeStyles?.some(e=>e.curve))document.edgeStyles=graph.edgeStyles.map(e=>e.curve?
+    {...e,curve:scaleEdgeCurve(e.curve,factor,1)}:e);
+  if(graph.shapes)document.shapes=graph.shapes.map(s=>{
+    if(s.type==='path')return {...s,points:s.points.map(p=>({...p,x:x(p.x),
+      ...(p.ix===undefined?{}:{ix:x(p.ix)}),...(p.ox===undefined?{}:{ox:x(p.ox)})}))};
+    if(s.type==='line'||s.type==='brace')return {...s,x1:x(s.x1),x2:x(s.x2)};
+    return {...s,x:x(s.x),...(s.w===undefined?{}:{w:x(s.w)})};
+  });
+  return {document,scaled:true};
+}
+
 // Read-only migration planner. It never changes the supplied diagram or
 // invokes storage. Responsive legacy HTML has non-proportional CSS heights,
 // so equivalence at all screen widths cannot be proved; keep its old reader.
@@ -76,16 +105,17 @@ export function planGraphHeight(graph){
   const span=canvasGeometrySpan(board);
   if(!Number.isFinite(span)||span<=0||span>MAX_CANVAS_HEIGHT)
     return {kind:'blocked',heightUnits:null,reason:'Legacy aspect cannot fit the allowed canvas without cropping.'};
-  const heightUnits=Math.max(MIN_CANVAS_HEIGHT,span),target={...board,heightUnits};
+  const migrationMinimum=50;
+  const heightUnits=Math.max(migrationMinimum,span),target={...board,heightUnits};
   if(graph.lessonGrid)return {kind:'blocked',heightUnits,reason:'Semantic lesson grid: preserve the existing compact projection until intentional resize.'};
-  if(span<MIN_CANVAS_HEIGHT){
+  if(span<migrationMinimum){
     const nodes=new Map((graph.nodes??[]).map((n,i,list)=>[n.id,n.y??defaultPosition(n,i,list.length).y]));
     const flip=(graph.edges??[]).some(([u,v])=>u===v&&nodes.get(u)>50&&nodes.get(u)*span/100<=heightUnits/2);
     if(flip)return {kind:'blocked',heightUnits,reason:'Padding would reverse an automatic self-loop; preserve the original geometry.'};
   }
   const document=rebaseGraphHeight(graph,target);
   if(!document)return {kind:'blocked',heightUnits,reason:'Artwork cannot be rebased without clipping or invalid geometry.'};
-  return {kind:span<MIN_CANVAS_HEIGHT?'padded':'exact',heightUnits,
+  return {kind:span<migrationMinimum?'padded':'exact',heightUnits,
     document:{...document,artboard:target},
-    ...(span<MIN_CANVAS_HEIGHT?{reason:'Bottom padding preserves the original artwork and design-pixel scale.'}:{})};
+    ...(span<migrationMinimum?{reason:'Bottom padding preserves the original artwork and design-pixel scale.'}:{})};
 }

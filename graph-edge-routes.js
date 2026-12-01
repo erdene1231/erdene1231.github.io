@@ -1,4 +1,4 @@
-import {withEdgeCurve} from './graph-edge-curves.js?v=151';
+import {withEdgeCurve} from './graph-edge-curves.js?v=156';
 import {nodeBoundary} from './graph-node-geometry.js?v=149';
 // Unset styles inherit the graph-wide setting used by legacy documents.
 export const edgeModes=Object.freeze({
@@ -36,7 +36,7 @@ export function edgeRoutes(graph,pts,frame) {
       return {x:p.x+xx/scale,y:p.y+yy/scale};};
     const start=boundary(a,cx,cy),end=boundary(b,cx,cy);
     return {d:`M ${start.x} ${start.y} Q ${cx} ${cy} ${end.x} ${end.y}`,
-      controls:[{x:cx,y:cy}],x:(start.x+2*cx+end.x)/4,y:(start.y+2*cy+end.y)/4,startTip:start,startAngle:Math.atan2(start.y-cy,start.x-cx),tip:end,angle:Math.atan2(end.y-cy,end.x-cx)};
+      nodePorts:[a,b],controls:[{x:cx,y:cy}],x:(start.x+2*cx+end.x)/4,y:(start.y+2*cy+end.y)/4,startTip:start,startAngle:Math.atan2(start.y-cy,start.x-cx),tip:end,angle:Math.atan2(end.y-cy,end.x-cx)};
   });
   return frame?routes.map((r,i)=>withEdgeCurve(r,graph.edgeStyles?.[i]?.curve,frame)):routes;
 }

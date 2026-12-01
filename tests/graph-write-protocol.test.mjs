@@ -5,7 +5,7 @@ import {saveGraph} from '../graph-library.js';
 import {createDraftSession} from '../tutorial-drafts.js';
 
 const marker='__erdeneGraphWriter';
-const graph=(extra={})=>({type:'diagram',kind:'graph',nodes:[],edges:[],...extra});
+const graph=(extra={})=>({type:'diagram',kind:'graph',nodes:[{id:'1',label:'1'}],edges:[],...extra});
 const section=block=>({sections:[{blocks:[block]}]});
 const lesson=block=>({id:'demo',...section(graph()),translations:{en:section(block)}});
 const legacy={error:{code:'P0002',message:'Saved graph not found.'}};
@@ -25,7 +25,7 @@ function endpoint(replies){
 }
 
 test('the compatibility predicate matches graphs inside the base lesson and every translation',()=>{
- for(const extra of [{layers:null},{layers:[]},{nodes:[{fixed:false}]},{nodes:[{fixed:null}]},
+ for(const extra of [{nodes:[]},{artboard:{heightUnits:100,contentScale:.5}},{shapes:[{visualScale:1.2}]},{layers:null},{layers:[]},{nodes:[{fixed:false}]},{nodes:[{fixed:null}]},
   {artboard:{heightUnits:99}},{artboard:{heightUnits:122.25}},{lessonGrid:{kind:'table'}}]){
   const block=graph({...extra,kind:'tree'});
   for(const body of [block,section(block),lesson(block)])assert.equal(needsGraphWriter(body),true);

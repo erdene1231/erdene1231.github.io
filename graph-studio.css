@@ -46,7 +46,7 @@ html[data-theme=light] :is(.gs-page,.gs-dialog) {
 .gs-workspace button:disabled {opacity:.4;cursor:not-allowed}
 .gs-workspace :focus-visible,.gs-page a:focus-visible,.gs-io button:focus-visible {outline:2px solid var(--gs-accent);outline-offset:2px}
 .gs-main {display:grid;grid-template-columns:minmax(0,1fr) clamp(218px,23%,300px);min-height:0}
-.gs-drawing {min-width:0;position:relative;height:clamp(380px,67vh,800px);background-color:var(--gs-canvas-bg);background-image:linear-gradient(var(--gs-grid-major) 1px,transparent 1px),linear-gradient(90deg,var(--gs-grid-major) 1px,transparent 1px),linear-gradient(var(--gs-grid-minor) 1px,transparent 1px),linear-gradient(90deg,var(--gs-grid-minor) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+.gs-drawing {min-width:0;position:relative;height:clamp(380px,67vh,800px);background-color:var(--gs-canvas-bg)}
 .gs-dialog .gs-drawing {height:clamp(300px,58vh,680px)}
 .gs-canvas {width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 .gs-canvas:focus-visible {outline-offset:-3px}
@@ -487,4 +487,22 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
 @media(max-width:700px) {
   .gs-contextual-options {height:57px}
   .gs-workspace .gs-contextual-options :is(input,select,button) {min-height:42px}
+}
+
+.gs-layer-child { margin-inline-start: 1rem; padding-inline-start: .35rem; border-inline-start: 1px solid var(--gs-border, currentColor); }
+.gs-layer-folder .gs-layer-select { font-weight: 650; }
+.gs-layer-tools [hidden], .gs-layer-settings[hidden] { display: none; }
+.gs-board-grid-major { stroke: var(--gs-grid-major); }
+.gs-board-grid-minor { stroke: var(--gs-grid-minor); }
+.gs-drawing[data-grid='false'] [data-board-grid] { display: none; }
+
+/* Layers and Properties keep independent scroll positions and focus. */
+.gs-inspector:not([hidden]) {display:grid;grid-template-rows:auto minmax(0,1fr);align-content:start;overflow:hidden}
+.gs-layers-window,.gs-properties-window {min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.gs-layers-window {max-height:clamp(125px,32vh,380px);padding:.4rem .55rem;background:var(--gs-panel)}
+.gs-layers-window > .gs-layers {margin:0}
+.gs-properties-window {border-top:1px solid var(--gs-line);background:var(--gs-panel)}
+@media (max-width:700px) {
+  .gs-inspector:not([hidden]) {grid-template-rows:auto minmax(96px,1fr)}
+  .gs-layers-window {max-height:24vh}
 }

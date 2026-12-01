@@ -1,5 +1,5 @@
 // Edit one row or column while keeping cell formatting attached to its data.
-import {TABLE_MAX_COLS,TABLE_MAX_ROWS} from './graph-data-shapes.js?v=147';
+import {TABLE_MAX_COLS,TABLE_MAX_ROWS} from './graph-data-shapes.js?v=156';
 
 export function editTableTrack(table,axis,index,delta){
   const row=axis==='row',size=row?table.rows.length:table.rows[0].length;

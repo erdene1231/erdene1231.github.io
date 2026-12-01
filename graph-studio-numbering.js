@@ -1,5 +1,5 @@
 import {remapConnectors} from './graph-connectors.js?v=149';
-import {graphPoint} from './graph-studio-layout.js?v=151';
+import {graphPoint} from './graph-studio-layout.js?v=156';
 
 const numericId = id => /^[0-9]+$/.test(id) ? BigInt(id) : null;
 
@@ -20,7 +20,6 @@ export function nextGraphNodeId(nodes) {
 export function removeGraphItems(graph, nodeIds, edgeIndices) {
   const oldNodes=graph.nodes;
   const nodes=oldNodes.filter(node=>!nodeIds.has(node.id));
-  if(!nodes.length)return graph;
   const removingNodes=nodes.length!==oldNodes.length;
   if(!removingNodes&&!edgeIndices.size)return graph;
   const next={...graph,nodes,edges:[]};

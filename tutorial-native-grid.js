@@ -4,7 +4,7 @@
 // ordinary vector view rather than hiding edits inside a semantic table.
 import {validateGridDocument} from './tutorial-grid.js?v=145';
 import {graphMathRuns} from './graph-math-label.js?v=149';
-import {TABLE_MAX_ROWS,TABLE_MAX_COLS} from './graph-data-shapes.js?v=147';
+import {TABLE_MAX_ROWS,TABLE_MAX_COLS} from './graph-data-shapes.js?v=156';
 
 const kindOK=k=>['array','dp'].includes(k);
 const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);

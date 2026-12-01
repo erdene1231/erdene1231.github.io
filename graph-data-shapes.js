@@ -15,8 +15,8 @@ function fullArray(a,min,max,fn){
   for(let i=0;i<a.length;i++)if(!Object.hasOwn(a,i)||!fn(a[i]))return false;
   return true;
 }
-export function dataGeometryValid(s,minHeight=1){
-  return ['x','y','w','h'].every(k=>Object.hasOwn(s,k)&&finite(s[k],k==='w'?1:k==='h'?(minHeight<1?minHeight-1e-6:1):0,100))
+export function dataGeometryValid(s,minHeight=1,minWidth=1){
+  return ['x','y','w','h'].every(k=>Object.hasOwn(s,k)&&finite(s[k],k==='w'?minWidth-1e-8:k==='h'?(minHeight<1?minHeight-1e-6:1):0,100))
     &&s.x+s.w<=100.000001&&s.y+s.h<=100.000001;
 }
 const validSize=n=>finite(n,8,96);
@@ -48,9 +48,9 @@ export function validTable(rows,merges){
     return true;
   });
 }
-export function validDataShape(s,minHeight=1){
-  if(!object(s)||!isDataShape(s.type)||!dataGeometryValid(s,minHeight))return false;
-  const common=['type','x','y','w','h'];
+export function validDataShape(s,minHeight=1,minWidth=1){
+  if(!object(s)||!isDataShape(s.type)||!optional(s,'visualScale',v=>finite(v,.01,100))||!dataGeometryValid(s,minHeight,minWidth))return false;
+  const common=['type','x','y','w','h','visualScale'];
   if(s.type==='table'){
     if(!only(s,[...common,'rows','merges','cellFontSizes','cellColors','cellHighlights','colLabels','colLabelFontSizes'])||!validTable(s.rows,s.merges))return false;
     const h=s.rows.length,w=s.rows[0].length,keyOK=k=>inBounds(k,h,w);
@@ -119,7 +119,7 @@ export function dataDescription(s){
 // child is an unpainted bounding rect used as the editor's hit target.
 export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
   const x=frame.x+s.x*frame.w/100,y=frame.y+s.y*frame.h/100,w=s.w*frame.w/100,h=s.h*frame.h/100;
-  const k=frame.scale||1, thickness=Math.max(.25,Math.min(1.2*k,w/30,h/30));
+  const k=frame.scale||1, thickness=Math.max(.25*(frame.metricsScale??1),Math.min(1.2*k,w/30,h/30));
   const rect=(xx,yy,ww,hh,attrs)=>svg('rect',{x:xx,y:yy,width:Math.max(0,ww),height:Math.max(0,hh),...attrs});
   // Cropping a label before parsing TeX can drop its closing $. Only
   // abbreviate plain automatic labels; a manual size is an exact design size.

@@ -1,4 +1,4 @@
-import {writeGraphPayload} from './graph-write-protocol.js?v=153';
+import {writeGraphPayload} from './graph-write-protocol.js?v=156';
 // Private draft transport. A revision conflict never overwrites the remote draft.
 export function createDraftSession(ctx){
  let current=null,version=0,saved=0,generation=0,pending=null,timer,paused=false,lastSaved=null,conflicted=false,saveAttempted=false;

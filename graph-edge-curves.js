@@ -1,3 +1,5 @@
+import {nodeBoundary} from './graph-node-geometry.js?v=149';
+
 // Interior anchors use normalized offsets from the chord joining the live node
 // ports. Translation of either/both nodes never detaches or strands the curve.
 // Handle offsets are relative to their anchor. A point's t orders the segments
@@ -18,6 +20,10 @@ const lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const vec=(a,b)=>({x:a.x-b.x,y:a.y-b.y});
 const plus=(p,v)=>({x:p.x+v.x,y:p.y+v.y});
+const mul=(p,k)=>({x:p.x*k,y:p.y*k});
+const dot=(a,b)=>a.x*b.x+a.y*b.y;
+const magnitude=p=>Math.hypot(p.x,p.y);
+const unit=p=>magnitude(p)>1e-8?mul(p,1/magnitude(p)):null;
 const weighted=(a,b,t)=>({x:(1-t)*a.x+t*b.x,y:(1-t)*a.y+t*b.y});
 function split([a,b,c,d],t){
  const ab=lerp(a,b,t),bc=lerp(b,c,t),cd=lerp(c,d,t),e=lerp(ab,bc,t),f=lerp(bc,cd,t),q=lerp(e,f,t);
@@ -33,24 +39,52 @@ function baseSegments({startTip:a,tip:d,controls}){
  const [b,c]=controls;
  return [[a,c?b:lerp(a,b,2/3),c??lerp(d,b,2/3),d]];
 }
+function finishJoin(node,anchor,inner,oldTip,oldHandle){
+ if(node.form==='frame')return {tip:oldTip,handle:oldHandle,inner};
+ const aim=unit(vec(anchor,node));if(!aim)return {tip:oldTip,handle:oldHandle,inner};
+ const approach=unit(vec(inner,node))??aim;
+ // Face toward the control without letting a long interior handle turn the
+ // very first segment backwards. Clip the port to the real node outline.
+ const radial=unit(plus(mul(aim,.52),mul(approach,.48)))??aim;
+ const tip=nodeBoundary({...node,ry:node.ry??18},radial.x,radial.y);
+ const chord=vec(anchor,tip),axis=unit(chord);if(!axis||dot(chord,aim)<=0)return {tip:oldTip,handle:oldHandle,inner};
+ const length=magnitude(chord),distance=dot(vec(inner,tip),axis);
+ // Keep the inner tangent direction intact, shortening only an overshooting
+ // handle. The first/last polynomial is then monotone along this join.
+ const next=distance<length*.2?lerp(anchor,inner,length*.8/(length-distance)):inner;
+ const along=dot(vec(next,tip),axis),side=unit(vec(next,tip))??axis;
+ const tangent=unit(plus(mul(axis,.66),mul(side,.34)))??axis;
+ const handle=plus(tip,mul(tangent,Math.min(length*.33,along*.67/Math.max(.25,dot(tangent,axis)))));
+ return {tip,handle,inner:next};
+}
+const hooked=(tip,anchor,handle)=>{
+ const chord=vec(anchor,tip),axis=unit(chord);
+ return !!axis&&dot(vec(handle,tip),axis)<magnitude(chord)*.08;
+};
 export function edgeCurveGeometry(base,curve,frame){
- const a=base.startTip,d=base.tip;
+ const a=base.curveOrigin?.startTip??base.startTip,d=base.curveOrigin?.tip??base.tip;
  if(!curve)return {segments:baseSegments(base),times:[0,1],points:[]};
  const points=curve.points.map(p=>{
    const anchor=plus(weighted(a,d,p.t),screen(p,frame));
    return {anchor,in:plus(anchor,screen(pair(p,'i'),frame)),out:plus(anchor,screen(pair(p,'o'),frame))};
  });
- const first=plus(a,screen(pair(curve,'s'),frame)),last=plus(d,screen(pair(curve,'e'),frame));
- const joins=[{anchor:a,out:first},...points,{anchor:d,in:last}];
+ let start={tip:a,handle:plus(a,screen(pair(curve,'s'),frame))},end={tip:d,handle:plus(d,screen(pair(curve,'e'),frame))};
+ const before=points[0],after=points.at(-1);
+ if(base.nodePorts&&(hooked(a,before.anchor,before.in)||hooked(d,after.anchor,after.out))){
+   start=finishJoin(base.nodePorts[0],before.anchor,before.in,a,start.handle);
+   end=finishJoin(base.nodePorts[1],after.anchor,after.out,d,end.handle);
+   before.in=start.inner;after.out=end.inner;
+ }
+ const joins=[{anchor:start.tip,out:start.handle},...points,{anchor:end.tip,in:end.handle}];
  return {points,times:[0,...curve.points.map(p=>p.t),1],segments:joins.slice(1).map((v,i)=>[joins[i].anchor,joins[i].out,v.in,v.anchor])};
 }
 export function withEdgeCurve(base,curve,frame){
  if(!curve||!frame)return base;
  const {segments,times,points}=edgeCurveGeometry(base,curve,frame);
- const a=base.startTip,z=base.tip,seg=Math.max(0,times.findIndex(t=>t>=.5)-1);
+ const a=segments[0][0],z=segments.at(-1)[3],seg=Math.max(0,times.findIndex(t=>t>=.5)-1);
  const mid=at(segments[seg],(.5-times[seg])/(times[seg+1]-times[seg]));
  const angle=(p,points,fallback)=>{const q=points.find(q=>dist(q,p)>1e-8);return q?Math.atan2(p.y-q.y,p.x-q.x):fallback;};
- return {...base,...mid,d:'M '+a.x+' '+a.y+segments.map(s=>' C '+s.slice(1).map(v=>v.x+' '+v.y).join(' ')).join(''),
+ return {...base,...mid,startTip:a,tip:z,curveOrigin:base.curveOrigin??{startTip:base.startTip,tip:base.tip},d:'M '+a.x+' '+a.y+segments.map(s=>' C '+s.slice(1).map(v=>v.x+' '+v.y).join(' ')).join(''),
    startAngle:angle(a,segments[0].slice(1),base.startAngle),angle:angle(z,segments.at(-1).slice(0,3).reverse(),base.angle),curvePoints:points};
 }
 function closest(segments,q){
@@ -84,7 +118,7 @@ export function insertEdgeAnchor(base,curve,frame,q,maxDistance=Infinity){
  const [l,r]=split(segments[i],t),anchor=l[3];
  const next=curve?structuredClone(curve):{sx:0,sy:0,ex:0,ey:0,points:[]};
  writeControl(next,i,'start',units(vec(l[1],l[0]),frame));writeControl(next,i,'end',units(vec(r[2],r[3]),frame));
- const p={t:time,...units(vec(anchor,weighted(base.startTip,base.tip,time)),frame)};
+ const p={t:time,...units(vec(anchor,weighted(base.curveOrigin?.startTip??base.startTip,base.curveOrigin?.tip??base.tip,time)),frame)};
  assign(p,'i',units(vec(l[2],anchor),frame));assign(p,'o',units(vec(r[1],anchor),frame));
  next.points.splice(i,0,p);return validEdgeCurve(next)?{curve:next,index:i}:null;
 }
@@ -121,15 +155,24 @@ export function toggleEdgeHandles(route,curve,frame,index){
  points[index]={...p,ix:x?-x:0,iy:y?-y:0,ox:x,oy:y};
  return {...curve,points};
 }
-export function dragEdgeAnchor(curve,index,part,delta,frame,independent){
+export function dragEdgeAnchor(curve,index,part,delta,frame,independent,pairedLength=false){
  const next=structuredClone(curve),p=next.points[index];if(!p)return curve;
  if(part==='anchor'){const v=units(delta,frame);p.x=round(p.x+v.x);p.y=round(p.y+v.y);}
  else{
-   const k=part==='in'?'i':'o',other=k==='i'?'o':'i',a=screen(pair(p,k),frame),b=plus(a,delta);
-   assign(p,k,units(b,frame));
-   if(!independent&&Math.hypot(a.x,a.y)>1e-8&&Math.hypot(b.x,b.y)>1e-8){
-     const angle=Math.atan2(b.y,b.x)-Math.atan2(a.y,a.x),c=Math.cos(angle),s=Math.sin(angle),v=screen(pair(p,other),frame);
-     assign(p,other,units({x:v.x*c-v.y*s,y:v.x*s+v.y*c},frame));
+   const k=part==='in'?'i':'o',other=k==='i'?'o':'i';
+   const a=screen(pair(p,k),frame),b=plus(a,delta),v=screen(pair(p,other),frame);
+   const old=Math.hypot(a.x,a.y),nextSize=Math.hypot(b.x,b.y),partner=Math.hypot(v.x,v.y);
+   if(pairedLength&&old>1e-8&&partner>1e-8){
+     const change=Math.max(-Math.min(old,partner),nextSize-old),angle=nextSize>1e-8?Math.atan2(b.y,b.x)-Math.atan2(a.y,a.x):0;
+     const c=Math.cos(angle),s=Math.sin(angle),rescale=(q,len,target)=>({x:(q.x*c-q.y*s)*target/len,y:(q.x*s+q.y*c)*target/len});
+     assign(p,k,units(rescale(a,old,old+change),frame));
+     assign(p,other,units(rescale(v,partner,partner+change),frame));
+   }else{
+     assign(p,k,units(b,frame));
+     if(!independent&&old>1e-8&&nextSize>1e-8){
+       const angle=Math.atan2(b.y,b.x)-Math.atan2(a.y,a.x),c=Math.cos(angle),s=Math.sin(angle);
+       assign(p,other,units({x:v.x*c-v.y*s,y:v.x*s+v.y*c},frame));
+     }
    }
  }
  return validEdgeCurve(next)?next:curve;

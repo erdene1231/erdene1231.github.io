@@ -66,10 +66,12 @@ def studio(page,base):
     expect(dialog.locator('.gs-insert-preview .graph-connector')).to_have_count(2)
     apply(dialog)
     expect(canvas.locator('.graph-connector')).to_have_count(2)
-    expect(workspace.locator('[data-ungroup]')).to_be_visible()
+    expect(workspace.locator('[data-layer-folder-toggle]')).to_have_count(1)
     graph=save_json(page)
     assert graph['nodes']==start['nodes'] and graph['edges']==start['edges']
-    assert graph['groups']==[[['shape',3],['shape',4],['shape',5],['connector',0],['connector',1]]]
+    folder=[row for row in graph['layers'] if 'folder' in row]
+    assert len({row['folder'] for row in folder})==1
+    assert [row['members'] for row in folder]==[[['shape',3]],[['shape',4]],[['shape',5]],[['connector',0]],[['connector',1]]]
     assert graph['connectors'][1]['from']==4 and graph['connectors'][1]['to']==5
     button(workspace,'Буцаах').click();expect(canvas.locator('.graph-connector')).to_have_count(0)
     button(workspace,'Сэргээх').click();expect(canvas.locator('.graph-connector')).to_have_count(2)
@@ -158,7 +160,7 @@ def tutorial(page,base):
     button(outer,'Хэрэглэх').click()
     expect(outer).to_be_hidden()
     assert page.evaluate('sections[0].blocks[0].shapes.length')==3
-    assert page.evaluate('sections[0].blocks[0].groups[0].length')==5
+    assert page.evaluate('sections[0].blocks[0].layers.filter(row=>row.folder).length')==5
 
 def run():
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=ROOT))

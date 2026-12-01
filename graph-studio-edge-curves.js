@@ -1,8 +1,8 @@
-import {MAX_EDGE_ANCHORS,insertEdgeAnchor,removeEdgeAnchor,hasEdgeHandles,toggleEdgeHandles,dragEdgeAnchor} from './graph-edge-curves.js?v=151';
+import {MAX_EDGE_ANCHORS,insertEdgeAnchor,removeEdgeAnchor,hasEdgeHandles,toggleEdgeHandles,dragEdgeAnchor} from './graph-edge-curves.js?v=156';
 
 const addName='Ирмэгт цэг нэмэх',removeName='Ирмэгийн цэгийг хасах';
 const help='Шинэ цэг тавих газраа ирмэг дээр дарна уу. Гар ашиглах бол Enter дарж дунд нь нэмнэ.';
-const hint='Ирмэг дээр давхар дарж цэг нэмнэ. Бариулыг чирэхэд хоёр бариул хамт эргэнэ. Alt дарвал зөвхөн нэг нь хөдөлнө.';
+const hint='Ирмэг дээр давхар дарж цэг нэмнэ. Бариулыг чирэхэд хоёр бариул хамт эргэнэ. Alt: нэг бариул. Ctrl/⌘: хоёрын уртыг ижил хэмжээгээр өөрчилнө.';
 
 // This controller has no independent history or copy of the document. Every
 // completed gesture participates in the host editor's normal undo/save cycle.
@@ -74,27 +74,27 @@ export function createEdgeCurveTools({svg,tag,button,style,finishForce,snapshot,
    entry.curve=toggleEdgeHandles(route,entry.curve,f,selected.index);
    inspect();commit();
  }
- function startDrag(index,part,p,ptr,z,alt){
+ function startDrag(index,part,p,ptr,z,alt,paired){
    if(!active||!['in','out','anchor'].includes(part))return null;
    const {i,k,f}=active;finishForce();const curve=style(i,false)?.curve;if(!curve?.points[index])return null;
-   selected={i,index};armed=null;const d={kind:'edgeCurve',i,index,part,p,ptr,origin:p,segment:curve,baseline:curve,previous:snapshot(),k:k*z,f,last:p,alt};
+   selected={i,index};armed=null;const d={kind:'edgeCurve',i,index,part,p,ptr,origin:p,segment:curve,baseline:curve,previous:snapshot(),k:k*z,f,last:p,alt,paired};
    // Keep the hit SVG in the tree until the following native touchstart can
    // reach the canvas gesture listener. Replacing it in pointerdown lets
    // Chromium consume the next inspector tap as the end of a scroll gesture.
    inspect();requestAnimationFrame(paint);return d;
  }
- function update(d,p,alt){
+ function update(d,p,alt,paired){
    if(!d.moved&&Math.hypot(p.x-d.p.x,p.y-d.p.y)<2)return;
    const entry=style(d.i,false);if(!entry)return;
    // Switching Alt during a drag changes only future motion, never snaps the
    // untouched handle back to the pointer-down orientation.
-   if(alt!==d.alt){d.segment=entry.curve;d.origin=d.last;d.alt=alt;}
+   if(alt!==d.alt||paired!==d.paired){d.segment=entry.curve;d.origin=d.last;d.alt=alt;d.paired=paired;}
    const delta={x:(p.x-d.origin.x)/d.k,y:(p.y-d.origin.y)/d.k};
-   entry.curve=dragEdgeAnchor(d.segment,d.index,d.part,delta,d.f,alt);
+   entry.curve=dragEdgeAnchor(d.segment,d.index,d.part,delta,d.f,alt,paired);
    d.last=p;d.moved=true;
  }
  function end(d,e,p){
-   if(e.type==='pointerup'&&p)update(d,p,e.altKey);
+   if(e.type==='pointerup'&&p)update(d,p,e.altKey,e.ctrlKey||e.metaKey);
    if(!d.moved){
      if(e.type==='pointerup'&&d.part==='anchor'&&d.alt&&e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey)changeHandles();
      return;

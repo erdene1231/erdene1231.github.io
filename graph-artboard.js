@@ -1,30 +1,30 @@
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
-import {graphLayerPlan,usesLayerPaint,paintGraphLayers} from './graph-layer-order.js?v=151';
-import {imageDescription} from './graph-raster-image.js?v=139';
-import {isDataShape,dataDescription} from './graph-data-shapes.js?v=147';
+import {graphLayerPlan,usesLayerPaint,paintGraphLayers} from './graph-layer-order.js?v=156';
+import {imageDescription} from './graph-raster-image.js?v=156';
+import {isDataShape,dataDescription} from './graph-data-shapes.js?v=156';
 // Opt-in, resolution-independent drawing surface for ordinary graph documents.
 // Coordinates stay normalized in storage; all geometry, strokes and lettering
 // share one design-pixel space in the Studio and in the reader.
 import {renderConnectors,connectorVisible,describeConnector} from './graph-connectors.js?v=149';
-import {withEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=151';
-import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=151';
-import {shapeElement} from './graph-shapes.js?v=151';
-import {graphPoint} from './graph-studio-layout.js?v=151';
+import {withEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=156';
+import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=156';
+import {shapeElement} from './graph-shapes.js?v=156';
+import {graphPoint} from './graph-studio-layout.js?v=156';
 
-import {artboardDimensions,canvasGeometrySpan,validCanvasHeight} from './graph-height.js?v=151';
+import {artboardDimensions,canvasGeometrySpan,validCanvasHeight,MIN_CONTENT_SCALE} from './graph-height.js?v=156';
 import {nodeGeometry,nodeBoundary,vertexLabelSize} from './graph-node-geometry.js?v=149';
 
 const owns=(o,k)=>Object.hasOwn(o,k);
 const bounded=(v,lo,hi)=>Number.isFinite(v)&&lo<=v&&v<=hi;
 const validIf=(o,k,f)=>!owns(o,k)||f(o[k]);
-const allowedArtboardKeys=new Set(['width','height','font','fontSize','heightUnits']);
+const allowedArtboardKeys=new Set(['width','height','font','fontSize','heightUnits','contentScale']);
 export function validateArtboardStyle(graph) {
   if(owns(graph,'artboard')){
     const a=graph.artboard;
     if(!a||typeof a!=='object'||Array.isArray(a)||Object.keys(a).some(k=>!allowedArtboardKeys.has(k))||
        !owns(a,'width')||!owns(a,'height')||!Number.isInteger(a.width)||!Number.isInteger(a.height)||
        !bounded(a.width,240,1600)||!bounded(a.height,160,1200)||!validIf(a,'heightUnits',validCanvasHeight)||
-       !validIf(a,'font',v=>v==='sans'||v==='serif')||!validIf(a,'fontSize',v=>bounded(v,8,72)))
+       !validIf(a,'contentScale',v=>bounded(v,MIN_CONTENT_SCALE,1))||!validIf(a,'font',v=>v==='sans'||v==='serif')||!validIf(a,'fontSize',v=>bounded(v,8,72)))
       throw Error('Самбарын хэмжээ эсвэл үсгийн тохиргоо буруу.');
   }
   for(const n of graph.nodes||[])if(!validIf(n,'fixed',v=>typeof v==='boolean')||!validIf(n,'form',v=>v==='circle'||v==='square'||v==='frame'||v==='rect')||!validIf(n,'size',v=>bounded(v,8,200))
@@ -87,7 +87,11 @@ export function artboardRoutes(graph,points=graph.nodes.map((_,i)=>artboardNodeP
       controls:[{x:p.x-span,y:cy},{x:p.x+span,y:cy}],x:p.x,y:(sy+3*cy)/4,startTip,tip,startAngle:Math.atan2(sy-cy,span-dx),angle:Math.atan2(sy-cy,dx-span)};
   }
   const {width:w,height:h}=artboardDimensions(graph.artboard);
-  return routes.map((r,i)=>withEdgeCurve(r,graph.edgeStyles?.[i]?.curve,{w,h}));
+  return routes.map((r,i)=>{
+    const [a,b]=graph.edges[i];
+    if(a!==b)r.nodePorts=[points[indices.get(a)],points[indices.get(b)]];
+    return withEdgeCurve(r,graph.edgeStyles?.[i]?.curve,{w,h});
+  });
 }
 export function artboardArrowPath({x,y},angle,width=2,style='solid',arrowSize){
   const len=arrowSize??Math.max(8,2.8*width),half=len*.46,dx=Math.cos(angle),dy=Math.sin(angle);
@@ -166,7 +170,7 @@ export function renderGraphArtboard(graph,options={}){
   // Keep those containers detached so hidden objects cannot still be painted.
   if(!ordered)root.append(layer);
   (graph.shapes||[]).forEach((s,i)=>{
-    const el=shapeElement(artboardShapePresentation(s),{x:0,y:0,w:width,h:height,scaleStrokeWithTransform:true},ink);
+    const el=shapeElement(artboardShapePresentation(s),{x:0,y:0,w:width,h:height,metricsScale:graph.artboard.contentScale,scaleStrokeWithTransform:true},ink);
     el.setAttribute('data-shape-index',String(i));
     layer.append(el);
   });

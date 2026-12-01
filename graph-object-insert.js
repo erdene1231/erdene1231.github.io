@@ -1,10 +1,10 @@
-import {hasNeutralDrawingPlaceholder} from './graph-layer-order.js?v=151';
-import {scaleEdgeCurve} from './graph-edge-curves.js?v=151';
-import {splitGraphForLibrary} from './graph-format.js?v=154';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=154';
-import {graphPoint} from './graph-studio-layout.js?v=151';
+import {hasNeutralDrawingPlaceholder} from './graph-layer-order.js?v=156';
+import {scaleEdgeCurve} from './graph-edge-curves.js?v=156';
+import {splitGraphForLibrary} from './graph-format.js?v=156';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=156';
+import {graphPoint} from './graph-studio-layout.js?v=156';
 import {maxGraphNodes} from './graph-limits.js?v=130';
-import {MAX_GRAPH_GROUPS,isGraphObject,groupRefs} from './graph-groups.js?v=151';
+import {MAX_GRAPH_GROUPS,isGraphObject,groupRefs} from './graph-groups.js?v=156';
 
 const size=items=>items?.length??0;
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -58,7 +58,11 @@ export function composeGraphInsertion(destination,original,{name,revealExisting=
  const source=splitGraphForLibrary(original).document;
  // A placed graph object has one destination layer. Opening the whole source
  // board preserves independent source-layer names, locking and visibility.
- if(source.layers)throw Error('Өөрийн давхаргатай зургийг тусдаа самбарт нээнэ үү.');
+ if(!source.nodes.length)throw Error('Оруулах граф дор хаяж нэг оройтой байна.');
+ const authored=source.layers;
+ const flatTopology=authored?.length===1&&!authored[0].folder&&!authored[0].hidden&&!authored[0].locked&&
+   !source.shapes?.length&&!source.connectors?.length;
+ if(authored&&!flatTopology)throw Error('Өөрийн давхаргатай зургийг тусдаа самбарт нээнэ үү.');
  if(source.shapesOnly)throw Error('Зөвхөн дүрстэй зургийг графын объектоор оруулахгүй.');
  if(needsTopologyReveal(destination)&&!revealExisting)throw Error('Самбарын далд орой, ирмэгийг харуулахыг зөвшөөрнө үү.');
  if(current.nodes.length+source.nodes.length>maxGraphNodes(current))throw Error(transient('оройн тоо'));

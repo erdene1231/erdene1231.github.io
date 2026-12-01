@@ -78,3 +78,29 @@ test('whole graph translation carries anchor too; canvas height and new-layer in
  assert(Math.abs(next.edgeStyles[0].curve.sx-curve.sx*sx)<1e-5);assert(Math.abs(next.edgeStyles[0].curve.ey-curve.ey*sy)<1e-5);
  for(const k of ['color','width','arrowSize','label','labelDx'])assert.equal(next.edgeStyles[0][k],g.edgeStyles[0][k]);
 });
+
+test('long edge handles stay smooth all the way into and out of attached vertex outlines',()=>{
+ const p=[{x:510,y:80,rx:17,ry:17,precise:true},{x:92,y:275,rx:17,ry:17,precise:true}];
+ const g={nodes:[{id:'3'},{id:'4'}],edges:[['3','4']]};
+ const size={w:627,h:449},base=edgeRoutes(g,p)[0],a={x:430,y:230};
+ const origin={x:(base.startTip.x+base.tip.x)/2,y:(base.startTip.y+base.tip.y)/2};
+ const curve={sx:-20,sy:5,ex:20,ey:-5,points:[{t:.5,x:(a.x-origin.x)*100/size.w,y:(a.y-origin.y)*100/size.h,
+  ix:148*100/size.w,iy:-118*100/size.h,ox:-184*100/size.w,oy:145*100/size.h}]};
+ const render=withEdgeCurve(base,curve,size),geom=edgeCurveGeometry(render,curve,size);
+ near(geom.points[0].anchor,a);
+ near({x:dist(render.startTip,p[0]),y:dist(render.tip,p[1])},{x:17,y:17});
+ assert(dist(render.startTip,base.startTip)>6&&dist(render.tip,base.tip)>3);
+ for(const cubic of geom.segments){
+  const [start,heel,toe,end]=cubic,chord={x:end.x-start.x,y:end.y-start.y};
+  const project=q=>(q.x-start.x)*chord.x+(q.y-start.y)*chord.y;
+  for(let i=0;i<100;i++)assert(project(bez(cubic,i/100))<project(bez(cubic,(i+1)/100)));
+  assert(Math.abs((heel.x-start.x)*(toe.y-heel.y)-(heel.y-start.y)*(toe.x-heel.x))>.05);
+ }
+});
+
+test('Ctrl stretches both handles by the same physical distance on a tall board',()=>{
+ const c=initial(),x=c.points[0];
+ const dx=8,dy=17,n=dragEdgeAnchor(c,0,'out',{x:dx,y:dy},frame,false,true).points[0];
+ const measure=(p,k)=>Math.hypot(p[k+'x']*frame.w/100,p[k+'y']*frame.h/100);
+ near({x:measure(n,'i')-measure(x,'i'),y:0},{x:measure(n,'o')-measure(x,'o'),y:0});
+});

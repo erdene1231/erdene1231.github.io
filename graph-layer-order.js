@@ -86,13 +86,61 @@ export function materializeGraphLayers(g,name){
   return mapping;
 }
 
+export const layerFolderIndices=(g,folder)=>(g.layers??[]).flatMap((row,i)=>row.folder===folder?[i]:[]);
+export function groupGraphLayers(g,indices){
+  const rows=g.layers,selected=new Set(indices);
+  if(!rows||selected.size<2||[...selected].some(i=>!rows[i]))return null;
+  const folders=new Set([...selected].map(i=>rows[i].folder).filter(Boolean));
+  rows.forEach((row,i)=>{if(folders.has(row.folder))selected.add(i);});
+  const taken=new Set(rows.map(row=>row.folder));
+  const folder=Array.from({length:MAX_DRAWING_LAYERS},(_,i)=>i+1).find(id=>!taken.has(id));
+  if(!folder)return null;
+  const highest=Math.max(...selected);
+  const gathered=rows.flatMap((row,i)=>selected.has(i)?[{...row,folder}]:[]);
+  g.layers=rows.flatMap((row,i)=>i===highest?gathered:selected.has(i)?[]:[row]);
+  return folder;
+}
+// Keep the upper topology layer's place in the paint stack. Decorations of
+// older mixed layers remain in their original paint slots.
+export function mergeTopologyLayers(g,a,b){
+  const rows=g.layers;
+  if(!rows?.[a]||!rows?.[b])return null;
+  if(a===b)return a;
+  const topology=([kind])=>kind==='node'||kind==='edge';
+  const upper=Math.max(a,b),lower=Math.min(a,b);
+  const refs=[...rows[lower].members.filter(topology),...rows[upper].members.filter(topology)];
+  if(!rows[a].members.some(([k])=>k==='node')||!rows[b].members.some(([k])=>k==='node'))return null;
+  const old=rows[upper],merged={...old,members:refs};
+  const restA=rows[lower].members.filter(ref=>!topology(ref)),restB=old.members.filter(ref=>!topology(ref));
+  let index=-1;
+  g.layers=rows.flatMap((row,i)=>{
+    if(i===lower)return restA.length?[{...row,members:restA}]:[];
+    if(i===upper){index=i-(restA.length?0:1)+(restB.length?1:0);return restB.length?[{...row,members:restB},merged]:[merged];}
+    return [row];
+  });
+  return index;
+}
+
+// Remapping members during deletion does not change the layer indices. Remove
+// any layer that lost its last object; preserve deliberate unused blank layers.
+export function pruneVacantGraphLayers(before,after,removeIndex){
+  if(!after.layers)return;
+  after.layers=after.layers.filter((row,i)=>i!==removeIndex&&(row.members.length||!before.layers?.[i]?.members.length));
+  if(!after.layers.length)delete after.layers;
+}
+
+export function ungroupGraphLayers(g,folder){
+  for(const row of g.layers??[])if(row.folder===folder)delete row.folder;
+}
+
 export function validateGraphLayers(g){
   if(Object.hasOwn(g,'layers')){
     if(Object.hasOwn(g,'layerOrder')||!Array.isArray(g.layers)||!g.layers.length||g.layers.length>MAX_DRAWING_LAYERS)throw Error('Давхаргын тохиргоо буруу.');
     const available=new Set(drawableRefs(g).map(layerKey));
     for(const row of g.layers){
-      if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).some(k=>!['name','members','hidden','locked'].includes(k))||
+      if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).some(k=>!['name','members','hidden','locked','folder'].includes(k))||
         typeof row.name!=='string'||!row.name.trim()||[...row.name].length>100||
+        (Object.hasOwn(row,'folder')&&(!Number.isInteger(row.folder)||row.folder<1||row.folder>MAX_DRAWING_LAYERS))||
         !Array.isArray(row.members)||row.members.length>324||['hidden','locked'].some(k=>Object.hasOwn(row,k)&&typeof row[k]!=='boolean'))
         throw Error('Давхаргын тохиргоо буруу.');
       for(const ref of row.members){

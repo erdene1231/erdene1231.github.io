@@ -70,6 +70,6 @@ test('edge-only deletion does not renumber old IDs or otherwise touch geometry, 
   const next=removeGraphItems(graph,set(),set(0));
   assert.deepEqual(next,{...graph,edges:[['7','7'],['7','7x']],edgeStyles:[{direction:'none',label:'loop'}]});
   assert.ok(validateExtendedBlock(next));
-  assert.equal(removeGraphItems(graph,set('0','7','7x'),set(0)),graph);
+  assert.deepEqual(removeGraphItems(graph,set('0','7','7x'),set(0)),{...graph,nodes:[],edges:[],highlights:[],edgeStyles:[]});
   assert.equal(removeGraphItems(graph,set(),set()),graph);
 });

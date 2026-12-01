@@ -1,10 +1,10 @@
-import {validateGraphLayers} from './graph-layer-order.js?v=151';
-import {validateGraphGroups} from './graph-groups.js?v=151';
+import {validateGraphLayers} from './graph-layer-order.js?v=156';
+import {validateGraphGroups} from './graph-groups.js?v=156';
 import {validateConnectors} from './graph-connectors.js?v=149';
 import {nodeBoundary} from './graph-node-geometry.js?v=149';
-import {validateArtboardStyle} from './graph-artboard.js?v=151';
-import {validateGraphShapes} from './graph-shapes.js?v=151';
-import {edgeRoutes,edgeModes,edgeTitle} from './graph-edge-routes.js?v=151';
+import {validateArtboardStyle} from './graph-artboard.js?v=156';
+import {validateGraphShapes} from './graph-shapes.js?v=156';
+import {edgeRoutes,edgeModes,edgeTitle} from './graph-edge-routes.js?v=156';
 // Optional structured graph presentation; legacy pair-array edges remain unchanged.
 export function validateGraphStyle(b) {
  validateGraphShapes(b);
@@ -24,7 +24,7 @@ export function graphControls(root,b,change,validate,repaint) {
  const studio=document.createElement('button');studio.type='button';studio.dataset.openGraphStudio='';studio.textContent='Graph Visualizer Studio';studio.title='Графыг самбар дээр зурж засах';
  const studioError=document.createElement('span');studioError.setAttribute('role','status');root.append(studio,studioError);
  studio.onclick=async()=>{try{
-  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=154');
+  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=156');
   if(!studio.isConnected||studio.disabled)return;
   studioError.textContent='';
   openTutorialGraph(b,next=>{let applied=false;change(()=>{
