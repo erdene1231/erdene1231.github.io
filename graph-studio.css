@@ -520,3 +520,16 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
 }
 .gs-size-slider::-moz-range-track {height:3px;border-radius:4px;background:var(--gs-line)}
 .gs-size-slider::-moz-range-thumb {width:10px;height:10px;border:0;border-radius:50%;background:var(--gs-accent)}
+
+/* Layers toolbar: retain standard accessible titles but give the tree
+   most of the panel. The layer name field is still a normal text input. */
+.gs-layers :is(.gs-layer-tools,.gs-layer-settings) {flex-wrap:nowrap;gap:4px;margin:.25rem .38rem}
+.gs-layers .gs-layer-settings .gs-layer-name {flex:1 1 auto;min-width:3rem}
+.gs-layers .gs-layer-icon-button {
+  display:inline-grid;place-items:center;flex:none;
+  width:30px;min-width:30px;height:30px;min-height:30px;padding:0;border-radius:6px;
+}
+.gs-layers .gs-layer-icon-button svg {display:block;width:16px;height:16px;pointer-events:none}
+.gs-layers .gs-layer-row .gs-layer-icon-button {width:25px;min-width:25px;height:28px;min-height:28px}
+.gs-layers .gs-layer-row .gs-layer-icon-button svg {width:14px;height:14px}
+.gs-layers .gs-layer-icon-button[hidden] {display:none}

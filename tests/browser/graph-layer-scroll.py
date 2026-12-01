@@ -32,7 +32,7 @@ def run(p,base,tutorial):
     sel.select_option('s10')
     details=panel.locator('details[data-properties=shape]')
     details.locator(':scope > summary').click()
-    def pos():return panel.evaluate("""e=>({side:e.scrollTop,page:document.scrollingElement.scrollTop,
+    def pos():return panel.locator('.gs-properties-window').evaluate("""e=>({side:e.scrollTop,page:document.scrollingElement.scrollTop,
         modal:e.closest('dialog')?.scrollTop??0,full:e.closest('[data-fullscreen]')?.scrollTop??0})""")
     def center(loc):
         box=loc.bounding_box();return box['x']+box['width']/2,box['y']+box['height']/2

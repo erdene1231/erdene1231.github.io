@@ -1,7 +1,7 @@
 // Layer changes synchronously rebuild both lists and Properties. Capture on
 // the way down and restore only after the click handler's final rebuild.
 // Ordinary edits and deliberate changes of selection keep native scrolling.
-const selector='button[data-layer-shift],button.gs-layer-step';
+const selector='button[data-layer-shift]';
 const direction=b=>b.dataset.layerShift||(b.textContent.trim()==='↑'?'1':'-1');
 const memberPanels=aside=>[...aside.querySelectorAll('.gs-graph-object-properties details')].map(details=>({
   details,kind:details.querySelector('[data-graph-member]')?.dataset.graphMember,

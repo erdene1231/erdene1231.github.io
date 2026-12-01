@@ -75,16 +75,50 @@ export function removeDecorationSelection(graph,shapes,connectors,remap){
   return next;
 }
 
+const layerIcons={
+  new:'M3.5 6.5 12 2.5l8.5 4L12 10.7 3.5 6.5Zm0 4.4 8.5 4.2m-8.5.1 8.5 4.2M17 12v8m-4-4h8',
+  all:'M8 3H3v5m13-5h5v5m0 8v5h-5M3 16v5h5m0-12h8v6H8z',
+  group:'M9 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v2m9 2v6m-3-3h6',
+  ungroup:'M9 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1h-8l-2-3H4a1 1 0 0 0-1 1v2m6 5h6',
+  clear:'M3 8V4h4m10 0h4v4m0 8v4h-4M3 16v4h4m2-5 5.8-6a1.5 1.5 0 0 1 2 0l2 2-6.6 6H10l-1-1.2a.6.6 0 0 1 0-.8Zm2.7-2.9 2.6 2.6',
+  hide:'M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  show:'M4 4l16 16M2 12s1.4-2.2 4-3.9M9 6.4a11 11 0 0 1 3-.4c6.4 0 10 6 10 6s-1.4 2.4-4 4m-3 1.6a11 11 0 0 1-3 .4c-6.4 0-10-6-10-6M9 12a3 3 0 0 0 3 3m3-3a3 3 0 0 0-3-3',
+  lock:'M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Zm6 4v2',
+  unlock:'M7 11V8a5 5 0 0 1 9.6-2M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Zm6 4v2',
+  delete:'M4 6h16M9 6V3h6v3m3 0-1 14H7L6 6m4 4v6m4-6v6',
+  up:'M12 19V5M6.5 10.5 12 5l5.5 5.5',
+  down:'M12 5v14m-5.5-5.5L12 19l5.5-5.5',
+  open:'m6 9 6 6 6-6',
+  closed:'m9 6 6 6-6 6'
+};
+function layerGlyph(btn,key,caption,tooltip=caption){
+  if(btn.dataset.layerGlyph!==key){
+    btn.dataset.layerGlyph=key;
+    const icon=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+    icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false');
+    icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.65');
+    icon.setAttribute('stroke-linejoin','round');icon.setAttribute('stroke-linecap','round');
+    path.setAttribute('d',layerIcons[key]);icon.append(path);btn.replaceChildren(icon);
+  }
+  if(btn.dataset.layerCaption!==caption){
+    btn.dataset.layerCaption=caption;
+    btn.setAttribute('aria-label',caption);btn.title=tooltip;
+  }
+}
+
 export function createLayers(parent,{graph,shapeTitle,connectorTitle,edgeTitle,visibleGroup,groupTitle,selected,active,pick,step,selectAll,editLayer,groupAction,activeFolder,openFolders,chosenLayers,discloseFolder,editFolder}){
   const make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!==undefined)e.textContent=text;return e;};
   const details=make('details','gs-layers'),summary=make('summary','','Давхарга'),body=make('div','gs-layer-list');
   const tools=make('div','gs-layer-tools'),settings=make('div','gs-layer-settings'),name=make('input','gs-layer-name');
   function action(parent,caption,key,fn){
-    const b=make('button','',caption);b.type='button';b.dataset.layerAction=key;b.onclick=fn;parent.append(b);return b;
+    const b=make('button','gs-layer-icon-button');b.type='button';b.dataset.layerAction=key;b.onclick=fn;
+    const glyph=key==='group-layers'?'group':key==='ungroup-layers'?'ungroup':key;
+    layerGlyph(b,glyph,caption,key==='all'?'Давхаргын бүх объектыг сонгох (Ctrl+A / ⌘A)':caption);
+    parent.append(b);return b;
   }
   action(tools,'Шинэ давхарга','new',()=>{editLayer('new');name.focus({preventScroll:true});name.select();});
   const all=action(tools,'Давхаргын бүх объектыг сонгох','all',selectAll);
-  all.dataset.selectLayerAll='';all.setAttribute('aria-keyshortcuts','Control+A Meta+A');all.title='Ctrl+A / ⌘A';
+  all.dataset.selectLayerAll='';all.setAttribute('aria-keyshortcuts','Control+A Meta+A');
   const group=action(tools,'Бүлэг болгох','group',()=>groupAction(true));
   const groupingLayers=action(tools,'Давхаргуудыг бүлэглэх','group-layers',()=>editFolder('group'));
   const ungroupingLayers=action(tools,'Давхаргын бүлэг задлах','ungroup-layers',()=>editFolder('ungroup'));
@@ -113,9 +147,9 @@ export function createLayers(parent,{graph,shapeTitle,connectorTitle,edgeTitle,v
     clear.disabled=!stack.length&&!drawableRefs(g).length;
     remove.disabled=!current||!!(setting?.locked||setting?.hidden);
     settings.hidden=!current;all.disabled=!current||!!(setting?.locked||setting?.hidden);
-    hide.textContent=setting?.hidden?'Харуулах':'Нуух';hide.setAttribute('aria-pressed',String(!!setting?.hidden));
-    lock.textContent=setting?.locked?'Тайлах':'Түгжих';lock.setAttribute('aria-pressed',String(!!setting?.locked));
-    const grouping=groupAction(false);group.disabled=!grouping;group.textContent=grouping==='ungroup'?'Бүлэг задлах':'Бүлэг болгох';
+    layerGlyph(hide,setting?.hidden?'show':'hide',setting?.hidden?'Харуулах':'Нуух');hide.setAttribute('aria-pressed',String(!!setting?.hidden));
+    layerGlyph(lock,setting?.locked?'unlock':'lock',setting?.locked?'Тайлах':'Түгжих');lock.setAttribute('aria-pressed',String(!!setting?.locked));
+    const grouping=groupAction(false);group.disabled=!grouping;layerGlyph(group,grouping==='ungroup'?'ungroup':'group',grouping==='ungroup'?'Бүлэг задлах':'Бүлэг болгох');
     const makeLayer=([type,i],rank)=>[{type,i},type==='layer'?g.layers[i].name:type==='group'?groupTitle(i):
       type==='graph'?'Үндсэн граф':type==='shape'?shapeTitle(g.shapes[i],i):connectorTitle(g.connectors[i],i),rank];
     const blocks=[],folders=new Map();
@@ -154,9 +188,9 @@ export function createLayers(parent,{graph,shapeTitle,connectorTitle,edgeTitle,v
       if(obj.type==='folder'){
         const expanded=openFolders.has(obj.i);
         row.classList.add('gs-layer-folder');
-        const toggle=make('button','gs-layer-step',expanded?'▾':'▸');
+        const toggle=make('button','gs-layer-step gs-layer-icon-button');
         toggle.type='button';toggle.dataset.layerFolderToggle=String(obj.i);
-        toggle.setAttribute('aria-expanded',String(expanded));toggle.setAttribute('aria-label',expanded?'Бүлэг хураах':'Бүлэг дэлгэх');
+        toggle.setAttribute('aria-expanded',String(expanded));layerGlyph(toggle,expanded?'open':'closed',expanded?'Бүлэг хураах':'Бүлэг дэлгэх');
         toggle.onclick=()=>{discloseFolder(obj.i);focus(obj);};row.append(toggle);
         select.ondblclick=()=>{if(!openFolders.has(obj.i))discloseFolder(obj.i);focus(obj);};
       }
@@ -176,8 +210,8 @@ export function createLayers(parent,{graph,shapeTitle,connectorTitle,edgeTitle,v
         }
       }
       select.onclick=event=>{pick(obj,undefined,event);focus(obj);};row.append(select);
-      if(rank!==undefined&&!folder)for(const [dir,icon,label] of [[1,'↑','Нэг давхаргаар урагшлуулах'],[-1,'↓','Нэг давхаргаар хойшлуулах']]){
-        const b=make('button','gs-layer-step',icon);b.type='button';b.setAttribute('aria-label',label);b.title=label;
+      if(rank!==undefined&&!folder)for(const [dir,icon,label] of [[1,'up','Нэг давхаргаар урагшлуулах'],[-1,'down','Нэг давхаргаар хойшлуулах']]){
+        const b=make('button','gs-layer-step gs-layer-icon-button');b.type='button';layerGlyph(b,icon,label);
         b.dataset.layerShift=String(dir);const top=main.filter(row=>!row[3]);b.disabled=dir===1?obj===top[0]?.[0]:obj===top.at(-1)?.[0];
         b.onclick=()=>{focus(step(obj,dir)??obj);};row.append(b);
       }
