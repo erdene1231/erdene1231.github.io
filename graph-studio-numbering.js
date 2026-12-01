@@ -1,5 +1,5 @@
-import {remapConnectors} from './graph-connectors.js?v=145';
-import {graphPoint} from './graph-studio-layout.js?v=145';
+import {remapConnectors} from './graph-connectors.js?v=149';
+import {graphPoint} from './graph-studio-layout.js?v=149';
 
 const numericId = id => /^[0-9]+$/.test(id) ? BigInt(id) : null;
 

@@ -1,7 +1,7 @@
 import {validateRasterShape,imageBudget,imageErrors,rasterSourceInfo,imageDescription} from './graph-raster-image.js?v=139';
 import {isDataShape,validDataShape,seedDataShape,drawDataShape} from './graph-data-shapes.js?v=147';
 import {normalizedHeightMinimum} from './graph-height.js?v=135';
-import {enhanceGraphMath} from './graph-math-label.js?v=145';
+import {enhanceGraphMath} from './graph-math-label.js?v=149';
 // Decoration is independent of graph topology and force layout. Coordinates are
 // normalized against the same 0–100 drawing frame as the graph's vertices.
 import {validPathGeometry,pathHandles,movePath,movePathHandle,pathPreset,pathData} from './graph-vector-path.js?v=137';

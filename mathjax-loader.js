@@ -16,6 +16,21 @@ export function fixSvgTogglePlacement(mathjax) {
     Object.defineProperty(proto, svgTogglePlacementFixed, {value: true});
 }
 
+// The menu restores a saved collapse preference while creating the document.
+// Apply the site policy after that restore and before the first typeset; do
+// not overwrite any saved MathJax settings or disable the screen reader tools.
+export function disableMathJaxCollapse(mathjax) {
+    const doc = mathjax.startup?.document;
+    if (!doc?.options) return;
+    doc.options.enableComplexity = false;
+    const menu = doc.menu;
+    if (!menu?.settings) return;
+    menu.settings.collapsible = false;
+    menu.settings.autocollapse = false;
+    menu.menu?.find?.('Collapsible')?.hide();
+    menu.menu?.find?.('AutoCollapse')?.hide();
+}
+
 // A single bootstrap, with readiness covering dependencies as well as the core file.
 // A timeout does not remove a still-loading script or start a competing bootstrap.
 export function mathJaxComponents(storage) {
@@ -63,6 +78,7 @@ export function createMathJaxLoader({window: win, document: doc, timeoutMs = 300
                     ready() {
                         fixSvgTogglePlacement(win.MathJax);
                         win.MathJax.startup.defaultReady();
+                        disableMathJaxCollapse(win.MathJax);
                     },
                     typeset: false, output: components.includes('output/chtml') ? 'chtml' : 'svg'
                 }

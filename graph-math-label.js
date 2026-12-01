@@ -1,6 +1,6 @@
 // Text remains ordinary, editable graph data. Only complete dollar-delimited
 // runs become vector glyphs; no user markup is parsed or inserted into the DOM.
-import {siteMathJaxLoader} from './mathjax-loader.js?v=134';
+import {siteMathJaxLoader} from './mathjax-loader.js?v=149';
 
 const NS='http://www.w3.org/2000/svg';
 const el=(name,attrs={})=>{

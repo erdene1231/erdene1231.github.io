@@ -2,31 +2,31 @@ import {createTypographyControls,setTypographySize} from './graph-studio-typogra
 import {graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=140';
 import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=141';
 import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay} from './graph-studio-resize.js?v=139';
-import {splitGraphForLibrary} from './graph-format.js?v=148';
+import {splitGraphForLibrary} from './graph-format.js?v=149';
 import {fitImageBox,prepareRasterImage,imageBudget,imageErrors,MAX_IMAGE_SRC,MAX_IMAGE_TOTAL,MAX_IMAGES} from './graph-raster-image.js?v=139';
 import {artboardDimensions,canvasGeometrySpan,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,rebaseGraphHeight} from './graph-height.js?v=135';
-import {mountInsertGallery} from './graph-studio-insert.js?v=148';
-import {placeInsertScene} from './graph-insert-presets.js?v=147';
+import {mountInsertGallery} from './graph-studio-insert.js?v=149';
+import {placeInsertScene} from './graph-insert-presets.js?v=149';
 import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers} from './graph-studio-selection.js?v=140';
-import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=148';
-import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=147';
+import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=149';
+import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=149';
 import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=140';
-import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=145';
+import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=149';
 import {dataModes,dataHelp,dataTypographyTargets} from './graph-studio-data.js?v=147';
 import {MAX_GRAPH_NODES,maxGraphNodes} from './graph-limits.js?v=130';
-import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=147';
-import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=147';
+import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=149';
+import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=149';
 // The public workspace and the tutorial dialog edit the same diagram document.
-import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=145';
-import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=145';
-import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=145';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=148';
-import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=147';
-import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=147';
+import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=149';
+import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=149';
+import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=149';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=149';
+import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=149';
+import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=149';
 
 import {createPenDraft,drawPenDraft} from './graph-studio-pen.js?v=137';
-import {enhanceGraphMath} from './graph-math-label.js?v=145';
-import {nodeGeometry,hasResponsiveNodeGeometry,vertexLabelSize} from './graph-node-geometry.js?v=145';
+import {enhanceGraphMath} from './graph-math-label.js?v=149';
+import {nodeGeometry,hasResponsiveNodeGeometry,vertexLabelSize} from './graph-node-geometry.js?v=149';
 
 const clone = value => structuredClone(value);
 const bounded = p => Math.round(Math.min(100, Math.max(0,p))*100)/100;
