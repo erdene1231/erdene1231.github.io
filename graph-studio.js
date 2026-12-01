@@ -7,13 +7,13 @@ import {mountToolOptions} from './graph-studio-tool-options.js?v=164';
 import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,layerFolderIndices,layerFolderName,renameLayerFolder,moveGraphLayerRows,groupGraphLayers,ungroupGraphLayers,mergeTopologyLayers,pruneVacantGraphLayers,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=165';
 import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=160';
 import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay,scaleLimits} from './graph-studio-resize.js?v=164';
-import {splitGraphForLibrary} from './graph-format.js?v=166';
+import {splitGraphForLibrary} from './graph-format.js?v=167';
 import {fitImageBox,prepareRasterImage,imageBudget,imageErrors,MAX_IMAGE_SRC,MAX_IMAGE_TOTAL,MAX_IMAGES} from './graph-raster-image.js?v=156';
 import {artboardDimensions,canvasGeometrySpan,defaultCanvasBoard,defaultCanvasVertex,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,fitGraphHeight} from './graph-height.js?v=164';
 import {mountInsertGallery} from './graph-studio-insert.js?v=165';
 import {placeInsertScene} from './graph-insert-presets.js?v=164';
 import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers,selectableLayerMembers} from './graph-studio-selection.js?v=165';
-import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=166';
+import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=167';
 import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=165';
 import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=165';
 import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=164';
@@ -27,7 +27,7 @@ import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=164';
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=164';
 import {graphPoint, createLayerForceLayout} from './graph-studio-layout.js?v=165';
 import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=165';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=166';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=167';
 import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=164';
 import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=164';
 
@@ -839,12 +839,26 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       const rw=Math.max((b?.width??0)/2,(s.size??14)*pointScale/2),rh=Math.max((b?.height??0)/2,(s.size??14)*pointScale/2);
       textBounds.push({x:s.x-rw*100/f.w,y:s.y-rh*100/f.h},{x:s.x+rw*100/f.w,y:s.y+rh*100/f.h});
     }
+    // A target length belongs to a whole topology, not to a vertex or an
+    // edge. Scale it only when every vertex in its own layer is scaling.
+    const selectedIds=new Set(nodes.map(n=>n.id)),forceLengths=[];
+    if(scaleArtwork&&selectedIds.size){
+      const plan=graphLayerPlan(graph,{all:true});
+      const incomplete=new Set(graph.nodes.filter(n=>!selectedIds.has(n.id)).map(n=>layerKey(plan.resolve('node',n.id))));
+      const included=new Set(nodes.map(n=>layerKey(plan.resolve('node',n.id))));
+      for(const [i,layer] of (graph.layers??[]).entries()){
+        const key=layerKey(['layer',i]);
+        if(Number.isFinite(layer.forceLength)&&included.has(key)&&!incomplete.has(key))forceLengths.push([i,layer.forceLength]);
+      }
+    }
     const limits=scaleArtwork?scaleLimits([
+      ...forceLengths.map(([,length])=>[length,1,100]),
       ...nodes.flatMap(n=>Object.values(n.scaleFields)),...shapes.flatMap(([,s])=>s.type==='image'?[]:[[s.visualScale??1,.01,100]]),
       ...[...selectedEdges].flatMap(i=>Object.values(resizeEdgeMetrics(graph.edgeStyles?.[i]??{})))
     ]):[0,Infinity];
-    return makeResizeTarget({shapes,nodes,minHeight:minShapeHeight(),minWidth:graph.artboard?.contentScale??1,aspect:f.w/f.h,
+    const target=makeResizeTarget({shapes,nodes,minHeight:minShapeHeight(),minWidth:graph.artboard?.contentScale??1,aspect:f.w/f.h,
       topology:resizeTopology,scaleArtwork,textBounds,limits});
+    return target&&{...target,forceLengths};
   }
   function resizeHint(active){
     return active==='aspect'?'Булангаас чирж харьцааг хадгалан хэмжээг өөрчилнө.':
@@ -876,6 +890,9 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(d.target.scaleArtwork&&patch.changed)for(const i of selectedEdges){
       const writes=resizeEdgeMetrics(d.previous.graph.edgeStyles?.[i]??{});
       for(const [key,[v]] of Object.entries(writes))edgeStyle(i)[key]=v*patch.scaleX;
+    }
+    for(const [i,length] of d.target.forceLengths){
+      graph.layers[i].forceLength=patch.changed?Math.min(100,Math.max(1,length*patch.scaleX)):length;
     }
     d.changed=patch.changed;
     for(const [i,shape] of patch.shapes)graph.shapes[i]=shape;
