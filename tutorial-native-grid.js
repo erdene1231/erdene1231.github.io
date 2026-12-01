@@ -14,7 +14,7 @@ function geometry(g){
   const a=g?.artboard,s=g?.shapes?.[0];
   if(!a||!s||!g.shapesOnly||g.shapes.length!==1||s.type!=='table'||g.nodes?.length!==1||g.edges?.length!==0||
      g.connectors?.length||g.groups?.length||g.layerOrder?.length||g.layers?.length||g.highlights?.length||
-     !isOnly(a,['width','height'])||
+     !isOnly(a,['width','height','font'])||(own(a,'font')&&a.font!=='serif')||
      !isOnly(s,['type','x','y','w','h','rows','merges','cellColors','cellFontSizes','cellHighlights','colLabels','colLabelFontSizes']))return null;
   const result=[a.width,a.height,s.x,s.y,s.w,s.h];return result.every(Number.isFinite)?result:null;
 }

@@ -1,4 +1,4 @@
-import {appendTutorialGraphAction} from './tutorial-graph-studio.js?v=156';
+import {appendTutorialGraphAction} from './tutorial-graph-studio.js?v=157';
 import {usesLayerPaint} from './graph-layer-order.js?v=156';
 import {imageDescription} from './graph-raster-image.js?v=156';
 import {renderConnectors,isVertexEndpoint,connectorVisible,describeConnector} from './graph-connectors.js?v=149';
@@ -10,19 +10,20 @@ import {renderSegmentTree} from './tutorial-segment-tree.js?v=128';
 import {shapeElement} from './graph-shapes.js?v=156';
 import {edgeMode} from './graph-edge-routes.js?v=156';
 import {renderQuiz} from './tutorial-quiz.js?v=95';
-import {compactNativeLessonGrid} from './tutorial-native-grid.js?v=156';
+import {compactNativeLessonGrid} from './tutorial-native-grid.js?v=157';
 import {renderGridRows,renderGridHeaders,prepareGridTable} from './tutorial-grid.js?v=145';
-import {positionGraphLabels,positionGraphArrows} from './tutorial-graph.js?v=156';
-import {safeLink,validateExtendedBlock} from './tutorial-blocks.js?v=156';
-import {tutorialImageUrl} from './tutorial-media.js?v=156';
+import {positionGraphLabels,positionGraphArrows} from './tutorial-graph.js?v=157';
+import {safeLink,validateExtendedBlock} from './tutorial-blocks.js?v=157';
+import {tutorialImageUrl} from './tutorial-media.js?v=157';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 export function appendInline(parent,content){
  for(const run of content||[]){let e=document.createTextNode(run.text);for(const mark of run.marks||[]){const tag={bold:'strong',italic:'em',underline:'u',strike:'s',code:'code'}[mark];if(tag){const wrap=node(tag);wrap.append(e);e=wrap;}}
   const href=run.href&&safeLink(run.href);if(href){const a=node('a');a.href=href;if(!href.startsWith('#')){a.target='_blank';a.rel='noopener noreferrer';}a.append(e);e=a;}parent.append(e);
  }
 }
-function renderSemanticTable(block,parent){
+function renderSemanticTable(block,parent,serif=false){
  const wrap=node('div',undefined,'tutorial-table-wrap'),table=node('table');
+ if(serif) table.style.fontFamily='"Times New Roman", Georgia, serif';
  renderGridHeaders(table.createTHead(),block);
  const body=table.createTBody();
  if(block.gridPresentation!==undefined){
@@ -64,9 +65,10 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
  else if(b.type==='problem'){if(options.learning?.renderEmbeddedProblem)options.learning.renderEmbeddedProblem(b.problemKey,parent,lang);else parent.append(node('p',(lang==='en'?'Linked problem is unavailable: ':'Холбосон бодлого одоогоор боломжгүй: ')+b.problemKey,'learning-note'));}
  else if(b.type==='diagram'){
   const figure=node('figure',undefined,'tutorial-diagram');figure.setAttribute('aria-label',b.caption||b.kind);const high=new Set(b.highlights||[]);
+  if(b.artboard?.font==='serif')figure.style.fontFamily='"Times New Roman", Georgia, serif';
   const compact=compactNativeLessonGrid(b);
   if(compact?.type==='table'){
-   renderSemanticTable(compact,parent);
+   renderSemanticTable(compact,parent,b.artboard?.font==='serif');
    if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang);
    return true;
   }

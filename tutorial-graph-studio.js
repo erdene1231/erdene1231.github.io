@@ -1,8 +1,8 @@
-import {isGraphDiagram,splitGraphForLibrary} from './graph-format.js?v=156';
+import {isGraphDiagram,splitGraphForLibrary} from './graph-format.js?v=157';
 import {graphMathRuns} from './graph-math-label.js?v=149';
 import {validDataShape,validTable} from './graph-data-shapes.js?v=156';
 import {validateGridDocument,validateGridPresentation} from './tutorial-grid.js?v=145';
-import {markNativeLessonGrid,semanticCellCompatible} from './tutorial-native-grid.js?v=156';
+import {markNativeLessonGrid,semanticCellCompatible} from './tutorial-native-grid.js?v=157';
 import {graphPopupFallback} from './graph-local-workspace.js?v=153';
 
 const text={
