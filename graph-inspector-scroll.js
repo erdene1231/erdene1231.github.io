@@ -19,6 +19,9 @@ export function installLayerScrollGuard(aside){
       if(el===document.scrollingElement||/(scroll|auto)/.test(getComputedStyle(el).overflowY))
         scroll.push([el,el.scrollLeft,el.scrollTop]);
     }
+    const properties=aside.querySelector('.gs-properties-window');
+    if(properties&&!scroll.some(([node])=>node===properties))
+      scroll.push([properties,properties.scrollLeft,properties.scrollTop]);
     const members=!owner||owner.getAttribute('aria-pressed')==='true'?memberPanels(aside)
       .map(({details,kind,list})=>[kind,details.open,list.scrollTop]):[];
     pending.set(event,{list,key,dir:direction(b),top:b.getBoundingClientRect().top,scroll,members});

@@ -1,17 +1,18 @@
 import {graphLayerTopology,setGraphLayerIndex,inheritedVertexStyle,readGraphLayerWeights,numericVertexLabel,readGraphLayerEdgeEdits} from './graph-layer-topology.js?v=158';
+import {installPaneSplitter} from './graph-studio-pane-splitter.js?v=160';
 import {installStudioSizeSliders} from './graph-studio-size-sliders.js?v=158';
 import {createTypographyControls,setTypographySize} from './graph-studio-typography.js?v=145';
 import {mountToolOptions} from './graph-studio-tool-options.js?v=158';
 import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,layerFolderIndices,groupGraphLayers,ungroupGraphLayers,mergeTopologyLayers,pruneVacantGraphLayers,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=158';
-import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=159';
+import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=160';
 import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay,scaleLimits} from './graph-studio-resize.js?v=156';
-import {splitGraphForLibrary} from './graph-format.js?v=159';
+import {splitGraphForLibrary} from './graph-format.js?v=160';
 import {fitImageBox,prepareRasterImage,imageBudget,imageErrors,MAX_IMAGE_SRC,MAX_IMAGE_TOTAL,MAX_IMAGES} from './graph-raster-image.js?v=156';
 import {artboardDimensions,canvasGeometrySpan,defaultCanvasBoard,defaultCanvasVertex,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,fitGraphHeight} from './graph-height.js?v=158';
-import {mountInsertGallery} from './graph-studio-insert.js?v=158';
+import {mountInsertGallery} from './graph-studio-insert.js?v=160';
 import {placeInsertScene} from './graph-insert-presets.js?v=158';
 import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers,selectableLayerMembers} from './graph-studio-selection.js?v=159';
-import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=159';
+import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=160';
 import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=158';
 import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=158';
 import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=158';
@@ -25,7 +26,7 @@ import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=158';
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=158';
 import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=158';
 import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=158';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=159';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=160';
 import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=158';
 import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=158';
 
@@ -367,7 +368,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   bounds.append(outline,...axes,heightTicks);world.append(bounds,figure,penOverlay,transformOverlay);stage.append(defs,world);viewBar.setAttribute('role','group');viewBar.setAttribute('aria-label','Самбарын харагдац');
   installLayerScrollGuard(aside);
   const stopSliderObserver=installStudioSizeSliders(ins);
-  propertiesWindow.append(rail,ins);aside.append(layersWindow,propertiesWindow);drawing.append(stage,count);board.append(drawing,viewBar);grid.append(board,aside);
+  const splitter=tag('div','gs-pane-splitter');splitter.dataset.paneSplitter='';
+  propertiesWindow.append(rail,ins);aside.append(layersWindow,splitter,propertiesWindow);drawing.append(stage,count);board.append(drawing,viewBar);grid.append(board,aside);
   const status=tag('p','gs-status');status.setAttribute('role','status');
   const foot=tag('div','gs-foot');foot.append(status);if(footer)foot.append(footer);
   root.append(bar,grid,foot);
@@ -1201,7 +1203,9 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   // disclosure, scroll and focus, never the document or its selection.
   const layerPanel=layersWindow.querySelector('.gs-layers'),layerSummary=layerPanel.querySelector('summary');
   layerSummary.id=aside.id+'-layers-title';layersWindow.setAttribute('aria-labelledby',layerSummary.id);
+  layersWindow.id=aside.id+'-layer-pane';
   propertiesWindow.id=aside.id+'-properties';propertiesWindow.setAttribute('aria-labelledby',inspectorTitle.id);
+  const stopPaneSplitter=installPaneSplitter(aside,layersWindow,propertiesWindow,splitter);
   layerPanel.open=!smallInspector.matches;
   const panelLinks=tag('div','gs-view-group gs-panel-links');
   const showLayers=button('Давхарга',()=>focusPanel('layers'));
@@ -1522,7 +1526,24 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     }
     ins.append(area);
   }
+  let inspectedSelection=null;
   function inspect(){
+    // Shape and text inspectors are re-created on many gestures. Browsers
+    // clamp scrollTop to zero while that DOM is temporarily empty; preserve
+    // the exact viewport when reselecting or refreshing the same object.
+    const selectionKey=JSON.stringify([documentGeneration,activeFolder,selectedShape,selectedConnector,
+      [...selectedNodes].sort(),[...selectedEdges].sort((a,b)=>a-b),
+      [...selectedShapes].sort((a,b)=>a-b),[...selectedConnectors].sort((a,b)=>a-b)]);
+    const lists=()=>[...propertiesWindow.querySelectorAll('.gs-typography-list,.gs-graph-member-list')];
+    const same=inspectedSelection===selectionKey,top=same?propertiesWindow.scrollTop:0;
+    const inside=same?lists().map(el=>el.scrollTop):[];
+    inspectedSelection=selectionKey;
+    try{renderInspector();}finally{
+      propertiesWindow.scrollTop=top;
+      for(const [i,el] of lists().entries())if(inside[i]!==undefined)el.scrollTop=inside[i];
+    }
+  }
+  function renderInspector(){
     updateInspector();updateGraphLayerControls();layers.refresh();
     for(const el of ins.querySelectorAll('details[data-properties]')){
       if(el.open)expandedInspector.add(el.dataset.properties);else expandedInspector.delete(el.dataset.properties);
@@ -2437,13 +2458,13 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       document.removeEventListener('pointerdown',interruptNodeTap,true);document.removeEventListener('keydown',interruptNodeTap,true);
       document.removeEventListener('keydown',spaceDown);document.removeEventListener('keyup',spaceUp);
       window.removeEventListener('blur',releaseSpace);document.removeEventListener('visibilitychange',onVisibility);
-      observer.disconnect();stopSliderObserver();cancelAnimationFrame(frame);root.remove();}};
+      observer.disconnect();stopSliderObserver();stopPaneSplitter();cancelAnimationFrame(frame);root.remove();}};
 }
 
 export function openTutorialGraph(block, apply, opener, {onChange,restoreFocus=true}={}) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=159',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=160',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
   const dialog=tag('dialog','gs-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
   const head=tag('header','gs-heading'),title=tag('div');

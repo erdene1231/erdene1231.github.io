@@ -15,6 +15,8 @@ export const graphLocale = {
   'Шинэ хоосон самбар':'New blank canvas',
   '100 × 100 хэмжээтэй хоосон самбар нээлээ.':'Opened a blank 100 × 100 canvas.',
   'Шинэ давхарга':'New layer',
+  'Давхарга ба тохиргооны өндрийг өөрчлөх':'Resize Layers and Properties',
+  'Самбарын өндрийг чирж өөрчлөх':'Drag to resize the panels',
   'Графын орой, ирмэг':'Graph vertices and edges',
   'Орой эсвэл ирмэгийн тоо самбарын багтаамжаас хэтэрлээ.':'The new graph would exceed the canvas vertex or edge limit.',
   'Жагсаалтаас шинэ орой, ирмэг нэмлээ.':'Added new vertices and edges from the list.',
