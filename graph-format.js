@@ -1,10 +1,10 @@
 // Studio and tutorials share a diagram shape. Legacy graph-wide direction is
 // read once per edge when writing the canonical explicit-direction format.
-import {validateExtendedBlock} from './tutorial-blocks.js?v=157';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=158';
 import {compactNativeLessonGrid} from './tutorial-native-grid.js?v=157';
 
 const graphFields=new Set(['type','kind','caption','highlights','nodes','edges','edgeStyles','shapes','shapesOnly','artboard','connectors','groups','layerOrder','layers']);
-const nodeFields=new Set(['id','label','x','y','color','textColor','labelSize','annotationSize','annotation','annotationColor','annotationDx','annotationDy','form','size','height','radius','fixed']);
+const nodeFields=new Set(['id','label','x','y','color','textColor','labelSize','annotationSize','annotation','annotationColor','annotationDx','annotationDy','form','size','height','radius','fixed','fill','stroke','strokeWidth']);
 const edgeFields=new Set(['label','color','labelDx','labelDy','labelSize','direction','width','arrowhead','arrowSize','curve']);
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
 export const isGraphDiagram=v=>object(v)&&v.type==='diagram'&&(v.kind==='graph'||v.kind==='tree');

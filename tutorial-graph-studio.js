@@ -1,4 +1,4 @@
-import {isGraphDiagram,splitGraphForLibrary} from './graph-format.js?v=157';
+import {isGraphDiagram,splitGraphForLibrary} from './graph-format.js?v=158';
 import {graphMathRuns} from './graph-math-label.js?v=149';
 import {validDataShape,validTable} from './graph-data-shapes.js?v=156';
 import {validateGridDocument,validateGridPresentation} from './tutorial-grid.js?v=145';

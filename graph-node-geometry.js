@@ -47,6 +47,9 @@ export function nodeBoundary(p,dx,dy) {
 }
 
 export function styleResponsiveReaderNode(item,n){
+  if(n.fill!==undefined)item.style.background=n.fill==='none'?'transparent':n.fill;
+  if(n.stroke!==undefined)item.style.borderColor=n.stroke==='none'?'transparent':n.stroke;
+  if(n.strokeWidth!==undefined)item.style.borderWidth=n.strokeWidth+'px';
   if(!hasResponsiveNodeGeometry(n)){
     if(n.labelSize!==undefined)item.style.fontSize=n.labelSize+'px';
     return;

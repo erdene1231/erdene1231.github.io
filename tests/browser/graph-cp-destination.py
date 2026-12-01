@@ -57,13 +57,13 @@ def add(scene,page,modal,action):
     expect(modal).to_be_hidden()
     expect(scene.locator('.gs-canvas [data-edge]')).to_have_count(4)
     merged=doc(page)
-    assert merged['nodes'][0]==ORIGINAL['nodes'][0] and merged['groups'][0]['kind']=='graph'
+    assert merged['nodes'][0]==ORIGINAL['nodes'][0] and 'groups' not in merged
+    assert [m[0] for m in merged['layers'][-1]['members']]==['node']*4+['edge']*4
     assert [s['label'] for s in merged['edgeStyles']]==WEIGHTS
     inspector(scene)
     expand(scene,'.gs-layers')
-    expect(scene.locator('.gs-layer-list .gs-layer-select').get_by_text('Граф 1',exact=True)).to_be_visible()
-    scene.locator('.gs-graph-object-properties [data-graph-member=edge]').first.click()
-    expect(scene.get_by_label('Жин / ирмэгийн текст',exact=True)).to_have_value('1')
+    expect(scene.locator('.gs-layer-list .gs-layer-select').get_by_text('Оруулсан граф',exact=True)).to_be_visible()
+    expect(scene.locator('[data-topology-list=edges]')).to_have_value(SAMPLE.split('\n',1)[1])
     scene.get_by_role('button',name='Буцаах',exact=True).click()
     assert doc(page)==ORIGINAL
     expect(scene.locator('.gs-canvas [data-edge]')).to_have_count(0)

@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {inheritedVertexStyle,graphLayerTopology,setGraphLayerIndex,readGraphLayerWeights} from '../graph-layer-topology.js';
+import {parseWeightedEdgeList} from '../graph-edge-list.js';
+import {artboardRoutes,artboardNodePoint} from '../graph-artboard.js';
+import {composeGraphInsertion} from '../graph-object-insert.js';
+import {defaultCanvasBoard} from '../graph-height.js';
+import {createForceLayout} from '../graph-studio-layout.js';
+
+test('local numbering, duplicate edges, typed text and stable IDs',()=>{
+ const g={nodes:[{id:'a',label:'0',annotation:'root'},{id:'c',label:'1'},{id:'z',label:'7'}],edges:[['a','c'],['a','c']],
+ layers:[{name:'A',members:[['node','a'],['node','c'],['edge',0],['edge',1]],indexBase:0},{name:'B',members:[['node','z']]}]};
+ assert.equal(graphLayerTopology(g,['layer',0]).nodeText,'0 root\n1');
+ setGraphLayerIndex(g,0,1);
+ const top=graphLayerTopology(g,['layer',0]);assert.equal(top.nodeText,'1 root\n2');assert.equal(top.edgeText,'1 2\n1 2');
+ assert.deepEqual(readGraphLayerWeights(top,'1 2 4\n1 2 test note','edges'),['4','test note']);
+ assert.deepEqual(readGraphLayerWeights(top,'1 root node\n2 7','vertices'),['root node','7']);
+ for(const text of ['1 2 test','1 2 3\n8 2 bad'])assert.equal(readGraphLayerWeights(top,text,'edges'),null);
+ assert.deepEqual(g.edges,[['a','c'],['a','c']]);assert.equal(g.nodes[2].label,'7');
+ assert.deepEqual(inheritedVertexStyle({id:'x',label:'5',stroke:'#112233',fill:'none',strokeWidth:3,size:30,fixed:true,annotation:'root',x:10}),
+  {stroke:'#112233',fill:'none',strokeWidth:3,size:30});
+});
+
+test('five-node example is unfilled and keeps both edges visible after placement',()=>{
+ const g=parseWeightedEdgeList('5\n1 2\n3 4',{artboard:true});
+ assert(g.nodes.every(n=>n.fill==='none'));assert.deepEqual(g.edges,[['1','2'],['3','4']]);
+ const dest={type:'diagram',kind:'graph',artboard:defaultCanvasBoard(),nodes:[],edges:[]};
+ const placed=composeGraphInsertion(dest,g).document;
+ for(const a of [g,placed]){
+  const pts=a.nodes.map((_,i)=>artboardNodePoint(a,i));
+  for(const [u,v] of a.edges){const p=pts[+u-1],q=pts[+v-1];assert(Math.hypot(p.x-q.x,p.y-q.y)>p.rx+q.rx+3);}
+  assert(artboardRoutes(a).every(r=>Math.hypot(r.tip.x-r.startTip.x,r.tip.y-r.startTip.y)>3));
+ }
+});
+
+test('unconnected near vertices make space without dragging a remote component',()=>{
+ const nodes=[['a',20],['b',20.7],['c',85]].map(([id,x])=>({id,label:id,x,y:35,size:36,fill:'none'}));
+ const f=createForceLayout({nodes,edges:[]},600,320,{geometric:false});
+ for(let i=0;i<150;i++)f.step();
+ const [a,b,c]=f.read();assert(Math.hypot((b.x-a.x)*6,(b.y-a.y)*3.2)>53);assert.equal(c.x,85);
+});

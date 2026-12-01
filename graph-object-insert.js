@@ -1,10 +1,12 @@
-import {hasNeutralDrawingPlaceholder} from './graph-layer-order.js?v=156';
-import {scaleEdgeCurve} from './graph-edge-curves.js?v=156';
-import {splitGraphForLibrary} from './graph-format.js?v=157';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=157';
-import {graphPoint} from './graph-studio-layout.js?v=156';
+import {hasNeutralDrawingPlaceholder} from './graph-layer-order.js?v=158';
+import {scaleEdgeCurve} from './graph-edge-curves.js?v=158';
+import {splitGraphForLibrary} from './graph-format.js?v=158';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=158';
+import {nodeGeometry} from './graph-node-geometry.js?v=158';
+import {artboardDimensions} from './graph-height.js?v=158';
+import {graphPoint} from './graph-studio-layout.js?v=158';
 import {maxGraphNodes} from './graph-limits.js?v=130';
-import {MAX_GRAPH_GROUPS,isGraphObject,groupRefs} from './graph-groups.js?v=156';
+import {MAX_GRAPH_GROUPS,isGraphObject,groupRefs} from './graph-groups.js?v=158';
 
 const size=items=>items?.length??0;
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -30,7 +32,16 @@ function sceneTransform(source,destination){
  const minimum=(source.shapes??[]).reduce((best,s)=>s.w===undefined?best:Math.max(best,1/s.w,minHeight(destination)/(s.h*ratio)),0);
  const fit=Math.min(1,100/Math.max(w,1e-6),100/Math.max(h*ratio,1e-6));
  if(minimum>fit+1e-7)throw Error('Графын дүрсний хэмжээг алдагдуулахгүйгээр самбарт багтаах боломжгүй.');
- const sy=Math.min(fit,Math.max(minimum,42/Math.max(w,h*ratio,42))),width=w*sy,height=h*sy*ratio;
+ const dims=destination.artboard?artboardDimensions(destination.artboard):{width:600,height:320};
+ const points=source.nodes.map((n,i)=>graphPoint(n,i,source.nodes.length)),geo=source.nodes.map(nodeGeometry);
+ let spacing=0;
+ for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){
+   const dx=(points[j].x-points[i].x)*dims.width/100,dy=(points[j].y-points[i].y)*dims.height*ratio/100;
+   const d=Math.hypot(dx,dy);if(d<1e-6)continue;
+   const a=geo[i],b=geo[j],x=a.rx+b.rx+9,y=a.ry+b.ry+9;
+   spacing=Math.max(spacing,1/Math.hypot(dx/x,dy/y));
+ }
+ const sy=Math.min(fit,Math.max(minimum,spacing,42/Math.max(w,h*ratio,42))),width=w*sy,height=h*sy*ratio;
  const tall=destination.artboard?.heightUnits;
  const first=tall?Math.min(27,40*100/tall):72,second=tall?Math.min(72,110*100/tall):27;
  const candidates=[[75,first],[25,first],[75,second],[25,second],[50,first],[50,50],[50,80]];
@@ -53,7 +64,7 @@ function putShape(s,{x,y,scale,scaleY,minHeight}){
 
 export const needsTopologyReveal=graph=>!!graph.shapesOnly&&!hasNeutralDrawingPlaceholder(graph);
 
-export function composeGraphInsertion(destination,original,{name,revealExisting=false}={}){
+export function composeGraphInsertion(destination,original,{name,revealExisting=false,nativeLayer=false}={}){
  const current=hasNeutralDrawingPlaceholder(destination)?{...destination,nodes:[]}:destination;
  const source=splitGraphForLibrary(original).document;
  // A placed graph object has one destination layer. Opening the whole source
@@ -99,7 +110,7 @@ export function composeGraphInsertion(destination,original,{name,revealExisting=
   const remapped=source.highlights.flatMap(id=>ids.has(id)?[ids.get(id)]:[]);
   next.highlights=[...new Set([...(next.highlights??[]),...remapped])];
  }
- const incoming=(source.groups??[]).map(row=>{
+ const incoming=(source.groups??[]).filter(row=>!nativeLayer||!isGraphObject(row)).map(row=>{
   const members=groupRefs(row).map(([type,v])=>[type,maps[type](v)]);
   return isGraphObject(row)?{...row,members}:members;
  });
@@ -111,10 +122,10 @@ export function composeGraphInsertion(destination,original,{name,revealExisting=
  const looseVertices=new Set(loose.filter(([kind])=>kind==='node').map(([,id])=>id));
  const members=loose.filter(([kind,i])=>kind!=='edge'||next.edges[i].every(id=>looseVertices.has(id)));
  const label=name?.trim()||source.caption?.trim();
- if(members.some(r=>r[0]==='node'))incoming.push({kind:'graph',members,...(label?{name:[...label].slice(0,100).join('')}:{})});
+ if(!nativeLayer&&members.some(r=>r[0]==='node'))incoming.push({kind:'graph',members,...(label?{name:[...label].slice(0,100).join('')}:{})});
  if(size(current.groups)+incoming.length>MAX_GRAPH_GROUPS)throw Error(transient('бүлгийн тоо'));
- const first=(next.groups?.length??0)+(graphCount?incoming.findIndex(isGraphObject):incoming.length-1);
- next.groups=[...(next.groups??[]),...incoming];
+ const first=nativeLayer?null:(next.groups?.length??0)+(graphCount?incoming.findIndex(isGraphObject):incoming.length-1);
+ if(incoming.length)next.groups=[...(next.groups??[]),...incoming];
  validateExtendedBlock(next);
  // Check the save/export limits before opening an undo step or changing draft state.
  splitGraphForLibrary(next);

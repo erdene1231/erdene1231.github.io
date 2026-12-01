@@ -1,4 +1,4 @@
-import {nodeBoundary} from './graph-node-geometry.js?v=149';
+import {nodeBoundary} from './graph-node-geometry.js?v=158';
 
 // Interior anchors use normalized offsets from the chord joining the live node
 // ports. Translation of either/both nodes never detaches or strands the curve.

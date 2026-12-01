@@ -138,8 +138,9 @@ export function validateGraphLayers(g){
     if(Object.hasOwn(g,'layerOrder')||!Array.isArray(g.layers)||!g.layers.length||g.layers.length>MAX_DRAWING_LAYERS)throw Error('Давхаргын тохиргоо буруу.');
     const available=new Set(drawableRefs(g).map(layerKey));
     for(const row of g.layers){
-      if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).some(k=>!['name','members','hidden','locked','folder'].includes(k))||
+      if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).some(k=>!['name','members','hidden','locked','folder','indexBase'].includes(k))||
         typeof row.name!=='string'||!row.name.trim()||[...row.name].length>100||
+        (Object.hasOwn(row,'indexBase')&&row.indexBase!==0&&row.indexBase!==1)||
         (Object.hasOwn(row,'folder')&&(!Number.isInteger(row.folder)||row.folder<1||row.folder>MAX_DRAWING_LAYERS))||
         !Array.isArray(row.members)||row.members.length>324||['hidden','locked'].some(k=>Object.hasOwn(row,k)&&typeof row[k]!=='boolean'))
         throw Error('Давхаргын тохиргоо буруу.');

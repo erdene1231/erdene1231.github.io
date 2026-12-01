@@ -1,0 +1,65 @@
+import {graphLayerPlan,layerKey} from './graph-layer-order.js?v=158';
+
+const propertyList=['form','size','height','radius','color','fill','stroke','strokeWidth','textColor','labelSize','annotationColor','annotationSize','annotationDx','annotationDy'];
+export const inheritedVertexStyle=n=>n?Object.fromEntries(propertyList.filter(key=>Object.hasOwn(n,key)).map(k=>[k,n[k]])):{};
+export const numericVertexLabel=v=>/^(0|[1-9][0-9]*)$/.test(v);
+export function graphLayerTopology(g,ref){
+ if(!ref)return null;
+ const {resolve}=graphLayerPlan(g,{all:true}),key=layerKey(ref);
+ const nodes=g.nodes.filter(n=>layerKey(resolve('node',n.id))===key);
+ if(!nodes.length)return null;
+ const ids=new Set(nodes.map(n=>n.id));
+ const base=(ref[0]==='layer'?g.layers[ref[1]]?.indexBase:undefined)??(nodes[0].label==='0'?0:1);
+ const edges=g.edges.flatMap(([u,v],i)=>ids.has(u)&&ids.has(v)?[{u,v,i,label:g.edgeStyles?.[i]?.label}]:[]);
+ const numbers=new Map(nodes.map((n,i)=>[n.id,String(base+i)]));
+ const words=(n,label)=>n.annotation??(numericVertexLabel(n.label)?undefined:n.label);
+ return {ref,nodes,ids,base,edges,numbers,
+  nodeText:nodes.map(n=>[numbers.get(n.id),words(n)].filter(x=>x!==undefined&&x!=='').join(' ')).join('\n'),
+  edgeText:edges.map(({u,v,label})=>[numbers.get(u),numbers.get(v),label].filter(x=>x!==undefined&&x!=='').join(' ')).join('\n')};
+}
+export function setGraphLayerIndex(g,layer,base){
+ if(base!==0&&base!==1)return false;
+ const ref=['layer',layer],top=graphLayerTopology(g,ref);
+ if(!top)return false;
+ g.layers[layer].indexBase=base;
+ // Keep custom node text and every internal ID; the scoped numerical labels
+ // and plain-text export are independent of IDs used by edges/connectors.
+ for(const [i,node] of top.nodes.entries())if(numericVertexLabel(node.label))node.label=String(base+i);
+ return true;
+}
+
+// A short or partially typed list must not delete links or overwrite another
+// graph. Each stable row accepts whatever text follows its one/two indices.
+export function readGraphLayerWeights(scope,value,kind){
+ if(!scope||!['vertices','edges'].includes(kind))return null;
+ const rows=String(value).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ const entries=kind==='vertices'?scope.nodes.map(n=>[scope.numbers.get(n.id)]):
+   scope.edges.map(e=>[scope.numbers.get(e.u),scope.numbers.get(e.v)]);
+ if(rows.length!==entries.length)return null;
+ const result=[];
+ for(const [i,ids] of entries.entries()){
+   const regex=ids.length===1?/^(\d+)(?:\s+(.+))?$/u:/^(\d+)\s+(\d+)(?:\s+(.+))?$/u;
+   const match=regex.exec(rows[i]);if(!match||ids.some((id,j)=>match[j+1]!==id))return null;
+   const weight=match[ids.length+1]??'';
+   if(weight.length>100)return null;
+   result.push(weight);
+ }
+ return result;
+}
+
+export function readGraphLayerEdgeEdits(scope,raw,limit){
+ if(!scope)return null;
+ const lines=String(raw).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ if(lines.length<scope.edges.length)return null;
+ const weights=readGraphLayerWeights(scope,lines.slice(0,scope.edges.length).join('\n'),'edges');
+ if(!weights)return null;
+ const additions=[];
+ for(const s of lines.slice(scope.edges.length)){
+   const m=/^(\d+)\s+(\d+)(?:\s+(.+))?$/u.exec(s);if(!m)return null;
+   const u=Number(m[1]),v=Number(m[2]),label=m[3]??'';
+   if(!Number.isSafeInteger(u)||!Number.isSafeInteger(v)||u<scope.base||v<scope.base||
+      u>=scope.base+limit||v>=scope.base+limit||label.length>100)return null;
+   additions.push({u,v,label});
+ }
+ return {weights,additions};
+}

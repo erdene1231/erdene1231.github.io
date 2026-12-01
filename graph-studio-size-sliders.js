@@ -1,0 +1,39 @@
+// Keep existing numeric inputs and validators as the authority. A range
+// displays the live number under the pointer and commits exactly once on
+// release so undo, numeric bounds and panel rebuilds work as before.
+const isSizing=/хэмжээ|өргөн|өндөр|радиус|зузаан|\b(?:size|width|height|radius|thickness|depth)\b/iu;
+export function installStudioSizeSliders(properties){
+ const known=new WeakSet();
+ const present=()=>{
+  for(const number of properties.querySelectorAll('input[type=number][min][max]')){
+   if(known.has(number))continue;
+   known.add(number);
+   const label=number.closest('label')??number.parentElement;
+   const title=number.getAttribute('aria-label')||[...label.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+   if(!title||!isSizing.test(title))continue;
+   const range=document.createElement('input');range.type='range';range.className='gs-size-slider';range.dataset.sizeSlider='';
+   range.setAttribute('aria-label',title+' · хэмжээний гулсуур');
+   function sync(){
+    const min=Number(number.min),max=Number(number.max);
+    range.disabled=number.disabled||number.readOnly||!Number.isFinite(min)||!Number.isFinite(max)||max<=min;
+    range.min=String(min);range.max=String(max);range.step=number.step&&number.step!=='any'?number.step:'any';
+    const value=number.value!==''?number.valueAsNumber:Number(number.placeholder);
+    range.value=Number.isFinite(value)?String(value):range.value===''?String(min):String((min+max)/2);
+   }
+   sync();
+   number.addEventListener('input',sync);number.addEventListener('change',()=>queueMicrotask(sync));
+   range.addEventListener('focus',sync);
+   range.addEventListener('input',()=>{number.value=range.value;});
+   range.addEventListener('change',()=>{
+    if(!number.isConnected)return;
+    number.value=range.value;
+    number.dispatchEvent(new Event('input',{bubbles:true}));
+    if(number.isConnected)number.dispatchEvent(new Event('change',{bubbles:true}));
+   });
+   label.after(range);
+  }
+ };
+ const observer=new MutationObserver(present);observer.observe(properties,{childList:true,subtree:true});
+ present();
+ return ()=>observer.disconnect();
+}

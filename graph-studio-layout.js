@@ -1,5 +1,5 @@
-import {artboardDimensions} from './graph-height.js?v=156';
-import {nodeGeometry,hasResponsiveNodeGeometry} from './graph-node-geometry.js?v=149';
+import {artboardDimensions} from './graph-height.js?v=158';
+import {nodeGeometry,hasResponsiveNodeGeometry} from './graph-node-geometry.js?v=158';
 
 // Work in screen pixels so that "overlap" means the same thing on a tall phone
 // and a wide desktop. Only normalized positions leave the solver.
@@ -70,7 +70,8 @@ export function createForceLayout(graph, width=800, height=480, {geometric=true}
     const angle=(1+i*257+j)*angleStep;return {x:Math.cos(angle),y:Math.sin(angle)};
   };
   const clearance=(i,j,ux,uy)=>{
-    const horizontal=radius[i]+radius[j]+16,verticalGap=vertical[i]+vertical[j]+16;
+    const padding=seen.has(i*n+j)?16:24;
+    const horizontal=radius[i]+radius[j]+padding,verticalGap=vertical[i]+vertical[j]+padding;
     return 1/Math.hypot(ux/horizontal,uy/verticalGap);
   };
   function rest(a,b){return Math.max(targets[component[a]],Math.max(radius[a]+radius[b],vertical[a]+vertical[b])+18);}
