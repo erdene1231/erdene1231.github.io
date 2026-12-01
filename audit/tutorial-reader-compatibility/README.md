@@ -1,5 +1,7 @@
 # Public tutorial reader compatibility — review only
 
+**Follow-on review:** the separate [v154 dual-reader proposal](../tutorial-dual-reader/README.md) now supplies exact known legacy overlays and canonical opt-in. This historical defer report and its original guards remain valid until the new protocol is approved and installed; do not apply any old forward scripts.
+
 Baseline: v150 immutable Git ref `a91afab06861d21787b32ef66a10dfbb058d50e8`.
 Current reader/writer baseline: `cbe1fafd6320d5079b8870d2350565e9a019e168`.
 This separate worktree is not the writer-release checkout. No production SQL,
