@@ -1,0 +1,2656 @@
+{
+  "task-708": {
+    "statement": {
+      "id": "statement-ioi16-aliens",
+      "levelKey": "advanced",
+      "order": 1,
+      "category": "Problem statement",
+      "exampleMode": "grader-api-v1",
+      "title": "Харь гарагийнхан",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хиймэл дагуул алс холын гарагаас харь гарагийн соёл иргэншлийн шинж тэмдэг илрүүлжээ. Мэргэжилтнүүд тухайн гарагийн квадрат хэсгийн бага нягтралтай зураг дээр сонирхол татсан $n$ цэг тэмдэглэв. Одоо бид эдгээр цэгийг бүгдийг нь хамарсан өндөр нягтралтай зураг авахыг хүсэж байна."
+            },
+            {
+              "type": "p",
+              "text": "Талбайг нэгж квадрат нүднүүдээс тогтсон $m\\times m$ торонд хуваана. Мөрүүдийг дээрээс доош, багануудыг зүүнээс баруун тийш $0$-ээс $m-1$ хүртэл дугаарлана. $(s,t)$ нь $s$-р мөр, $t$-р баганын нүдийг заана. $i$-р цэг $(r_i,c_i)$ нүдэнд байрлана ($0\\le i<n$). Нэг нүдэнд хэдэн ч цэг байж болно."
+            },
+            {
+              "type": "p",
+              "text": "Хиймэл дагуул торны зүүн дээд булангаас баруун доод булан хүртэлх гол диагональ дээгүүр өнгөрдөг. Зураг авах талбай нь квадрат байх ба түүний эсрэг хоёр булан гол диагональ дээр байрлана. Торны нүд бүр зураг авах талбайд бүтнээрээ багтах эсвэл бүтнээрээ гадна нь үлдэх ёстой."
+            },
+            {
+              "type": "p",
+              "text": "Хиймэл дагуул дээд тал нь $k$ зураг авч чадна. Зурагт орсон нүд бүрийн өгөгдлийг дотор нь цэг байгаа эсэхээс үл хамааран бааз руу дамжуулна. Нэг нүд хэд хэдэн зурагт давхар орсон ч өгөгдлийг нь ганц л удаа дамжуулна. Бүх тэмдэглэсэн цэгийг хамрахдаа зурагт орсон ялгаатай нүдний тоог хамгийн бага байлга."
+            }
+          ]
+        },
+        {
+          "title": "Хэрэгжүүлэх функц",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "cpp",
+              "text": "long long take_photos(int n, int m, int k, std::vector<int> r, std::vector<int> c);"
+            },
+            {
+              "type": "p",
+              "text": "$n$ нь тэмдэглэсэн цэгийн тоо, $m$ нь торны нэг талын нүдний тоо, $k$ нь авч болох зургийн дээд тоо. $r$ ба $c$ нь тус бүр $n$ элементтэй массив: $i$-р цэгийн координат нь $(r[i],c[i])$. C хэлний загварт хоёр массивыг заагчаар дамжуулна."
+            }
+          ]
+        },
+        {
+          "title": "Буцаах утга",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Дээд тал нь $k$ зураг авч, бүх тэмдэглэсэн цэгийг хамрахад дор хаяж нэг зурагт орсон ялгаатай нүдний хамгийн бага тоог тэмдэгтэй 64 битийн бүхэл тоогоор буцаа."
+            },
+            {
+              "type": "code",
+              "language": "c",
+              "text": "long long take_photos(int n, int m, int k, int* r, int* c);"
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт ба дэд бодлогууд",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Бүх дэд бодлогод $1 \\le k \\le n$ ба $0 \\le r_i,c_i < m$ ($0\\le i<n$)."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Дэд бодлого",
+                "Оноо",
+                "Хязгаарлалт"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "4",
+                  "$1 \\le n \\le 50,\\ 1 \\le m \\le 100,\\ k=n$"
+                ],
+                [
+                  "2",
+                  "12",
+                  "$1 \\le n \\le 500,\\ 1 \\le m \\le 1000,\\ r_i=c_i\\ (0 \\le i<n)$"
+                ],
+                [
+                  "3",
+                  "9",
+                  "$1 \\le n \\le 500,\\ 1 \\le m \\le 1000$"
+                ],
+                [
+                  "4",
+                  "16",
+                  "$1 \\le n \\le 4000,\\ 1 \\le m \\le 10^6$"
+                ],
+                [
+                  "5",
+                  "19",
+                  "$1 \\le n \\le 50000,\\ 1 \\le m \\le 10^6,\\ 1 \\le k \\le 100$"
+                ],
+                [
+                  "6",
+                  "40",
+                  "$1 \\le n \\le 100000,\\ 1 \\le m \\le 10^6$"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Жишээ: функцийн дуудлагууд",
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "take_photos(5, 7, 2, [0, 4, 4, 4, 4], [3, 4, 6, 5, 6])"
+                ],
+                [
+                  "program",
+                  "return",
+                  "25"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "$7\\times 7$ торны $(0,3)$, $(4,4)$, $(4,5)$, $(4,6)$ гэсэн дөрвөн нүдэнд таван цэг байна. $(4,6)$ нүдэнд хоёр цэг байгаа ч тухайн нүдийг нэг удаа авахад хангалттай. $(0,0)$-ээс $(5,5)$ хүртэлх $6\\times6$ квадрат болон $(4,4)$-өөс $(6,6)$ хүртэлх $3\\times3$ квадратыг авбал дөрвөн нүд давхцана. Иймд $36+9-4=41$ ялгаатай нүд зурагт орно."
+            },
+            {
+              "type": "p",
+              "text": "Оновчтой хувилбар нь $(0,0)$-ээс $(3,3)$ хүртэлх $4\\times4$ квадрат, мөн $(4,4)$-өөс $(6,6)$ хүртэлх $3\\times3$ квадрат юм. Тэд давхцахгүй тул нийт $16+9=25$ нүд зурагт орно."
+            },
+            {
+              "type": "diagram",
+              "kind": "graph",
+              "caption": "Жишээ 1. Зүүн талд анхны тор, голд 41 нүд хамарсан хувилбар, баруун талд 25 нүд хамарсан оновчтой хувилбар. Цэгтэй нүдийг ● тэмдгээр, зурагт орсон нүдийг өнгөөр ялгав. Нил ягаан нүд хоёр зурагт хоёуланд нь орно.",
+              "artboard": {
+                "width": 550,
+                "height": 171,
+                "font": "sans"
+              },
+              "shapesOnly": true,
+              "nodes": [
+                {
+                  "id": "hidden",
+                  "label": "·",
+                  "x": 50,
+                  "y": 50
+                }
+              ],
+              "edges": [],
+              "shapes": [
+                {
+                  "type": "table",
+                  "x": 3,
+                  "y": 5,
+                  "w": 28,
+                  "h": 90,
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "●",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "●",
+                      "●",
+                      "●"
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ]
+                  ],
+                  "merges": []
+                },
+                {
+                  "type": "table",
+                  "x": 36,
+                  "y": 5,
+                  "w": 28,
+                  "h": 90,
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "●",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "●",
+                      "●",
+                      "●"
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ]
+                  ],
+                  "merges": [],
+                  "cellColors": {
+                    "0,0": "#C9E2FF",
+                    "0,1": "#C9E2FF",
+                    "0,2": "#C9E2FF",
+                    "0,3": "#C9E2FF",
+                    "0,4": "#C9E2FF",
+                    "0,5": "#C9E2FF",
+                    "1,0": "#C9E2FF",
+                    "1,1": "#C9E2FF",
+                    "1,2": "#C9E2FF",
+                    "1,3": "#C9E2FF",
+                    "1,4": "#C9E2FF",
+                    "1,5": "#C9E2FF",
+                    "2,0": "#C9E2FF",
+                    "2,1": "#C9E2FF",
+                    "2,2": "#C9E2FF",
+                    "2,3": "#C9E2FF",
+                    "2,4": "#C9E2FF",
+                    "2,5": "#C9E2FF",
+                    "3,0": "#C9E2FF",
+                    "3,1": "#C9E2FF",
+                    "3,2": "#C9E2FF",
+                    "3,3": "#C9E2FF",
+                    "3,4": "#C9E2FF",
+                    "3,5": "#C9E2FF",
+                    "4,0": "#C9E2FF",
+                    "4,1": "#C9E2FF",
+                    "4,2": "#C9E2FF",
+                    "4,3": "#C9E2FF",
+                    "4,4": "#BEAED9",
+                    "4,5": "#BEAED9",
+                    "4,6": "#ABE6D3",
+                    "5,0": "#C9E2FF",
+                    "5,1": "#C9E2FF",
+                    "5,2": "#C9E2FF",
+                    "5,3": "#C9E2FF",
+                    "5,4": "#BEAED9",
+                    "5,5": "#BEAED9",
+                    "5,6": "#ABE6D3",
+                    "6,4": "#ABE6D3",
+                    "6,5": "#ABE6D3",
+                    "6,6": "#ABE6D3"
+                  }
+                },
+                {
+                  "type": "rect",
+                  "x": 36.0,
+                  "y": 5.0,
+                  "w": 24.0,
+                  "h": 77.14285714285714,
+                  "fill": "none",
+                  "stroke": "#275C99",
+                  "width": 2
+                },
+                {
+                  "type": "rect",
+                  "x": 52.0,
+                  "y": 56.42857142857143,
+                  "w": 12.0,
+                  "h": 38.57142857142857,
+                  "fill": "none",
+                  "stroke": "#1A705C",
+                  "width": 2
+                },
+                {
+                  "type": "table",
+                  "x": 69,
+                  "y": 5,
+                  "w": 28,
+                  "h": 90,
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "●",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "●",
+                      "●",
+                      "●"
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ]
+                  ],
+                  "merges": [],
+                  "cellColors": {
+                    "0,0": "#C9E2FF",
+                    "0,1": "#C9E2FF",
+                    "0,2": "#C9E2FF",
+                    "0,3": "#C9E2FF",
+                    "1,0": "#C9E2FF",
+                    "1,1": "#C9E2FF",
+                    "1,2": "#C9E2FF",
+                    "1,3": "#C9E2FF",
+                    "2,0": "#C9E2FF",
+                    "2,1": "#C9E2FF",
+                    "2,2": "#C9E2FF",
+                    "2,3": "#C9E2FF",
+                    "3,0": "#C9E2FF",
+                    "3,1": "#C9E2FF",
+                    "3,2": "#C9E2FF",
+                    "3,3": "#C9E2FF",
+                    "4,4": "#ABE6D3",
+                    "4,5": "#ABE6D3",
+                    "4,6": "#ABE6D3",
+                    "5,4": "#ABE6D3",
+                    "5,5": "#ABE6D3",
+                    "5,6": "#ABE6D3",
+                    "6,4": "#ABE6D3",
+                    "6,5": "#ABE6D3",
+                    "6,6": "#ABE6D3"
+                  }
+                },
+                {
+                  "type": "rect",
+                  "x": 69.0,
+                  "y": 5.0,
+                  "w": 16.0,
+                  "h": 51.42857142857143,
+                  "fill": "none",
+                  "stroke": "#275C99",
+                  "width": 2
+                },
+                {
+                  "type": "rect",
+                  "x": 85.0,
+                  "y": 56.42857142857143,
+                  "w": 12.0,
+                  "h": 38.57142857142857,
+                  "fill": "none",
+                  "stroke": "#1A705C",
+                  "width": 2
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "take_photos(2, 6, 2, [1, 4], [4, 1])"
+                ],
+                [
+                  "program",
+                  "return",
+                  "16"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "$(1,4)$ ба $(4,1)$ нүд гол диагоналийн хувьд тэгш хэмтэй. Аль нэгийг нь хамарсан дурын зөв зураг нөгөөг нь мөн хамарна. $(1,1)$-ээс $(4,4)$ хүртэлх хамгийн жижиг квадрат хоёуланг нь багтаана. Энэ ганц зураг $4\\times4=16$ нүд хамарна."
+            },
+            {
+              "type": "diagram",
+              "kind": "graph",
+              "caption": "Жишээ 2. Зүүн талд тэгш хэмтэй хоёр цэг, баруун талд хоёуланг нь хамарсан 16 нүдтэй ганц зураг.",
+              "artboard": {
+                "width": 396,
+                "height": 180,
+                "font": "sans"
+              },
+              "shapesOnly": true,
+              "nodes": [
+                {
+                  "id": "hidden",
+                  "label": "·",
+                  "x": 50,
+                  "y": 50
+                }
+              ],
+              "edges": [],
+              "shapes": [
+                {
+                  "type": "table",
+                  "x": 5,
+                  "y": 6,
+                  "w": 40,
+                  "h": 88,
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "●",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "●",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ]
+                  ],
+                  "merges": []
+                },
+                {
+                  "type": "table",
+                  "x": 55,
+                  "y": 6,
+                  "w": 40,
+                  "h": 88,
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "●",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "●",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "",
+                      "",
+                      "",
+                      "",
+                      "",
+                      ""
+                    ]
+                  ],
+                  "merges": [],
+                  "cellColors": {
+                    "1,1": "#C9E2FF",
+                    "1,2": "#C9E2FF",
+                    "1,3": "#C9E2FF",
+                    "1,4": "#C9E2FF",
+                    "2,1": "#C9E2FF",
+                    "2,2": "#C9E2FF",
+                    "2,3": "#C9E2FF",
+                    "2,4": "#C9E2FF",
+                    "3,1": "#C9E2FF",
+                    "3,2": "#C9E2FF",
+                    "3,3": "#C9E2FF",
+                    "3,4": "#C9E2FF",
+                    "4,1": "#C9E2FF",
+                    "4,2": "#C9E2FF",
+                    "4,3": "#C9E2FF",
+                    "4,4": "#C9E2FF"
+                  }
+                },
+                {
+                  "type": "rect",
+                  "x": 61.666666666666664,
+                  "y": 20.666666666666664,
+                  "w": 26.666666666666668,
+                  "h": 58.666666666666664,
+                  "fill": "none",
+                  "stroke": "#275C99",
+                  "width": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Локал жишээ шалгагч",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Шалгагч эхний мөрөөс $n$, $m$, $k$ бүхэл тоонуудыг, дараагийн $n$ мөр тус бүрээс $r_i$ ба $c_i$-г ($i=0,\\dots,n-1$) уншина. Функцийн буцаасан 64 битийн бүхэл тоог хэвлэнэ. Эдгээр нь локал шалгагчийн жишээ; шийдэлдээ оролт унших, гаралт хэвлэх код бичих шаардлагагүй."
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "5 7 2\n0 3\n4 4\n4 6\n4 5\n4 6\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "25\n"
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "2 6 2\n1 4\n4 1\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "16\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зохиогч: Chethiya Abeysinghe. IOI 2016-ийн бодлогуудыг CC BY лицензээр нийтэлсэн. Erdene Club албан ёсны англи, монгол эхийг найруулж, жишээний торыг засварлаж болох диаграммаар дахин дүрслэв."
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Aliens",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "A satellite has detected signs of an alien civilization on a faraway planet. A low-resolution photo of a square area contains $n$ marked points of interest. We now need high-resolution photos that cover all of those points."
+                },
+                {
+                  "type": "p",
+                  "text": "The square area is divided into an $m\\times m$ grid of unit cells. Rows are numbered from top to bottom and columns from left to right, both starting at $0$. Cell $(s,t)$ is in row $s$ and column $t$. Point $i$ is in cell $(r_i,c_i)$, for $0\\le i<n$. Multiple points may lie in the same cell."
+                },
+                {
+                  "type": "p",
+                  "text": "The satellite passes over the main diagonal, from the top-left corner of the grid to the bottom-right. A photo must cover a square whose two opposite corners lie on that diagonal. Every grid cell must be wholly covered by the square or wholly outside it."
+                },
+                {
+                  "type": "p",
+                  "text": "The satellite can take at most $k$ photos. It transmits every covered cell, whether or not that cell contains a point. A cell covered by several photos is transmitted only once. Cover all points while minimizing the number of distinct cells transmitted."
+                }
+              ]
+            },
+            {
+              "title": "Function to implement",
+              "blocks": [
+                {
+                  "type": "code",
+                  "language": "cpp",
+                  "text": "long long take_photos(int n, int m, int k, std::vector<int> r, std::vector<int> c);"
+                },
+                {
+                  "type": "p",
+                  "text": "$n$ is the number of marked points, $m$ is the grid side length in cells, and $k$ is the photo limit. The arrays $r$ and $c$ each have length $n$, and point $i$ has coordinates $(r[i],c[i])$. The C template passes both arrays as pointers."
+                }
+              ]
+            },
+            {
+              "title": "Return value",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Return the minimum number of distinct cells covered by at most $k$ photos that together contain all marked points. The return type is a signed 64-bit integer."
+                },
+                {
+                  "type": "code",
+                  "language": "c",
+                  "text": "long long take_photos(int n, int m, int k, int* r, int* c);"
+                }
+              ]
+            },
+            {
+              "title": "Constraints and subtasks",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "In every subtask, $1 \\le k \\le n$ and $0 \\le r_i,c_i < m$ for $0\\le i<n$."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Subtask",
+                    "Points",
+                    "Limits"
+                  ],
+                  "rows": [
+                    [
+                      "1",
+                      "4",
+                      "$1 \\le n \\le 50,\\ 1 \\le m \\le 100,\\ k=n$"
+                    ],
+                    [
+                      "2",
+                      "12",
+                      "$1 \\le n \\le 500,\\ 1 \\le m \\le 1000,\\ r_i=c_i\\ (0 \\le i<n)$"
+                    ],
+                    [
+                      "3",
+                      "9",
+                      "$1 \\le n \\le 500,\\ 1 \\le m \\le 1000$"
+                    ],
+                    [
+                      "4",
+                      "16",
+                      "$1 \\le n \\le 4000,\\ 1 \\le m \\le 10^6$"
+                    ],
+                    [
+                      "5",
+                      "19",
+                      "$1 \\le n \\le 50000,\\ 1 \\le m \\le 10^6,\\ 1 \\le k \\le 100$"
+                    ],
+                    [
+                      "6",
+                      "40",
+                      "$1 \\le n \\le 100000,\\ 1 \\le m \\le 10^6$"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Examples: function calls",
+              "blocks": [
+                {
+                  "type": "table",
+                  "headers": [
+                    "Actor",
+                    "Action",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "take_photos(5, 7, 2, [0, 4, 4, 4, 4], [3, 4, 6, 5, 6])"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "25"
+                    ]
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "The $7\\times7$ grid has five points in four cells: $(0,3)$, $(4,4)$, $(4,5)$, and $(4,6)$. Photographing $(4,6)$ once covers both points there. A $6\\times6$ square spanning $(0,0)$ through $(5,5)$ and a $3\\times3$ square spanning $(4,4)$ through $(6,6)$ cover all points. Four cells overlap, so this choice covers $36+9-4=41$ distinct cells."
+                },
+                {
+                  "type": "p",
+                  "text": "An optimal pair instead uses the $4\\times4$ square spanning $(0,0)$ through $(3,3)$ and the $3\\times3$ square spanning $(4,4)$ through $(6,6)$. These squares do not overlap, so they cover only $16+9=25$ cells."
+                },
+                {
+                  "type": "diagram",
+                  "kind": "graph",
+                  "caption": "Example 1. Left: original grid. Middle: 41 covered cells. Right: optimal coverage of 25 cells. Dots mark cells containing points; shaded cells are photographed. Purple cells belong to both photos.",
+                  "artboard": {
+                    "width": 550,
+                    "height": 171,
+                    "font": "sans"
+                  },
+                  "shapesOnly": true,
+                  "nodes": [
+                    {
+                      "id": "hidden",
+                      "label": "·",
+                      "x": 50,
+                      "y": 50
+                    }
+                  ],
+                  "edges": [],
+                  "shapes": [
+                    {
+                      "type": "table",
+                      "x": 3,
+                      "y": 5,
+                      "w": 28,
+                      "h": 90,
+                      "rows": [
+                        [
+                          "",
+                          "",
+                          "",
+                          "●",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "●",
+                          "●",
+                          "●"
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ]
+                      ],
+                      "merges": []
+                    },
+                    {
+                      "type": "table",
+                      "x": 36,
+                      "y": 5,
+                      "w": 28,
+                      "h": 90,
+                      "rows": [
+                        [
+                          "",
+                          "",
+                          "",
+                          "●",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "●",
+                          "●",
+                          "●"
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ]
+                      ],
+                      "merges": [],
+                      "cellColors": {
+                        "0,0": "#C9E2FF",
+                        "0,1": "#C9E2FF",
+                        "0,2": "#C9E2FF",
+                        "0,3": "#C9E2FF",
+                        "0,4": "#C9E2FF",
+                        "0,5": "#C9E2FF",
+                        "1,0": "#C9E2FF",
+                        "1,1": "#C9E2FF",
+                        "1,2": "#C9E2FF",
+                        "1,3": "#C9E2FF",
+                        "1,4": "#C9E2FF",
+                        "1,5": "#C9E2FF",
+                        "2,0": "#C9E2FF",
+                        "2,1": "#C9E2FF",
+                        "2,2": "#C9E2FF",
+                        "2,3": "#C9E2FF",
+                        "2,4": "#C9E2FF",
+                        "2,5": "#C9E2FF",
+                        "3,0": "#C9E2FF",
+                        "3,1": "#C9E2FF",
+                        "3,2": "#C9E2FF",
+                        "3,3": "#C9E2FF",
+                        "3,4": "#C9E2FF",
+                        "3,5": "#C9E2FF",
+                        "4,0": "#C9E2FF",
+                        "4,1": "#C9E2FF",
+                        "4,2": "#C9E2FF",
+                        "4,3": "#C9E2FF",
+                        "4,4": "#BEAED9",
+                        "4,5": "#BEAED9",
+                        "4,6": "#ABE6D3",
+                        "5,0": "#C9E2FF",
+                        "5,1": "#C9E2FF",
+                        "5,2": "#C9E2FF",
+                        "5,3": "#C9E2FF",
+                        "5,4": "#BEAED9",
+                        "5,5": "#BEAED9",
+                        "5,6": "#ABE6D3",
+                        "6,4": "#ABE6D3",
+                        "6,5": "#ABE6D3",
+                        "6,6": "#ABE6D3"
+                      }
+                    },
+                    {
+                      "type": "rect",
+                      "x": 36.0,
+                      "y": 5.0,
+                      "w": 24.0,
+                      "h": 77.14285714285714,
+                      "fill": "none",
+                      "stroke": "#275C99",
+                      "width": 2
+                    },
+                    {
+                      "type": "rect",
+                      "x": 52.0,
+                      "y": 56.42857142857143,
+                      "w": 12.0,
+                      "h": 38.57142857142857,
+                      "fill": "none",
+                      "stroke": "#1A705C",
+                      "width": 2
+                    },
+                    {
+                      "type": "table",
+                      "x": 69,
+                      "y": 5,
+                      "w": 28,
+                      "h": 90,
+                      "rows": [
+                        [
+                          "",
+                          "",
+                          "",
+                          "●",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "●",
+                          "●",
+                          "●"
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ]
+                      ],
+                      "merges": [],
+                      "cellColors": {
+                        "0,0": "#C9E2FF",
+                        "0,1": "#C9E2FF",
+                        "0,2": "#C9E2FF",
+                        "0,3": "#C9E2FF",
+                        "1,0": "#C9E2FF",
+                        "1,1": "#C9E2FF",
+                        "1,2": "#C9E2FF",
+                        "1,3": "#C9E2FF",
+                        "2,0": "#C9E2FF",
+                        "2,1": "#C9E2FF",
+                        "2,2": "#C9E2FF",
+                        "2,3": "#C9E2FF",
+                        "3,0": "#C9E2FF",
+                        "3,1": "#C9E2FF",
+                        "3,2": "#C9E2FF",
+                        "3,3": "#C9E2FF",
+                        "4,4": "#ABE6D3",
+                        "4,5": "#ABE6D3",
+                        "4,6": "#ABE6D3",
+                        "5,4": "#ABE6D3",
+                        "5,5": "#ABE6D3",
+                        "5,6": "#ABE6D3",
+                        "6,4": "#ABE6D3",
+                        "6,5": "#ABE6D3",
+                        "6,6": "#ABE6D3"
+                      }
+                    },
+                    {
+                      "type": "rect",
+                      "x": 69.0,
+                      "y": 5.0,
+                      "w": 16.0,
+                      "h": 51.42857142857143,
+                      "fill": "none",
+                      "stroke": "#275C99",
+                      "width": 2
+                    },
+                    {
+                      "type": "rect",
+                      "x": 85.0,
+                      "y": 56.42857142857143,
+                      "w": 12.0,
+                      "h": 38.57142857142857,
+                      "fill": "none",
+                      "stroke": "#1A705C",
+                      "width": 2
+                    }
+                  ]
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Actor",
+                    "Action",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "take_photos(2, 6, 2, [1, 4], [4, 1])"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "16"
+                    ]
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "Cells $(1,4)$ and $(4,1)$ are mirror images across the main diagonal. A valid photo containing either cell must contain both. The smallest such square spans $(1,1)$ through $(4,4)$, so one photo of $4\\times4=16$ cells is sufficient."
+                },
+                {
+                  "type": "diagram",
+                  "kind": "graph",
+                  "caption": "Example 2. Left: two symmetric points. Right: one photo covering both points and 16 cells.",
+                  "artboard": {
+                    "width": 396,
+                    "height": 180,
+                    "font": "sans"
+                  },
+                  "shapesOnly": true,
+                  "nodes": [
+                    {
+                      "id": "hidden",
+                      "label": "·",
+                      "x": 50,
+                      "y": 50
+                    }
+                  ],
+                  "edges": [],
+                  "shapes": [
+                    {
+                      "type": "table",
+                      "x": 5,
+                      "y": 6,
+                      "w": 40,
+                      "h": 88,
+                      "rows": [
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "●",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "●",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ]
+                      ],
+                      "merges": []
+                    },
+                    {
+                      "type": "table",
+                      "x": 55,
+                      "y": 6,
+                      "w": 40,
+                      "h": 88,
+                      "rows": [
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "●",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "●",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "",
+                          "",
+                          "",
+                          "",
+                          "",
+                          ""
+                        ]
+                      ],
+                      "merges": [],
+                      "cellColors": {
+                        "1,1": "#C9E2FF",
+                        "1,2": "#C9E2FF",
+                        "1,3": "#C9E2FF",
+                        "1,4": "#C9E2FF",
+                        "2,1": "#C9E2FF",
+                        "2,2": "#C9E2FF",
+                        "2,3": "#C9E2FF",
+                        "2,4": "#C9E2FF",
+                        "3,1": "#C9E2FF",
+                        "3,2": "#C9E2FF",
+                        "3,3": "#C9E2FF",
+                        "3,4": "#C9E2FF",
+                        "4,1": "#C9E2FF",
+                        "4,2": "#C9E2FF",
+                        "4,3": "#C9E2FF",
+                        "4,4": "#C9E2FF"
+                      }
+                    },
+                    {
+                      "type": "rect",
+                      "x": 61.666666666666664,
+                      "y": 20.666666666666664,
+                      "w": 26.666666666666668,
+                      "h": 58.666666666666664,
+                      "fill": "none",
+                      "stroke": "#275C99",
+                      "width": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Local sample grader",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The sample grader reads integers $n$, $m$, and $k$ on the first line, then $r_i$ and $c_i$ on each of the next $n$ lines ($i=0,\\dots,n-1$). It prints the 64-bit integer returned by the function. These are examples for the local grader; the submitted function should not read input or print output."
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "5 7 2\n0 3\n4 4\n4 6\n4 5\n4 6\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "25\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "2 6 2\n1 4\n4 1\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "16\n"
+                }
+              ]
+            },
+            {
+              "title": "Sources and license",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Author: Chethiya Abeysinghe. The IOI 2016 tasks are published under CC BY. Erdene Club adapted the official English and Mongolian statements and redrew the example grids as editable diagrams."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://ioi.te.lv/locations/ioi16/contest/day2/aliens.pdf",
+      "sourceSha256": "9e519af7665834a89372957032f78912280521438e7149a7ff6fac3968f7c879",
+      "sourceMnUrl": "https://ioi.te.lv/locations/ioi16/contest/day2/aliens/aliens-MNG.pdf",
+      "sourceMnSha256": "3cb938227c75e935d1f0285abfb4af107af53f3b422af8c5bb0ba3745c3eea50",
+      "sourceAuthor": "Chethiya Abeysinghe",
+      "sourceAuthorReference": "https://ioinformatics.org/files/ioi2016solutions.pdf#page=14",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://ioi.te.lv/locations/ioi16/contest/",
+      "licenseLabel": "CC BY",
+      "judgeUrl": "https://oj.uz/problem/view/IOI16_aliens",
+      "testingToolUrl": "https://static.oj.uz/problem/7594ab8e9726269b35f9b2568e07f76f/attachment/42bdc34204b48eb67cc8b0078a8ef64507ab0bc2989e5c0b897e94989a8554bd/grader.zip",
+      "testingToolSha256": "940fb149b1dc28490b25d9ea2e261139cc07d3781230859aedeef7635ac5ec11",
+      "fixtureMembers": {
+        "examples/01": "fd5ece0d47d65cd103d6b3b9cc6042ed651403660d52080c6971e6459adc4284",
+        "examples/01.a": "64aeb9975f234becd55bb4635e6e2f2da7a6b7bf0a896f0c07763bdfbfb31420",
+        "examples/02": "ff5cdf019b1fdd6ed4d2192544c0a3ab12d4dff4ec48265b3025e7adfc669801",
+        "examples/02.a": "e6c21e8d260fe71882debdb339d2402a2ca7648529bc2303f48649bce0380017"
+      },
+      "toolMembers": {
+        "cpp/aliens.h": "beb4c8b71d51dcf618d258d2b03909706605ba9623bcfdf2bb961cee766df7c2",
+        "c/aliens_c.h": "ce7585c187370aa1151785bd12429f5174e7742c11cb7c75e33325e7362cb335",
+        "cpp/grader.cpp": "464df9fd6d94dcb1c0598a7f0277ca6658720776b4c7ee2a80b32e0cd21e97a7",
+        "c/grader.c": "60800bc3d95c0866859e6d05fb389a02f2527891ef803f95cce0622ec233c074"
+      },
+      "reviewedAt": "2026-12-01",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      }
+    }
+  },
+  "task-848": {
+    "statement": {
+      "id": "statement-ioi16-paint",
+      "levelKey": "advanced",
+      "order": 1,
+      "category": "Problem statement",
+      "exampleMode": "grader-api-v1",
+      "title": "Тоогоор будах",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зүүнээс баруун тийш $0$-ээс $n-1$ хүртэл дугаарласан $n$ нүдтэй нэг мөр өгөгдөнө. Нүд бүрийг хар эсвэл цагаанаар будна. Зарим нүдний өнгө урьдчилан тогтоогдсон."
+            },
+            {
+              "type": "p",
+              "text": "$c=[c_0,\\ldots,c_{k-1}]$ дарааллын $k$ эерэг бүхэл тоо нь хар нүдний бүлгүүдийн уртыг заана. Мөрөнд яг $k$ бүлэг байх ба зүүнээсээ $i$-р бүлэг дараалсан $c_i$ хар нүднээс тогтоно. Зэргэлдээ хоёр бүлгийг дор хаяж нэг цагаан нүд тусгаарлана."
+            },
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "$n=10$, $c=[3,4]$ бол ",
+                  "marks": []
+                },
+                {
+                  "text": "_XXX__XXXX",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": " зөв будалт. ",
+                  "marks": []
+                },
+                {
+                  "text": "XXXX_XXX__",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": " нь бүлгийн уртуудыг урвуу дарааллаар авсан тул буруу. ",
+                  "marks": []
+                },
+                {
+                  "text": "__XXXXXXX_",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": " нь хоёр тусдаа бүлгийн оронд нэг урт бүлэгтэй тул мөн буруу.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Өгөгдсөн өнгө болон бүлгийн уртуудыг зөрчөөгүй будалтыг зөв шийдэл гэнэ. Дор хаяж нэг зөв шийдэл бий. Нүд бүрийн өнгө бүх зөв шийдэлд ижил эсэхийг тогтоо."
+            }
+          ]
+        },
+        {
+          "title": "Хэрэгжүүлэх функц",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "cpp",
+              "text": "std::string solve_puzzle(std::string s, std::vector<int> c);"
+            },
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "$n$ урттай $s$ тэмдэгт мөрийн $i$-р тэмдэгт ",
+                  "marks": []
+                },
+                {
+                  "text": "X",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": " бол нүд заавал хар, ",
+                  "marks": []
+                },
+                {
+                  "text": "_",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": " бол заавал цагаан, ",
+                  "marks": []
+                },
+                {
+                  "text": ".",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": " бол өнгө нь урьдчилан тогтоогдоогүй. $c$ массив $k$ ширхэг бүлгийн уртыг агуулна.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Буцаах утга",
+          "blocks": [
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "$n$ урттай хариуны $i$-р тэмдэгт: бүх зөв шийдэлд $i$-р нүд хар бол ",
+                  "marks": []
+                },
+                {
+                  "text": "X",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": ", бүх зөв шийдэлд цагаан бол ",
+                  "marks": []
+                },
+                {
+                  "text": "_",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": ", хар ба цагаан байх боломж хоёулаа бий бол ",
+                  "marks": []
+                },
+                {
+                  "text": "?",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": ".",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "C хэлэнд $n$ ба $k$-ийг тусад нь дамжуулна. Функц тэмдэгт мөр буцаахын оронд хариуны $n$ тэмдэгтийг өгөгдсөн буферт бичнэ."
+            },
+            {
+              "type": "code",
+              "language": "c",
+              "text": "void solve_puzzle(int n, char* s, int k, int* c, char* result);"
+            },
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Тэмдэгтүүдийн ASCII код: ",
+                  "marks": []
+                },
+                {
+                  "text": "X",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": " = 88, ",
+                  "marks": []
+                },
+                {
+                  "text": "_",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": " = 95, ",
+                  "marks": []
+                },
+                {
+                  "text": ".",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": " = 46, ",
+                  "marks": []
+                },
+                {
+                  "text": "?",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": " = 63.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт ба дэд бодлогууд",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Бүх дэд бодлогод $1\\le k\\le n$. $0\\le i<k$ бүрд $1\\le c_i\\le n$."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Дэд бодлого",
+                "Оноо",
+                "Нөхцөл",
+                "Зөвшөөрсөн оролтын тэмдэгтүүд"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "7",
+                  "$n \\le 20$, $k=1$",
+                  "."
+                ],
+                [
+                  "2",
+                  "3",
+                  "$n \\le 20$",
+                  "."
+                ],
+                [
+                  "3",
+                  "22",
+                  "$n \\le 100$",
+                  "."
+                ],
+                [
+                  "4",
+                  "27",
+                  "$n \\le 100$",
+                  "., _"
+                ],
+                [
+                  "5",
+                  "21",
+                  "$n \\le 100$",
+                  "Бүгд"
+                ],
+                [
+                  "6",
+                  "10",
+                  "$n \\le 5000$, $k \\le 100$",
+                  "Бүгд"
+                ],
+                [
+                  "7",
+                  "10",
+                  "$n \\le 200000$, $k \\le 100$",
+                  "Бүгд"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Жишээ: функцийн дуудлагууд",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Жишээ 1"
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "solve_puzzle(\"..........\", [3, 4])"
+                ],
+                [
+                  "program",
+                  "return",
+                  "\"??X???XX??\""
+                ]
+              ]
+            },
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Зөв зургаан будалт нь ",
+                  "marks": []
+                },
+                {
+                  "text": "XXX_XXXX__",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": ", ",
+                  "marks": []
+                },
+                {
+                  "text": "XXX__XXXX_",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": ", ",
+                  "marks": []
+                },
+                {
+                  "text": "XXX___XXXX",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": ", ",
+                  "marks": []
+                },
+                {
+                  "text": "_XXX_XXXX_",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": ", ",
+                  "marks": []
+                },
+                {
+                  "text": "_XXX__XXXX",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": ", ",
+                  "marks": []
+                },
+                {
+                  "text": "__XXX_XXXX",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": ". Бүх будалтад 2, 6, 7-р нүд хар. Бусад нүдний өнгө шийдэл бүрд ижил биш.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Жишээ 2"
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "solve_puzzle(\"........\", [3, 4])"
+                ],
+                [
+                  "program",
+                  "return",
+                  "\"XXX_XXXX\""
+                ]
+              ]
+            },
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Хар хоёр бүлгийн нийт урт 7. Тэдгээрийн дунд нэг цагаан нүд шаардагдах тул найман нүдийг будах цорын ганц арга бий.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Жишээ 3"
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "solve_puzzle(\"..._._....\", [3])"
+                ],
+                [
+                  "program",
+                  "return",
+                  "\"???___????\""
+                ]
+              ]
+            },
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "3 ба 5-р нүд цагаан. Тэдгээрийн дундах 4-р нүдийг хар болговол шаардлагатай гурван нүдтэй хар бүлэгт багтахгүй. Тиймээс 4-р нүд мөн цагаан.",
+                  "marks": []
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Жишээ 4"
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "solve_puzzle(\".X........\", [3])"
+                ],
+                [
+                  "program",
+                  "return",
+                  "\"?XX?______\""
+                ]
+              ]
+            },
+            {
+              "type": "rich",
+              "content": [
+                {
+                  "text": "Зөв хоёр будалт нь ",
+                  "marks": []
+                },
+                {
+                  "text": "XXX_______",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": ", ",
+                  "marks": []
+                },
+                {
+                  "text": "_XXX______",
+                  "marks": [
+                    "code"
+                  ]
+                },
+                {
+                  "text": ". 1 ба 2-р нүд хоёуланд нь хар, 4-өөс 9-р нүд хоёуланд нь цагаан.",
+                  "marks": []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Локал жишээ шалгагч",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрөнд $s$ тэмдэгт мөр өгнө. Хоёр дахь мөрөнд $k$, түүний араас $k$ ширхэг $c_0,\\ldots,c_{k-1}$ утга өгнө. Жишээ шалгагч хариуг нэг мөрөнд хэвлэнэ."
+            },
+            {
+              "type": "p",
+              "text": "Жишээ 1"
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "..........\n2 3 4\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "??X???XX??\n"
+            },
+            {
+              "type": "p",
+              "text": "Жишээ 2"
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "........\n2 3 4\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "XXX_XXXX\n"
+            },
+            {
+              "type": "p",
+              "text": "Жишээ 3"
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "..._._....\n1 3\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "???___????\n"
+            },
+            {
+              "type": "p",
+              "text": "Жишээ 4"
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": ".X........\n1 3\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "?XX?______\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зохиогч: Michal Forišek. IOI 2016 архивын CC BY лицензтэй англи, монгол нөхцөлийг Erdene Club найруулж, функцийн дуудлагыг хүснэгтээр, локал шалгагчийн жишээг тусад нь үзүүлэв."
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Paint By Numbers",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "You are given a row of $n$ cells, indexed from $0$ through $n-1$ from left to right. Each cell must be colored black or white. Some cells already have a required color."
+                },
+                {
+                  "type": "p",
+                  "text": "The clues $c=[c_0,\\ldots,c_{k-1}]$ give the lengths of the black runs as $k$ positive integers. The row must have exactly $k$ runs: run $i$ from the left consists of $c_i$ consecutive black cells. At least one white cell separates neighboring runs."
+                },
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "For $n=10$ and $c=[3,4]$, ",
+                      "marks": []
+                    },
+                    {
+                      "text": "_XXX__XXXX",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": " is valid. ",
+                      "marks": []
+                    },
+                    {
+                      "text": "XXXX_XXX__",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": " puts the runs in the wrong order, and ",
+                      "marks": []
+                    },
+                    {
+                      "text": "__XXXXXXX_",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": " gives a single run instead of two.",
+                      "marks": []
+                    }
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "A valid solution respects both the clues and the known cell colors. The input guarantees at least one valid solution. Determine whether each cell has the same color in every valid solution."
+                }
+              ]
+            },
+            {
+              "title": "Function to implement",
+              "blocks": [
+                {
+                  "type": "code",
+                  "language": "cpp",
+                  "text": "std::string solve_puzzle(std::string s, std::vector<int> c);"
+                },
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "The string $s$ has length $n$. At index $i$, ",
+                      "marks": []
+                    },
+                    {
+                      "text": "X",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": " means the cell must be black, ",
+                      "marks": []
+                    },
+                    {
+                      "text": "_",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": " means it must be white, and ",
+                      "marks": []
+                    },
+                    {
+                      "text": ".",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": " means its color is not specified. The array $c$ contains the $k$ clue values.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Return value",
+              "blocks": [
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Return a string of length $n$. At index $i$, write ",
+                      "marks": []
+                    },
+                    {
+                      "text": "X",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": " if the cell is black in every valid solution, ",
+                      "marks": []
+                    },
+                    {
+                      "text": "_",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": " if it is white in every valid solution, or ",
+                      "marks": []
+                    },
+                    {
+                      "text": "?",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": " if there is a valid solution of each color for that cell.",
+                      "marks": []
+                    }
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "In C, the function receives $n$ and $k$ explicitly. Write the $n$ answer characters into the supplied buffer instead of returning a string."
+                },
+                {
+                  "type": "code",
+                  "language": "c",
+                  "text": "void solve_puzzle(int n, char* s, int k, int* c, char* result);"
+                },
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Character codes in ASCII: ",
+                      "marks": []
+                    },
+                    {
+                      "text": "X",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": " = 88, ",
+                      "marks": []
+                    },
+                    {
+                      "text": "_",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": " = 95, ",
+                      "marks": []
+                    },
+                    {
+                      "text": ".",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": " = 46, ",
+                      "marks": []
+                    },
+                    {
+                      "text": "?",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": " = 63.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Constraints and subtasks",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "In every subtask, $1\\le k\\le n$ and $1\\le c_i\\le n$ for $0\\le i<k$."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Subtask",
+                    "Points",
+                    "Limits",
+                    "Allowed input characters"
+                  ],
+                  "rows": [
+                    [
+                      "1",
+                      "7",
+                      "$n \\le 20$, $k=1$",
+                      "."
+                    ],
+                    [
+                      "2",
+                      "3",
+                      "$n \\le 20$",
+                      "."
+                    ],
+                    [
+                      "3",
+                      "22",
+                      "$n \\le 100$",
+                      "."
+                    ],
+                    [
+                      "4",
+                      "27",
+                      "$n \\le 100$",
+                      "., _"
+                    ],
+                    [
+                      "5",
+                      "21",
+                      "$n \\le 100$",
+                      "All"
+                    ],
+                    [
+                      "6",
+                      "10",
+                      "$n \\le 5000$, $k \\le 100$",
+                      "All"
+                    ],
+                    [
+                      "7",
+                      "10",
+                      "$n \\le 200000$, $k \\le 100$",
+                      "All"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Examples: function calls",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Example 1"
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Actor",
+                    "Action",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "solve_puzzle(\"..........\", [3, 4])"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "\"??X???XX??\""
+                    ]
+                  ]
+                },
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "The six valid colorings are ",
+                      "marks": []
+                    },
+                    {
+                      "text": "XXX_XXXX__",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": ", ",
+                      "marks": []
+                    },
+                    {
+                      "text": "XXX__XXXX_",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": ", ",
+                      "marks": []
+                    },
+                    {
+                      "text": "XXX___XXXX",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": ", ",
+                      "marks": []
+                    },
+                    {
+                      "text": "_XXX_XXXX_",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": ", ",
+                      "marks": []
+                    },
+                    {
+                      "text": "_XXX__XXXX",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": ", and ",
+                      "marks": []
+                    },
+                    {
+                      "text": "__XXX_XXXX",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": ". Cells 2, 6, and 7 are black in all six. Every other cell can have either color.",
+                      "marks": []
+                    }
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "Example 2"
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Actor",
+                    "Action",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "solve_puzzle(\"........\", [3, 4])"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "\"XXX_XXXX\""
+                    ]
+                  ]
+                },
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "The black runs occupy seven cells and need a white cell between them, leaving exactly one way to color the eight cells.",
+                      "marks": []
+                    }
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "Example 3"
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Actor",
+                    "Action",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "solve_puzzle(\"..._._....\", [3])"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "\"???___????\""
+                    ]
+                  ]
+                },
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "Cells 3 and 5 are white. Coloring the cell between them black would isolate it from any run of three black cells, so cell 4 must also be white.",
+                      "marks": []
+                    }
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "Example 4"
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Actor",
+                    "Action",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "solve_puzzle(\".X........\", [3])"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "\"?XX?______\""
+                    ]
+                  ]
+                },
+                {
+                  "type": "rich",
+                  "content": [
+                    {
+                      "text": "The only two valid colorings are ",
+                      "marks": []
+                    },
+                    {
+                      "text": "XXX_______",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": " and ",
+                      "marks": []
+                    },
+                    {
+                      "text": "_XXX______",
+                      "marks": [
+                        "code"
+                      ]
+                    },
+                    {
+                      "text": ". Cells 1 and 2 are always black, and cells 4 through 9 are always white.",
+                      "marks": []
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Local sample grader",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line contains $s$. The second line contains $k$ followed by $c_0,\\ldots,c_{k-1}$. The sample grader prints the answer on one line."
+                },
+                {
+                  "type": "p",
+                  "text": "Example 1"
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "..........\n2 3 4\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "??X???XX??\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Example 2"
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "........\n2 3 4\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "XXX_XXXX\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Example 3"
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "..._._....\n1 3\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "???___????\n"
+                },
+                {
+                  "type": "p",
+                  "text": "Example 4"
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": ".X........\n1 3\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "?XX?______\n"
+                }
+              ]
+            },
+            {
+              "title": "Sources and license",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Author: Michal Forišek. Erdene Club adapted the English and Mongolian statements from the CC BY IOI 2016 archive and presented the function traces separately from the local grader examples."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://ioi.te.lv/locations/ioi16/contest/day2/paint.pdf",
+      "sourceSha256": "c3f0d37dbb3fbfc46b0db5e5fb0db157e2cf475fd7b6fe555344f1b64df55c2e",
+      "sourceMnUrl": "https://ioi.te.lv/locations/ioi16/contest/day2/paint/paint-MNG.pdf",
+      "sourceMnSha256": "9e124eebfb6778001edb3b4521859bdc41f9ba03e6a04b9a2c6ada0cd49d4318",
+      "sourceAuthor": "Michal Forišek",
+      "sourceAuthorReference": "https://ioinformatics.org/files/ioi2016solutions.pdf#page=8",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://ioi.te.lv/locations/ioi16/contest/",
+      "licenseLabel": "CC BY",
+      "judgeUrl": "https://oj.uz/problem/view/IOI16_paint",
+      "testingToolUrl": "https://static.oj.uz/problem/27498e89185885ce9a91cb5b2504ec1/attachment/8d54f60524f6774dc7c29e62ef921803a56b2ca9876c8ea34dac1413b670bf2c/grader.zip",
+      "testingToolSha256": "7d09f0af937a0de6e3079a33544b4d1292eb77c8919e21c60e46621a9562bb5a",
+      "fixtureMembers": {
+        "examples/01": "d758cd4657357c3172fcc0ceeca8d7075065bd315cf41222fa65bbe7807506a9",
+        "examples/01.a": "0383e03ab4d4edd2cb5f617b5758d8b24e45abca695fe254570265c5fb80bc0b",
+        "examples/02": "15b2d88710050e1cd4d5d4724d92052d9d2b8d5e86de4b0f3790e10dfd6e3898",
+        "examples/02.a": "662628f7b7279035750299a21bd6a36748ca3ff9b2f1ef5a82e4f34b4962d9f2",
+        "examples/03": "be8436c48082686ace95b4eee99f834568d642a46550b1752a2309657ad69146",
+        "examples/03.a": "2455310ef247aa65c443a373626b8910c92572fe36cef08d0361485a71995e7e",
+        "examples/04": "5b7f39f40933187e82aaa13c617279ced8b413c7dcc4a8ea252a0ce156d79b0c",
+        "examples/04.a": "b5c40f063c686ce8328f3ca6a1f9a183ce85ed29e7e01d8c923415afb032f033"
+      },
+      "toolMembers": {
+        "cpp/paint.h": "353b3de7931879e545a76871a41b37134c3907506b85b3313e031c732a55c5f4",
+        "c/paint_c.h": "5f77e5c39ad67f68f48d38c9189d39bcdfa682ae1589954766162c4c5b8b2df8",
+        "cpp/grader.cpp": "b026e8d7c57ba0878bf646b5d3d3f561ab3b1d562cf394f746478fbdb39b1050",
+        "c/grader.c": "997705b650cb24c1e618b1e76082832b1fbe107b62b4942daf2c71cfb039ab1f"
+      },
+      "reviewedAt": "2026-12-01",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      }
+    }
+  }
+}
