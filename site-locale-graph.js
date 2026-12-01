@@ -1,6 +1,13 @@
 // Graph Studio chrome only. Do not translate graph names, IDs, labels, annotations,
 // sample input, SVG text, or tutorial authors' content.
 export const graphLocale = {
+  'Зөвхөн энэ графт Force ашиглана. Оройг давхар товшиж түгжих эсвэл хөвүүлнэ.':'Use Force only on this graph. Double-click a vertex to pin or release it.',
+  'Энэ графын түгжээтэй оройг суллах':'Release pinned vertices in this graph',
+  'Энэ графт Force асаалаа. Зөвхөн өөрийн орой, ирмэг нь байрлалд нөлөөлнө.':'Force enabled for this graph. Only its own vertices and edges influence placement.',
+  'Графын ирмэгүүдийн чиглэл':'Graph edge direction',
+  'Холимог':'Mixed',
+  'Чиглэлгүй граф':'Undirected graph',
+  'Чиглэлтэй граф':'Directed graph',
   'Идэвхтэй хэрэгслийн тохиргоо':'Active tool options',
   'Давхаргын объектыг сонгох':'Select layer objects',
   'Бүгдийг сонгох':'Select all',

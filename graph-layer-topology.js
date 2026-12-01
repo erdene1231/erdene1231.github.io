@@ -63,3 +63,22 @@ export function readGraphLayerEdgeEdits(scope,raw,limit){
  }
  return {weights,additions};
 }
+
+// Direction is already an edge property in every saved and published format.
+// Set explicit overrides only in this topology, never the legacy graph-wide flag.
+const edgeDirection=(graph,i)=>graph.edgeStyles?.[i]?.direction??(graph.directed?'forward':'none');
+export function graphLayerDirection(graph,scope){
+ const directed=scope.edges.filter(({i})=>edgeDirection(graph,i)!=='none').length;
+ return directed===0?'undirected':directed===scope.edges.length?'directed':'mixed';
+}
+export function setGraphLayerDirection(graph,scope,desired){
+ if(!['directed','undirected'].includes(desired))return false;
+ let changed=false;
+ for(const {i} of scope.edges){
+  if((edgeDirection(graph,i)!=='none')===(desired==='directed'))continue;
+  graph.edgeStyles??=[];while(graph.edgeStyles.length<=i)graph.edgeStyles.push({});
+  graph.edgeStyles[i].direction=desired==='directed'?'forward':'none';
+  changed=true;
+ }
+ return changed;
+}

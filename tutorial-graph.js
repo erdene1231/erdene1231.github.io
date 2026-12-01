@@ -2,7 +2,7 @@ import {validateGraphLayers} from './graph-layer-order.js?v=158';
 import {validateGraphGroups} from './graph-groups.js?v=158';
 import {validateConnectors} from './graph-connectors.js?v=158';
 import {nodeBoundary} from './graph-node-geometry.js?v=158';
-import {validateArtboardStyle} from './graph-artboard.js?v=158';
+import {validateArtboardStyle} from './graph-artboard.js?v=161';
 import {validateGraphShapes} from './graph-shapes.js?v=158';
 import {edgeRoutes,edgeModes,edgeTitle} from './graph-edge-routes.js?v=158';
 // Optional structured graph presentation; legacy pair-array edges remain unchanged.
@@ -24,7 +24,7 @@ export function graphControls(root,b,change,validate,repaint) {
  const studio=document.createElement('button');studio.type='button';studio.dataset.openGraphStudio='';studio.textContent='Graph Visualizer Studio';studio.title='Графыг самбар дээр зурж засах';
  const studioError=document.createElement('span');studioError.setAttribute('role','status');root.append(studio,studioError);
  studio.onclick=async()=>{try{
-  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=160');
+  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=161');
   if(!studio.isConnected||studio.disabled)return;
   studioError.textContent='';
   openTutorialGraph(b,next=>{let applied=false;change(()=>{

@@ -229,9 +229,7 @@ html:has(.gs-workspace[data-fullscreen]) {overflow:hidden}
   padding:8px;border:1px solid var(--gs-border-strong);border-radius:9px;background:var(--gs-panel);box-shadow:0 12px 26px var(--gs-shadow)}
 .gs-popover:not([open]) .gs-popover-body {display:none}
 .gs-layout-menu .gs-popover-body {min-width:194px;inset-inline-start:auto;inset-inline-end:0}
-.gs-layout-menu .gs-layout {display:grid;gap:4px;padding:0;color:var(--gs-dim);font-size:12px}
-.gs-layout-menu .gs-layout select {width:100%;max-width:none}
-.gs-layout-menu button,.gs-shape-menu button {text-align:start}
+.gs-shape-menu button {text-align:start}
 .gs-viewbar {gap:8px;padding:6px 10px}
 .gs-viewbar :is(.gs-inspector-toggle,.gs-fullscreen) {border-color:var(--gs-border-strong)}
 .gs-inspector-toggle[aria-expanded=true] {background:var(--gs-hover)}
@@ -297,7 +295,6 @@ html:has(.gs-workspace[data-fullscreen]) {overflow:hidden}
   .gs-workspace[data-fullscreen] .gs-toolbar :is(.gs-group-label,.gs-tool-label) {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .gs-workspace[data-fullscreen] .gs-toolbar :is(.gs-tool-action,.gs-history button) {width:40px;min-width:40px;padding:5px}
   .gs-workspace[data-fullscreen] .gs-toolbar .gs-tool-action .gs-tool-icon {display:block;width:17px;height:17px}
-  .gs-workspace[data-fullscreen] .gs-layout-menu .gs-popover-body {inset-inline-start:auto;inset-inline-end:0}
 }
 
 .gs-canvas[data-mode="connector"],.gs-canvas[data-mode="connector"] :is(.gs-node,.gs-label,.graph-shape,[data-shape]) { cursor: crosshair; }
@@ -563,4 +560,46 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
   .gs-inspector[data-layer-split]:not([hidden]) {height:clamp(255px,55dvh,470px);min-height:0}
   .gs-inspector[data-layer-split]:not([hidden]) {grid-template-rows:var(--gs-layer-height) 12px minmax(0,1fr)}
   .gs-inspector:not([data-layer-split]):not([hidden]) {grid-template-rows:minmax(0,auto) 12px minmax(90px,1fr)}
+}
+
+/* Drag the Layers grip onto the highlighted docking side. On narrow
+   workspaces the remembered preference falls back to the original stack. */
+.gs-inspector {position:relative}
+.gs-dock-targets[hidden],.gs-pane-splitter[hidden],.gs-layer-dock-handle[hidden] {display:none}
+.gs-layer-dock-bar {position:sticky;top:0;height:0;z-index:1}
+.gs-workspace button.gs-layer-dock-handle {
+  display:grid;place-items:center;position:absolute;inset-block-start:4px;inset-inline-end:18px;
+  width:23px;min-height:23px;padding:0;cursor:grab;touch-action:none;color:var(--gs-dim);
+}
+.gs-workspace button.gs-layer-dock-handle[hidden] {display:none}
+.gs-main:has(.gs-inspector[data-layer-dock]:not([data-layer-dock=top],[hidden])) {
+  grid-template-columns:minmax(0,1fr) clamp(440px,47%,590px);
+}
+.gs-inspector[data-layer-dock]:not([data-layer-dock=top],[hidden]) {
+  grid-template-rows:minmax(0,1fr);
+  grid-template-columns:minmax(174px,2fr) minmax(0,3fr);
+}
+.gs-inspector[data-layer-dock=right]:not([hidden]) {
+  grid-template-columns:minmax(0,3fr) minmax(174px,2fr);
+}
+.gs-inspector:is([data-layer-dock=left],[data-layer-dock=right]) .gs-layers-window {grid-area:1/1;max-height:none}
+.gs-inspector:is([data-layer-dock=left],[data-layer-dock=right]) .gs-properties-window {grid-area:1/2;border-left:1px solid var(--gs-line)}
+.gs-inspector[data-layer-dock=right] .gs-layers-window {grid-area:1/2;border-left:1px solid var(--gs-line)}
+.gs-inspector[data-layer-dock=right] .gs-properties-window {grid-area:1/1;border-left:0}
+.gs-inspector[data-layer-dock]:not([data-layer-dock=top]) .gs-layer-list {max-height:none}
+.gs-dock-targets:not([hidden]) {
+  position:absolute;inset:0;z-index:5;padding:6px;display:grid;gap:5px;
+  grid-template: minmax(32px, 13%) 1fr / 1fr 1fr;cursor:grabbing;
+}
+.gs-dock-targets span {
+  display:grid;place-items:center;text-align:center;padding:4px;font-size:12px;
+  color:var(--gs-ink);background:var(--gs-panel);border:1px dashed var(--gs-border-strong);border-radius:6px;opacity:.94;
+}
+.gs-dock-targets [data-dock-target=top] {grid-area:1/1/2/3}
+.gs-dock-targets [data-dock-target=left] {grid-area:2/1}
+.gs-dock-targets [data-dock-target=right] {grid-area:2/2}
+.gs-dock-targets[data-preview=top] [data-dock-target=top],
+.gs-dock-targets[data-preview=left] [data-dock-target=left],
+.gs-dock-targets[data-preview=right] [data-dock-target=right] {
+  border-style:solid;background:var(--gs-accent);color:var(--gs-accent-ink)
 }

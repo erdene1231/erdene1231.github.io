@@ -1,4 +1,4 @@
-import {validateArtboardStyle} from './graph-artboard.js?v=158';
+import {validateArtboardStyle} from './graph-artboard.js?v=161';
 
 import {canvasGeometrySpan,defaultCanvasBoard,validCanvasHeight,MIN_CANVAS_HEIGHT,MAX_CANVAS_HEIGHT} from './graph-height.js?v=158';
 function text(tag,cls,value){
