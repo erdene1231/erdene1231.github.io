@@ -1,5 +1,5 @@
 import {writeGraphPayload} from './graph-write-protocol.js?v=156';
-import {validateTutorial} from './tutorial-model.js?v=165';
+import {validateTutorial} from './tutorial-model.js?v=166';
 import {validateRelations} from './learning-model.js?v=146';
 import {siteLanguage} from './site-i18n.js?v=165';
 import {nativeTablePublicationGuidance,NATIVE_TABLE_PUBLICATION_HELD} from './tutorial-native-table-guidance.js?v=155';

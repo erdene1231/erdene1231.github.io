@@ -8,15 +8,17 @@ export function installStudioSizeSliders(properties){
   for(const number of properties.querySelectorAll('input[type=number][min][max]')){
    if(known.has(number))continue;
    known.add(number);
+   const forceLength=number.hasAttribute('data-force-edge-length');
    const label=number.closest('label')??number.parentElement;
    const title=number.getAttribute('aria-label')||[...label.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
-   if(!title||!isSizing.test(title))continue;
+   if(!title||!forceLength&&!isSizing.test(title))continue;
    const range=document.createElement('input');range.type='range';range.className='gs-size-slider';range.dataset.sizeSlider='';
+   if(forceLength)range.dataset.forceEdgeLengthSlider='';
    range.setAttribute('aria-label',title+' · хэмжээний гулсуур');
    function sync(){
     const min=Number(number.min),max=Number(number.max);
     range.disabled=number.disabled||number.readOnly||!Number.isFinite(min)||!Number.isFinite(max)||max<=min;
-    range.min=String(min);range.max=String(max);range.step=number.step&&number.step!=='any'?number.step:'any';
+    range.min=String(min);range.max=String(max);range.step=forceLength?'1':number.step&&number.step!=='any'?number.step:'any';
     const value=number.value!==''?number.valueAsNumber:Number(number.placeholder);
     range.value=Number.isFinite(value)?String(value):range.value===''?String(min):String((min+max)/2);
    }
@@ -26,9 +28,15 @@ export function installStudioSizeSliders(properties){
    range.addEventListener('input',()=>{number.value=range.value;});
    range.addEventListener('change',()=>{
     if(!number.isConnected)return;
+    const focused=forceLength&&document.activeElement===range;
     number.value=range.value;
     number.dispatchEvent(new Event('input',{bubbles:true}));
     if(number.isConnected)number.dispatchEvent(new Event('change',{bubbles:true}));
+    if(focused&&!range.isConnected){
+     // A Force commit rebuilds Properties. Keep arrow-key focus on the new
+     // slider rather than sending the next step to the canvas or number box.
+     present();properties.querySelector('[data-force-edge-length-slider]')?.focus({preventScroll:true});
+    }
    });
    label.after(range);
   }
