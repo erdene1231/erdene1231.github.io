@@ -1,4 +1,4 @@
-import {graphLayerPlan,layerKey} from './graph-layer-order.js?v=164';
+import {graphLayerPlan,layerKey} from './graph-layer-order.js?v=165';
 
 const propertyList=['form','size','height','radius','color','fill','stroke','strokeWidth','textColor','labelSize','annotationColor','annotationSize','annotationDx','annotationDy'];
 export const inheritedVertexStyle=n=>n?Object.fromEntries(propertyList.filter(key=>Object.hasOwn(n,key)).map(k=>[k,n[k]])):{};
@@ -13,7 +13,7 @@ export function graphLayerTopology(g,ref){
  const edges=g.edges.flatMap(([u,v],i)=>ids.has(u)&&ids.has(v)?[{u,v,i,label:g.edgeStyles?.[i]?.label}]:[]);
  const numbers=new Map(nodes.map((n,i)=>[n.id,String(base+i)]));
  const words=(n,label)=>n.annotation??(numericVertexLabel(n.label)?undefined:n.label);
- return {ref,nodes,ids,base,edges,numbers,
+ return {ref,nodes,ids,base,edges,numbers,forceLength:ref[0]==='layer'?g.layers[ref[1]]?.forceLength:undefined,
   nodeText:nodes.map(n=>[numbers.get(n.id),words(n)].filter(x=>x!==undefined&&x!=='').join(' ')).join('\n'),
   edgeText:edges.map(({u,v,label})=>[numbers.get(u),numbers.get(v),label].filter(x=>x!==undefined&&x!=='').join(' ')).join('\n')};
 }

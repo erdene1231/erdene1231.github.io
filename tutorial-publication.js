@@ -1,7 +1,7 @@
 import {writeGraphPayload} from './graph-write-protocol.js?v=156';
-import {validateTutorial} from './tutorial-model.js?v=164';
+import {validateTutorial} from './tutorial-model.js?v=165';
 import {validateRelations} from './learning-model.js?v=146';
-import {siteLanguage} from './site-i18n.js?v=164';
+import {siteLanguage} from './site-i18n.js?v=165';
 import {nativeTablePublicationGuidance,NATIVE_TABLE_PUBLICATION_HELD} from './tutorial-native-table-guidance.js?v=155';
 export function publicationBody(draft,topics,problems){
  const body=structuredClone(draft);

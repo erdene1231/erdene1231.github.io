@@ -1,6 +1,13 @@
 // Graph Studio chrome only. Do not translate graph names, IDs, labels, annotations,
 // sample input, SVG text, or tutorial authors' content.
 export const graphLocale = {
+  'Force ирмэгийн зорилтот урт (нэгж)':'Force target edge length (units)',
+  'Автомат':'Auto',
+  'Одоо байгаа файл дээр хадгалах':'Save to existing file',
+  'Сонгосон файлын агуулгыг одоогийн самбараар солино. Файлын нэр хэвээр үлдэнэ.':'Replace the selected file’s contents with the current canvas. Its name stays the same.',
+  'Дарж бичих файл':'File to overwrite',
+  'Дарж хадгалах':'Overwrite file',
+  'Таны санд граф алга.':'No graphs are saved in your library.',
   'Давхаргыг чирж эрэмбэлнэ. Нэрийг давхар товшиж солино.':'Drag layers to reorder. Double-click a name to rename it.',
   'Чирж эрэмбэлнэ. Давхар товшиж нэр солино.':'Drag to reorder. Double-click to rename.',
   'Бүлгийн нэр':'Group name',

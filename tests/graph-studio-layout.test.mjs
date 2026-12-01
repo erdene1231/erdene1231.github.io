@@ -242,3 +242,17 @@ test('a layer force run ignores coincident vertices and edges belonging to other
   assert.deepEqual(one.settledTarget(),two.settledTarget());
   assert.deepEqual(extra,before);
 });
+
+test('a custom target is expressed in units of the artboard width, not viewport pixels',()=>{
+ const model=fixture([[25,50],[75,50]],[[1,2]]);
+ const scope={nodes:model.nodes,edges:[{u:'1',v:'2'}]};
+ const run=(forceLength,width)=>{
+  const sim=createLayerForceLayout(model,{...scope,forceLength},width,width*.75,{geometric:false});
+  for(let i=0;i<165;i++)sim.step();
+  const [a,b]=sim.read();return Math.hypot(b.x-a.x,(b.y-a.y)*.75);
+ };
+ for(const width of [420,850]){
+  const a=run(24,width),b=run(57,width);
+  assert(Math.abs(a-24)<.5,a);assert(Math.abs(b-57)<.5,b);
+ }
+});

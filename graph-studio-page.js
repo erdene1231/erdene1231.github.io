@@ -1,14 +1,14 @@
-import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=164';
+import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=165';
 import {graphWorkspaceScope,readGraphDraft,writeGraphDraft,draftRecovery,createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=153';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=164';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=165';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=164';
 import {defaultCanvasBoard} from './graph-height.js?v=164';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=164';
-import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=164';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=165';
+import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=165';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=151';
 import {shapeElement} from './graph-shapes.js?v=164';
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
-import {renderGraphArtboard} from './graph-artboard.js?v=164';
+import {renderGraphArtboard} from './graph-artboard.js?v=165';
 
 
 const $=id=>document.getElementById(id);
@@ -22,7 +22,9 @@ const rename=$('gs-rename-graph'),renameDialog=$('gs-rename-dialog'),renameName=
 const renameStatus=$('gs-rename-feedback'),renameSubmit=$('gs-rename-submit'),renameCancel=$('gs-rename-cancel');
 let renameTarget=null,listedRows=[];
 const file=$('gs-file'),fileMenu=$('gs-file-menu'),fileToggle=$('gs-file-menu-toggle');
-const blank=$('gs-blank-canvas');
+const blank=$('gs-blank-canvas'),saveExisting=$('gs-save-existing'),overwriteDialog=$('gs-save-existing-dialog');
+const overwriteChoice=$('gs-save-existing-choice'),overwriteStatus=$('gs-save-existing-status');
+const overwriteSubmit=$('gs-save-existing-submit'),overwriteCancel=$('gs-save-existing-cancel');
 const library=$('gs-library'),libraryToggle=$('gs-library-toggle');
 const theme=$('theme-toggle'),themeKey='erdene-club:theme';
 function placeLanguageControl(){
@@ -153,6 +155,11 @@ function updateControls(){
  newName.readOnly=renameName.readOnly=!!job;
  $('gs-app').inert=job?.kind==='delete';
  if(blank)blank.disabled=!!job;
+ if(saveExisting&&overwriteDialog){
+  saveExisting.hidden=!actor;saveExisting.disabled=!!job;
+  overwriteChoice.disabled=!!job;overwriteCancel.disabled=!!job;
+  overwriteSubmit.disabled=!!job||!overwriteChoice.value;
+ }
  $('gs-import').disabled=$('gs-template').disabled=$('gs-edge-list').disabled=$('gs-edge-list-primary').disabled=!!job;
 }
 function localSave(){
@@ -316,6 +323,46 @@ newCancel.onclick=()=>{if(!job)saveDialog.close();};
 saveDialog.oncancel=event=>{if(job)event.preventDefault();};
 $('gs-save-as-form').onsubmit=event=>{event.preventDefault();if(record&&saveDialog.open)void store('new',true);};
 name.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();void store(record?'update':'new');}});
+// Replace only the explicitly selected account file, with its exact revision.
+if(saveExisting&&overwriteDialog){
+ const placeholder=()=>{const o=new Option(siteText('Файл сонгох…','Choose a file…'),'');o.disabled=true;o.selected=true;return o;};
+ saveExisting.onclick=async()=>{
+  if(overwriteDialog.open)return;
+  const turn=begin('overwrite-list');if(!turn)return;
+  closeFiles(true);
+  overwriteChoice.replaceChildren(placeholder());overwriteStatus.textContent='Хадгалсан графуудыг ачаалж байна…';
+  overwriteDialog.showModal();
+  try{
+   const rows=await listGraphs(client);if(!current(turn)||!overwriteDialog.open)return;
+   overwriteChoice.append(...graphOptions(rows));overwriteChoice.value='';
+   overwriteStatus.textContent=rows.length?'':'Таны санд граф алга.';
+  }catch(e){if(current(turn))overwriteStatus.textContent=e.message;}
+  finally{if(current(turn)){finish(turn);overwriteChoice.focus({preventScroll:true});}}
+ };
+ overwriteChoice.onchange=()=>{overwriteStatus.textContent='';updateControls();};
+ overwriteCancel.onclick=()=>{if(!job)overwriteDialog.close();};
+ overwriteDialog.oncancel=event=>{if(job)event.preventDefault();};
+ overwriteDialog.addEventListener('close',()=>fileToggle.focus({preventScroll:true}));
+ $('gs-save-existing-form').onsubmit=async event=>{
+  event.preventDefault();
+  const id=overwriteChoice.value;if(!id||!overwriteDialog.open)return;
+  const turn=begin('overwrite');if(!turn)return;
+  try{
+   const target=record?.id===id?record:await getGraph(client,id);
+   if(!current(turn)||!overwriteDialog.open)return;
+   if(!window.confirm(siteText('«'+target.name+'» файлын өмнөх агуулгыг одоогийн самбараар солих уу?',
+    'Replace the contents of “'+target.name+'” with the current canvas?')))return;
+   const document=studio.value(),edited=version;
+   overwriteStatus.textContent='Графыг санд хадгалж байна…';
+   const row=await saveGraph(client,{id:target.id,name:target.name,document,revision:target.revision,graphWriterProtocol:152},()=>current(turn));
+   if(!current(turn))return;
+   mode='account';record=row;savedVersion=edited;name.value=row.name;
+   overwriteDialog.close();renderList([{id:row.id,name:row.name},...listedRows.filter(r=>r.id!==row.id)],row.id);
+   updateStorage();refreshDraftRecovery();msg('«'+row.name+'» граф хадгалагдлаа.');void loadList(row.id,true);
+  }catch(e){if(current(turn)){overwriteStatus.textContent=e.message;msg(e.message);}}
+  finally{if(current(turn))finish(turn);}
+ };
+}
 // Rename the selected library entry, not necessarily the open document. Keep the
 // revision captured for this operation: fetching the latest revision of the
 // *open* graph here would let a subsequent Save overwrite remote canvas edits.
@@ -555,6 +602,7 @@ function authChanged(session){
  authKnown=true;const previousDirty=dirty();
  actor=uid;epoch++;job=null;listTurn++;listing=false;select.replaceChildren();listedRows=[];renameTarget=null;
  if(renameDialog.open)renameDialog.close();renameName.value='';renameStatus.textContent='';
+ if(overwriteDialog?.open)overwriteDialog.close();
  if(saveDialog.open)saveDialog.close();newName.value='';newStatus.textContent='';
  if(mode==='account')openLocal();else{name.value='';name.removeAttribute('aria-invalid');}
  updateControls();

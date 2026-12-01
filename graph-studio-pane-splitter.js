@@ -1,5 +1,5 @@
 // Layout preferences, never edits to the active graph document.
-import {siteText} from './site-i18n.js?v=164';
+import {siteText} from './site-i18n.js?v=165';
 
 const storageKeys={height:'erdene.graph-studio.layer-split',width:'erdene.graph-studio.layer-width'};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));

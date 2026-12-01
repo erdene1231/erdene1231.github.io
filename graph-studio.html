@@ -7,9 +7,9 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>try{if(localStorage.getItem('erdene-club:theme')==='light')document.documentElement.dataset.theme='light';}catch{}</script>
   <link rel="stylesheet" href="graph-studio.css?v=164" data-graph-studio-css>
-  <link rel="stylesheet" href="graph-library.css?v=134">
+  <link rel="stylesheet" href="graph-library.css?v=165">
   <link rel="stylesheet" href="site-language.css?v=115">
-  <script type="module" src="site-i18n.js?v=164"></script>
+  <script type="module" src="site-i18n.js?v=165"></script>
   <link rel="stylesheet" href="graph-artboard.css?v=151" data-graph-artboard-css>
 </head>
 <body class="gs-page">
@@ -32,6 +32,7 @@
             <button id="gs-edge-list" type="button" aria-haspopup="dialog" aria-controls="gs-edge-list-dialog">Оролтоор граф үүсгэх</button>
             <button id="gs-import" type="button">JSON оруулах</button>
             <button id="gs-export" type="button">JSON татах</button>
+            <button id="gs-save-existing" type="button" aria-haspopup="dialog" aria-controls="gs-save-existing-dialog" hidden>Одоо байгаа файл дээр хадгалах</button>
           </div>
         </details>
         <button id="gs-library-toggle" type="button" aria-controls="gs-library" aria-expanded="false">Сан</button>
@@ -102,6 +103,18 @@
       </div>
     </form>
   </dialog>
+  <dialog class="graph-library-picker gs-library-dialog" id="gs-save-existing-dialog" aria-labelledby="gs-save-existing-title">
+    <h2 id="gs-save-existing-title">Одоо байгаа файл дээр хадгалах</h2>
+    <p>Сонгосон файлын агуулгыг одоогийн самбараар солино. Файлын нэр хэвээр үлдэнэ.</p>
+    <form id="gs-save-existing-form">
+      <label for="gs-save-existing-choice">Дарж бичих файл</label>
+      <select id="gs-save-existing-choice" aria-describedby="gs-save-existing-status"></select>
+      <p id="gs-save-existing-status" role="status"></p>
+      <div class="graph-library-picker-actions">
+        <button id="gs-save-existing-submit" type="submit" class="gs-library-delete" disabled>Дарж хадгалах</button><button id="gs-save-existing-cancel" type="button">Болих</button>
+      </div>
+    </form>
+  </dialog>
   <dialog class="graph-library-picker gs-library-dialog" id="gs-rename-dialog" aria-labelledby="gs-rename-title" aria-describedby="gs-rename-help">
     <h2 id="gs-rename-title">Графын нэр өөрчлөх</h2>
     <p id="gs-rename-help">Зөвхөн сан дахь нэр өөрчлөгдөнө. Самбар дээрх засвар хадгалагдахгүй.</p>
@@ -167,6 +180,6 @@
       <button id="gs-edge-list-open" type="button">Граф үүсгэх</button><button id="gs-edge-list-close" type="button">Болих</button>
     </div>
   </dialog>
-  <script type="module" src="graph-studio-page.js?v=164"></script>
+  <script type="module" src="graph-studio-page.js?v=165"></script>
 </body>
 </html>
