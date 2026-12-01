@@ -3,6 +3,7 @@ import functools
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+import re
 from pathlib import Path
 import threading
 from playwright.sync_api import sync_playwright, expect
@@ -13,9 +14,12 @@ class Quiet(SimpleHTTPRequestHandler):
 server = ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(root)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f'http://127.0.0.1:{server.server_port}'
-body = json.loads((root / 'tutorials.json').read_text())['tutorials'][0]
-body.update(id='studio-sample', title='Studio sample', prerequisiteIds=[], related=[], sections=[
-    {'title': 'Overview', 'blocks':[{'type':'p', 'text':'Intro'}]}, {'title':'Exercises', 'blocks':[]}])
+body = {
+    'id': 'studio-sample', 'title': 'Studio sample', 'summary': 'Test lesson',
+    'order': 1, 'levelKey': 'beginner', 'category': 'Test', 'related': [], 'prerequisiteIds': [],
+    'sections': [{'title': 'Overview', 'blocks': [{'type':'p', 'text':'Intro'}]},
+                 {'title': 'Exercises', 'blocks': []}],
+}
 sdk = """
 const {lesson,user}=window.fixture;
 let authListener;
@@ -24,13 +28,27 @@ export function createClient(){return {
  from(){const result={data:[]};return {select:()=>({eq:()=>Object.assign(Promise.resolve(result),{maybeSingle:async()=>({data:null})})})};},
  async rpc(name,args={}){
    window.calls.push(name);
-   const current={body:lesson,revision:1,published:true};
+   const current=JSON.parse(localStorage.getItem('test-publication'))||{body:lesson,revision:1,published:true};
+   const draft=JSON.parse(localStorage.getItem('test-draft'));
+   const other={body:{...lesson,id:'alternative-test-lesson',title:'Second test lesson'},revision:1,published:true};
    if(name==='is_admin')return {data:!!user};
    if(name==='get_catalog')return {data:{problems:[],knownIds:[]}};
-   if(name==='get_tutorials')return {data:[current]};
+   if(name==='get_tutorials')return {data:[current, other]};
    if(name==='admin_tutorial_workspace')return {data:{catalog:[{id:lesson.id,title:lesson.title,published:true}],drafts:[]}};
-   if(name==='admin_tutorial_document')return {data:{current,draft:null}};
-   if(name==='admin_save_tutorial_draft'){window.saved=args.p_body;return {data:{body:args.p_body,base_revision:1,revision:1}};}
+   if(name==='admin_tutorial_document')return args.p_id===other.body.id?{data:{current:other,draft:null}}:{data:{current,draft}};
+   if(name==='admin_save_tutorial_draft'){
+    if(args.p_base_revision!==current.revision||args.p_draft_revision!==(draft?.revision||0))
+     return {error:{message:'REVISION_CONFLICT'}};
+    const next={body:args.p_body,base_revision:current.revision,revision:args.p_draft_revision+1};
+    window.saved=next.body;localStorage.setItem('test-draft',JSON.stringify(next));return {data:next};
+   }
+   if(name==='admin_publish_tutorial_draft'){
+    if(args.p_base_revision!==current.revision||args.p_draft_revision!==draft?.revision)
+     return {error:{message:'REVISION_CONFLICT'}};
+    const next={body:args.p_body,revision:current.revision+1,published:true};
+    localStorage.setItem('test-publication',JSON.stringify(next));localStorage.removeItem('test-draft');
+    return {data:{...next,draft:null}};
+   }
    return {data:[]};
  }
 };}
@@ -39,22 +57,25 @@ try:
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH', '/usr/bin/chromium'), args=['--no-sandbox'])
         for width, admin in [(1280,True),(375,True),(1280,False)]:
-            page=browser.new_page(viewport={'width':width,'height':900})
+            context=browser.new_context(viewport={'width':width,'height':900},has_touch=width<600,is_mobile=width<600)
+            page=context.new_page()
             errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)))
-            page.add_init_script('window.calls=[];window.fixture='+json.dumps({'lesson':body,'user':{'id':'00000000-0000-0000-0000-000000000001','email':'studio@example.invalid'} if admin else None}))
+            context.add_init_script('window.calls=[];window.fixture='+json.dumps({'lesson':body,'user':{'id':'00000000-0000-0000-0000-000000000001','email':'studio@example.invalid'} if admin else None}))
             def route(r):
                 if '@supabase/supabase-js' in r.request.url: r.fulfill(content_type='text/javascript',body=sdk)
                 elif not r.request.url.startswith(base): r.abort()
                 else: r.continue_()
-            page.route('**/*',route)
+            context.route('**/*',route)
             page.goto(base+'/index.html#admin-tutorials',wait_until='domcontentloaded')
             if not admin:
                 page.wait_for_function("window.calls.includes('get_tutorials')")
                 expect(page.locator('#admin-tutorials')).to_be_hidden()
                 assert 'admin_tutorial_document' not in page.evaluate('calls')
-                page.close();continue
-            expect(page.locator('#tutorial-admin-title')).to_have_value('Studio sample',timeout=15000)
+                context.close();continue
+            expect(page.locator('#tutorial-admin-title')).to_have_value('Second test lesson',timeout=15000)
+            page.locator('#tutorial-admin-choose').select_option('studio-sample')
+            expect(page.locator('#tutorial-admin-title')).to_have_value('Studio sample')
             tree=page.locator('#tutorial-studio-outline')
             if width<780: tree.locator('summary').click()
             tree.get_by_role('button',name='2. Exercises').click()
@@ -83,9 +104,52 @@ try:
             for theme in ['light','dark']:
                 page.evaluate('(t)=>document.documentElement.dataset.theme=t',theme)
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,theme)
+            # Blocked popups stay in the original editor, with dirty input and
+            # no extra RPC. Moving back to the embedded layout is also local.
+            launch=page.locator('#tutorial-editor-window')
+            title=page.locator('#tutorial-admin-title')
+            page.locator('#tutorial-admin-language').select_option('en')
+            title.fill('Unsaved English title')
+            page.evaluate('window.originalOpen=window.open;window.open=()=>null')
+            saves=page.evaluate("calls.filter(x=>x==='admin_save_tutorial_draft').length")
+            launch.click()
+            expect(page.locator('body')).to_have_class(re.compile('ts-window'))
+            expect(title).to_have_value('Unsaved English title')
+            assert page.evaluate("calls.filter(x=>x==='admin_save_tutorial_draft').length")==saves
+            launch.click();page.evaluate('window.open=window.originalOpen')
+            expect(launch).to_have_attribute('data-action','save')
+            # The button explicitly saves a draft before navigating the new tab.
+            with context.expect_page() as opened:launch.click()
+            child=opened.value
+            child.on('pageerror',lambda e:errors.append(str(e)))
+            child.wait_for_url(re.compile(r'tutorial-editor=studio-sample.*#admin-tutorials$'))
+            child_title=child.locator('#tutorial-admin-title')
+            expect(child_title).to_have_value('Unsaved English title')
+            expect(child.locator('#tutorial-admin-language')).to_have_value('en')
+            expect(child.locator('.site-nav')).to_be_hidden()
+            assert child.evaluate('window.opener===null')
+            assert child.evaluate("localStorage.getItem('test-publication')===null")
+            child.locator('#site-language').select_option('en')
+            expect(child.locator('#tutorial-editor-window')).to_have_text('Return to site editor')
+            check_width=child.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            assert check_width,width
+            child_title.fill('Changed in the new tab')
+            child_title.press('Meta+s')
+            child.wait_for_function("window.saved?.translations?.en?.title==='Changed in the new tab'")
+            child_title.press('Control+Enter')
+            expect(child.locator('#tutorial-preview')).to_be_visible()
+            expect(child.locator('#tutorial-preview-content h2').first).to_have_text('Changed in the new tab')
+            child.keyboard.press('Escape')
+            # The first tab cannot replace or publish over the newer revision.
+            title.fill('Unsaved stale version');title.press('Control+s')
+            expect(page.locator('#tutorial-save-feedback')).to_contain_text(re.compile('өөр tab|another tab',re.I))
+            expect(title).to_have_value('Unsaved stale version')
+            assert page.evaluate("JSON.parse(localStorage.getItem('test-draft')).body.translations.en.title")== 'Changed in the new tab'
+            child.locator('#tutorial-publish-review').click()
+            child.wait_for_function("JSON.parse(localStorage.getItem('test-publication'))?.body.translations?.en?.title==='Changed in the new tab'")
             assert not errors, errors
-            page.close()
+            context.close()
         browser.close()
-        print('PASS: real Studio route, admin/guest, outline rename and jump, focus, keyboard save, preview, inspector and both themes at 375/1280px')
+        print('PASS: embedded and dedicated editor, blocked popup, private save, two-tab conflict, preview, publication, MN/EN, keyboard and mobile/desktop')
 finally:
     server.shutdown()

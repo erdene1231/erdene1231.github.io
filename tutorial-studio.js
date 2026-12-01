@@ -3,7 +3,7 @@
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
 const byId=id=>document.getElementById(id);
 const button=(label,fn)=>{const e=el('button',null,label);e.type='button';e.onclick=fn;return e;};
-export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPractice,lifecycleActions,savebar}){
+export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPractice,lifecycleActions,savebar,onWindow}){
  const sections=byId('tutorial-admin-sections'),fields=form.querySelector('.admin-fields');
  const label=id=>byId('tutorial-admin-'+id).closest('label');
  const lang=label('language');lang.className='ts-language';
@@ -21,7 +21,8 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  const toggle=button('Төвлөрөх',()=>{const active=!layout.classList.contains('ts-focused');layout.classList.toggle('ts-focused',active);toggle.setAttribute('aria-pressed',String(active));toggle.textContent=active?'Бүтэн студи рүү':'Төвлөрөх';});toggle.setAttribute('aria-pressed','false');
  const settingsJump=button('Тохиргоо',()=>{inspector.open=true;inspectorHeader.focus();});
  settingsJump.className='ts-settings-jump';settingsJump.setAttribute('aria-controls',inspector.id);
- canvasHead.append(canvasTitle,settingsJump,toggle);
+ const windowButton=button('Тусдаа табд нээх',onWindow);windowButton.id='tutorial-editor-window';
+ canvasHead.append(canvasTitle,settingsJump,toggle,windowButton);
  const intro=el('div','ts-intro');intro.append(label('title'),label('summary'),label('prerequisites'));
  const writingHelp=el('details','ts-writing-help');writingHelp.append(el('summary',null,'Томьёо ба код бичих'),el('p',null,'Өгүүлбэр доторх томьёог $…$, тусдаа мөрийн томьёог $$…$$ дотор бичнэ. C++ кодоо кодын блокт оруулаарай.'));intro.append(writingHelp);
  const contentHead=el('div','ts-content-head');contentHead.append(el('h4',null,'Хичээлийн агуулга'),lang);
@@ -50,9 +51,24 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   outlineList.replaceChildren(...rows.map((s,i)=>{const li=el('li');li.append(button(sectionLabel(s,i),()=>jump(i)));return li;}));
   count.textContent=String(rows.length);empty.hidden=!!rows.length;current=-1;
  }
+ const preview=byId('tutorial-admin-preview');
+ preview.setAttribute('aria-keyshortcuts','Control+Enter Meta+Enter');preview.title='Ctrl/⌘ + Enter';
  form.addEventListener('keydown',event=>{
-  if(event.defaultPrevented||event.isComposing||event.altKey||event.shiftKey||!(event.ctrlKey||event.metaKey)||event.key.toLowerCase()!=='s')return;
-  event.preventDefault();const save=byId('tutorial-admin-save');if(!save.disabled)form.requestSubmit(save);
+  if(event.defaultPrevented||event.isComposing||event.altKey||event.shiftKey||!(event.ctrlKey||event.metaKey)||event.target.closest('dialog'))return;
+  if(event.key==='Enter'){event.preventDefault();if(!preview.disabled)preview.click();return;}
+  if(event.key.toLowerCase()==='s'){event.preventDefault();const save=byId('tutorial-admin-save');if(!save.disabled)form.requestSubmit(save);}
  });
- return {outlineChanged,clear(){outlineChanged([]);layout.classList.remove('ts-focused');toggle.setAttribute('aria-pressed','false');toggle.textContent='Төвлөрөх';}};
+ function windowState(dedicated,dirty,disabled){
+  if(dedicated!==document.body.classList.contains('ts-window')){
+   document.body.classList.toggle('ts-window',dedicated);
+   if(dedicated)form.prepend(savebar);else form.append(savebar);
+  }
+  const state=dedicated?'return':dirty?'save':'open';
+  if(windowButton.dataset.action!==state){
+   windowButton.dataset.action=state;
+   windowButton.textContent=dedicated?'Сайтын засварлагч руу':dirty?'Нооргийг хадгалаад тусдаа табд нээх':'Тусдаа табд нээх';
+  }
+  windowButton.disabled=disabled;
+ }
+ return {outlineChanged,windowState,clear(){outlineChanged([]);layout.classList.remove('ts-focused');toggle.setAttribute('aria-pressed','false');toggle.textContent='Төвлөрөх';}};
 }
