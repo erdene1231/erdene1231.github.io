@@ -1,0 +1,1310 @@
+{
+  "task-712": {
+    "statement": {
+      "id": "statement-ioi19-shoes",
+      "levelKey": "advanced",
+      "order": 1,
+      "category": "Problem statement",
+      "exampleMode": "grader-api-v1",
+      "title": "Гутлыг хослуулах",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Аднан $n$ хос гутлыг $0$-ээс $2n-1$ хүртэл дугаарласан байрлалд зүүнээс баруун тийш өржээ. Нэг хос нь ижил хэмжээтэй зүүн, баруун хоёр гутлаас бүрдэнэ."
+            },
+            {
+              "type": "p",
+              "text": "Зөв дараалалд $0\\le i<n$ бүрийн хувьд $2i$ байрлалд зүүн гутал, $2i+1$ байрлалд түүнтэй ижил хэмжээтэй баруун гутал байна. Нэг үйлдлээр зөвхөн тухайн мөчид зэрэгцэж буй хоёр гутлыг сольж болно. Зөв дараалал гаргахад шаардагдах хамгийн цөөн солилцоог ол."
+            }
+          ]
+        },
+        {
+          "title": "Хэрэгжүүлэх функц",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "cpp",
+              "text": "long long count_swaps(std::vector<int> S);"
+            },
+            {
+              "type": "p",
+              "text": "Шалгагч $2n$ урттай $S$ массив өгнө. $|S[i]|$ нь анх $i$ байрлалд байсан гутлын хэмжээ. $S[i]<0$ бол зүүн гутал, $S[i]>0$ бол баруун гутал."
+            }
+          ]
+        },
+        {
+          "title": "Буцаах утга",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Хамгийн цөөн солилцооны тоог 64 битийн тэмдэгтэй бүхэл тоогоор буцаана. Гутлын эцсийн дарааллыг буцаах шаардлагагүй."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт ба дэд бодлогууд",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1\\le n\\le100000$. $0\\le i<2n$ бүрийн хувьд $1\\le |S[i]|\\le n$. Зөв дараалал гаргах боломжтой нь баталгаатай."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Дэд бодлого",
+                "Оноо",
+                "Нөхцөл"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "10",
+                  "$n=1$."
+                ],
+                [
+                  "2",
+                  "20",
+                  "$n\\le8$."
+                ],
+                [
+                  "3",
+                  "20",
+                  "Бүх гутал ижил хэмжээтэй."
+                ],
+                [
+                  "4",
+                  "15",
+                  "Эхний $n$ гутал зүүн, сүүлийн $n$ гутал баруун. $0\\le i<n$ бүрд $i$ ба $i+n$ байрлалын гутал ижил хэмжээтэй."
+                ],
+                [
+                  "5",
+                  "20",
+                  "$n\\le1000$."
+                ],
+                [
+                  "6",
+                  "15",
+                  "Нэмэлт хязгаарлалтгүй."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Жишээ: функцийн дуудлагууд",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний жишээнд доорх дөрвөн солилцоогоор зөв дараалалд хүрнэ. Цөөн солилцоогоор боломжгүй."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "count_swaps([2,1,-1,-2])"
+                ],
+                [
+                  "program",
+                  "return",
+                  "4"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Дараалал: $[2,1,-1,-2] \\to [2,-1,1,-2] \\to [2,-1,-2,1] \\to [2,-2,-1,1] \\to [-2,2,-1,1]$."
+            },
+            {
+              "type": "p",
+              "text": "Хоёр дахь жишээнд $2$ ба $3$ индекстэй гутлыг солиход л хангалттай."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "count_swaps([-2,2,2,-2,-2,2])"
+                ],
+                [
+                  "program",
+                  "return",
+                  "1"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Локал жишээ шалгагч",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Локал шалгагч эхний мөрөөс $n$, хоёр дахь мөрөөс $2n$ ширхэг $S[i]$ уншина. Дараа нь count_swaps функцийн буцаасан утгыг нэг мөрд хэвлэнэ. Тэмцээнд зөвхөн функцийг хэрэгжүүлнэ."
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "2\n2 1 -1 -2\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "4\n"
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "3\n-2 2 2 -2 -2 2\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "1\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зохиогч: Danylo Mysak. IOI 2019-ийн бодлогуудыг CC BY лицензээр нийтэлсэн. Erdene Club нөхцөлийг хоёр хэлээр вебд зориулан найруулж, жишээг хүснэгтээр үзүүлсэн."
+            },
+            {
+              "type": "links",
+              "items": [
+                {
+                  "label": "Албан ёсны англи нөхцөл",
+                  "url": "https://ioi.te.lv/locations/ioi19/contest/day1/Shoes/shoes.pdf"
+                },
+                {
+                  "label": "Архив дахь монгол нөхцөл",
+                  "url": "https://ioi.te.lv/locations/ioi19/contest/day1/Shoes/MNG.pdf"
+                },
+                {
+                  "label": "Зохиогч ба лиценз",
+                  "url": "https://ioi.te.lv/locations/ioi19/contest/"
+                },
+                {
+                  "label": "Шүүгч",
+                  "url": "https://oj.uz/problem/view/IOI19_shoes"
+                },
+                {
+                  "label": "Жишээний багц",
+                  "url": "https://static.oj.uz/problem/1d8e575da3b4bff5dc04bca4c92d245/attachment/8e3d03bcc32e1514dd3a7b4ffa6b3ee5d7e6a0bbc140502c8d9dbab0c4a40e9c/shoes.zip"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Arranging Shoes",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Adnan has laid out $n$ pairs of shoes from left to right at positions $0$ to $2n-1$. Each pair has a left shoe and a right shoe of the same size."
+                },
+                {
+                  "type": "p",
+                  "text": "In a valid row, for every $0\\le i<n$, position $2i$ has a left shoe and position $2i+1$ has a right shoe of the same size. A swap exchanges two shoes that are adjacent at that moment. Find the minimum number of swaps needed to reach a valid row."
+                }
+              ]
+            },
+            {
+              "title": "Procedure to implement",
+              "blocks": [
+                {
+                  "type": "code",
+                  "language": "cpp",
+                  "text": "long long count_swaps(std::vector<int> S);"
+                },
+                {
+                  "type": "p",
+                  "text": "The grader passes an array $S$ of length $2n$. The shoe initially at position $i$ has size $|S[i]|$. Negative entries denote left shoes, and positive entries denote right shoes."
+                }
+              ]
+            },
+            {
+              "title": "Return value",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Return the minimum swap count as a signed 64-bit integer. Do not return the rearranged row."
+                }
+              ]
+            },
+            {
+              "title": "Constraints and subtasks",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1\\le n\\le100000$. For each $0\\le i<2n$, $1\\le |S[i]|\\le n$. A valid row is guaranteed to be reachable."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Subtask",
+                    "Points",
+                    "Conditions"
+                  ],
+                  "rows": [
+                    [
+                      "1",
+                      "10",
+                      "$n=1$."
+                    ],
+                    [
+                      "2",
+                      "20",
+                      "$n\\le8$."
+                    ],
+                    [
+                      "3",
+                      "20",
+                      "All shoes have the same size."
+                    ],
+                    [
+                      "4",
+                      "15",
+                      "The first $n$ shoes are left shoes and the final $n$ are right shoes; the shoes at positions $i$ and $i+n$ have equal sizes for every $0\\le i<n$."
+                    ],
+                    [
+                      "5",
+                      "20",
+                      "$n\\le1000$."
+                    ],
+                    [
+                      "6",
+                      "15",
+                      "No extra restrictions."
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Examples: procedure calls",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Four swaps suffice in the first example, as shown below; no shorter sequence works."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Procedure owner",
+                    "Event",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "count_swaps([2,1,-1,-2])"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "4"
+                    ]
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "Rows in order: $[2,1,-1,-2] \\to [2,-1,1,-2] \\to [2,-1,-2,1] \\to [2,-2,-1,1] \\to [-2,2,-1,1]$."
+                },
+                {
+                  "type": "p",
+                  "text": "In the second example, one swap at indices $2$ and $3$ suffices."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Procedure owner",
+                    "Event",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "count_swaps([-2,2,2,-2,-2,2])"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "1"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Local sample grader",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The local grader reads $n$ on the first line and the $2n$ values of $S$ on the second. It prints the return value of count_swaps on one line. The submission implements only the function."
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "2\n2 1 -1 -2\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "4\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "3\n-2 2 2 -2 -2 2\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "1\n"
+                }
+              ]
+            },
+            {
+              "title": "Sources and licence",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Author credit: Danylo Mysak. IOI 2019 tasks were released under CC BY. Erdene Club adapted the statements for the web and formatted the example calls as tables."
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "Official English statement",
+                      "url": "https://ioi.te.lv/locations/ioi19/contest/day1/Shoes/shoes.pdf"
+                    },
+                    {
+                      "label": "Archived Mongolian statement",
+                      "url": "https://ioi.te.lv/locations/ioi19/contest/day1/Shoes/MNG.pdf"
+                    },
+                    {
+                      "label": "Author and licence",
+                      "url": "https://ioi.te.lv/locations/ioi19/contest/"
+                    },
+                    {
+                      "label": "Judge",
+                      "url": "https://oj.uz/problem/view/IOI19_shoes"
+                    },
+                    {
+                      "label": "Public sample archive",
+                      "url": "https://static.oj.uz/problem/1d8e575da3b4bff5dc04bca4c92d245/attachment/8e3d03bcc32e1514dd3a7b4ffa6b3ee5d7e6a0bbc140502c8d9dbab0c4a40e9c/shoes.zip"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://ioi.te.lv/locations/ioi19/contest/day1/Shoes/shoes.pdf",
+      "sourceSha256": "e9ca00c20f4fc0c11287dd69a9be907696d82d111df0800558ddba5b6466320d",
+      "sourceMnUrl": "https://ioi.te.lv/locations/ioi19/contest/day1/Shoes/MNG.pdf",
+      "sourceMnSha256": "9415840a9205e8ccca56b64a77676a0ee9671b48e29456a18a0bc15b74d37960",
+      "sourceAuthor": "Danylo Mysak",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://ioi.te.lv/locations/ioi19/contest/",
+      "licenseLabel": "CC BY",
+      "judgeUrl": "https://oj.uz/problem/view/IOI19_shoes",
+      "testingToolUrl": "https://static.oj.uz/problem/1d8e575da3b4bff5dc04bca4c92d245/attachment/8e3d03bcc32e1514dd3a7b4ffa6b3ee5d7e6a0bbc140502c8d9dbab0c4a40e9c/shoes.zip",
+      "testingToolSha256": "fad0f948f88b46683b2216888496ce148e393b97345478d02e53f1bcaf504b18",
+      "fixtureMembers": {
+        "examples/01.in": "9095e1f8023dad6c0b2d3a4d41784b713f68792f465b26dc6af494d0a76c216a",
+        "examples/01.out": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d",
+        "examples/02.in": "cb210ffea84178ae0372d12dc6c37722e4b4bdbb003a165f159366c74f8bf4ce",
+        "examples/02.out": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+      },
+      "toolMembers": {
+        "cpp/shoes.h": "cdb97a965f8bffdf9a67420de1685915fd20c446305c564aaeed9a12e49caa70",
+        "cpp/grader.cpp": "2d56e31ae5e619c180f1e9f2954641a59020291b7e58c2293e7df8c614a11f63"
+      },
+      "reviewedAt": "2026-12-01",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      }
+    }
+  },
+  "task-928": {
+    "statement": {
+      "id": "statement-ioi19-split",
+      "levelKey": "advanced",
+      "order": 1,
+      "category": "Problem statement",
+      "exampleMode": "grader-api-v1",
+      "title": "Үзвэрийн газруудыг хуваах",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Баку хотод $0$-ээс $n-1$ хүртэл дугаарласан $n$ үзвэрийн газар бий. $m$ хоёр чиглэлтэй замын тус бүр нь өөр өөр хоёр газрыг холбоно. Аль ч газраас бусад газарт замаар хүрч болно."
+            },
+            {
+              "type": "p",
+              "text": "Фатима бүх газраар гурван өдөрт зочилно. Тэр газруудыг харгалзан $a$, $b$, $c$ хэмжээтэй $A$, $B$, $C$ гэсэн гурван бүлэгт хуваана. Газар бүр зөвхөн нэг бүлэгт орно. Тухайн бүлгийн гаднах газраар дайрахгүйгээр бүлэг доторх аль ч хоёр газрыг холбож болдог бол бүлгийг холбоост гэнэ."
+            },
+            {
+              "type": "p",
+              "text": "Гурван бүлгийн дор хаяж хоёр нь холбоост байх дурын хуваалт ол. Боломжгүй бол үүнийг мэдэгд."
+            }
+          ]
+        },
+        {
+          "title": "Хэрэгжүүлэх функц",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "cpp",
+              "text": "std::vector<int> find_split(int n, int a, int b, int c, std::vector<int> p, std::vector<int> q);"
+            },
+            {
+              "type": "p",
+              "text": "$n$ нь газрын тоо, $a,b,c$ нь бүлгүүдийн хэмжээ. $p,q$ нь тус бүр $m$ урттай. $i$-р зам $p[i]$ ба $q[i]$ дугаартай газрыг холбоно."
+            }
+          ]
+        },
+        {
+          "title": "Буцаах утга",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$n$ урттай массив буцаана. Зөв хуваалт байхгүй бол бүх элемент $0$. Зөв хуваалт байвал $i$-р элемент нь $i$ дугаартай газар $A$, $B$, $C$ бүлгийн алинд багтсанаас хамаарч харгалзан $1$, $2$, $3$ байна. Олон зөв хуваалт байвал дурын нэгийг буцааж болно."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт ба дэд бодлогууд",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$3\\le n\\le100000$, $2\\le m\\le200000$, $1\\le a,b,c\\le n$, $a+b+c=n$. Хос газар бүрийн хооронд хамгийн ихдээ нэг шууд замтай, нийт граф холбоост. $0\\le i<m$ бүрд $0\\le p[i],q[i]\\le n-1$ ба $p[i]\\ne q[i]$."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Дэд бодлого",
+                "Оноо",
+                "Нөхцөл"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "7",
+                  "Газар бүр дээд тал нь хоёр замын үзүүр байна."
+                ],
+                [
+                  "2",
+                  "11",
+                  "$a=1$."
+                ],
+                [
+                  "3",
+                  "22",
+                  "$m=n-1$."
+                ],
+                [
+                  "4",
+                  "24",
+                  "$n\\le2500$, $m\\le5000$."
+                ],
+                [
+                  "5",
+                  "36",
+                  "Нэмэлт хязгаарлалтгүй."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Жишээ: функцийн дуудлагууд",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний жишээний нэг зөв хуваалт:"
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "find_split(9, 4, 2, 3, [0,0,0,0,0,0,1,3,4,5], [1,2,3,4,6,8,7,7,5,6])"
+                ],
+                [
+                  "program",
+                  "return",
+                  "[1,1,3,1,2,2,3,1,3]"
+                ]
+              ]
+            },
+            {
+              "type": "diagram",
+              "kind": "graph",
+              "caption": "Эхний жишээний замууд.",
+              "artboard": {
+                "width": 340,
+                "height": 300,
+                "font": "sans"
+              },
+              "nodes": [
+                {
+                  "id": "v0",
+                  "label": "0",
+                  "x": 50,
+                  "y": 49,
+                  "size": 34
+                },
+                {
+                  "id": "v1",
+                  "label": "1",
+                  "x": 72,
+                  "y": 29,
+                  "size": 34
+                },
+                {
+                  "id": "v2",
+                  "label": "2",
+                  "x": 16,
+                  "y": 49,
+                  "size": 34
+                },
+                {
+                  "id": "v3",
+                  "label": "3",
+                  "x": 28,
+                  "y": 29,
+                  "size": 34
+                },
+                {
+                  "id": "v4",
+                  "label": "4",
+                  "x": 72,
+                  "y": 67,
+                  "size": 34
+                },
+                {
+                  "id": "v5",
+                  "label": "5",
+                  "x": 50,
+                  "y": 87,
+                  "size": 34
+                },
+                {
+                  "id": "v6",
+                  "label": "6",
+                  "x": 28,
+                  "y": 67,
+                  "size": 34
+                },
+                {
+                  "id": "v7",
+                  "label": "7",
+                  "x": 50,
+                  "y": 10,
+                  "size": 34
+                },
+                {
+                  "id": "v8",
+                  "label": "8",
+                  "x": 84,
+                  "y": 49,
+                  "size": 34
+                }
+              ],
+              "edges": [
+                [
+                  "v0",
+                  "v1"
+                ],
+                [
+                  "v0",
+                  "v2"
+                ],
+                [
+                  "v0",
+                  "v3"
+                ],
+                [
+                  "v0",
+                  "v4"
+                ],
+                [
+                  "v0",
+                  "v6"
+                ],
+                [
+                  "v0",
+                  "v8"
+                ],
+                [
+                  "v1",
+                  "v7"
+                ],
+                [
+                  "v3",
+                  "v7"
+                ],
+                [
+                  "v4",
+                  "v5"
+                ],
+                [
+                  "v5",
+                  "v6"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Энд $A=\\{0,1,3,7\\}$, $B=\\{4,5\\}$, $C=\\{2,6,8\\}$. $A$ ба $B$ холбоост; $C$ холбоост биш байсан ч хуваалт зөв."
+            },
+            {
+              "type": "p",
+              "text": "Хоёр дахь жишээний одон графт холбоост хоёр оройтой бүлэг бүр төвийн $0$ оройг агуулна. Тиймээс зэрэгцэн орших хоёр холбоост бүлэг гаргах боломжгүй."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "find_split(6, 2, 2, 2, [0,0,0,0,0], [1,2,3,4,5])"
+                ],
+                [
+                  "program",
+                  "return",
+                  "[0,0,0,0,0,0]"
+                ]
+              ]
+            },
+            {
+              "type": "diagram",
+              "kind": "graph",
+              "caption": "Хоёр дахь жишээний одон граф.",
+              "artboard": {
+                "width": 340,
+                "height": 300,
+                "font": "sans"
+              },
+              "nodes": [
+                {
+                  "id": "v0",
+                  "label": "0",
+                  "x": 50,
+                  "y": 45,
+                  "size": 34
+                },
+                {
+                  "id": "v1",
+                  "label": "1",
+                  "x": 50,
+                  "y": 13,
+                  "size": 34
+                },
+                {
+                  "id": "v2",
+                  "label": "2",
+                  "x": 20,
+                  "y": 45,
+                  "size": 34
+                },
+                {
+                  "id": "v3",
+                  "label": "3",
+                  "x": 80,
+                  "y": 45,
+                  "size": 34
+                },
+                {
+                  "id": "v4",
+                  "label": "4",
+                  "x": 25,
+                  "y": 81,
+                  "size": 34
+                },
+                {
+                  "id": "v5",
+                  "label": "5",
+                  "x": 75,
+                  "y": 81,
+                  "size": 34
+                }
+              ],
+              "edges": [
+                [
+                  "v0",
+                  "v1"
+                ],
+                [
+                  "v0",
+                  "v2"
+                ],
+                [
+                  "v0",
+                  "v3"
+                ],
+                [
+                  "v0",
+                  "v4"
+                ],
+                [
+                  "v0",
+                  "v5"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Локал жишээ шалгагч",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Локал шалгагч эхний мөрөөс $n,m$, хоёр дахь мөрөөс $a,b,c$, дараагийн $m$ мөрөөс замуудын үзүүрийг уншина. find_split функцийн массивыг нэг мөрд хэвлэнэ. Эхний гаралт нь зөв хариунуудын нэг."
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "9 10\n4 2 3\n0 1\n0 2\n0 3\n0 4\n0 6\n0 8\n1 7\n3 7\n4 5\n5 6\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "1 1 3 1 2 2 3 1 3\n"
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "6 5\n2 2 2\n0 1\n0 2\n0 3\n0 4\n0 5\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "0 0 0 0 0 0\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зохиогч: Alireza Farhadi and Saeed Seddighin. IOI 2019-ийн бодлогуудыг CC BY лицензээр нийтэлсэн. Erdene Club нөхцөлийг хоёр хэлээр вебд зориулан найруулж, жишээг хүснэгтээр үзүүлсэн. Жишээний графуудыг дахин зурсан."
+            },
+            {
+              "type": "links",
+              "items": [
+                {
+                  "label": "Албан ёсны англи нөхцөл",
+                  "url": "https://ioi.te.lv/locations/ioi19/contest/day1/Split/split.pdf"
+                },
+                {
+                  "label": "Архив дахь монгол нөхцөл",
+                  "url": "https://ioi.te.lv/locations/ioi19/contest/day1/Split/MNG.pdf"
+                },
+                {
+                  "label": "Зохиогч ба лиценз",
+                  "url": "https://ioi.te.lv/locations/ioi19/contest/"
+                },
+                {
+                  "label": "Шүүгч",
+                  "url": "https://oj.uz/problem/view/IOI19_split"
+                },
+                {
+                  "label": "Жишээний багц",
+                  "url": "https://static.oj.uz/problem/f5f5743de45528c3aff10b32012b7a6/attachment/192a8cece0cb5ed3ff7f0edea3079fa07902ec86aec50420d5eee0a161476736/split.zip"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Split the Attractions",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Baku has $n$ attractions indexed from $0$ to $n-1$. Each of the $m$ two-way roads joins two distinct attractions. Every attraction is reachable from every other one."
+                },
+                {
+                  "type": "p",
+                  "text": "Fatima will visit the attractions over three days. She needs disjoint groups $A,B,C$ of sizes $a,b,c$, respectively, covering every attraction. A group is connected when any two of its attractions can reach each other using only attractions in that group."
+                },
+                {
+                  "type": "p",
+                  "text": "Find any partition where at least two groups are connected, or report that none exists."
+                }
+              ]
+            },
+            {
+              "title": "Procedure to implement",
+              "blocks": [
+                {
+                  "type": "code",
+                  "language": "cpp",
+                  "text": "std::vector<int> find_split(int n, int a, int b, int c, std::vector<int> p, std::vector<int> q);"
+                },
+                {
+                  "type": "p",
+                  "text": "$n$ is the number of attractions, and $a,b,c$ are the required group sizes. Each array $p,q$ has length $m$; road $i$ links attractions $p[i]$ and $q[i]$."
+                }
+              ]
+            },
+            {
+              "title": "Return value",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Return an array of length $n$. If no valid partition exists, return all zeros. Otherwise, entry $i$ is $1$, $2$, or $3$, according to whether attraction $i$ belongs to $A$, $B$, or $C$. Any valid partition is accepted."
+                }
+              ]
+            },
+            {
+              "title": "Constraints and subtasks",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$3\\le n\\le100000$, $2\\le m\\le200000$, $1\\le a,b,c\\le n$, $a+b+c=n$. There is at most one road per unordered pair; the graph is connected. For $0\\le i<m$, $0\\le p[i],q[i]\\le n-1$ and $p[i]\\ne q[i]$."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Subtask",
+                    "Points",
+                    "Conditions"
+                  ],
+                  "rows": [
+                    [
+                      "1",
+                      "7",
+                      "Every attraction has degree at most two."
+                    ],
+                    [
+                      "2",
+                      "11",
+                      "$a=1$."
+                    ],
+                    [
+                      "3",
+                      "22",
+                      "$m=n-1$."
+                    ],
+                    [
+                      "4",
+                      "24",
+                      "$n\\le2500$, $m\\le5000$."
+                    ],
+                    [
+                      "5",
+                      "36",
+                      "No extra restrictions."
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Examples: procedure calls",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "One valid partition for the first example:"
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Procedure owner",
+                    "Event",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "find_split(9, 4, 2, 3, [0,0,0,0,0,0,1,3,4,5], [1,2,3,4,6,8,7,7,5,6])"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "[1,1,3,1,2,2,3,1,3]"
+                    ]
+                  ]
+                },
+                {
+                  "type": "diagram",
+                  "kind": "graph",
+                  "caption": "Roads in the first example.",
+                  "artboard": {
+                    "width": 340,
+                    "height": 300,
+                    "font": "sans"
+                  },
+                  "nodes": [
+                    {
+                      "id": "v0",
+                      "label": "0",
+                      "x": 50,
+                      "y": 49,
+                      "size": 34
+                    },
+                    {
+                      "id": "v1",
+                      "label": "1",
+                      "x": 72,
+                      "y": 29,
+                      "size": 34
+                    },
+                    {
+                      "id": "v2",
+                      "label": "2",
+                      "x": 16,
+                      "y": 49,
+                      "size": 34
+                    },
+                    {
+                      "id": "v3",
+                      "label": "3",
+                      "x": 28,
+                      "y": 29,
+                      "size": 34
+                    },
+                    {
+                      "id": "v4",
+                      "label": "4",
+                      "x": 72,
+                      "y": 67,
+                      "size": 34
+                    },
+                    {
+                      "id": "v5",
+                      "label": "5",
+                      "x": 50,
+                      "y": 87,
+                      "size": 34
+                    },
+                    {
+                      "id": "v6",
+                      "label": "6",
+                      "x": 28,
+                      "y": 67,
+                      "size": 34
+                    },
+                    {
+                      "id": "v7",
+                      "label": "7",
+                      "x": 50,
+                      "y": 10,
+                      "size": 34
+                    },
+                    {
+                      "id": "v8",
+                      "label": "8",
+                      "x": 84,
+                      "y": 49,
+                      "size": 34
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "v0",
+                      "v1"
+                    ],
+                    [
+                      "v0",
+                      "v2"
+                    ],
+                    [
+                      "v0",
+                      "v3"
+                    ],
+                    [
+                      "v0",
+                      "v4"
+                    ],
+                    [
+                      "v0",
+                      "v6"
+                    ],
+                    [
+                      "v0",
+                      "v8"
+                    ],
+                    [
+                      "v1",
+                      "v7"
+                    ],
+                    [
+                      "v3",
+                      "v7"
+                    ],
+                    [
+                      "v4",
+                      "v5"
+                    ],
+                    [
+                      "v5",
+                      "v6"
+                    ]
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "Here $A=\\{0,1,3,7\\}$, $B=\\{4,5\\}$ and $C=\\{2,6,8\\}$. $A$ and $B$ are connected. The partition is valid even though $C$ is disconnected."
+                },
+                {
+                  "type": "p",
+                  "text": "In the star, any connected pair must contain the centre $0$, so two disjoint pairs cannot both be connected."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Procedure owner",
+                    "Event",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "find_split(6, 2, 2, 2, [0,0,0,0,0], [1,2,3,4,5])"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "[0,0,0,0,0,0]"
+                    ]
+                  ]
+                },
+                {
+                  "type": "diagram",
+                  "kind": "graph",
+                  "caption": "Star in the second example.",
+                  "artboard": {
+                    "width": 340,
+                    "height": 300,
+                    "font": "sans"
+                  },
+                  "nodes": [
+                    {
+                      "id": "v0",
+                      "label": "0",
+                      "x": 50,
+                      "y": 45,
+                      "size": 34
+                    },
+                    {
+                      "id": "v1",
+                      "label": "1",
+                      "x": 50,
+                      "y": 13,
+                      "size": 34
+                    },
+                    {
+                      "id": "v2",
+                      "label": "2",
+                      "x": 20,
+                      "y": 45,
+                      "size": 34
+                    },
+                    {
+                      "id": "v3",
+                      "label": "3",
+                      "x": 80,
+                      "y": 45,
+                      "size": 34
+                    },
+                    {
+                      "id": "v4",
+                      "label": "4",
+                      "x": 25,
+                      "y": 81,
+                      "size": 34
+                    },
+                    {
+                      "id": "v5",
+                      "label": "5",
+                      "x": 75,
+                      "y": 81,
+                      "size": 34
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "v0",
+                      "v1"
+                    ],
+                    [
+                      "v0",
+                      "v2"
+                    ],
+                    [
+                      "v0",
+                      "v3"
+                    ],
+                    [
+                      "v0",
+                      "v4"
+                    ],
+                    [
+                      "v0",
+                      "v5"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Local sample grader",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The local grader reads $n,m$ on line 1, $a,b,c$ on line 2, then the two endpoints on each of the next $m$ lines. It prints the array returned by find_split on one line. The first output is one of many valid answers."
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "9 10\n4 2 3\n0 1\n0 2\n0 3\n0 4\n0 6\n0 8\n1 7\n3 7\n4 5\n5 6\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "1 1 3 1 2 2 3 1 3\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "6 5\n2 2 2\n0 1\n0 2\n0 3\n0 4\n0 5\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "0 0 0 0 0 0\n"
+                }
+              ]
+            },
+            {
+              "title": "Sources and licence",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Author credit: Alireza Farhadi and Saeed Seddighin. IOI 2019 tasks were released under CC BY. Erdene Club adapted the statements for the web and formatted the example calls as tables. The example graphs were redrawn."
+                },
+                {
+                  "type": "links",
+                  "items": [
+                    {
+                      "label": "Official English statement",
+                      "url": "https://ioi.te.lv/locations/ioi19/contest/day1/Split/split.pdf"
+                    },
+                    {
+                      "label": "Archived Mongolian statement",
+                      "url": "https://ioi.te.lv/locations/ioi19/contest/day1/Split/MNG.pdf"
+                    },
+                    {
+                      "label": "Author and licence",
+                      "url": "https://ioi.te.lv/locations/ioi19/contest/"
+                    },
+                    {
+                      "label": "Judge",
+                      "url": "https://oj.uz/problem/view/IOI19_split"
+                    },
+                    {
+                      "label": "Public sample archive",
+                      "url": "https://static.oj.uz/problem/f5f5743de45528c3aff10b32012b7a6/attachment/192a8cece0cb5ed3ff7f0edea3079fa07902ec86aec50420d5eee0a161476736/split.zip"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://ioi.te.lv/locations/ioi19/contest/day1/Split/split.pdf",
+      "sourceSha256": "664d3db30056bc6076b15aa95023afb31c067bfeb9a9edc82fc3a3068bf7a5a6",
+      "sourceMnUrl": "https://ioi.te.lv/locations/ioi19/contest/day1/Split/MNG.pdf",
+      "sourceMnSha256": "a7ca3876cbca4fcb86b1beb9579e487201758e4c106e02e5b8d35894f86c922d",
+      "sourceAuthor": "Alireza Farhadi and Saeed Seddighin",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://ioi.te.lv/locations/ioi19/contest/",
+      "licenseLabel": "CC BY",
+      "judgeUrl": "https://oj.uz/problem/view/IOI19_split",
+      "testingToolUrl": "https://static.oj.uz/problem/f5f5743de45528c3aff10b32012b7a6/attachment/192a8cece0cb5ed3ff7f0edea3079fa07902ec86aec50420d5eee0a161476736/split.zip",
+      "testingToolSha256": "f28cfc1dcac47746d5261fa5f662fc468d435cd52e13fba3d33b90ce444b772e",
+      "fixtureMembers": {
+        "examples/01.in": "838a3bd1d98fabf9e83b6a54236ae83f6b38811139969444fa6f481b1f2e4029",
+        "examples/01.out": "c990c8b8a9fc303ae03b3c7db7f0d4a97cb72cf6b1f5443c2cde1e5d95193914",
+        "examples/02.in": "62026fd874fbe8cbebb0fe383619e8cce3e2aff23da1406aaeed6d86a71f1cd6",
+        "examples/02.out": "84623a99f930d354d2a0363d0b0976b710996d9c4b35d6cbf9e8db06ee9601bd"
+      },
+      "toolMembers": {
+        "cpp/split.h": "d7ce7c021c72d5b29ed67e0ab3bfe95bd1f0e18c2d58447045307a48b7725445",
+        "cpp/grader.cpp": "30b620685f8a4921c0252ebd3f00a102676b1d8561c1a578ac9aadd004825dbe"
+      },
+      "reviewedAt": "2026-12-01",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      }
+    }
+  }
+}
