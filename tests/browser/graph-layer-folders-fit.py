@@ -161,7 +161,7 @@ def run(browser, url):
         assert saved()['layers'][-1]['members']==[['shape',0]]
         front=canvas.locator('.gs-scene > [data-scene-layer]')
         assert front.evaluate_all("a=>a.map(x=>x.dataset.sceneLayer)")==['layer:0','layer:1']
-        row(1).locator('..').locator('[data-layer-shift="-1"]').click()
+        row(1).press('Alt+ArrowDown')
         assert saved()['layers'][0]['members']==[['shape',0]]
         assert front.last.locator('g[data-node]').count()==2
 

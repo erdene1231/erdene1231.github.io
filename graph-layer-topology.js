@@ -1,4 +1,4 @@
-import {graphLayerPlan,layerKey} from './graph-layer-order.js?v=158';
+import {graphLayerPlan,layerKey} from './graph-layer-order.js?v=164';
 
 const propertyList=['form','size','height','radius','color','fill','stroke','strokeWidth','textColor','labelSize','annotationColor','annotationSize','annotationDx','annotationDy'];
 export const inheritedVertexStyle=n=>n?Object.fromEntries(propertyList.filter(key=>Object.hasOwn(n,key)).map(k=>[k,n[k]])):{};

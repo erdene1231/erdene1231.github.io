@@ -2,7 +2,7 @@ import {maxGraphNodes} from './graph-limits.js?v=130';
 import {validateSegmentTree} from './tutorial-segment-tree.js?v=128';
 import {validateQuiz,createQuiz} from './tutorial-quiz.js?v=95';
 import {validateGridPresentation} from './tutorial-grid.js?v=145';
-import {validateGraphStyle} from './tutorial-graph.js?v=163';
+import {validateGraphStyle} from './tutorial-graph.js?v=164';
 // Typed content, never arbitrary HTML. Old block shapes stay valid.
 export const BLOCK_TYPES=['p','rich','heading','code','math','list','ordered','checklist','table','links','quote','callout','note','divider','image','diagram','problem','tutorial','quiz'];
 export const MARKS=['bold','italic','underline','strike','code'];

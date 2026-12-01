@@ -1,4 +1,4 @@
-import {MAX_EDGE_ANCHORS,insertEdgeAnchor,removeEdgeAnchor,hasEdgeHandles,toggleEdgeHandles,dragEdgeAnchor} from './graph-edge-curves.js?v=158';
+import {MAX_EDGE_ANCHORS,insertEdgeAnchor,removeEdgeAnchor,hasEdgeHandles,toggleEdgeHandles,dragEdgeAnchor} from './graph-edge-curves.js?v=164';
 
 const addName='Ирмэгт цэг нэмэх',removeName='Ирмэгийн цэгийг хасах';
 const help='Шинэ цэг тавих газраа ирмэг дээр дарна уу. Гар ашиглах бол Enter дарж дунд нь нэмнэ.';

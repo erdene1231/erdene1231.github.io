@@ -63,3 +63,12 @@ export function styleResponsiveReaderNode(item,n){
     fontSize:vertexLabelSize(n,14)+'px'});
   item.title=n.label;
 }
+
+// An explicitly authored value size remains an override, but scales with
+// the node body. Automatic values continue to derive their size at render.
+export function resizeExplicitVertexLabel(n,{width,height,labelSize}){
+  if(labelSize===undefined)return;
+  const after=nodeGeometry(n);
+  const scale=Math.sqrt((after.rx*2/width)*(after.ry*2/height));
+  n.labelSize=Math.max(8,Math.min(96,Math.round(labelSize*scale*1000)/1000));
+}

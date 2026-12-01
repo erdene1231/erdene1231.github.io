@@ -16,7 +16,7 @@ export function rememberReadingLanguage(key,value){
 }
 
 const localeGroups=[
- {scope:'.gs-page,.gs-dialog,.graph-library-picker,.gs-workbench',load:()=>import('./site-locale-graph.js?v=162'),names:['graphLocale','graphPatterns']},
+ {scope:'.gs-page,.gs-dialog,.graph-library-picker,.gs-workbench',load:()=>import('./site-locale-graph.js?v=164'),names:['graphLocale','graphPatterns']},
  {scope:'#tutorials,#tutorial-admin,#admin-tutorials,#tutorial-preview,#detail-learning-links,#problem-statement,#problem-editorial,#admin,#admin-hub,#admin-section,#admin-users',load:()=>import('./site-locale-tutorial.js?v=151'),names:['tutorialLocale','tutorialPatterns']},
  {scope:'#plan,#profile,#groups,#learning-admin,#admin-users,.learning-save,#detail-learning-links,#tutorial-learning-extras,#public-profile,#community',load:()=>import('./site-locale-learning.js?v=148'),names:['learningLocale','learningPatterns']}
 ];

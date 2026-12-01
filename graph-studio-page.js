@@ -1,14 +1,14 @@
-import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=162';
+import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=164';
 import {graphWorkspaceScope,readGraphDraft,writeGraphDraft,draftRecovery,createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=153';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=163';
-import {parseWeightedEdgeList} from './graph-edge-list.js?v=158';
-import {defaultCanvasBoard} from './graph-height.js?v=158';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=163';
-import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=163';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=164';
+import {parseWeightedEdgeList} from './graph-edge-list.js?v=164';
+import {defaultCanvasBoard} from './graph-height.js?v=164';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=164';
+import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=164';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=151';
-import {shapeElement} from './graph-shapes.js?v=158';
+import {shapeElement} from './graph-shapes.js?v=164';
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
-import {renderGraphArtboard} from './graph-artboard.js?v=161';
+import {renderGraphArtboard} from './graph-artboard.js?v=164';
 
 
 const $=id=>document.getElementById(id);

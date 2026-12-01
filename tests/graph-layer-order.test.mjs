@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {graphLayerPlan, shiftedGraphLayers,validateGraphLayers,materializeGraphLayers,isLayerEditable} from '../graph-layer-order.js';
+import {graphLayerPlan, shiftedGraphLayers,validateGraphLayers,materializeGraphLayers,isLayerEditable,moveGraphLayerRows,renameLayerFolder,ungroupGraphLayers} from '../graph-layer-order.js';
 import {remapDeletedGraphGroups} from '../graph-groups.js';
 import {splitGraphForLibrary} from '../graph-format.js';
 const diagram=()=>({type:'diagram',kind:'graph',nodes:[{id:'a',label:'A'},{id:'b',label:'B'},{id:'c',label:'C'}],
@@ -68,4 +68,26 @@ test('materializing a drawing-only template never creates an authored layer for 
  materializeGraphLayers(g,([kind,i])=>kind+' '+i);
  assert.deepEqual(g.layers.map(row=>row.members),[[['shape',0]],[['shape',1]]]);
  validateGraphLayers(g);
+});
+
+test('layer drop and folder rename keep geometry and respect visual stacking',()=>{
+ const doc=diagram();doc.layers=[
+  {name:'a',members:[['node','a']]},
+  {name:'b',folder:1,members:[['node','b']]},
+  {name:'c',folder:1,members:[['node','c'],['edge',0]]},
+  {name:'Shape',members:[['shape',0]]}
+ ];
+ assert(renameLayerFolder(doc,1,'Жишээ'));
+ assert.equal(moveGraphLayerRows(doc,['layer',0],['folder',1],'inside')[1],2);
+ assert.deepEqual(doc.layers.map(r=>r.name),['b','c','a','Shape']);
+ assert.deepEqual(doc.layers.slice(0,3).map(r=>[r.folder,r.folderName]),Array(3).fill([1,'Жишээ']));
+ assert.deepEqual(moveGraphLayerRows(doc,['layer',2],['layer',0],'below'),['layer',0]);
+ assert.deepEqual(doc.layers.map(r=>r.name),['a','b','c','Shape']);
+ assert.deepEqual(moveGraphLayerRows(doc,['layer',0],['folder',1],'above'),['layer',2]);
+ assert.deepEqual(doc.layers.map(r=>r.name),['b','c','a','Shape']);
+ assert.equal(doc.layers[2].folder,undefined);assert.equal(doc.layers[2].folderName,undefined);
+ assert.equal(moveGraphLayerRows(doc,['folder',1],['layer',0],'above'),null);
+ assert.deepEqual(moveGraphLayerRows(doc,['folder',1],['root',0],'above'),['folder',1]);
+ assert.deepEqual(doc.layers.map(r=>r.name),['a','Shape','b','c']);
+ ungroupGraphLayers(doc,1);assert(doc.layers.every(r=>!r.folderName));assert(validateGraphLayers(doc));
 });

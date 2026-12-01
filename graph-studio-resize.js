@@ -1,4 +1,5 @@
 // Free transforms change geometry only; corner scaling can also scale the design metrics.
+import {resizeExplicitVertexLabel} from './graph-node-geometry.js?v=164';
 import {angleBetweenPathHandles} from './graph-vector-path.js?v=156';
 
 const own=(o,key)=>Object.hasOwn(o,key);
@@ -92,6 +93,7 @@ export function resizeFromDelta(target,handle,dx,dy,lockAspect=false){
         if(n.legacy){out.form='rect';out.radius=18;}
         out.size=round(clamp(n.width*sx,8,200));
         if(!roundNode)out.height=round(clamp(n.height*sy,8,320));
+        resizeExplicitVertexLabel(out,{width:n.width,height:n.height,labelSize:n.node.labelSize});
       }
       return [n.id,unchanged?n.node:out];
     })};

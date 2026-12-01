@@ -96,7 +96,12 @@ export function groupGraphLayers(g,indices){
   const folder=Array.from({length:MAX_DRAWING_LAYERS},(_,i)=>i+1).find(id=>!taken.has(id));
   if(!folder)return null;
   const highest=Math.max(...selected);
-  const gathered=rows.flatMap((row,i)=>selected.has(i)?[{...row,folder}]:[]);
+  const name=[...rows].reverse().find(row=>folders.has(row.folder)&&row.folderName)?.folderName;
+  const gathered=rows.flatMap((row,i)=>{
+    if(!selected.has(i))return [];
+    const {folderName,...rest}=row;
+    return [{...rest,folder,...(name?{folderName:name}:{})}];
+  });
   g.layers=rows.flatMap((row,i)=>i===highest?gathered:selected.has(i)?[]:[row]);
   return folder;
 }
@@ -130,7 +135,48 @@ export function pruneVacantGraphLayers(before,after,removeIndex){
 }
 
 export function ungroupGraphLayers(g,folder){
-  for(const row of g.layers??[])if(row.folder===folder)delete row.folder;
+  for(const row of g.layers??[])if(row.folder===folder){delete row.folder;delete row.folderName;}
+}
+
+export const layerFolderName=(g,id)=>g.layers?.find(row=>row.folder===id&&row.folderName)?.folderName;
+export function renameLayerFolder(g,id,value){
+  const name=value.trim(),rows=layerFolderIndices(g,id);
+  if(!name||[...name].length>100||!rows.length||layerFolderName(g,id)===name)return false;
+  for(const i of rows)g.layers[i]={...g.layers[i],folderName:name};
+  return true;
+}
+
+// Source and target are explicit layer indices or folder IDs. The stored
+// stack is bottom to top, the panel is shown front to back.
+export function moveGraphLayerRows(g,source,target,where){
+  const rows=g.layers??[],block=([kind,i])=>kind==='folder'?layerFolderIndices(g,i):
+    kind==='layer'&&rows[i]?[i]:[];
+  if(!['above','below','inside'].includes(where))return null;
+  const moving=block(source);
+  if(!moving.length||where==='inside'&&(target[0]!=='folder'||source[0]==='folder'))return null;
+  const at=target[0]==='root'?[]:block(target);
+  if(target[0]!=='root'&&!at.length)return null;
+  if(at.some(i=>moving.includes(i))&&!(source[0]==='layer'&&target[0]==='folder'))return null;
+  const inFolder=target[0]==='folder'&&where==='inside'?target[1]:
+    target[0]==='layer'?rows[at[0]].folder:null;
+  if(source[0]==='folder'&&inFolder)return null; // no nested folder schema
+  const placed=rows.map((_,i)=>i).filter(i=>!moving.includes(i));
+  const remainingAnchor=at.filter(i=>!moving.includes(i));
+  const anchor=where==='below'?Math.min(...remainingAnchor):Math.max(...remainingAnchor);
+  const position=target[0]==='root'?(where==='above'?placed.length:0):
+    !remainingAnchor.length?placed.filter(i=>i<at[0]).length:
+    placed.indexOf(anchor)+(where==='below'?0:1);
+  placed.splice(position,0,...moving);
+  const structureChanged=source[0]==='layer'&&(rows[moving[0]].folder??null)!==(inFolder??null);
+  if(!structureChanged&&placed.every((i,j)=>i===j))return null;
+  const name=inFolder?layerFolderName(g,inFolder):null;
+  g.layers=placed.map(i=>{
+    const row=rows[i];
+    if(!structureChanged||i!==moving[0])return row;
+    const {folder,folderName,...rest}=row;
+    return inFolder?{...rest,folder:inFolder,...(name?{folderName:name}:{})}:rest;
+  });
+  return source[0]==='folder'?source:['layer',placed.indexOf(moving[0])];
 }
 
 export function validateGraphLayers(g){
@@ -138,10 +184,11 @@ export function validateGraphLayers(g){
     if(Object.hasOwn(g,'layerOrder')||!Array.isArray(g.layers)||!g.layers.length||g.layers.length>MAX_DRAWING_LAYERS)throw Error('Давхаргын тохиргоо буруу.');
     const available=new Set(drawableRefs(g).map(layerKey));
     for(const row of g.layers){
-      if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).some(k=>!['name','members','hidden','locked','folder','indexBase'].includes(k))||
+      if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).some(k=>!['name','members','hidden','locked','folder','indexBase','folderName'].includes(k))||
         typeof row.name!=='string'||!row.name.trim()||[...row.name].length>100||
         (Object.hasOwn(row,'indexBase')&&row.indexBase!==0&&row.indexBase!==1)||
         (Object.hasOwn(row,'folder')&&(!Number.isInteger(row.folder)||row.folder<1||row.folder>MAX_DRAWING_LAYERS))||
+        (Object.hasOwn(row,'folderName')&&(!row.folder||typeof row.folderName!=='string'||!row.folderName.trim()||[...row.folderName].length>100))||
         !Array.isArray(row.members)||row.members.length>324||['hidden','locked'].some(k=>Object.hasOwn(row,k)&&typeof row[k]!=='boolean'))
         throw Error('Давхаргын тохиргоо буруу.');
       for(const ref of row.members){

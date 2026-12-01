@@ -1,40 +1,40 @@
-import {graphLayerTopology,setGraphLayerIndex,inheritedVertexStyle,readGraphLayerWeights,numericVertexLabel,readGraphLayerEdgeEdits,deletedGraphLayerRows,graphLayerDirection,setGraphLayerDirection} from './graph-layer-topology.js?v=162';
-import {installLayerDock} from './graph-studio-pane-dock.js?v=162';
-import {installPaneSplitter} from './graph-studio-pane-splitter.js?v=162';
+import {graphLayerTopology,setGraphLayerIndex,inheritedVertexStyle,readGraphLayerWeights,numericVertexLabel,readGraphLayerEdgeEdits,deletedGraphLayerRows,graphLayerDirection,setGraphLayerDirection} from './graph-layer-topology.js?v=164';
+import {installLayerDock} from './graph-studio-pane-dock.js?v=164';
+import {installPaneSplitter} from './graph-studio-pane-splitter.js?v=164';
 import {installStudioSizeSliders} from './graph-studio-size-sliders.js?v=158';
 import {createTypographyControls,setTypographySize} from './graph-studio-typography.js?v=145';
-import {mountToolOptions} from './graph-studio-tool-options.js?v=158';
-import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,layerFolderIndices,groupGraphLayers,ungroupGraphLayers,mergeTopologyLayers,pruneVacantGraphLayers,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=158';
+import {mountToolOptions} from './graph-studio-tool-options.js?v=164';
+import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,layerFolderIndices,layerFolderName,renameLayerFolder,moveGraphLayerRows,groupGraphLayers,ungroupGraphLayers,mergeTopologyLayers,pruneVacantGraphLayers,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=164';
 import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=160';
-import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay,scaleLimits} from './graph-studio-resize.js?v=156';
-import {splitGraphForLibrary} from './graph-format.js?v=163';
+import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay,scaleLimits} from './graph-studio-resize.js?v=164';
+import {splitGraphForLibrary} from './graph-format.js?v=164';
 import {fitImageBox,prepareRasterImage,imageBudget,imageErrors,MAX_IMAGE_SRC,MAX_IMAGE_TOTAL,MAX_IMAGES} from './graph-raster-image.js?v=156';
-import {artboardDimensions,canvasGeometrySpan,defaultCanvasBoard,defaultCanvasVertex,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,fitGraphHeight} from './graph-height.js?v=158';
-import {mountInsertGallery} from './graph-studio-insert.js?v=162';
-import {placeInsertScene} from './graph-insert-presets.js?v=158';
-import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers,selectableLayerMembers} from './graph-studio-selection.js?v=161';
-import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=163';
-import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=161';
-import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=158';
-import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=158';
+import {artboardDimensions,canvasGeometrySpan,defaultCanvasBoard,defaultCanvasVertex,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,fitGraphHeight} from './graph-height.js?v=164';
+import {mountInsertGallery} from './graph-studio-insert.js?v=164';
+import {placeInsertScene} from './graph-insert-presets.js?v=164';
+import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers,selectableLayerMembers} from './graph-studio-selection.js?v=164';
+import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=164';
+import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=164';
+import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=164';
+import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=164';
 import {dataModes,dataHelp,dataTypographyTargets} from './graph-studio-data.js?v=156';
 import {MAX_GRAPH_NODES,maxGraphNodes} from './graph-limits.js?v=130';
-import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=161';
-import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=161';
+import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=164';
+import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=164';
 // The public workspace and the tutorial dialog edit the same diagram document.
-import {createEdgeCurveTools} from './graph-studio-edge-curves.js?v=158';
-import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=158';
-import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=158';
-import {graphPoint, createLayerForceLayout} from './graph-studio-layout.js?v=161';
-import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=162';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=163';
-import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=158';
-import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=158';
+import {createEdgeCurveTools} from './graph-studio-edge-curves.js?v=164';
+import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=164';
+import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=164';
+import {graphPoint, createLayerForceLayout} from './graph-studio-layout.js?v=164';
+import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=164';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=164';
+import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=164';
+import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=164';
 
 import {nearestPathSegment,splitPathSegment,removePathPoint,togglePathHandles,MAX_PATH_POINTS} from './graph-vector-path.js?v=156';
-import {createPenDraft,drawPenDraft} from './graph-studio-pen.js?v=158';
+import {createPenDraft,drawPenDraft} from './graph-studio-pen.js?v=164';
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
-import {nodeGeometry,hasResponsiveNodeGeometry,vertexLabelSize} from './graph-node-geometry.js?v=158';
+import {nodeGeometry,hasResponsiveNodeGeometry,vertexLabelSize,resizeExplicitVertexLabel} from './graph-node-geometry.js?v=164';
 
 const clone = value => structuredClone(value);
 const bounded = p => Math.round(Math.min(100, Math.max(0,p))*100)/100;
@@ -243,6 +243,56 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       if(folder){openFolders.delete(folder);selectLayerFolder(folder);}
     }else return;
     chosenLayers.clear();renderList();inspect();commit();
+  }
+  function renameLayerRow(o,value){
+    const title=value.trim(),ref=[o.type,o.i];
+    if(drag||!title||[...title].length>100)return null;
+    if(o.type==='folder'){
+      if(!layerFolderIndices(graph,o.i).length)return null;
+      if(title===layerFolderName(graph,o.i)||title==='Давхаргын бүлэг '+o.i)return o;
+      record();renameLayerFolder(graph,o.i,title);layers.refresh();commit();return o;
+    }
+    if(title===layerName(ref))return o;
+    if(!graphLayerPlan(graph,{all:true}).stack.some(item=>layerKey(item)===layerKey(ref)))return null;
+    record();
+    const current=activeLayerRef(),mapping=materializeStudioLayers(graph),i=mapping.get(layerKey(ref));
+    if(!Number.isInteger(i))return null;
+    if(current)activeLayer=['layer',mapping.get(layerKey(current))];
+    graph.layers[i].name=title;chosenLayers.clear();inspect();commit();
+    return {type:'layer',i};
+  }
+  function dragLayerRow(source,target,where){
+    if(drag)return null;
+    if(!graph.layers){
+      const {stack}=graphLayerPlan(graph,{all:true});
+      const from=stack.findIndex(([type,i])=>type===source.type&&i===source.i);
+      if(from<0)return null;
+      const next=stack.slice(),[item]=next.splice(from,1);
+      const at=target.type==='root'?where==='above'?next.length:0:
+        next.findIndex(([type,i])=>type===target.type&&i===target.i);
+      if(at<0)return null;
+      const insert=at+(target.type!=='root'&&where==='above'?1:0);
+      if(insert===from)return null;
+      next.splice(insert,0,item);
+      record();graph.layerOrder=next;pickLayer(source,false);renderList();inspect();commit();return source;
+    }
+    const next=clone(graph),mapping=materializeStudioLayers(next);
+    const mapped=o=>['folder','root'].includes(o.type)?[o.type,o.i]:['layer',mapping.get(o.type+':'+o.i)];
+    const moved=moveGraphLayerRows(next,mapped(source),mapped(target),where);
+    if(!moved)return null;
+    // Commit only the layer stack; Force and drawable geometry stay separate.
+    record();
+    const owner=moved[0]==='layer'?next.layers[moved[1]].folder:null;
+    if(owner)openFolders.add(owner);
+    for(const id of openFolders)if(!layerFolderIndices(next,id).length)openFolders.delete(id);
+    if(activeFolder&&!layerFolderIndices(next,activeFolder).length)activeFolder=null;
+    // Layer rows are reordered, not their drawable objects or geometry.
+    graph.layers=next.layers;delete graph.layerOrder;
+    activeLayer=moved[0]==='layer'?moved:null;
+    chosenLayers.clear();
+    pickLayer({type:moved[0],i:moved[1]},false);
+    renderList();inspect();commit();
+    return {type:moved[0],i:moved[1]};
   }
   function deleteActiveLayer(ref){
     if(drag||!ref||!isLayerEditable(graph,ref))return;
@@ -1230,7 +1280,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       }
       return o.type==='group'?activeGroup()===o.i:includes(o)||(o.type==='shape'&&selectedShape===o.i)||(o.type==='connector'&&selectedConnector===o.i);
     },
-    pick:pickLayer,step:stepLayer
+    pick:pickLayer,renameRow:renameLayerRow,moveRow:dragLayerRow
   });
   // Keep Layers and Properties usable together. Panel navigation only changes
   // disclosure, scroll and focus, never the document or its selection.
@@ -1860,7 +1910,14 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       artboardNodeControls(ins,{form:shared(nodes,'form'),size:shared(nodes,'size'),height:shared(nodes,'height'),radius:shared(nodes,'radius'),strokeWidth:shared(nodes,'strokeWidth')},
         (key,value,control)=>{
           record(control);
-          nodes.forEach(n=>{setKey(n,key,value);if(key==='form'){if(value!=='frame'&&value!=='rect')delete n.height;if(value!=='rect')delete n.radius;}});
+          nodes.forEach(n=>{
+            const g=nodeGeometry(n),legacy=!graph.artboard&&!hasResponsiveNodeGeometry(n);
+            const labelMetrics={width:legacy?Math.max(36,Math.min(160,7.2*[...short(n.label,14)].length+20)):g.size,
+              height:legacy?36:g.ry*2,labelSize:n.labelSize};
+            setKey(n,key,value);
+            if(key==='form'){if(value!=='frame'&&value!=='rect')delete n.height;if(value!=='rect')delete n.radius;}
+            if(key==='size'||key==='height')resizeExplicitVertexLabel(n,labelMetrics);
+          });
           if(key==='form')inspect();
           commit();
           if(key==='form')ins.querySelector('[data-artboard-form]')?.focus();
@@ -2186,8 +2243,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       const k=(graphFrame().scale??1)*camera.z;
       const layer=layerKey(graphLayerPlan(graph).resolve('node',resizeId));
       const peers=graph.nodes.filter(v=>selectedNodes.has(v.id)&&editable('node',v.id)&&layerKey(graphLayerPlan(graph).resolve('node',v.id))===layer)
-        .map(v=>({id:v.id,size:nodeGeometry(v).size,height:nodeGeometry(v).ry*2,box:['rect','frame'].includes(nodeGeometry(v).form)}));
-      drag={kind:'nodeResize',id:resizeId,p,ptr:e.pointerId,k,size:g.size,height:g.ry*2,form:g.form,legacy,peers,moved:false};
+        .map(v=>({id:v.id,size:nodeGeometry(v).size,height:nodeGeometry(v).ry*2,labelSize:v.labelSize,box:['rect','frame'].includes(nodeGeometry(v).form)}));
+      drag={kind:'nodeResize',id:resizeId,p,ptr:e.pointerId,k,size:g.size,height:g.ry*2,labelSize:n.labelSize,form:g.form,legacy,peers,moved:false};
       stage.setPointerCapture(e.pointerId);e.preventDefault();return;
     }
     if(isShapeTool(mode)){
@@ -2352,10 +2409,12 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       if(d.legacy){n.form='rect';n.radius=18;}
       n.size=bump(d.size,box||Math.abs(sx)>=Math.abs(sy)?sx:sy,200);
       if(box)n.height=bump(d.height,sy,320);
+      resizeExplicitVertexLabel(n,{width:d.size,height:d.height,labelSize:d.labelSize});
       for(const item of d.peers)if(item.id!==d.id){
         const v=graph.nodes.find(v=>v.id===item.id);
         v.size=Math.min(200,Math.max(8,item.size*n.size/d.size));
         if(item.box){const ratio=box?n.height/d.height:n.size/d.size;v.height=Math.min(320,Math.max(8,item.height*ratio));}
+        resizeExplicitVertexLabel(v,{width:item.size,height:item.height,labelSize:item.labelSize});
       }
       if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});return;
     }
@@ -2607,7 +2666,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
 export function openTutorialGraph(block, apply, opener, {onChange,restoreFocus=true}={}) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=162',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=164',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
   const dialog=tag('dialog','gs-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
   const head=tag('header','gs-heading'),title=tag('div');

@@ -1,18 +1,18 @@
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
-import {graphLayerPlan,usesLayerPaint,paintGraphLayers} from './graph-layer-order.js?v=158';
+import {graphLayerPlan,usesLayerPaint,paintGraphLayers} from './graph-layer-order.js?v=164';
 import {imageDescription} from './graph-raster-image.js?v=156';
 import {isDataShape,dataDescription} from './graph-data-shapes.js?v=156';
 // Opt-in, resolution-independent drawing surface for ordinary graph documents.
 // Coordinates stay normalized in storage; all geometry, strokes and lettering
 // share one design-pixel space in the Studio and in the reader.
-import {renderConnectors,connectorVisible,describeConnector} from './graph-connectors.js?v=158';
-import {withEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=158';
-import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=158';
-import {shapeElement} from './graph-shapes.js?v=158';
-import {graphPoint} from './graph-studio-layout.js?v=161';
+import {renderConnectors,connectorVisible,describeConnector} from './graph-connectors.js?v=164';
+import {withEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=164';
+import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=164';
+import {shapeElement} from './graph-shapes.js?v=164';
+import {graphPoint} from './graph-studio-layout.js?v=164';
 
-import {artboardDimensions,canvasGeometrySpan,validCanvasHeight,MIN_CONTENT_SCALE} from './graph-height.js?v=158';
-import {nodeGeometry,nodeBoundary,vertexLabelSize} from './graph-node-geometry.js?v=158';
+import {artboardDimensions,canvasGeometrySpan,validCanvasHeight,MIN_CONTENT_SCALE} from './graph-height.js?v=164';
+import {nodeGeometry,nodeBoundary,vertexLabelSize} from './graph-node-geometry.js?v=164';
 
 const owns=(o,k)=>Object.hasOwn(o,k);
 const nodePaint=v=>v==='none'||typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
