@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inheritedVertexStyle,graphLayerTopology,setGraphLayerIndex,readGraphLayerWeights,graphLayerDirection,setGraphLayerDirection} from '../graph-layer-topology.js';
+import {inheritedVertexStyle,graphLayerTopology,setGraphLayerIndex,readGraphLayerWeights,graphLayerDirection,setGraphLayerDirection,deletedGraphLayerRows} from '../graph-layer-topology.js';
 import {parseWeightedEdgeList} from '../graph-edge-list.js';
 import {artboardRoutes,artboardNodePoint} from '../graph-artboard.js';
 import {composeGraphInsertion} from '../graph-object-insert.js';
@@ -56,4 +56,16 @@ test('whole-graph direction stays within its topology and does not destroy exist
  assert.equal(graphLayerDirection(doc,one),'undirected');
  assert.equal(graphLayerDirection(doc,two),'directed');
  assert.equal(doc.directed,true);
+});
+
+test('list deletions require complete rows and distinguish identical edges by text span',()=>{
+ const g={nodes:[{id:'a',label:'0'},{id:'b',label:'1',annotation:'root'},{id:'c',label:'2'}],
+  edges:[['a','b'],['a','b'],['b','c']],edgeStyles:[{label:'77'},{label:'77'},{label:'last'}]};
+ const scope=graphLayerTopology(g,['graph',0]);
+ assert.deepEqual(deletedGraphLayerRows(scope,'0\n1 root\n2','0\n\n2',2,'vertices'),['b']);
+ assert.deepEqual(deletedGraphLayerRows(scope,'0\n1 root\n2','',0,'vertices'),['a','b','c']);
+ assert.equal(deletedGraphLayerRows(scope,'0\n1 root\n2','0\n1 \n2',4,'vertices'),null);
+ assert.equal(deletedGraphLayerRows(scope,'0\n1 root\n2','01 root\n2',1,'vertices'),null);
+ const before=scope.edgeText,after=before.replace(/\n0 1 77/,'');
+ assert.deepEqual(deletedGraphLayerRows(scope,before,after,before.indexOf('\n'),'edges'),[1]);
 });

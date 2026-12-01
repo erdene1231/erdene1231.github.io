@@ -82,3 +82,23 @@ export function setGraphLayerDirection(graph,scope,desired){
  }
  return changed;
 }
+
+// Recognize a true removal of complete rows, not a briefly invalid endpoint
+// or weight. The actual deleted span distinguishes identical parallel edges.
+export function deletedGraphLayerRows(scope,before,after,start,kind){
+ if(!readGraphLayerWeights(scope,before,kind))return null;
+ const end=start+before.length-after.length;
+ if(end<=start||before.slice(0,start)+before.slice(end)!==after)return null;
+ const removed=[],kept=[];
+ let cursor=0,index=0;
+ for(const line of before.split('\n')){
+  const value=line.trim(),from=cursor+line.length-line.trimStart().length;
+  cursor+=line.length+1;
+  if(!value)continue;
+  if(start<=from&&end>=from+value.length)removed.push(index);
+  else kept.push(value);
+  index++;
+ }
+ if(!removed.length||kept.join('\n')!==after.split('\n').map(s=>s.trim()).filter(Boolean).join('\n'))return null;
+ return kind==='vertices'?removed.map(i=>scope.nodes[i].id):removed.map(i=>scope.edges[i].i);
+}

@@ -17,7 +17,7 @@ export function nextGraphNodeId(nodes) {
 
 // Compute the entire transaction against original IDs and edge indices, then
 // remap in one pass. A new ID can collide with a *different old* ID.
-export function removeGraphItems(graph, nodeIds, edgeIndices) {
+export function removeGraphItems(graph, nodeIds, edgeIndices, {compactIds=true}={}) {
   const oldNodes=graph.nodes;
   const nodes=oldNodes.filter(node=>!nodeIds.has(node.id));
   const removingNodes=nodes.length!==oldNodes.length;
@@ -31,7 +31,7 @@ export function removeGraphItems(graph, nodeIds, edgeIndices) {
     // Sort only the ranking, not the actual node array. Stable sort keeps
     // input order among nonnumeric IDs and numeric ties like 007 and 7.
     ranked.sort((a,b)=>a.num===b.num?0:a.num===null?1:b.num===null?-1:a.num<b.num?-1:1);
-    ids=new Map(ranked.map(({id},i)=>[id,String(i+1)]));
+    ids=new Map(ranked.map(({id},i)=>[id,compactIds?String(i+1):id]));
     remapConnectors(next,undefined,id=>ids.get(id));
     next.nodes=nodes.map((node,i)=>{
       const id=ids.get(node.id);
