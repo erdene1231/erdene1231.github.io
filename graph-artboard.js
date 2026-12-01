@@ -1,17 +1,17 @@
-import {enhanceGraphMath} from './graph-math-label.js?v=145';
+import {enhanceGraphMath} from './graph-math-label.js?v=149';
 import {usesLayerPaint,paintGraphLayers} from './graph-layer-order.js?v=140';
 import {imageDescription} from './graph-raster-image.js?v=139';
 import {isDataShape,dataDescription} from './graph-data-shapes.js?v=147';
 // Opt-in, resolution-independent drawing surface for ordinary graph documents.
 // Coordinates stay normalized in storage; all geometry, strokes and lettering
 // share one design-pixel space in the Studio and in the reader.
-import {renderConnectors,connectorVisible,describeConnector} from './graph-connectors.js?v=145';
-import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=145';
-import {shapeElement} from './graph-shapes.js?v=147';
-import {graphPoint} from './graph-studio-layout.js?v=145';
+import {renderConnectors,connectorVisible,describeConnector} from './graph-connectors.js?v=149';
+import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=149';
+import {shapeElement} from './graph-shapes.js?v=149';
+import {graphPoint} from './graph-studio-layout.js?v=149';
 
 import {artboardDimensions,validCanvasHeight} from './graph-height.js?v=135';
-import {nodeGeometry,nodeBoundary,vertexLabelSize} from './graph-node-geometry.js?v=145';
+import {nodeGeometry,nodeBoundary,vertexLabelSize} from './graph-node-geometry.js?v=149';
 
 const owns=(o,k)=>Object.hasOwn(o,k);
 const bounded=(v,lo,hi)=>Number.isFinite(v)&&lo<=v&&v<=hi;

@@ -1,5 +1,5 @@
-import {isGraphDiagram,splitGraphForLibrary} from './graph-format.js?v=148';
-import {graphMathRuns} from './graph-math-label.js?v=145';
+import {isGraphDiagram,splitGraphForLibrary} from './graph-format.js?v=149';
+import {graphMathRuns} from './graph-math-label.js?v=149';
 import {validDataShape,validTable} from './graph-data-shapes.js?v=147';
 import {validateGridPresentation} from './tutorial-grid.js?v=145';
 import {graphPopupFallback} from './graph-local-workspace.js?v=140';

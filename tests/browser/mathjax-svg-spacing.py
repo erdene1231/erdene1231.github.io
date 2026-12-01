@@ -1,7 +1,7 @@
 """Real published Geometry + real MathJax: measure glyph spacing, not just SVG count.
 No private/authenticated transport. --payload-dir contains fresh public RPC responses.
 """
-import argparse, functools, http.server, json, pathlib, threading, urllib.request
+import argparse, functools, http.server, json, pathlib, threading
 import os
 from playwright.sync_api import sync_playwright
 
@@ -20,7 +20,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=str(R)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f'http://127.0.0.1:{server.server_port}'
-cache, results = {}, []
+results = []
 # Last two subscripts in both reported identities are x_{i+1} and y_i.
 # Compare actual glyph extents after all SVG transforms, including nested maction.
 measure = '''e => {
@@ -42,21 +42,23 @@ try:
             page = browser.new_page(viewport={'width': width, 'height': 950}, device_scale_factor=2 if width == 393 else 1,
                                     is_mobile=width == 393, has_touch=width == 393)
             page.add_init_script('localStorage.setItem("MathJax-Menu-Settings",' + json.dumps(settings) + ');')
+            page.add_init_script('window.publicReadFixtures=' + json.dumps({n: json.loads(data) for n, data in raw.items()}))
             failures, errors = [], []
             page.on('pageerror', lambda e: errors.append(str(e)))
             def route(r):
                 u = r.request.url
                 if u.startswith(base):
                     if name == 'unfixed' and '/mathjax-loader.js' in u:
-                        return r.fulfill(content_type='text/javascript', body=(R / 'mathjax-loader.js').read_text().replace('fixSvgTogglePlacement(win.MathJax);', '/* reproduce unpatched vendor */'))
+                        return r.fulfill(content_type='text/javascript', body=(R / 'mathjax-loader.js').read_text().replace('fixSvgTogglePlacement(win.MathJax);', '/* reproduce unpatched vendor */').replace('disableMathJaxCollapse(win.MathJax);', ''))
                     return r.continue_()
-                for n in raw:
-                    if u.endswith('/rpc/' + n):
-                        return r.fulfill(content_type='application/json', body=raw[n])
-                if u.startswith('https://cdn.jsdelivr.net/') and 'mathjax' not in u:
-                    if u not in cache: cache[u] = urllib.request.urlopen(u, timeout=30).read()
-                    return r.fulfill(content_type='text/javascript', body=cache[u])
-                if '/rpc/get_leaderboard' not in u: failures.append(u)
+                if 'cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm' in u:
+                    return r.fulfill(content_type='text/javascript', body="""export function createClient(){
+                        return {auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),
+                          getSession:async()=>({data:{session:null}})},
+                          rpc:async name=>({data:window.publicReadFixtures[name] || []}),
+                          from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})})})};
+                    }""")
+                if 'cdn.jsdelivr.net/' not in u and '/rpc/get_leaderboard' not in u: failures.append(u)
                 return r.abort()
             page.route('**/*', route)
             page.goto(base + '/#tutorial/geometry', wait_until='domcontentloaded')
@@ -88,7 +90,7 @@ try:
                 assert display.evaluate('e=>e.scrollLeft>0')
                 math.nth(0).screenshot(path=str(W / (name + '-scroll-end.png')))
             # Render identical source math through native renderBlock in the preview surface.
-            page.evaluate('''async tex=>{const {renderBlock,typeset}=await import('./tutorials.js?v=127');
+            page.evaluate('''async tex=>{const {renderBlock,typeset}=await import('./tutorials.js?v=149');
               const e=document.createElement('div');e.id='spacing-preview';e.className='tutorial-content';document.body.append(e);
               for(const t of tex)renderBlock({type:'math',tex:t},e,'mn');
               for(const language of ['Input','Output'])renderBlock({type:'code',language,text:'$n$\\n1  2\\n'},e,'mn');
@@ -97,14 +99,22 @@ try:
             assert min(preview_gaps) >= (0.01 if renderer == 'SVG' else 0), preview_gaps
             assert page.locator('#spacing-preview code').all_text_contents() == ['$n$\n1  2\n'] * 2
             assert page.locator('#spacing-preview pre mjx-container').count() == 0
-            # Collapse/expand still works; repeated render and output switches must retain spacing.
-            if renderer == 'SVG':
-                action = math.nth(0).locator('g[data-mml-node="maction"][data-toggle]').first
-                page.evaluate('''e=>e.dispatchEvent(new MouseEvent('click',{bubbles:true}))''', action.element_handle())
-                page.wait_for_function('document.querySelector(`#tutorial-content section:nth-of-type(4) g[data-toggle="1"]`)')
-                action = math.nth(0).locator('g[data-toggle="1"]').first
-                page.evaluate('''e=>e.dispatchEvent(new MouseEvent('click',{bubbles:true}))''', action.element_handle())
-                assert math.nth(0).evaluate(measure)['gap'] > 0
+            # A stale preference must not create clickable math, and tapping
+            # a rendered glyph keeps the entire formula and surrounding reader open.
+            display = math.nth(0).locator('mjx-container')
+            assert display.locator('[data-toggle],mjx-maction,[data-mml-node="maction"]').count() == 0
+            assert page.evaluate("""() => {
+                const {options,menu}=MathJax.startup.document;
+                return options.enableComplexity === false && menu.settings.collapsible === false
+                    && menu.menu.find('Collapsible').isHidden()
+                    && menu.menu.find('AutoCollapse').isHidden();
+            }""")
+            if width == 393:
+                display.locator('use,mjx-c').first.tap(force=True)
+            else:
+                display.locator('use,mjx-c').first.click(force=True)
+            assert display.locator('[data-toggle],mjx-maction,[data-mml-node="maction"]').count() == 0
+            assert math.nth(0).evaluate(measure)['gap'] >= 0
             page.locator('#tutorial-language').select_option('en')
             page.wait_for_function('document.querySelector("#tutorial-content").lang==="en" && document.querySelectorAll("#tutorial-content mjx-container").length>20 && document.querySelector("#tutorial-content").getAttribute("aria-busy")==="false"')
             assert page.locator('#tutorial-content section').nth(3).locator('.tutorial-math').first.evaluate(measure)['gap'] >= (0.01 if renderer == 'SVG' else 0)

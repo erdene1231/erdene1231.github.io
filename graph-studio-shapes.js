@@ -2,7 +2,7 @@ import {resizeImageNumeric} from './graph-raster-image.js?v=139';
 import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=135';
 import {dataInspector,dataNames} from './graph-studio-data.js?v=147';
 import {isDataShape} from './graph-data-shapes.js?v=147';
-import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=147';
+import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=149';
 
 import {pathInspector} from './graph-studio-pen.js?v=137';
 export const shapeNames={path:'Вектор зам',ellipse:'Зууван',triangle:'Гурвалжин',line:'Шугам',brace:'Муруй хаалт',rect:'Тэгш өнцөгт',text:'Текст',image:'Зураг',...dataNames};

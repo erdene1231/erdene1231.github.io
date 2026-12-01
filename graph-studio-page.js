@@ -1,12 +1,12 @@
 import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=148';
 import {graphWorkspaceScope,createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=140';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=134';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=148';
-import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=148';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=149';
+import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=149';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=126';
-import {shapeElement} from './graph-shapes.js?v=147';
-import {enhanceGraphMath} from './graph-math-label.js?v=145';
-import {renderGraphArtboard} from './graph-artboard.js?v=147';
+import {shapeElement} from './graph-shapes.js?v=149';
+import {enhanceGraphMath} from './graph-math-label.js?v=149';
+import {renderGraphArtboard} from './graph-artboard.js?v=149';
 
 
 const $=id=>document.getElementById(id);
