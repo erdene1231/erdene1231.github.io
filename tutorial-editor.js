@@ -11,14 +11,14 @@ import {tutorialSlug} from './tutorial-slug.js?v=52';
 import {mountTutorialLifecycle} from './tutorial-lifecycle.js?v=52';
 import {createBlock} from './tutorial-blocks.js?v=154';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=154';
-import {mountPublication} from './tutorial-publication.js?v=154';
+import {mountPublication} from './tutorial-publication.js?v=155';
 import {mountBlockEditor} from './tutorial-block-editor.js?v=154';
 import {mountDraftRecovery} from './tutorial-draft-recovery.js?v=153';
 import {createDraftSession} from './tutorial-drafts.js?v=153';
 import {editableVersion} from './tutorial-editor-compat.js?v=52';
 import {validateRelations} from './learning-model.js?v=146';
 import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=154';
-import {node,drawArticle,typeset} from './tutorials.js?v=154';
+import {node,drawArticle,typeset} from './tutorials.js?v=155';
 import {openGraphLibraryPicker} from './graph-library-picker.js?v=154';
 const $=id=>document.getElementById(id);
 export function setupTutorialEditor(ctx){
@@ -75,7 +75,7 @@ export function setupTutorialEditor(ctx){
  const selectPractice=node('button','Practice бодлого сонгох…');selectPractice.type='button';relationsBox.before(selectPractice);
  selectPractice.onclick=()=>{if(!draft||busy||!allowed)return;const actor=ctx.user()?.id,turn=token;let rel;try{rel=normalizeProblemReferences({learningRelations:JSON.parse(relationsInput.value)},availableProblems()).learningRelations;}catch{message('Сургалтын холбоосын JSON-ийг эхлээд засна уу.');return;}
  openProblemSelection({problems:availableProblems,progress:currentProgress,valid:()=>allowed&&!busy&&turn===token&&actor===ctx.user()?.id,maxSelected:30,selected:(rel.practice||[]).map(p=>p.key),onSelect:(rows,keys)=>{const old=new Map((rel.practice||[]).map(p=>[p.key,p]));rel.practice=keys.map(key=>old.get(key)||{key,stage:'Warm-up',priority:false});relationsInput.value=JSON.stringify(rel,null,2);changed();}});};
- const message=s=>{$('tutorial-admin-message').textContent=s;if($('tutorial-save-feedback'))$('tutorial-save-feedback').textContent=s;queueMicrotask(updateSave);};
+ const message=s=>{for(const id of ['tutorial-admin-message','tutorial-save-feedback']){const target=$(id);if(target){target.textContent=s;target.style.whiteSpace=String(s).includes('\n')?'pre-line':'';}}queueMicrotask(updateSave);};
  const session=createDraftSession({graphWriterProtocol:152,client:ctx.client,user:ctx.user,message,stateChanged:()=>queueMicrotask(updateSave),autoSave:()=>!isPublished(),persistUnsaved:()=>!isPublished()});
  const form=$('tutorial-admin-form');form.noValidate=true;
  const priorityLabel=node('label','Priority'),prioritySelect=node('select'),priorityReasonLabel=node('label','Priority үндэслэл'),priorityReason=node('textarea');prioritySelect.id='tutorial-admin-priority';for(const value of ['low','medium','high']){const o=node('option',value[0].toUpperCase()+value.slice(1)+' priority');o.value=value;prioritySelect.append(o);}priorityReason.id='tutorial-admin-priority-reason';priorityReason.maxLength=1000;priorityReason.rows=2;priorityLabel.append(prioritySelect);priorityReasonLabel.append(priorityReason);form.querySelector('.admin-fields').append(priorityLabel,priorityReasonLabel);prioritySelect.onchange=()=>{if(draft&&!busy&&allowed){draft.priorityLevel=prioritySelect.value;changed();}};

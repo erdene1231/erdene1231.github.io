@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "components": [
+    {"path":"supabase/proposals/tutorial-native-table-projector.sql","sha256":"527af78dae383f1c1550da7325903cfba0e480f8c21fad6ea447736b748a1a44"},
+    {"path":"supabase/proposals/tutorial-native-table-publish.sql","sha256":"ddd0814af7a011f960ac2ccd411f9a2fe07fb32341298503720636a701dcb3b2"}
+  ],
+  "routines": [
+    ["public.admin_publish_tutorial_draft(text,jsonb,integer,integer,uuid)","5e4d46b20f41be79f345bac6b0695e21","{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}","v",true],
+    ["public.check_tutorial_publication()","4066ee017a712da89b84904b8109c3b8","{postgres=X/postgres,service_role=X/postgres}","v",true],
+    ["study_private.project_tutorial_native_semantic_table(jsonb)","fd4e047adc84fe793bfca31830bf81ee","{postgres=X/postgres}","i",false],
+    ["study_private.refresh_tutorial_native_table_overlays(text,integer,jsonb,jsonb,jsonb)","6c9251d1255f1482e6aa0bb0c4dca042","{postgres=X/postgres}","v",false]
+  ]
+}

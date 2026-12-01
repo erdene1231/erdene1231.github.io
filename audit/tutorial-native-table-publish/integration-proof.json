@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "scope": "Disposable in-process PGlite with synthetic String Hashing-shaped lesson and two synthetic admin identities; actual RPCs, no production connection or real private draft data.",
+  "baseRef": "dee3b0e0147554853170f990c2a2256d560ccd0a",
+  "command": "node --test tests/tutorial-native-table-publish-integration.test.mjs",
+  "testFileSha256": "39d3c8c7536b76daeb0a79f3ad659adfdf4d61f7bdd48614f8dcd4bdad6ad76d",
+  "projectorComponentSha256": "527af78dae383f1c1550da7325903cfba0e480f8c21fad6ea447736b748a1a44",
+  "publicationComponentSha256": "ddd0814af7a011f960ac2ccd411f9a2fe07fb32341298503720636a701dcb3b2",
+  "testsPassed": 2,
+  "testsFailed": 0,
+  "durationMs": 13629.959037,
+  "checks": [
+    "Real authenticated save/publish against two existing mapped MN/EN native tables: same-frame rows, header, color and font metadata; exact legacy-table and canonical responses from both list/detail RPCs",
+    "Two editor-specific drafts on the same lesson; actor mismatch, markerless save/publish and direct admin save denied; first publish preserves second editor's raw draft bytes; stale second publish denied; own draft recovered and explicit rebase succeeds",
+    "Missing mapping and stale prior semantic source denied, including stale unchanged sibling while the other edition changes; exact synthetic proof restoration only, no automatic repair",
+    "Moved, removed, repeated, swapped, ambiguous unkeyed, changed key/frame/section, unsupported math/column counts and different unsaved visual payload denied",
+    "Simultaneous prose/summary and mapped visual edits denied; changed mapped nonsemantic or even unchanged nonsemantic overlay holds mixed visual edit; mixed prose-only publication preserves exact graph mapping",
+    "Oversized body denied by save and publish; injected history failure rolls back catalog, overlays, both draft and history exactly; same CAS retry succeeds",
+    "Unmapped legacy-compatible graph x20.0 preserved: numeric scale-only normalization to x20 during table edit denied; exact raw marked x20.0 publication succeeds with exact raw draft, catalog and prior/new history representation"
+  ],
+  "privacy": "No public or private production lesson bodies, accounts, credentials, external calls, or owner data were loaded. All mutations and history failure injection are isolated synthetic fixtures."
+}

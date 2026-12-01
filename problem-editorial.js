@@ -2,7 +2,7 @@ import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=153';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-editorial')));
 import {priorityLevel} from './priority.js?v=52';
 import {validateTutorial} from './tutorial-model.js?v=154';
-import {drawArticle,typeset} from './tutorials.js?v=154';
+import {drawArticle,typeset} from './tutorials.js?v=155';
 import {mountBlockEditor} from './tutorial-block-editor.js?v=154';
 import {readProblemEditorial,problemBackend} from './problem-backend.js?v=86';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=154';
