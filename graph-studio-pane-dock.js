@@ -1,5 +1,5 @@
 // Docking is a workspace preference; it never changes the graph or its history.
-import {siteText} from './site-i18n.js?v=161';
+import {siteText} from './site-i18n.js?v=162';
 
 const storageKey='erdene.graph-studio.layer-dock';
 const modes=['left','top','right'];
@@ -9,7 +9,7 @@ const captions={
  right:['Тохиргооны баруун талд','Right of Properties']
 };
 
-export function installLayerDock(grid,dock,layers,handle,splitter){
+export function installLayerDock(grid,dock,layers,handle){
  let preferred='top',wide=false,drag=null,ignoreClick=false;
  try{const saved=localStorage.getItem(storageKey);if(modes.includes(saved))preferred=saved;}catch{}
  const targets=document.createElement('div');targets.className='gs-dock-targets';targets.hidden=true;
@@ -32,7 +32,6 @@ export function installLayerDock(grid,dock,layers,handle,splitter){
   if(dock.dataset.layerDock===active)return;
   // CSS changes placement, not DOM ownership, so scroll/focus remain local.
   dock.dataset.layerDock=active;
-  splitter.hidden=active!=='top';
  }
  function place(mode){
   if(!wide)return;

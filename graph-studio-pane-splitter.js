@@ -1,67 +1,91 @@
-// A layout preference, never an edit to the active graph document.
-const storageKey='erdene.graph-studio.layer-split';
+// Layout preferences, never edits to the active graph document.
+import {siteText} from './site-i18n.js?v=162';
+
+const storageKeys={height:'erdene.graph-studio.layer-split',width:'erdene.graph-studio.layer-width'};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 
 export function installPaneSplitter(dock,layers,properties,handle){
- let fraction=null,drag=null;
- try{
-  const saved=Number(localStorage.getItem(storageKey));if(saved>0&&saved<1)fraction=saved;
+ const fraction={height:null,width:null};
+ let drag=null;
+ for(const [axis,key] of Object.entries(storageKeys))try{
+  const saved=Number(localStorage.getItem(key));if(saved>0&&saved<1)fraction[axis]=saved;
  }catch{}
- handle.setAttribute('role','separator');
- handle.setAttribute('aria-orientation','horizontal');
- handle.setAttribute('aria-label','Давхарга ба тохиргооны өндрийг өөрчлөх');
- handle.title='Самбарын өндрийг чирж өөрчлөх';
+ const side=()=>dock.dataset.layerDock;
+ const axis=()=>side()==='left'||side()==='right'?'width':'height';
+ const direction=()=>side()==='right'?-1:1;
+ handle.setAttribute('role','separator');handle.dataset.siteNoTranslate='';
  handle.tabIndex=0;handle.setAttribute('aria-controls',layers.id+' '+properties.id);
- const dimensions=()=>{
-  const height=dock.clientHeight,bar=handle.offsetHeight;
-  const min=Math.min(63,Math.round(height*.25)),max=Math.max(min,height-bar-Math.min(112,Math.round(height*.34)));
-  return {height,min,max};
- };
- const render=()=>{
-  const {height,min,max}=dimensions();if(!height)return;
-  if(fraction===null){
-   delete dock.dataset.layerSplit;dock.style.removeProperty('--gs-layer-height');
-  }else{
-   dock.dataset.layerSplit='';
-   dock.style.setProperty('--gs-layer-height',Math.round(clamp(fraction*height,min,max))+'px');
+ const layerSize=a=>a==='width'?layers.offsetWidth:layers.offsetHeight;
+ function dimensions(a){
+  if(a==='width'){
+   const size=dock.clientWidth,min=174,other=220;
+   return {size,min,max:Math.max(min,size-handle.offsetWidth-other)};
   }
-  const current=clamp(layers.offsetHeight,min,max),asPercent=v=>String(Math.round(v/height*100));
+  const size=dock.clientHeight,bar=handle.offsetHeight;
+  const min=Math.min(63,Math.round(size*.25));
+  return {size,min,max:Math.max(min,size-bar-Math.min(112,Math.round(size*.34)))};
+ }
+ function render(){
+  const a=axis(),horizontal=a==='height';
+  handle.setAttribute('aria-orientation',horizontal?'horizontal':'vertical');
+  handle.setAttribute('aria-label',horizontal?siteText('Давхарга ба тохиргооны өндрийг өөрчлөх','Resize Layers and Properties height'):
+   siteText('Давхарга ба тохиргооны өргөнийг өөрчлөх','Resize Layers and Properties width'));
+  handle.title=horizontal?siteText('Самбарын өндрийг чирж өөрчлөх','Drag to resize panel height'):
+   siteText('Самбарын өргөнийг чирж өөрчлөх','Drag to resize panel width');
+  const {size,min,max}=dimensions(a);if(!size)return;
+  if(a==='height')dock.toggleAttribute('data-layer-split',fraction.height!==null);
+  if(fraction[a]===null)dock.style.removeProperty('--gs-layer-'+a);
+  else dock.style.setProperty('--gs-layer-'+a,Math.round(clamp(fraction[a]*size,min,max))+'px');
+  const asPercent=v=>String(Math.round(v/size*100)),current=clamp(layerSize(a),min,max);
   handle.setAttribute('aria-valuemin',asPercent(min));handle.setAttribute('aria-valuemax',asPercent(max));
-  handle.setAttribute('aria-valuenow',asPercent(current));
- };
- function persist(){
-  try{if(fraction===null)localStorage.removeItem(storageKey);else localStorage.setItem(storageKey,String(fraction));}catch{}
+  handle.setAttribute('aria-valuenow',asPercent(current));handle.setAttribute('aria-valuetext',current+' px');
+ }
+ function persist(a){
+  try{if(fraction[a]===null)localStorage.removeItem(storageKeys[a]);else localStorage.setItem(storageKeys[a],String(fraction[a]));}catch{}
  }
  function resize(px){
-  const {height,min,max}=dimensions();if(!height)return;
-  fraction=clamp(px,min,max)/height;render();
+  const a=axis(),{size,min,max}=dimensions(a);if(!size)return;
+  fraction[a]=clamp(px,min,max)/size;render();
  }
+ const coord=(e,a)=>a==='width'?e.clientX:e.clientY;
  handle.onpointerdown=e=>{
   if(e.button!==0||!e.isPrimary||drag)return;
-  const original=layers.offsetHeight;drag={pointer:e.pointerId,y:e.clientY,original,fraction};
+  const a=axis();
+  drag={pointer:e.pointerId,start:coord(e,a),original:layerSize(a),fraction:fraction[a],a,side:side()};
   handle.setPointerCapture(e.pointerId);handle.focus({preventScroll:true});
   dock.setAttribute('data-split-dragging','');e.preventDefault();
  };
+ function end(pointer,save){
+  if(pointer!==drag?.pointer)return;
+  const {a,fraction:original}=drag;drag=null;
+  dock.removeAttribute('data-split-dragging');
+  if(handle.hasPointerCapture(pointer))handle.releasePointerCapture(pointer);
+  if(save)persist(a);else{fraction[a]=original;render();}
+ }
  handle.onpointermove=e=>{
-  if(e.pointerId===drag?.pointer)resize(drag.original+e.clientY-drag.y);
- };
- const end=e=>{
   if(e.pointerId!==drag?.pointer)return;
-  if(e.type==='pointercancel'){fraction=drag.fraction;render();}
-  drag=null;dock.removeAttribute('data-split-dragging');
-  if(handle.hasPointerCapture(e.pointerId))handle.releasePointerCapture(e.pointerId);
-  persist();
+  if(side()!==drag.side){end(e.pointerId,false);return;}
+  resize(drag.original+(coord(e,drag.a)-drag.start)*direction());
  };
- handle.onpointerup=handle.onpointercancel=handle.onlostpointercapture=end;
+ handle.onpointerup=e=>end(e.pointerId,side()===drag?.side);
+ handle.onpointercancel=e=>end(e.pointerId,false);
+ handle.onlostpointercapture=e=>end(e.pointerId,side()===drag?.side);
  handle.onkeydown=e=>{
-  if(!['ArrowUp','ArrowDown','Home','End','Enter'].includes(e.key))return;
-  e.preventDefault();const {min,max}=dimensions(),step=e.shiftKey?36:12;
-  if(e.key==='Enter'){fraction=null;render();}
-  else resize(e.key==='Home'?min:e.key==='End'?max:layers.offsetHeight+(e.key==='ArrowUp'?-step:step));
-  persist();
+  const a=axis(),keys=a==='width'?['ArrowLeft','ArrowRight']:['ArrowUp','ArrowDown'];
+  if(![...keys,'Home','End','Enter'].includes(e.key))return;
+  e.preventDefault();const {min,max}=dimensions(a),step=e.shiftKey?36:12;
+  if(e.key==='Enter'){fraction[a]=null;render();}
+  else resize(e.key==='Home'?min:e.key==='End'?max:layerSize(a)+(e.key===keys[0]?-step:step)*direction());
+  persist(a);
  };
- handle.ondblclick=()=>{fraction=null;render();persist();};
+ handle.ondblclick=()=>{const a=axis();fraction[a]=null;render();persist(a);};
  const observer=new ResizeObserver(render);observer.observe(dock);
+ const dockObserver=new MutationObserver(()=>{
+  if(drag&&drag.side!==side())end(drag.pointer,false);
+  render();
+ });
+ dockObserver.observe(dock,{attributes:true,attributeFilter:['data-layer-dock']});
+ window.addEventListener('erdene:site-language',render);
  render();
- return ()=>observer.disconnect();
+ return ()=>{observer.disconnect();dockObserver.disconnect();window.removeEventListener('erdene:site-language',render);};
 }
