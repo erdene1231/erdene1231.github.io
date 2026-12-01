@@ -31,7 +31,7 @@ function forCrossings(p, edges, visit) {
 // return to a historical origin: the component's new center is its anchor.
 // Positions are solved in physical pixels, and only 0–100 coordinates leave
 // the solver (also on tall artboards).
-export function createForceLayout(graph, width=800, height=480, {geometric=true}={}) {
+export function createForceLayout(graph, width=800, height=480, {geometric=true,restLength}={}) {
   const {nodes}=graph,n=nodes.length;
   const w=Number.isFinite(width)&&width>0?width:800,h=Number.isFinite(height)&&height>0?height:480;
   const p=nodes.map((node,i)=>{const at=graphPoint(node,i,n);return {x:at.x*w/100,y:at.y*h/100};});
@@ -61,7 +61,7 @@ export function createForceLayout(graph, width=800, height=480, {geometric=true}
   // Edge rest length depends on its own component and the available board
   // width, not the height of a very long board or remote components.
   const maxRest=Math.min(178,w*.40,h*.80),minRest=Math.min(72,maxRest);
-  const targets=groups.map(g=>clamp(Math.sqrt(w*h/g.length)*.92,minRest,maxRest));
+  const targets=groups.map(g=>Number.isFinite(restLength)&&restLength>0?restLength:clamp(Math.sqrt(w*h/g.length)*.92,minRest,maxRest));
   const cap=Math.max(1,Math.min(18,maxRest*.16)),external=new Set();
   const push=(i,x,y)=>{force[i].x+=x;force[i].y+=y;};
   const markExternal=(i,j)=>{if(component[i]!==component[j]){external.add(component[i]);external.add(component[j]);}};
@@ -248,5 +248,7 @@ export function teachingLayout(graph, kind, width, height, rootId) {
 export function createLayerForceLayout(graph,scope,width,height,options){
   const indices=new Map(graph.nodes.map((n,i)=>[n.id,i]));
   const nodes=scope.nodes.map(n=>({...n,...graphPoint(n,indices.get(n.id),graph.nodes.length)}));
-  return createForceLayout({nodes,artboard:graph.artboard,edges:scope.edges.map(({u,v})=>[u,v])},width,height,options);
+  const edgeLength=scope.forceLength;
+  const restLength=Number.isFinite(edgeLength)&&edgeLength>=1&&edgeLength<=100?width*edgeLength/100:undefined;
+  return createForceLayout({nodes,artboard:graph.artboard,edges:scope.edges.map(({u,v})=>[u,v])},width,height,{...options,restLength});
 }

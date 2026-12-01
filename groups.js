@@ -1,5 +1,5 @@
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
-import {translateUI} from './site-i18n.js?v=164';
+import {translateUI} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('groups')));
 import {todayProblemItems,todayTutorialItems,appendActivity,loadOwnerActivity} from './report-activity.js?v=146';
 import {createReportLatex, createReportPdf} from './group-document.js?v=52';

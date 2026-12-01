@@ -1,33 +1,33 @@
-import {graphLayerTopology,setGraphLayerIndex,inheritedVertexStyle,readGraphLayerWeights,numericVertexLabel,readGraphLayerEdgeEdits,deletedGraphLayerRows,graphLayerDirection,setGraphLayerDirection} from './graph-layer-topology.js?v=164';
-import {installLayerDock} from './graph-studio-pane-dock.js?v=164';
-import {installPaneSplitter} from './graph-studio-pane-splitter.js?v=164';
+import {graphLayerTopology,setGraphLayerIndex,inheritedVertexStyle,readGraphLayerWeights,numericVertexLabel,readGraphLayerEdgeEdits,deletedGraphLayerRows,graphLayerDirection,setGraphLayerDirection} from './graph-layer-topology.js?v=165';
+import {installLayerDock} from './graph-studio-pane-dock.js?v=165';
+import {installPaneSplitter} from './graph-studio-pane-splitter.js?v=165';
 import {installStudioSizeSliders} from './graph-studio-size-sliders.js?v=158';
 import {createTypographyControls,setTypographySize} from './graph-studio-typography.js?v=145';
 import {mountToolOptions} from './graph-studio-tool-options.js?v=164';
-import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,layerFolderIndices,layerFolderName,renameLayerFolder,moveGraphLayerRows,groupGraphLayers,ungroupGraphLayers,mergeTopologyLayers,pruneVacantGraphLayers,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=164';
+import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,layerFolderIndices,layerFolderName,renameLayerFolder,moveGraphLayerRows,groupGraphLayers,ungroupGraphLayers,mergeTopologyLayers,pruneVacantGraphLayers,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=165';
 import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=160';
 import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay,scaleLimits} from './graph-studio-resize.js?v=164';
-import {splitGraphForLibrary} from './graph-format.js?v=164';
+import {splitGraphForLibrary} from './graph-format.js?v=165';
 import {fitImageBox,prepareRasterImage,imageBudget,imageErrors,MAX_IMAGE_SRC,MAX_IMAGE_TOTAL,MAX_IMAGES} from './graph-raster-image.js?v=156';
 import {artboardDimensions,canvasGeometrySpan,defaultCanvasBoard,defaultCanvasVertex,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,fitGraphHeight} from './graph-height.js?v=164';
-import {mountInsertGallery} from './graph-studio-insert.js?v=164';
+import {mountInsertGallery} from './graph-studio-insert.js?v=165';
 import {placeInsertScene} from './graph-insert-presets.js?v=164';
-import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers,selectableLayerMembers} from './graph-studio-selection.js?v=164';
-import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=164';
-import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=164';
-import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=164';
+import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers,selectableLayerMembers} from './graph-studio-selection.js?v=165';
+import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=165';
+import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=165';
+import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=165';
 import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=164';
 import {dataModes,dataHelp,dataTypographyTargets} from './graph-studio-data.js?v=156';
 import {MAX_GRAPH_NODES,maxGraphNodes} from './graph-limits.js?v=130';
-import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=164';
-import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=164';
+import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=165';
+import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=165';
 // The public workspace and the tutorial dialog edit the same diagram document.
 import {createEdgeCurveTools} from './graph-studio-edge-curves.js?v=164';
 import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=164';
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=164';
-import {graphPoint, createLayerForceLayout} from './graph-studio-layout.js?v=164';
-import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=164';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=164';
+import {graphPoint, createLayerForceLayout} from './graph-studio-layout.js?v=165';
+import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=165';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=165';
 import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=164';
 import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=164';
 
@@ -1367,7 +1367,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(!canInsertOnLayer('edge',first))return;
     if(graph.edges.length>=100){first=null;paint();say('Нэг графд 100 хүртэл ирмэг нэмж болно.');return;}
     const {resolve}=graphLayerPlan(graph,{all:true}),from=first,refs=[resolve('node',from),resolve('node',id)];
-    const crosses=layerKey(refs[0])!==layerKey(refs[1]),base=graphLayerTopology(graph,refs[0])?.base??1;
+    const initial=graphLayerTopology(graph,refs[0]),crosses=layerKey(refs[0])!==layerKey(refs[1]),base=initial?.base??1;
     if(crosses&&!refs.every(ref=>isLayerEditable(graph,ref)))return;
     record();
     const mapping=materializeStudioLayers(graph),rows=refs.map(ref=>mapping.get(layerKey(ref)));
@@ -1378,7 +1378,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const i=graph.edges.length;graph.edges.push([from,id]);layer.members.push(['edge',i]);
     const direction=toolOptions.edgeDirection();if(direction)edgeStyle(i).direction=direction;
     if(crosses){
-      setGraphLayerIndex(graph,layerIndex,base);
+      setGraphLayerIndex(graph,layerIndex,base);setKey(layer,'forceLength',initial?.forceLength);
       // Join the old compound graph records as well, if they belong solely
       // to the merged layer. Generic selection groups are untouched.
       const nodes=new Set(layer.members.filter(([k])=>k==='node').map(([,v])=>v));
@@ -1633,6 +1633,23 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       forceRow.append(release);
     }
     area.append(forceRow);
+    const forceLength=tag('input'),lengthName='Force ирмэгийн зорилтот урт (нэгж)';
+    forceLength.type='number';forceLength.min='1';forceLength.max='100';forceLength.step='any';
+    forceLength.value=scope.forceLength??'';forceLength.dataset.forceEdgeLength='';
+    forceLength.placeholder='Автомат';forceLength.disabled=!canEdit;
+    forceLength.setAttribute('aria-label',lengthName);
+    forceLength.onchange=()=>{
+      const value=forceLength.value===''&&!forceLength.validity.badInput?undefined:forceLength.valueAsNumber;
+      if(drag||!forceLength.validity.valid||value!==undefined&&!Number.isFinite(value)){
+        forceLength.value=scope.forceLength??'';return;
+      }
+      if(value===scope.forceLength)return;
+      record(forceLength);const row=authorLayers(ref);
+      if(!row)return;
+      setKey(row,'forceLength',value);inspect();commit();startForce(false,false,[scope.nodes[0].id]);
+      ins.querySelector('[data-force-edge-length]')?.focus({preventScroll:true});
+    };
+    const lengthField=tag('label','gs-field',lengthName);lengthField.append(forceLength);area.append(lengthField);
     const wrap=tag('label','gs-field','Оройн дугаарлалт'),base=tag('select');
     base.setAttribute('aria-label','Оройн дугаарлалт');base.dataset.layerIndexBase='';
     base.add(new Option('1-ээс эхлэх','1'));base.add(new Option('0-ээс эхлэх','0'));base.value=String(scope.base);

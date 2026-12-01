@@ -52,6 +52,7 @@ export function createClient(){return {
    }
    if(name==='save_my_studio_graph'){
     const owner=key(),all=rows(owner),old=all.find(r=>r.id===args.p_id);
+    if(old&&window.raceOverwrite===old.id){old.revision++;localStorage.setItem(owner,JSON.stringify(all));window.raceOverwrite=null;}
     graphWrites.push({name,args,owner});
     if(args.p_id&&!old)return {error:{code:'P0002'}};
     if(old&&old.revision!==args.p_revision)return {error:{code:'40001'}};
@@ -150,6 +151,46 @@ def check_library_names(g):
     g.locator('[data-site-language-control] select').select_option('mn')
 
 
+def check_overwrite(g):
+    """A write is optional, targeted by ID, revision-checked, and never creates a duplicate."""
+    g.locator('#gs-graph-name').fill('Second file')
+    g.locator('#gs-save-new-graph').click()
+    g.locator('#gs-save-as-name').fill('Second file')
+    g.locator('#gs-save-as-name').press('Enter')
+    expect(g.locator('#gs-saved-graphs option:checked')).to_have_text('Second file')
+    select=g.locator('#gs-save-existing-choice');submit=g.locator('#gs-save-existing-submit')
+    def open_picker():
+        g.locator('#gs-file-menu-toggle').click()
+        g.locator('#gs-save-existing').click()
+        expect(select).to_be_enabled()
+        expect(submit).to_be_disabled()
+        select.select_option(label='Euler')
+        expect(submit).to_be_enabled()
+    g.locator('.gs-canvas [data-node="0"]').click()
+    g.get_by_label('Оройн текст',exact=True).fill('Overwrite result')
+    rows=lambda: g.evaluate("JSON.parse(localStorage.getItem('fixture-cloud-user-C'))")
+    before={row['name']:row for row in rows()}
+    open_picker()
+    g.once('dialog',lambda d:d.dismiss())
+    submit.click()
+    expect(submit).to_be_enabled()
+    assert {row['name']:row for row in rows()}==before
+    g.evaluate("id=>window.raceOverwrite=id",before['Euler']['id'])
+    g.once('dialog',lambda d:d.accept())
+    submit.click()
+    expect(g.locator('#gs-save-existing-status')).to_contain_text('өөр газраас шинэчлэгдсэн')
+    after={row['name']:row for row in rows()}
+    assert after['Euler']['document']==before['Euler']['document']
+    assert after['Euler']['revision']==before['Euler']['revision']+1
+    g.once('dialog',lambda d:d.accept())
+    submit.click()
+    expect(g.locator('#gs-save-existing-dialog')).to_be_hidden()
+    expect(g.locator('#gs-graph-name')).to_have_value('Euler')
+    after={row['name']:row for row in rows()}
+    assert len(after)==2 and after['Second file']==before['Second file']
+    assert after['Euler']['id']==before['Euler']['id'] and after['Euler']['revision']==before['Euler']['revision']+2
+    assert after['Euler']['document']['nodes'][0]['label']=='Overwrite result'
+
 def run():
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),
@@ -196,10 +237,10 @@ def run():
         original_id=graph.locator('#gs-saved-graphs').input_value()
         assert graph.evaluate("graphWrites[0].args.p_id===null&&graphWrites[0].args.p_revision===0")
         graph.locator('#gs-new-graph').click()
-        expect(graph.locator('.gs-canvas [data-node]')).to_have_count(1)
+        expect(graph.locator('.gs-canvas [data-node]')).to_have_count(0)
         graph.once('dialog',lambda d:d.dismiss())
         graph.locator('#gs-open-graph').click()
-        expect(graph.locator('.gs-canvas [data-node]')).to_have_count(1)
+        expect(graph.locator('.gs-canvas [data-node]')).to_have_count(0)
         graph.once('dialog',lambda d:d.accept())
         graph.locator('#gs-open-graph').click()
         expect(graph.locator('.gs-canvas [data-node="0"] title')).to_have_text('Хувийн граф')
@@ -332,6 +373,7 @@ def run():
         expect(graph.locator('.gs-canvas [data-node="0"] title')).to_have_text('0')
         expect(graph.locator('#gs-saved-graphs option')).to_have_count(0)
         check_library_names(graph)
+        check_overwrite(graph)
         graph.evaluate('window.missingRpc=true')
         graph.locator('#gs-refresh-graphs').click()
         expect(graph.locator('#gs-account-status')).to_contain_text('хараахан идэвхжээгүй')
