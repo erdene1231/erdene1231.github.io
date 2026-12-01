@@ -7,13 +7,13 @@ import {mountToolOptions} from './graph-studio-tool-options.js?v=158';
 import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,layerFolderIndices,groupGraphLayers,ungroupGraphLayers,mergeTopologyLayers,pruneVacantGraphLayers,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=158';
 import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=160';
 import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay,scaleLimits} from './graph-studio-resize.js?v=156';
-import {splitGraphForLibrary} from './graph-format.js?v=162';
+import {splitGraphForLibrary} from './graph-format.js?v=163';
 import {fitImageBox,prepareRasterImage,imageBudget,imageErrors,MAX_IMAGE_SRC,MAX_IMAGE_TOTAL,MAX_IMAGES} from './graph-raster-image.js?v=156';
 import {artboardDimensions,canvasGeometrySpan,defaultCanvasBoard,defaultCanvasVertex,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,fitGraphHeight} from './graph-height.js?v=158';
 import {mountInsertGallery} from './graph-studio-insert.js?v=162';
 import {placeInsertScene} from './graph-insert-presets.js?v=158';
 import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers,selectableLayerMembers} from './graph-studio-selection.js?v=161';
-import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=162';
+import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=163';
 import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=161';
 import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=158';
 import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=158';
@@ -27,7 +27,7 @@ import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=158';
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=158';
 import {graphPoint, createLayerForceLayout} from './graph-studio-layout.js?v=161';
 import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=162';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=162';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=163';
 import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=158';
 import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=158';
 
@@ -2249,7 +2249,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
         if(additive){select(obj,true);return;}
         if(!member&&!['shape','node'].includes(obj.type)){select(obj,true);return;}
         finishForce();
-        const existing=includes(obj);if(!existing||!multi&&activeGroup()===-1)select(obj,multi);
+        const existing=includes(obj),keepNodes=existing&&obj.type==='node'&&selectedNodes.size>1&&!closedFolder;
+        if(!existing||!keepNodes&&!multi&&activeGroup()===-1)select(obj,multi);
         const blocked=closedFolder&&layerFolderIndices(graph,closedFolder).some(i=>graph.layers[i].locked);
         const nodes=blocked?[]:groupPoints(),shapes=blocked?[]:groupShapes();
         if(!closedFolder&&!nodes.length&&!shapes.length){if(existing&&multi)select(obj,true);return;}
@@ -2281,7 +2282,11 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(pick!==null)finishForce(true,forceScopes([pick]).map(forceKey));
     else if(edgeLabel!==null)finishForce(true,forceScopes(graph.edges[Number(edgeLabel)]).map(forceKey));
     const existing=includes(s);
-    if(!existing||!multi&&total()>1&&(pick!==null||edgeLabel!==null))select(s,multi);
+    // Shift and Ctrl+Shift can select vertices without turning on Multi mode.
+    // Keep those vertices through the drag; a plain click still selects one
+    // on pointerup if the pointer never crosses the drag threshold.
+    const keepNodes=existing&&id!==null&&note===null&&selectedNodes.size>1;
+    if(!existing||!keepNodes&&!multi&&total()>1&&(pick!==null||edgeLabel!==null))select(s,multi);
     if(pick===null&&edgeLabel===null){if(existing&&(multi||total()>1))select(s,multi);return;}
     const n=pick===null?null:graph.nodes.find(n=>n.id===pick),style=graph.edgeStyles?.[Number(edgeLabel)]||{};
     const start=note!==null?{x:n.annotationDx||0,y:n.annotationDy??-35}:n?null:{x:style.labelDx||0,y:style.labelDy??-9};
