@@ -1,3 +1,4 @@
+import {withEdgeCurve} from './graph-edge-curves.js?v=150';
 import {nodeBoundary} from './graph-node-geometry.js?v=149';
 // Unset styles inherit the graph-wide setting used by legacy documents.
 export const edgeModes=Object.freeze({
@@ -14,16 +15,16 @@ export const edgeTitle=(graph,i)=>graph.edges[i].join(' '+edgeMode(graph,i).symb
 
 // Screen-space curves shared by the editor and tutorial reader. Canonical endpoint
 // ordering separates reverse edges as well as parallel edges, without changing IDs.
-export function edgeRoutes(graph,pts) {
+export function edgeRoutes(graph,pts,frame) {
   const groups=new Map(),indexOf=new Map(graph.nodes.map((n,i)=>[n.id,i]));
   const keys=graph.edges.map(([a,b],i)=>{const u=indexOf.get(a),v=indexOf.get(b);
     const key=Math.min(u,v)+':'+Math.max(u,v);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(i);return key;});
-  return graph.edges.map(([from,to],i)=>{
+  const routes=graph.edges.map(([from,to],i)=>{
     const u=indexOf.get(from),v=indexOf.get(to),a=pts[u],b=pts[v],list=groups.get(keys[i]),rank=list.indexOf(i);
     if (u===v) {
       const ry=a.ry||18, r=a.rx+14+10*rank, span=a.rx*.6,side=a.y>75?-1:1,dy=a.precise?(a.boxed?(a.corner>0&&span>a.rx-a.corner?ry-a.corner+Math.sqrt(Math.max(0,a.corner**2-(span-a.rx+a.corner)**2)):ry):ry*.8):(ry+2),sy=a.y+side*dy,cy=sy+side*(28+10*rank);
       return {d:`M ${a.x-span} ${sy} C ${a.x-r} ${cy} ${a.x+r} ${cy} ${a.x+span} ${sy}`,
-        x:a.x,y:(sy+3*cy)/4,startTip:{x:a.x-span,y:sy},startAngle:Math.atan2(sy-cy,r-span),tip:{x:a.x+span,y:sy},angle:Math.atan2(sy-cy,span-r)};
+        controls:[{x:a.x-r,y:cy},{x:a.x+r,y:cy}],x:a.x,y:(sy+3*cy)/4,startTip:{x:a.x-span,y:sy},startAngle:Math.atan2(sy-cy,r-span),tip:{x:a.x+span,y:sy},angle:Math.atan2(sy-cy,span-r)};
     }
     const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;
     const offset=(rank-(list.length-1)/2)*32*(u<v?1:-1);
@@ -35,6 +36,7 @@ export function edgeRoutes(graph,pts) {
       return {x:p.x+xx/scale,y:p.y+yy/scale};};
     const start=boundary(a,cx,cy),end=boundary(b,cx,cy);
     return {d:`M ${start.x} ${start.y} Q ${cx} ${cy} ${end.x} ${end.y}`,
-      x:(start.x+2*cx+end.x)/4,y:(start.y+2*cy+end.y)/4,startTip:start,startAngle:Math.atan2(start.y-cy,start.x-cx),tip:end,angle:Math.atan2(end.y-cy,end.x-cx)};
+      controls:[{x:cx,y:cy}],x:(start.x+2*cx+end.x)/4,y:(start.y+2*cy+end.y)/4,startTip:start,startAngle:Math.atan2(start.y-cy,start.x-cx),tip:end,angle:Math.atan2(end.y-cy,end.x-cx)};
   });
+  return frame?routes.map((r,i)=>withEdgeCurve(r,graph.edgeStyles?.[i]?.curve,frame)):routes;
 }

@@ -1,6 +1,7 @@
-import {splitGraphForLibrary} from './graph-format.js?v=149';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=149';
-import {graphPoint} from './graph-studio-layout.js?v=149';
+import {scaleEdgeCurve} from './graph-edge-curves.js?v=150';
+import {splitGraphForLibrary} from './graph-format.js?v=150';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=150';
+import {graphPoint} from './graph-studio-layout.js?v=150';
 import {maxGraphNodes} from './graph-limits.js?v=130';
 import {MAX_GRAPH_GROUPS,isGraphObject,groupRefs} from './graph-groups.js?v=140';
 
@@ -90,7 +91,7 @@ export function composeGraphInsertion(destination,original,{name,revealExisting=
  next.edges.push(...source.edges.map(e=>e.map(maps.node)));
  if(source.edgeStyles.length){
   next.edgeStyles??=[];while(next.edgeStyles.length<edgeOffset)next.edgeStyles.push({});
-  next.edgeStyles.push(...source.edgeStyles);
+  next.edgeStyles.push(...source.edgeStyles.map(s=>s.curve?{...s,curve:scaleEdgeCurve(s.curve,transform.scale,transform.scaleY)}:s));
  }
  if(size(source.shapes))next.shapes=[...(next.shapes??[]),...source.shapes.map(s=>putShape(s,transform))];
  if(size(source.connectors))next.connectors=[...(next.connectors??[]),...source.connectors.map(c=>({...c,from:end(c.from),to:end(c.to)}))];

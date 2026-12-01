@@ -20,8 +20,12 @@ def run(browser,base,mobile):
         f=canvas.locator('.gs-coordinate-box').bounding_box()
         return f['x']+f['width']*x/100,f['y']+f['height']*y/100
     def tap(x,y): (page.touchscreen.tap if mobile else page.mouse.click)(*coords(x,y))
-    def drag(x,y,ex,ey):
-        page.mouse.move(*coords(x,y));page.mouse.down();page.mouse.move(*coords(ex,ey),steps=5);page.mouse.up()
+    def drag(x,y,ex,ey,alt=False):
+        if alt:page.keyboard.down('Alt')
+        try:
+            page.mouse.move(*coords(x,y));page.mouse.down();page.mouse.move(*coords(ex,ey),steps=5);page.mouse.up()
+        finally:
+            if alt:page.keyboard.up('Alt')
     def data():
         with page.expect_download() as d:
             page.locator('#gs-file-menu-toggle').click()
@@ -43,10 +47,30 @@ def run(browser,base,mobile):
     anchor_x=scope.get_by_label('Тулгуур X',exact=True)
     anchor_x.fill('13.2');anchor_x.press('Tab')
     assert abs(data()['shapes'][0]['points'][0]['x']-13.2)<.01
-    scope.get_by_role('button',name='Цэг нэмэх',exact=True).click()
+    scope.get_by_role('button',name='Дунд цэг нэмэх',exact=True).click()
     assert len(data()['shapes'][0]['points'])==4
     scope.get_by_role('button',name='Цэг хасах',exact=True).click()
     assert len(data()['shapes'][0]['points'])==3
+    # Click along the closing segment away from its midpoint, leaving existing
+    # anchors and the path silhouette in place. This works by touch too.
+    original=data()['shapes'][0]
+    a,b=original['points'][-1],original['points'][0]
+    def line_at(t):return ((1-t)*a['x']+t*b['x'],(1-t)*a['y']+t*b['y'])
+    place=scope.get_by_role('button',name='Самбар дээр цэг нэмэх',exact=True)
+    place.click();expect(place).to_have_attribute('aria-pressed','true')
+    x,y=line_at(.21);tap(x,y)
+    new=data()['shapes'][0]
+    assert new['closed'] and len(new['points'])==4
+    n=new['points'][-1];assert abs(n['x']-x)<1 and abs(n['y']-y)<1 and 'ix' in n and 'ox' in n
+    expect(place).to_have_attribute('aria-pressed','false')
+    canvas.press('Delete'); assert len(data()['shapes'][0]['points'])==3
+    canvas.press('Control+z'); assert len(data()['shapes'][0]['points'])==4
+    canvas.press('Control+Shift+z'); assert len(data()['shapes'][0]['points'])==3
+    if not mobile:
+        x,y=line_at(.32)
+        page.mouse.dblclick(*coords(x,y))
+        assert len(data()['shapes'][0]['points'])==4
+        canvas.press('Delete');assert len(data()['shapes'][0]['points'])==3
     choose('✒ Үзэг');tap(66,10);tap(72,32);tap(80,50);canvas.press('Backspace');canvas.press('Enter')
     assert len(data()['shapes'][1]['points'])==2 and not data()['shapes'][1]['closed']
     choose('✒ Үзэг');tap(12,30);canvas.press('Escape');expect(shapes).to_have_count(2)
@@ -112,9 +136,12 @@ def run(browser,base,mobile):
     lock=scope.get_by_label('Бариулын өнцгийг түгжих',exact=True)
     lock.uncheck()
     p=data()['shapes'][4]['points'][0]
-    drag(p['ox'],p['oy'],p['x']+6,p['y']+3)
+    drag(p['ox'],p['oy'],p['x']+6,p['y']+3,alt=True)
     q=data()['shapes'][4]['points'][0]
     assert 'linked' not in q and q['ix']==p['ix'] and q['iy']==p['iy'] and abs(actual(q)-113.75)>1
+    drag(q['ox'],q['oy'],q['x']+8,q['y']-4)
+    after=data()['shapes'][4]['points'][0]
+    assert abs(actual(after)-actual(q))<.02 and (after['ix'],after['iy'])!=(q['ix'],q['iy'])
     scope.get_by_role('button',name='Одоогийн өнцгөөр түгжих',exact=True).click()
     exported=data();q=exported['shapes'][4]['points'][0];assert abs(q['handleAngle']-actual(q))<.01
     page.locator('#gs-file').set_input_files({'name':'handle-lock.json','mimeType':'application/json','buffer':json.dumps(exported).encode()})

@@ -1,0 +1,90 @@
+import {MAX_EDGE_ANCHORS,insertEdgeAnchor,removeEdgeAnchor,dragEdgeAnchor} from './graph-edge-curves.js?v=150';
+
+const addName='Ирмэгт цэг нэмэх',removeName='Ирмэгийн цэгийг хасах';
+const help='Шинэ цэг тавих газраа ирмэг дээр дарна уу. Гар ашиглах бол Enter дарж дунд нь нэмнэ.';
+const hint='Ирмэг дээр давхар дарж цэг нэмнэ. Бариулыг чирэхэд хоёр бариул хамт эргэнэ. Alt дарвал зөвхөн нэг нь хөдөлнө.';
+
+// This controller has no independent history or copy of the document. Every
+// completed gesture participates in the host editor's normal undo/save cycle.
+export function createEdgeCurveTools({svg,tag,button,style,finishForce,snapshot,remember,inspect,commit,paint,say,focus}){
+ let armed=null,selected=null,active=null;
+ const clear=()=>{armed=selected=active=null;};
+ const beginFrame=()=>{active=null;};
+ function show(i,route,f,origin,k,z,layer){
+   active={i,route,f,origin,k,z};
+   if(!route.curvePoints)return;
+   const overlay=svg('g',{class:'gs-edge-curve-overlay','aria-hidden':'true'});
+   const pos=p=>({x:origin.x+k*p.x,y:origin.y+k*p.y});
+   const mark=(p,part,idx,on)=>{
+     const {x,y}=pos(p),r=(part==='anchor'?4.6:3.7)/z;
+     const g=svg('g',{'data-edge-anchor':idx,'data-edge-part':part,transform:'translate('+x+' '+y+')',class:'gs-edge-point'});
+     g.append(svg('circle',{r:Math.max(r*1.4,6/z),fill:'transparent','pointer-events':'all'}));
+     const attrs={class:'gs-edge-point-mark','vector-effect':'non-scaling-stroke','pointer-events':'none',fill:on?'var(--gs-accent)':'var(--gs-panel)',stroke:'var(--gs-accent)','stroke-width':1.7};
+     g.append(part==='anchor'?svg('rect',{...attrs,x:-r,y:-r,width:2*r,height:2*r,rx:r/5}):svg('circle',{...attrs,r}));
+     overlay.append(g);
+   };
+   const line=(a,b)=>{const p=pos(a),q=pos(b);overlay.append(svg('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,stroke:'var(--gs-accent)','stroke-width':1,'vector-effect':'non-scaling-stroke','pointer-events':'none'}));};
+   const index=selected?.i===i?selected.index:undefined;
+   // Only draw handles for the active anchor. Adjacent anchors on dense curves
+   // remain reachable and are not buried under overlapping control lines.
+   if(route.curvePoints[index]){
+     const p=route.curvePoints[index];
+     for(const key of ['in','out']){line(p.anchor,p[key]);mark(p[key],key,index,false);}
+   }
+   route.curvePoints.forEach((p,j)=>mark(p.anchor,'anchor',j,j===index));
+   layer.append(overlay);
+ }
+ function inspector(parent,i,curve){
+   const row=tag('div','gs-edge-curve-tools'),add=button(addName,()=>{
+     finishForce();armed=armed===i?null:i;
+     add.setAttribute('aria-pressed',String(armed===i));say(armed===i?help:hint);
+     if(armed===i)focus();
+   });
+   add.dataset.edgeAddPoint='';add.setAttribute('aria-pressed',String(armed===i));add.disabled=(curve?.points.length??0)>=MAX_EDGE_ANCHORS;
+   const remove=button(removeName,()=>removePoint());remove.dataset.edgeRemovePoint='';
+   remove.disabled=selected?.i!==i||!curve?.points[selected?.index];
+   row.append(add,remove);parent.append(row,tag('small','gs-muted',hint));
+ }
+ function insert(q,nearOnly=false){
+   if(!active)return false;
+   finishForce();
+   const {i,route,f}=active,where=q?{x:(f.x??0)+f.w*q.x,y:(f.y??0)+f.h*q.y}:null;
+   const old=style(i,false)?.curve,result=insertEdgeAnchor(route,old,f,where,nearOnly?14/(active.k*active.z):Infinity);
+   if(!result){say((old?.points.length??0)>=MAX_EDGE_ANCHORS?'Нэг ирмэгт 64 хүртэл цэг нэмнэ.':'Одоо байгаа цэгээс арай зайтай дарна уу.');return true;}
+   remember();style(i,true).curve=result.curve;armed=null;selected={i,index:result.index};inspect();commit();return true;
+ }
+ function removePoint(){
+   if(!active||selected?.i!==active.i)return false;
+   const {i,route,f}=active,entry=style(i,false);if(!entry?.curve?.points[selected.index])return false;
+   finishForce();remember();const next=removeEdgeAnchor(route,entry.curve,f,selected.index);
+   if(next)entry.curve=next;else delete entry.curve;
+   armed=selected=null;inspect();commit();return true;
+ }
+ function startDrag(index,part,p,ptr,z,alt){
+   if(!active||!['in','out','anchor'].includes(part))return null;
+   const {i,k,f}=active;finishForce();const curve=style(i,false)?.curve;if(!curve?.points[index])return null;
+   selected={i,index};armed=null;const d={kind:'edgeCurve',i,index,part,p,ptr,origin:p,segment:curve,baseline:curve,previous:snapshot(),k:k*z,f,last:p,alt};
+   // Keep the hit SVG in the tree until the following native touchstart can
+   // reach the canvas gesture listener. Replacing it in pointerdown lets
+   // Chromium consume the next inspector tap as the end of a scroll gesture.
+   inspect();requestAnimationFrame(paint);return d;
+ }
+ function update(d,p,alt){
+   if(!d.moved&&Math.hypot(p.x-d.p.x,p.y-d.p.y)<2)return;
+   const entry=style(d.i,false);if(!entry)return;
+   // Switching Alt during a drag changes only future motion, never snaps the
+   // untouched handle back to the pointer-down orientation.
+   if(alt!==d.alt){d.segment=entry.curve;d.origin=d.last;d.alt=alt;}
+   const delta={x:(p.x-d.origin.x)/d.k,y:(p.y-d.origin.y)/d.k};
+   entry.curve=dragEdgeAnchor(d.segment,d.index,d.part,delta,d.f,alt);
+   d.last=p;d.moved=true;
+ }
+ function end(d,e,p){
+   if(e.type==='pointerup'&&p)update(d,p,e.altKey);
+   if(!d.moved)return;
+   if(e.type==='pointerup'){remember(null,d.previous);inspect();commit();}
+   else {style(d.i,true).curve=d.baseline;inspect();paint();}
+ }
+ return {clear,beginFrame,show,inspector,insert,removePoint,startDrag,update,end,armed:i=>i!=null&&armed===i,
+   activeId:()=>active?.i,disarm:()=>{armed=null;},selected:()=>selected};
+}

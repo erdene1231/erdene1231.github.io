@@ -1,10 +1,10 @@
 import {resizeImageNumeric} from './graph-raster-image.js?v=139';
-import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=135';
+import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=150';
 import {dataInspector,dataNames} from './graph-studio-data.js?v=147';
 import {isDataShape} from './graph-data-shapes.js?v=147';
-import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=149';
+import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=150';
 
-import {pathInspector} from './graph-studio-pen.js?v=137';
+import {pathInspector} from './graph-studio-pen.js?v=150';
 export const shapeNames={path:'Вектор зам',ellipse:'Зууван',triangle:'Гурвалжин',line:'Шугам',brace:'Муруй хаалт',rect:'Тэгш өнцөгт',text:'Текст',image:'Зураг',...dataNames};
 export const isShapeTool=mode=>mode!=='image'&&Object.hasOwn(shapeNames,mode);
 const NS='http://www.w3.org/2000/svg';
@@ -84,7 +84,7 @@ const fields={
   text:[['x','X'],['y','Y'],['size','Бичгийн хэмжээ (px)',8,96,14]]
 };
 
-export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,canReorder,remove,more=()=>ins,anchor=0,onAnchor,replace,heightUnits,pathAspect,editCellFonts}){
+export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,canReorder,remove,more=()=>ins,anchor=0,onAnchor,replace,heightUnits,pathAspect,editCellFonts,onPlacePoint,placingPoint}){
   ins.append(tag('h3','',shapeTitle(shape,i)));
   const inputs=[],yUnits=heightUnits??100,minHeight=normalizedHeightMinimum(heightUnits);
   const yFields=new Set(['y','y1','y2','h']);
@@ -140,7 +140,7 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     alt.onchange=()=>{validChange('alt',[...alt.value.trim()].slice(0,100).join(''),alt);alt.value=read().alt??'';};
     label.append(alt);ins.append(label);
   }
-  if(shape.type==='path')inputs.push(pathInspector(ins,shape,{tag,button,change,read,heightUnits:yUnits,onAnchor,pathAspect},anchor));
+  if(shape.type==='path')inputs.push(pathInspector(ins,shape,{tag,button,change,read,heightUnits:yUnits,onAnchor,pathAspect,onPlacePoint,placingPoint},anchor));
   if(shape.type==='rect'||shape.type==='text'){
     const label=tag('label','gs-field','Дүрсний текст'),input=tag('input');input.maxLength=100;input.value=shape.text??'';
     input.onchange=()=>{validChange('text',input.value,input);input.value=read().text??'';};
