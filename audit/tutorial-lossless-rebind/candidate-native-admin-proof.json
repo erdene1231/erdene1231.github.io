@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "scope": "Actual post-release SQL profile and authenticated RPC workflow in one disposable PGlite fixture. Only synthetic bodies, identities, and table-content strings; candidate dimensions and index paths mirrored.",
+  "worktreeBase": "3787a66145e0bc4ec1c4bee2e7157768aa071f87",
+  "schemaProfile": "native-table-publish",
+  "command": "node --test tests/tutorial-lossless-rebind-native-admin.test.mjs",
+  "testSha256": "d69ef9d7cf784cae1bea68ca8e32c28255e5783fa3fb58684112421d5df58fd3",
+  "compilerSha256": "6c31e76a86bd8e399d6d2acb82056be8193e556c207d72398e92ef5a30027b2a",
+  "schemaModuleSha256": "64de1854a836da2cbbfe3eebf9a380a042ef3234d6a1b97516427fba8bd540e3",
+  "installedReleaseArtifactSha256": "3b978c8524d6cfcba70267a72632b0c306967263c550700027a8045d70fbd0d0",
+  "passedTests": 5,
+  "failedTests": 0,
+  "durationMs": 6941.742,
+  "syntheticCandidateShapes": [
+    {"publicShapeId": "difference-array", "semanticPositions": 2, "sectionIndex": 5, "blockIndex": 16, "columns": 2, "dataRows": 1},
+    {"publicShapeId": "gcd", "semanticPositions": 2, "sectionIndex": 1, "blockIndex": 2, "columns": 3, "dataRows": 4},
+    {"publicShapeId": "invariant", "semanticPositions": 2, "sectionIndex": 1, "blockIndex": 3, "columns": 3, "dataRows": 4}
+  ],
+  "eachNativeWorkflow": [
+    "Actual one-lesson migration under explicit native-table-publish profile, with exact two-position source/target, both public representations, and history",
+    "Actual exact inverse restores original raw JSONB, prunes both overlays, advances revision, and leaves both readers equal",
+    "Re-review newly advanced revision and reapply, then authenticated modern writer saves and publishes same-path bilingual cell/formula edits",
+    "Private save leaves catalog, both mappings and history exact; publication refreshes both exact fallback maps, adds only one author history row, clears only own draft, and exposes edited legacy/canonical bodies",
+    "Old migration inverse is stale after author edit and is denied atomically with exact body/history/maps/drafts unchanged"
+  ],
+  "classicWorkflow": "Legacy-compatible unmapped ordinary table and unmarked old-admin draft save/reopen/publish succeeds. While draft exists, explicit native-profile owner apply rejects without changing exact catalog, maps, history or draft. Both public readers retain old body until classic publication.",
+  "relatedReadOnlyPublicAudit": "audit/tutorial-lossless-next-batches/native-projector-public-recheck.json",
+  "correctedReleaseReadOnlyPublicAudit": {"status":"PASS","checkedLessons":3,"checkedPositions":6,"heldLessons":0,"outputSha256":"106fe1a84ff4246b828065f04fb41ae6c516aa7cfbe401fe1adff70e6a0ffd86","byteIdenticalToRecordedAudit":true},
+  "privacy": "All transaction executions are synthetic and isolated. No actual lesson/draft writes, current production queries, active draft identifiers, or receipt bodies."
+}

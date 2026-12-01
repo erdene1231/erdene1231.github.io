@@ -11,10 +11,16 @@ import {planGraphHeight} from '../../graph-height.js';
 import {validateTutorial} from '../../tutorial-model.js';
 import {dualReaderHash,dualReaderLessonBatch} from '../../tools/tutorial-dual-reader-batch.mjs';
 import {pgBodyHash} from '../../tools/tutorial-visual-batch.mjs';
+import {prepareLosslessLessonPlan} from '../../tools/tutorial-jsonb-reconciliation.mjs';
+import {losslessLessonBatch} from '../../tools/tutorial-jsonb-lossless-batch.mjs';
 
-const editorMode=process.env.NATIVE_TABLE_EDITOR_FIXTURE==='1';
-const id=editorMode?'synthetic-string-hashing':'synthetic-dual-reader-browser-fixture',control='synthetic-dual-reader-ordinary-fixture',unpublished='synthetic-dual-reader-unpublished-fixture';
-const revision=editorMode?6:7,token=randomUUID(),headerKey='x-erdene-tutorial-reader';
+const nextBatchMode=process.env.NATIVE_TABLE_NEXT_BATCH_FIXTURE==='1';
+const nativeEditorMode=nextBatchMode||process.env.NATIVE_TABLE_EDITOR_FIXTURE==='1';
+if(nextBatchMode)assert.notEqual(process.env.NATIVE_TABLE_PUBLISH_PREIMAGE,'1');
+const classicEditorMode=process.env.DUAL_READER_EDITOR_FIXTURE==='1';
+const editorMode=nativeEditorMode||classicEditorMode;
+const id=nextBatchMode?'synthetic-next-semantic-table':nativeEditorMode?'synthetic-string-hashing':'synthetic-dual-reader-browser-fixture',control='synthetic-dual-reader-ordinary-fixture',unpublished='synthetic-dual-reader-unpublished-fixture';
+const revision=nativeEditorMode?6:7,token=randomUUID(),headerKey='x-erdene-tutorial-reader';
 const editorToken=randomUUID();
 const editorActor=headers=>editorMode&&headers.authorization==='Bearer '+editorToken?fixtureActor:null;
 const cloned=x=>structuredClone(x);
@@ -37,7 +43,7 @@ const original={id,title:'Synthetic dual reader · MN',summary:'MN public summar
  translations:{en:{title:'Synthetic dual reader · EN',summary:'EN public summary',sections:sections('en')}}};
 const plain=(name,order)=>({...original,id:name,title:'Ordinary fixture '+name,summary:'Ordinary public control',order,related:[],
  sections:[{title:'Ordinary',blocks:[{type:'p',text:'Ordinary unchanged body'}]}],translations:{en:{title:'Ordinary fixture '+name,summary:'Ordinary public control',sections:[{title:'Ordinary',blocks:[{type:'p',text:'Ordinary unchanged body'}]}]}}});
-if(editorMode){
+if(nativeEditorMode){
  // Same two bilingual positions and plain 3×4 table layout as the String
  // Hashing pilot; every string, revision and actor here belongs to this fixture.
  for(const lang of ['mn','en']){
@@ -54,12 +60,12 @@ if(editorMode){
     ]}]}
   ];
  }
-}
+}else if(classicEditorMode){original.prerequisites='';original.translations.en.prerequisites='';}
 const canonical=cloned(original),positions=[];
 for(const scope of [[],['translations','en']]){
  const before=scope.reduce((o,k)=>o[k],original),after=scope.reduce((o,k)=>o[k],canonical);
- const section=editorMode?1:0;
- for(const i of editorMode?[2]:[1,2,3]){
+ const section=nativeEditorMode?1:0;
+ for(const i of editorMode?[nativeEditorMode?2:1]:[1,2,3]){
   const source=before.sections[section].blocks[i];let target;
   if(source.type==='table')target=asSemanticTable(source);
   else{const plan=planGraphHeight(source);assert.equal(plan.kind,'exact');target=plan.document;}
@@ -74,7 +80,7 @@ if(!editorMode){
  assert.equal(canonical.sections[0].blocks[3].artboard.heightUnits,100.5);
 }
 
-const newPublisher=editorMode&&process.env.NATIVE_TABLE_PUBLISH_PREIMAGE!=='1';
+const newPublisher=nativeEditorMode&&process.env.NATIVE_TABLE_PUBLISH_PREIMAGE!=='1';
 const db=await dualReaderBaselineDatabase({actors:groupsMode?[fixtureActor,otherActor]:[fixtureActor]});
 const baselineSqlFingerprints=(await db.query(`select p.oid::regprocedure::text signature,md5(pg_get_functiondef(p.oid)) definition_md5
  from pg_proc p where p.oid in ('public.get_tutorials()'::regprocedure,'public.get_published_tutorial(text)'::regprocedure,
@@ -121,14 +127,29 @@ async function plan(revision){
   positions:positions.map(({path,source,target})=>({path,before:source,after:target,
    beforeSha256:dualReaderHash(source),afterSha256:dualReaderHash(target)}))};
 }
+function batchSql(direction){
+ return nextBatchMode?losslessLessonBatch(activePlan,direction,{schemaProfile:'native-table-publish'}):dualReaderLessonBatch(activePlan,direction);
+}
 async function migrate(){
  assert(!migrated);
  const before=await state(),old=before.catalog[0];assert.deepEqual(old.body,original);assert.equal(before.overlays.length,0);assert.equal(before.drafts.length,0);
- activePlan=await plan(old.revision);
- await db.exec(dualReaderLessonBatch(activePlan,'apply'));
- // Reproduce the proposed rollout order: the exact v154 migration checks
- // the old trigger fingerprint before staging the original reviewed mapping.
- if(newPublisher){
+ const historical=await plan(old.revision);
+ let installedGuard;
+ if(nextBatchMode){
+  // A future small batch must run against the new guard. Keep both original
+  // migration-before-install browser regressions on their historical profile.
+  if(phase==='initial'){
+   const {installNativeTablePublish}=await import('../tutorial-native-table-publish-database.mjs');
+   await installNativeTablePublish(db);
+   assert.deepEqual(await state(),before);
+  }
+  installedGuard=(await db.query("select md5(pg_get_functiondef('public.check_tutorial_publication()'::regprocedure)) digest")).rows[0].digest;
+  assert.equal(installedGuard,'4066ee017a712da89b84904b8109c3b8');
+  const source=(await db.query('select body::text source from public.tutorial_catalog where id=$1',[id])).rows[0].source;
+  activePlan=await prepareLosslessLessonPlan(db,source,historical);
+ }else activePlan=historical;
+ await db.exec(batchSql('apply'));
+ if(newPublisher&&!nextBatchMode){
   const {installNativeTablePublish}=await import('../tutorial-native-table-publish-database.mjs');
   await installNativeTablePublish(db);
  }
@@ -136,12 +157,14 @@ async function migrate(){
  assert.equal(after.overlays.length,positions.length);assert.equal(after.history.length,before.history.length+1);
  assert.deepEqual(after.history.at(-1),{actor_id:null,revision:old.revision+1,previous_body:original,new_body:canonical});
  migrated=true;phase=old.revision===revision?'migrated':'remigrated';
- return {migrated,revision:old.revision+1,positions:positions.length,overlays:after.overlays.length};
+ return {migrated,revision:old.revision+1,positions:positions.length,overlays:after.overlays.length,
+  ...(nextBatchMode?{schemaProfile:'native-table-publish',installedGuardBeforeMigration:installedGuard,
+   sourcePgSha256:activePlan.beforePgSha256,targetPgSha256:activePlan.afterPgSha256}:{})};
 }
 async function rollback(){
  assert(migrated&&activePlan&&phase==='migrated');
  const before=await state(),old=before.catalog[0];assert.equal(before.overlays.length,positions.length);
- await db.exec(dualReaderLessonBatch(activePlan,'rollback'));
+ await db.exec(batchSql('rollback'));
  const after=await state();assert.deepEqual(after.catalog[0].body,original);assert.equal(after.catalog[0].revision,old.revision+1);
  assert.equal(after.overlays.length,0);assert.equal(after.history.length,before.history.length+1);
  assert.deepEqual(after.history.at(-1),{actor_id:null,revision:old.revision+1,previous_body:canonical,new_body:original});
@@ -163,7 +186,7 @@ async function laterEditAndDenyRollback(){
   await db.exec('commit');
  }catch(e){await db.exec('rollback');throw e;}
  const before=await state();assert.deepEqual(before.catalog[0].body,edited);assert.equal(before.overlays.length,positions.length);
- await assert.rejects(db.exec(dualReaderLessonBatch(activePlan,'rollback')),/Published lesson or revision differs/);
+ await assert.rejects(db.exec(batchSql('rollback')),/Published lesson or revision differs/);
  await db.exec('rollback');assert.deepEqual(await state(),before);
  phase='edited-later';
  return {staleRollbackDenied:true,revision:nextRev,overlays:before.overlays.length,history:before.history.length,legacyEdited,canonicalEdited:edited};
@@ -205,7 +228,7 @@ async function readPublic(name,args,headers){
   let responseHeaders={};for(const group of groups)Object.assign(responseHeaders,group);
   const row=name==='get_tutorials'?value.find(r=>r.body.id===id):value;
   events.push({name,p_id:args.p_id??null,origin:headers.origin??null,requestHeader:headers[headerKey]??null,role:who.role,uid:who.uid,migrated,phase,
-   returnedRevision:row?.revision??null,modern:row?.body?.sections?.[editorMode?1:0]?.blocks?.[editorMode?2:1]?.lessonGrid?.kind==='table',responseHeaders});
+   returnedRevision:row?.revision??null,modern:row?.body?.sections?.[nativeEditorMode?1:0]?.blocks?.[nativeEditorMode?2:1]?.lessonGrid?.kind==='table',responseHeaders});
   await db.exec('rollback');return {value,responseHeaders};
  }catch(e){await db.exec('rollback');throw e;}
 }

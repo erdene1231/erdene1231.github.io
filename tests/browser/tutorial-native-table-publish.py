@@ -1,6 +1,7 @@
 """Real Tutorial Editor, embedded Graph Studio and SQL private save/publish after a local batch.
 
 Run CHROMIUM_PATH=/tmp/chromium python3 -u tests/browser/tutorial-native-table-publish.py.
+Set NATIVE_TABLE_NEXT_BATCH_FIXTURE=1 to test a raw-PG batch after the native publication release.
 Only the disposable PGlite bridge is reachable. No hosted account, lesson or draft is used.
 """
 from copy import deepcopy
@@ -193,6 +194,42 @@ def structural_edit(axis,lang,page,fresh,save,publish,state,info,modern,legacy):
     return page,after,pending,expected
 
 
+def check_old_reader(browser,bridge,width,lang,legacy,revision):
+    assets=SUPPORT['Assets']('a91afab')
+    server=ThreadingHTTPServer(('127.0.0.1',0),partial(SUPPORT['Handler'],assets=assets,bridge=bridge))
+    Thread(target=server.serve_forever,daemon=True).start()
+    origin=f'http://127.0.0.1:{server.server_port}'
+    ctx=None
+    try:
+        ctx,page,errors,wire=SUPPORT['mount'](browser,origin,bridge,width,lang)
+        spec=block(legacy,lang)
+        table=page.locator('#tutorial-content .tutorial-table-wrap table')
+        expect(table).to_have_count(1,timeout=20000)
+        expect(table.locator('th')).to_have_text(spec['headers'])
+        expect(table.locator('tbody tr')).to_have_count(len(spec['rows']))
+        row=table.locator('tbody tr').last
+        expect(row.locator('td').first).to_have_text('5')
+        expect(row.locator('td').nth(2)).to_have_text(lang+' value')
+        # The old reader replaces TeX with MathJax nodes. Verify the actual
+        # typeset sources for the changed B2 and the newly published B5.
+        for index,formula in [(1,'h_i'),(4,'h_5')]:
+            page.wait_for_function("""([index,formula])=>{
+              const cell=document.querySelectorAll('#tutorial-content .tutorial-table-wrap tbody tr')[index]?.cells[1];
+              return Array.from(window.MathJax?.startup?.document?.math??[]).some(
+                item=>item.math===formula&&cell?.contains(item.typesetRoot));
+            }""",arg=[index,formula],timeout=20000)
+        listing=[r for r in wire if r['name']=='get_tutorials']
+        assert listing and all(r['status']==200 and r['requestHeader'] is None and r['mode']=='legacy' for r in listing)
+        events=[e for e in bridge.events() if e.get('origin')==origin and e.get('name')=='get_tutorials']
+        assert events and all(e['role']=='anon' and e['returnedRevision']==revision and not e['modern'] for e in events)
+        assert not errors,errors
+        return {'assetRef':'a91afab','edition':lang,'revision':revision,'headerlessAnonymousList':True,
+                'editedCellAndNewRowMathRendered':True,'visibleRows':len(spec['rows']),'columnHeaders':len(spec['headers'])}
+    finally:
+        if ctx:ctx.close()
+        server.shutdown();server.server_close();assets.close()
+
+
 def exercise(browser,width):
     bridge=SUPPORT['Bridge']();info=bridge.info
     assets=SUPPORT['Assets'](None)
@@ -201,13 +238,18 @@ def exercise(browser,width):
     base=f'http://127.0.0.1:{server.server_port}'
     state=lambda:bridge._control('/__fixture_editor_state')
     contexts=[]
+    next_batch=os.environ.get('NATIVE_TABLE_NEXT_BATCH_FIXTURE')=='1'
+    assets_version=155 if next_batch else 154
     def fresh():
         for ctx,page,errors in contexts:
             assert not errors,errors
             ctx.close()
         contexts.clear()
-        entry=open_editor(browser,base,bridge,width)
+        entry=open_editor(browser,base,bridge,width,assets_version=assets_version)
         contexts.append(entry)
+        if next_batch:
+            resources=entry[1].evaluate("performance.getEntriesByType('resource').map(e=>new URL(e.name).pathname+new URL(e.name).search)")
+            assert all('/'+asset+'.js?v=155' in resources for asset in ('tutorials','tutorial-editor','tutorial-publication','tutorial-native-table-guidance'))
         return entry[1]
     def save(page):
         page.locator('#tutorial-admin-save').click()
@@ -216,7 +258,11 @@ def exercise(browser,width):
         page.locator('#tutorial-publish-review').click()
         expect(page.locator('#tutorial-admin-message')).to_contain_text(expected,timeout=15000)
     try:
-        assert bridge.migrate()['positions']==2
+        migration=bridge.migrate()
+        assert migration['positions']==2
+        if next_batch:
+            assert migration['schemaProfile']=='native-table-publish'
+            assert migration['installedGuardBeforeMigration']=='4066ee017a712da89b84904b8109c3b8'
         migrated=state();initial=info['revision']+1
         assert len(migrated['overlays'])==2 and len(migrated['history'])==1 and not migrated['drafts']
         page=fresh()
@@ -315,7 +361,11 @@ def exercise(browser,width):
             assert denied_publish['code']=='22023' and denied_publish['message']==REJECTION
         assert (publishes[-1]['baseRevision'],publishes[-1]['draftRevision'])==(
             denied['drafts'][0]['base_revision'],denied['drafts'][0]['revision'])
-        return {'width':width,'editedEditions':languages,'undoRedo':True,'serverDraftReload':True,'nativeMathJaxRendered':True,
+        next_proof={}
+        if next_batch:
+            next_proof={'editorAssetsVersion':assets_version,'releaseBeforeMigration':migration,
+                        'oldReader':check_old_reader(browser,bridge,width,structural_lang,legacy,revision)}
+        return {**next_proof,'width':width,'editedEditions':languages,'undoRedo':True,'serverDraftReload':True,'nativeMathJaxRendered':True,
                 'cellPublishRevision':cell_revision,'structuralEdition':structural_lang,
                 'emptyRowDraftRecoveredAndRejected':True,'filledRowPublishRevision':track_revisions['row'],
                 'emptyColumnHeaderAloneRejected':True,'filledColumnHeaderPublishRevision':track_revisions['column'],

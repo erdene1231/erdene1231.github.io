@@ -111,6 +111,6 @@ test('raw PostgreSQL review preserves exact scaled/large numeric tokens, unrelat
   const raw='[{"body":{"id":"example","x":1.000,"n":9007199254740993},"revision":1}]';
   const rows=await rawPublicSnapshotRows(db,raw,sha(raw));assert.equal(rows.get('example').bodyText,await pgJsonbText(db,'{"id":"example","x":1.000,"n":9007199254740993}'));
   for(const invalid of ['{}','[{"body":{"id":"example"},"revision":1.0}]','[{"body":{"id":"example"},"revision":1,"extra":5}]',
-    raw.slice(0,-1)+','+raw.slice(1)])await assert.rejects(rawPublicSnapshotRows(db,invalid,sha(invalid)));
+    raw.slice(0,-1)+','+raw.slice(1),'[{"body":{"id":"example","x":1,"x":2},"revision":1}]'])await assert.rejects(rawPublicSnapshotRows(db,invalid,sha(invalid)));
  });
 });
