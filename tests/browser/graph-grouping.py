@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import threading
+from graph_workbench_controls import expand
 from playwright.sync_api import expect, sync_playwright
 ROOT=Path(__file__).resolve().parents[2]
 DOC={'type':'diagram','kind':'graph',
@@ -41,7 +42,7 @@ def main():
             btn('Олон сонгох').click()
             for key in ('n1','n2','e1','s0','s1','c0'):
                 work.locator(f'[data-selection-key="{key}"]').check()
-            btn('Бүлэг болгох').click()
+            work.locator('[data-group-selection]').click()
             members=[['node','B'],['node','C'],['edge',1],['shape',0],['shape',1],['connector',0]]
             assert local()['groups']==[members]
             btn('Буцаах').click();assert local()==DOC
@@ -58,7 +59,7 @@ def main():
             assert moved['nodes'][0]==DOC['nodes'][0] and moved['connectors']==DOC['connectors'] and moved['edges']==DOC['edges']
             btn('Буцаах').click();assert local()['groups']==[members] and local()['shapes']==DOC['shapes']
             # Layers selects the group, but reorders actual shapes and remaps references.
-            layers=work.locator('.gs-layers');layers.locator('summary').click()
+            layers=work.locator('.gs-layers');expand(work,'.gs-layers')
             layers.locator('[data-layer-type="group"]').click()
             layers.locator('[data-layer-type=shape][data-layer-id="0"]').locator('..').get_by_role('button',name='Нэг давхаргаар урагшлуулах').click()
             val=local()
@@ -72,12 +73,12 @@ def main():
             page.mouse.click(*coords(27,44));canvas.focus();page.keyboard.press('Delete')
             val=local();assert 'groups' not in val and 'connectors' not in val and len(val['nodes'])==2 and len(val['shapes'])==1
             btn('Буцаах').click()
-            page.mouse.click(*coords(27,44));btn('Бүлэг задлах').click()
+            page.mouse.click(*coords(27,44));work.locator('[data-ungroup]').click()
             assert local()==DOC
             btn('Буцаах').click();assert local()['groups']==[members]
             # English portal exposes the same group affordance and leaves content intact.
-            page.get_by_role('combobox',name='Сайтын хэл / Site language').select_option('en')
-            page.mouse.click(*coords(27,44));expect(work.get_by_role('button',name='Ungroup',exact=True)).to_be_visible()
+            page.get_by_role('combobox',name='Сайтын хэл',exact=True).select_option('en')
+            page.mouse.click(*coords(27,44));expect(work.locator('[data-ungroup]')).to_have_accessible_name('Ungroup')
             assert not errors,errors
             browser.close();print('PASS: mixed groups, group click & movement, reordering, incident reindex, ungroup, undo/redo, reload and EN')
     finally:

@@ -1,17 +1,17 @@
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
-import {usesLayerPaint,paintGraphLayers} from './graph-layer-order.js?v=140';
+import {graphLayerPlan,usesLayerPaint,paintGraphLayers} from './graph-layer-order.js?v=151';
 import {imageDescription} from './graph-raster-image.js?v=139';
 import {isDataShape,dataDescription} from './graph-data-shapes.js?v=147';
 // Opt-in, resolution-independent drawing surface for ordinary graph documents.
 // Coordinates stay normalized in storage; all geometry, strokes and lettering
 // share one design-pixel space in the Studio and in the reader.
 import {renderConnectors,connectorVisible,describeConnector} from './graph-connectors.js?v=149';
-import {withEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=150';
-import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=150';
-import {shapeElement} from './graph-shapes.js?v=150';
-import {graphPoint} from './graph-studio-layout.js?v=150';
+import {withEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=151';
+import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=151';
+import {shapeElement} from './graph-shapes.js?v=151';
+import {graphPoint} from './graph-studio-layout.js?v=151';
 
-import {artboardDimensions,validCanvasHeight} from './graph-height.js?v=150';
+import {artboardDimensions,canvasGeometrySpan,validCanvasHeight} from './graph-height.js?v=151';
 import {nodeGeometry,nodeBoundary,vertexLabelSize} from './graph-node-geometry.js?v=149';
 
 const owns=(o,k)=>Object.hasOwn(o,k);
@@ -27,7 +27,7 @@ export function validateArtboardStyle(graph) {
        !validIf(a,'font',v=>v==='sans'||v==='serif')||!validIf(a,'fontSize',v=>bounded(v,8,72)))
       throw Error('Самбарын хэмжээ эсвэл үсгийн тохиргоо буруу.');
   }
-  for(const n of graph.nodes||[])if(!validIf(n,'form',v=>v==='circle'||v==='square'||v==='frame'||v==='rect')||!validIf(n,'size',v=>bounded(v,8,200))
+  for(const n of graph.nodes||[])if(!validIf(n,'fixed',v=>typeof v==='boolean')||!validIf(n,'form',v=>v==='circle'||v==='square'||v==='frame'||v==='rect')||!validIf(n,'size',v=>bounded(v,8,200))
     ||!validIf(n,'labelSize',v=>bounded(v,8,96))||!validIf(n,'annotationSize',v=>bounded(v,8,96))
     ||!validIf(n,'height',v=>(n.form==='frame'||n.form==='rect')&&bounded(v,8,320))
     ||!validIf(n,'radius',v=>n.form==='rect'&&bounded(v,0,100)))
@@ -138,24 +138,33 @@ export function renderGraphArtboard(graph,options={}){
   const root=svg('svg',{class:'graph-artboard-view',viewBox:`0 0 ${width} ${height}`,width,height,
     preserveAspectRatio:'xMidYMid meet',role:'img','font-size':fontSize,
     'font-family':font==='serif'?'"Times New Roman", Georgia, serif':'system-ui, sans-serif',
-    ...(heightUnits===undefined?{}:{'data-canvas-height':heightUnits})});
+    'data-canvas-height':heightUnits??canvasGeometrySpan(graph.artboard)});
   const nonce=++number,lang=options.lang??document.documentElement?.lang,en=lang==='en',
     name=options.label||graph.caption||(en?'Diagram':'Диаграмм'),title=svg('title',{id:'graph-art-title-'+nonce},name);
   const points=graph.nodes.map((_,i)=>artboardNodePoint(graph,i)),high=new Set(graph.highlights||[]);
   const descriptions=[], layer=svg('g',{class:'artboard-shapes'});
+  const {resolve}=graphLayerPlan(graph);
+  const visible=(kind,id)=>{
+    const ref=resolve(kind,id);
+    return ref[0]!=='layer'||!graph.layers[ref[1]].hidden;
+  };
   if(!graph.shapesOnly){
-    const vertices=graph.nodes.map(n=>n.id+': '+n.label+(n.annotation?' ('+n.annotation+')':''));
-    const links=graph.edges.map(([u,v],i)=>u+' '+edgeMode(graph,i).symbol+' '+v+(graph.edgeStyles?.[i]?.label?': '+graph.edgeStyles[i].label:''));
-    descriptions.push((en?'Vertices: ':'Орой: ')+vertices.join('; '));
+    const vertices=graph.nodes.filter(n=>visible('node',n.id)).map(n=>n.id+': '+n.label+(n.annotation?' ('+n.annotation+')':''));
+    const links=graph.edges.flatMap(([u,v],i)=>visible('edge',i)?[u+' '+edgeMode(graph,i).symbol+' '+v+(graph.edgeStyles?.[i]?.label?': '+graph.edgeStyles[i].label:'')]:[]);
+    if(vertices.length)descriptions.push((en?'Vertices: ':'Орой: ')+vertices.join('; '));
     if(links.length)descriptions.push((en?'Edges: ':'Ирмэг: ')+links.join('; '));
   }
-  const connectors=(graph.connectors??[]).filter(c=>connectorVisible(graph,c)).map(c=>describeConnector(graph,c,lang));
+  const connectors=(graph.connectors??[]).filter((c,i)=>visible('connector',i)&&connectorVisible(graph,c)).map(c=>describeConnector(graph,c,lang));
   if(connectors.length)descriptions.push((en?'Connectors: ':'Холбоос: ')+connectors.join('; '));
-  const written=(graph.shapes||[]).map(s=>isDataShape(s.type)?dataDescription(s):s.type==='image'?imageDescription(s,en):s.text).filter(Boolean);
+  const written=(graph.shapes||[]).filter((_,i)=>visible('shape',i)).map(s=>isDataShape(s.type)?dataDescription(s):s.type==='image'?imageDescription(s,en):s.text).filter(Boolean);
   if(written.length)descriptions.push((en?'Labels: ':'Тэмдэглэгээ: ')+written.join('; '));
   const desc=svg('desc',{id:'graph-art-desc-'+nonce},descriptions.join('. '));
   root.setAttribute('aria-labelledby',title.id);root.setAttribute('aria-describedby',desc.id);
-  root.append(title,desc,layer);
+  const ordered=usesLayerPaint(graph);
+  root.append(title,desc);
+  // Ordered painting moves visible objects out of temporary containers.
+  // Keep those containers detached so hidden objects cannot still be painted.
+  if(!ordered)root.append(layer);
   (graph.shapes||[]).forEach((s,i)=>{
     const el=shapeElement(artboardShapePresentation(s),{x:0,y:0,w:width,h:height,scaleStrokeWithTransform:true},ink);
     el.setAttribute('data-shape-index',String(i));
@@ -163,7 +172,6 @@ export function renderGraphArtboard(graph,options={}){
   });
   const connectorLayer=graph.connectors?.length?renderConnectors(graph,{x:0,y:0,w:width,h:height},
     {ink,resolveColor:artboardColor,nodeBounds:new Map(points.map((p,i)=>[graph.nodes[i].id,p]))}):svg('g',{});
-  const ordered=usesLayerPaint(graph);
   if(!ordered&&graph.connectors?.length)root.append(connectorLayer);
   const frames=svg('g',{class:'artboard-frames'}),edges=svg('g',{class:'artboard-edges'}),nodes=svg('g',{class:'artboard-nodes'}),labels=svg('g',{class:'artboard-labels'});
   if(!graph.shapesOnly)artboardRoutes(graph,points).forEach((r,i)=>{

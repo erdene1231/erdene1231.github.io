@@ -1,7 +1,8 @@
-import {isGraphDiagram,splitGraphForLibrary} from './graph-format.js?v=150';
+import {isGraphDiagram,splitGraphForLibrary} from './graph-format.js?v=151';
 import {graphMathRuns} from './graph-math-label.js?v=149';
 import {validDataShape,validTable} from './graph-data-shapes.js?v=147';
-import {validateGridPresentation} from './tutorial-grid.js?v=145';
+import {validateGridDocument,validateGridPresentation} from './tutorial-grid.js?v=145';
+import {markNativeLessonGrid,semanticCellCompatible} from './tutorial-native-grid.js?v=151';
 import {graphPopupFallback} from './graph-local-workspace.js?v=140';
 
 const text={
@@ -16,7 +17,7 @@ const text={
 // Unlike editable graph/tree blocks, legacy array/DP blocks can describe
 // colored grids and even interactive segment trees. Never export a stripped
 // approximation that silently drops traversal, highlighting or cell content.
-export function asTable(block){
+export function asTable(block,headerSizes={}){
  if(block?.type!=='diagram'||!['array','dp'].includes(block.kind)||Object.keys(block).some(k=>
    !['type','kind','key','caption','rows','gridPresentation','highlights','colLabels'].includes(k)))return null;
  try{validateGridPresentation(block);}catch{return null;}
@@ -40,7 +41,7 @@ export function asTable(block){
  const cellHighlights=(block.highlights||[]).map(k=>k.replace(':',','));
  let cellW=48,cellH=48;
  all.forEach((row,r)=>row.forEach((_,c)=>{
-   const size=cellFontSizes[(r-(block.colLabels?1:0))+','+c]??16,parts=runs[r][c];
+   const size=(block.colLabels&&r===0?headerSizes[c]:cellFontSizes[(r-(block.colLabels?1:0))+','+c])??16,parts=runs[r][c];
    // Bounding auto-sized math uses the rendered glyphs, not the TeX source.
    // Avoid refusing a compact fraction just because its source has many bytes.
    const chars=parts.reduce((n,run)=>n+(run.text!==undefined?[...run.text].length:Math.min(12,[...run.tex].length)),0);
@@ -54,13 +55,33 @@ export function asTable(block){
  const w=100*cols*cellW/width,hh=100*tracks*cellH/height;
  const shape={type:'table',rows,merges,...(Object.keys(cellFontSizes).length?{cellFontSizes}:{}),
    ...(Object.keys(cellColors).length?{cellColors}:{}),...(cellHighlights.length?{cellHighlights}:{}),
-   ...(block.colLabels===undefined?{}:{colLabels:block.colLabels}),x:(100-w)/2,y:(100-hh)/2,w,h:hh};
+   ...(block.colLabels===undefined?{}:{colLabels:block.colLabels}),...(Object.keys(headerSizes).length?{colLabelFontSizes:headerSizes}:{}),
+   x:(100-w)/2,y:(100-hh)/2,w,h:hh};
  if(!validDataShape(shape))return null;
  return {type:'diagram',kind:'graph',nodes:[{id:'1',label:'1',x:50,y:50}],edges:[],shapesOnly:true,artboard:{width,height},
    ...(block.caption===undefined?{}:{caption:block.caption}),...(block.key===undefined?{}:{key:block.key}),shapes:[shape]};
 }
+export function asSemanticTable(block){
+ if(block?.type!=='table'||Object.keys(block).some(k=>!['type','headers','rows','key','gridPresentation'].includes(k)))return null;
+ try{validateGridDocument(block);}catch{return null;}
+ const grid={...block.gridPresentation},headerSizes={};
+ if(grid.fontSizes){
+   for(const {row,col,size} of grid.fontSizes)if(row===-1)headerSizes[col]=size;
+   grid.fontSizes=grid.fontSizes.filter(({row})=>row>=0);
+ }
+ if(![block.headers,...block.rows].every(row=>row.every(semanticCellCompatible)))return null;
+ const native=asTable({type:'diagram',kind:'dp',rows:block.rows,colLabels:block.headers,gridPresentation:grid,
+   ...(block.key===undefined?{}:{key:block.key})},headerSizes);
+ if(!native)return null;
+ // The workspace and the private library enforce the same UTF-8 payload
+ // limit. A table with short individual cells can still exceed that limit.
+ try{
+   const {document,tutorialFields}=splitGraphForLibrary(native);
+   return markNativeLessonGrid({...document,...tutorialFields},block);
+ }catch{return null;}
+}
 export function appendTutorialGraphAction(parent,block,lang){
- const source=isGraphDiagram(block)?block:asTable(block);
+ const source=isGraphDiagram(block)?block:block?.type==='table'?asSemanticTable(block):asTable(block);
  if(!source)return;
  const words=text[lang]||text.mn,bar=document.createElement('div'),button=document.createElement('button'),status=document.createElement('span');
  const popup=graphPopupFallback(words.link);

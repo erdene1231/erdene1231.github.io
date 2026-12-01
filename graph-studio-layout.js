@@ -1,6 +1,5 @@
-import {artboardDimensions} from './graph-height.js?v=150';
+import {artboardDimensions} from './graph-height.js?v=151';
 import {nodeGeometry,hasResponsiveNodeGeometry} from './graph-node-geometry.js?v=149';
-import {preferredForceShape} from './graph-force-shapes.js?v=111';
 
 // Work in screen pixels so that "overlap" means the same thing on a tall phone
 // and a wide desktop. Only normalized positions leave the solver.
@@ -26,159 +25,148 @@ function forCrossings(p, edges, visit) {
       if (crossing(p, edges[i], edges[j])) visit(edges[i], edges[j]);
 }
 
-// Live spring/repulsion dynamics authored for the Studio. Coordinates are
-// evaluated in screen pixels, but all externally visible positions stay 0–100.
+// A bounded, translation-invariant spring layout. No point is attracted to the
+// canvas center. Connected free components retain their own centroid unless
+// constrained by a pin, nearby collision or a wall. Releasing a drag does not
+// return to a historical origin: the component's new center is its anchor.
+// Positions are solved in physical pixels, and only 0–100 coordinates leave
+// the solver (also on tall artboards).
 export function createForceLayout(graph, width=800, height=480, {geometric=true}={}) {
-  const {nodes} = graph, n = nodes.length;
-  const initial=nodes.map((node,i)=>graphPoint(node,i,n));
-  const w=Number.isFinite(width)&&width>0?width:800;
-  const h=Number.isFinite(height)&&height>0?height:480;
-  const p=initial.map(({x,y})=>({x:x*w/100,y:y*h/100}));
-  const pins=new Map(),velocity=p.map(()=>({x:0,y:0}));
-  const source=p.map(pt=>({...pt}));
-  let guide=null,guideKey;
+  const {nodes}=graph,n=nodes.length;
+  const w=Number.isFinite(width)&&width>0?width:800,h=Number.isFinite(height)&&height>0?height:480;
+  const p=nodes.map((node,i)=>{const at=graphPoint(node,i,n);return {x:at.x*w/100,y:at.y*h/100};});
+  const velocity=p.map(()=>({x:0,y:0})),force=p.map(()=>({x:0,y:0}));
+  const pins=new Map(),index=new Map(nodes.map((v,i)=>[v.id,i]));
+  const explicitPins=new Map(nodes.flatMap((v,i)=>v.fixed===true?[[v.id,graphPoint(v,i,n)]]:[]));
   const native=graph.artboard&&artboardDimensions(graph.artboard);
   const scale=native?Math.min(w/native.width,h/native.height):1;
-  const boxes=nodes.map(n=>hasResponsiveNodeGeometry(n)?nodeGeometry(n):null);
+  const boxes=nodes.map(node=>native||hasResponsiveNodeGeometry(node)?nodeGeometry(node):null);
+  const radius=nodes.map(({label=''},i)=>boxes[i]?boxes[i].rx*scale:Math.max(18,10+Math.min(14,[...label].length)*3.6));
   const vertical=boxes.map(b=>b?b.ry*scale:18);
-  const radius=nodes.map(({label=''},i)=>boxes[i]?Math.max(boxes[i].rx,boxes[i].ry)*scale:Math.max(18,10+Math.min(14,[...label].length)*3.6));
-  const index = new Map(nodes.map((v,i)=>[v.id,i]));
-  // Parallel/reverse edges share one attraction; loops need no spring.
-  const seen = new Set(), edges = [];
-  for (const [from,to] of graph.edges || []) {
-    let a = index.get(from), b = index.get(to);
-    if (a === undefined || b === undefined || a === b) continue;
-    if (a>b) [a,b] = [b,a];
-    const key = a*n+b;
-    if (!seen.has(key)) {seen.add(key); edges.push([a,b]);}
+  // Parallel/reverse edges share one spring; loops do not attract their own vertex.
+  const seen=new Set(),edges=[],adj=nodes.map(()=>[]);
+  for(const [from,to] of graph.edges||[]){
+    let a=index.get(from),b=index.get(to);
+    if(a===undefined||b===undefined||a===b)continue;
+    if(a>b)[a,b]=[b,a];
+    const key=a*n+b;if(seen.has(key))continue;seen.add(key);
+    edges.push([a,b]);adj[a].push(b);adj[b].push(a);
   }
-  const target = clamp(Math.sqrt(w*h/n)*0.92, 72, 178);
-  const force = p.map(()=>({x:0, y:0}));
-  function push(i, x, y) { force[i].x += x; force[i].y += y; }
-  const copy = ps=>ps.map(v=>({...v}));
-  // Penalize actual collisions above edge length aesthetics. Endpoints outside
-  // a segment's projection are already covered by the node-node constraint.
-  function energy(points, applyForces=false) {
-    let score = 0;
-    for (let i=0; i<n; ++i) {
-      for (let j=i+1; j<n; ++j) {
-        const a=points[i], b=points[j], dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy);
-        const gap = radius[i]+radius[j]+12, overlap = Math.max(0, 1-d/gap);
-        score += 125*overlap*overlap;
-        if (applyForces) {
-          // Deterministic separation even if two centers are exactly identical.
-          const angle=(1+i*n+j)*angleStep;
-          const ux=d>1e-6?dx/d:Math.cos(angle), uy=d>1e-6?dy/d:Math.sin(angle);
-          const strength=0.045*target*target/Math.max(d,7) + gap*overlap*0.48;
-          push(i,-ux*strength,-uy*strength); push(j,ux*strength,uy*strength);
-        }
-      }
-    }
-    for (const [a,b] of edges) {
-      const dx=points[b].x-points[a].x, dy=points[b].y-points[a].y;
-      const d2=dx*dx+dy*dy, d=Math.sqrt(d2);
-      score += 0.7*Math.abs(d-target)/target;
-      if (d<1e-6) continue;
-      if (applyForces) {
-        const s=0.115*(d-target)/d;
-        push(a,s*dx,s*dy); push(b,-s*dx,-s*dy);
-      }
-      for (let i=0; i<n; ++i) {
-        if (i===a || i===b) continue;
-        const rx=points[i].x-points[a].x, ry=points[i].y-points[a].y;
-        const t=(rx*dx+ry*dy)/d2;
-        if (t<=0 || t>=1) continue;
-        const ex=rx-t*dx, ey=ry-t*dy, clearance=radius[i]+11;
-        const away=Math.hypot(ex,ey);
-        if (away>=clearance) continue;
-        const intrusion=1-away/clearance;
-        score += 60*intrusion*intrusion;
-        if (applyForces) {
-          const side=(i+a+b)%2 ? 1 : -1;
-          const ux=away>1e-6?ex/away:-dy/d*side, uy=away>1e-6?ey/away:dx/d*side;
-          const s=clearance*intrusion*0.38;
-          push(i,ux*s,uy*s); push(a,-(1-t)*ux*s,-(1-t)*uy*s); push(b,-t*ux*s,-t*uy*s);
-        }
-      }
-    }
-    if (!applyForces) forCrossings(points,edges,()=>{score+=24;});
-    return score;
+  const component=Array(n).fill(-1),groups=[];
+  for(let i=0;i<n;++i){
+    if(component[i]!==-1)continue;
+    const id=groups.length,group=[i];groups.push(group);component[i]=id;
+    for(let k=0;k<group.length;++k)for(const j of adj[group[k]])if(component[j]===-1){component[j]=id;group.push(j);}
   }
-  function center(points){
-    const xs=points.map(v=>v.x),ys=points.map(v=>v.y);
-    return {x:(Math.min(...xs)+Math.max(...xs))/2,y:(Math.min(...ys)+Math.max(...ys))/2};
-  }
-  function crosses(points){let count=0;forCrossings(points,edges,()=>count++);return count;}
-  function clutter(points){
+  // Edge rest length depends on its own component and the available board
+  // width, not the height of a very long board or remote components.
+  const maxRest=Math.min(178,w*.40,h*.80),minRest=Math.min(72,maxRest);
+  const targets=groups.map(g=>clamp(Math.sqrt(w*h/g.length)*.92,minRest,maxRest));
+  const cap=Math.max(1,Math.min(18,maxRest*.16)),external=new Set();
+  const push=(i,x,y)=>{force[i].x+=x;force[i].y+=y;};
+  const markExternal=(i,j)=>{if(component[i]!==component[j]){external.add(component[i]);external.add(component[j]);}};
+  const direction=(dx,dy,d,i,j)=>{
+    if(d>1e-7)return {x:dx/d,y:dy/d};
+    const angle=(1+i*257+j)*angleStep;return {x:Math.cos(angle),y:Math.sin(angle)};
+  };
+  const clearance=(i,j,ux,uy)=>{
+    const horizontal=radius[i]+radius[j]+16,verticalGap=vertical[i]+vertical[j]+16;
+    return 1/Math.hypot(ux/horizontal,uy/verticalGap);
+  };
+  function rest(a,b){return Math.max(targets[component[a]],Math.max(radius[a]+radius[b],vertical[a]+vertical[b])+18);}
+  // Local, finite-range collisions (including vertex/edge clearance) instead
+  // of unbounded inverse-distance repulsion. A remote disconnected component
+  // receives no force even when two vertices are dragged together elsewhere.
+  function energy(points,applyForces=false){
     let score=0;
-    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
-      const a=points[i],b=points[j];
-      const gap=Math.hypot((a.x-b.x)/(radius[i]+radius[j]+8),(a.y-b.y)/(vertical[i]+vertical[j]+7));
-      score+=Math.max(0,1-gap)**2;
+    for(let i=0;i<n;++i)for(let j=i+1;j<n;++j){
+      const dx=points[j].x-points[i].x,dy=points[j].y-points[i].y,d=Math.hypot(dx,dy);
+      const u=direction(dx,dy,d,i,j),gap=clearance(i,j,u.x,u.y),overlap=Math.max(0,gap-d);
+      if(!overlap)continue;
+      score+=125*(overlap/gap)**2;
+      if(applyForces){
+        const s=Math.min(cap,overlap*.72);
+        push(i,-u.x*s,-u.y*s);push(j,u.x*s,u.y*s);markExternal(i,j);
+      }
     }
+    for(const [a,b] of edges){
+      const dx=points[b].x-points[a].x,dy=points[b].y-points[a].y,d2=dx*dx+dy*dy,d=Math.sqrt(d2);
+      const target=rest(a,b),u=direction(dx,dy,d,a,b);
+      score+=4*((d-target)/target)**2;
+      if(applyForces){
+        const strength=clamp((d-target)*.16,-cap,cap);
+        push(a,strength*u.x,strength*u.y);push(b,-strength*u.x,-strength*u.y);
+      }
+      if(d<1e-7)continue;
+      for(let i=0;i<n;++i){
+        if(i===a||i===b)continue;
+        const rx=points[i].x-points[a].x,ry=points[i].y-points[a].y,t=(rx*dx+ry*dy)/d2;
+        if(t<=0||t>=1)continue;
+        const ex=rx-t*dx,ey=ry-t*dy,away=Math.hypot(ex,ey);
+        const side=(i+a+b)%2?1:-1,ux=away>1e-7?ex/away:-dy/d*side,uy=away>1e-7?ey/away:dx/d*side;
+        const gap=1/Math.hypot(ux/(radius[i]+11),uy/(vertical[i]+11)),overlap=Math.max(0,gap-away);
+        if(!overlap)continue;
+        score+=60*(overlap/gap)**2;
+        if(applyForces){
+          const s=Math.min(cap*.6,overlap*.45);
+          push(i,ux*s,uy*s);push(a,-(1-t)*ux*s,-(1-t)*uy*s);push(b,-t*ux*s,-t*uy*s);markExternal(i,a);
+        }
+      }
+    }
+    if(!applyForces)forCrossings(points,edges,()=>{score+=24;});
     return score;
-  }
-  function retarget(){
-    if(!geometric)return;
-    const key=JSON.stringify([...pins.entries()]);
-    if(key===guideKey)return;
-    guideKey=key;
-    const pinned=new Map([...pins].map(([i,pt])=>[i,{x:pt.x*w/100,y:pt.y*h/100}]));
-    const candidate=preferredForceShape(nodes,edges,source,pinned,w,h,radius,target);
-    const box=candidate&&center(candidate);
-    const offCenter=box&&Math.hypot(box.x/w-.5,box.y/h-.5);
-    guide=candidate&&(!pins.size||offCenter<.14)&&crosses(candidate)<=crosses(p)&&clutter(candidate)<=Math.max(.12,clutter(p)*.82)?candidate:null;
   }
   function applyPins(positions){
-    // The caller provides current drag targets; they bypass all walls and
-    // rounding, including exact 0/100 positions from imported documents.
+    // Explicit position overrides are supplied anew each step. On release the
+    // previous drag velocity is already zero, so there is no impulse or snap.
     pins.clear();
-    for(const [id,pt] of positions){
+    for(const [id,at] of new Map([...explicitPins,...positions])){
       const i=index.get(id);if(i===undefined)continue;
-      pins.set(i,pt);p[i].x=pt.x*w/100;p[i].y=pt.y*h/100;
+      pins.set(i,at);p[i].x=at.x*w/100;p[i].y=at.y*h/100;
       velocity[i].x=velocity[i].y=0;
     }
   }
-  function step(positions,heat=1){
-    applyPins(positions);
-    if(n<2)return;
-    retarget();
-    const box=center(p),boxFactor=pins.size<2 ? .03 : .012;
-    for(let i=0;i<n;i++){
-      force[i].x=(w*.5-p[i].x)*.024+(w*.5-box.x)*boxFactor;
-      force[i].y=(h*.5-p[i].y)*.024+(h*.5-box.y)*boxFactor;
-    }
-    energy(p,true);
-    const maxStep=Math.min(target*.17,1+16*heat);
-    for(let i=0;i<n;i++){
+  function step(positions=new Map(),heat=1){
+    applyPins(positions);if(n<2)return;
+    heat=clamp(Number.isFinite(heat)?heat:1,0,1);
+    external.clear();force.forEach(f=>{f.x=f.y=0;});energy(p,true);
+    for(let i=0;i<n;++i){
       if(pins.has(i))continue;
       const f=force[i],v=velocity[i];
-      if(guide){
-        // Preserve the live physical response while leaning toward a geometric
-        // equilibrium. Finish the last few pixels in the existing easing phase.
-        f.x=f.x*.27+(guide[i].x-p[i].x)*.32;
-        f.y=f.y*.27+(guide[i].y-p[i].y)*.32;
+      v.x=(v.x+.42*heat*f.x)*.65;v.y=(v.y+.42*heat*f.y)*.65;
+    }
+    for(const [id,group] of groups.entries()){
+      const free=group.filter(i=>!pins.has(i));if(!free.length)continue;
+      // A free component's own current centroid acts as its local anchor. Only
+      // remove numerical drift, never translate its absolute position or undo
+      // a nearby cross-component collision. A pin lets the component follow it.
+      if(free.length===group.length&&!external.has(id)){
+        const mean=free.reduce((sum,i)=>({x:sum.x+velocity[i].x/free.length,y:sum.y+velocity[i].y/free.length}),{x:0,y:0});
+        for(const i of free){velocity[i].x-=mean.x;velocity[i].y-=mean.y;}
       }
-      v.x=(v.x+.48*heat*f.x)*.72;v.y=(v.y+.48*heat*f.y)*.72;
-      const scale=Math.min(1,maxStep/Math.max(.0001,Math.hypot(v.x,v.y)));
-      const mx=Math.min(w*.22,radius[i]+5),my=Math.min(h*.22,vertical[i]+5);
-      const x=p[i].x+v.x*scale,y=p[i].y+v.y*scale;
-      p[i].x=clamp(x,mx,w-mx);p[i].y=clamp(y,my,h-my);
-      if(x!==p[i].x)v.x=0;if(y!==p[i].y)v.y=0;
+      const maxStep=Math.min(12,targets[id]*.12,1+11*heat),fastest=Math.max(.0001,...free.map(i=>Math.hypot(velocity[i].x,velocity[i].y)));
+      const factor=Math.min(1,maxStep/fastest);
+      for(const i of free){
+        const v=velocity[i];v.x*=factor;v.y*=factor;
+        const x=p[i].x+v.x,y=p[i].y+v.y;
+        p[i].x=clamp(x,0,w);p[i].y=clamp(y,0,h);
+        if(p[i].x!==x)v.x=0;if(p[i].y!==y)v.y=0;
+      }
     }
   }
   function uncross(){
-    // Springs can settle in a local minimum (e.g. a symmetric four-cycle).
-    // A bounded swap search only for actual crossings supplements them. The
-    // caller animates the suggested points rather than jumping to them.
-    const best=copy(p),pairs=[],used=new Set();
+    // Only compare swaps of floating vertices in the *same* connected
+    // component. This cannot translate it or reposition a disconnected graph.
+    // Studio interpolates the chosen result rather than jumping to it.
+    const best=p.map(pt=>({...pt})),pairs=[],used=new Set();
     forCrossings(best,edges,([a,b],[c,d])=>{
       for(const i of [a,b])for(const j of [c,d]){
         const key=Math.min(i,j)*n+Math.max(i,j);
-        if(pairs.length<12&&!pins.has(i)&&!pins.has(j)&&!used.has(key)){pairs.push([i,j]);used.add(key);}
+        if(pairs.length<12&&component[i]===component[j]&&!pins.has(i)&&!pins.has(j)&&!used.has(key)){
+          pairs.push([i,j]);used.add(key);
+        }
       }
     });
-    if(!pairs.length)return null;
     let value=energy(best),choice=null;
     for(const [i,j] of pairs){
       [best[i],best[j]]=[best[j],best[i]];
@@ -190,35 +178,12 @@ export function createForceLayout(graph, width=800, height=480, {geometric=true}
     return best;
   }
   function settledTarget(){
-    if(n<2)return read();
-    let best=guide&&crosses(guide)<=crosses(p)&&clutter(guide)<=Math.max(.12,clutter(p)+.08)?guide:uncross()||p;
-    // For a non-template graph, retain an already legible arrangement if the
-    // spring model would introduce extra crossings from a clear drawing.
-    if(!guide&&clutter(source)<.08&&crosses(best)>crosses(source)&&
-       [...pins].every(([i,at])=>Math.hypot(source[i].x-at.x*w/100,source[i].y-at.y*h/100)<.002))
-      best=source;
-    if(!pins.size&&best!==guide){
-      const box=center(best);
-      best=best.map(pt=>({x:pt.x+w/2-box.x,y:pt.y+h/2-box.y}));
-    }else if(pins.size===1&&best!==guide){
-      // A single locked node can break symmetry. Shift the free group
-      // together when it improves centering without adding clutter or crossings.
-      const initial=best,box=center(initial),initialClutter=clutter(initial),initialCrossings=crosses(initial);
-      const off=pts=>{const c=center(pts);return Math.hypot(c.x/w-.5,c.y/h-.5);};
-      let cost=off(initial);
-      for(const part of [.5,1,1.5,2]){
-        const moved=initial.map((pt,i)=>pins.has(i)?pt:{
-          x:pt.x+part*(w/2-box.x),y:pt.y+part*(h/2-box.y)});
-        const next=off(moved);
-        if(next>=cost||moved.some(({x,y},i)=>!pins.has(i)&&(x<0||x>w||y<0||y>h)))continue;
-        if(clutter(moved)<=initialClutter+.03&&crosses(moved)<=initialCrossings){best=moved;cost=next;}
-      }
-    }
-    return read(best);
+    // Never introduce a geometry guide with an absolute canvas anchor. For a
+    // small graph, a bounded local uncrossing is optional; larger graphs and
+    // live drags keep their physical result.
+    return read(geometric&&n>1&&!pins.size?uncross()||p:p);
   }
-  function read(points=p){
-    return points.map(({x,y},i)=>pins.has(i)?{...pins.get(i)}:{x:clamp(100*x/w,0,100),y:clamp(100*y/h,0,100)});
-  }
+  function read(points=p){return points.map(({x,y},i)=>pins.has(i)?{...pins.get(i)}:{x:clamp(100*x/w,0,100),y:clamp(100*y/h,0,100)});}
   return {step,read:()=>read(),settledTarget};
 }
 
@@ -226,8 +191,8 @@ export function createForceLayout(graph, width=800, height=480, {geometric=true}
 export function settleGraph(graph,width=800,height=480,pinnedId=null){
   const sim=createForceLayout(graph,width,height),pins=new Map();
   const ids=pinnedId instanceof Set?pinnedId:new Set([pinnedId]);
-  graph.nodes.forEach((n,i)=>{if(ids.has(n.id))pins.set(n.id,graphPoint(n,i,graph.nodes.length));});
-  for(let i=0;i<64;i++)sim.step(pins,1-i/80);
+  graph.nodes.forEach((n,i)=>{if(n.fixed||ids.has(n.id))pins.set(n.id,graphPoint(n,i,graph.nodes.length));});
+  for(let i=0;i<100;i++)sim.step(pins,Math.max(.40,1-i/130));
   return sim.settledTarget();
 }
 

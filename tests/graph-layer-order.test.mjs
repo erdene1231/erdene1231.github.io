@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {graphLayerPlan, shiftedGraphLayers,validateGraphLayers} from '../graph-layer-order.js';
+import {graphLayerPlan, shiftedGraphLayers,validateGraphLayers,materializeGraphLayers,isLayerEditable} from '../graph-layer-order.js';
 import {remapDeletedGraphGroups} from '../graph-groups.js';
 import {splitGraphForLibrary} from '../graph-format.js';
 const diagram=()=>({type:'diagram',kind:'graph',nodes:[{id:'a',label:'A'},{id:'b',label:'B'},{id:'c',label:'C'}],
@@ -36,4 +36,36 @@ test('reference contract rejects invalid indices, duplicates and ordinary groups
   assert.throws(()=>validateGraphLayers({...diagram(),layerOrder}));
  }
  assert.throws(()=>validateGraphLayers({...diagram(),groups:[[["node","a"],["node","b"]]],layerOrder:[['group',0]]}));
+});
+
+test('editable paint layers capture legacy order once and retain empty layers through deletions',()=>{
+ const g=diagram();g.layerOrder=[['group',0],['shape',0],['graph',0],['connector',0]];
+ materializeGraphLayers(g,([kind,i])=>kind+' '+i);
+ assert(!Object.hasOwn(g,'layerOrder'));
+ assert.deepEqual(g.layers.map(row=>row.name),['group 0','shape 0','graph 0','connector 0']);
+ g.layers[0].locked=true;g.layers[1].hidden=true;
+ assert.deepEqual(graphLayerPlan(g).stack,[['layer',0],['layer',2],['layer',3]]);
+ assert.deepEqual(graphLayerPlan(g,{includeHidden:true}).stack,[['layer',0],['layer',1],['layer',2],['layer',3]]);
+ assert(!isLayerEditable(g,['layer',0])&&!isLayerEditable(g,['layer',1]));
+ const next={...g,shapes:[g.shapes[1]],connectors:[]};
+ remapDeletedGraphGroups(g,next,{nodes:new Set(),edges:new Set(),shapes:new Set([0]),connectors:new Set()});
+ validateGraphLayers(next);assert.deepEqual(next.layers[1].members,[]);
+ assert.deepEqual(next.layers[3].members,[]);assert(next.layers[1].hidden&&next.layers[0].locked);
+ assert.deepEqual(graphLayerPlan(next).resolve('shape',0),['layer',0]);
+ assert.deepEqual(splitGraphForLibrary(next).document.layers,next.layers);
+});
+test('layer validator rejects unsupported, duplicated, or absent references and competing order',()=>{
+ const g=diagram(),layer=members=>({name:'Work',members});
+ for(const rows of [null,[],[{}],[{...layer([]),hidden:1}],[{...layer([]),name:' '}],
+  [layer([['node',3]])],[layer([['shape',99]])],[layer([['shape','0']])],[layer([['edge',0]]),layer([['edge',0]])],
+  [{...layer([]),owner:'ignored'}],Array.from({length:257},()=>layer([]))])
+   assert.throws(()=>validateGraphLayers({...g,layers:rows}));
+ assert.throws(()=>validateGraphLayers({...g,layers:[layer([])],layerOrder:[]}));
+});
+
+test('materializing a drawing-only template never creates an authored layer for its neutral placeholder',()=>{
+ const g={...diagram(),shapesOnly:true,nodes:[{id:'canvas',label:'·',x:50,y:50}],groups:[],edges:[],connectors:[]};
+ materializeGraphLayers(g,([kind,i])=>kind+' '+i);
+ assert.deepEqual(g.layers.map(row=>row.members),[[['shape',0]],[['shape',1]]]);
+ validateGraphLayers(g);
 });

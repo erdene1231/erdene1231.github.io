@@ -1,4 +1,4 @@
-import {withEdgeCurve} from './graph-edge-curves.js?v=150';
+import {withEdgeCurve} from './graph-edge-curves.js?v=151';
 import {nodeBoundary} from './graph-node-geometry.js?v=149';
 // Unset styles inherit the graph-wide setting used by legacy documents.
 export const edgeModes=Object.freeze({

@@ -1,6 +1,6 @@
-import {validateArtboardStyle} from './graph-artboard.js?v=150';
+import {validateArtboardStyle} from './graph-artboard.js?v=151';
 
-const defaults={width:800,height:480,font:'sans',fontSize:30};
+import {canvasGeometrySpan,defaultCanvasBoard,validCanvasHeight,MIN_CANVAS_HEIGHT,MAX_CANVAS_HEIGHT} from './graph-height.js?v=151';
 function text(tag,cls,value){
   const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e;
 }
@@ -24,42 +24,41 @@ function select(parent,title,value,entries,onChange){
   input.value=value??'';input.onchange=()=>onChange(input.value||undefined,input);return input;
 }
 export function artboardControls(parent,board,apply){
-  const height=number(parent,'Самбарын өндөр (нэгж)',board?.heightUnits,100,1000,1,(v,e)=>{
-    if(v===board?.heightUnits)return true;
-    const changed={...(board??defaults)};
-    if(v===undefined)delete changed.heightUnits;else changed.heightUnits=v;
-    const rebuild=(v===undefined)!==(board?.heightUnits===undefined);
-    if(apply(changed,e,rebuild)===false)return false;
-    if(board&&!rebuild)board.heightUnits=v;
-    return true;
-  },true);
-  height.placeholder='Автомат';height.dataset.canvasHeightInput='';height.setAttribute('aria-describedby',parent.closest('aside').id+'-canvas-height-hint');
-  const note=text('small','gs-muted','Өргөн 100 нэгж хэвээр. Өндөр 100–1000 нэгж; хоосон бол анхны харьцаагаар харуулна.');
+  let current=board&&{...board};
+  const span=current?canvasGeometrySpan(current):undefined;
+  // A legacy board with an out-of-range ratio remains intact until the
+  // author explicitly sets a height. Never silently crop on opening a draft.
+  const height=number(parent,'Самбарын өндөр (нэгж)',validCanvasHeight(span)?span:undefined,
+    MIN_CANVAS_HEIGHT,MAX_CANVAS_HEIGHT,'any',(v,e)=>{
+      const changed={...(current??defaultCanvasBoard()),heightUnits:v};
+      if(apply(changed,e,true)===false)return false;
+      current=changed;return true;
+    });
+  height.dataset.canvasHeightInput='';
+  height.setAttribute('aria-describedby',parent.closest('aside').id+'-canvas-height-hint');
+  const note=text('small','gs-muted','Өргөн 100 нэгж хэвээр. Өндөр 50–1000 нэгж.');
   note.id=parent.closest('aside').id+'-canvas-height-hint';height.after(note);
-
-  const tab=text('details','gs-artboard-fields');tab.open=!!board&&board.heightUnits===undefined;
-  tab.append(text('summary',null,'Харьцаатай зургийн самбар'));
-  const enabled=label(tab,'Тогтмол харьцаатай самбар',text('input'));enabled.type='checkbox';enabled.checked=!!board;
-  enabled.onchange=()=>{if(apply(enabled.checked?{...defaults}:undefined,enabled,true)===false)enabled.checked=!!board;};
-  if(board){
+  if(!current){
+    height.placeholder='100';
+    parent.append(text('small','gs-muted','Хуучин уян зураглал хэвээр байна. Өндөр оруулбал нэгжтэй шинэ самбарт шилжинэ; харагдах байдлыг шалгана уу.'));
+  }else if(!validCanvasHeight(span)){
+    height.placeholder=span<MIN_CANVAS_HEIGHT?'50':'1000';
+    parent.append(text('small','gs-muted','Хуучин самбарын харьцааг хадгалсан. Өндөр сонговол дүрсийг таслахгүйгээр шинэ хязгаарт шилжүүлнэ.'));
+    const old=text('output','gs-muted',String(span));old.dataset.legacyCanvasHeight='';parent.append(old);
+  }
+  const tab=text('details','gs-artboard-fields');tab.append(text('summary',null,'Самбарын бичгийн тохиргоо'));
+  if(current){
     const next=(key,value,control)=>{
-      const changed={...board};
+      const changed={...current};
       if(value===undefined)delete changed[key];else changed[key]=value;
       validateArtboardStyle({artboard:changed,nodes:[],edges:[]});
       if(apply(changed,control,false)===false)return false;
-      Object.assign(board,changed); // Subsequent controls use the latest working values.
-      for(const k of Object.keys(board))if(!Object.hasOwn(changed,k))delete board[k];
-      return true;
+      current=changed;return true;
     };
-    if(board.heightUnits===undefined){
-      const pair=text('div','gs-coordinates');tab.append(pair);
-      number(pair,'Самбарын өргөн (px)',board.width,240,1600,1,(v,e)=>next('width',v,e));
-      number(pair,'Самбарын өндөр (px)',board.height,160,1200,1,(v,e)=>next('height',v,e));
-    }
-    select(tab,'Самбарын үсгийн хэлбэр',board.font,[['','Анхны'],['sans','Sans-serif'],['serif','Serif']],(v,e)=>next('font',v,e));
-    number(tab,'Самбарын бичгийн хэмжээ (px)',board.fontSize,8,72,'any',(v,e)=>next('fontSize',v,e),true);
+    select(tab,'Самбарын үсгийн хэлбэр',current.font,[['','Анхны'],['sans','Sans-serif'],['serif','Serif']],(v,e)=>next('font',v,e));
+    number(tab,'Самбарын бичгийн хэмжээ (px)',current.fontSize,8,72,'any',(v,e)=>next('fontSize',v,e),true);
+    parent.append(tab);
   }
-  parent.append(tab);
 }
 export function artboardNodeControls(parent,{form,size,height,radius},change,isArtboard=true){
   const mode=select(parent,'Оройн дүрс',form,[['',isArtboard?'Анхны дугуй':'Автомат'],['circle','Дугуй'],['square','Дөрвөлжин'],['rect','Тэгш өнцөгт'],...(isArtboard?[['frame','Хүрээ']]:[])],

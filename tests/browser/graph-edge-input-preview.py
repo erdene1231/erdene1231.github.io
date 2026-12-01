@@ -70,10 +70,14 @@ def exercise(page,base,lang):
 
     trigger.click()
     expect(preview.locator('[data-graph-edge]')).to_have_count(3)
+    before=preview.locator('svg').get_attribute('viewBox')
     child=workspace_popup(page,submit)
     expect(dialog).to_be_hidden()
     expect(child.locator('.gs-canvas [data-edge]')).to_have_count(3)
     workspace=child.evaluate("() => JSON.parse(localStorage.getItem('erdene.graph-studio.v1.workspace.'+new URL(location.href).searchParams.get('workspace')))")
+    board=workspace['artboard']
+    assert [float(v) for v in before.split()]==[0,0,board['width'],board['width']*board['heightUnits']/100]
+    assert workspace['nodes'][0]['size']==48 and board['width']==320
     assert workspace['edges']==[['1','2'],['3','5'],['5','4']]
     assert [n['id'] for n in workspace['nodes']]==['1','2','3','4','5']
     child.reload()

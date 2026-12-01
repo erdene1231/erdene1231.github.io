@@ -1,4 +1,4 @@
-import {MAX_EDGE_ANCHORS,insertEdgeAnchor,removeEdgeAnchor,dragEdgeAnchor} from './graph-edge-curves.js?v=150';
+import {MAX_EDGE_ANCHORS,insertEdgeAnchor,removeEdgeAnchor,hasEdgeHandles,toggleEdgeHandles,dragEdgeAnchor} from './graph-edge-curves.js?v=151';
 
 const addName='Ирмэгт цэг нэмэх',removeName='Ирмэгийн цэгийг хасах';
 const help='Шинэ цэг тавих газраа ирмэг дээр дарна уу. Гар ашиглах бол Enter дарж дунд нь нэмнэ.';
@@ -29,7 +29,9 @@ export function createEdgeCurveTools({svg,tag,button,style,finishForce,snapshot,
    // remain reachable and are not buried under overlapping control lines.
    if(route.curvePoints[index]){
      const p=route.curvePoints[index];
-     for(const key of ['in','out']){line(p.anchor,p[key]);mark(p[key],key,index,false);}
+     for(const key of ['in','out'])if(p[key].x!==p.anchor.x||p[key].y!==p.anchor.y){
+       line(p.anchor,p[key]);mark(p[key],key,index,false);
+     }
    }
    route.curvePoints.forEach((p,j)=>mark(p.anchor,'anchor',j,j===index));
    layer.append(overlay);
@@ -42,8 +44,12 @@ export function createEdgeCurveTools({svg,tag,button,style,finishForce,snapshot,
    });
    add.dataset.edgeAddPoint='';add.setAttribute('aria-pressed',String(armed===i));add.disabled=(curve?.points.length??0)>=MAX_EDGE_ANCHORS;
    const remove=button(removeName,()=>removePoint());remove.dataset.edgeRemovePoint='';
-   remove.disabled=selected?.i!==i||!curve?.points[selected?.index];
-   row.append(add,remove);parent.append(row,tag('small','gs-muted',hint));
+   const point=selected?.i===i&&curve?.points[selected.index];
+   remove.disabled=!point;
+   const handles=button(point&&hasEdgeHandles(point)?'Бариул арилгах':'Бариул нэмэх',changeHandles);
+   handles.disabled=!point;handles.dataset.edgeHandles='';
+   handles.title='Alt + товшилт: тулгуур цэгийн бариулыг нэмэх эсвэл арилгах.';
+   row.append(add,remove,handles);parent.append(row,tag('small','gs-muted',hint));
  }
  function insert(q,nearOnly=false){
    if(!active)return false;
@@ -59,6 +65,14 @@ export function createEdgeCurveTools({svg,tag,button,style,finishForce,snapshot,
    finishForce();remember();const next=removeEdgeAnchor(route,entry.curve,f,selected.index);
    if(next)entry.curve=next;else delete entry.curve;
    armed=selected=null;inspect();commit();return true;
+ }
+ function changeHandles(){
+   if(!active||selected?.i!==active.i)return;
+   const {i,route,f}=active,entry=style(i,false);
+   if(!entry?.curve?.points[selected.index])return;
+   finishForce();remember();
+   entry.curve=toggleEdgeHandles(route,entry.curve,f,selected.index);
+   inspect();commit();
  }
  function startDrag(index,part,p,ptr,z,alt){
    if(!active||!['in','out','anchor'].includes(part))return null;
@@ -81,7 +95,10 @@ export function createEdgeCurveTools({svg,tag,button,style,finishForce,snapshot,
  }
  function end(d,e,p){
    if(e.type==='pointerup'&&p)update(d,p,e.altKey);
-   if(!d.moved)return;
+   if(!d.moved){
+     if(e.type==='pointerup'&&d.part==='anchor'&&d.alt&&e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey)changeHandles();
+     return;
+   }
    if(e.type==='pointerup'){remember(null,d.previous);inspect();commit();}
    else {style(d.i,true).curve=d.baseline;inspect();paint();}
  }

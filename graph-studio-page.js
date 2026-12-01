@@ -1,12 +1,13 @@
-import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=150';
+import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=151';
 import {graphWorkspaceScope,createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=140';
-import {parseWeightedEdgeList} from './graph-edge-list.js?v=134';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=150';
-import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=150';
-import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=126';
-import {shapeElement} from './graph-shapes.js?v=150';
+import {parseWeightedEdgeList} from './graph-edge-list.js?v=151';
+import {defaultCanvasBoard,defaultCanvasVertex} from './graph-height.js?v=151';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=151';
+import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=151';
+import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=151';
+import {shapeElement} from './graph-shapes.js?v=151';
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
-import {renderGraphArtboard} from './graph-artboard.js?v=150';
+import {renderGraphArtboard} from './graph-artboard.js?v=151';
 
 
 const $=id=>document.getElementById(id);
@@ -70,7 +71,7 @@ let studio,client,actor=null,epoch=0,version=0,job=null,listTurn=0,listing=false
 let mode='local',record=null,savedVersion=0;
 const dirty=()=>mode==='account'&&(!record||version!==savedVersion||name.value.trim()!==record.name);
 const mayLeave=()=>{studio?.finishMotion();return !dirty()||window.confirm(translateUI('Энэ графын хадгалаагүй өөрчлөлтийг орхих уу?',document.body));};
-const blankWorkspace=()=>({type:'diagram',kind:'graph',nodes:[{id:'1',label:'1',x:50,y:50}],edges:[]});
+const blankWorkspace=()=>({type:'diagram',kind:'graph',artboard:defaultCanvasBoard(),nodes:[{id:'1',label:'1',x:50,y:50,...defaultCanvasVertex()}],edges:[]});
 function draftNote(state,text){if(storage.dataset.state!==state)storage.dataset.state=state;if(storage.textContent!==text)storage.textContent=text;}
 function updateStorage(){
  if(mode==='account'){
@@ -163,7 +164,7 @@ open.onclick=async()=>{
 };
 create.onclick=()=>{
  if(!actor||job||!mayLeave())return;
- openAccount({type:'diagram',kind:'graph',nodes:[{id:'0',label:'0',x:50,y:45}],edges:[]},null);
+ openAccount({type:'diagram',kind:'graph',artboard:defaultCanvasBoard(),nodes:[{id:'0',label:'0',x:50,y:45,...defaultCanvasVertex()}],edges:[]},null);
  msg('Шинэ граф нээлээ. Хөтчийн ноорог өөрчлөгдөөгүй.');name.focus();
 };
 home.onclick=()=>{
@@ -352,7 +353,7 @@ $('gs-template-form').onsubmit=event=>{
  }catch(e){templateStatus.textContent=translateUI(e.message,document.body);}
 };
 const edgeDialog=$('gs-edge-list-dialog'),edgeText=$('gs-edge-list-text'),edgeNote=$('gs-edge-list-feedback');
-const edgeBase=$('gs-edge-list-base'),edgeDirected=$('gs-edge-list-directed'),edgeCustom=$('gs-edge-list-custom'),edgeArtboard=$('gs-edge-list-artboard');
+const edgeBase=$('gs-edge-list-base'),edgeDirected=$('gs-edge-list-directed'),edgeCustom=$('gs-edge-list-custom');
 const edgePreview=$('gs-edge-list-preview'),edgePlaceholder=$('gs-edge-list-preview-empty'),edgeSubmit=$('gs-edge-list-open');
 const edgePrimary=$('gs-edge-list-primary'),edgeDestination=createGraphDestination('new'),edgePopup=graphPopupFallback();
 const edgeReveal=$('gs-edge-list-reveal'),edgeRevealLabel=$('gs-edge-list-reveal-label');
@@ -363,7 +364,7 @@ function updateEdgeDestination(){
  edgeSubmit.textContent=adding?'Давхарга нэмэх':'Граф үүсгэх';
  edgeRevealLabel.hidden=!adding||!studio?.requiresTopologyReveal();
 }
-const readEdgeList=()=>parseWeightedEdgeList(edgeText.value,{base:Number(edgeBase.value),directed:edgeDirected.checked,custom:edgeCustom.value,artboard:edgeArtboard.checked});
+const readEdgeList=()=>parseWeightedEdgeList(edgeText.value,{base:Number(edgeBase.value),directed:edgeDirected.checked,custom:edgeCustom.value,artboard:true});
 let edgeSummaryTimer,edgeTrigger=null,edgeStudio=null,edgeEpoch=0;
 function updateEdgeSummary(){
  clearTimeout(edgeSummaryTimer);
@@ -375,11 +376,8 @@ function updateEdgeSummary(){
  if(!populated){edgeNote.textContent='Графыг нээхээс өмнө оролтыг шалгана.';return;}
  try{
   const doc=readEdgeList();
-  const count=doc.nodes.length,size=count>40?16:count>16?23:32;
-  // Reuse the actual graph SVG renderer, not an extra editable canvas/session.
-  // Preview sizes only affect display; the saved positions are those parsed here.
-  const preview=renderGraphArtboard({...doc,artboard:{width:600,height:340,fontSize:count>25?14:18},
-   nodes:doc.nodes.map(n=>({...n,size}))},{lang:siteLanguage(),
+  // The preview and new Studio workspace use the same authored geometry.
+  const preview=renderGraphArtboard(doc,{lang:siteLanguage(),
     label:siteText('Оролтоор үүсэх граф','Graph created from input')});
   preview.dataset.siteNoTranslate='';
   edgePreview.append(preview);edgePlaceholder.hidden=true;
@@ -388,13 +386,13 @@ function updateEdgeSummary(){
  }catch(e){edgeText.setAttribute('aria-invalid','true');edgeNote.textContent=e.message;}
 }
 edgeText.addEventListener('input',()=>{edgePopup.clear();clearTimeout(edgeSummaryTimer);edgeSummaryTimer=setTimeout(updateEdgeSummary,140);});
-for(const option of [edgeBase,edgeDirected,edgeCustom,edgeArtboard])option.addEventListener('change',()=>{edgePopup.clear();updateEdgeSummary();});
+for(const option of [edgeBase,edgeDirected,edgeCustom])option.addEventListener('change',()=>{edgePopup.clear();updateEdgeSummary();});
 edgeDestination.element.addEventListener('change',()=>{edgePopup.clear();updateEdgeDestination();updateEdgeSummary();});
 onSiteLanguage(updateEdgeSummary);
 function openEdgeDialog(trigger){
  if(job||edgeDialog.open)return;
  edgeTrigger=trigger;edgeStudio=studio;edgeEpoch=epoch;closeFiles(trigger===fileToggle);
- edgeCustom.value='auto';edgeArtboard.checked=false;edgeReveal.checked=false;
+ edgeCustom.value='auto';edgeReveal.checked=false;
  edgeDestination.reset();edgePopup.clear();updateEdgeDestination();
  edgeDialog.showModal();edgeText.focus();updateEdgeSummary();
 }

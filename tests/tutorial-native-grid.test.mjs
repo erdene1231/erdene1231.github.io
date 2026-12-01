@@ -2,9 +2,52 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {markNativeLessonGrid,compactNativeLessonGrid} from '../tutorial-native-grid.js';
 import {splitGraphForLibrary,restoreTutorialGraph} from '../graph-format.js';
+import {asSemanticTable} from '../tutorial-graph-studio.js';
 const rows=[['$x$','2'],['A','B']];
 const graph={type:'diagram',kind:'graph',shapesOnly:true,nodes:[{id:'1',label:'1',x:50,y:50}],edges:[],edgeStyles:[],
   artboard:{width:240,height:160},shapes:[{type:'table',x:10,y:10,w:80,h:80,rows,merges:[]}]};
+
+const semantic={
+  type:'table',key:'example-table',headers:['First','$k$'],rows:[['$x^2$','$x^2$'],['10','20']],
+  gridPresentation:{
+    colors:[{row:1,col:1,color:'#ff0000'},{row:1,col:0,color:'#00ccff'}],
+    merges:[{row:0,col:0,rowSpan:1,colSpan:2}],
+    fontSizes:[{row:1,col:0,size:24},{row:-1,col:1,size:21},{row:-1,col:0,size:16}]
+  }
+};
+test('semantic table round-trip keeps headers, authored style order and every optional empty array',()=>{
+  const {gridPresentation,...plain}=semantic;
+  for(const b of [semantic,plain,{...plain,gridPresentation:{}},{...plain,gridPresentation:{colors:[],merges:[],fontSizes:[]}}]){
+    const input=structuredClone(b),g=asSemanticTable(input);
+    assert.ok(g);
+    assert.deepEqual(compactNativeLessonGrid(g),b);
+    const {document,tutorialFields}=splitGraphForLibrary(g);
+    assert.equal(document.lessonGrid,undefined);
+    assert.deepEqual(compactNativeLessonGrid(restoreTutorialGraph(document,tutorialFields)),b);
+    // Simulate a store sorting the native maps by key.
+    const shape=g.shapes[0];
+    if(shape.cellColors)shape.cellColors=Object.fromEntries(Object.entries(shape.cellColors).reverse());
+    shape.rows[1][1]='Updated $q$';
+    assert.equal(input.rows[1][1],'20');
+    const edited=structuredClone(b);edited.rows[1][1]='Updated $q$';
+    assert.deepEqual(compactNativeLessonGrid(g),edited);
+  }
+});
+test('semantic table eligibility rejects oversized, special and otherwise lossy source data',()=>{
+  const plain={type:'table',headers:['H'],rows:[['value']]};
+  for(const b of [{...plain,rows:Array.from({length:21},()=>['a'])},{...plain,headers:['a'.repeat(161)]},
+    {...semantic,rows:[['x','y'],['10','20']]},{...plain,rows:[['\\(x\\)']]},
+    {...plain,rows:[['a $x']]},{...plain,headers:['\\ref{t}']},
+    {...plain,segmentTree:{}},{type:'image',src:'unused'},
+    {type:'table',headers:Array(8).fill('H'),rows:Array.from({length:20},()=>Array(8).fill('😀'.repeat(160)))}]){
+    assert.equal(asSemanticTable(b),null);
+  }
+  for(const edit of [g=>g.shapes[0].x++,g=>g.shapes[0].cellHighlights=['1,1'],g=>g.caption='New label',
+    g=>g.shapes[0].rows[0][1]='Covered text now differs',g=>g.shapes[0].rows[1][0]='Unmatched $',
+    g=>g.lessonGrid.presentation.fontSizes=['broken']]){
+    const g=asSemanticTable(semantic);edit(g);assert.equal(compactNativeLessonGrid(g),null);
+  }
+});
 test('single native object is source of truth; migration presentation metadata never enters the private library',()=>{
   const g=markNativeLessonGrid(graph,{kind:'array'});
   assert.equal(compactNativeLessonGrid(graph),null);

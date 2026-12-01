@@ -61,11 +61,14 @@ def studio(page,base):
     expect(canvas.locator('[data-node]')).to_have_count(64)
     expect(canvas.locator('[data-edge]')).to_have_count(100)
 
-    toggle=work.get_by_label('Тогтмол харьцаатай самбар',exact=True)
-    toggle.locator('..').scroll_into_view_if_needed()
-    toggle.click()
-    expect(toggle).to_be_checked()
-    expect(work.locator('.gs-status')).to_contain_text('32-оос олон оройтой')
+    board(work)
+    height=work.locator('[data-canvas-height-input]')
+    assert math.isclose(float(height.input_value()),100*800/1200)
+    assert work.get_by_label('Тогтмол харьцаатай самбар',exact=True).count()==0
+    height.fill('100');height.press('Tab')
+    expect(height).to_have_value('100')
+    assert len(export(page)['nodes'])==64
+    work.get_by_role('button',name='Буцаах',exact=True).click()
     assert export(page)==graph
 
     invalid=specimen(65)
@@ -117,12 +120,11 @@ def studio(page,base):
     assert export(page)==graph
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
 
-    # Explicit plaintext import stays separate from the standard graph limit.
+    # New plaintext imports use the unit canvas with up to 64 vertices.
     page.locator('#gs-file-menu-toggle').click()
     page.locator('#gs-edge-list').click()
     page.locator('#gs-edge-list-text').fill('64 2\n1 64\n8 57 5')
-    expect(page.locator('#gs-edge-list-feedback')).to_contain_text('1–32')
-    page.locator('#gs-edge-list-artboard').check()
+    assert page.locator('#gs-edge-list-artboard').count()==0
     expect(page.locator('#gs-edge-list-feedback')).to_contain_text('64 орой, 2 ирмэг')
     child=workspace_popup(page,page.locator('#gs-edge-list-open'))
     expect(child.locator('.gs-canvas [data-node]')).to_have_count(64)
@@ -133,9 +135,10 @@ def studio(page,base):
     small=specimen(32)
     upload(page,small)
     expect(canvas.locator('[data-node]')).to_have_count(32)
-    board(work);toggle.click()
-    graph_without_board={k:v for k,v in small.items() if k!='artboard'}
-    assert export(page)==graph_without_board
+    board(work)
+    height.fill('150');height.press('Tab')
+    assert export(page)['artboard']['heightUnits']==150
+    expect(height).to_have_value('150')
     work.get_by_role('button',name='Буцаах',exact=True).click()
     assert export(page)==small
     return {'frameCount':len(perf['deltas']),'p95FrameMs':round(p95,1),'maxFrameMs':round(max(perf['deltas']),1),'longTasksMs':perf['tasks']}
@@ -172,7 +175,7 @@ def main():
             assert not errors,errors
             b.close()
         print(json.dumps(metrics))
-        print('PASS: 64 vertices/100 edges, bounds, Force preview, Undo, local reload, plain-text opt-in, and no reader controls.')
+        print('PASS: 64 vertices/100 edges, bounds, Force preview, Undo, local reload, plain-text unit canvas, and no reader controls.')
     finally:
         server.shutdown();server.server_close()
 

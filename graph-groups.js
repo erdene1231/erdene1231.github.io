@@ -1,6 +1,6 @@
 // Editor metadata. A group contains existing drawable objects, not geometry
 // of its own. Legacy documents stay byte-for-byte unchanged until grouped.
-import {remapGraphLayers} from './graph-layer-order.js?v=140';
+import {remapGraphLayers} from './graph-layer-order.js?v=151';
 export const MAX_GRAPH_GROUPS=60;
 export const MAX_GROUP_MEMBERS=120;
 export const MAX_GRAPH_OBJECT_MEMBERS=324;
@@ -71,7 +71,7 @@ const indexMapper=(items,removed)=>{
 // Survivor arrays preserve order, even when vertex IDs are compacted. Edge
 // or connector removals caused by deleted endpoints must be included in maps.
 export function remapDeletedGraphGroups(before,after,deleted){
- if(!before.groups&&!before.layerOrder)return;
+ if(!before.groups&&!before.layerOrder&&!before.layers)return;
  const {nodes,edges,shapes,connectors}=deleted;
  const didDeleteEndpoint=end=>typeof end==='number'?shapes.has(end):nodes.has(end);
  const node=new Map(before.nodes.filter(n=>!nodes.has(n.id)).map((n,i)=>[n.id,after.nodes[i].id]));

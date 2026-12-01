@@ -1,6 +1,6 @@
 // Geometry-only object transforms. Strokes, arrowheads and type sizes remain
 // in their original px fields; SVG never applies a visual scale to the scene.
-import {angleBetweenPathHandles} from './graph-vector-path.js?v=150';
+import {angleBetweenPathHandles} from './graph-vector-path.js?v=151';
 
 const own=(o,key)=>Object.hasOwn(o,key);
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));

@@ -155,6 +155,32 @@ export function linkPathPoint(p,enabled,dx,dy,{angle=handleAngle(p),aspect=1}={}
   return linkedPair(p,u,length(i)||old,length(o)||old,aspect,angle);
 }
 export function cornerPoint(p){return {x:p.x,y:p.y};}
+export const hasPathHandles=p=>has(p,'ix')||has(p,'ox');
+export function pathTangentDelta(s,index){
+  const p=s.points[index];
+  const prev=s.points[index-1]??(s.closed?s.points.at(-1):p);
+  const next=s.points[index+1]??(s.closed?s.points[0]:p);
+  let dx=(next.x-prev.x)/6,dy=(next.y-prev.y)/6;
+  const xEdge=p.x===0||p.x===100,yEdge=p.y===0||p.y===100;
+  if(xEdge&&yEdge){
+    // Both opposing handles cannot extend outside a corner. Aim along the
+    // adjacent segment so at least the interior side is reachable.
+    const neighbor=s.points[index+1]??(s.closed?s.points[0]:prev);
+    const sign=neighbor===prev&&!s.closed?-1:1;
+    dx=(neighbor.x-p.x)*sign/3;dy=(neighbor.y-p.y)*sign/3;
+  }
+  if(xEdge&&!yEdge&&Math.abs(dy)<.05)return [0,4];
+  if(yEdge&&!xEdge&&Math.abs(dx)<.05)return [4,0];
+  if(Math.hypot(dx,dy)<.05)return [4,0];
+  return [dx,dy];
+}
+export function togglePathHandles(s,index){
+  const p=s.points[index];
+  if(!p)return s;
+  const points=s.points.slice();
+  points[index]=hasPathHandles(p)?cornerPoint(p):smoothPoint(p,...pathTangentDelta(s,index));
+  return {...s,points};
+}
 function segment(s,i){
   if(!Number.isInteger(i)||i<0||i>=s.points.length||(!s.closed&&i===s.points.length-1))return null;
   const j=(i+1)%s.points.length,a=s.points[i],b=s.points[j];

@@ -214,7 +214,7 @@ def tutorial(page, base):
     }""")
     trigger = button(page, 'Graph Visualizer Studio')
     trigger.click()
-    dialog = page.locator('.gs-dialog')
+    dialog = page.get_by_role('dialog',name='Graph Visualizer Studio',exact=True)
     work = dialog.locator('.gs-workspace')
     canvas = work.locator('.gs-canvas')
     expect(dialog).to_be_visible()
@@ -249,8 +249,10 @@ def tutorial(page, base):
       const overlay=document.createElement('article'), mixed=document.createElement('article');
       overlay.id='overlay';mixed.id='mixed';
       main.append(overlay,mixed);
-      renderExtendedBlock(block,overlay);
-      const visible={...block};delete visible.shapesOnly;
+      // Exercise the responsive renderer for existing drawings without a saved paint stack.
+      const legacy={...block};delete legacy.layers;delete legacy.layerOrder;
+      renderExtendedBlock(legacy,overlay);
+      const visible={...legacy};delete visible.shapesOnly;
       visible.shapes=[...visible.shapes,{type:'text',x:85,y:50,text:'<strong>standalone</strong>'}];
       renderExtendedBlock(visible,mixed);
     }""", block)

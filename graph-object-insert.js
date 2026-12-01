@@ -1,9 +1,10 @@
-import {scaleEdgeCurve} from './graph-edge-curves.js?v=150';
-import {splitGraphForLibrary} from './graph-format.js?v=150';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=150';
-import {graphPoint} from './graph-studio-layout.js?v=150';
+import {hasNeutralDrawingPlaceholder} from './graph-layer-order.js?v=151';
+import {scaleEdgeCurve} from './graph-edge-curves.js?v=151';
+import {splitGraphForLibrary} from './graph-format.js?v=151';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=151';
+import {graphPoint} from './graph-studio-layout.js?v=151';
 import {maxGraphNodes} from './graph-limits.js?v=130';
-import {MAX_GRAPH_GROUPS,isGraphObject,groupRefs} from './graph-groups.js?v=140';
+import {MAX_GRAPH_GROUPS,isGraphObject,groupRefs} from './graph-groups.js?v=151';
 
 const size=items=>items?.length??0;
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
@@ -50,19 +51,14 @@ function putShape(s,{x,y,scale,scaleY,minHeight}){
  return {...s,x:x(s.x),y:y(s.y),w:round(Math.max(1,s.w*scale)),h:round(Math.max(minHeight,s.h*scaleY))};
 }
 
-// The diagram template's reserved hidden sentinel is not an authored vertex.
-function hasNeutralDrawingPlaceholder(graph){
- const node=graph.nodes[0];
- return graph.shapesOnly&&graph.nodes.length===1&&graph.edges.length===0&&
-  node.id==='canvas'&&node.label==='·'&&node.x===50&&node.y===50&&Object.keys(node).length===4&&
-  !graph.highlights?.length&&!(graph.connectors??[]).some(c=>c.from==='canvas'||c.to==='canvas')&&
-  !(graph.groups??[]).some(row=>groupRefs(row).some(([kind,id])=>kind==='node'&&id==='canvas'));
-}
 export const needsTopologyReveal=graph=>!!graph.shapesOnly&&!hasNeutralDrawingPlaceholder(graph);
 
 export function composeGraphInsertion(destination,original,{name,revealExisting=false}={}){
  const current=hasNeutralDrawingPlaceholder(destination)?{...destination,nodes:[]}:destination;
  const source=splitGraphForLibrary(original).document;
+ // A placed graph object has one destination layer. Opening the whole source
+ // board preserves independent source-layer names, locking and visibility.
+ if(source.layers)throw Error('Өөрийн давхаргатай зургийг тусдаа самбарт нээнэ үү.');
  if(source.shapesOnly)throw Error('Зөвхөн дүрстэй зургийг графын объектоор оруулахгүй.');
  if(needsTopologyReveal(destination)&&!revealExisting)throw Error('Самбарын далд орой, ирмэгийг харуулахыг зөвшөөрнө үү.');
  if(current.nodes.length+source.nodes.length>maxGraphNodes(current))throw Error(transient('оройн тоо'));

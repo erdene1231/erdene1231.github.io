@@ -141,5 +141,5 @@ export function makeGraphTemplate(id,language='mn'){
   const selected=entries.find(entry=>entry[0]===id);
   if(!selected)throw new Error('Unknown graph template.');
   const en=language==='en';
-  return {...selected[5](en?'en':'mn'),caption:selected[en?2:1]};
+  return {...selected[5](en?'en':'mn'),artboard:{width:640,height:384,heightUnits:60},caption:selected[en?2:1]};
 }

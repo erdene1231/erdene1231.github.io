@@ -2,7 +2,7 @@
 import functools,http.server,json,os,threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
-from graph_workbench_controls import inspector
+from graph_workbench_controls import expand,inspector
 ROOT=Path(__file__).resolve().parents[2]
 KEY='erdene.graph-studio.v1'
 DOC={'type':'diagram','kind':'graph','nodes':[{'id':'main','label':'Base','x':25,'y':27},
@@ -13,6 +13,56 @@ DOC={'type':'diagram','kind':'graph','nodes':[{'id':'main','label':'Base','x':25
  'groups':[{'kind':'graph','name':'Weighted','members':[['node','a'],['node','b'],['edge',0],['shape',1]]}]}
 class Quiet(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*_): pass
+def tutorial_layers(page):
+ page.evaluate('''async doc=>{
+  const {mountBlockEditor}=await import('./tutorial-block-editor.js');
+  const host=document.createElement('section');host.id='layer-editor-fixture';document.body.append(host);
+  window.layerFixture=[{title:'Layers',blocks:[doc]}];
+  mountBlockEditor(host,layerFixture);
+ }''',{**DOC,'layerOrder':[['shape',0]]})
+ editor=page.locator('#layer-editor-fixture')
+ trigger=editor.locator('[data-open-graph-studio]')
+ dialog=page.locator('.gs-dialog')
+ work=dialog.locator('.gs-workspace')
+ shape=work.locator('.gs-layers [data-layer-type=shape][data-layer-id="0"]')
+ def open_layers():
+  trigger.click()
+  expect(work.locator('.gs-canvas')).to_be_visible()
+  inspector(work)
+  expand(work,'.gs-layers')
+ open_layers()
+ shape.locator('..').locator('[data-layer-shift="1"]').click()
+ dialog.get_by_role('button',name='Хэрэглэх',exact=True).click()
+ open_layers()
+ stack=work.locator('[data-scene-layer]').evaluate_all('els=>els.map(el=>el.dataset.sceneLayer)')
+ assert stack==['graph:0','shape:0','group:0'],stack
+ # Creating a named layer replaces the legacy order in the tutorial atomically.
+ original=page.evaluate('layerFixture[0].blocks[0]')
+ work.locator('[data-layer-action=new]').click()
+ name=work.locator('.gs-layer-name')
+ name.fill('Notes');name.press('Enter')
+ dialog.get_by_role('button',name='Хэрэглэх',exact=True).click()
+ updated=page.evaluate('layerFixture[0].blocks[0]')
+ assert updated['layers'][-1]=={'name':'Notes','members':[]} and 'layerOrder' not in updated
+ assert {k:v for k,v in updated.items() if k!='layers'}=={k:v for k,v in original.items() if k!='layerOrder'}
+ open_layers()
+ expect(work.locator('.gs-layer-list')).to_contain_text('Notes')
+ dialog.get_by_role('button',name='Болих',exact=True).click()
+ editor.get_by_role('button',name='↶ Undo',exact=True).click()
+ assert page.evaluate('layerFixture[0].blocks[0]')==original
+ # Undo restores the single explicitly ordered shape. Deleting that shape
+ # should remove the empty order from the tutorial as well as from Studio.
+ editor.get_by_role('button',name='↶ Undo',exact=True).click()
+ open_layers()
+ shape.click()
+ dialog.get_by_role('button',name='Дүрс устгах',exact=True).click()
+ dialog.get_by_role('button',name='Хэрэглэх',exact=True).click()
+ block=page.evaluate('layerFixture[0].blocks[0]')
+ assert 'layerOrder' not in block and block['shapes']==DOC['shapes'][1:],block
+ open_layers()
+ expect(work.locator('.gs-canvas [data-shape-type=rect]')).to_have_count(0)
+ dialog.get_by_role('button',name='Болих',exact=True).click()
+
 def run(b,base,width):
  p=b.new_page(viewport={'width':width,'height':840})
  p.context.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base) else route.abort())
@@ -60,6 +110,7 @@ def run(b,base,width):
  for k in ['artboard','fluid']:
   rendered=p.locator('#reader-test #'+k+' [data-scene-layer]').evaluate_all('els=>els.map(e=>e.dataset.sceneLayer)')
   assert rendered==['group:0','shape:0','graph:0'],rendered
+ tutorial_layers(p)
  assert not errors,errors
  p.context.close()
 if __name__=='__main__':

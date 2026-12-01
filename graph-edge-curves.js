@@ -103,6 +103,24 @@ export function removeEdgeAnchor(base,curve,frame,index){
  }
  return validEdgeCurve(next)?next:curve;
 }
+export const hasEdgeHandles=p=>p.ix!==0||p.iy!==0||p.ox!==0||p.oy!==0;
+export function toggleEdgeHandles(route,curve,frame,index){
+ const p=curve?.points[index];if(!p)return curve;
+ // Edge handles have always been required offsets. A zero offset has exactly
+ // the geometry of an absent control, including when read by older versions.
+ let x=0,y=0;
+ if(!hasEdgeHandles(p)){
+   const {points}=edgeCurveGeometry(route,curve,frame);
+   const prev=points[index-1]?.anchor??route.startTip,after=points[index+1]?.anchor??route.tip;
+   let delta=units(vec(after,prev),frame);
+   if(Math.hypot(delta.x,delta.y)<.05)delta=units(vec(after,points[index].anchor),frame);
+   x=round(delta.x/6);y=round(delta.y/6);
+   if(!x&&!y)x=4;
+ }
+ const points=curve.points.slice();
+ points[index]={...p,ix:x?-x:0,iy:y?-y:0,ox:x,oy:y};
+ return {...curve,points};
+}
 export function dragEdgeAnchor(curve,index,part,delta,frame,independent){
  const next=structuredClone(curve),p=next.points[index];if(!p)return curve;
  if(part==='anchor'){const v=units(delta,frame);p.x=round(p.x+v.x);p.y=round(p.y+v.y);}

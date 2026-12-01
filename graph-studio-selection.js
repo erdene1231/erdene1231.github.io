@@ -1,4 +1,16 @@
-import {graphLayerPlan} from './graph-layer-order.js?v=140';
+import {drawableRefs,graphLayerPlan,isLayerEditable} from './graph-layer-order.js?v=151';
+import {connectorVisible} from './graph-connectors.js?v=149';
+
+export function selectableLayerMembers(graph,active){
+  if(!isLayerEditable(graph,active))return [];
+  const {resolve}=graphLayerPlan(graph);
+  return drawableRefs(graph).filter(([kind,ref])=>{
+    if(graph.shapesOnly&&(kind==='node'||kind==='edge'))return false;
+    if(kind==='connector'&&!connectorVisible(graph,graph.connectors[ref]))return false;
+    const [type,id]=resolve(kind,ref);
+    return type===active[0]&&id===active[1];
+  });
+}
 // Marquee selection is view-only. Resolve actual rendered object boxes in CSS pixels,
 // so the same rule applies under pan, zoom, responsive sizes and fixed artboards.
 const OBJECTS=[
@@ -63,21 +75,53 @@ export function removeDecorationSelection(graph,shapes,connectors,remap){
   return next;
 }
 
-export function createLayers(parent,{graph,shapeTitle,connectorTitle,edgeTitle,visibleGroup,groupTitle,selected,pick,step}){
+export function createLayers(parent,{graph,shapeTitle,connectorTitle,edgeTitle,visibleGroup,groupTitle,selected,active,pick,step,selectAll,editLayer,groupAction}){
   const make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!==undefined)e.textContent=text;return e;};
   const details=make('details','gs-layers'),summary=make('summary','','Давхарга'),body=make('div','gs-layer-list');
-  details.append(summary,body);parent.append(details);
+  const tools=make('div','gs-layer-tools'),settings=make('div','gs-layer-settings'),name=make('input','gs-layer-name');
+  function action(parent,caption,key,fn){
+    const b=make('button','',caption);b.type='button';b.dataset.layerAction=key;b.onclick=fn;parent.append(b);return b;
+  }
+  action(tools,'Шинэ давхарга','new',()=>{editLayer('new');name.focus({preventScroll:true});name.select();});
+  const all=action(tools,'Давхаргын бүх объектыг сонгох','all',selectAll);
+  all.dataset.selectLayerAll='';all.setAttribute('aria-keyshortcuts','Control+A Meta+A');all.title='Ctrl+A / ⌘A';
+  const group=action(tools,'Бүлэг болгох','group',()=>groupAction(true));
+  name.type='text';name.maxLength=200;name.setAttribute('aria-label','Давхаргын нэр');
+  function rename(){
+    // An implicit main graph has a localizable display label, not an authored
+    // layer name. Enter on its empty placeholder must not materialize a name.
+    if(active()?.[0]!=='graph'||name.value.trim())editLayer('rename',name.value);
+  }
+  name.onchange=()=>{rename();refresh();};
+  name.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();rename();name.select();}};
+  settings.append(name);
+  const hide=action(settings,'Нуух','hide',()=>editLayer('hide')),lock=action(settings,'Түгжих','lock',()=>editLayer('lock'));
+  details.append(summary,tools,settings,body);parent.append(details);
   // Keeps the label editor's focus stable: rendering is lazy and signatures
   // ignore all positions/styles that do not alter rows or their order.
   let signature='';
   function refresh(){
     if(!details.open)return;
-    const g=graph(),{stack}=graphLayerPlan(g);
-    const main=stack.map(([type,i],rank)=>[{type,i},type==='group'?groupTitle(i):
+    const g=graph(),{stack}=graphLayerPlan(g,{includeHidden:true}),current=active(),key=current?.join(':');
+    const setting=current?.[0]==='layer'?g.layers[current[1]]:null;
+    settings.hidden=!current;all.disabled=!current||!!(setting?.locked||setting?.hidden);
+    hide.textContent=setting?.hidden?'Харуулах':'Нуух';hide.setAttribute('aria-pressed',String(!!setting?.hidden));
+    lock.textContent=setting?.locked?'Тайлах':'Түгжих';lock.setAttribute('aria-pressed',String(!!setting?.locked));
+    const grouping=groupAction(false);group.disabled=!grouping;group.textContent=grouping==='ungroup'?'Бүлэг задлах':'Бүлэг болгох';
+    const main=stack.map(([type,i],rank)=>[{type,i},type==='layer'?g.layers[i].name:type==='group'?groupTitle(i):
       type==='graph'?'Үндсэн граф':type==='shape'?shapeTitle(g.shapes[i],i):connectorTitle(g.connectors[i],i),rank]).reverse();
-    const groups=(g.groups??[]).flatMap((row,i)=>Array.isArray(row)&&visibleGroup(i)?[[{type:'group',i},groupTitle(i)]]:[]);
-    const signatureNext=JSON.stringify([...main,...groups].map(([o,title,rank])=>[o,title,rank,selected(o)]));
+    const groups=(g.groups??[]).flatMap((row,i)=>visibleGroup(i)&&!main.some(([o,title])=>o.type==='group'&&o.i===i||o.type==='layer'&&!Array.isArray(row)&&title===groupTitle(i)&&g.layers[o.i].members.length===row.members.length)?[[{type:'group',i},groupTitle(i)]]:[]);
+    const currentTitle=main.find(([o])=>o.type+':'+o.i===key)?.[1]??'';
+    const implicitMain=current?.[0]==='graph';
+    if(implicitMain){if(!name.hasAttribute('placeholder'))name.placeholder='Үндсэн граф';}
+    else name.removeAttribute('placeholder');
+    if(name.dataset.currentLayer!==key||name!==document.activeElement)name.value=implicitMain?'':currentTitle;
+    name.dataset.currentLayer=key??'';
+    const signatureNext=JSON.stringify([key,...[...main,...groups].map(([o,title,rank])=>[o,title,rank,selected(o),
+      o.type==='layer'&&g.layers[o.i].hidden,o.type==='layer'&&g.layers[o.i].locked])]);
     if(signatureNext===signature)return;signature=signatureNext;
+    const focused=body.contains(document.activeElement)?document.activeElement.closest('.gs-layer-row')?.querySelector('.gs-layer-select'):null;
+    const scroll=body.scrollTop,outer=details.closest('.gs-inspector'),outerScroll=outer?.scrollTop;
     const frag=document.createDocumentFragment();
     frag.append(make('p','gs-layer-note','Урд талын объект эхэнд харагдана. Граф, дүрс, холбоосыг нэг жагсаалтаар эрэмбэлнэ.'));
     for(const [obj,title,rank] of [...main,...groups]){
@@ -85,6 +129,14 @@ export function createLayers(parent,{graph,shapeTitle,connectorTitle,edgeTitle,v
       const row=make('div','gs-layer-row'),select=make('button','gs-layer-select',title||'∅');
       select.type='button';select.title=title;select.dataset.layerType=obj.type;select.dataset.layerId=String(obj.i);
       select.setAttribute('aria-pressed',String(selected(obj)));
+      if(rank!==undefined&&obj.type+':'+obj.i===key)select.setAttribute('aria-current','true');
+      if(obj.type==='layer'){
+        select.dataset.siteNoTranslate='';
+        const state=g.layers[obj.i];if(state.hidden||state.locked){
+          const status=make('small','gs-layer-state',[state.hidden?'Далд':'',state.locked?'Түгжээтэй':''].filter(Boolean).join(' · '));
+          row.append(status);
+        }
+      }
       select.onclick=()=>{pick(obj);focus(obj);};row.append(select);
       if(rank!==undefined)for(const [dir,icon,label] of [[1,'↑','Нэг давхаргаар урагшлуулах'],[-1,'↓','Нэг давхаргаар хойшлуулах']]){
         const b=make('button','gs-layer-step',icon);b.type='button';b.setAttribute('aria-label',label);b.title=label;
@@ -94,6 +146,8 @@ export function createLayers(parent,{graph,shapeTitle,connectorTitle,edgeTitle,v
       frag.append(row);
     }
     body.replaceChildren(frag);
+    if(focused)focus({type:focused.dataset.layerType,i:focused.dataset.layerId});
+    body.scrollTop=scroll;if(outer)outer.scrollTop=outerScroll;
   }
   function focus(obj){[...body.querySelectorAll('[data-layer-type]')].find(el=>el.dataset.layerType===obj.type&&el.dataset.layerId===String(obj.id??obj.i))?.focus({preventScroll:true});}
   details.ontoggle=refresh;

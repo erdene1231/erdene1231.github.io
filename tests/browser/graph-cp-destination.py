@@ -7,7 +7,7 @@ from pathlib import Path
 import threading
 from urllib.parse import parse_qs, urlparse
 from playwright.sync_api import expect,sync_playwright
-from graph_workbench_controls import workspace_popup,inspector
+from graph_workbench_controls import expand,workspace_popup,inspector
 
 ROOT=Path(__file__).resolve().parents[2]
 KEY='erdene.graph-studio.v1'
@@ -30,7 +30,7 @@ def check_child(launch,action):
     assert [s['label'] for s in doc(child,scoped)['edgeStyles']]==WEIGHTS
     expect(child.locator('.gs-canvas [data-edge]')).to_have_count(4)
     expect(child.locator('.gs-canvas [data-node="old"]')).to_have_count(0)
-    child.locator('.gs-canvas [data-node="1"] rect').click()
+    child.locator('.gs-canvas [data-node="1"] :is(rect,circle)').first.click()
     child.get_by_label('Оройн текст',exact=True).fill('Separate edit')
     assert doc(child,scoped)['nodes'][0]['label']=='Separate edit' and doc(child)==ORIGINAL
     child.reload()
@@ -60,7 +60,7 @@ def add(scene,page,modal,action):
     assert merged['nodes'][0]==ORIGINAL['nodes'][0] and merged['groups'][0]['kind']=='graph'
     assert [s['label'] for s in merged['edgeStyles']]==WEIGHTS
     inspector(scene)
-    scene.locator('.gs-layers > summary').click()
+    expand(scene,'.gs-layers')
     expect(scene.locator('.gs-layer-list .gs-layer-select').get_by_text('Граф 1',exact=True)).to_be_visible()
     scene.locator('.gs-graph-object-properties [data-graph-member=edge]').first.click()
     expect(scene.get_by_label('Жин / ирмэгийн текст',exact=True)).to_have_value('1')

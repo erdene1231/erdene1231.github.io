@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validPathGeometry,pathData,pathPreset,pathHandles,movePath,movePathHandle,splitPathSegment,nearestPathSegment,removePathPoint,angleBetweenPathHandles,linkPathPoint,normalizeHandleAngle} from '../graph-vector-path.js';
+import {validPathGeometry,togglePathHandles,pathData,pathPreset,pathHandles,movePath,movePathHandle,splitPathSegment,nearestPathSegment,removePathPoint,angleBetweenPathHandles,linkPathPoint,normalizeHandleAngle} from '../graph-vector-path.js';
 import {validateGraphShapes} from '../graph-shapes.js';
 import {splitGraphForLibrary,restoreTutorialGraph} from '../graph-format.js';
 const shape={type:'path',closed:true,points:[{x:5,y:10,ox:15,oy:15},{x:40,y:30,ix:38,iy:10},{x:70,y:50}],stroke:'none',fill:'#fedcba'};
@@ -138,4 +138,18 @@ test('Alt changes one control and the next normal drag holds the resulting angle
     const len=v=>Math.hypot((v.ix-v.x)*aspect,v.iy-v.y);
     assert.ok(Math.abs(len(q)-len(next))<.000005);
   }
+});
+
+test('convert existing open and closed anchors, including the closing join and board corners',()=>{
+ for(const closed of [false,true]){
+  const path={type:'path',closed,points:[{x:0,y:0},{x:15,y:30},{x:80,y:10},{x:100,y:100}]};
+  for(const [index,anchor] of path.points.entries()){
+   const smooth=togglePathHandles(path,index),p=smooth.points[index];
+   assert(validPathGeometry(smooth));
+   assert.deepEqual([p.x,p.y],[anchor.x,anchor.y]);
+   assert(Object.hasOwn(p,'ix')&&Object.hasOwn(p,'ox'));
+   assert(p.ix!==p.x||p.iy!==p.y||p.ox!==p.x||p.oy!==p.y);
+   assert.deepEqual(togglePathHandles(smooth,index),path);
+  }
+ }
 });
