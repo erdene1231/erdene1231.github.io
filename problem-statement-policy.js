@@ -1,4 +1,4 @@
-import {validateTutorial} from './tutorial-model.js?v=149';
+import {validateTutorial} from './tutorial-model.js?v=150';
 export const STATEMENT_CHECKS=['task','input','output','constraints','samples','translation','rights'];
 export const PROTOCOL_EXAMPLE_MODE='protocol-v1';
 export const GRADER_API_EXAMPLE_MODE='grader-api-v1';

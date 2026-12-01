@@ -1,5 +1,6 @@
 // Portable diagram geometry stays normalized. This optional teaching scale
 // only changes the drawing aspect and the coordinates shown to the author.
+import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=150';
 export const MIN_CANVAS_HEIGHT=100,MAX_CANVAS_HEIGHT=1000;
 export const graphHeightUnits=graph=>graph.artboard?.heightUnits??100;
 // Existing fixed-aspect artboards have known dimensions. Use their real
@@ -28,6 +29,11 @@ export function rebaseGraphHeight(graph,targetBoard,position) {
   };
   const nodes=graph.nodes.map((n,i)=>({...n,y:move(n.y??position(n,i,graph.nodes.length).y)}));
   const next={...graph,nodes};
+  if(graph.edgeStyles?.some(e=>e.curve))next.edgeStyles=graph.edgeStyles.map(e=>{
+    if(!e.curve)return e;
+    const curve=scaleEdgeCurve(e.curve,1,ratio);if(!validEdgeCurve(curve))clipped=true;
+    return {...e,curve};
+  });
   if(graph.shapes)next.shapes=graph.shapes.map(s=>{
     if(s.type==='path'){
       return {...s,points:s.points.map(p=>({...p,y:move(p.y),

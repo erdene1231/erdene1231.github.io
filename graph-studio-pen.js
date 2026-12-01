@@ -1,5 +1,5 @@
-import {displayHeight,fromHeightUnits} from './graph-height.js?v=135';
-import {MAX_PATH_POINTS,smoothPoint,cornerPoint,splitPathSegment,pathData,pathHandles,movePathHandle,linkPathPoint,angleBetweenPathHandles,normalizeHandleAngle} from './graph-vector-path.js?v=137';
+import {displayHeight,fromHeightUnits} from './graph-height.js?v=150';
+import {MAX_PATH_POINTS,smoothPoint,cornerPoint,splitPathSegment,removePathPoint,pathData,pathHandles,movePathHandle,linkPathPoint,angleBetweenPathHandles,normalizeHandleAngle} from './graph-vector-path.js?v=150';
 
 // Keep unfinished geometry out of undo history, exports, tutorial Apply and
 // account saves. Only finish() sends a validated shape to the shared model.
@@ -73,7 +73,7 @@ export function drawPenDraft(draft,frame,z){
   }return g;
 }
 
-export function pathInspector(host,shape,{tag,button,read,change,heightUnits=100,onAnchor,pathAspect=()=>1},initial=0){
+export function pathInspector(host,shape,{tag,button,read,change,heightUnits=100,onAnchor,pathAspect=()=>1,onPlacePoint,placingPoint=false},initial=0){
   const wrap=tag('div','gs-path-edit'),label=tag('label','gs-field','Тулгуур цэг'),pick=tag('select');
   pick.setAttribute('aria-label','Тулгуур цэг');label.append(pick);wrap.append(label);
   const actions=tag('div','gs-tools');
@@ -91,8 +91,10 @@ export function pathInspector(host,shape,{tag,button,read,change,heightUnits=100
     label.append(input);coordinates.append(label);xyInputs[key]=input;
   }
   wrap.append(coordinates);
-  const split=button('Цэг нэмэх',()=>{const s=read(),result=splitPathSegment(s,index);if(result!==s){index++;onAnchor?.(index);change('points',result.points);sync();}});
-  const remove=button('Цэг хасах',()=>{const s=read();if(s.points.length>2){const points=s.points.filter((_,i)=>i!==index);index=Math.min(index,points.length-1);onAnchor?.(index);change('points',points);sync();}});
+  const place=button('Самбар дээр цэг нэмэх',()=>onPlacePoint?.(!placingPoint));
+  place.dataset.pathPlacePoint='';place.setAttribute('aria-pressed',String(placingPoint));
+  const split=button('Дунд цэг нэмэх',()=>{const s=read(),result=splitPathSegment(s,index);if(result!==s){index++;onAnchor?.(index);change('points',result.points);sync();}});
+  const remove=button('Цэг хасах',()=>{const s=read(),result=removePathPoint(s,index);if(result!==s){index=Math.min(index,result.points.length-1);onAnchor?.(index);change('points',result.points);sync();}});
   function smoothDelta(s,p){
     const prev=s.points[index-1]??(s.closed?s.points.at(-1):p),next=s.points[index+1]??(s.closed?s.points[0]:p);
     let dx=(next.x-prev.x)/6,dy=(next.y-prev.y)/6;
@@ -122,10 +124,10 @@ export function pathInspector(host,shape,{tag,button,read,change,heightUnits=100
     const value=angleBetweenPathHandles(read().points[index],pathAspect());if(value!==null)setAngle(value);
   });
   angleActions.append(preset,capture);angleGroup.append(angleActions);wrap.append(angleGroup);
-  wrap.append(tag('small','gs-muted','Өнцгийг хадгалж хамт эргэнэ. Бариулын уртыг тус тусад нь өөрчилж болно.'));
+  wrap.append(tag('small','gs-muted','Ердийн чирэлт бариулуудын өнцгийг хадгална. Alt-тай чирэхэд зөвхөн барьсан бариул хөдөлнө.'));
   const c=tag('label','gs-switch'),check=tag('input');check.type='checkbox';check.onchange=()=>{change('closed',check.checked);sync();};
   c.append(check,tag('span','','Битүү зам'));wrap.append(c);
-  actions.append(split,remove,smooth,corner);wrap.append(actions);host.append(wrap);
+  actions.append(place,split,remove,smooth,corner);wrap.append(actions);host.append(wrap);
   function sync(){
     const s=read(),n=s.points.length;index=Math.min(n-1,Math.max(0,index));
     if(pick.length!==n){pick.replaceChildren();for(let i=0;i<n;i++)pick.add(new Option(String(i+1),String(i)));}
@@ -135,6 +137,7 @@ export function pathInspector(host,shape,{tag,button,read,change,heightUnits=100
     angle.disabled=!linked.checked;capture.disabled=current===null;
     corner.disabled=!('ix' in p||'ox' in p||p.linked===true);
     for(const [key,input] of Object.entries(xyInputs))if(document.activeElement!==input)input.value=String(key==='y'?displayHeight(s.points[index][key],heightUnits):s.points[index][key]);
+    place.disabled=n>=MAX_PATH_POINTS;
     split.disabled=n>=MAX_PATH_POINTS||(!s.closed&&index===n-1);
     remove.disabled=n<=2;
   }

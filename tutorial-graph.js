@@ -2,9 +2,9 @@ import {validateGraphLayers} from './graph-layer-order.js?v=140';
 import {validateGraphGroups} from './graph-groups.js?v=140';
 import {validateConnectors} from './graph-connectors.js?v=149';
 import {nodeBoundary} from './graph-node-geometry.js?v=149';
-import {validateArtboardStyle} from './graph-artboard.js?v=149';
-import {validateGraphShapes} from './graph-shapes.js?v=149';
-import {edgeRoutes,edgeModes,edgeTitle} from './graph-edge-routes.js?v=149';
+import {validateArtboardStyle} from './graph-artboard.js?v=150';
+import {validateGraphShapes} from './graph-shapes.js?v=150';
+import {edgeRoutes,edgeModes,edgeTitle} from './graph-edge-routes.js?v=150';
 // Optional structured graph presentation; legacy pair-array edges remain unchanged.
 export function validateGraphStyle(b) {
  validateGraphShapes(b);
@@ -24,7 +24,7 @@ export function graphControls(root,b,change,validate,repaint) {
  const studio=document.createElement('button');studio.type='button';studio.dataset.openGraphStudio='';studio.textContent='Graph Visualizer Studio';studio.title='Графыг самбар дээр зурж засах';
  const studioError=document.createElement('span');studioError.setAttribute('role','status');root.append(studio,studioError);
  studio.onclick=async()=>{try{
-  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=149');
+  validate(b);const {openTutorialGraph}=await import('./graph-studio.js?v=150');
   if(!studio.isConnected||studio.disabled)return;
   studioError.textContent='';
   openTutorialGraph(b,next=>{let applied=false;change(()=>{
@@ -57,7 +57,7 @@ export function positionGraphLabels(canvas,labels,afterLayout=()=>{}){
 
 // Arrow geometry is measured in CSS pixels, so fixed-size node labels cannot
 // conceal arrowheads when an SVG is scaled to a narrow reader/editor panel.
-export function positionGraphArrows(canvas, arrows, graph, labels=[]) {
+export function positionGraphArrows(canvas, arrows, graph, labels=[], frameScale=1) {
  const box=canvas.getBoundingClientRect();
  if(!box.width||!box.height)return;
  const nodes=new Map([...canvas.querySelectorAll('.diagram-node')].map(n=>{
@@ -85,7 +85,7 @@ export function positionGraphArrows(canvas, arrows, graph, labels=[]) {
   const place=(tip,x,y,ux,uy)=>setArrowPoints(tip,point,x,y,ux,uy,arrowSize);
   place(arrow,x,y,ux,uy);place(startArrow,ax+ux*start,ay+uy*start,-ux,-uy);
  }
- if(graph)positionSpecialEdges(canvas,graph,labels,arrows,box,nodes);
+ if(graph)positionSpecialEdges(canvas,graph,labels,arrows,box,nodes,frameScale);
 }
 
 function setArrowPoints(tip,point,x,y,ux,uy,length){
@@ -98,7 +98,7 @@ function setArrowPoints(tip,point,x,y,ux,uy,length){
 // Keep the original lightweight lines for ordinary edges. Only loops and duplicate
 // endpoint pairs need extra paths; their labels must follow the curved midpoint.
 const routed=new WeakMap();
-function positionSpecialEdges(canvas,graph,labels,arrows,box,nodeBoxes){
+function positionSpecialEdges(canvas,graph,labels,arrows,box,nodeBoxes,frameScale){
  let special=routed.get(canvas);
  if(!special){
   const seen=new Map(),svg=canvas.querySelector(':scope > svg'),lines=svg.querySelectorAll('line[data-graph-edge]');
@@ -106,7 +106,7 @@ function positionSpecialEdges(canvas,graph,labels,arrows,box,nodeBoxes){
   let k=0;const edgeLabels=graph.edges.map((_,i)=>graph.edgeStyles?.[i]?.label?labels[k++]:null);
   special=[];
   for(const indices of seen.values())for(const i of indices){
-   if(indices.length===1&&graph.edges[i][0]!==graph.edges[i][1])continue;
+   if(indices.length===1&&graph.edges[i][0]!==graph.edges[i][1]&&!graph.edgeStyles?.[i]?.curve)continue;
    const line=lines[i],path=document.createElementNS(svg.namespaceURI,'path');
    path.setAttribute('fill','none');path.setAttribute('vector-effect','non-scaling-stroke');
    path.style.stroke=line.style.stroke||'var(--muted)';path.style.strokeWidth=line.style.strokeWidth||'1.5px';line.before(path);line.style.display='none';
@@ -116,7 +116,7 @@ function positionSpecialEdges(canvas,graph,labels,arrows,box,nodeBoxes){
  }
  if(!special.length)return;
  const pts=graph.nodes.map(n=>{const r=nodeBoxes.get(n.id);return {x:(r.left+r.right)/2-box.left,y:(r.top+r.bottom)/2-box.top,rx:r.width/2,ry:r.height/2,boxed:r.form!=='circle',corner:r.corner,precise:!!r.form};});
- const routes=edgeRoutes(graph,pts),sx=600/box.width,sy=320/box.height;
+ const routes=edgeRoutes(graph,pts,{w:box.width*frameScale,h:box.height*frameScale}),sx=600/box.width,sy=320/box.height;
  for(const {i,path,arrow,startArrow,label}of special){
   const arrowSize=graph.edgeStyles?.[i]?.arrowSize??8;
   const r=routes[i];path.setAttribute('d',r.d);path.setAttribute('transform','scale('+sx+' '+sy+')');

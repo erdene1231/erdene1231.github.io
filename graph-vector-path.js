@@ -15,7 +15,8 @@ export function validPathGeometry(s){
 }
 const xy=(x,y)=>({x:bounded(x),y:bounded(y)});
 const control=(p,k)=>({x:p[k+'x']??p.x,y:p[k+'y']??p.y});
-const avg=(p,q)=>xy((p.x+q.x)/2,(p.y+q.y)/2);
+const lerp=(p,q,t)=>({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t});
+const between=(p,q,t)=>{const a=lerp(p,q,t);return xy(a.x,a.y);};
 const ctrl=(p,k,a)=>({...p,[k+'x']:a.x,[k+'y']:a.y});
 export function pathData(path,px=x=>x,py=y=>y){
   const p=path.points;if(!p.length)return '';
@@ -88,19 +89,28 @@ function linkedPair(p,out,inLength,outLength,aspect,angle,symmetric=false){
   return ctrl(ctrl(next,'i',xy(p.x+into.x*i/aspect,p.y+into.y*i)),'o',xy(p.x+out.x*o/aspect,p.y+out.y*o));
 }
 function opposite(direction,angle,draggingIn){return rotate(direction,draggingIn?-angle:angle);}
-export function movePathHandle(s,key,x,y,aspect=1){
+export function movePathHandle(s,key,x,y,aspect=1,{independent=false}={}){
   const m=/^(anchor|in|out):(\d+)$/.exec(key);if(!m)return s;
   const i=Number(m[2]),p=s.points[i];if(!p)return s;
   const points=s.points.slice();aspect=ratio(aspect);
   if(m[1]==='anchor')points[i]=shift([p],x-p.x,y-p.y)[0];
   else{
     const draggingIn=m[1]==='in',k=draggingIn?'i':'o',other=draggingIn?'o':'i',target=xy(x,y);
-    if(p.linked===true){
-      const angle=handleAngle(p),d=vector(p,target,aspect),u=tangentDirection(p,d,angle);
+    const both=has(p,'ix')&&has(p,'ox');
+    if(independent){
+      const next=ctrl(p,k,target);
+      const angle=angleBetweenPathHandles(next,aspect);
+      if(p.linked===true&&angle!==null){
+        if(Math.abs(angle-180)<1e-5)delete next.handleAngle;
+        else next.handleAngle=angle;
+      }
+      points[i]=next;
+    }else if(p.linked===true||both){
+      const angle=p.linked===true?handleAngle(p):angleBetweenPathHandles(p,aspect)??180,d=vector(p,target,aspect),u=tangentDirection(p,d,angle);
       const previous=vector(p,control(p,k),aspect),partner=vector(p,control(p,other),aspect);
       if(u){
         const dragged=Math.abs(d.x*u.x+d.y*u.y);
-        const kept=length(partner)||length(previous)||dragged;
+        const kept=has(p,other+'x')?length(partner):(length(previous)||dragged);
         points[i]=draggingIn?linkedPair(p,opposite(u,angle,true),dragged,kept,aspect,angle):
           linkedPair(p,u,kept,dragged,aspect,angle);
       }else if(length(d)<=EPS){
@@ -112,6 +122,11 @@ export function movePathHandle(s,key,x,y,aspect=1){
         points[i]=draggingIn?linkedPair(p,out,0,length(partner),aspect,angle):
           linkedPair(p,out,length(partner),0,aspect,angle);
       }else points[i]=p;
+      if(p.linked!==true&&points[i]!==p){
+        delete points[i].linked;
+        if(has(p,'linked'))points[i].linked=p.linked;
+        if(has(p,'handleAngle'))points[i].handleAngle=p.handleAngle;else delete points[i].handleAngle;
+      }
     }else points[i]=ctrl(p,k,target);
   }
   return {...s,points};
@@ -140,17 +155,89 @@ export function linkPathPoint(p,enabled,dx,dy,{angle=handleAngle(p),aspect=1}={}
   return linkedPair(p,u,length(i)||old,length(o)||old,aspect,angle);
 }
 export function cornerPoint(p){return {x:p.x,y:p.y};}
-export function splitPathSegment(s,i){
-  if(s.points.length>=MAX_PATH_POINTS||i<0||i>=s.points.length||(!s.closed&&i===s.points.length-1))return s;
-  const points=s.points.slice(),j=(i+1)%points.length,a=points[i],b=points[j];
-  let mid=avg(a,b);
-  if(has(a,'ox')||has(b,'ix')){
-    // De Casteljau subdivision preserves the drawn curve exactly.
-    const u=control(a,'o'),v=control(b,'i'),l=avg(a,u),r=avg(v,b),e=avg(u,v),li=avg(l,e),ri=avg(e,r);
-    mid=ctrl(ctrl({...avg(li,ri),linked:true},'i',li),'o',ri);
-    points[i]=ctrl(a,'o',l);points[j]=ctrl(b,'i',r);
+function segment(s,i){
+  if(!Number.isInteger(i)||i<0||i>=s.points.length||(!s.closed&&i===s.points.length-1))return null;
+  const j=(i+1)%s.points.length,a=s.points[i],b=s.points[j];
+  return {a,b,j,curved:has(a,'ox')||has(b,'ix')};
+}
+function subdivide(a,b,c,d,t){
+  const l=lerp(a,b,t),r=lerp(c,d,t),e=lerp(b,c,t),li=lerp(l,e,t),ri=lerp(e,r,t);
+  return {l,r,li,ri,mid:lerp(li,ri,t)};
+}
+const cubic=(a,b,c,d,t)=>subdivide(a,b,c,d,t).mid;
+export function splitPathSegment(s,i,t=.5){
+  const seg=segment(s,i);
+  if(!seg||s.points.length>=MAX_PATH_POINTS||!Number.isFinite(t)||t<=EPS||t>=1-EPS)return s;
+  const points=s.points.slice(),{a,b,j,curved}=seg;
+  let mid;
+  if(curved){
+    // De Casteljau subdivision keeps the original silhouette and tangents.
+    const {l,r,li,ri,mid:m}=subdivide(a,control(a,'o'),control(b,'i'),b,t);
+    mid=ctrl(ctrl({...xy(m.x,m.y),linked:true},'i',xy(li.x,li.y)),'o',xy(ri.x,ri.y));
+    points[i]=ctrl(a,'o',xy(l.x,l.y));points[j]=ctrl(b,'i',xy(r.x,r.y));
+  }else{
+    // Newly inserted straight-line anchors still need two movable controls.
+    // Collinear, in-range controls keep both new segments exactly straight.
+    mid=between(a,b,t);
+    mid=ctrl(ctrl({...mid,linked:true},'i',between(mid,a,1/3)),'o',between(mid,b,1/3));
   }
   points.splice(i+1,0,mid);return {...s,points};
+}
+// Compare in screen proportions, not the square storage coordinate space.
+export function nearestPathSegment(s,x,y,aspect=1){
+  aspect=ratio(aspect);
+  const distance=p=>((p.x-x)*aspect)**2+(p.y-y)**2;
+  let best=null;
+  function candidate(i,t,point){
+    const d2=distance(point);
+    if(!best||d2<best.distance**2)best={index:i,t,point,distance:Math.sqrt(d2)};
+  }
+  for(let i=0;i<s.points.length;i++){
+    const seg=segment(s,i);if(!seg)continue;
+    const {a,b,curved}=seg;
+    if(!curved){
+      const dx=(b.x-a.x)*aspect,dy=b.y-a.y,den=dx*dx+dy*dy;
+      const t=den?clamp(((x-a.x)*aspect*dx+(y-a.y)*dy)/den,0,1):0;
+      candidate(i,t,lerp(a,b,t));continue;
+    }
+    const u=control(a,'o'),v=control(b,'i'),at=t=>cubic(a,u,v,b,t);
+    // A cubic can loop, so refine every sampled local minimum rather than
+    // assuming a single nearest point. Endpoints are candidates too.
+    const n=48,ds=Array.from({length:n+1},(_,j)=>distance(at(j/n)));
+    candidate(i,0,a);candidate(i,1,b);
+    for(let j=0;j<=n;j++)if(ds[j]<=(ds[j-1]??Infinity)&&ds[j]<=(ds[j+1]??Infinity)){
+      let lo=Math.max(0,j-1)/n,hi=Math.min(n,j+1)/n;
+      for(let k=0;k<23;k++){
+        const l=(2*lo+hi)/3,r=(lo+2*hi)/3;
+        if(distance(at(l))<=distance(at(r)))hi=r;else lo=l;
+      }
+      const t=(lo+hi)/2;candidate(i,t,at(t));
+    }
+  }
+  return best;
+}
+export function removePathPoint(s,index){
+  // A closed linear path needs three points to enclose a region; a curved
+  // loop can already be saved with two. Use the existing model's two-point
+  // floor for both so editing never silently opens a closed curve.
+  if(!Number.isInteger(index)||index<0||index>=s.points.length||s.points.length<=2)return s;
+  const points=s.points.slice(),n=points.length,p=points[index];
+  if(s.closed||(index>0&&index<n-1)){
+    const aIndex=(index+n-1)%n,bIndex=(index+1)%n,a=points[aIndex],b=points[bIndex];
+    const d=(u,v)=>Math.hypot(u.x-v.x,u.y-v.y),incoming=control(p,'i'),outgoing=control(p,'o');
+    const il=d(p,incoming),ol=d(p,outgoing),t=il/(il+ol);
+    if((has(a,'ox')||has(b,'ix'))&&t>.00001&&t<.99999){
+      // Undo an untouched subdivision without altering the silhouette, but
+      // never force a fit when the user has reshaped either child curve.
+      const l=control(a,'o'),r=control(b,'i'),u=lerp(a,l,1/t),v=lerp(b,r,1/(1-t));
+      const lu=xy(u.x,u.y),rv=xy(v.x,v.y),child=subdivide(a,lu,rv,b,t);
+      if(d(child.l,l)<.00004&&d(child.r,r)<.00004&&d(child.li,incoming)<.00004&&
+        d(child.ri,outgoing)<.00004&&d(child.mid,p)<.00004){
+        points[aIndex]=ctrl(a,'o',lu);points[bIndex]=ctrl(b,'i',rv);
+      }
+    }
+  }
+  points.splice(index,1);return {...s,points};
 }
 export function pathPreset(type,a,b){
   const x=Math.min(a.x,b.x),y=Math.min(a.y,b.y),w=Math.abs(a.x-b.x),h=Math.abs(a.y-b.y),cx=x+w/2,cy=y+h/2;

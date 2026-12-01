@@ -303,6 +303,7 @@ html:has(.gs-workspace[data-fullscreen]) {overflow:hidden}
 .gs-pen-controls[hidden] {display:none}
 .gs-pen-controls:not([hidden]) {display:flex;flex-wrap:wrap;gap:4px}
 .gs-path-edit {display:grid;gap:6px}
+.gs-canvas[data-path-placement],.gs-canvas[data-path-placement] :is(.graph-shape,[data-shape-handle]) {cursor:crosshair}
 .gs-workspace .gs-canvas:is([data-mode=path],[data-mode=ellipse],[data-mode=triangle]) {cursor:crosshair}
 .gs-shape-menu-items {max-height:min(50vh,360px);overflow-y:auto}
 
@@ -395,3 +396,7 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
 .gs-typography-kind {font-size:11px;opacity:.8}
 .gs-typography-actions {gap:4px;flex-wrap:wrap}
 .gs-typography-actions button {font-size:11px;padding:4px 6px}
+
+.gs-edge-curve-tools {display:flex;gap:.4rem;flex-wrap:wrap}
+.gs-edge-point {cursor:grab}
+.gs-edge-point:active {cursor:grabbing}

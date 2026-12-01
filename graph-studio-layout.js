@@ -1,4 +1,4 @@
-import {artboardDimensions} from './graph-height.js?v=135';
+import {artboardDimensions} from './graph-height.js?v=150';
 import {nodeGeometry,hasResponsiveNodeGeometry} from './graph-node-geometry.js?v=149';
 import {preferredForceShape} from './graph-force-shapes.js?v=111';
 

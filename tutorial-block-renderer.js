@@ -1,19 +1,19 @@
-import {appendTutorialGraphAction} from './tutorial-graph-studio.js?v=149';
+import {appendTutorialGraphAction} from './tutorial-graph-studio.js?v=150';
 import {imageDescription} from './graph-raster-image.js?v=139';
 import {renderConnectors,isVertexEndpoint,connectorVisible,describeConnector} from './graph-connectors.js?v=149';
 import {isDataShape,dataDescription} from './graph-data-shapes.js?v=147';
 import {enhanceGraphHtmlMath} from './graph-math-label.js?v=149';
 import {styleResponsiveReaderNode} from './graph-node-geometry.js?v=149';
-import {renderGraphArtboard} from './graph-artboard.js?v=149';
+import {renderGraphArtboard} from './graph-artboard.js?v=150';
 import {renderSegmentTree} from './tutorial-segment-tree.js?v=128';
-import {shapeElement} from './graph-shapes.js?v=149';
-import {edgeMode} from './graph-edge-routes.js?v=149';
+import {shapeElement} from './graph-shapes.js?v=150';
+import {edgeMode} from './graph-edge-routes.js?v=150';
 import {renderQuiz} from './tutorial-quiz.js?v=95';
 import {compactNativeLessonGrid} from './tutorial-native-grid.js?v=147';
 import {renderGridRows,prepareGridTable} from './tutorial-grid.js?v=145';
-import {positionGraphLabels,positionGraphArrows} from './tutorial-graph.js?v=149';
-import {safeLink,validateExtendedBlock} from './tutorial-blocks.js?v=149';
-import {tutorialImageUrl} from './tutorial-media.js?v=149';
+import {positionGraphLabels,positionGraphArrows} from './tutorial-graph.js?v=150';
+import {safeLink,validateExtendedBlock} from './tutorial-blocks.js?v=150';
+import {tutorialImageUrl} from './tutorial-media.js?v=150';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 export function appendInline(parent,content){
  for(const run of content||[]){let e=document.createTextNode(run.text);for(const mark of run.marks||[]){const tag={bold:'strong',italic:'em',underline:'u',strike:'s',code:'code'}[mark];if(tag){const wrap=node(tag);wrap.append(e);e=wrap;}}
@@ -75,7 +75,7 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
     const vertexIds=new Set(shown.flatMap(c=>[c.from,c.to]).filter(isVertexEndpoint));
     const connectorLayer=shown.length?document.createElementNS(svg.namespaceURI,'g'):null;
     positionGraphLabels(canvas,labels,()=>{
-      if(!b.shapesOnly)positionGraphArrows(canvas,arrows,b,labels);
+      if(!b.shapesOnly)positionGraphArrows(canvas,arrows,b,labels,fullDomain ? .8 : 1);
       if(!shapeLayer)return;
       const w=canvas.clientWidth,h=canvas.clientHeight,changed=w!==previousW||h!==previousH;
       const frame={x:w*.1,y:h*.1,w:w*.8,h:h*.8};

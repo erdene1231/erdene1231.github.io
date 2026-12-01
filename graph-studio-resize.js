@@ -1,6 +1,6 @@
 // Geometry-only object transforms. Strokes, arrowheads and type sizes remain
 // in their original px fields; SVG never applies a visual scale to the scene.
-import {angleBetweenPathHandles} from './graph-vector-path.js?v=137';
+import {angleBetweenPathHandles} from './graph-vector-path.js?v=150';
 
 const own=(o,key)=>Object.hasOwn(o,key);
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
@@ -74,7 +74,7 @@ export function resizeFromDelta(target,handle,dx,dy,lockAspect=false){
   }
   const unchanged=Math.abs(sx-1)<EPS&&Math.abs(sy-1)<EPS;
   const x=n=>sx===1?n:pct(ax+sx*(n-ax)),y=n=>sy===1?n:pct(ay+sy*(n-ay));
-  return {changed:!unchanged,shapes:shapes.map(([i,s])=>[i,unchanged?s:resizeShape(s,x,y,sx,sy,aspect,minHeight)]),
+  return {changed:!unchanged,scaleX:sx,scaleY:sy,shapes:shapes.map(([i,s])=>[i,unchanged?s:resizeShape(s,x,y,sx,sy,aspect,minHeight)]),
     nodes:nodes.map(n=>{
       const out={...n.node,x:x(n.x),y:y(n.y)};
       if(singleNode&&!unchanged){
