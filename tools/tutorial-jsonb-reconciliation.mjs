@@ -27,8 +27,8 @@ const rawPath=path=>path.map(String);
 export async function rawPublicSnapshotRows(db,raw,expectedSha256){
  if(!digestOk(expectedSha256)||sha(raw)!==expectedSha256)throw Error('Raw public response byte digest differs.');
  const value=rawString(raw);
- const {rows:[kind]}=await db.query('select jsonb_typeof($1::text::jsonb) as kind',[value]);
- if(kind.kind!=='array')throw Error('Expected a raw public catalog response array.');
+ const {rows:[kind]}=await db.query('select $1::text is json array with unique keys as valid',[value]);
+ if(!kind.valid)throw Error('Expected a raw public catalog response array with unique JSON keys.');
  const {rows}=await db.query(`select jsonb_typeof(e)='object' and (e-ARRAY['body','revision'])='{}'::jsonb
     and jsonb_typeof(e->'body')='object' and jsonb_typeof(e#>'{body,id}')='string'
     and jsonb_typeof(e->'revision')='number' as valid,
@@ -159,7 +159,19 @@ export async function createRawLessonReview({db,manifest,historicalSnapshot,fres
  validateCanonicalPublicReceipt(canonicalReceipt,freshSnapshot,{now});
  const history=(await rawPublicSnapshotRows(db,historicalSnapshot,manifest.snapshotSha256)).get(lessonId);
  const current=(await rawPublicSnapshotRows(db,freshSnapshot,canonicalReceipt.snapshotSha256)).get(lessonId);
- if(!history||history.revision!==old.revision)throw Error('Historical raw source revision differs: '+lessonId);
+ return reviewRawLessonFromVerifiedRows({db,manifest,manifestSha256,metadataReceipt,canonicalReceipt,lessonId,old,row,history,current});
+}
+
+// Internal proof step for a caller that has already validated receipts and
+// ingested both byte-pinned catalog responses. This is not authorization; the
+// caller must require fresh receipts and an explicit owner approval. Passing
+// rows avoids reparsing the entire public catalog once per reviewed lesson.
+export async function reviewRawLessonFromVerifiedRows({db,manifest,manifestSha256=recordedDualReaderPlanSha256,
+ metadataReceipt,canonicalReceipt,lessonId,old,row,history,current}){
+ if(!validId(lessonId)||old?.id!==lessonId||row?.id!==lessonId||history?.id!==lessonId||
+   history.revision!==old.revision||sha(history.bodyText)!==history.pgBodySha256||
+   current&&(current.id!==lessonId||sha(current.bodyText)!==current.pgBodySha256))
+  throw Error('Historical or current raw source anchor differs: '+lessonId);
  const oldBody=JSON.parse(history.bodyText);validateTutorial(oldBody);
  if(dualReaderHash(oldBody)!==old.beforeSha256||await pgBodyHash(db,oldBody)!==old.beforePgSha256)
   throw Error('Historical normalized manifest source anchor differs: '+lessonId);

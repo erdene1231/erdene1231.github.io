@@ -16,7 +16,8 @@ from threading import Thread
 from playwright.sync_api import expect,sync_playwright
 
 ROOT=Path(__file__).resolve().parents[2]
-OUT=ROOT/'audit/tutorial-native-table-publish'
+NEXT_BATCH=os.environ.get('NATIVE_TABLE_NEXT_BATCH_FIXTURE')=='1'
+OUT=ROOT/('audit/tutorial-lossless-rebind' if NEXT_BATCH else 'audit/tutorial-native-table-publish')
 def load(name):
     spec=importlib.util.spec_from_file_location(name,Path(__file__).with_name(name+'.py'))
     mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod);return mod
@@ -134,6 +135,8 @@ def runtime_fingerprints():
     files=['supabase/proposals/tutorial-native-table-projector.sql','supabase/proposals/tutorial-native-table-publish.sql',
            'tests/tutorial-native-table-publish-database.mjs','index.html','app.js','tutorials.js','tutorial-block-renderer.js',
            'tutorial-public-reader.js','groups.js','report-activity.js','tutorial-native-grid.js']
+    if NEXT_BATCH:files+=['tools/build-tutorial-native-table-publish.mjs','tools/tutorial-lossless-native-schema.mjs',
+      'tools/tutorial-jsonb-lossless-batch.mjs','tools/tutorial-jsonb-reconciliation.mjs']
     return {f:hashlib.sha256((ROOT/f).read_bytes()).hexdigest() for f in files}
 
 def exercise(browser,width):
@@ -145,6 +148,10 @@ def exercise(browser,width):
     try:
         info=bridge.info;lang='mn' if width>=700 else 'en';other='en' if lang=='mn' else 'mn';pages=[]
         result={'width':width,'sdkVersion':shared.SDK_VERSION,'measurements':{},'rawChecks':{}}
+        if NEXT_BATCH:
+            owner=info['ownerMigration'];assert owner['schemaProfile']=='native-table-publish' and owner['exactRawBody']
+            assert owner['revision']==info['revision'] and owner['overlays']==2 and owner['history']==1
+            result['ownerMigration']=owner
         for tag,base in zip(['old','current'],bases):
             ctx,page,error,wire=shared.mount(browser,base,bridge,width,lang);contexts.append(ctx);pages.append(page);errors.append(error);wires.append(wire)
             result['measurements'][tag+'Before']=scene(page,info['original'],lang,width,f'reader-{width}-{tag}-before-{lang}')
@@ -219,5 +226,5 @@ if __name__=='__main__':
         reports=[]
         for width in [1280,390]:
             reports.append(exercise(browser,width))
-            (OUT/'synthetic-native-reader-proof.json').write_text(json.dumps(reports,ensure_ascii=False,indent=2)+'\n')
+            (OUT/('synthetic-native-next-batch-reader-proof.json' if NEXT_BATCH else 'synthetic-native-reader-proof.json')).write_text(json.dumps(reports,ensure_ascii=False,indent=2)+'\n')
         browser.close()

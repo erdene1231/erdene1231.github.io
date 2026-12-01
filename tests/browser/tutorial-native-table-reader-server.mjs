@@ -2,7 +2,7 @@
 // dual public SQL. No network destination other than its localhost listener.
 import http from 'node:http';
 import assert from 'node:assert/strict';
-import {randomUUID} from 'node:crypto';
+import {randomUUID,createHash} from 'node:crypto';
 import {nativeTablePublishDatabase,fixtureActor} from '../tutorial-native-table-publish-database.mjs';
 import {dualSql} from '../tutorial-dual-reader-database.mjs';
 import {asSemanticTable} from '../../tutorial-graph-studio.js';
@@ -11,6 +11,8 @@ import {validateTutorial} from '../../tutorial-model.js';
 
 const id='synthetic-native-reader-lesson',control='synthetic-native-reader-control',unpublished='synthetic-native-reader-hidden';
 const revision=7,token=randomUUID(),headerKey='x-erdene-tutorial-reader';
+const nextBatchMode=process.env.NATIVE_TABLE_NEXT_BATCH_FIXTURE==='1';
+const sha=x=>createHash('sha256').update(x).digest('hex');
 const groupId='00000000-0000-0000-0000-000000000003',otherActor='00000000-0000-0000-0000-000000000098';
 const groupToken='synthetic-local-native-reader-fixture-only',groupDate='2026-10-31';
 const actor=headers=>headers.authorization==='Bearer '+groupToken?fixtureActor:null;
@@ -57,6 +59,34 @@ for(const [user,key,value] of [[fixtureActor,id,{viewedDays:[groupDate],complete
  [fixtureActor,control,{viewedDays:['2026-10-30']}],[otherActor,control,{viewedDays:[groupDate]}]]){
  await db.query("insert into public.learning_records(user_id,kind,key,value) values($1,'tutorial',$2,$3)",[user,key,value]);
 }
+// Next-batch regression starts with the exact installed native publication
+// schema, then applies the new profile's actual lossless owner compiler.
+// The older synthetic direct stage remains available as an archived fixture.
+let ownerMigration=null;
+if(nextBatchMode){
+ const {assertLocalNativeSchema,nativePublishPatchSha256}=await import('../../tools/tutorial-lossless-native-schema.mjs');
+ const {prepareLosslessLessonPlan}=await import('../../tools/tutorial-jsonb-reconciliation.mjs');
+ const {losslessLessonBatch,dualReaderHash}=await import('../../tools/tutorial-jsonb-lossless-batch.mjs');
+ const schemaReceipt=await assertLocalNativeSchema(db);
+ const before=(await db.query('select body::text body_text,revision from public.tutorial_catalog where id=$1',[id])).rows[0];
+ assert.equal(before.revision,revision);
+ const reviewed={id,revision,positions:positions.map(p=>({
+  path:p.path.map(k=>k==='0'||k==='1'?Number(k):k),before:p.source,after:p.native,
+  beforeSha256:dualReaderHash(p.source),afterSha256:dualReaderHash(p.native)}))};
+ const plan=await prepareLosslessLessonPlan(db,before.body_text,reviewed);
+ assert.deepEqual(JSON.parse(plan.beforeBodyText),original);assert.deepEqual(JSON.parse(plan.afterBodyText),canonical);
+ const sql=losslessLessonBatch(plan,'apply',{schemaProfile:'native-table-publish'});
+ await db.exec(sql);
+ const after=(await db.query('select body::text body_text,revision from public.tutorial_catalog where id=$1',[id])).rows[0];
+ assert.equal(after.body_text,plan.afterBodyText);assert.equal(after.revision,revision+1);
+ const history=(await db.query('select revision,actor_id,previous_body::text previous_body,new_body::text new_body from public.tutorial_changes where tutorial_id=$1',[id])).rows;
+ assert.deepEqual(history,[{revision:revision+1,actor_id:null,previous_body:plan.beforeBodyText,new_body:plan.afterBodyText}]);
+ const mappings=(await db.query('select count(*)::int count from study_private.tutorial_reader_legacy_blocks where tutorial_id=$1',[id])).rows[0].count;
+ assert.equal(mappings,positions.length);
+ ownerMigration={schemaProfile:'native-table-publish',schemaPatchSha256:nativePublishPatchSha256,schemaReceiptSha256:dualReaderHash(schemaReceipt),
+  applySha256:sha(sql),beforePgSha256:plan.beforePgSha256,afterPgSha256:plan.afterPgSha256,revision:after.revision,
+  overlays:mappings,history:history.length,exactRawBody:true};
+}else{
 // Simulate the exact prior published conversion under owner lock. Only the
 // two native semantic table paths are mapped; the graph remains ordinary.
 await db.exec('begin');
@@ -66,6 +96,7 @@ try{
  await db.query('insert into public.tutorial_changes(tutorial_id,actor_id,revision,previous_body,new_body) values($1,null,$2,$3,$4)',[id,revision+1,original,canonical]);
  await db.exec('commit');
 }catch(e){await db.exec('rollback');throw e;}
+ }
 let published=false,phase='mapped-before-edit',events=[],queue=Promise.resolve(),probeDraftRevision=null;
 const payload=async req=>{let text='';for await(const chunk of req)text+=chunk;return text?JSON.parse(text):{};};
 function send(res,value,status=200,headers={}){const text=JSON.stringify(value);res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Content-Length':Buffer.byteLength(text),'Access-Control-Allow-Origin':'*','Access-Control-Expose-Headers':'Cache-Control,Vary,X-Erdene-Tutorial-Reader-Mode',...headers});res.end(text);}
@@ -187,6 +218,6 @@ async function handle(req,res){
 }
 const server=http.createServer((req,res)=>{const run=queue.then(()=>handle(req,res));queue=run.catch(()=>{});run.catch(e=>{console.error(e);if(!res.headersSent)send(res,{message:e.message,code:e.code||'FIXTURE_ERROR'},500);else res.end();});});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-console.log(JSON.stringify({url:'http://127.0.0.1:'+server.address().port,token,id,control,unpublished,revision:revision+1,original,canonical,editedNative,editedLegacy,group:{actor:fixtureActor,otherActor,id:groupId,token:groupToken,date:groupDate,report:groupReport}}));
+console.log(JSON.stringify({url:'http://127.0.0.1:'+server.address().port,token,id,control,unpublished,revision:revision+1,original,canonical,editedNative,editedLegacy,...(ownerMigration?{ownerMigration}:{}),group:{actor:fixtureActor,otherActor,id:groupId,token:groupToken,date:groupDate,report:groupReport}}));
 const stop=async()=>{server.close();await queue;await db.close();process.exit(0);};
 process.on('SIGTERM',()=>void stop());process.on('SIGINT',()=>void stop());

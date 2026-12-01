@@ -3,6 +3,7 @@
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {needsGraphWriter} from '../graph-write-protocol.js';
+import {nativeSchemaExactPredicate,nativePublishPatchSha256,nativeSchemaProfile as nativeTablePublishProfile} from './tutorial-lossless-native-schema.mjs';
 import {planGraphHeight} from '../graph-height.js';
 import {classifyVisualConversion,protectedIds} from './tutorial-visual-batch.mjs';
 
@@ -108,10 +109,17 @@ function approvedPgValue(text,hash,expected,label){
 
 // The rollout CLI validates real receipts, then binds that authorization to
 // the exact plan and direction. Synthetic fixtures stay in their local DB.
-export function losslessLessonBatch(plan,direction,{authorization}={}){
+export {nativeTablePublishProfile};
+const historicalProfile='dual-reader-v154';
+export function losslessLessonBatch(plan,direction,{authorization,schemaProfile=historicalProfile}={}){
+ if(schemaProfile!==historicalProfile&&schemaProfile!==nativeTablePublishProfile)throw Error('Unknown lossless schema profile.');
+ const native=schemaProfile===nativeTablePublishProfile;
  if(!['apply','rollback'].includes(direction))throw Error('Choose apply or rollback.');
  const ops=validateBatchPlan(plan);
- if(!plan.id.startsWith('synthetic-')&&(!authorization||authorization.mode!=='owner-raw-pg-rollout'||
+ if(native&&ops.some(op=>op.kind!=='semantic-table'))throw Error('Native publication batches require only semantic tables.');
+ if(!plan.id.startsWith('synthetic-')&&(!authorization||authorization.mode!==(native?'owner-raw-pg-native-publish':'owner-raw-pg-rollout')||
+  (native&&(authorization.schemaProfile!==schemaProfile||authorization.schemaPatchSha256!==nativePublishPatchSha256||
+    !hashValid(authorization.schemaReceiptSha256)))||
   authorization.lessonId!==plan.id||authorization.revision!==plan.revision||authorization.direction!==direction||
   authorization.beforePgSha256!==plan.beforePgSha256||authorization.afterPgSha256!==plan.afterPgSha256||
   authorization.planSha256!==dualReaderHash(plan)||
@@ -138,10 +146,10 @@ export function losslessLessonBatch(plan,direction,{authorization}={}){
    ',"sourceHash":'+JSON.stringify(p.sourcePgSha256)+',"canonicalHash":'+JSON.stringify(p.canonicalPgSha256)+'}';
  });
  if(!isDeepStrictEqual(projected,after))throw Error('Reviewed target outside selected positions differs.');
- return guardedTransaction(plan,direction,ops.length,'['+fragments.join(',')+']',true);
+ return guardedTransaction(plan,direction,ops.length,'['+fragments.join(',')+']',true,native);
 }
 
-function guardedTransaction(plan,direction,count,raw,exact){
+function guardedTransaction(plan,direction,count,raw,exact,native=false){
  const undo=direction==='rollback';
  // PostgreSQL compares JSONB numbers by value. The raw mode also compares
  // their textual representations, including stored trailing zeroes.
@@ -149,6 +157,22 @@ function guardedTransaction(plan,direction,count,raw,exact){
  if(raw.includes('$dual_ops$')||raw.includes('$dual_batch$'))throw Error('Unsupported SQL literal delimiter in document.');
  const previous=undo?plan.afterPgSha256:plan.beforePgSha256,next=undo?plan.beforePgSha256:plan.afterPgSha256;
  const revision=plan.revision+(undo?1:0),sourceRev=plan.revision;
+ // The native predicate is built from the reviewed release's afterFingerprints()
+ // and the exact catalog authority. An old or partially installed schema must
+ // fail here, before the statement examines or modifies lesson rows.
+ const schemaGuard=native?` if (${nativeSchemaExactPredicate()}) is not true then
+  raise exception 'Reviewed native-table publication schema required.';
+ end if;`:` for expected in select * from (values
+  ${fingerprintValues()}
+ ) x(signature,definition_md5,acl,volatility,definer) loop
+  f:=pg_catalog.to_regprocedure(expected.signature);
+  if f is null or not exists(select 1 from pg_catalog.pg_proc p where p.oid=f
+      and p.proowner::regrole::text='postgres' and p.proacl::text=expected.acl
+      and p.provolatile::text=expected.volatility and p.prosecdef=expected.definer
+      and p.proconfig=array['search_path=""'])
+     or pg_catalog.md5(pg_catalog.pg_get_functiondef(f)) is distinct from expected.definition_md5
+  then raise exception 'Reviewed v154 reader/gate fingerprint required: %',expected.signature;end if;
+ end loop;`;
  return `-- REVIEW ONLY, owner execution separately authorized: dual-reader ${direction} · ${plan.id} · ${count} exact position(s)
 begin;
 set local lock_timeout='5s';
@@ -188,17 +212,7 @@ begin
    or exists(select 1 from pg_catalog.pg_trigger t where t.tgfoid=checker
       and (t.tgrelid<>catalog or t.tgname<>'tutorial_publication_check'))
  then raise exception 'Reviewed v154 publication trigger required.';end if;
- for expected in select * from (values
-  ${fingerprintValues()}
- ) x(signature,definition_md5,acl,volatility,definer) loop
-  f:=pg_catalog.to_regprocedure(expected.signature);
-  if f is null or not exists(select 1 from pg_catalog.pg_proc p where p.oid=f
-      and p.proowner::regrole::text='postgres' and p.proacl::text=expected.acl
-      and p.provolatile::text=expected.volatility and p.prosecdef=expected.definer
-      and p.proconfig=array['search_path=""'])
-     or pg_catalog.md5(pg_catalog.pg_get_functiondef(f)) is distinct from expected.definition_md5
-  then raise exception 'Reviewed v154 reader/gate fingerprint required: %',expected.signature;end if;
- end loop;
+${schemaGuard}
  select * into strict prior from public.tutorial_catalog where id=slug for update;
  if not prior.published or prior.revision<>${revision} or
     pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to(prior.body::text,'UTF8')),'hex')<>'${previous}' then
@@ -214,7 +228,11 @@ begin
  target:=prior.body;
  for op in select value from pg_catalog.jsonb_array_elements(ops) loop
   block_path:=array(select pg_catalog.jsonb_array_elements_text(op->'path'));
-  ${exact?`if pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to((op->'source')::text,'UTF8')),'hex') is distinct from op->>'sourceHash'
+  ${native?`if op->>'kind' is distinct from 'semantic-table' or
+    study_private.project_tutorial_native_semantic_table(op->'canonical')::text is distinct from (op->'source')::text then
+   raise exception 'Exact native-table inverse required at %',block_path;
+  end if;
+  `:''}${exact?`if pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to((op->'source')::text,'UTF8')),'hex') is distinct from op->>'sourceHash'
     or pg_catalog.encode(pg_catalog.sha256(pg_catalog.convert_to((op->'canonical')::text,'UTF8')),'hex') is distinct from op->>'canonicalHash'
    then raise exception 'Raw PostgreSQL block digest differs at %',block_path;end if;
   `:''}if ${comparable('target#>block_path')} is distinct from ${comparable("op->'"+(undo?'canonical':'source')+"'")}
