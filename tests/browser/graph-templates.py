@@ -24,6 +24,11 @@ window.fixtureRows=[original];window.templateWrites=[];
 export function createClient(){return {
  auth:{onAuthStateChange:()=>{},getSession:async()=>({data:{session:{user:{id:'owner-A'}}}})},
  rpc:async(name,args={})=>{
+  if(name==='get_my_studio_graph'&&args?.p_id===null)return {data:{graphWriterProtocol:152}};
+  if(name==='save_my_studio_graph'){
+   if(args.p_document?.__erdeneGraphWriter!==152)throw Error('Fixture received unmarked graph write');
+   args={...args,p_document:{...args.p_document}};delete args.p_document.__erdeneGraphWriter;
+  }
   if(name==='list_my_studio_graphs')return {data:fixtureRows.map(({id,name})=>({id,name}))};
   if(name==='get_my_studio_graph')return {data:fixtureRows.find(r=>r.id===args.p_id)};
   if(name==='save_my_studio_graph'){
@@ -60,7 +65,7 @@ def tests(page,base):
         trigger.click()
     expect(page.locator('#gs-library')).to_be_hidden()
     initial=export(page)
-    initial_storage=page.evaluate("localStorage.getItem('erdene.graph-studio.v1')")
+    initial_storage=page.evaluate("localStorage.getItem('erdene.graph-studio.v2')")
     open_templates()
     expect(chooser).to_be_visible()
     expect(select).to_be_focused()
@@ -73,7 +78,7 @@ def tests(page,base):
     page.once('dialog',lambda dialog:dialog.dismiss())
     apply.click()
     expect(chooser).to_be_visible()
-    assert page.evaluate("localStorage.getItem('erdene.graph-studio.v1')")==initial_storage
+    assert page.evaluate("localStorage.getItem('erdene.graph-studio.v2')")==initial_storage
     page.once('dialog',lambda dialog:dialog.accept())
     apply.click()
     expect(chooser).to_be_hidden()
@@ -129,7 +134,7 @@ def tests(page,base):
     expect(cells).to_have_count(25)
     expect(page.locator('#gs-save-graph')).to_be_hidden()
     assert page.evaluate('templateWrites.length')==0
-    assert page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v1'))")==edited
+    assert page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v2'))")==edited
     page.locator('#gs-graph-name').fill('Independent textbook example')
     page.locator('#gs-save-new-graph').click()
     page.wait_for_function("templateWrites.length===1 && fixtureRows.length===2")

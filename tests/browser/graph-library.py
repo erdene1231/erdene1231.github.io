@@ -31,6 +31,12 @@ export function createClient(){return {
  auth:{getSession:async()=>({data:{session:{user}}}),onAuthStateChange:fn=>listen=fn},
  from(){return {select:()=>({eq:()=>Object.assign(Promise.resolve({data:[]}),{maybeSingle:async()=>({data:null})})})};},
  async rpc(name,args={}){
+   if(name==='get_my_studio_graph'&&args.p_id===null)return {data:{graphWriterProtocol:152}};
+   if(['save_my_studio_graph','admin_save_tutorial_draft'].includes(name)){
+    const field=name==='save_my_studio_graph'?'p_document':'p_body';
+    if(args[field]?.__erdeneGraphWriter!==152)throw Error('Fixture received unmarked whole-document write: '+name);
+    args={...args,[field]:{...args[field]}};delete args[field].__erdeneGraphWriter;
+   }
    const current={body:window.lesson,revision:1,published:true};
    if(name==='is_admin')return {data:!!user};
    if(name==='get_catalog')return {data:{problems:[],knownIds:[]}};
@@ -210,7 +216,7 @@ def run():
         add=edit.locator('[data-insert-graph]')
         add.click()
         picker=edit.locator('dialog.graph-library-picker')
-        expect(picker.locator('select option')).to_have_text('Зассан нэр')
+        expect(picker.locator('option[data-saved-graph-name]')).to_have_text('Зассан нэр')
         picker.get_by_role('button',name='Хичээлд хуулж оруулах').click()
         expect(picker).to_have_count(0)
         edit.locator('#tutorial-admin-save').click()
@@ -318,7 +324,7 @@ def run():
         graph.locator('#gs-open-graph').click()
         graph.wait_for_function('typeof finishOpen==="function"')
         graph.evaluate("""() => {
-         localStorage.removeItem('erdene.graph-studio.v1');
+         localStorage.removeItem('erdene.graph-studio.v2');
          fixtureAuth('user-B');
         }""")
         expect(graph.locator('#gs-account-status')).to_contain_text('Таны санд граф алга')

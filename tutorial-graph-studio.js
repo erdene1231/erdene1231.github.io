@@ -1,9 +1,9 @@
-import {isGraphDiagram,splitGraphForLibrary} from './graph-format.js?v=151';
+import {isGraphDiagram,splitGraphForLibrary} from './graph-format.js?v=153';
 import {graphMathRuns} from './graph-math-label.js?v=149';
 import {validDataShape,validTable} from './graph-data-shapes.js?v=147';
 import {validateGridDocument,validateGridPresentation} from './tutorial-grid.js?v=145';
 import {markNativeLessonGrid,semanticCellCompatible} from './tutorial-native-grid.js?v=151';
-import {graphPopupFallback} from './graph-local-workspace.js?v=140';
+import {graphPopupFallback} from './graph-local-workspace.js?v=153';
 
 const text={
  mn:{button:'Graph Studio-д харах',title:'Тусдаа табд засварлах хуулбар нээнэ. Хичээлийн эх зураг өөрчлөгдөхгүй.',

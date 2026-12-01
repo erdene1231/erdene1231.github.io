@@ -52,7 +52,7 @@ def main():
                 modal=page.locator('dialog.gs-graph-insert-dialog')
                 expect(modal).to_be_visible()
                 return modal
-            def local():return page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v1'))")
+            def local():return page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v2'))")
             def upload(doc):
                 page.locator('#gs-file').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':json.dumps(doc).encode()})
             def button(name):return page.get_by_role('button',name=name,exact=True)

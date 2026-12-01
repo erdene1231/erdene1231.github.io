@@ -1,3 +1,4 @@
+import {writerFixture} from './graph-writer-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {deleteGraph,graphFileName,renameGraph,saveGraph} from '../graph-library.js';
@@ -24,11 +25,11 @@ test('delete RPC does not accept an unconfirmed result or suppress server errors
 
 test('an old directed diagram saves in the same explicit format as tutorial graphs',async()=>{
  const calls=[];
- const client={rpc:async(name,args)=>{calls.push(args);return {data:{id,name:args.p_name,revision:1,document:args.p_document}};}};
+ const client={rpc:writerFixture(async(name,args)=>{calls.push(args);return {data:{id,name:args.p_name,revision:1,document:args.p_document}};})};
  const document={type:'diagram',kind:'graph',key:'lesson-only',directed:true,
   nodes:[{id:'x',label:'X',x:0,y:100},{id:'y',label:'Y',x:100,y:0}],
   edges:[['x','y'],['y','x']],edgeStyles:[{label:'5'},{direction:'both',color:'#123456'}]};
- const result=await saveGraph(client,{name:'Compatible',document});
+ const result=await saveGraph(client,{graphWriterProtocol:152,name:'Compatible',document});
  assert.deepEqual(result.document.edgeStyles,[{label:'5',direction:'forward'},{direction:'both',color:'#123456'}]);
  assert.deepEqual(result.document.nodes,document.nodes);
  assert.equal(document.directed,true);
@@ -49,8 +50,8 @@ test('metadata-only rename targets the exact graph revision, not a serialized ca
   await assert.rejects(renameGraph({rpc:async()=>({data:{...result,...patch}})},{id,name:'Шинэ',revision:2}),/баталгаажуулж чадсангүй/);
 });
 test('both save & rename report account name collisions; unrelated unique errors are not mislabeled',async()=>{
- const client={rpc:async()=>({error:{code:'23505',message:'GRAPH_NAME_TAKEN'}})};
- for(const fn of [saveGraph,renameGraph])await assert.rejects(fn(client,{id,document:doc,name:'Тест',revision:3}),e=>e.code==='GRAPH_NAME_TAKEN'&&e.message.includes('өөр нэр'));
+ const client={rpc:writerFixture(async()=>({error:{code:'23505',message:'GRAPH_NAME_TAKEN'}}))};
+ for(const fn of [saveGraph,renameGraph])await assert.rejects(fn(client,{id,document:doc,name:'Тест',revision:3,graphWriterProtocol:152}),e=>e.code==='GRAPH_NAME_TAKEN'&&e.message.includes('өөр нэр'));
  await assert.rejects(renameGraph({rpc:async()=>({error:{code:'23505',message:'other constraint'}})},{id,name:'ok',revision:2}),/other constraint/);
 });
 test('downloads keep the saved title without invalid paths or an oversized basename',()=>{

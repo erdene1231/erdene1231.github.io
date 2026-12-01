@@ -1,3 +1,4 @@
+import {writeGraphPayload} from './graph-write-protocol.js?v=153';
 // Private draft transport. A revision conflict never overwrites the remote draft.
 export function createDraftSession(ctx){
  let current=null,version=0,saved=0,generation=0,pending=null,timer,paused=false,lastSaved=null,conflicted=false,saveAttempted=false;
@@ -59,12 +60,12 @@ export function createDraftSession(ctx){
    // One promise drains all edits, so callers can safely navigate/publish after await.
    while(turn===generation&&!paused&&current&&saved!==version&&ctx.user()?.id===current.actor){
     const batch=structuredClone(current),sent=version;
-    const {data,error}=await ctx.client().rpc('admin_save_tutorial_draft',{p_id:batch.id,p_body:batch.body,p_base_revision:batch.baseRevision,p_draft_revision:batch.draftRevision,p_actor:batch.actor});
+    const {data,error}=await writeGraphPayload(ctx.client(),'admin_save_tutorial_draft',{p_id:batch.id,p_body:batch.body,p_base_revision:batch.baseRevision,p_draft_revision:batch.draftRevision,p_actor:batch.actor},{graphWriterProtocol:ctx.graphWriterProtocol,current:()=>turn===generation&&ctx.user()?.id===batch.actor});
     if(error)throw error;if(turn!==generation||ctx.user()?.id!==batch.actor)return;
     if(!Number.isInteger(data?.revision)||data.revision<=batch.draftRevision)throw Error('Invalid draft save response.');
     current.draftRevision=data.revision;saved=sent;lastSaved=structuredClone(batch.body);conflicted=false;if(saved===version)saveAttempted=false;persist();report(saved===version?'Ноорог хадгалагдлаа.':'Шинэ засварыг хадгалж байна…');
    }
-  }catch(e){if(turn===generation){conflicted=/REVISION_CONFLICT/.test(e.message);persist(true);report(conflicted?'Ноорог өөр tab-д шинэчлэгдсэн. JSON backup татаад хувилбаруудаа харьцуулна уу.':/TUTORIAL_DELETED_REFERENCE/.test(e.message)?'Үүрд устгасан хичээл рүү холбоос байна. Холбоосоо засаад хадгална уу.':/TUTORIAL_DELETED/.test(e.message)?'Энэ хичээл үүрд устгагдсан. Засвараа JSON backup татаад шинэ ID-тай хичээл үүсгэнэ үү.':'Онлайн хадгалалт амжилтгүй. Local ноорог хадгалагдсан; дахин оролдоно уу.');ctx.error?.(e);}}
+  }catch(e){if(turn===generation){conflicted=/REVISION_CONFLICT/.test(e.message);persist(true);report(e.code==='GRAPH_WRITER_COMPATIBILITY'?e.message:conflicted?'Ноорог өөр tab-д шинэчлэгдсэн. JSON backup татаад хувилбаруудаа харьцуулна уу.':/TUTORIAL_DELETED_REFERENCE/.test(e.message)?'Үүрд устгасан хичээл рүү холбоос байна. Холбоосоо засаад хадгална уу.':/TUTORIAL_DELETED/.test(e.message)?'Энэ хичээл үүрд устгагдсан. Засвараа JSON backup татаад шинэ ID-тай хичээл үүсгэнэ үү.':'Онлайн хадгалалт амжилтгүй. Local ноорог хадгалагдсан; дахин оролдоно уу.');ctx.error?.(e);if(e.code==='GRAPH_WRITER_COMPATIBILITY')return e;}}
   finally{if(turn===generation)pending=null;}})();
   pending=run;ctx.stateChanged?.();return run;
  }

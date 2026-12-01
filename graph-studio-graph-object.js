@@ -1,4 +1,4 @@
-import {createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=140';
+import {createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=153';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=151';
 import {renderGraphArtboard} from './graph-artboard.js?v=151';
 

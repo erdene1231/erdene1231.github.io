@@ -53,6 +53,10 @@ import {createClient as library} from '__LIBRARY__';
 export function createClient(){
   const client=library(), rpc=client.rpc.bind(client);
   client.rpc=async (name,args={})=>{
+    if(['admin_save_tutorial_draft','admin_publish_tutorial_draft'].includes(name)){
+      if(args.p_body?.__erdeneGraphWriter!==152)throw Error('Fixture received unmarked tutorial write: '+name);
+      args={...args,p_body:{...args.p_body}};delete args.p_body.__erdeneGraphWriter;
+    }
     if(name==='admin_save_tutorial_draft'){
       const draft={body:args.p_body, base_revision:args.p_base_revision,
         revision:args.p_draft_revision+1};

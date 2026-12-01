@@ -70,7 +70,7 @@ def exercise(browser, base, native, width, lang):
     for index in (0, 1):
         child = workspace_popup(page, actions.nth(index))
         child.on('pageerror', lambda error: errors.append(str(error)))
-        key = 'erdene.graph-studio.v1.workspace.' + parse_qs(urlparse(child.url).query)['workspace'][0]
+        key = 'erdene.graph-studio.v2.workspace.' + parse_qs(urlparse(child.url).query)['workspace'][0]
         current = lambda: child.evaluate('k=>JSON.parse(localStorage[k])', key)
         assert current() == {k: v for k, v in native.items() if k not in ['key', 'lessonGrid']}
         scene = child.locator('.gs-canvas [data-shape-type=table]')

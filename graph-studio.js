@@ -3,14 +3,14 @@ import {mountToolOptions} from './graph-studio-tool-options.js?v=151';
 import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=151';
 import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=141';
 import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay} from './graph-studio-resize.js?v=151';
-import {splitGraphForLibrary} from './graph-format.js?v=151';
+import {splitGraphForLibrary} from './graph-format.js?v=153';
 import {fitImageBox,prepareRasterImage,imageBudget,imageErrors,MAX_IMAGE_SRC,MAX_IMAGE_TOTAL,MAX_IMAGES} from './graph-raster-image.js?v=139';
 import {artboardDimensions,canvasGeometrySpan,defaultCanvasBoard,defaultCanvasVertex,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,rebaseGraphHeight} from './graph-height.js?v=151';
-import {mountInsertGallery} from './graph-studio-insert.js?v=151';
+import {mountInsertGallery} from './graph-studio-insert.js?v=153';
 import {placeInsertScene} from './graph-insert-presets.js?v=151';
 import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers,selectableLayerMembers} from './graph-studio-selection.js?v=151';
-import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=151';
-import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=151';
+import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=153';
+import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=153';
 import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=151';
 import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=149';
 import {dataModes,dataHelp,dataTypographyTargets} from './graph-studio-data.js?v=151';
@@ -23,7 +23,7 @@ import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=151';
 import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=151';
 import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=151';
 import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=151';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=151';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=153';
 import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=151';
 import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=151';
 
@@ -2078,7 +2078,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
 export function openTutorialGraph(block, apply, opener, {onChange,restoreFocus=true}={}) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=151',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=153',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
   const dialog=tag('dialog','gs-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
   const head=tag('header','gs-heading'),title=tag('div');

@@ -1,9 +1,10 @@
-import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=151';
-import {graphWorkspaceScope,createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=140';
+import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=153';
+import {graphWorkspaceScope,readGraphDraft,writeGraphDraft,draftRecovery,createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=153';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=153';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=151';
 import {defaultCanvasBoard,defaultCanvasVertex} from './graph-height.js?v=151';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=151';
-import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=151';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=153';
+import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=153';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=151';
 import {shapeElement} from './graph-shapes.js?v=151';
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
@@ -69,10 +70,71 @@ const msg=s=>{status.textContent=s;};
 const comparableName=text=>text.trim().normalize('NFC').toLocaleLowerCase('mn');
 let studio,client,actor=null,epoch=0,version=0,job=null,listTurn=0,listing=false;
 let mode='local',record=null,savedVersion=0;
+let localState={kind:'empty'},localUnsaved=false;
 const dirty=()=>mode==='account'&&(!record||version!==savedVersion||name.value.trim()!==record.name);
-const mayLeave=()=>{studio?.finishMotion();return !dirty()||window.confirm(translateUI('Энэ графын хадгалаагүй өөрчлөлтийг орхих уу?',document.body));};
+const unsaved=()=>dirty()||(mode==='local'&&localUnsaved);
+const mayLeave=()=>{studio?.finishMotion();return !unsaved()||window.confirm(translateUI('Энэ графын хадгалаагүй өөрчлөлтийг орхих уу?',document.body));};
 const blankWorkspace=()=>({type:'diagram',kind:'graph',artboard:defaultCanvasBoard(),nodes:[{id:'1',label:'1',x:50,y:50,...defaultCanvasVertex()}],edges:[]});
 function draftNote(state,text){if(storage.dataset.state!==state)storage.dataset.state=state;if(storage.textContent!==text)storage.textContent=text;}
+// A cached older HTML shell can fetch a fresh module from static hosting.
+// In that mixed-cache case construct only the missing recovery controls;
+// the current writer must still open its v2 namespace without an exception.
+function ensureDraftRecovery(){
+ const existing=$('gs-draft-recovery');if(existing)return existing;
+ const panel=document.createElement('section');
+ panel.id='gs-draft-recovery';panel.className='gs-draft-recovery';panel.hidden=true;panel.setAttribute('aria-label','Ноорог сэргээх');
+ const note=document.createElement('p');note.id='gs-draft-recovery-note';
+ const actions=document.createElement('div');actions.className='gs-io';
+ for(const [id,label] of [
+  ['gs-recover-legacy','Хуучин ноорог (JSON) татах'],
+  ['gs-recover-current','Хадгалсан ноорог (JSON) татах'],
+  ['gs-recovery-copy','Энэ графыг тусдаа самбарт хадгалах'],
+  ['gs-recovery-reload','Хадгалсан нооргийг дахин нээх']]){
+  const control=document.createElement('button');
+  control.id=id;control.type='button';control.hidden=true;control.textContent=label;actions.append(control);
+ }
+ panel.append(note,actions);storage.after(panel);return panel;
+}
+const recovery=ensureDraftRecovery(),recoverNote=$('gs-draft-recovery-note');
+const recoverLegacy=$('gs-recover-legacy'),recoverCurrent=$('gs-recover-current'),recoverCopy=$('gs-recovery-copy'),recoverReload=$('gs-recovery-reload');
+const recoveryPopup=graphPopupFallback();recovery.append(recoveryPopup.element);
+function refreshDraftRecovery(){
+ const copies=mode==='local'?draftRecovery(workspace):{};
+ const needsRecovery=mode==='local'&&(localState.expected===undefined||localUnsaved||localState.kind==='copy-pending');
+ recoverLegacy.hidden=!(typeof copies.legacy==='string'&&copies.legacy!==copies.current);
+ recoverCurrent.hidden=!(needsRecovery&&typeof copies.current==='string');
+ recoverCopy.hidden=!needsRecovery;
+ recoverReload.hidden=!(needsRecovery&&localState.kind!=='current-invalid'&&
+  (typeof copies.current==='string'||localState.kind==='copy-pending'||localState.kind==='storage-error'));
+ recovery.hidden=recoverLegacy.hidden&&recoverCurrent.hidden&&recoverCopy.hidden&&recoverReload.hidden;
+ if(!recovery.hidden)recoverNote.textContent=needsRecovery?
+  'Энэ засварыг одоогийн ноорогт автоматаар хадгалах боломжгүй. JSON татах эсвэл тусдаа самбарт хадгалж болно. Хуучин ноорог хэвээр байна.':
+  'Өмнөх хувилбарын ноорог тусдаа хадгалагдсан. Хүсвэл JSON татаж, Файл цэсээр оруулна уу.';
+}
+function downloadRaw(key,filename){
+ try{
+  if(!key)throw Error();
+  const raw=localStorage.getItem(key);if(raw===null)throw Error();
+  const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=filename;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }catch{studio.message('Хадгалсан ноорогт хандаж чадсангүй.');}
+}
+recoverLegacy.onclick=()=>downloadRaw(workspace.legacyKey,'graph-studio-legacy-draft.json');
+recoverCurrent.onclick=()=>downloadRaw(workspace.key,'graph-studio-saved-draft.json');
+recoverCopy.onclick=()=>{try{recoveryPopup.launch(studio.value());}catch(e){studio.message(e.message);}};
+recoverReload.onclick=()=>{if(mayLeave())openLocal();};
+window.addEventListener('storage',event=>{
+ if(mode!=='local')return;
+ if(event.key===workspace.key||event.key===null){
+  // Read the actual current value, not a stale queued storage-event value.
+  if(localState.expected!==undefined&&draftRecovery(workspace).current!==localState.expected){
+   localState={kind:'conflict'};
+   draftNote('pending','Энэ нооргийг өөр цонхонд өөрчилсөн байна. Одоогийн засварыг давхар бичихгүй.');
+  }
+ }
+ if(event.key===workspace.key||event.key===workspace.legacyKey||event.key===null)refreshDraftRecovery();
+});
 function updateStorage(){
  if(mode==='account'){
   if(!record)draftNote('pending','Энэ графыг нэр өгч санд хадгалаарай. Хөтчийн ноорог өөрчлөгдөхгүй.');
@@ -94,10 +156,23 @@ function updateControls(){
 function localSave(){
  try{
   if(!workspace.key)throw Error();
-  localStorage.setItem(workspace.key,JSON.stringify(studio.value({finishMotion:false})));
-  draftNote('saved',workspace.separate?'Тусдаа самбарын ноорог энэ хөтөч дээр хадгалагдлаа.':'Ноорог энэ хөтөч дээр хадгалагдлаа.');
+  const raw=JSON.stringify(studio.value({finishMotion:false}));
+  const result=writeGraphDraft(workspace,localState.expected,raw);
+  if(result.kind==='saved'){
+   localState=result;localUnsaved=false;
+   draftNote('saved',workspace.separate?'Тусдаа самбарын ноорог энэ хөтөч дээр хадгалагдлаа.':'Ноорог энэ хөтөч дээр хадгалагдлаа.');
+  }else{
+   localUnsaved=true;
+   if(result.kind==='conflict')localState={kind:'conflict'};
+   draftNote('pending',result.kind==='blocked'||result.kind==='conflict'?
+    'Энэ ноорог хамгаалагдсан тул засварыг давхар бичсэнгүй. JSON татах эсвэл тусдаа самбарт хадгална уу.':
+    'Энэ өөрчлөлт хадгалагдаагүй. Оройн текст хоосон эсэх, хөтчийн хадгалах эрхийг шалгана уу.');
+  }
+ }catch{
+  localUnsaved=true;
+  draftNote('pending','Энэ өөрчлөлт хадгалагдаагүй. Оройн текст хоосон эсэх, хөтчийн хадгалах эрхийг шалгана уу.');
  }
- catch{draftNote('pending','Энэ өөрчлөлт хадгалагдаагүй. Оройн текст хоосон эсэх, хөтчийн хадгалах эрхийг шалгана уу.');}
+ refreshDraftRecovery();
 }
 const insertLibrary={
  available:()=>!!actor&&!!client&&!job,
@@ -117,20 +192,29 @@ function mount(doc){
  studio?.destroy();studio=next;version=0;savedVersion=0;
 }
 function openLocal(){
- try{
-  if(!workspace.key)throw Error();
-  const raw=localStorage.getItem(workspace.key);
-  mount(raw?JSON.parse(raw):workspace.separate?blankWorkspace():sampleGraph());
-  draftNote('local',workspace.separate?(raw?'Энэ тусдаа самбарын ноорог зөвхөн энэ хөтөч дээр хадгалагдана.':'Энэ тусдаа самбарын ноорог олдсонгүй. Хоосон самбар нээлээ.'):
-   'Энэ хөтөч дээр нооргийг автоматаар хадгална.');
- }catch{
-  mount(workspace.separate?blankWorkspace():sampleGraph());
-  draftNote('pending',workspace.separate?'Тусдаа самбарын холбоос эсвэл нооргийг уншиж чадсангүй. Үндсэн самбар өөрчлөгдөөгүй.':'Хадгалсан нооргийг уншиж чадсангүй. Жишээ граф нээлээ.');
+ const fallback=()=>workspace.separate?blankWorkspace():sampleGraph();
+ recoveryPopup.clear();localUnsaved=false;
+ localState=readGraphDraft(workspace,doc=>doc?.type==='diagram'&&['graph','tree'].includes(doc.kind)&&validateExtendedBlock(doc));
+ try{mount(localState.document??fallback());}
+ catch{
+  localState={kind:'current-invalid'};mount(fallback());
  }
- mode='local';record=null;name.value='';name.removeAttribute('aria-invalid');updateControls();
+ const notices={
+  current:workspace.separate?'Энэ тусдаа самбарын ноорог зөвхөн энэ хөтөч дээр хадгалагдана.':'Энэ хөтөч дээр нооргийг автоматаар хадгална.',
+  empty:workspace.separate?'Энэ тусдаа самбарын ноорог олдсонгүй. Хоосон самбар нээлээ.':'Энэ хөтөч дээр нооргийг автоматаар хадгална.',
+  copied:'Өмнөх нооргийг шинэ хувилбарт тусад нь хууллаа. Эх ноорог өөрчлөгдөөгүй.',
+  'copy-pending':'Өмнөх нооргийг нээсэн боловч шинэ хувилбарт хадгалж чадсангүй. JSON татаж болно.',
+  'legacy-invalid':'Хуучин нооргийг уншиж чадсангүй. Эх нооргийг хэвээр хадгалсан; сэргээх JSON татна уу.',
+  'current-invalid':'Хадгалсан ноорог уншигдсангүй. Түүнийг өөрчлөхгүйгээр жишээ граф нээлээ.',
+  'storage-error':'Хөтчийн хадгалах санг уншиж чадсангүй. Засвар автоматаар хадгалагдахгүй.',
+  'invalid-scope':'Тусдаа самбарын холбоос эсвэл нооргийг уншиж чадсангүй. Үндсэн самбар өөрчлөгдөөгүй.'
+ };
+ draftNote(['current','empty','copied'].includes(localState.kind)?'local':'pending',notices[localState.kind]);
+ mode='local';record=null;name.value='';name.removeAttribute('aria-invalid');updateControls();refreshDraftRecovery();
 }
 function openAccount(doc,row){
- mount(doc);mode='account';record=row;name.value=row?.name??'';name.removeAttribute('aria-invalid');updateStorage();updateControls();
+ mount(doc);mode='account';localUnsaved=false;record=row;name.value=row?.name??'';name.removeAttribute('aria-invalid');updateStorage();updateControls();
+ recoveryPopup.clear();refreshDraftRecovery();
 }
 function renderList(rows,preferred){
  listedRows=rows;select.replaceChildren(...graphOptions(rows));
@@ -185,7 +269,7 @@ async function store(kind,fromDialog=false){
   const document=studio.value(),edited=version,ref=kind==='update'?record:null;
   msg('Графыг санд хадгалж байна…');
   if(fromDialog)newStatus.textContent='Шинэ графыг хадгалж байна…';
-  const row=await saveGraph(client,{id:ref?.id,name:providedName,document,revision:ref?.revision});
+  const row=await saveGraph(client,{id:ref?.id,name:providedName,document,revision:ref?.revision,graphWriterProtocol:152},()=>current(turn));
   if(!current(turn))return;
   // Edits made while the RPC was pending are still unsaved; never rewind the canvas.
   mode='account';record=row;savedVersion=edited;
@@ -447,7 +531,7 @@ $('gs-export').onclick=()=>{
   studio.message('Графыг JSON хэлбэрээр татлаа.');
  }catch(e){studio.message(e.message);}
 };
-window.addEventListener('beforeunload',event=>{studio?.finishMotion();if(dirty()){event.preventDefault();event.returnValue='';}});
+window.addEventListener('beforeunload',event=>{studio?.finishMotion();if(unsaved()){event.preventDefault();event.returnValue='';}});
 let authKnown=false;
 function authChanged(session){
  const uid=session?.user?.id??null;

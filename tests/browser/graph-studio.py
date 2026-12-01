@@ -340,7 +340,7 @@ def reader_curves(page):
 
 def camera_and_layout(page, base):
     page.goto(base + '/graph-studio.html')
-    page.evaluate("localStorage.removeItem('erdene.graph-studio.v1')")
+    page.evaluate("localStorage.removeItem('erdene.graph-studio.v2')")
     page.reload()
     work = page.locator('.gs-workspace')
     canvas, world = work.locator('.gs-canvas'), work.locator('.gs-world')
@@ -382,7 +382,7 @@ def camera_and_layout(page, base):
     btn('Торонд тааруулах').click()
     expect(btn('Тор')).to_have_attribute('aria-pressed','true')
     expect(btn('Буцаах')).to_be_disabled()
-    assert page.evaluate("localStorage.getItem('erdene.graph-studio.v1')") is None
+    assert page.evaluate("localStorage.getItem('erdene.graph-studio.v2')") is None
     assert save_json(page)==before
     # World->screen conversion is tested by combining zoom, pan and create.
     btn('Томруулах').click()
@@ -436,7 +436,7 @@ def camera_and_layout(page, base):
 
 def momentary_hand_and_wheel(page,base):
     page.goto(base+'/graph-studio.html')
-    page.evaluate("localStorage.removeItem('erdene.graph-studio.v1')")
+    page.evaluate("localStorage.removeItem('erdene.graph-studio.v2')")
     page.reload()
     work=page.locator('.gs-workspace');canvas=work.locator('.gs-canvas')
     btn=lambda label:work.get_by_role('button',name=label,exact=True)
@@ -524,7 +524,7 @@ def touch_navigation(browser,base):
         btn('Томруулах').tap()
         expect(btn('Харагдацыг 100% болгох')).not_to_have_text(was)
         expect(btn('Буцаах')).to_be_disabled()
-        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth && localStorage.getItem('erdene.graph-studio.v1')===null")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth && localStorage.getItem('erdene.graph-studio.v2')===null")
         return ['390px touch pan from a node, tap zoom/fit without document mutation or overflow']
     finally:
         ctx.close()
@@ -690,7 +690,7 @@ def fullscreen_view(browser, base):
             expect(picker).to_have_value('n0')
             expect(work.get_by_role('button',name='Харагдацыг 100% болгох')).to_have_text(zoom_label)
             expect(work.get_by_role('button',name='Буцаах',exact=True)).to_be_disabled()
-            assert page.evaluate("localStorage.getItem('erdene.graph-studio.v1')===null")
+            assert page.evaluate("localStorage.getItem('erdene.graph-studio.v2')===null")
             title().fill('Full-screen draft')
             if mobile:shrink.tap()
             else:title().press('Escape')
@@ -725,7 +725,7 @@ def force_mode(page,base):
     initial=save_json(page)
     assert initial==graph
     page.evaluate("""() => {
-      const key='erdene.graph-studio.v1',native=Storage.prototype.setItem;
+      const key='erdene.graph-studio.v2',native=Storage.prototype.setItem;
       window.forceWrites=0;window.forceFrames=new Set();
       Storage.prototype.setItem=function(k,v){
         if(this===localStorage&&k===key)window.forceWrites++;

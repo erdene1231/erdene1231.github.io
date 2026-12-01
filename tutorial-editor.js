@@ -1,25 +1,25 @@
-import {translateUI} from './site-i18n.js?v=151';
+import {translateUI} from './site-i18n.js?v=153';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-tutorials')));
 import {mountTutorialStudio} from './tutorial-studio.js?v=151';
 import {priorityLevel} from './priority.js?v=52';
 import {mountTutorialReset} from './tutorial-reset.js?v=52';
 import {sameEditorBody} from './tutorial-workflow.js?v=146';
-import {mountBackupImport} from './tutorial-backup.js?v=151';
+import {mountBackupImport} from './tutorial-backup.js?v=153';
 import {normalizeProblemReferences} from './learning-model.js?v=146';
 import {openProblemSelection} from './problem-selection-dialog.js?v=146';
 import {tutorialSlug} from './tutorial-slug.js?v=52';
 import {mountTutorialLifecycle} from './tutorial-lifecycle.js?v=52';
-import {createBlock} from './tutorial-blocks.js?v=151';
-import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=151';
-import {mountPublication} from './tutorial-publication.js?v=151';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=151';
-import {mountDraftRecovery} from './tutorial-draft-recovery.js?v=151';
-import {createDraftSession} from './tutorial-drafts.js?v=151';
+import {createBlock} from './tutorial-blocks.js?v=153';
+import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=153';
+import {mountPublication} from './tutorial-publication.js?v=153';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=153';
+import {mountDraftRecovery} from './tutorial-draft-recovery.js?v=153';
+import {createDraftSession} from './tutorial-drafts.js?v=153';
 import {editableVersion} from './tutorial-editor-compat.js?v=52';
 import {validateRelations} from './learning-model.js?v=146';
-import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=151';
-import {node,drawArticle,typeset} from './tutorials.js?v=151';
-import {openGraphLibraryPicker} from './graph-library-picker.js?v=151';
+import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=153';
+import {node,drawArticle,typeset} from './tutorials.js?v=153';
+import {openGraphLibraryPicker} from './graph-library-picker.js?v=153';
 const $=id=>document.getElementById(id);
 export function setupTutorialEditor(ctx){
  let allowed=false,token=0,draft=null,revision=0,lang='mn',busy=false,accountId,blockEditor,workspace=[],catalogCurrent=null;
@@ -76,7 +76,7 @@ export function setupTutorialEditor(ctx){
  selectPractice.onclick=()=>{if(!draft||busy||!allowed)return;const actor=ctx.user()?.id,turn=token;let rel;try{rel=normalizeProblemReferences({learningRelations:JSON.parse(relationsInput.value)},availableProblems()).learningRelations;}catch{message('Сургалтын холбоосын JSON-ийг эхлээд засна уу.');return;}
  openProblemSelection({problems:availableProblems,progress:currentProgress,valid:()=>allowed&&!busy&&turn===token&&actor===ctx.user()?.id,maxSelected:30,selected:(rel.practice||[]).map(p=>p.key),onSelect:(rows,keys)=>{const old=new Map((rel.practice||[]).map(p=>[p.key,p]));rel.practice=keys.map(key=>old.get(key)||{key,stage:'Warm-up',priority:false});relationsInput.value=JSON.stringify(rel,null,2);changed();}});};
  const message=s=>{$('tutorial-admin-message').textContent=s;if($('tutorial-save-feedback'))$('tutorial-save-feedback').textContent=s;queueMicrotask(updateSave);};
- const session=createDraftSession({client:ctx.client,user:ctx.user,message,stateChanged:()=>queueMicrotask(updateSave),autoSave:()=>!isPublished(),persistUnsaved:()=>!isPublished()});
+ const session=createDraftSession({graphWriterProtocol:152,client:ctx.client,user:ctx.user,message,stateChanged:()=>queueMicrotask(updateSave),autoSave:()=>!isPublished(),persistUnsaved:()=>!isPublished()});
  const form=$('tutorial-admin-form');form.noValidate=true;
  const priorityLabel=node('label','Priority'),prioritySelect=node('select'),priorityReasonLabel=node('label','Priority үндэслэл'),priorityReason=node('textarea');prioritySelect.id='tutorial-admin-priority';for(const value of ['low','medium','high']){const o=node('option',value[0].toUpperCase()+value.slice(1)+' priority');o.value=value;prioritySelect.append(o);}priorityReason.id='tutorial-admin-priority-reason';priorityReason.maxLength=1000;priorityReason.rows=2;priorityLabel.append(prioritySelect);priorityReasonLabel.append(priorityReason);form.querySelector('.admin-fields').append(priorityLabel,priorityReasonLabel);prioritySelect.onchange=()=>{if(draft&&!busy&&allowed){draft.priorityLevel=prioritySelect.value;changed();}};
  $('tutorial-admin-save').textContent='Ноорог хадгалах';
@@ -91,7 +91,7 @@ export function setupTutorialEditor(ctx){
  recoveryNotice.append(node('p','Төхөөрөмжийн засвар хадгалагдсан. Үргэлжлүүлэх хувилбараа сонгох эсвэл өөр хичээл нээж болно.'),resumeRecovery,recoveryBackup);form.before(recoveryNotice);
  const comparisonRoot=node('section');comparisonRoot.id='tutorial-draft-comparison';form.before(comparisonRoot);
  const compareConflict=node('button','Зөрсөн нооргуудыг харьцуулах');compareConflict.id='tutorial-compare-draft';compareConflict.type='button';compareConflict.hidden=true;recoveryNotice.after(compareConflict);
- const comparison=mountDraftRecovery(comparisonRoot,{client:ctx.client,user:ctx.user,allowed:()=>allowed,session,lock:setBusy,message,backup:downloadBody,
+ const comparison=mountDraftRecovery(comparisonRoot,{graphWriterProtocol:152,client:ctx.client,user:ctx.user,allowed:()=>allowed,session,lock:setBusy,message,backup:downloadBody,
   capture(){if(draft&&!sameEditorBody(collect(false),session.snapshot()?.body,availableProblems()))session.changed(collect(false));},candidate:()=>recovery||session.snapshot(),
   accept(result,actor,id){draft=structuredClone(result.body);recovery=null;revision=result.base_revision;
    session.open({actor,id,body:draft,baseRevision:result.base_revision,draftRevision:result.revision});session.checkpoint();
@@ -99,7 +99,7 @@ export function setupTutorialEditor(ctx){
  });
  resumeRecovery.onclick=compareConflict.onclick=()=>void comparison.open();
  const publicationRoot=node('section');publicationRoot.id='tutorial-publication';form.after(publicationRoot);
- const publication=mountPublication(publicationRoot,{client:ctx.client,user:ctx.user,allowed:()=>allowed,session,lock:setBusy,message,topics:ctx.topics,problems:availableProblems,
+ const publication=mountPublication(publicationRoot,{graphWriterProtocol:152,client:ctx.client,user:ctx.user,allowed:()=>allowed,session,lock:setBusy,message,topics:ctx.topics,problems:availableProblems,
   capture(){session.changed(collect(false));},published:row=>{rememberCatalog(row);ctx.saved?.(row);},
   accept(result,actor,id){draft=structuredClone(result.draft?.body||result.body);recovery=null;revision=result.revision;catalogCurrent={...result,published:true};
    session.open({actor,id,body:draft,baseRevision:result.revision,draftRevision:result.draft?.revision||0});session.checkpoint();paint();}

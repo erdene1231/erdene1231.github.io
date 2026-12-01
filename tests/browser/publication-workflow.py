@@ -44,6 +44,11 @@ try:
     window.progressKey='erdene:test-preserved-progress';localStorage.setItem(progressKey,JSON.stringify({'complexity':{readSections:[0]},'surviving-lesson':{readSections:[0],mastered:true}}));
     window.originalProgress=localStorage.getItem(progressKey);window.originalOther=JSON.stringify(catalog.get(other.id));
     window.client={rpc:async(name,args)=>{
+     if(name==='get_my_studio_graph'&&args?.p_id===null)return {data:{graphWriterProtocol:152}};
+     if(['admin_save_tutorial_draft','admin_publish_tutorial_draft'].includes(name)){
+      if(args.p_body?.__erdeneGraphWriter!==152)throw Error('Fixture received unmarked tutorial write: '+name);
+      args={...args,p_body:{...args.p_body}};delete args.p_body.__erdeneGraphWriter;
+     }
      if(name==='get_tutorials')return {data:[...catalog.values()].filter(t=>t.published).map(t=>structuredClone(t))};
      if(name==='is_admin')return {data:admin};
      if(name==='admin_tutorial_workspace')return {data:{catalog:[...catalog.values()].map(t=>({id:t.body.id,title:t.body.title,revision:t.revision,published:t.published})),drafts:[...drafts].map(([id,d])=>({tutorial_id:id,title:d.body.title,base_revision:d.base_revision,revision:d.revision}))}};

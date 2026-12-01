@@ -10,7 +10,7 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 THEME_STORE = 'erdene-club:theme'
-DRAFT_STORE = 'erdene.graph-studio.v1'
+DRAFT_STORE = 'erdene.graph-studio.v2'
 
 
 class QuietHandler(SimpleHTTPRequestHandler):

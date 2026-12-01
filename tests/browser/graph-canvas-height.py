@@ -17,7 +17,7 @@ SDK="""export function createClient(){return {
  rpc:async name=>({data:name==='get_tutorials'?window.testTutorials:
  name==='get_catalog'?{problems:[],knownIds:[]}:name==='is_admin'?false:[]})
 };}"""
-KEY='erdene.graph-studio.v1'
+KEY='erdene.graph-studio.v2'
 HEIGHTS=(50,100,200,275,1000)
 
 def scene(height):

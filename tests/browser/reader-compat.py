@@ -111,6 +111,11 @@ try:
    const topics=lessons.map(t=>({...structuredClone(t),revision:9}));topics[0]={...structuredClone(fixture),revision:9};
    window.fixtureActor='fixture-admin';window.savedPayload=null;window.draftCalls=[];window.draftOffline=false;
    const client={rpc:async(name,args)=>{
+    if(name==='get_my_studio_graph'&&args?.p_id===null)return {data:{graphWriterProtocol:152}};
+    if(['admin_save_tutorial_draft','admin_publish_tutorial_draft','admin_rebase_tutorial_draft'].includes(name)){
+     if(args.p_body?.__erdeneGraphWriter!==152)throw Error('Fixture received unmarked tutorial write: '+name);
+     args={...args,p_body:{...args.p_body}};delete args.p_body.__erdeneGraphWriter;
+    }
     if(name==='is_admin')return {data:true,error:null};
     if(name==='admin_tutorial_document')return {data:window.comparisonDocument||{current:{body:fixture,revision:9},draft:null},error:null};
     if(name==='admin_publish_tutorial_draft'){window.publishArgs=structuredClone(args);if(window.rejectPublish)return {error:Error('REVISION_CONFLICT')};return {data:{body:args.p_body,revision:13,draft:null}};}

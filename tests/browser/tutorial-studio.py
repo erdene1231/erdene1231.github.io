@@ -27,6 +27,12 @@ export function createClient(){return {
  auth:{getSession:async()=>({data:{session:user?{user}:null}}),onAuthStateChange:fn=>authListener=fn},
  from(){const result={data:[]};return {select:()=>({eq:()=>Object.assign(Promise.resolve(result),{maybeSingle:async()=>({data:null})})})};},
  async rpc(name,args={}){
+   if(name==='get_my_studio_graph'&&args.p_id===null)return {data:{graphWriterProtocol:152}};
+   if(['admin_save_tutorial_draft','admin_publish_tutorial_draft'].includes(name)){
+    const field=name==='save_my_studio_graph'?'p_document':'p_body';
+    if(args[field]?.__erdeneGraphWriter!==152)throw Error('Fixture received unmarked whole-document write: '+name);
+    args={...args,[field]:{...args[field]}};delete args[field].__erdeneGraphWriter;
+   }
    window.calls.push(name);
    const current=JSON.parse(localStorage.getItem('test-publication'))||{body:lesson,revision:1,published:true};
    const draft=JSON.parse(localStorage.getItem('test-draft'));
@@ -122,7 +128,7 @@ try:
             with context.expect_page() as opened:launch.click()
             child=opened.value
             child.on('pageerror',lambda e:errors.append(str(e)))
-            child.wait_for_url(re.compile(r'tutorial-editor=studio-sample.*#admin-tutorials$'))
+            child.wait_for_url(re.compile(r'tutorial-editor=studio-sample.*#admin-tutorials$'),wait_until='domcontentloaded')
             child_title=child.locator('#tutorial-admin-title')
             expect(child_title).to_have_value('Unsaved English title')
             expect(child.locator('#tutorial-admin-language')).to_have_value('en')

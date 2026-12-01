@@ -39,7 +39,7 @@ def run(browser,base,width):
     c=workspace_popup(p,p.locator('#tutorial-content').get_by_role('button',name='Graph Studio-д харах',exact=True))
     c.on('pageerror',lambda e:errors.append(str(e)))
     w=c.locator('.gs-workspace');inspector(w)
-    key='erdene.graph-studio.v1.workspace.'+parse_qs(urlparse(c.url).query)['workspace'][0]
+    key='erdene.graph-studio.v2.workspace.'+parse_qs(urlparse(c.url).query)['workspace'][0]
     current=lambda:c.evaluate('k=>JSON.parse(localStorage[k])',key)
     assert current()==doc
     w.locator('select[aria-label="Засах элемент"]').select_option('s0')

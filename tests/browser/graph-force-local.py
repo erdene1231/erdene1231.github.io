@@ -13,7 +13,7 @@ from playwright.sync_api import expect,sync_playwright
 from graph_workbench_controls import layout,inspector
 
 ROOT=Path(__file__).resolve().parents[2]
-KEY='erdene.graph-studio.v1'
+KEY='erdene.graph-studio.v2'
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self,*_):pass
 
