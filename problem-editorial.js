@@ -1,11 +1,11 @@
-import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=158';
+import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=160';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-editorial')));
 import {priorityLevel} from './priority.js?v=52';
-import {validateTutorial} from './tutorial-model.js?v=159';
-import {drawArticle,typeset} from './tutorials.js?v=159';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=159';
+import {validateTutorial} from './tutorial-model.js?v=160';
+import {drawArticle,typeset} from './tutorials.js?v=160';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=160';
 import {readProblemEditorial,problemBackend} from './problem-backend.js?v=86';
-import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=159';
+import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=160';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const clearMath=root=>{try{window.MathJax?.typesetClear?.([root]);}catch{}};
 const missing='Editorial одоогоор бэлтгэгдэж байна.';

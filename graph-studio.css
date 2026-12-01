@@ -533,3 +533,34 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
 .gs-layers .gs-layer-row .gs-layer-icon-button {width:25px;min-width:25px;height:28px;min-height:28px}
 .gs-layers .gs-layer-row .gs-layer-icon-button svg {width:14px;height:14px}
 .gs-layers .gs-layer-icon-button[hidden] {display:none}
+
+/* Compact two-pane inspector. The divider itself never scrolls. */
+.gs-inspector:not([hidden]) {grid-template-rows:minmax(0,auto) 9px minmax(0,1fr)}
+.gs-inspector[data-layer-split]:not([hidden]) {grid-template-rows:var(--gs-layer-height) 9px minmax(0,1fr)}
+.gs-inspector[data-layer-split] .gs-layers-window {max-height:none}
+.gs-inspector[data-layer-split] .gs-layer-list {max-height:clamp(36px,calc(var(--gs-layer-height) - 117px),1200px)}
+.gs-inspector .gs-pane-splitter {
+  position:relative;cursor:row-resize;touch-action:none;outline-offset:-1px;
+  border-block:1px solid var(--gs-line);background:var(--gs-panel);
+}
+.gs-pane-splitter::after {
+  content:"";position:absolute;top:50%;left:50%;width:28px;height:2px;
+  transform:translate(-50%,-50%);border-radius:99px;background:var(--gs-border-strong);
+}
+.gs-pane-splitter:is(:hover,:focus-visible)::after,.gs-inspector[data-split-dragging] .gs-pane-splitter::after {background:var(--gs-accent)}
+.gs-inspector[data-split-dragging] {user-select:none;cursor:row-resize}
+.gs-properties-window {border-top:0;overflow-anchor:none}
+.gs-properties-window :is(.gs-ins-header,.gs-ins-body) {padding:9px 10px}
+.gs-properties-window .gs-ins-title {margin-bottom:6px}
+.gs-properties-window .gs-ins-body {gap:7px}
+.gs-properties-window :is(.gs-ins-body,.gs-ins-header) :is(button,select,input:not([type=checkbox],[type=color],[type=range])) {
+  min-height:30px;padding-block:4px;font-size:12px;
+}
+.gs-properties-window .gs-field {gap:3px}
+.gs-properties-window .gs-selection {margin-block:5px 1px}
+.gs-properties-window .gs-topology-lines {padding:5px 6px}
+@media (max-width:700px){
+  .gs-inspector[data-layer-split]:not([hidden]) {height:clamp(255px,55dvh,470px);min-height:0}
+  .gs-inspector[data-layer-split]:not([hidden]) {grid-template-rows:var(--gs-layer-height) 12px minmax(0,1fr)}
+  .gs-inspector:not([data-layer-split]):not([hidden]) {grid-template-rows:minmax(0,auto) 12px minmax(90px,1fr)}
+}

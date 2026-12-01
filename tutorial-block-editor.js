@@ -1,10 +1,10 @@
 import {segmentTreeControls} from './tutorial-segment-tree-editor.js?v=128';
 import {gridControls} from './tutorial-grid-editor.js?v=145';
 import {validateGridPresentation,validateGridDocument} from './tutorial-grid.js?v=145';
-import {graphControls} from './tutorial-graph.js?v=159';
+import {graphControls} from './tutorial-graph.js?v=160';
 import {openProblemSelection} from './problem-selection-dialog.js?v=146';
-import {BLOCK_TYPES,TONES,createBlock,safeLink,validateExtendedBlock,validTutorialAsset} from './tutorial-blocks.js?v=159';
-import {appendInline} from './tutorial-block-renderer.js?v=159';
+import {BLOCK_TYPES,TONES,createBlock,safeLink,validateExtendedBlock,validTutorialAsset} from './tutorial-blocks.js?v=160';
+import {appendInline} from './tutorial-block-renderer.js?v=160';
 import {visualDestination,restoreVisualDestination} from './tutorial-visual-stages.js?v=151';
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const names={p:'Текст',rich:'Formatting бүхий текст',heading:'Гарчиг H1–H4',code:'Код',math:'Томъёо',list:'Жагсаалт',ordered:'Дугаартай жагсаалт',checklist:'Checklist',table:'Хүснэгт',links:'Эх сурвалжийн холбоос',quote:'Эшлэл',callout:'Тайлбарын хайрцаг',note:'Нээж унших тайлбар',divider:'Тусгаарлагч',image:'Зураг upload',diagram:'Diagram',problem:'Бодлого',tutorial:'Хичээлийн холбоос',quiz:'Сонголтот тест'};
