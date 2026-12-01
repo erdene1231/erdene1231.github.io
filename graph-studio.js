@@ -1,6 +1,6 @@
 import {createTypographyControls,setTypographySize} from './graph-studio-typography.js?v=145';
 import {mountToolOptions} from './graph-studio-tool-options.js?v=156';
-import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,layerFolderIndices,groupGraphLayers,ungroupGraphLayers,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=156';
+import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,layerFolderIndices,groupGraphLayers,ungroupGraphLayers,mergeTopologyLayers,pruneVacantGraphLayers,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=156';
 import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=141';
 import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay,scaleLimits} from './graph-studio-resize.js?v=156';
 import {splitGraphForLibrary} from './graph-format.js?v=156';
@@ -165,7 +165,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       ref?.[0]==='layer'&&graph.layers[ref[1]].members.some(([k])=>k==='node');
     if(!activeFolder&&topology(current)&&isLayerEditable(graph,current)&&
        (current[0]!=='layer'||!graph.layers[current[1]].folder||openFolders.has(graph.layers[current[1]].folder)))return current;
-    return stack.find(ref=>ref[0]==='graph')??null;
+    return !current&&!activeFolder?stack.find(ref=>ref[0]==='graph')??null:null;
   }
   function meanVertexSize(ref=topologyLayerForInsert('node')){
     if(!ref)return undefined;
@@ -227,12 +227,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     // Keep the previous selection intact if another protected layer uses these objects.
     for(const set of Object.values(sets))set.clear();
     for(const [kind,id] of members)sets[kind].add(id);
-    function removeRow(next){
-      if(ref[0]!=='layer')return;
-      next.layers.splice(ref[1],1);
-      if(!next.layers.length)delete next.layers;
-    }
-    if(!removeSelected(removeRow,true)){
+    if(!removeSelected(ref[0]==='layer'?ref[1]:null,true)){
       for(const [k,s] of Object.entries(sets)){s.clear();savedSelection[k].forEach(v=>s.add(v));}
     }
   }
@@ -331,6 +326,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   const grid=tag('div','gs-main'),drawing=tag('div','gs-drawing'),stage=svg('svg',{class:'gs-canvas',tabindex:'0',role:'group','aria-label':'Графын самбар'});
   const count=tag('span','gs-count'),aside=tag('aside','gs-inspector'),ins=tag('div','gs-ins-body'),picker=tag('select');
   picker.setAttribute('aria-label','Засах элемент');
+  const layersWindow=tag('section','gs-layers-window'),propertiesWindow=tag('section','gs-properties-window');
   const rail=tag('div','gs-ins-header'),selection=tag('p','gs-selection'),list=tag('fieldset','gs-selection-list');
   selection.setAttribute('aria-live','polite');list.hidden=true;
   const graphLayerControls=tag('div','gs-graph-layer-controls');
@@ -370,7 +366,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   const penOverlay=svg('g',{class:'gs-pen-overlay','pointer-events':'none'}),transformOverlay=svg('g',{class:'gs-transform-overlay'});
   bounds.append(outline,...axes,heightTicks);world.append(bounds,figure,penOverlay,transformOverlay);stage.append(defs,world);viewBar.setAttribute('role','group');viewBar.setAttribute('aria-label','Самбарын харагдац');
   installLayerScrollGuard(aside);
-  aside.append(rail,ins);drawing.append(stage,count);board.append(drawing,viewBar);grid.append(board,aside);
+  propertiesWindow.append(rail,ins);aside.append(layersWindow,propertiesWindow);drawing.append(stage,count);board.append(drawing,viewBar);grid.append(board,aside);
   const status=tag('p','gs-status');status.setAttribute('role','status');
   const foot=tag('div','gs-foot');foot.append(status);if(footer)foot.append(footer);
   root.append(bar,grid,foot);
@@ -913,7 +909,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     record();const before=graph,shapes=new Set([selectedShape]),nodes=new Set(),edges=new Set(),connectors=new Set();
     graph=removeDecorationSelection(before,shapes,connectors,remapConnectors);
     remapDeletedGraphGroups(before,graph,{nodes,edges,shapes,connectors});
-    clear();renderList();inspect();commit();say('Дүрс устгалаа.');
+    pruneVacantGraphLayers(before,graph);activeLayer=null;clear();renderList();inspect();commit();say('Дүрс устгалаа.');
   }
   function moveLayer(direction){
     if(selectedShape===null)return;
@@ -971,20 +967,31 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   function selectConnector(i){if(!followObject('connector',i))return;clear();selectedConnector=i;if(multi)setMulti(false);inspect();paint();}
   function removeConnector(){
     if(selectedConnector===null)return;
-    record();const i=selectedConnector;
-    graph.connectors.splice(i,1);if(!graph.connectors.length)delete graph.connectors;
-    remapGraphGroups(graph,{connector:n=>n===i?undefined:n>i?n-1:n});
-    clear();renderList();inspect();commit();say('Холбоос устгалаа.');
+    // Goes through the shared deletion transaction so our connector layer
+    // disappears and returns together with its object in Undo.
+    const i=selectedConnector;
+    selectedConnectors.add(i);
+    removeSelected();
   }
   function connectObjects(end){
-    if(!canInsertOnLayer())return;
+    const kind=value=>isVertexEndpoint(value)?'node':'shape';
+    if(!editable(kind(end),end)||!canInsertOnLayer())return;
     if(firstConnectorEnd===null){firstConnectorEnd=end;say('Төгсгөлийн дүрс эсвэл оройг сонгоно уу.');paint();return;}
     if(firstConnectorEnd===end){say('Өөр дүрс эсвэл орой сонгоно уу.');return;}
     if(isVertexEndpoint(firstConnectorEnd)&&isVertexEndpoint(end)){say('Хоёр оройг холбохдоо «+ Ирмэг» хэрэгслийг ашиглана уу.');return;}
+    if(!editable(kind(firstConnectorEnd),firstConnectorEnd))return;
     if((graph.connectors?.length??0)>=MAX_CONNECTORS){say('Нэг самбарт 100 хүртэл холбоос нэмж болно.');return;}
-    record();const owner=layerForInsert('connector',graph,{title:'Холбоос '+((graph.connectors?.length??0)+1)});graph.connectors??=[];graph.connectors.push({from:firstConnectorEnd,to:end,direction:toolOptions.connectorDirection()});
-    owner?.members.push(['connector',graph.connectors.length-1]);
-    choose('select');selectConnector(graph.connectors.length-1);commit();say('Холбоос нэмэгдлээ.');
+    const from=firstConnectorEnd,plan=graphLayerPlan(graph,{all:true}),a=plan.resolve(kind(from),from),b=plan.resolve(kind(end),end);
+    const grouping=layerKey(a)!==layerKey(b);
+    record();
+    const map=materializeGraphLayers(graph,layerName),i=graph.connectors?.length??0,j=graph.layers.length;
+    graph.layers.push({name:'Холбоос '+(i+1),members:[['connector',i]]});
+    graph.connectors??=[];graph.connectors.push({from,to:end,direction:toolOptions.connectorDirection()});
+    const folder=grouping?groupGraphLayers(graph,[map.get(layerKey(a)),map.get(layerKey(b)),j].filter(Number.isInteger)):null;
+    choose('select');
+    if(folder){openFolders.delete(folder);selectLayerFolder(folder);}
+    else selectConnector(i);
+    commit();say(folder?'Холбосон объектуудын давхаргыг нэг бүлэгт орууллаа.':'Холбоос нэмэгдлээ.');
   }
   const endpointTitle=end=>isVertexEndpoint(end)?'Орой · '+short(graph.nodes.find(n=>n.id===end)?.label??end,40):shapeTitle(graph.shapes[end],end);
   const connectorTitle=(c,i)=>'Холбоос '+(i+1)+' · '+endpointTitle(c.from)+' '+edgeModes[c.direction??'none'].symbol+' '+endpointTitle(c.to);
@@ -1169,7 +1176,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(additive)select(o,true);
     else if(o.type==='shape')selectShape(o.i);else selectConnector(o.i);
   }
-  const layers=createLayers(rail,{
+  const layers=createLayers(layersWindow,{
     graph:()=>graph,shapeTitle,connectorTitle,active:activeLayerRef,selectAll:selectAllInLayer,editLayer,
     groupAction(run){
       const g=activeGroup();if(g===-1&&total()<2)return null;
@@ -1190,14 +1197,16 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   });
   // Keep Layers and Properties usable together. Panel navigation only changes
   // disclosure, scroll and focus, never the document or its selection.
-  const layerPanel=rail.querySelector('.gs-layers'),layerSummary=layerPanel.querySelector('summary');
-  rail.prepend(layerPanel);layerPanel.open=!smallInspector.matches;
+  const layerPanel=layersWindow.querySelector('.gs-layers'),layerSummary=layerPanel.querySelector('summary');
+  layerSummary.id=aside.id+'-layers-title';layersWindow.setAttribute('aria-labelledby',layerSummary.id);
+  propertiesWindow.id=aside.id+'-properties';propertiesWindow.setAttribute('aria-labelledby',inspectorTitle.id);
+  layerPanel.open=!smallInspector.matches;
   const panelLinks=tag('div','gs-view-group gs-panel-links');
   const showLayers=button('Давхарга',()=>focusPanel('layers'));
   const showProperties=button('Шинж чанар',()=>focusPanel('properties'));
   layerPanel.id=aside.id+'-layers';
   showLayers.setAttribute('aria-controls',layerPanel.id);
-  showProperties.setAttribute('aria-controls',inspectorTitle.id);
+  showProperties.setAttribute('aria-controls',propertiesWindow.id);
   panelLinks.append(showLayers,showProperties);toolOptions.bar.after(panelLinks);
   inspectorTitle.tabIndex=-1;
   const panelHint='Самбар хооронд шилжих (F6 / Shift+F6)';
@@ -1212,7 +1221,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(target==='layers'){
       layerPanel.open=true;layers.refresh();layerSummary.focus();
     }else{
-      layerPanel.open=false;inspectorTitle.focus();
+      inspectorTitle.focus();
       inspectorTitle.scrollIntoView({block:'nearest'});
     }
   }
@@ -1262,12 +1271,35 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(first===null){finishForce();first=id;say('Эхний орой: '+id+'. Одоо төгсгөлийн оройг сонгоно уу.');paint();return;}
     if(!canInsertOnLayer('edge',first))return;
     if(graph.edges.length>=100){first=null;paint();say('Нэг графд 100 хүртэл ирмэг нэмж болно.');return;}
-    record();const layer=layerForInsert('edge',graph,{node:first}),from=first;first=null;graph.edges.push([from,id]);layer?.members.push(['edge',graph.edges.length-1]);
-    const direction=toolOptions.edgeDirection();if(direction)edgeStyle(graph.edges.length-1).direction=direction;
-    const owning=groupIndex(graph.groups,{type:'node',id:from});
-    if(owning!==-1&&isGraphObject(graph.groups[owning])&&groupIndex(graph.groups,{type:'node',id})===owning)
-      graph.groups[owning].members.push(['edge',graph.edges.length-1]);
-    select({type:'edge',i:graph.edges.length-1});renderList();commit();startForce(false);say(from+' → '+id+' ирмэг нэмэгдлээ.');
+    const {resolve}=graphLayerPlan(graph,{all:true}),from=first,refs=[resolve('node',from),resolve('node',id)];
+    const crosses=layerKey(refs[0])!==layerKey(refs[1]);
+    if(crosses&&!refs.every(ref=>isLayerEditable(graph,ref)))return;
+    record();
+    const mapping=materializeGraphLayers(graph,layerName),rows=refs.map(ref=>mapping.get(layerKey(ref)));
+    const layerIndex=mergeTopologyLayers(graph,rows[0],rows[1]);
+    if(layerIndex===null)return;
+    const layer=graph.layers[layerIndex];first=null;
+    activeLayer=['layer',layerIndex];
+    const i=graph.edges.length;graph.edges.push([from,id]);layer.members.push(['edge',i]);
+    const direction=toolOptions.edgeDirection();if(direction)edgeStyle(i).direction=direction;
+    if(crosses){
+      // Join the old compound graph records as well, if they belong solely
+      // to the merged layer. Generic selection groups are untouched.
+      const nodes=new Set(layer.members.filter(([k])=>k==='node').map(([,v])=>v));
+      const parts=(graph.groups??[]).filter(g=>isGraphObject(g)&&g.members.some(([k,v])=>k==='node'&&nodes.has(v)));
+      if(parts.length&&parts.every(g=>g.members.every(([k,v])=>k!=='node'||nodes.has(v)))){
+        const members=new Map(layer.members.map(ref=>[layerKey(ref),ref]));
+        for(const part of parts)for(const ref of part.members)members.set(layerKey(ref),ref);
+        graph.groups=(graph.groups??[]).filter(row=>!parts.includes(row));
+        graph.groups.push({kind:'graph',name:layer.name,members:[...members.values()]});
+      }
+    }else{
+      const owning=groupIndex(graph.groups,{type:'node',id:from});
+      if(owning!==-1&&isGraphObject(graph.groups[owning])&&groupIndex(graph.groups,{type:'node',id})===owning)
+        graph.groups[owning].members.push(['edge',i]);
+    }
+    select({type:'edge',i});renderList();commit();startForce(false);
+    say(crosses?'Графын хоёр давхаргыг нэгтгэж ирмэг нэмлээ.':from+' → '+id+' ирмэг нэмэгдлээ.');
   }
   function canDeleteEndpoints(nodes,shapes){
     if(!graph.layers)return true;
@@ -1278,14 +1310,14 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     }
     return true;
   }
-  function removeSelected(after,allowEmpty=false){
+  function removeSelected(removeLayerIndex=null,allowEmpty=false){
     if(!total()&&!allowEmpty)return false;
     finishForce();
     const compacted=selectedNodes.size>0;
     const hasDecorations=!!(selectedShapes.size||selectedConnectors.size);
     if(!canDeleteEndpoints(selectedNodes,selectedShapes))return false;
     const decorated=removeDecorationSelection(graph,selectedShapes,selectedConnectors,remapConnectors);
-    const next=removeGraphItems(decorated,selectedNodes,selectedEdges);
+    let next=removeGraphItems(decorated,selectedNodes,selectedEdges);
     if(next===graph&&!allowEmpty)return false;
     // Numeric ID compaction would change labels/endpoints on protected layers.
     if(compacted&&graph.layers){
@@ -1298,9 +1330,11 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       }
     }
     record();
+    if(next===graph)next=clone(next);
     remapDeletedGraphGroups(graph,next,{nodes:selectedNodes,edges:selectedEdges,shapes:selectedShapes,connectors:selectedConnectors});
-    graph=next===graph?clone(next):next;after?.(graph);activeLayer=null;first=null;firstConnectorEnd=null;clear();renderList();inspect();commit();startForce(false);
-    if(after){say('Давхаргыг устгалаа. Буцаах товчоор сэргээж болно.');return true;}
+    pruneVacantGraphLayers(graph,next,removeLayerIndex);
+    graph=next;activeLayer=null;first=null;firstConnectorEnd=null;clear();renderList();inspect();commit();startForce(false);
+    if(allowEmpty){say('Давхаргыг устгалаа. Буцаах товчоор сэргээж болно.');return true;}
     say(compacted&&graph.nodes.length?'Устгалаа. Үлдсэн оройг 1–'+graph.nodes.length+' хүртэл дугаарлалаа.':hasDecorations?'Сонгосон объектуудыг устгалаа.':'Устгалаа. Буцаах товчоор сэргээж болно.');return true;
   }
   function select(s,additive=false){

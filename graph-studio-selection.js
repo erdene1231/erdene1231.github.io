@@ -141,7 +141,7 @@ export function createLayers(parent,{graph,shapeTitle,connectorTitle,edgeTitle,v
       o.type==='layer'&&g.layers[o.i].hidden,o.type==='layer'&&g.layers[o.i].locked])]);
     if(signatureNext===signature)return;signature=signatureNext;
     const focused=body.contains(document.activeElement)?document.activeElement.closest('.gs-layer-row')?.querySelector('.gs-layer-select'):null;
-    const scroll=body.scrollTop,outer=details.closest('.gs-inspector'),outerScroll=outer?.scrollTop;
+    const scroll=body.scrollTop,outer=details.closest('.gs-layers-window'),outerScroll=outer?.scrollTop;
     const frag=document.createDocumentFragment();
     frag.append(make('p','gs-layer-note','Урд талын объект эхэнд харагдана. Граф, дүрс, холбоосыг нэг жагсаалтаар эрэмбэлнэ.'));
     for(const [obj,title,rank,folder] of [...main,...groups]){
@@ -162,8 +162,15 @@ export function createLayers(parent,{graph,shapeTitle,connectorTitle,edgeTitle,v
       }
       if(rank!==undefined&&obj.type+':'+obj.i===key)select.setAttribute('aria-current','true');
       if(obj.type==='layer'){
-        select.dataset.siteNoTranslate='';
-        const state=g.layers[obj.i];if(state.hidden||state.locked){
+        const state=g.layers[obj.i];
+        const [[kind,id]=[]]=state.members;
+        // Localize the names produced by the editor, not names the author
+        // typed. The editable value and serialized document stay verbatim.
+        const auto=/^Давхарга \d+$/u.test(state.name)||state.name==='Үндсэн граф'||state.name==='Оруулсан граф'||
+          (state.members.length===1&&(kind==='shape'&&state.name===shapeTitle(g.shapes[id],id)||
+           kind==='connector'&&state.name==='Холбоос '+(id+1)));
+        if(!auto)select.dataset.siteNoTranslate='';
+        if(state.hidden||state.locked){
           const status=make('small','gs-layer-state',[state.hidden?'Далд':'',state.locked?'Түгжээтэй':''].filter(Boolean).join(' · '));
           row.append(status);
         }

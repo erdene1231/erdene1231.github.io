@@ -201,6 +201,43 @@ def run(browser, url):
         item=saved()['shapes'][0]
         assert item['visualScale']>1 and math.isclose(item['w']/RECT['w'],item['visualScale'],rel_tol=.002)
         assert math.isclose(item['h']/RECT['h'],item['visualScale'],rel_tol=.002)
+        # Choosing a shape before drawing a vertex starts a second topology.
+        # The Edge tool merges its two graph layers; connectors group differently.
+        two_graphs={**BASE,'nodes':[NODE('1',23,24,30)],'shapes':[RECT2],
+          'layers':[{'name':'Graph A','members':[['node','1']]},{'name':'Box','members':[['shape',0]]}]}
+        open_doc(two_graphs)
+        expect(p.locator('.gs-layers-window .gs-layers')).to_be_visible()
+        expect(p.locator('.gs-properties-window .gs-ins-body')).to_be_visible()
+        row(1).click()
+        p.locator('[data-mode-tool="node"]').click()
+        b=canvas.locator('.gs-coordinate-box').bounding_box()
+        p.mouse.click(b['x']+b['width']*.77,b['y']+b['height']*.62)
+        assert saved()['layers'][2]['members']==[['node','2']]
+        p.locator('[data-mode-tool="edge"]').click()
+        canvas.locator('g[data-node="1"]').click()
+        canvas.locator('g[data-node="2"]').click()
+        merged=saved()
+        assert len(merged['layers'])==2 and merged['layers'][1]['members']==[['node','1'],['node','2'],['edge',0]]
+        canvas.press('Control+z')
+        assert len(saved()['layers'])==3 and saved()['edges']==[]
+        open_doc({**BASE,'shapes':[RECT,RECT2]})
+        control=p.locator('[data-mode-tool="connector"]')
+        if not control.is_visible():
+            control.locator('xpath=ancestor::details[1]/summary').click()
+        control.click()
+        p.mouse.click(*center(shape(0)))
+        p.mouse.click(*center(shape(1)))
+        linked=saved()
+        assert [x['members'] for x in linked['layers']]==[[['shape',0]],[['shape',1]],[['connector',0]]]
+        assert len({x['folder'] for x in linked['layers']})==1
+        p.locator('[data-layer-folder-toggle]').click()
+        row(0).click()
+        canvas.press('Delete')
+        assert len(saved()['shapes'])==1 and len(saved()['layers'])==1 and 'connectors' not in saved()
+        canvas.press('Control+z')
+        assert saved()==linked
+        canvas.press('Control+z')
+        assert 'connectors' not in saved()
         assert not errors,errors
 
 

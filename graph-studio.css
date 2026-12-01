@@ -495,3 +495,14 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
 .gs-board-grid-major { stroke: var(--gs-grid-major); }
 .gs-board-grid-minor { stroke: var(--gs-grid-minor); }
 .gs-drawing[data-grid='false'] [data-board-grid] { display: none; }
+
+/* Layers and Properties keep independent scroll positions and focus. */
+.gs-inspector:not([hidden]) {display:grid;grid-template-rows:auto minmax(0,1fr);align-content:start;overflow:hidden}
+.gs-layers-window,.gs-properties-window {min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.gs-layers-window {max-height:clamp(125px,32vh,380px);padding:.4rem .55rem;background:var(--gs-panel)}
+.gs-layers-window > .gs-layers {margin:0}
+.gs-properties-window {border-top:1px solid var(--gs-line);background:var(--gs-panel)}
+@media (max-width:700px) {
+  .gs-inspector:not([hidden]) {grid-template-rows:auto minmax(96px,1fr)}
+  .gs-layers-window {max-height:24vh}
+}
