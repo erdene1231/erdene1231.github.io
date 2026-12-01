@@ -1,0 +1,1372 @@
+{
+  "task-925": {
+    "statement": {
+      "id": "statement-ioi16-railroad",
+      "levelKey": "advanced",
+      "order": 1,
+      "category": "Problem statement",
+      "exampleMode": "grader-api-v1",
+      "title": "Галзуу хулганы төмөр зам",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Анна галзуу хулганы замыг хурд өөрчилдөг $n$ тусгай хэсгээс угсарна. Хэсгүүдийг $0$-ээс $n-1$ хүртэл дугаарлана. Галт тэрэгний уртыг тэг гэж үзнэ. Анна тусгай хэсэг бүрийг яг нэг удаа ашиглан, өөрийн сонгосон дарааллаар нэг шугамд байрлуулна."
+            },
+            {
+              "type": "p",
+              "text": "$i$-р хэсэг рүү орох хурд эерэг бөгөөд $s_i$ км/цагаас ихгүй байна. Орох хурд ямар байснаас үл хамааран тухайн хэсгээс яг $t_i$ км/цагийн хурдтай гарна. Дараалсан хоёр хэсгийг холбох замын урт нь метрээр хэмжигдэх сөрөг биш бүхэл тоо. Холбох замын метр тутамд галт тэрэгний хурд 1 км/цагаар буурна."
+            },
+            {
+              "type": "p",
+              "text": "Галт тэрэг эхний хэсэг рүү 1 км/цагийн хурдтай орно. Аяллын турш хурд нь эерэг байх бөгөөд тусгай хэсэг бүрийн орох хурдны хязгаарыг давахгүй. Холбох замуудын уртын нийлбэрийг хамгийн бага болго."
+            }
+          ]
+        },
+        {
+          "title": "Хэрэгжүүлэх функц",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "cpp",
+              "text": "long long plan_roller_coaster(std::vector<int> s, std::vector<int> t);"
+            },
+            {
+              "type": "p",
+              "text": "$n$ урттай $s$ массивт орох хурдны дээд хязгаарууд, $t$ массивт гарах хурднууд өгөгдөнө. C хэлний хувилбарт $n$-ийг тусад нь дамжуулна."
+            }
+          ]
+        },
+        {
+          "title": "Буцаах утга",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Холбох замуудын нийт уртын боломжит хамгийн бага утгыг тэмдэгтэй 64 битийн бүхэл тоогоор буцаа. Зөвхөн 3-р дэд бодлогод бүх холбох зам тэг урттай байж болох бол 0, үгүй бол дурын эерэг бүхэл тоо буцаана."
+            },
+            {
+              "type": "code",
+              "language": "c",
+              "text": "long long plan_roller_coaster(int n, int* s, int* t);"
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт ба дэд бодлогууд",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$2 \\le n \\le 200000$, $1 \\le s_i,t_i \\le 10^9$."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Дэд бодлого",
+                "Оноо",
+                "Хязгаар"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "11",
+                  "$n \\le 8$"
+                ],
+                [
+                  "2",
+                  "23",
+                  "$n \\le 16$"
+                ],
+                [
+                  "3",
+                  "30",
+                  "$n \\le 200000$"
+                ],
+                [
+                  "4",
+                  "36",
+                  "$n \\le 200000$"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Тэг урттай шийдэл байхгүй үед оновчтой бус эерэг утгыг зөвхөн 3-р дэд бодлогод зөвшөөрнө."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ: функцийн дуудлагууд",
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "plan_roller_coaster([1, 4, 5, 6], [7, 3, 8, 6])"
+                ],
+                [
+                  "program",
+                  "return",
+                  "3"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Энэ жишээний цорын ганц оновчтой дараалал нь $0,3,1,2$. Хэсэг тус бүрийн орох, гарах хурд $(1,7)$, $(6,6)$, $(4,3)$, $(3,8)$ км/цаг. Холбох гурван замын урт $1,2,0$ м, нийлбэр нь 3 м."
+            }
+          ]
+        },
+        {
+          "title": "Локал жишээ шалгагч",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "C болон C++ жишээ шалгагч эхлээд $n$, дараа нь $n$ мөрөөр $s_i,t_i$-г уншаад функцийн буцаасан тоог хэвлэнэ. Татаж авах жишээний эхний мөр дэх илүү нэг тоог албан ёсны нөхцөл болон хоёр шалгагчтай тааруулж доорх оролтоос хассан. Хурдны хосууд, гаралт өөрчлөгдөөгүй."
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "4\n1 7\n4 3\n5 8\n6 6\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "3\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зохиогч: Kento Nikaido. Erdene Club нь CC BY лицензтэй IOI 2016 архивын эхийг монгол, англи хэлээр найруулсан. "
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Roller Coaster Railroad",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Anna needs to assemble a roller coaster from $n$ special sections, indexed from $0$ to $n-1$. The train is treated as having length zero. The coaster is one line and uses every special section exactly once, in an order Anna chooses."
+                },
+                {
+                  "type": "p",
+                  "text": "Section $i$ can be entered at any positive speed no greater than $s_i$ km/h. On leaving it, the speed is exactly $t_i$ km/h, regardless of the entry speed. Between consecutive sections Anna can build a connector of any nonnegative integer length in metres. Every metre of connector reduces the speed by 1 km/h."
+                },
+                {
+                  "type": "p",
+                  "text": "The train enters the first section at 1 km/h. Its speed must remain positive throughout the ride, and it must never exceed a section’s entry limit. Minimize the sum of the connector lengths."
+                }
+              ]
+            },
+            {
+              "title": "Function to implement",
+              "blocks": [
+                {
+                  "type": "code",
+                  "language": "cpp",
+                  "text": "long long plan_roller_coaster(std::vector<int> s, std::vector<int> t);"
+                },
+                {
+                  "type": "p",
+                  "text": "The two length-$n$ arrays $s$ and $t$ contain the entry limits and exit speeds, respectively. The C version takes $n$ explicitly."
+                }
+              ]
+            },
+            {
+              "title": "Return value",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Return the minimum total connector length as a signed 64-bit integer. In subtask 3 only, return 0 if a design with every connector of length zero exists, or any positive integer otherwise."
+                },
+                {
+                  "type": "code",
+                  "language": "c",
+                  "text": "long long plan_roller_coaster(int n, int* s, int* t);"
+                }
+              ]
+            },
+            {
+              "title": "Constraints and subtasks",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$2 \\le n \\le 200000$, $1 \\le s_i,t_i \\le 10^9$."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Subtask",
+                    "Points",
+                    "Limit"
+                  ],
+                  "rows": [
+                    [
+                      "1",
+                      "11",
+                      "$n \\le 8$"
+                    ],
+                    [
+                      "2",
+                      "23",
+                      "$n \\le 16$"
+                    ],
+                    [
+                      "3",
+                      "30",
+                      "$n \\le 200000$"
+                    ],
+                    [
+                      "4",
+                      "36",
+                      "$n \\le 200000$"
+                    ]
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "Only subtask 3 accepts a positive nonoptimal result when zero is impossible."
+                }
+              ]
+            },
+            {
+              "title": "Examples: function calls",
+              "blocks": [
+                {
+                  "type": "table",
+                  "headers": [
+                    "Actor",
+                    "Action",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "plan_roller_coaster([1, 4, 5, 6], [7, 3, 8, 6])"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "3"
+                    ]
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "The unique optimal section order here is $0,3,1,2$. Entry and exit speeds are $(1,7)$, $(6,6)$, $(4,3)$ and $(3,8)$ km/h. The three connectors have lengths $1,2,0$ m, for a total of 3 m."
+                }
+              ]
+            },
+            {
+              "title": "Local sample grader",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The supplied C and C++ sample graders read $n$, followed by $n$ lines containing $s_i$ and $t_i$, and print the returned integer. The downloadable sample has an extra token on its first line; it was removed below to match both sample graders and the official specification. The data pairs and output are unchanged."
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "4\n1 7\n4 3\n5 8\n6 6\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "3\n"
+                }
+              ]
+            },
+            {
+              "title": "Sources and license",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Author: Kento Nikaido. Erdene Club adapted the English and Mongolian statements from the IOI 2016 archive (CC BY). "
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://ioi.te.lv/locations/ioi16/contest/day1/railroad.pdf",
+      "sourceSha256": "f2ad30d3f6f1caee3df199af7126ef75639cdee6074e08f2e57daa600d28f4f9",
+      "sourceMnUrl": "https://ioi.te.lv/locations/ioi16/contest/day1/railroad/railroad-MNG.pdf",
+      "sourceMnSha256": "887166d56544ccb2c9c0af56ef9bcd34cdf3fc3a103ca9327a57d28dd8fe3c5e",
+      "sourceAuthor": "Kento Nikaido",
+      "sourceAuthorReference": "https://ioinformatics.org/files/ioi2016solutions.pdf#page=3",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://ioi.te.lv/locations/ioi16/contest/",
+      "licenseLabel": "CC BY",
+      "judgeUrl": "https://oj.uz/problem/view/IOI16_railroad",
+      "testingToolUrl": "https://static.oj.uz/problem/d887b85de6cb9767ab123db57dc9bf57/attachment/0d57c6cc17c6c2d52d9daba43cd7609785d879ad37235ff850d51da77bd8f7a3/grader.zip",
+      "testingToolSha256": "24b746aaad6f520ec6835e7ea518195f9d398f373874245d4d03797b0fa1462f",
+      "fixtureMembers": {
+        "public/examples/01": "39f2273053e9ce47cb3286e505eaf3ef0d8e98eec9fa4687bda5549aea936437",
+        "public/examples/01.a": "1121cfccd5913f0a63fec40a6ffd44ea64f9dc135c66634ba001d10bcf4302a2"
+      },
+      "toolMembers": {
+        "public/cpp/railroad.h": "8abff5e9de35f45d2b43319d562a963007839d27f8a9ab286c2146eb11d5a711",
+        "public/c/railroad_c.h": "a5e45e27e9c50652cc83eb64005d8c52ef31dec818d4b8065408e31d3828d231",
+        "public/cpp/grader.cpp": "2a46e45a83e1262da9cae7ba7c093c3a230c54f7c77528a99a9ec9e9accf57fd",
+        "public/c/grader.c": "fa7f4292686bd8795308b0e8a923194e09390e29711560d6deca5ff1e24a5eca"
+      },
+      "reviewedAt": "2026-12-01",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      }
+    }
+  },
+  "task-933": {
+    "statement": {
+      "id": "statement-ioi16-shortcut",
+      "levelKey": "advanced",
+      "order": 1,
+      "category": "Problem statement",
+      "exampleMode": "grader-api-v1",
+      "title": "Дөт зам",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Павелын тоглоомон төмөр замын үндсэн шугам дээр $0$-ээс $n-1$ хүртэл дараалуулан дугаарласан $n$ өртөө бий. $0 \\le i<n-1$ үед $i$ ба $i+1$ дугаартай өртөөг холбох хэсгийн урт $l_i$ сантиметр."
+            },
+            {
+              "type": "p",
+              "text": "Үндсэн шугамын $i$ өртөөнөөс үндсэн шугамд хамаарахгүй шинэ өртөө рүү хамгийн ихдээ нэг салаа зам гарна. Салааны төгсгөлийн өртөөг дугаарлахгүй. Салааны урт $d_i$ сантиметр. $d_i=0$ бол салаа зам ч, түүний төгсгөл дэх шинэ өртөө ч байхгүй. Павел үндсэн шугамын ялгаатай хоёр өртөөний хооронд яг $c$ сантиметр урттай нэг дөт шугам тавина. Сонгосон хоёр өртөө хөрш байж болно."
+            },
+            {
+              "type": "diagram",
+              "kind": "graph",
+              "caption": "1-р жишээ: дөт шугам нэмэхийн өмнөх сүлжээ. A, B нь зөвхөн энэ зурагт хэрэглэсэн салааны өртөөний тэмдэглэгээ.",
+              "artboard": {
+                "width": 550,
+                "height": 250,
+                "font": "sans"
+              },
+              "nodes": [
+                {
+                  "id": "v0",
+                  "label": "0",
+                  "x": 8,
+                  "y": 27,
+                  "size": 26
+                },
+                {
+                  "id": "v1",
+                  "label": "1",
+                  "x": 29,
+                  "y": 24,
+                  "size": 26
+                },
+                {
+                  "id": "v2",
+                  "label": "2",
+                  "x": 60,
+                  "y": 41,
+                  "size": 26
+                },
+                {
+                  "id": "v3",
+                  "label": "3",
+                  "x": 89,
+                  "y": 12,
+                  "size": 26
+                },
+                {
+                  "id": "v4",
+                  "label": "A",
+                  "x": 54,
+                  "y": 90,
+                  "size": 26
+                },
+                {
+                  "id": "v5",
+                  "label": "B",
+                  "x": 85,
+                  "y": 83,
+                  "size": 26
+                }
+              ],
+              "edges": [
+                [
+                  "v0",
+                  "v1"
+                ],
+                [
+                  "v1",
+                  "v2"
+                ],
+                [
+                  "v2",
+                  "v3"
+                ],
+                [
+                  "v1",
+                  "v4"
+                ],
+                [
+                  "v3",
+                  "v5"
+                ]
+              ],
+              "edgeStyles": [
+                {
+                  "label": "10",
+                  "labelDx": 0,
+                  "labelDy": 13
+                },
+                {
+                  "label": "20",
+                  "labelDx": 1,
+                  "labelDy": 13
+                },
+                {
+                  "label": "20",
+                  "labelDx": 3,
+                  "labelDy": 13
+                },
+                {
+                  "label": "40",
+                  "labelDx": -18,
+                  "labelDy": 4
+                },
+                {
+                  "label": "30",
+                  "labelDx": -16,
+                  "labelDy": 0
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Бүх замаар хоёр чиглэлд явж болно. Хоёр өртөөний зай нь тэдгээрийг холбох хамгийн богино маршрутын урт. Сүлжээний диаметр нь үндсэн болон салааны бүх өртөөний хосын дундах хамгийн их зай. Дөт шугамын хоёр үзүүрийг шинэ диаметр хамгийн бага байхаар сонго."
+            }
+          ]
+        },
+        {
+          "title": "Хэрэгжүүлэх функц",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "cpp",
+              "text": "long long find_shortcut(int n, std::vector<int> l, std::vector<int> d, int c);"
+            },
+            {
+              "type": "p",
+              "text": "$n$ нь үндсэн шугамын өртөөний тоо. $l$ массив $n-1$, $d$ массив $n$ элементтэй. Сүүлийн аргумент $c$ нь дөт шугамын урт. C хэлний загварт хоёр массивыг заагчаар дамжуулна."
+            }
+          ]
+        },
+        {
+          "title": "Буцаах утга",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Яг нэг дөт шугам нэмсний дараах хамгийн бага диаметрийг сантиметрээр, тэмдэгтэй 64 битийн бүхэл тоогоор буцаа."
+            },
+            {
+              "type": "code",
+              "language": "c",
+              "text": "long long find_shortcut(int n, int* l, int* d, int c);"
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт ба дэд бодлогууд",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$2 \\le n \\le 1000000$, $1 \\le l_i \\le 10^9$, $0 \\le d_i \\le 10^9$, $1 \\le c \\le 10^9$."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Дэд бодлого",
+                "Оноо",
+                "Хязгаар"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "9",
+                  "$n \\le 10$"
+                ],
+                [
+                  "2",
+                  "14",
+                  "$n \\le 100$"
+                ],
+                [
+                  "3",
+                  "8",
+                  "$n \\le 250$"
+                ],
+                [
+                  "4",
+                  "7",
+                  "$n \\le 500$"
+                ],
+                [
+                  "5",
+                  "33",
+                  "$n \\le 3000$"
+                ],
+                [
+                  "6",
+                  "22",
+                  "$n \\le 100000$"
+                ],
+                [
+                  "7",
+                  "4",
+                  "$n \\le 300000$"
+                ],
+                [
+                  "8",
+                  "3",
+                  "$n \\le 1000000$"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Бүх уртыг сантиметрээр өгнө. Уртын хязгаарууд бүх дэд бодлогод адил."
+            }
+          ]
+        },
+        {
+          "title": "Жишээ: функцийн дуудлагууд",
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "find_shortcut(4, [10, 20, 20], [0, 40, 0, 30], 10)"
+                ],
+                [
+                  "program",
+                  "return",
+                  "80"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "1 ба 3-р өртөөг холбоно. Тэдгээрийн салааны төгсгөлийн өртөөнүүдийн хоорондох хамгийн богино зай $40+10+30=80$ см бөгөөд энэ нь шинэ диаметр болно."
+            },
+            {
+              "type": "diagram",
+              "kind": "graph",
+              "caption": "1-р жишээ: цэнхэр дөт шугам 1 ба 3-р өртөөг холбоно. Ирмэгийн шошго нь сантиметрээр өгсөн урт.",
+              "artboard": {
+                "width": 550,
+                "height": 250,
+                "font": "sans"
+              },
+              "nodes": [
+                {
+                  "id": "v0",
+                  "label": "0",
+                  "x": 8,
+                  "y": 27,
+                  "size": 26
+                },
+                {
+                  "id": "v1",
+                  "label": "1",
+                  "x": 29,
+                  "y": 24,
+                  "size": 26
+                },
+                {
+                  "id": "v2",
+                  "label": "2",
+                  "x": 60,
+                  "y": 41,
+                  "size": 26
+                },
+                {
+                  "id": "v3",
+                  "label": "3",
+                  "x": 89,
+                  "y": 12,
+                  "size": 26
+                },
+                {
+                  "id": "v4",
+                  "label": "A",
+                  "x": 54,
+                  "y": 90,
+                  "size": 26
+                },
+                {
+                  "id": "v5",
+                  "label": "B",
+                  "x": 85,
+                  "y": 83,
+                  "size": 26
+                }
+              ],
+              "edges": [
+                [
+                  "v0",
+                  "v1"
+                ],
+                [
+                  "v1",
+                  "v2"
+                ],
+                [
+                  "v2",
+                  "v3"
+                ],
+                [
+                  "v1",
+                  "v4"
+                ],
+                [
+                  "v3",
+                  "v5"
+                ],
+                [
+                  "v1",
+                  "v3"
+                ]
+              ],
+              "edgeStyles": [
+                {
+                  "label": "10",
+                  "labelDx": 0,
+                  "labelDy": 13
+                },
+                {
+                  "label": "20",
+                  "labelDx": 1,
+                  "labelDy": 13
+                },
+                {
+                  "label": "20",
+                  "labelDx": 3,
+                  "labelDy": 13
+                },
+                {
+                  "label": "40",
+                  "labelDx": -18,
+                  "labelDy": 4
+                },
+                {
+                  "label": "30",
+                  "labelDx": -16,
+                  "labelDy": 0
+                },
+                {
+                  "label": "10",
+                  "labelDx": 0,
+                  "labelDy": -15,
+                  "color": "#3478cc",
+                  "width": 3
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "find_shortcut(9, [10, 10, 10, 10, 10, 10, 10, 10], [20, 0, 30, 0, 0, 40, 0, 40, 0], 30)"
+                ],
+                [
+                  "program",
+                  "return",
+                  "110"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "2 ба 7-р өртөөг холбоход диаметр 110 см болно."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "find_shortcut(4, [2, 2, 2], [1, 10, 10, 1], 1)"
+                ],
+                [
+                  "program",
+                  "return",
+                  "21"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "1 ба 2-р өртөөг холбоход диаметр 21 см болно."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "find_shortcut(3, [1, 1], [1, 1, 1], 3)"
+                ],
+                [
+                  "program",
+                  "return",
+                  "4"
+                ]
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Үндсэн шугамын ялгаатай аль ч хоёр өртөөг холбоход диаметр 4 см хэвээр. 3 см урттай дөт шугам аль ч хос өртөөний хоорондох зайг багасгахгүй."
+            }
+          ]
+        },
+        {
+          "title": "Локал жишээ шалгагч",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрд $n,c$, хоёр дахь мөрд үндсэн шугамын $n-1$ хэсгийн урт, гурав дахь мөрд $n$ салааны урт өгөгдөнө. Жишээ шалгагч буцаасан бүхэл тоог хэвлэнэ."
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "4 10\n10 20 20\n0 40 0 30\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "80\n"
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "9 30\n10 10 10 10 10 10 10 10\n20 0 30 0 0 40 0 40 0\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "110\n"
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "4 1\n2 2 2\n1 10 10 1\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "21\n"
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "3 3\n1 1\n1 1 1\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "4\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зохиогч: Gleb Evstropov. Erdene Club нь CC BY лицензтэй IOI 2016 архивын эхийг монгол, англи хэлээр найруулсан. Архивын монгол эхтэй зөрсөн 2–4-р жишээг албан ёсны англи нөхцөл, шалгагчтай нийцүүлэв."
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Shortcut",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Pavel’s toy railway has a main line of $n$ stations numbered $0$ through $n-1$ in order. For $0 \\le i < n-1$, the segment from $i$ to $i+1$ is $l_i$ centimetres long."
+                },
+                {
+                  "type": "p",
+                  "text": "From each main-line station $i$, there may be one branch to its own new station off the main line. Branch stations are not numbered. Its length is $d_i$ centimetres. If $d_i=0$, there is no branch and no new station at $i$. Pavel must add one express line of length $c$ centimetres between two distinct main-line stations, which may be adjacent."
+                },
+                {
+                  "type": "diagram",
+                  "kind": "graph",
+                  "caption": "Example 1: railway before adding a line. A and B label the branch stations for this figure only.",
+                  "artboard": {
+                    "width": 550,
+                    "height": 250,
+                    "font": "sans"
+                  },
+                  "nodes": [
+                    {
+                      "id": "v0",
+                      "label": "0",
+                      "x": 8,
+                      "y": 27,
+                      "size": 26
+                    },
+                    {
+                      "id": "v1",
+                      "label": "1",
+                      "x": 29,
+                      "y": 24,
+                      "size": 26
+                    },
+                    {
+                      "id": "v2",
+                      "label": "2",
+                      "x": 60,
+                      "y": 41,
+                      "size": 26
+                    },
+                    {
+                      "id": "v3",
+                      "label": "3",
+                      "x": 89,
+                      "y": 12,
+                      "size": 26
+                    },
+                    {
+                      "id": "v4",
+                      "label": "A",
+                      "x": 54,
+                      "y": 90,
+                      "size": 26
+                    },
+                    {
+                      "id": "v5",
+                      "label": "B",
+                      "x": 85,
+                      "y": 83,
+                      "size": 26
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "v0",
+                      "v1"
+                    ],
+                    [
+                      "v1",
+                      "v2"
+                    ],
+                    [
+                      "v2",
+                      "v3"
+                    ],
+                    [
+                      "v1",
+                      "v4"
+                    ],
+                    [
+                      "v3",
+                      "v5"
+                    ]
+                  ],
+                  "edgeStyles": [
+                    {
+                      "label": "10",
+                      "labelDx": 0,
+                      "labelDy": 13
+                    },
+                    {
+                      "label": "20",
+                      "labelDx": 1,
+                      "labelDy": 13
+                    },
+                    {
+                      "label": "20",
+                      "labelDx": 3,
+                      "labelDy": 13
+                    },
+                    {
+                      "label": "40",
+                      "labelDx": -18,
+                      "labelDy": 4
+                    },
+                    {
+                      "label": "30",
+                      "labelDx": -16,
+                      "labelDy": 0
+                    }
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "All segments can be traversed in either direction. The distance between stations is the length of a shortest route. The diameter is the largest such distance over all pairs of stations, including stations off the main line. Choose the endpoints of the express line to minimize the new diameter."
+                }
+              ]
+            },
+            {
+              "title": "Function to implement",
+              "blocks": [
+                {
+                  "type": "code",
+                  "language": "cpp",
+                  "text": "long long find_shortcut(int n, std::vector<int> l, std::vector<int> d, int c);"
+                },
+                {
+                  "type": "p",
+                  "text": "$n$ is the number of main-line stations. The array $l$ has $n-1$ entries and $d$ has $n$ entries. The last argument $c$ is the express-line length. The supplied C header uses pointers for the two arrays."
+                }
+              ]
+            },
+            {
+              "title": "Return value",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Return the minimum possible diameter after adding exactly one express line, as a signed 64-bit integer in centimetres."
+                },
+                {
+                  "type": "code",
+                  "language": "c",
+                  "text": "long long find_shortcut(int n, int* l, int* d, int c);"
+                }
+              ]
+            },
+            {
+              "title": "Constraints and subtasks",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$2 \\le n \\le 1000000$, $1 \\le l_i \\le 10^9$, $0 \\le d_i \\le 10^9$, $1 \\le c \\le 10^9$."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Subtask",
+                    "Points",
+                    "Limit"
+                  ],
+                  "rows": [
+                    [
+                      "1",
+                      "9",
+                      "$n \\le 10$"
+                    ],
+                    [
+                      "2",
+                      "14",
+                      "$n \\le 100$"
+                    ],
+                    [
+                      "3",
+                      "8",
+                      "$n \\le 250$"
+                    ],
+                    [
+                      "4",
+                      "7",
+                      "$n \\le 500$"
+                    ],
+                    [
+                      "5",
+                      "33",
+                      "$n \\le 3000$"
+                    ],
+                    [
+                      "6",
+                      "22",
+                      "$n \\le 100000$"
+                    ],
+                    [
+                      "7",
+                      "4",
+                      "$n \\le 300000$"
+                    ],
+                    [
+                      "8",
+                      "3",
+                      "$n \\le 1000000$"
+                    ]
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "All lengths are in centimetres, and the same bounds on lengths apply to every subtask."
+                }
+              ]
+            },
+            {
+              "title": "Examples: function calls",
+              "blocks": [
+                {
+                  "type": "table",
+                  "headers": [
+                    "Actor",
+                    "Action",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "find_shortcut(4, [10, 20, 20], [0, 40, 0, 30], 10)"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "80"
+                    ]
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "Add the express line between stations 1 and 3. The greatest shortest distance is then 80 cm, between their two branch stations: $40+10+30=80$."
+                },
+                {
+                  "type": "diagram",
+                  "kind": "graph",
+                  "caption": "Example 1: the blue express line connects 1 and 3. Edge labels are lengths in centimetres.",
+                  "artboard": {
+                    "width": 550,
+                    "height": 250,
+                    "font": "sans"
+                  },
+                  "nodes": [
+                    {
+                      "id": "v0",
+                      "label": "0",
+                      "x": 8,
+                      "y": 27,
+                      "size": 26
+                    },
+                    {
+                      "id": "v1",
+                      "label": "1",
+                      "x": 29,
+                      "y": 24,
+                      "size": 26
+                    },
+                    {
+                      "id": "v2",
+                      "label": "2",
+                      "x": 60,
+                      "y": 41,
+                      "size": 26
+                    },
+                    {
+                      "id": "v3",
+                      "label": "3",
+                      "x": 89,
+                      "y": 12,
+                      "size": 26
+                    },
+                    {
+                      "id": "v4",
+                      "label": "A",
+                      "x": 54,
+                      "y": 90,
+                      "size": 26
+                    },
+                    {
+                      "id": "v5",
+                      "label": "B",
+                      "x": 85,
+                      "y": 83,
+                      "size": 26
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "v0",
+                      "v1"
+                    ],
+                    [
+                      "v1",
+                      "v2"
+                    ],
+                    [
+                      "v2",
+                      "v3"
+                    ],
+                    [
+                      "v1",
+                      "v4"
+                    ],
+                    [
+                      "v3",
+                      "v5"
+                    ],
+                    [
+                      "v1",
+                      "v3"
+                    ]
+                  ],
+                  "edgeStyles": [
+                    {
+                      "label": "10",
+                      "labelDx": 0,
+                      "labelDy": 13
+                    },
+                    {
+                      "label": "20",
+                      "labelDx": 1,
+                      "labelDy": 13
+                    },
+                    {
+                      "label": "20",
+                      "labelDx": 3,
+                      "labelDy": 13
+                    },
+                    {
+                      "label": "40",
+                      "labelDx": -18,
+                      "labelDy": 4
+                    },
+                    {
+                      "label": "30",
+                      "labelDx": -16,
+                      "labelDy": 0
+                    },
+                    {
+                      "label": "10",
+                      "labelDx": 0,
+                      "labelDy": -15,
+                      "color": "#3478cc",
+                      "width": 3
+                    }
+                  ]
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Actor",
+                    "Action",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "find_shortcut(9, [10, 10, 10, 10, 10, 10, 10, 10], [20, 0, 30, 0, 0, 40, 0, 40, 0], 30)"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "110"
+                    ]
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "Connecting stations 2 and 7 achieves a diameter of 110 cm."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Actor",
+                    "Action",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "find_shortcut(4, [2, 2, 2], [1, 10, 10, 1], 1)"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "21"
+                    ]
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "Connecting stations 1 and 2 gives a diameter of 21 cm."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Actor",
+                    "Action",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "find_shortcut(3, [1, 1], [1, 1, 1], 3)"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "4"
+                    ]
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "Any pair of different main-line stations leaves the diameter at 4 cm. The new line is too long to shorten a route."
+                }
+              ]
+            },
+            {
+              "title": "Local sample grader",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line contains $n,c$; the second contains the $n-1$ lengths of main-line segments, and the third contains the $n$ branch lengths. The sample grader prints the returned integer."
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "4 10\n10 20 20\n0 40 0 30\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "80\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "9 30\n10 10 10 10 10 10 10 10\n20 0 30 0 0 40 0 40 0\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "110\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "4 1\n2 2 2\n1 10 10 1\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "21\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "3 3\n1 1\n1 1 1\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "4\n"
+                }
+              ]
+            },
+            {
+              "title": "Sources and license",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Author: Gleb Evstropov. Erdene Club adapted the English and Mongolian statements from the IOI 2016 archive (CC BY). Examples 2–4 follow the official English text and judge kit where the archived Mongolian PDF differs."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://ioi.te.lv/locations/ioi16/contest/day1/shortcut.pdf",
+      "sourceSha256": "986965ea67cb9279df482d912daf63d873370c9f24b4681b15bd6b7f0710730b",
+      "sourceMnUrl": "https://ioi.te.lv/locations/ioi16/contest/day1/shortcut/shortcut-MNG.pdf",
+      "sourceMnSha256": "9f2104ab39dd3861e6b06c629bcda6367c546f56ca91f908b41db7b5f6c05c0a",
+      "sourceAuthor": "Gleb Evstropov",
+      "sourceAuthorReference": "https://ioinformatics.org/files/ioi2016solutions.pdf#page=5",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://ioi.te.lv/locations/ioi16/contest/",
+      "licenseLabel": "CC BY",
+      "judgeUrl": "https://oj.uz/problem/view/IOI16_shortcut",
+      "testingToolUrl": "https://static.oj.uz/problem/464532627e238391fbd0ae4f031ae/attachment/fba23eb793670935affc7613e77a3c3bd6b0ef66c9bac99e5c57270db750b794/grader.zip",
+      "testingToolSha256": "820337680c648072157736fc744ae63a786bd0765a052f7b3054343ae49c0fa6",
+      "fixtureMembers": {
+        "examples/01": "4de97bd1eccc42f63c01addcd3e7026a49fda11cb4a7afd9de1eeebf642ced0b",
+        "examples/01.a": "95aebc97bc646c67fdcd923a5965b001f3c8a5c4d3a77075112e12a3a311d760",
+        "examples/02": "4befca615b98a0663c9132f3a57642042c0864b67b6795e9356879cb41c45b59",
+        "examples/02.a": "e00e6031fc5e7ef95c526573343419859e112cebd550f10e2089bf393f5ed2bd",
+        "examples/03": "58f3b58848470dfd548eb814b3b5963bac2fb058a86015a4e6044d09f8a62df4",
+        "examples/03.a": "6e2ae11dad0616f66bbb2b6e6556f580bb987fd911d7132aa6bee2bfc7cc7b52",
+        "examples/04": "810e94f6591781c8c0a532612979fa520b66e6e2a903cee238d36a65e75b26c1",
+        "examples/04.a": "7de1555df0c2700329e815b93b32c571c3ea54dc967b89e81ab73b9972b72d1d"
+      },
+      "toolMembers": {
+        "cpp/shortcut.h": "ff637aeb5e15a4c6ea6cde3882f5f081ef221d119c598ba4381d6583405b6694",
+        "c/shortcut_c.h": "2b8a0049db82eb14e69fb2daf8cfd3c8b52c87078f00931b8d43f1fe3e806290",
+        "cpp/grader.cpp": "47794ae01d08594d9cb55a9342062c3d9f31ac158a6c4071e95a83f3b4fed284",
+        "c/grader.c": "ab8a719b20d69b8670b506da55ab4261c6dfa08b80a7c14af53a5b63f7a1a2f8"
+      },
+      "reviewedAt": "2026-12-01",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      }
+    }
+  }
+}
