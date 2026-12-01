@@ -1,5 +1,5 @@
 import {writeGraphPayload} from './graph-write-protocol.js?v=156';
-import {splitGraphForLibrary} from './graph-format.js?v=166';
+import {splitGraphForLibrary} from './graph-format.js?v=167';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function graphSnapshot(document){
