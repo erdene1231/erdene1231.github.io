@@ -1,4 +1,4 @@
-import {writeGraphPayload} from './graph-write-protocol.js?v=153';
+import {writeGraphPayload} from './graph-write-protocol.js?v=156';
 // Explicit comparison/rebase; no version is chosen or published automatically.
 const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 export function mountDraftRecovery(root,ctx){

@@ -1,10 +1,10 @@
-import {validateRasterShape,imageBudget,imageErrors,rasterSourceInfo,imageDescription} from './graph-raster-image.js?v=139';
-import {isDataShape,validDataShape,seedDataShape,drawDataShape} from './graph-data-shapes.js?v=147';
-import {normalizedHeightMinimum} from './graph-height.js?v=151';
+import {validateRasterShape,imageBudget,imageErrors,rasterSourceInfo,imageDescription} from './graph-raster-image.js?v=156';
+import {isDataShape,validDataShape,seedDataShape,drawDataShape} from './graph-data-shapes.js?v=156';
+import {normalizedHeightMinimum,normalizedWidthMinimum} from './graph-height.js?v=156';
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
 // Decoration is independent of graph topology and force layout. Coordinates are
 // normalized against the same 0–100 drawing frame as the graph's vertices.
-import {validPathGeometry,pathHandles,movePath,movePathHandle,pathPreset,pathData} from './graph-vector-path.js?v=151';
+import {validPathGeometry,pathHandles,movePath,movePathHandle,pathPreset,pathData} from './graph-vector-path.js?v=156';
 export const MAX_SHAPES = 60;
 
 const keys = {
@@ -22,12 +22,13 @@ const label = value => typeof value === 'string' && value.length <= 100;
 const optional = (shape, key, valid) => !Object.hasOwn(shape,key) || valid(shape[key]);
 const anyOf = (...values) => value => values.includes(value);
 
-function validShape(s,minHeight) {
-  if(s?.type==='image')return validateRasterShape(s,minHeight);
-  if(isDataShape(s?.type))return validDataShape(s,minHeight);
+function validShape(s,minHeight,minWidth) {
+  if(s&&Object.hasOwn(s,'visualScale')&&(s.type==='image'||!inRange(s.visualScale,.01,100)))return false;
+  if(s?.type==='image')return validateRasterShape(s,minHeight,minWidth);
+  if(isDataShape(s?.type))return validDataShape(s,minHeight,minWidth);
   if (!s || typeof s !== 'object' || (Object.getPrototypeOf(s) !== Object.prototype && Object.getPrototypeOf(s) !== null)
       || !Object.hasOwn(s,'type') || typeof s.type !== 'string' || !Object.hasOwn(keys,s.type)
-      || Object.keys(s).some(key => !keys[s.type].has(key))) return false;
+      || Object.keys(s).some(key => key!=='visualScale'&&!keys[s.type].has(key))) return false;
   const coords = s.type==='path'?[]:hasEndpoints(s.type) ? ['x1','y1','x2','y2'] : ['x','y'];
   if (!coords.every(key => Object.hasOwn(s,key) && inRange(s[key],0,100))) return false;
   if (!optional(s,'textColor',color) || !optional(s,'text',label)) return false;
@@ -36,7 +37,7 @@ function validShape(s,minHeight) {
   if (!optional(s,'width',v=>inRange(v,1,12)) || !optional(s,'dash',anyOf('solid','dash','dot')) || !optional(s,'stroke',paint)) return false;
   if (s.type === 'line') return optional(s,'arrow',anyOf('none','end','both'));
   if (s.type === 'brace') return optional(s,'depth',v=>inRange(v,1,30));
-  return inRange(s.w,1,100) && inRange(s.h,minHeight<1?minHeight-1e-6:1,100) && s.x+s.w <= 100+1e-6 && s.y+s.h <= 100+1e-6
+  return inRange(s.w,minWidth-1e-8,100) && inRange(s.h,minHeight<1?minHeight-1e-6:1,100) && s.x+s.w <= 100+1e-6 && s.y+s.h <= 100+1e-6
     && optional(s,'labelSize',v=>inRange(v,8,96)) && optional(s,'radius',v=>inRange(v,0,50)) && optional(s,'fill',paint);
 }
 
@@ -44,8 +45,8 @@ export function validateGraphShapes(graph) {
   if (Object.hasOwn(graph,'shapesOnly') && typeof graph.shapesOnly !== 'boolean') throw Error('Дүрс дангаар харуулах тохиргоо буруу.');
   if (!Object.hasOwn(graph,'shapes')) return true;
   if (!Array.isArray(graph.shapes) || graph.shapes.length > MAX_SHAPES) throw Error('Нэг самбарт 60 хүртэл дүрс нэмж болно.');
-  const minHeight=normalizedHeightMinimum(graph.artboard?.heightUnits);
-  for (const shape of graph.shapes) if (!validShape(shape,minHeight)) throw Error('Дүрсийн төрөл, хэмжээ, өнгө эсвэл бичвэр буруу.');
+  const minHeight=normalizedHeightMinimum(graph.artboard?.heightUnits,graph.artboard?.contentScale),minWidth=normalizedWidthMinimum(graph.artboard);
+  for (const shape of graph.shapes) if (!validShape(shape,minHeight,minWidth)) throw Error('Дүрсийн төрөл, хэмжээ, өнгө эсвэл бичвэр буруу.');
   if(!imageBudget(graph.shapes).valid)throw Error(imageErrors.board);
   return true;
 }
@@ -130,7 +131,7 @@ export function shapeElement(s,frame,defaultStroke='currentColor') {
   const px=n=>frame.x+frame.w*n/100, py=n=>frame.y+frame.h*n/100;
   // A fixed design artboard uses this scale; the old responsive renderer may
   // omit it to retain style sizes in CSS pixels.
-  const scale=Number.isFinite(frame.scale)&&frame.scale>0?frame.scale:1;
+  const scale=(Number.isFinite(frame.scale)&&frame.scale>0?frame.scale:1)*(s.visualScale??1);
   const el=svg('g',{class:'graph-shape','data-shape-type':s.type});
   if(s.type==='image'){
     const box={x:px(s.x),y:py(s.y),width:s.w*frame.w/100,height:s.h*frame.h/100};
@@ -140,7 +141,7 @@ export function shapeElement(s,frame,defaultStroke='currentColor') {
       'pointer-events':'none',role:'img','aria-label':imageDescription(s,document.documentElement?.lang==='en')}));
     return el;
   }
-  if(isDataShape(s.type)){drawDataShape(el,s,frame,defaultStroke,svg,enhanceGraphMath);return el;}
+  if(isDataShape(s.type)){drawDataShape(el,s,{...frame,scale:(frame.scale??1)*(s.visualScale??1),metricsScale:(frame.metricsScale??1)*(s.visualScale??1)},defaultStroke,svg,enhanceGraphMath);return el;}
   const textAttrs=(x,y,cls,sz,fill)=>({class:cls,x,y,'font-size':sz*scale,'text-anchor':'middle','dominant-baseline':'central',fill});
   const weight=(s.width??2)*scale, stroke=s.stroke??defaultStroke;
   if(s.type==='text'){

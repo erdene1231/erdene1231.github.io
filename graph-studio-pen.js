@@ -1,5 +1,5 @@
-import {displayHeight,fromHeightUnits} from './graph-height.js?v=151';
-import {MAX_PATH_POINTS,hasPathHandles,pathTangentDelta,smoothPoint,cornerPoint,splitPathSegment,removePathPoint,pathData,pathHandles,movePathHandle,linkPathPoint,angleBetweenPathHandles,normalizeHandleAngle} from './graph-vector-path.js?v=151';
+import {displayHeight,fromHeightUnits} from './graph-height.js?v=156';
+import {MAX_PATH_POINTS,hasPathHandles,pathTangentDelta,smoothPoint,cornerPoint,splitPathSegment,removePathPoint,pathData,pathHandles,movePathHandle,linkPathPoint,angleBetweenPathHandles,normalizeHandleAngle} from './graph-vector-path.js?v=156';
 
 // Keep unfinished geometry out of undo history, exports, tutorial Apply and
 // account saves. Only finish() sends a validated shape to the shared model.

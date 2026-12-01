@@ -1,34 +1,34 @@
 import {createTypographyControls,setTypographySize} from './graph-studio-typography.js?v=145';
-import {mountToolOptions} from './graph-studio-tool-options.js?v=151';
-import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=151';
+import {mountToolOptions} from './graph-studio-tool-options.js?v=156';
+import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,layerFolderIndices,groupGraphLayers,ungroupGraphLayers,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=156';
 import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=141';
-import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay} from './graph-studio-resize.js?v=151';
-import {splitGraphForLibrary} from './graph-format.js?v=154';
-import {fitImageBox,prepareRasterImage,imageBudget,imageErrors,MAX_IMAGE_SRC,MAX_IMAGE_TOTAL,MAX_IMAGES} from './graph-raster-image.js?v=139';
-import {artboardDimensions,canvasGeometrySpan,defaultCanvasBoard,defaultCanvasVertex,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,rebaseGraphHeight} from './graph-height.js?v=151';
-import {mountInsertGallery} from './graph-studio-insert.js?v=153';
-import {placeInsertScene} from './graph-insert-presets.js?v=151';
-import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers,selectableLayerMembers} from './graph-studio-selection.js?v=151';
-import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=154';
-import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=153';
-import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=151';
+import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay,scaleLimits} from './graph-studio-resize.js?v=156';
+import {splitGraphForLibrary} from './graph-format.js?v=156';
+import {fitImageBox,prepareRasterImage,imageBudget,imageErrors,MAX_IMAGE_SRC,MAX_IMAGE_TOTAL,MAX_IMAGES} from './graph-raster-image.js?v=156';
+import {artboardDimensions,canvasGeometrySpan,defaultCanvasBoard,defaultCanvasVertex,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,fitGraphHeight} from './graph-height.js?v=156';
+import {mountInsertGallery} from './graph-studio-insert.js?v=156';
+import {placeInsertScene} from './graph-insert-presets.js?v=156';
+import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers,selectableLayerMembers} from './graph-studio-selection.js?v=156';
+import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=156';
+import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=156';
+import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=156';
 import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=149';
-import {dataModes,dataHelp,dataTypographyTargets} from './graph-studio-data.js?v=151';
+import {dataModes,dataHelp,dataTypographyTargets} from './graph-studio-data.js?v=156';
 import {MAX_GRAPH_NODES,maxGraphNodes} from './graph-limits.js?v=130';
-import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=151';
-import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=151';
+import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=156';
+import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=156';
 // The public workspace and the tutorial dialog edit the same diagram document.
-import {createEdgeCurveTools} from './graph-studio-edge-curves.js?v=151';
-import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=151';
-import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=151';
-import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=151';
-import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=151';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=154';
-import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=151';
-import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=151';
+import {createEdgeCurveTools} from './graph-studio-edge-curves.js?v=156';
+import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=156';
+import {edgeRoutes,edgeMode,edgeModes,edgeTitle} from './graph-edge-routes.js?v=156';
+import {graphPoint, createForceLayout, teachingLayout} from './graph-studio-layout.js?v=156';
+import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=156';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=156';
+import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=156';
+import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=156';
 
-import {nearestPathSegment,splitPathSegment,removePathPoint,togglePathHandles,MAX_PATH_POINTS} from './graph-vector-path.js?v=151';
-import {createPenDraft,drawPenDraft} from './graph-studio-pen.js?v=151';
+import {nearestPathSegment,splitPathSegment,removePathPoint,togglePathHandles,MAX_PATH_POINTS} from './graph-vector-path.js?v=156';
+import {createPenDraft,drawPenDraft} from './graph-studio-pen.js?v=156';
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
 import {nodeGeometry,hasResponsiveNodeGeometry,vertexLabelSize} from './graph-node-geometry.js?v=149';
 
@@ -114,9 +114,13 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   const sets={node:selectedNodes,edge:selectedEdges,shape:selectedShapes,connector:selectedConnectors};
   const keyOf=s=>s.type==='node'?s.id:s.i;
   const total=()=>selectedNodes.size+selectedEdges.size+selectedShapes.size+selectedConnectors.size;
-  let activeLayer=null;
+  let activeLayer=null,activeFolder=null;
+  const openFolders=new Set(),chosenLayers=new Set();
+  let lastFolderTap=null;
+  function folderOf(o){const [type,i]=graphLayerPlan(graph).resolve(o.type,memberValue(o));return type==='layer'?graph.layers[i].folder:null;}
+
   function activeLayerRef(){
-    if(!activeLayer&&!graph.layers)return null;
+    if(activeFolder||!activeLayer&&!graph.layers)return null;
     if(activeLayer?.[0]==='layer'&&graph.layers?.[activeLayer[1]])return activeLayer;
     const {stack}=graphLayerPlan(graph,{includeHidden:true});
     return stack.find(ref=>activeLayer&&layerKey(ref)===layerKey(activeLayer))??(graph.layers?stack.at(-1):null)??null;
@@ -126,15 +130,18 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   }
   function followObject(kind,id){
     if(!editable(kind,id))return false;
-    activeLayer=graphLayerPlan(graph).resolve(kind,id);return true;
+    activeLayer=graphLayerPlan(graph).resolve(kind,id);
+    activeFolder=null;chosenLayers.clear();return true;
   }
-  function canInsertOnLayer(){
-    const ref=activeLayerRef();
-    if(graph.layers&&ref?.[0]!=='layer'&&graphLayerPlan(graph,{all:true}).stack.length>MAX_DRAWING_LAYERS){
+  function canInsertOnLayer(kind='shape',node){
+    const ref=topologyLayerForInsert(kind,node);
+    if(ref&&ref[0]==='layer'&&!isLayerEditable(graph,ref)){
+      say('Харагдах, түгжээгүй давхарга сонгоно уу.');return false;
+    }
+    if(!ref&&graphLayerPlan(graph,{all:true}).stack.length>=MAX_DRAWING_LAYERS){
       say('Давхаргын тоо хэтэрсэн.');return false;
     }
-    if(!graph.layers||isLayerEditable(graph,ref))return true;
-    say('Харагдах, түгжээгүй давхарга сонгоно уу.');return false;
+    return true;
   }
   function layerName([kind,id]){
     if(kind==='group')return groupTitle(id);
@@ -147,21 +154,102 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     activeLayer=ref?['layer',mapping.get(layerKey(ref))]:null;
     return activeLayer&&graph.layers[activeLayer[1]];
   }
-  // Existing topology additions already belong to the implicit main graph.
-  // A new row in Layers, or inserting into a different selected layer,
-  // records the explicit membership without changing existing geometry.
-  function layerForInsert(kind,doc=graph){
-    const ref=activeLayerRef();
-    if(!graph.layers&&(!activeLayer||ref?.[0]==='graph'&&['node','edge'].includes(kind)))return null;
-    if(ref?.[0]==='layer')return doc.layers[ref[1]];
-    if(doc===graph)return authorLayers(ref);
+  // Drawing tools make a new layer. Vertices and their edges stay together
+  // on the active topology layer; an inserted graph always gets its own.
+  function topologyLayerForInsert(kind,node){
+    if(kind!=='node'&&kind!=='edge')return null;
+    const {stack,resolve}=graphLayerPlan(graph);
+    if(kind==='edge')return node===null||node===undefined?null:resolve('node',node);
+    const current=activeLayerRef();
+    const topology=ref=>ref?.[0]==='graph'||ref?.[0]==='group'||
+      ref?.[0]==='layer'&&graph.layers[ref[1]].members.some(([k])=>k==='node');
+    if(!activeFolder&&topology(current)&&isLayerEditable(graph,current)&&
+       (current[0]!=='layer'||!graph.layers[current[1]].folder||openFolders.has(graph.layers[current[1]].folder)))return current;
+    return stack.find(ref=>ref[0]==='graph')??null;
+  }
+  function meanVertexSize(ref=topologyLayerForInsert('node')){
+    if(!ref)return undefined;
+    const {resolve}=graphLayerPlan(graph,{all:true}),key=layerKey(ref);
+    const sizes=graph.nodes.filter(n=>layerKey(resolve('node',n.id))===key).map(n=>
+      !graph.artboard&&!hasResponsiveNodeGeometry(n)?Math.max(36,Math.min(160,7.2*[...short(n.label,14)].length+20)):nodeGeometry(n).size);
+    return sizes.length?sizes.reduce((sum,n)=>sum+n,0)/sizes.length:undefined;
+  }
+  function layerForInsert(kind,doc=graph,{node,title,ref=topologyLayerForInsert(kind,node)}={}){
     const mapping=materializeGraphLayers(doc,layerName);
-    return ref?doc.layers[mapping.get(layerKey(ref))]:null;
+    let i=ref?mapping.get(layerKey(ref)):undefined;
+    if(i===undefined){
+      i=doc.layers.length;doc.layers.push({name:[...(title||'Үндсэн граф')].slice(0,100).join(''),members:[]});
+    }
+    if(doc===graph)activeLayer=['layer',i];
+    return doc.layers[i];
+  }
+  function selectLayerFolder(folder){
+    if(mode!=='select')choose('select');
+    clear();chosenLayers.clear();activeFolder=folder;activeLayer=null;
+    for(const i of layerFolderIndices(graph,folder))for(const [type,id] of selectableLayerMembers(graph,['layer',i]))sets[type].add(id);
+    renderList();inspect();paint();
+  }
+  function discloseFolder(folder){
+    if(openFolders.delete(folder)){selectLayerFolder(folder);return;}
+    openFolders.add(folder);inspect();paint();
+  }
+  function documentLayersForScene(doc,refs,offsetNames){
+    const rows=[];
+    for(const ref of refs){
+      const title=offsetNames(ref);
+      rows.push({name:[...title].slice(0,100).join(''),members:[ref]});
+    }
+    const start=doc.layers.length;doc.layers.push(...rows);return rows.map((_,i)=>start+i);
+  }
+  function interactionGroup(object){
+    const folder=folderOf(object),group=groupIndex(graph.groups,object);
+    if(folder&&openFolders.has(folder)&&
+       (!isGraphObject(graph.groups?.[group])||!['node','edge'].includes(object.type)))return -1;
+    return group;
+  }
+  function editFolder(action){
+    if(drag)return;
+    if(action==='ungroup'&&activeFolder){
+      record();ungroupGraphLayers(graph,activeFolder);openFolders.delete(activeFolder);activeFolder=null;clear();
+    }else if(action==='group'&&chosenLayers.size>=2){
+      const refs=[...chosenLayers].map(k=>graphLayerPlan(graph,{all:true}).stack.find(ref=>layerKey(ref)===k)).filter(Boolean);
+      if(refs.length<2)return;
+      record();const map=materializeGraphLayers(graph,layerName);
+      const folder=groupGraphLayers(graph,refs.map(ref=>map.get(layerKey(ref))).filter(Number.isInteger));
+      if(folder){openFolders.delete(folder);selectLayerFolder(folder);}
+    }else return;
+    chosenLayers.clear();renderList();inspect();commit();
+  }
+  function deleteActiveLayer(ref){
+    if(drag||!ref||!isLayerEditable(graph,ref))return;
+    const members=selectableLayerMembers({...graph,shapesOnly:false},ref);
+    const savedSelection=Object.fromEntries(Object.entries(sets).map(([k,s])=>[k,[...s]]));
+    // Keep the previous selection intact if another protected layer uses these objects.
+    for(const set of Object.values(sets))set.clear();
+    for(const [kind,id] of members)sets[kind].add(id);
+    function removeRow(next){
+      if(ref[0]!=='layer')return;
+      next.layers.splice(ref[1],1);
+      if(!next.layers.length)delete next.layers;
+    }
+    if(!removeSelected(removeRow,true)){
+      for(const [k,s] of Object.entries(sets)){s.clear();savedSelection[k].forEach(v=>s.add(v));}
+    }
+  }
+  function clearCanvas(){
+    if(drag||!drawableRefs(graph).length&&!graph.layers?.length)return;
+    if(!window.confirm(document.documentElement.lang==='en'?'Clear all canvas objects and layers? You can undo this.':'Самбарын бүх объект, давхаргыг устгах уу? Буцаах боломжтой.'))return;
+    record();const {type,kind,artboard,caption,key}=graph;
+    graph={type,kind,nodes:[],edges:[],...(artboard?{artboard}:{}),...(caption===undefined?{}:{caption}),...(key===undefined?{}:{key})};
+    openFolders.clear();choose('select');clear();activeLayer=null;first=null;firstConnectorEnd=null;
+    renderList();inspect();commit();say('Самбар цэвэрлэгдлээ. Буцаах товчоор сэргээж болно.');
   }
   function editLayer(action,value){
     const ref=activeLayerRef();
     const count=graphLayerPlan(graph,{all:true}).stack.length;
     if(count+(action==='new'?1:0)>MAX_DRAWING_LAYERS){say('Давхаргын тоо хэтэрсэн.');return;}
+    if(action==='clear'){clearCanvas();return;}
+    if(action==='delete'){deleteActiveLayer(ref);return;}
     if(action!=='new'&&!ref)return;
     if(action==='rename'){
       value=value.trim();
@@ -181,11 +269,11 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     renderList();inspect();commit();
   }
   let graphDrill=null,graphInsertDialog=null;
-  let resizeMode=null,resizeTarget=null;
+  let resizeMode=null,resizeTarget=null,resizeTopology=false;
   const isDrilled=o=>graphDrill?.object.type===o.type&&memberValue(graphDrill.object)===memberValue(o);
   const edgeCurves=createEdgeCurveTools({svg,tag,button,style:(i,create)=>create?edgeStyle(i):graph.edgeStyles?.[i],
     finishForce,snapshot,remember,inspect,commit,paint,say,focus:focusCanvasPlacement});
-  const clear=()=>{pathPointFocused=false;pathPlacement=false;edgeCurves.clear();graphDrill=null;resizeMode=null;Object.values(sets).forEach(set=>set.clear());selectedShape=null;selectedConnector=null;};
+  const clear=()=>{activeFolder=null;chosenLayers.clear();pathPointFocused=false;pathPlacement=false;edgeCurves.clear();graphDrill=null;resizeMode=null;resizeTopology=false;Object.values(sets).forEach(set=>set.clear());selectedShape=null;selectedConnector=null;};
   const includes=s=>sets[s.type].has(keyOf(s));
   function toggle(s){const set=sets[s.type],key=keyOf(s);if(set.has(key))set.delete(key);else set.add(key);}
   const pickValue=s=>s.type==='node'?'n'+graph.nodes.findIndex(n=>n.id===s.id):({edge:'e',shape:'s',connector:'c'})[s.type]+s.i;
@@ -267,13 +355,20 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   smallInspector.addEventListener('change',onInspectorMedia);
   const board=tag('div','gs-board'),viewBar=tag('div','gs-viewbar'),world=svg('g',{class:'gs-world'});
   const bounds=svg('g',{class:'gs-coordinate-bounds','aria-hidden':'true'}),figure=svg('g',{class:'gs-figure'});
-  const scene=svg('g',{class:'gs-scene'});
+  const scene=svg('g',{class:'gs-scene'}),defs=svg('defs',{}),gridTiles=[];
+  for(const [kind,interval] of [['minor',5],['major',25]]){
+    const id='gs-board-grid-'+serial+'-'+kind;
+    const pattern=svg('pattern',{id,patternUnits:'userSpaceOnUse'});
+    const path=svg('path',{class:'gs-board-grid-'+kind,fill:'none','vector-effect':'non-scaling-stroke'});
+    const rect=svg('rect',{fill:'url(#'+id+')','pointer-events':'none','aria-hidden':'true','data-board-grid':kind});
+    pattern.append(path);defs.append(pattern);gridTiles.push({interval,pattern,path,rect});
+  }
   const outline=svg('rect',{class:'gs-coordinate-box'}),axes=[
     svg('text',{'text-anchor':'start'},'0, 0'),svg('text',{'text-anchor':'end'},'100, 0'),
     svg('text',{'text-anchor':'start'},'0, 100'),svg('text',{'text-anchor':'end'},'100, 100')];
   const heightTicks=svg('g',{class:'gs-height-ticks'});
   const penOverlay=svg('g',{class:'gs-pen-overlay','pointer-events':'none'}),transformOverlay=svg('g',{class:'gs-transform-overlay'});
-  bounds.append(outline,...axes,heightTicks);world.append(bounds,figure,penOverlay,transformOverlay);stage.append(world);viewBar.setAttribute('role','group');viewBar.setAttribute('aria-label','Самбарын харагдац');
+  bounds.append(outline,...axes,heightTicks);world.append(bounds,figure,penOverlay,transformOverlay);stage.append(defs,world);viewBar.setAttribute('role','group');viewBar.setAttribute('aria-label','Самбарын харагдац');
   installLayerScrollGuard(aside);
   aside.append(rail,ins);drawing.append(stage,count);board.append(drawing,viewBar);grid.append(board,aside);
   const status=tag('p','gs-status');status.setAttribute('role','status');
@@ -375,10 +470,11 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     fit();layoutMenu.open=false;layoutSummary.focus();
     say(kind==='circle'?'Оройнуудыг тойргоор байрлууллаа.':('Оройнуудыг '+(rootId!==undefined?rootId+' оройноос эхлэн ':'')+'түвшнээр байрлууллаа. Бүх ирмэг хэвээр үлдсэн.'));
   };
-  const minus=button('−',()=>zoom(1/1.25)),scale=button('100%',resetView),plus=button('+',()=>zoom(1.25)),fitButton=button('Багтаах',fit),widthButton=button('Өргөнөөр',resetView);
+  const minus=button('−',()=>zoom(1/1.25)),scale=button('100%',resetView),plus=button('+',()=>zoom(1.25)),fitButton=button('Самбар багтаах',fit),widthButton=button('Өргөнөөр',resetView);
   const title=(el,t)=>{el.title=t;el.setAttribute('aria-label',t);};
-  title(minus,'Жижигрүүлэх');title(plus,'Томруулах');title(scale,'Харагдацыг 100% болгох');title(fitButton,'Графыг бүхэлд нь багтаах');title(widthButton,'Самбарыг өргөнөөр багтаах');widthButton.hidden=true;
-  const gridButton=button('Тор',()=>{showGrid=!showGrid;if(!showGrid)snap=false;renderCamera();});
+  title(minus,'Жижигрүүлэх');title(plus,'Томруулах');title(scale,'Харагдацыг 100% болгох');title(fitButton,'Самбарыг бүхэлд нь багтаах');title(widthButton,'Самбарыг өргөнөөр багтаах');widthButton.hidden=true;
+  const gridButton=button('Тор харуулах',()=>{showGrid=!showGrid;if(!showGrid)snap=false;renderCamera();});
+  gridButton.dataset.showCanvasGrid='';
   const snapButton=button('Торонд тааруулах',()=>{snap=!snap;if(snap)showGrid=true;renderCamera();});
   stage.dataset.spacePan='false';
   viewBar.title='Координатын хүрээ: 0–100 · Зай + чирэх: самбар зөөх · Хулганы дугуй: заагч дээр томруулах / жижигрүүлэх';
@@ -471,7 +567,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   function commit(){updateHistory();layers.refresh();typography.refresh();paint();onChange?.(clone(graph));}
   const heightUnits=()=>graph.artboard?canvasGeometrySpan(graph.artboard):undefined;
   const yUnits=()=>graphHeightUnits(graph);
-  const minShapeHeight=()=>normalizedHeightMinimum(graph.artboard?.heightUnits);
+  const minShapeHeight=()=>normalizedHeightMinimum(graph.artboard?.heightUnits,graph.artboard?.contentScale);
   const yLabel=n=>displayHeight(n,yUnits());
   const readY=n=>fromHeightUnits(n,yUnits());
   const boundAxis=(axis,n)=>axis==='y'?storedY(n,yUnits()):bounded(n);
@@ -479,7 +575,9 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(mode==='path'&&(pen.count()||pen.hasRedo())){pen.back(isForward);return;}
     finishForce();
     const src=isForward?future:past,dst=isForward?past:future;if(!src.length)return;
-    dst.push(snapshot());const state=src.pop(),was=heightUnits();documentGeneration++;graph=state.graph;activeLayer=state.activeLayer;if(was!==heightUnits())resetView();
+    dst.push(snapshot());const state=src.pop(),was=heightUnits();documentGeneration++;graph=state.graph;activeLayer=state.activeLayer;
+    for(const id of openFolders)if(!layerFolderIndices(graph,id).length)openFolders.delete(id);
+    if(was!==heightUnits())resetView();
     lastField=null;clear();first=null;firstConnectorEnd=null;renderList();inspect();commit();say(isForward?'Өөрчлөлтийг сэргээлээ.':'Өмнөх төлөвт буцаалаа.');
   }
   function extents(){return {w:stage.clientWidth||640,h:stage.clientHeight||460};}
@@ -499,9 +597,13 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     world.setAttribute('transform',`translate(${tx} ${ty}) scale(${z})`);
     // Keep the grid in display units so 5 Y units are not 5% of a tall board.
     drawing.dataset.grid=String(showGrid);
-    const minorY=f.h*z*5/yUnits(),majorY=5*minorY;
-    drawing.style.backgroundSize=`${f.w*z/4}px ${majorY}px, ${f.w*z/4}px ${majorY}px, ${f.w*z/20}px ${minorY}px, ${f.w*z/20}px ${minorY}px`;
-    drawing.style.backgroundPosition=`${tx+f.x*z}px ${ty+f.y*z}px`;
+    for(const {interval,pattern,path,rect} of gridTiles){
+      const width=f.w*interval/100,height=f.h*interval/yUnits();
+      pattern.setAttribute('width',width);pattern.setAttribute('height',height);
+      pattern.setAttribute('x',f.x);pattern.setAttribute('y',f.y);
+      path.setAttribute('d',`M 0 ${height} V 0 H ${width}`);
+      for(const [key,value] of Object.entries({x:f.x,y:f.y,width:f.w,height:f.h}))rect.setAttribute(key,value);
+    }
     scale.textContent=Math.round(100*z)+'%';minus.disabled=z<=minZoom(f,h)+1e-8;plus.disabled=z>=2.5;
     gridButton.setAttribute('aria-pressed',String(showGrid));snapButton.setAttribute('aria-pressed',String(snap));
   }
@@ -524,16 +626,9 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     renderCamera();
   }
   function fit(){
-    // Local SVG bounds include the rendered text, loops and routed edges, not
-    // just vertex centers. The group's own camera transform is excluded by SVG.
-    if(heightUnits()!==undefined){
-      const {w,h}=extents(),f=graphFrame({w,h});
-      camera={x:(f.x+f.w/2)/w,y:(f.y+f.h/2)/h,z:Math.min(2.5,(w-42)/f.w,(h-72)/f.h)};
-      renderCamera();return;
-    }
-    if(graph.shapesOnly&&!graph.shapes?.length){resetView();return;}
-    const b=figure.getBBox(),{w,h}=extents();
-    camera={x:(b.x+b.width/2)/w,y:(b.y+b.height/2)/h,z:Math.max(.5,Math.min(2.5,(w-40)/Math.max(1,b.width),(h-40)/Math.max(1,b.height)))};
+    const {w,h}=extents(),f=graphFrame({w,h});
+    camera={x:(f.x+f.w/2)/w,y:(f.y+f.h/2)/h,
+      z:Math.max(.01,Math.min(2.5,(w-42)/Math.max(1,f.w),(h-72)/Math.max(1,f.h)))};
     renderCamera();
   }
   const snapTo=(v,axis='x',delta=false)=>{
@@ -615,7 +710,38 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const shape=selectedShape===null?null:graph.shapes?.[selectedShape];
     return resizeMode??(shape?.type==='image'?(shape.lockAspect===false?'free':'aspect'):null);
   }
-  function selectedResizeGeometry(f=graphFrame()){
+  function resizeVertexMetrics(n,g,legacy){
+    const base=graph.artboard?.fontSize??(graph.artboard?16:13);
+    const m={size:[g.size,8,200]};
+    if(g.form==='rect'||g.form==='frame')m.height=[2*g.ry,8,320];
+    if(g.form==='rect')m.radius=[legacy?18:n.radius??0,0,100];
+    const label=vertexLabelSize(n,base,n.label);
+    if(n.labelSize!==undefined||!n.size&&!n.height||label>=8)m.labelSize=[label,8,96];
+    if(n.annotation){m.annotationSize=[n.annotationSize??base,8,96];m.annotationDx=[n.annotationDx??0,0,100];m.annotationDy=[n.annotationDy??-35,0,100];}
+    return m;
+  }
+  function resizeEdgeMetrics(s){
+    const width=s.width??1.6,art=graph.artboard;
+    const props={width:[width,1,12],arrowSize:[s.arrowSize??(art?Math.max(8,2.8*width):9),4,36]};
+    if(s.label){
+      props.labelSize=[s.labelSize??(art?(art.fontSize??16):12),8,96];
+      props.labelDx=[s.labelDx??0,0,100];props.labelDy=[s.labelDy??(art?-8:-9),0,100];
+    }
+    return props;
+  }
+  function selectGraphLayer(object,verticesOnly){
+    const plan=graphLayerPlan(graph),ref=plan.resolve(object.type,memberValue(object));
+    const refs=selectableLayerMembers(graph,ref);
+    const nodes=new Set(refs.filter(([kind])=>kind==='node').map(([,id])=>id));
+    if(!nodes.size)return false;
+    clear();activeLayer=ref;
+    for(const id of nodes)selectedNodes.add(id);
+    if(!verticesOnly)graph.edges.forEach((ends,i)=>{
+      if(ends.every(id=>nodes.has(id))&&editable('edge',i))selectedEdges.add(i);
+    });
+    inspect();paint();return true;
+  }
+  function selectedResizeGeometry(f=graphFrame(),scaleArtwork=false){
     const indices=selectedShape===null?[...selectedShapes]:[selectedShape];
     const shapes=indices.map(i=>[i,graph.shapes[i]]);
     const pointScale=f.scale??1;
@@ -623,10 +749,21 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       if(!selectedNodes.has(n.id))return [];
       const at=forcePoint(n,i),legacy=!graph.artboard&&!hasResponsiveNodeGeometry(n);
       const g=legacy?{size:Math.max(36,Math.min(160,7.2*[...short(n.label,14)].length+20)),ry:18,form:'rect'}:nodeGeometry(n);
-      return [{id:n.id,node:n,...at,width:g.size,height:g.ry*2,form:g.form,legacy,
+      return [{id:n.id,node:n,...at,width:g.size,height:g.ry*2,form:g.form,legacy,scaleFields:scaleArtwork?resizeVertexMetrics(n,g,legacy):undefined,
         rx:g.size*pointScale*50/f.w,ry:g.ry*pointScale*100/f.h}];
     });
-    return makeResizeTarget({shapes,nodes,minHeight:minShapeHeight(),aspect:f.w/f.h});
+    const textBounds=[];
+    if(scaleArtwork)for(const [i,s] of shapes)if(s.type==='text'){
+      const b=scene.querySelector('g[data-shape="'+i+'"]')?.getBBox();
+      const rw=Math.max((b?.width??0)/2,(s.size??14)*pointScale/2),rh=Math.max((b?.height??0)/2,(s.size??14)*pointScale/2);
+      textBounds.push({x:s.x-rw*100/f.w,y:s.y-rh*100/f.h},{x:s.x+rw*100/f.w,y:s.y+rh*100/f.h});
+    }
+    const limits=scaleArtwork?scaleLimits([
+      ...nodes.flatMap(n=>Object.values(n.scaleFields)),...shapes.flatMap(([,s])=>s.type==='image'?[]:[[s.visualScale??1,.01,100]]),
+      ...[...selectedEdges].flatMap(i=>Object.values(resizeEdgeMetrics(graph.edgeStyles?.[i]??{})))
+    ]):[0,Infinity];
+    return makeResizeTarget({shapes,nodes,minHeight:minShapeHeight(),minWidth:graph.artboard?.contentScale??1,aspect:f.w/f.h,
+      topology:resizeTopology,scaleArtwork,textBounds,limits});
   }
   function resizeHint(active){
     return active==='aspect'?'Булангаас чирж харьцааг хадгалан хэмжээг өөрчилнө.':
@@ -652,7 +789,13 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
         curves.push([i,c]);
       }
     }
+    graph.edgeStyles=structuredClone(d.previous.graph.edgeStyles??[]);
+    if(!Object.hasOwn(d.previous.graph,'edgeStyles'))delete graph.edgeStyles;
     for(const [i,c] of curves)edgeStyle(i).curve=c;
+    if(d.target.scaleArtwork&&patch.changed)for(const i of selectedEdges){
+      const writes=resizeEdgeMetrics(d.previous.graph.edgeStyles?.[i]??{});
+      for(const [key,[v]] of Object.entries(writes))edgeStyle(i)[key]=v*patch.scaleX;
+    }
     d.changed=patch.changed;
     for(const [i,shape] of patch.shapes)graph.shapes[i]=shape;
     const nodes=new Map(patch.nodes);
@@ -666,7 +809,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(!canInsertOnLayer())return;
     if((graph.shapes?.length??0)>=MAX_SHAPES){say('Нэг самбарт '+MAX_SHAPES+' хүртэл дүрс нэмнэ.');return;}
     shape=toolOptions.shape(shape,mode);
-    record();const owner=layerForInsert('shape');graph.shapes??=[];graph.shapes.push(shape);
+    record();const owner=layerForInsert('shape',graph,{title:shapeTitle(shape,graph.shapes?.length??0)});graph.shapes??=[];graph.shapes.push(shape);
     owner?.members.push(['shape',graph.shapes.length-1]);
     choose('select');selectShape(graph.shapes.length-1);commit();
     say(shape.type==='path'&&shape.closed?
@@ -698,20 +841,21 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const first=graph.shapes?.length??0,base=graph.connectors?.length??0,count=scene.shapes.length+scene.connectors.length;
     if(first+scene.shapes.length>MAX_SHAPES)throw Error('Нэг самбарт 60 хүртэл дүрс нэмж болно.');
     if(base+scene.connectors.length>MAX_CONNECTORS)throw Error('Нэг самбарт 100 хүртэл холбоос нэмж болно.');
-    const grouped=count>1;
-    if(grouped&&(graph.groups?.length??0)>=MAX_GRAPH_GROUPS)throw Error('Нэг самбарт 60 хүртэл бүлэг нэмнэ.');
+    const grouped=count>1,refs=[...scene.shapes.map((_,i)=>['shape',first+i]),...scene.connectors.map((_,i)=>['connector',base+i])];
+    if(graphLayerPlan(graph,{all:true}).stack.length+count>MAX_DRAWING_LAYERS)throw Error('Давхаргын тоо хэтэрсэн.');
     const candidate={...graph,shapes:[...(graph.shapes??[]),...scene.shapes]};
     if(scene.connectors.length)candidate.connectors=[...(graph.connectors??[]),...scene.connectors.map(c=>({...c,from:c.from+first,to:c.to+first}))];
-    if(grouped)candidate.groups=[...(graph.groups??[]),[...scene.shapes.map((_,i)=>['shape',first+i]),...scene.connectors.map((_,i)=>['connector',base+i])]];
-    validate(candidate);choose('select');record();
-    const owner=layerForInsert('shape');
-    owner?.members.push(...scene.shapes.map((_,i)=>['shape',first+i]),...scene.connectors.map((_,i)=>['connector',base+i]));
+    validate(candidate);choose('select');record();materializeGraphLayers(graph,layerName);
+    const rows=documentLayersForScene(graph,refs,([kind,i])=>
+      kind==='shape'?shapeTitle(candidate.shapes[i],i):'Холбоос '+(i+1));
     // record() finishes a possible live layout, so retain its settled vertex
     // data and edit only decoration fields, not an earlier graph snapshot.
     graph={...graph,shapes:candidate.shapes};
     if(candidate.connectors)graph.connectors=candidate.connectors;
-    if(candidate.groups)graph.groups=candidate.groups;
-    if(grouped)chooseGroup(graph.groups.length-1);else selectShape(first);
+    if(grouped){
+      const folder=groupGraphLayers(graph,rows);
+      if(folder){openFolders.delete(folder);selectLayerFolder(folder);}
+    }else selectShape(first);
     commit();say('Самбарт засварлах боломжтой объект нэмлээ.');
   }
   function selectShape(i,anchor=0,pointFocused=false){
@@ -790,13 +934,21 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   }
   function stepLayer(o,dir,{keepSelection=false}={}){
     if(graph.layers){
-      const ref=o.type==='layer'?['layer',o.i]:graphLayerPlan(graph).resolve(o.type,o.i);
-      const stack=graphLayerPlan(graph,{includeHidden:true}).stack,idx=stack.findIndex(v=>layerKey(v)===layerKey(ref));
-      if(idx===-1||!stack[idx+dir])return o;
-      record();authorLayers(ref);
-      const i=activeLayer[1],j=i+dir;
-      [graph.layers[i],graph.layers[j]]=[graph.layers[j],graph.layers[i]];
-      activeLayer=['layer',j];renderList();inspect();commit();return {type:'layer',i:j};
+      const {stack,resolve}=graphLayerPlan(graph,{all:true});
+      const ref=['folder','layer','shape','connector','group','graph'].includes(o.type)?[o.type,o.i]:resolve(o.type,memberValue(o));
+      const row=ref[0]==='layer'?graph.layers[ref[1]]:null;
+      const asBlock=([kind,i])=>kind==='folder'?'folder:'+i:kind==='layer'&&graph.layers[i].folder?'folder:'+graph.layers[i].folder:layerKey([kind,i]);
+      const blocks=new Map();
+      for(const item of stack){const key=asBlock(item);if(!blocks.has(key))blocks.set(key,[]);blocks.get(key).push(item);}
+      const keys=[...blocks.keys()],i=keys.indexOf(asBlock(ref)),j=i+dir;
+      if(i<0||j<0||j>=keys.length)return o;
+      record();const map=materializeGraphLayers(graph,layerName),rows=graph.layers;
+      [keys[i],keys[j]]=[keys[j],keys[i]];
+      graph.layers=keys.flatMap(key=>blocks.get(key).map(item=>rows[map.get(layerKey(item))]).filter(Boolean));
+      const moved=row??rows[map.get(layerKey(ref))];
+      activeLayer=moved?['layer',graph.layers.indexOf(moved)]:null;
+      chosenLayers.clear();renderList();inspect();commit();
+      return ref[0]==='folder'?o:moved&&row?.folder?{type:'folder',i:row.folder}:{type:'layer',i:activeLayer?.[1]};
     }
     const order=shiftedGraphLayers(graph,[o.type,o.i],dir);
     if(!order)return o;
@@ -830,7 +982,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(firstConnectorEnd===end){say('Өөр дүрс эсвэл орой сонгоно уу.');return;}
     if(isVertexEndpoint(firstConnectorEnd)&&isVertexEndpoint(end)){say('Хоёр оройг холбохдоо «+ Ирмэг» хэрэгслийг ашиглана уу.');return;}
     if((graph.connectors?.length??0)>=MAX_CONNECTORS){say('Нэг самбарт 100 хүртэл холбоос нэмж болно.');return;}
-    record();const owner=layerForInsert('connector');graph.connectors??=[];graph.connectors.push({from:firstConnectorEnd,to:end,direction:toolOptions.connectorDirection()});
+    record();const owner=layerForInsert('connector',graph,{title:'Холбоос '+((graph.connectors?.length??0)+1)});graph.connectors??=[];graph.connectors.push({from:firstConnectorEnd,to:end,direction:toolOptions.connectorDirection()});
     owner?.members.push(['connector',graph.connectors.length-1]);
     choose('select');selectConnector(graph.connectors.length-1);commit();say('Холбоос нэмэгдлээ.');
   }
@@ -845,7 +997,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     }):refs).map(([kind,ref])=>groupMember(kind,ref));
   }
   function activeGroup(){
-    if(graphDrill||!graph.groups?.length)return -1;
+    if(activeFolder||graphDrill||!graph.groups?.length)return -1;
     const all=(row,i)=>{const objects=visibleMembers(i);return objects.length>0&&total()===objects.length&&objects.every(includes);};
     const typed=graph.groups.findIndex((row,i)=>isGraphObject(row)&&all(row,i));
     return typed===-1?graph.groups.findIndex(all):typed;
@@ -877,7 +1029,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(member){member.closest('details').open=true;member.focus();}
   }
   function addGroupPart(index,kind,value){
-    if(!canInsertOnLayer())return;
+    const owning=groupRefs(graph.groups[index])?.find(([type])=>type==='node');
+    if(!canInsertOnLayer(owning?'edge':'shape',owning?.[1]))return;
     finishForce();
     const fields={node:'nodes',edge:'edges',shape:'shapes',connector:'connectors'},field=fields[kind];
     const row=graph.groups[index],items=graph[field]??[],ref=kind==='node'?value.id:items.length;
@@ -890,7 +1043,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const next={...graph,[field]:[...nextItems,value],groups:graph.groups.map((g,i)=>
       i===index?(isGraphObject(g)?{...g,members}:members):g)};
     try{validate(next);}catch(error){say(error.message);return;}
-    record();const layer=layerForInsert(kind);
+    record();const layer=owning&&(kind==='node'||kind==='edge')?layerForInsert('edge',graph,{node:owning[1]}):layerForInsert(kind,graph,{title:kind==='shape'?shapeTitle(value,ref):'Холбоос '+(ref+1)});
     graph[field]=next[field];graph.groups=next.groups;layer?.members.push([kind,ref]);
     renderList();drillMember(index,groupMember(kind,ref));commit();
   }
@@ -899,7 +1052,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(id===null){say('Дараагийн оройн дугаар 50 тэмдэгтээс хэтэрсэн тул нэмэх боломжгүй.');return;}
     const anchor=visibleMembers(index).filter(o=>o.type==='node').at(-1);
     const i=graph.nodes.findIndex(n=>n.id===anchor.id),p=graphPoint(graph.nodes[i],i,graph.nodes.length);
-    addGroupPart(index,'node',{id,label:id,x:bounded(p.x+(p.x<88?9:-9)),y:boundAxis('y',p.y+(p.y<88?7:-7))});
+    const size=meanVertexSize(graphLayerPlan(graph,{all:true}).resolve('node',anchor.id));
+    addGroupPart(index,'node',{id,label:id,x:bounded(p.x+(p.x<88?9:-9)),y:boundAxis('y',p.y+(p.y<88?7:-7)),...(size===undefined?{}:{size})});
   }
   function setGroupSelection(i,additive=false){
     const objects=visibleMembers(i);if(!objects.length)return;
@@ -984,7 +1138,15 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       return row;
     }));
   }
-  function pickLayer(o,additive=multi){
+  function pickLayer(o,additive=multi,event){
+    if(o.type==='folder'){selectLayerFolder(o.i);return;}
+    if(event&&(event.shiftKey||event.ctrlKey||event.metaKey)){
+      const current=activeLayerRef(),key=layerKey([o.type,o.i]);
+      if(!chosenLayers.size&&current)chosenLayers.add(layerKey(current));
+      if(chosenLayers.has(key))chosenLayers.delete(key);else chosenLayers.add(key);
+      layers.refresh();return;
+    }
+    activeFolder=null;chosenLayers.clear();
     activeLayer=[o.type,o.i];
     if(o.type==='layer'){
       if(mode!=='select')choose('select');clear();
@@ -1003,7 +1165,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       inspect();paint();return;
     }
     if(o.type==='group'){chooseGroup(o.i,additive);return;}
-    const g=groupIndex(graph.groups,o);if(g!==-1){chooseGroup(g,additive);return;}
+    const g=interactionGroup(o);if(g!==-1){chooseGroup(g,additive);return;}
     if(additive)select(o,true);
     else if(o.type==='shape')selectShape(o.i);else selectConnector(o.i);
   }
@@ -1015,7 +1177,9 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       return g===-1?'group':'ungroup';
     },
     visibleGroup:i=>visibleMembers(i).length>0,groupTitle,
+    activeFolder:()=>activeFolder,openFolders,chosenLayers,discloseFolder,editFolder,
     selected(o){
+      if(o.type==='folder')return activeFolder===o.i;
       if(o.type==='layer')return activeLayerRef()?.[0]==='layer'&&activeLayerRef()[1]===o.i;
       if(o.type==='graph'){
         const objects=ownTopology();return !!objects.length&&objects.length===total()&&objects.every(includes);
@@ -1082,18 +1246,23 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     newNode(snapTo(bounded(x*100)),snapTo(boundAxis('y',y*100),'y'));
   }
   function newNode(x,y) {
-    if(!canInsertOnLayer())return;
+    if(!canInsertOnLayer('node'))return;
     if(graph.nodes.length>=maxGraphNodes(graph)){say(graph.artboard?'Самбарт 64 хүртэл орой нэмж болно.':'Нэг графд 32 хүртэл орой нэмж болно.');return;}
     const id=nextGraphNodeId(graph.nodes);
     if(id===null){say('Дараагийн оройн дугаар 50 тэмдэгтээс хэтэрсэн тул нэмэх боломжгүй.');return;}
-    record();const owner=layerForInsert('node');graph.nodes.push({id,label:id,x:bounded(x),y:boundAxis('y',y),...toolOptions.vertex()});owner?.members.push(['node',id]);
+    record();if(hasNeutralDrawingPlaceholder(graph)){graph.nodes=[];delete graph.shapesOnly;}
+    const size=meanVertexSize(),owner=layerForInsert('node');
+    graph.nodes.push({id,label:id,x:bounded(x),y:boundAxis('y',y),...toolOptions.vertex(),...(size===undefined?{}:{size})});
+    owner.members.push(['node',id]);
+    if(graph.shapesOnly&&graph.nodes.length===1)delete graph.shapesOnly;
     select({type:'node',id});renderList();commit();startForce(false);say('Орой '+id+' нэмэгдлээ.');
   }
   function connect(id) {
-    if(!canInsertOnLayer())return;
+    if(!editable('node',id))return;
     if(first===null){finishForce();first=id;say('Эхний орой: '+id+'. Одоо төгсгөлийн оройг сонгоно уу.');paint();return;}
+    if(!canInsertOnLayer('edge',first))return;
     if(graph.edges.length>=100){first=null;paint();say('Нэг графд 100 хүртэл ирмэг нэмж болно.');return;}
-    record();const layer=layerForInsert('edge'),from=first;first=null;graph.edges.push([from,id]);layer?.members.push(['edge',graph.edges.length-1]);
+    record();const layer=layerForInsert('edge',graph,{node:first}),from=first;first=null;graph.edges.push([from,id]);layer?.members.push(['edge',graph.edges.length-1]);
     const direction=toolOptions.edgeDirection();if(direction)edgeStyle(graph.edges.length-1).direction=direction;
     const owning=groupIndex(graph.groups,{type:'node',id:from});
     if(owning!==-1&&isGraphObject(graph.groups[owning])&&groupIndex(graph.groups,{type:'node',id})===owning)
@@ -1109,16 +1278,15 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     }
     return true;
   }
-  function removeSelected(){
-    if(!total())return;
-    if(selectedNodes.size===graph.nodes.length){say('Графд дор хаяж нэг орой үлдээнэ.');return;}
+  function removeSelected(after,allowEmpty=false){
+    if(!total()&&!allowEmpty)return false;
     finishForce();
     const compacted=selectedNodes.size>0;
     const hasDecorations=!!(selectedShapes.size||selectedConnectors.size);
-    if(!canDeleteEndpoints(selectedNodes,selectedShapes))return;
+    if(!canDeleteEndpoints(selectedNodes,selectedShapes))return false;
     const decorated=removeDecorationSelection(graph,selectedShapes,selectedConnectors,remapConnectors);
     const next=removeGraphItems(decorated,selectedNodes,selectedEdges);
-    if(next===graph)return;
+    if(next===graph&&!allowEmpty)return false;
     // Numeric ID compaction would change labels/endpoints on protected layers.
     if(compacted&&graph.layers){
       const changed=new Set(graph.nodes.filter(n=>!selectedNodes.has(n.id)).flatMap((n,i)=>
@@ -1131,13 +1299,15 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     }
     record();
     remapDeletedGraphGroups(graph,next,{nodes:selectedNodes,edges:selectedEdges,shapes:selectedShapes,connectors:selectedConnectors});
-    graph=next;first=null;firstConnectorEnd=null;clear();renderList();inspect();commit();startForce(false);
-    say(compacted?'Устгалаа. Үлдсэн оройг 1–'+graph.nodes.length+' хүртэл дугаарлалаа.':hasDecorations?'Сонгосон объектуудыг устгалаа.':'Ирмэг устгалаа. Буцаах товчоор сэргээж болно.');
+    graph=next===graph?clone(next):next;after?.(graph);activeLayer=null;first=null;firstConnectorEnd=null;clear();renderList();inspect();commit();startForce(false);
+    if(after){say('Давхаргыг устгалаа. Буцаах товчоор сэргээж болно.');return true;}
+    say(compacted&&graph.nodes.length?'Устгалаа. Үлдсэн оройг 1–'+graph.nodes.length+' хүртэл дугаарлалаа.':hasDecorations?'Сонгосон объектуудыг устгалаа.':'Устгалаа. Буцаах товчоор сэргээж болно.');return true;
   }
   function select(s,additive=false){
+    const folder=s&&folderOf(s);if(folder&&!openFolders.has(folder)){selectLayerFolder(folder);return;}
     if(s&&!followObject(s.type,memberValue(s)))return;
     const current=s&&isDrilled(s)&&!additive?graphDrill:null;
-    const g=s&&!current?groupIndex(graph.groups,s):-1;
+    const g=s&&!current?interactionGroup(s):-1;
     if(g!==-1){chooseGroup(g,additive);return;}
     if(!s||!additive)clear();
     graphDrill=current;
@@ -1338,26 +1508,26 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     shapesLabel.append(only,tag('span','','Зөвхөн дүрс харуулах'));ins.append(shapesLabel);
       artboardControls(ins,graph.artboard?{...graph.artboard}:null,(value,control,rebuild)=>{
         const oldHeight=heightUnits(),target=value?canvasGeometrySpan(value):undefined,focusHeight=control.hasAttribute('data-canvas-height-input');
-        let next=graph;
+        const board={...value,...(graph.artboard?.contentScale===undefined?{}:{contentScale:graph.artboard.contentScale})};
+        let next={...graph,artboard:board},scaled=false;
         if(target!==oldHeight){
           finishForce();
-          // Keep the rendered footprint and any off-path Bézier handles in
-          // bounds. A shrink never silently removes or stretches artwork.
           const from=canvasGeometrySpan(graph.artboard),to=canvasGeometrySpan(value),f=graphFrame(),b=scene.getBBox();
-          if(to<from&&b.height>0&&b.y+b.height>f.y+f.h*to/from+.25){
-            say('Самбарыг багасгахад зарим дүрс, граф тасрах тул өндрийг өөрчилсөнгүй.');return false;
-          }
-          next=rebaseGraphHeight(graph,value,graphPoint);
-          if(!next){say('Самбарыг багасгахад зарим дүрс, граф тасрах тул өндрийг өөрчилсөнгүй.');return false;}
+          const result=fitGraphHeight(graph,board,{position:graphPoint,
+            overflows:to<from&&b.height>0&&b.y+b.height>f.y+f.h*to/from+.25});
+          if(!result){say('Дүрсүүдийг багтаах хэмжээнд хүртэл жижигрүүлэх боломжгүй байна.');return false;}
+          ({document:next,scaled}=result);
         }
-        if(JSON.stringify(graph.artboard)===JSON.stringify(value))return true;
+        if(JSON.stringify(graph.artboard)===JSON.stringify(next.artboard))return true;
+        try{validate(next);}catch(err){say(err.message);return false;}
         record(focusHeight?null:control);
         const hadBoard=!!graph.artboard;
-        graph=next;setKey(graph,'artboard',{...value});
+        graph=next;
         if(target!==oldHeight)resetView();
         if(rebuild)inspect();commit();
         if(rebuild&&focusHeight)ins.querySelector('[data-canvas-height-input]')?.focus();
-        if(!hadBoard)say('Хуучин уян зураглалаас шилжүүллээ. Самбарын харагдах байдлыг шалгана уу.');
+        if(scaled)say('Дүрс, текст, графын хэмжээг ижил харьцаагаар багасгалаа.');
+        else if(!hadBoard)say('Хуучин уян зураглалаас шилжүүллээ. Самбарын харагдах байдлыг шалгана уу.');
         return true;
       });
     }
@@ -1461,9 +1631,9 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
         heightTicks.append(svg('text',{x:f.x-6,y,'text-anchor':'end','dominant-baseline':'central'},String(value)));
       }
     }
-    const designFrame=art?{...f,scaleStrokeWithTransform:true}:f;
+    const designFrame=art?{...f,metricsScale:art.contentScale,scaleStrokeWithTransform:true}:f;
     const sourceShapes=graph.shapes||[],previewShapes=art?sourceShapes.map(artboardShapePresentation):sourceShapes;
-    const activeResize=objectResizeMode();resizeTarget=activeResize?selectedResizeGeometry(f):null;
+    const activeResize=objectResizeMode();resizeTarget=activeResize?selectedResizeGeometry(f,activeResize==='aspect'&&resizeMode==='aspect'):null;
     const {layer,handles}=studioShapeLayers(previewShapes,designFrame,resizeTarget?null:selectedShape,shapePreview,camera.z,art?'var(--graph-art-ink)':'var(--gs-shape-stroke)',directAnchor);
     if(resizeTarget&&selectedShape!==null)layer.querySelector('[data-shape="'+selectedShape+'"]')?.classList.add('gs-shape-active');
     transformOverlay.replaceChildren();
@@ -1490,7 +1660,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const stylize=(node,size=fontSize)=>{if(art)node.style.font='400 '+size+'px '+font;return node;};
     const tip=(parent,label)=>parent.append(svg('title',{},label));
     function textLabel(layer,text,x,y,color,attrs={},override){
-      const size=override!==undefined?override*k:art?Math.max(8,fontSize*.65):12;
+      const size=override!==undefined?override*k:art?fontSize:12;
       const t=svg('text',{x:units===undefined?Math.max(7,Math.min(w-7,x)):x,y:units===undefined?Math.max(8,Math.min(h-8,y)):y,class:'gs-label',fill:color,'text-anchor':'middle','dominant-baseline':'central','font-size':size,...attrs},art||text.includes('$')?text:short(text,35));
       stylize(t,size);if(override!==undefined)t.style.fontSize=size+'px';
       const view=enhanceGraphMath(t,text);tip(view,text);layer.append(view);return view;
@@ -1518,7 +1688,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       const {start,end}=edgeMode(graph,i);
       if(start)arrow(route.startTip,route.startAngle,'start');if(end)arrow(route.tip,route.angle,'end');content.append(g);
       if(s.label)textLabel(labels,s.label,(art?f.x+k*route.x:route.x)+(s.labelDx||0)*k,
-        (art?f.y+k*route.y:route.y)+(s.labelDy??-9)*k,art?shade:s.color||'var(--gs-edge-text)',{'data-edge-label':i},s.labelSize);
+        (art?f.y+k*route.y:route.y)+(s.labelDy??(art?-8:-9))*k,art?shade:s.color||'var(--gs-edge-text)',{'data-edge-label':i},s.labelSize);
     });
     function markFixed(g,p){
         g.setAttribute('data-force-fixed','true');
@@ -1530,7 +1700,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(!graph.shapesOnly)graph.nodes.forEach((n,i)=>{
       const p=pts[i],active=selectedNodes.has(n.id)||first===n.id||firstConnectorEnd===n.id;
       const g=svg('g',{'data-node':n.id,class:'gs-node'+(active?' gs-active':''),transform:`translate(${p.x} ${p.y})`});tip(g,n.label);
-      if(mode==='select'&&!resizeTarget&&!multi&&selectedNodes.size===1&&selectedEdges.size===0&&selectedNodes.has(n.id)){
+      if(mode==='select'&&!resizeTarget&&!activeFolder&&selectedNodes.has(n.id)&&editable('node',n.id)){
         const r=5/camera.z;
         // A fixed-size resize hit target must not cover the center of small
         // vertices, especially at fit-width on a narrow phone.
@@ -1572,7 +1742,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
         ...[...labels.children].map(el=>el.dataset.note!==undefined?['node',el.dataset.note,el]:['edge',+el.dataset.edgeLabel,el])];
       scene.replaceChildren(...paintGraphLayers(graph,items));
     }else scene.replaceChildren(layer,frameLayer,connectors,content,nodeLayer,labels);
-    figure.replaceChildren(paper,scene,handles);renderCamera();readCoordinates();
+    figure.replaceChildren(paper,...gridTiles.map(t=>t.rect),scene,handles);renderCamera();readCoordinates();
     releaseAll.hidden=!graph.nodes.some(n=>n.fixed&&editable('node',n.id));
     ins.querySelector('[data-force-pin]')?.setAttribute('aria-pressed',String(selectedNodes.size>0&&[...selectedNodes].every(isFixed)));
     buttons.node.disabled=buttons.edge.disabled=force.disabled=layout.disabled=!!graph.shapesOnly;
@@ -1667,7 +1837,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     }
     const edgeAnchor=found(e,'data-edge-anchor'),part=found(e,'data-edge-part');
     if(mode==='select'&&e.button===0&&edgeAnchor!==null){
-      drag=edgeCurves.startDrag(+edgeAnchor,part,p,e.pointerId,camera.z,e.altKey);
+      drag=edgeCurves.startDrag(+edgeAnchor,part,p,e.pointerId,camera.z,e.altKey,e.ctrlKey||e.metaKey);
       if(drag){stage.setPointerCapture(e.pointerId);e.preventDefault();}return;
     }
     const shapeIndex=found(e,'data-shape'),connectorIndex=found(e,'data-connector');
@@ -1676,7 +1846,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       finishForce();
       const active=cmd?(e.altKey?'aspect':'free'):objectResizeMode(),aspect=active==='aspect';
       if(!resizeHandleNames(resizeTarget,aspect).includes(handle)){activateResize(active);return;}
-      resizeMode=active;
+      if(cmd&&active!==resizeMode){resizeMode=active;resizeTarget=selectedResizeGeometry(graphFrame(),aspect);}
+      if(!resizeTarget)return;
       drag={kind:'objectResize',target:resizeTarget,aspect,handle,previous:snapshot(),p,origin:toGraph(p.x,p.y),ptr:e.pointerId};
       stage.setPointerCapture(e.pointerId);e.preventDefault();return;
     }
@@ -1693,7 +1864,10 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       // Preserve the visible auto-sized pill on its first drag, including long labels.
       const g=legacy?{size:Math.max(36,Math.min(160,7.2*[...short(n.label,14)].length+20)),ry:18,form:'rect'}:nodeGeometry(n);
       const k=(graphFrame().scale??1)*camera.z;
-      drag={kind:'nodeResize',id:resizeId,p,ptr:e.pointerId,k,size:g.size,height:g.ry*2,form:g.form,legacy,moved:false};
+      const layer=layerKey(graphLayerPlan(graph).resolve('node',resizeId));
+      const peers=graph.nodes.filter(v=>selectedNodes.has(v.id)&&editable('node',v.id)&&layerKey(graphLayerPlan(graph).resolve('node',v.id))===layer)
+        .map(v=>({id:v.id,size:nodeGeometry(v).size,height:nodeGeometry(v).ry*2,box:['rect','frame'].includes(nodeGeometry(v).form)}));
+      drag={kind:'nodeResize',id:resizeId,p,ptr:e.pointerId,k,size:g.size,height:g.ry*2,form:g.form,legacy,peers,moved:false};
       stage.setPointerCapture(e.pointerId);e.preventDefault();return;
     }
     if(isShapeTool(mode)){
@@ -1721,16 +1895,26 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const pick=id??note,edge=line??edgeLabel,s=pick!==null?{type:'node',id:pick}:edge!==null?{type:'edge',i:Number(edge)}:null;
     const obj=connectorIndex!==null?{type:'connector',i:Number(connectorIndex)}:
       shapeIndex!==null?{type:'shape',i:Number(shapeIndex)}:s;
+    if(mode==='select'&&id!==null&&!e.altKey&&(e.ctrlKey||e.metaKey)&&e.shiftKey&&selectGraphLayer({type:'node',id},true)){
+      e.preventDefault();return;
+    }
     if(mode==='select'&&(e.ctrlKey||e.metaKey)&&e.shiftKey&&!e.altKey&&obj){
       const [kind,i]=graphLayerPlan(graph).resolve(obj.type,memberValue(obj));
       if(kind==='group'||kind==='graph'||kind==='layer'){
         finishForce();pickLayer({type:kind,i},false);e.preventDefault();return;
       }
     }
-    const member=obj&&!isDrilled(obj)&&groupIndex(graph.groups,obj)!==-1;
-    if(mode==='select'&&cmd&&obj){
+    const folder=obj&&folderOf(obj),closedFolder=folder&&!openFolders.has(folder)?folder:null;
+    if(closedFolder&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&lastFolderTap?.folder===folder&&
+       e.timeStamp-lastFolderTap.time<500&&Math.hypot(e.clientX-lastFolderTap.x,e.clientY-lastFolderTap.y)<9){
+      lastFolderTap=null;discloseFolder(folder);e.preventDefault();return;
+    }
+    lastFolderTap=null;
+    const member=obj&&(closedFolder||!isDrilled(obj)&&interactionGroup(obj)!==-1);
+    if(mode==='select'&&cmd&&obj&&found(e,'data-shape-handle')===null){
       finishForce();
-      if(multi)select(obj,true);
+      if(obj.type==='node'&&selectGraphLayer(obj,false))resizeTopology=true;
+      else if(multi)select(obj,true);
       else if(member||obj.type==='node'||obj.type==='edge')select(obj);
       else if(obj.type==='shape')selectShape(obj.i);
       else selectConnector(obj.i);
@@ -1746,9 +1930,10 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
         if(!member&&!['shape','node'].includes(obj.type)){select(obj,true);return;}
         finishForce();
         const existing=includes(obj);if(!existing||!multi&&activeGroup()===-1)select(obj,multi);
-        const nodes=groupPoints(),shapes=groupShapes();
-        if(!nodes.length&&!shapes.length){if(existing&&multi)select(obj,true);return;}
-        drag={kind:'selectionMove',ptr:e.pointerId,p,at:toGraph(p.x,p.y),group:nodes,shapes,selected:obj,existing:existing&&multi,priorNodeTap};
+        const blocked=closedFolder&&layerFolderIndices(graph,closedFolder).some(i=>graph.layers[i].locked);
+        const nodes=blocked?[]:groupPoints(),shapes=blocked?[]:groupShapes();
+        if(!closedFolder&&!nodes.length&&!shapes.length){if(existing&&multi)select(obj,true);return;}
+        drag={kind:'selectionMove',folder:closedFolder,ptr:e.pointerId,p,at:toGraph(p.x,p.y),group:nodes,shapes,selected:obj,existing:existing&&multi&&!closedFolder,priorNodeTap};
       }
       stage.setPointerCapture(e.pointerId);e.preventDefault();return;
     }
@@ -1768,7 +1953,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       if(current){graphDrill=current;inspect();}
       const original=clone(graph.shapes[i]);
       drag={kind:pathHandle?'pathHandle':handle?'shapeResize':'shapeMove',i,handle,p,start:shapePoint(p),original,baseline:original,
-        previous:pathHandle?snapshot():null,independent:e.altKey,ptr:e.pointerId};
+        previous:pathHandle?snapshot():null,independent:e.altKey,paired:e.ctrlKey||e.metaKey,ptr:e.pointerId};
       stage.setPointerCapture(e.pointerId);e.preventDefault();return;
     }
     if(!s){if(!multi)select(null);return;}
@@ -1809,7 +1994,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     }
     if(e.pointerId!==d.ptr)return;const p=xy(e),sx=p.x-d.p.x,sy=p.y-d.p.y;
     if(d.kind==='edgeCurve'){
-      edgeCurves.update(d,p,e.altKey);if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});return;
+      edgeCurves.update(d,p,e.altKey,e.ctrlKey||e.metaKey);if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});return;
     }
     if(d.kind==='penPoint'){updatePenDrag(d,p);return;}
     if(d.kind==='objectResize'){
@@ -1820,11 +2005,12 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     }
     if(d.kind==='marquee'){d.moved||=Math.hypot(e.clientX-d.at.x,e.clientY-d.at.y)>=3;d.ui.move({x:e.clientX,y:e.clientY});return;}
     if(d.kind==='selectionMove'){
+      if(!d.group.length&&!d.shapes.length)return;
       if(!d.moved&&Math.hypot(sx,sy)<3)return;
       if(!d.moved){record();d.moved=true;}
       const q=toGraph(p.x,p.y),nx=(q.x-d.at.x)*100,ny=(q.y-d.at.y)*100;
       moveSelectedObjects(d.group,d.shapes,snapTo(nx,'x',true),snapTo(ny,'y',true));
-      if(d.group.length){
+      if(d.group.length&&!d.folder){
         if(!motion)startForce(false,true);
         if(motion?.live)for(const [node] of d.group)motion.preview[graph.nodes.indexOf(node)]=graphPoint(node,graph.nodes.indexOf(node),graph.nodes.length);
       }
@@ -1839,14 +2025,20 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       if(d.legacy){n.form='rect';n.radius=18;}
       n.size=bump(d.size,box||Math.abs(sx)>=Math.abs(sy)?sx:sy,200);
       if(box)n.height=bump(d.height,sy,320);
+      for(const item of d.peers)if(item.id!==d.id){
+        const v=graph.nodes.find(v=>v.id===item.id);
+        v.size=Math.min(200,Math.max(8,item.size*n.size/d.size));
+        if(item.box){const ratio=box?n.height/d.height:n.size/d.size;v.height=Math.min(320,Math.max(8,item.height*ratio));}
+      }
       if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});return;
     }
     if(d.kind==='pathHandle'){
       if(!d.moved&&Math.hypot(sx,sy)<3)return;
       d.moved=true;
-      if(d.independent!==e.altKey){d.baseline=graph.shapes[d.i];d.independent=e.altKey;}
+      const paired=e.ctrlKey||e.metaKey;
+      if(d.independent!==e.altKey||d.paired!==paired){d.baseline=graph.shapes[d.i];d.independent=e.altKey;d.paired=paired;}
       const now=shapePoint(p);
-      graph.shapes[d.i]=resizeShape(d.baseline,d.handle,now.x,now.y,minShapeHeight(),pathAspect(),{independent:d.independent});
+      graph.shapes[d.i]=resizeShape(d.baseline,d.handle,now.x,now.y,minShapeHeight(),pathAspect(),{independent:d.independent,pairedLength:d.paired});
       if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});
       return;
     }
@@ -1899,13 +2091,20 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       if(d.moved||Math.hypot(to.x-d.at.x,to.y-d.at.y)>=3){
         for(const o of marqueeObjects(figure,rectangle(d.at,to))){
           if(!editable(o.type,memberValue(o)))continue;
-          const i=groupIndex(graph.groups,o);
-          for(const item of i===-1?[o]:visibleMembers(i))sets[item.type].add(keyOf(item));
+          const folder=folderOf(o),i=interactionGroup(o);
+          if(folder&&!openFolders.has(folder)){
+            for(const idx of layerFolderIndices(graph,folder))for(const [type,id] of selectableLayerMembers(graph,['layer',idx]))sets[type].add(id);
+          }else for(const item of i===-1?[o]:visibleMembers(i))sets[item.type].add(keyOf(item));
         }
       }
       inspect();paint();say(selection.textContent);return;
     }
     if(d.kind==='selectionMove'){
+      if(d.folder){
+        if(d.moved){finishForce(false);inspect();commit();}
+        else if(e.type==='pointerup')lastFolderTap={folder:d.folder,x:e.clientX,y:e.clientY,time:e.timeStamp};
+        return;
+      }
       if(!d.moved&&!multi&&d.selected?.type==='edge'&&e.type==='pointerup')
         groupEdgeTap={i:d.selected.i,x:e.clientX,y:e.clientY,time:e.timeStamp};
       if(d.moved){finishForce(false);inspect();commit();if(d.group.length)startForce(false);}
@@ -2007,10 +2206,11 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(selectedShape!==null&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();if(!deleteFocusedPathPoint())removeShape();return;}
     if(mode==='edge'&&e.key==='Enter'&&selectedNodes.size===1){e.preventDefault();connect(selectedNodes.values().next().value);return;}
     if((e.key==='Delete'||e.key==='Backspace')&&total()){e.preventDefault();removeSelected();return;}
+    if(activeFolder&&layerFolderIndices(graph,activeFolder).some(i=>graph.layers[i].locked)&&e.key.startsWith('Arrow'))return;
     const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if(delta&&selectedShapes.size){
       e.preventDefault();record(stage);const k=e.shiftKey?5:1;moveSelectedObjects(groupPoints(),groupShapes(),k*delta[0],readY(k*delta[1]));
-      inspect();commit();if(selectedNodes.size)startForce(false);return;
+      inspect();commit();if(selectedNodes.size&&!activeFolder)startForce(false);return;
     }
     if(delta&&selectedShape!==null){
       e.preventDefault();record(stage);const k=e.shiftKey?5:1;
@@ -2019,7 +2219,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(delta&&selectedNodes.size){
       e.preventDefault();record(stage);const k=e.shiftKey?5:1;
       moveGroup(groupPoints(),k*delta[0],readY(k*delta[1]));
-      inspect();commit();startForce(false);}
+      inspect();commit();if(!activeFolder)startForce(false);}
   };
   function historyKeys(e){
     if(e.defaultPrevented||e.isComposing||e.altKey||drag||gallery.open||graphInsertDialog?.open||!(e.ctrlKey||e.metaKey)||
@@ -2037,17 +2237,21 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   document.addEventListener('keydown',historyKeys);
   function insertGraph(source,options){
     finishForce();
-    if(!canInsertOnLayer())throw Error(status.textContent);
+    if(!canInsertOnLayer('group'))throw Error(status.textContent);
     const result=composeGraphInsertion(graph,source,options);
-    const assembled=clone(graph),owner=layerForInsert('group',assembled);
-    if(owner){
-      const existing=new Set(drawableRefs(graph).map(layerKey));
-      if(hasNeutralDrawingPlaceholder(graph))existing.delete('node:canvas');
-      owner.members.push(...drawableRefs(result.document).filter(ref=>!existing.has(layerKey(ref))));
-      result.document.layers=assembled.layers;delete result.document.layerOrder;
-      splitGraphForLibrary(result.document);
-    }
-    record();graph=result.document;clear();choose('select');setGroupSelection(result.groupIndex);
+    const assembled=clone(graph),owner=layerForInsert('group',assembled,{title:options?.name?'Граф · '+options.name:'Оруулсан граф'});
+    const existing=new Set(drawableRefs(graph).map(layerKey));
+    if(hasNeutralDrawingPlaceholder(graph))existing.delete('node:canvas');
+    const appended=drawableRefs(result.document).filter(ref=>!existing.has(layerKey(ref)));
+    const decor=appended.filter(([type])=>type!=='node'&&type!=='edge');
+    if(assembled.layers.length+decor.length>MAX_DRAWING_LAYERS)throw Error('Давхаргын тоо хэтэрсэн.');
+    owner.members.push(...appended.filter(([type])=>type==='node'||type==='edge'));
+    const mainIndex=assembled.layers.length-1;
+    documentLayersForScene(assembled,decor,([type,i])=>
+      type==='shape'?shapeTitle(result.document.shapes[i],i):'Холбоос '+(i+1));
+    result.document.layers=assembled.layers;delete result.document.layerOrder;
+    splitGraphForLibrary(result.document);
+    record();graph=result.document;activeLayer=['layer',mainIndex];clear();choose('select');setGroupSelection(result.groupIndex);
     renderList();inspect();commit();say('Графыг одоогийн самбарт орууллаа.');
     return result.groupIndex;
   }
@@ -2064,7 +2268,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   });
   observer.observe(stage);inspect();choose('select');openView();updateHistory();
   return {insertGraph,openGraphInsert,requiresTopologyReveal:()=>needsTopologyReveal(graph),closeGraphInsert(){graphInsertDialog?.close();},value({finishMotion=true}={}){if(finishMotion)finishForce();validate(graph);return clone(graph);},
-    finishMotion:finishForce,replace(doc){validate(doc);documentGeneration++;if(mode==='path')choose('select');if(forceMode)setForceMode(false);record();graph=clone(doc);activeLayer=null;clear();first=null;firstConnectorEnd=null;openView();renderList();inspect();commit();say('Граф орууллаа.');},
+    finishMotion:finishForce,replace(doc){validate(doc);documentGeneration++;if(mode==='path')choose('select');if(forceMode)setForceMode(false);record();graph=clone(doc);activeLayer=null;openFolders.clear();clear();first=null;firstConnectorEnd=null;openView();renderList();inspect();commit();say('Граф орууллаа.');},
     message:say,destroy(){disposed=true;gallery.destroy();graphInsertDialog?.close();cancelAnimationFrame(penFrame);cancelAnimationFrame(forceFrame);motion=null;setFullscreen(false,false);releaseSpace();
       smallInspector.removeEventListener('change',onInspectorMedia);
       document.removeEventListener('pointerdown',dismissPopovers,true);
@@ -2078,7 +2282,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
 export function openTutorialGraph(block, apply, opener, {onChange,restoreFocus=true}={}) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=153',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=156',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
   const dialog=tag('dialog','gs-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
   const head=tag('header','gs-heading'),title=tag('div');

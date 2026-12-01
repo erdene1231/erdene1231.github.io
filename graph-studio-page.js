@@ -1,14 +1,14 @@
-import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=153';
+import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=156';
 import {graphWorkspaceScope,readGraphDraft,writeGraphDraft,draftRecovery,createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=153';
-import {validateExtendedBlock} from './tutorial-blocks.js?v=154';
-import {parseWeightedEdgeList} from './graph-edge-list.js?v=151';
-import {defaultCanvasBoard,defaultCanvasVertex} from './graph-height.js?v=151';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=154';
-import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=154';
+import {validateExtendedBlock} from './tutorial-blocks.js?v=156';
+import {parseWeightedEdgeList} from './graph-edge-list.js?v=156';
+import {defaultCanvasBoard} from './graph-height.js?v=156';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=156';
+import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=156';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=151';
-import {shapeElement} from './graph-shapes.js?v=151';
+import {shapeElement} from './graph-shapes.js?v=156';
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
-import {renderGraphArtboard} from './graph-artboard.js?v=151';
+import {renderGraphArtboard} from './graph-artboard.js?v=156';
 
 
 const $=id=>document.getElementById(id);
@@ -22,6 +22,7 @@ const rename=$('gs-rename-graph'),renameDialog=$('gs-rename-dialog'),renameName=
 const renameStatus=$('gs-rename-feedback'),renameSubmit=$('gs-rename-submit'),renameCancel=$('gs-rename-cancel');
 let renameTarget=null,listedRows=[];
 const file=$('gs-file'),fileMenu=$('gs-file-menu'),fileToggle=$('gs-file-menu-toggle');
+const blank=$('gs-blank-canvas');
 const library=$('gs-library'),libraryToggle=$('gs-library-toggle');
 const theme=$('theme-toggle'),themeKey='erdene-club:theme';
 function placeLanguageControl(){
@@ -74,7 +75,7 @@ let localState={kind:'empty'},localUnsaved=false;
 const dirty=()=>mode==='account'&&(!record||version!==savedVersion||name.value.trim()!==record.name);
 const unsaved=()=>dirty()||(mode==='local'&&localUnsaved);
 const mayLeave=()=>{studio?.finishMotion();return !unsaved()||window.confirm(translateUI('Энэ графын хадгалаагүй өөрчлөлтийг орхих уу?',document.body));};
-const blankWorkspace=()=>({type:'diagram',kind:'graph',artboard:defaultCanvasBoard(),nodes:[{id:'1',label:'1',x:50,y:50,...defaultCanvasVertex()}],edges:[]});
+const blankWorkspace=()=>({type:'diagram',kind:'graph',artboard:defaultCanvasBoard(),nodes:[],edges:[]});
 function draftNote(state,text){if(storage.dataset.state!==state)storage.dataset.state=state;if(storage.textContent!==text)storage.textContent=text;}
 // A cached older HTML shell can fetch a fresh module from static hosting.
 // In that mixed-cache case construct only the missing recovery controls;
@@ -151,6 +152,7 @@ function updateControls(){
  save.disabled=remove.disabled=!record||!!job;
  newName.readOnly=renameName.readOnly=!!job;
  $('gs-app').inert=job?.kind==='delete';
+ if(blank)blank.disabled=!!job;
  $('gs-import').disabled=$('gs-template').disabled=$('gs-edge-list').disabled=$('gs-edge-list-primary').disabled=!!job;
 }
 function localSave(){
@@ -246,9 +248,21 @@ open.onclick=async()=>{
  }catch(e){if(current(turn))msg(e.message);}
  finally{finish(turn);}
 };
+if(blank)blank.onclick=()=>{
+ if(job)return;closeFiles(true);studio.finishMotion();
+ if(unsaved()){
+  const words=document.documentElement.lang==='en'
+   ?'You have unsaved changes. Choose Cancel to save or export your work, or OK to open a blank canvas without saving.'
+   :'Хадгалаагүй өөрчлөлт байна. Хадгалах эсвэл JSON татах бол «Болих», хадгалалгүй хоосон самбар нээх бол «OK» дарна уу.';
+  if(!window.confirm(words)){msg('Одоогийн графыг хэвээр үлдээлээ.');return;}
+ }
+ if(mode==='account')openAccount(blankWorkspace(),null);
+ else studio.replace(blankWorkspace());
+ msg('100 × 100 хэмжээтэй хоосон самбар нээлээ.');
+};
 create.onclick=()=>{
  if(!actor||job||!mayLeave())return;
- openAccount({type:'diagram',kind:'graph',artboard:defaultCanvasBoard(),nodes:[{id:'0',label:'0',x:50,y:45,...defaultCanvasVertex()}],edges:[]},null);
+ openAccount(blankWorkspace(),null);
  msg('Шинэ граф нээлээ. Хөтчийн ноорог өөрчлөгдөөгүй.');name.focus();
 };
 home.onclick=()=>{

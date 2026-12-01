@@ -19,17 +19,17 @@ const base=()=>({type:'diagram',kind:'graph',artboard:board(100),
  ]});
 const near=(given,want,tol=1e-5)=>assert.ok(Math.abs(given-want)<tol,`${given} != ${want}`);
 
-test('canvas dimensions use 100-wide teaching units, 50 through 1000',()=>{
+test('canvas dimensions use 100-wide teaching units, 30 through 1000',()=>{
  assert.deepEqual(artboardDimensions(board()),{width:800,height:480});
  assert.equal(canvasGeometrySpan(board()),60);
- for(const y of [50,100,200,275,1000,66.66666666666667]){
+ for(const y of [30,50,100,200,275,1000,66.66666666666667]){
   assert.ok(validateArtboardStyle({artboard:board(y)}));
   const a=board(y),f=artboardFrame(a,{x:20,y:27,w:340,h:500},{widthFirst:true});
   assert.deepEqual([f.x,f.y,f.w,f.h],[20,27,340,340*y/100]);
   near(displayHeight(fromHeightUnits(37.34,y),y),37.34);
   assert.equal(graphHeightUnits({artboard:a}),y);
  }
- for(const invalid of [49.9999,1001,null,'400',Infinity,-1])assert.throws(()=>validateArtboardStyle({artboard:board(invalid)}));
+ for(const invalid of [29.9999,1001,null,'400',Infinity,-1])assert.throws(()=>validateArtboardStyle({artboard:board(invalid)}));
  assert.throws(()=>validateArtboardStyle({artboard:{...board(1000),height:2500}}));
 });
 

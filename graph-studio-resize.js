@@ -1,6 +1,5 @@
-// Geometry-only object transforms. Strokes, arrowheads and type sizes remain
-// in their original px fields; SVG never applies a visual scale to the scene.
-import {angleBetweenPathHandles} from './graph-vector-path.js?v=151';
+// Free transforms change geometry only; corner scaling can also scale the design metrics.
+import {angleBetweenPathHandles} from './graph-vector-path.js?v=156';
 
 const own=(o,key)=>Object.hasOwn(o,key);
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
@@ -20,19 +19,19 @@ function shapePoints(s){
   return [point(s.x,s.y)];
 }
 
-export function makeResizeTarget({shapes,nodes,minHeight=1,aspect=1}){
-  const singleNode=nodes.length===1&&!shapes.length?nodes[0]:null;
+export function makeResizeTarget({shapes,nodes,minHeight=1,minWidth=1,aspect=1,topology=false,scaleArtwork=false,textBounds=[],limits=[0,Infinity]}){
+  const singleNode=!topology&&nodes.length===1&&!shapes.length?nodes[0]:null;
   const points=singleNode?[
     point(singleNode.x-singleNode.rx,singleNode.y-singleNode.ry),
     point(singleNode.x+singleNode.rx,singleNode.y+singleNode.ry),
-  ]:[...shapes.flatMap(([,s])=>shapePoints(s)),...nodes.map(n=>point(n.x,n.y))];
+  ]:[...shapes.flatMap(([,s])=>shapePoints(s)),...textBounds,...nodes.flatMap(n=>scaleArtwork||topology?[point(n.x-n.rx,n.y-n.ry),point(n.x+n.rx,n.y+n.ry)]:[point(n.x,n.y)])];
   const box={left:Infinity,top:Infinity,right:-Infinity,bottom:-Infinity};
   for(const {x,y} of points){
     box.left=Math.min(box.left,x);box.right=Math.max(box.right,x);
     box.top=Math.min(box.top,y);box.bottom=Math.max(box.bottom,y);
   }
   if(!points.length||wide(box)<EPS&&tall(box)<EPS)return null;
-  return {box,shapes,nodes,singleNode,aspect,minHeight};
+  return {box,shapes,nodes,singleNode,aspect,minHeight,minWidth,scaleArtwork,limits};
 }
 const cursor={nw:'nwse-resize',se:'nwse-resize',ne:'nesw-resize',sw:'nesw-resize',n:'ns-resize',s:'ns-resize',w:'ew-resize',e:'ew-resize'};
 export function resizeHandleNames(target,lock){
@@ -44,7 +43,7 @@ export function resizeHandleNames(target,lock){
 function axisFactor(value,old,low,high){return clamp(value/old,Math.min(low,high),high);}
 
 export function resizeFromDelta(target,handle,dx,dy,lockAspect=false){
-  const {box,shapes,nodes,singleNode,aspect,minHeight}=target;
+  const {box,shapes,nodes,singleNode,aspect,minHeight,minWidth,scaleArtwork,limits}=target;
   const px=handle.includes('w')?-1:handle.includes('e')?1:0;
   const py=handle.includes('n')?-1:handle.includes('s')?1:0;
   const w=wide(box),h=tall(box),ax=px<0?box.right:px>0?box.left:(box.left+box.right)/2;
@@ -55,7 +54,7 @@ export function resizeFromDelta(target,handle,dx,dy,lockAspect=false){
   const maxX=w>EPS?available(domain.left,domain.right,ax,px)/w:Infinity;
   const maxY=h>EPS?available(domain.top,domain.bottom,ay,py)/h:Infinity;
   let minX=w>EPS?Math.min(1,1e-4/w):1,minY=h>EPS?Math.min(1,1e-4/h):1;
-  for(const [,s] of shapes)if(isBox(s)){minX=Math.max(minX,1/s.w);minY=Math.max(minY,minHeight/s.h);}
+  for(const [,s] of shapes)if(isBox(s)){minX=Math.max(minX,minWidth/s.w);minY=Math.max(minY,minHeight/s.h);}
   let sx=1,sy=1;
   const roundNode=singleNode&&(singleNode.form==='square'||singleNode.form==='circle');
   let mx=maxX,my=maxY;
@@ -67,17 +66,29 @@ export function resizeFromDelta(target,handle,dx,dy,lockAspect=false){
     // Find the closest point on the original diagonal in screen/design units.
     const x=px*w*aspect,y=py*h;
     const scaled=1+((dx*aspect)*x+dy*y)/(x*x+y*y);
-    sx=sy=clamp(scaled,Math.max(Math.min(1,minX),Math.min(1,minY)),Math.min(mx,my));
+    const least=Math.max(Math.min(1,minX),Math.min(1,minY),limits[0]);
+    sx=sy=clamp(scaled,least,Math.max(least,Math.min(mx,my,limits[1])));
   }else{
     if(px&&w>EPS)sx=axisFactor(w+px*dx,w,minX,mx);
     if(py&&h>EPS)sy=axisFactor(h+py*dy,h,minY,my);
   }
+  if(lockAspect&&scaleArtwork&&!(w>EPS&&h>EPS)){
+    sx=sy=clamp(w>EPS?sx:sy,limits[0],limits[1]);
+  }
   const unchanged=Math.abs(sx-1)<EPS&&Math.abs(sy-1)<EPS;
   const x=n=>sx===1?n:pct(ax+sx*(n-ax)),y=n=>sy===1?n:pct(ay+sy*(n-ay));
-  return {changed:!unchanged,scaleX:sx,scaleY:sy,shapes:shapes.map(([i,s])=>[i,unchanged?s:resizeShape(s,x,y,sx,sy,aspect,minHeight)]),
+  return {changed:!unchanged,scaleX:sx,scaleY:sy,shapes:shapes.map(([i,s])=>{
+    if(unchanged)return [i,s];
+    const next=resizeShape(s,x,y,sx,sy,aspect,minHeight,minWidth);
+    if(scaleArtwork&&s.type!=='image')next.visualScale=(s.visualScale??1)*sx;
+    return [i,next];
+  }),
     nodes:nodes.map(n=>{
       const out={...n.node,x:x(n.x),y:y(n.y)};
-      if(singleNode&&!unchanged){
+      if(scaleArtwork&&!unchanged&&n.scaleFields){
+        if(n.legacy){out.form='rect';out.radius=18;}
+        for(const [key,[v]] of Object.entries(n.scaleFields))out[key]=v*sx;
+      }else if(singleNode&&!unchanged){
         if(n.legacy){out.form='rect';out.radius=18;}
         out.size=round(clamp(n.width*sx,8,200));
         if(!roundNode)out.height=round(clamp(n.height*sy,8,320));
@@ -86,7 +97,7 @@ export function resizeFromDelta(target,handle,dx,dy,lockAspect=false){
     })};
 }
 
-function resizeShape(s,x,y,sx,sy,aspect,minHeight){
+function resizeShape(s,x,y,sx,sy,aspect,minHeight,minWidth){
   if(s.type==='path')return {...s,points:s.points.map(p=>{
     const next={...p};for(const k of pathPrefixes)if(own(p,k+'x')){
       next[k+'x']=x(p[k+'x']);next[k+'y']=y(p[k+'y']);
@@ -104,12 +115,21 @@ function resizeShape(s,x,y,sx,sy,aspect,minHeight){
   })};
   if(endShape(s))return {...s,x1:x(s.x1),y1:y(s.y1),x2:x(s.x2),y2:y(s.y2)};
   if(isBox(s))return {...s,x:x(s.x),y:y(s.y),
-    w:sx===1?s.w:round(Math.min(100-x(s.x),Math.max(1,s.w*sx))),
+    w:sx===1?s.w:round(Math.min(100-x(s.x),Math.max(minWidth,s.w*sx))),
     h:sy===1?s.h:round(Math.min(100-y(s.y),Math.max(minHeight,s.h*sy)))};
   return {...s,x:x(s.x),y:y(s.y)};
 }
 const NS='http://www.w3.org/2000/svg';
 function svg(tag,attrs){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e;}
+
+export function scaleLimits(fields){
+  let low=0,high=Infinity;
+  for(const [value,min,max] of fields){
+    if(value>0)low=Math.max(low,Math.min(1,min/value));
+    if(value!==0)high=Math.min(high,Math.max(1,max/Math.abs(value)));
+  }
+  return [low,high];
+}
 
 export function resizeOverlay(target,frame,zoom,lock){
   const {box}=target,x=v=>frame.x+v*frame.w/100,y=v=>frame.y+v*frame.h/100;

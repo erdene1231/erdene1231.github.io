@@ -1,6 +1,6 @@
-import {validateArtboardStyle} from './graph-artboard.js?v=151';
+import {validateArtboardStyle} from './graph-artboard.js?v=156';
 
-import {canvasGeometrySpan,defaultCanvasBoard,validCanvasHeight,MIN_CANVAS_HEIGHT,MAX_CANVAS_HEIGHT} from './graph-height.js?v=151';
+import {canvasGeometrySpan,defaultCanvasBoard,validCanvasHeight,MIN_CANVAS_HEIGHT,MAX_CANVAS_HEIGHT} from './graph-height.js?v=156';
 function text(tag,cls,value){
   const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e;
 }
@@ -36,13 +36,13 @@ export function artboardControls(parent,board,apply){
     });
   height.dataset.canvasHeightInput='';
   height.setAttribute('aria-describedby',parent.closest('aside').id+'-canvas-height-hint');
-  const note=text('small','gs-muted','Өргөн 100 нэгж хэвээр. Өндөр 50–1000 нэгж.');
+  const note=text('small','gs-muted','Өргөн 100 нэгж хэвээр. Өндөр 30–1000 нэгж.');
   note.id=parent.closest('aside').id+'-canvas-height-hint';height.after(note);
   if(!current){
     height.placeholder='100';
     parent.append(text('small','gs-muted','Хуучин уян зураглал хэвээр байна. Өндөр оруулбал нэгжтэй шинэ самбарт шилжинэ; харагдах байдлыг шалгана уу.'));
   }else if(!validCanvasHeight(span)){
-    height.placeholder=span<MIN_CANVAS_HEIGHT?'50':'1000';
+    height.placeholder=span<MIN_CANVAS_HEIGHT?String(MIN_CANVAS_HEIGHT):String(MAX_CANVAS_HEIGHT);
     parent.append(text('small','gs-muted','Хуучин самбарын харьцааг хадгалсан. Өндөр сонговол дүрсийг таслахгүйгээр шинэ хязгаарт шилжүүлнэ.'));
     const old=text('output','gs-muted',String(span));old.dataset.legacyCanvasHeight='';parent.append(old);
   }

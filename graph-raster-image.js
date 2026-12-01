@@ -99,10 +99,10 @@ const object=s=>s&&(Object.getPrototypeOf(s)===Object.prototype||Object.getProto
 const range=(n,lo,hi)=>Number.isFinite(n)&&n>=lo&&n<=hi;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 const round=n=>Math.round(n*1e6)/1e6;
-export function validateRasterShape(s,minHeight=1){
+export function validateRasterShape(s,minHeight=1,minWidth=1){
   return object(s)&&s.type==='image'&&Object.keys(s).every(k=>fields.includes(k))
     &&['x','y','w','h','src','lockAspect'].every(k=>Object.hasOwn(s,k))
-    &&range(s.x,0,100)&&range(s.y,0,100)&&range(s.w,1,100)&&range(s.h,minHeight<1?minHeight-1e-6:1,100)
+    &&range(s.x,0,100)&&range(s.y,0,100)&&range(s.w,minWidth-1e-8,100)&&range(s.h,minHeight<1?minHeight-1e-6:1,100)
     &&s.x+s.w<=100.000001&&s.y+s.h<=100.000001
     &&typeof s.lockAspect==='boolean'&&(!Object.hasOwn(s,'alt')||(typeof s.alt==='string'&&[...s.alt].length<=100))
     &&!!rasterSourceInfo(s.src);

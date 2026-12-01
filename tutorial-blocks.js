@@ -2,7 +2,7 @@ import {maxGraphNodes} from './graph-limits.js?v=130';
 import {validateSegmentTree} from './tutorial-segment-tree.js?v=128';
 import {validateQuiz,createQuiz} from './tutorial-quiz.js?v=95';
 import {validateGridPresentation} from './tutorial-grid.js?v=145';
-import {validateGraphStyle} from './tutorial-graph.js?v=154';
+import {validateGraphStyle} from './tutorial-graph.js?v=156';
 // Typed content, never arbitrary HTML. Old block shapes stay valid.
 export const BLOCK_TYPES=['p','rich','heading','code','math','list','ordered','checklist','table','links','quote','callout','note','divider','image','diagram','problem','tutorial','quiz'];
 export const MARKS=['bold','italic','underline','strike','code'];
@@ -43,7 +43,7 @@ export function validateExtendedBlock(b){
   if(Object.hasOwn(b,'artboard')&&!['graph','tree'].includes(b.kind))throw Error('Самбарын хэмжээ зөвхөн граф, модонд хамаарна.');
   if(!['array','graph','tree','dp'].includes(b.kind))throw new Error('Diagram төрөл буруу.');if(b.caption!==undefined&&String(b.caption).length>2000)throw new Error('Diagram тайлбар хэт урт.');
   if(['array','dp'].includes(b.kind)){if(!Array.isArray(b.rows)||!b.rows.length||b.rows.length>20)throw new Error('Diagram 1–20 мөртэй байна.');for(const row of b.rows){if(!Array.isArray(row)||!row.length||row.length>30)throw new Error('Diagram мөр 1–30 нүдтэй байна.');for(const value of row)text(value,500);}}
-  else {if(!Array.isArray(b.nodes)||!b.nodes.length||b.nodes.length>maxGraphNodes(b)||!Array.isArray(b.edges)||b.edges.length>100)throw new Error(b.artboard?'Самбарт 1–64 орой, 0–100 ирмэг оруулна.':'Graph 1–32 орой, 0–100 ирмэгтэй байна.');const ids=new Set();for(const n of b.nodes){text(n.id,50);text(n.label,500);if(ids.has(n.id))throw new Error('Diagram оройн ID давхардсан.');ids.add(n.id);if(n.x!==undefined&&(!Number.isFinite(n.x)||n.x<0||n.x>100))throw new Error('Оройн x нь 0–100 байна.');if(n.y!==undefined&&(!Number.isFinite(n.y)||n.y<0||n.y>100))throw new Error('Оройн y нь 0–100 байна.');}for(const edge of b.edges)if(!Array.isArray(edge)||edge.length!==2||edge.some(id=>!ids.has(id)))throw new Error('Diagram ирмэгийн ID байхгүй.');validateGraphStyle(b);}
+  else {if(!Array.isArray(b.nodes)||b.nodes.length>maxGraphNodes(b)||!Array.isArray(b.edges)||b.edges.length>100)throw new Error(b.artboard?'Самбарт 0–64 орой, 0–100 ирмэг оруулна.':'Graph 0–32 орой, 0–100 ирмэгтэй байна.');const ids=new Set();for(const n of b.nodes){text(n.id,50);text(n.label,500);if(ids.has(n.id))throw new Error('Diagram оройн ID давхардсан.');ids.add(n.id);if(n.x!==undefined&&(!Number.isFinite(n.x)||n.x<0||n.x>100))throw new Error('Оройн x нь 0–100 байна.');if(n.y!==undefined&&(!Number.isFinite(n.y)||n.y<0||n.y>100))throw new Error('Оройн y нь 0–100 байна.');}for(const edge of b.edges)if(!Array.isArray(edge)||edge.length!==2||edge.some(id=>!ids.has(id)))throw new Error('Diagram ирмэгийн ID байхгүй.');validateGraphStyle(b);}
   if(b.highlights!==undefined&&(!Array.isArray(b.highlights)||b.highlights.length>100||b.highlights.some(v=>typeof v!=='string'||!v.trim()||v.length>50)))throw new Error('Diagram highlight буруу.');return true;
  }
  return false;

@@ -1,8 +1,8 @@
 // Inspector for native chart series and table data. Each gesture replaces the
 // complete shape in one history entry. Ranges and focus never enter the file.
-import {cellRange,rangeHighlighted,mergeRange,spanAt,sizedTable,SERIES_LIMIT,TABLE_MAX_ROWS,TABLE_MAX_COLS,CHART_TEXT_LIMIT,CELL_TEXT_LIMIT,seriesColor,validDataShape} from './graph-data-shapes.js?v=147';
+import {cellRange,rangeHighlighted,mergeRange,spanAt,sizedTable,SERIES_LIMIT,TABLE_MAX_ROWS,TABLE_MAX_COLS,CHART_TEXT_LIMIT,CELL_TEXT_LIMIT,seriesColor,validDataShape} from './graph-data-shapes.js?v=156';
 
-import {editTableTrack,unmergeTableRange} from './graph-table-structure.js?v=151';
+import {editTableTrack,unmergeTableRange} from './graph-table-structure.js?v=156';
 import {gridTextColor} from './tutorial-grid.js?v=145';
 
 export const dataNames={pie:'Дугуй диаграмм',bar:'Баганан диаграмм',table:'Хүснэгт'};

@@ -89,7 +89,7 @@ function linkedPair(p,out,inLength,outLength,aspect,angle,symmetric=false){
   return ctrl(ctrl(next,'i',xy(p.x+into.x*i/aspect,p.y+into.y*i)),'o',xy(p.x+out.x*o/aspect,p.y+out.y*o));
 }
 function opposite(direction,angle,draggingIn){return rotate(direction,draggingIn?-angle:angle);}
-export function movePathHandle(s,key,x,y,aspect=1,{independent=false}={}){
+export function movePathHandle(s,key,x,y,aspect=1,{independent=false,pairedLength=false}={}){
   const m=/^(anchor|in|out):(\d+)$/.exec(key);if(!m)return s;
   const i=Number(m[2]),p=s.points[i];if(!p)return s;
   const points=s.points.slice();aspect=ratio(aspect);
@@ -97,7 +97,7 @@ export function movePathHandle(s,key,x,y,aspect=1,{independent=false}={}){
   else{
     const draggingIn=m[1]==='in',k=draggingIn?'i':'o',other=draggingIn?'o':'i',target=xy(x,y);
     const both=has(p,'ix')&&has(p,'ox');
-    if(independent){
+    if(independent&&!pairedLength){
       const next=ctrl(p,k,target);
       const angle=angleBetweenPathHandles(next,aspect);
       if(p.linked===true&&angle!==null){
@@ -109,10 +109,22 @@ export function movePathHandle(s,key,x,y,aspect=1,{independent=false}={}){
       const angle=p.linked===true?handleAngle(p):angleBetweenPathHandles(p,aspect)??180,d=vector(p,target,aspect),u=tangentDirection(p,d,angle);
       const previous=vector(p,control(p,k),aspect),partner=vector(p,control(p,other),aspect);
       if(u){
-        const dragged=Math.abs(d.x*u.x+d.y*u.y);
-        const kept=has(p,other+'x')?length(partner):(length(previous)||dragged);
+        let dragged=Math.abs(d.x*u.x+d.y*u.y);
+        let kept=has(p,other+'x')?length(partner):(length(previous)||dragged);
+        if(pairedLength&&both){
+          const old=length(previous),opposed=opposite(u,angle,draggingIn);
+          const delta=Math.max(-Math.min(old,kept),Math.min(dragged-old,reach(p,u,aspect)-old,reach(p,opposed,aspect)-kept));
+          dragged=old+delta;kept+=delta;
+        }
         points[i]=draggingIn?linkedPair(p,opposite(u,angle,true),dragged,kept,aspect,angle):
           linkedPair(p,u,kept,dragged,aspect,angle);
+      }else if(length(d)<=EPS&&pairedLength&&both){
+        const into=tangentDirection(p,previous,angle),away=tangentDirection(p,partner,angle);
+        const out=draggingIn?(away??(into&&opposite(into,angle,true))):
+          (into??(away&&opposite(away,angle,true)));
+        const common=Math.min(length(previous),length(partner));
+        points[i]=draggingIn?linkedPair(p,out,length(previous)-common,length(partner)-common,aspect,angle):
+          linkedPair(p,out,length(partner)-common,length(previous)-common,aspect,angle);
       }else if(length(d)<=EPS){
         // Zero length has no angle of its own. The remaining handle holds
         // the direction and parked controls can expand on a future drag.

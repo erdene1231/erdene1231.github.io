@@ -1,6 +1,6 @@
 import {MAX_GRAPH_NODES,MAX_ARTBOARD_NODES} from './graph-limits.js?v=130';
 import {arrangeInputForest} from './graph-edge-list-layout.js?v=134';
-import {defaultCanvasBoard,defaultCanvasVertex} from './graph-height.js?v=151';
+import {defaultCanvasBoard,defaultCanvasVertex} from './graph-height.js?v=156';
 // Contest input only; never evaluates code, never changes the open graph itself.
 const integer = value => /^\d{1,3}$/.test(value) ? Number(value) : NaN;
 const round = value => Math.round(value * 100) / 100;

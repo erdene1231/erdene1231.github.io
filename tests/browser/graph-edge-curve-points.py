@@ -49,10 +49,13 @@ def run(browser, base, board):
           const p=el.getPointAtLength(t*el.getTotalLength()).matrixTransform(el.getScreenCTM());return [p.x,p.y]
         })''',fracs)
     def pointer_point(i,part):
-        cell=canvas.locator(f'[data-edge-anchor="{i}"][data-edge-part="{part}"]')
-        box=cell.bounding_box()
-        assert box is not None,(i,part)
-        return (box['x']+box['width']/2,box['y']+box['height']/2)
+        selector=f'.gs-canvas [data-edge-anchor="{i}"][data-edge-part="{part}"]'
+        # Fetch the replacement marker and read its position in one browser task.
+        point=page.wait_for_function('''sel=>{
+          const b=document.querySelector(sel)?.getBoundingClientRect();
+          return b&&b.width&&b.height?[b.x+b.width/2,b.y+b.height/2]:null;
+        }''',arg=selector).json_value()
+        return tuple(point)
     def near(a,b,tol=.65):
         assert math.dist(a,b)<tol,(a,b,tol)
     def insert(i,fraction):
