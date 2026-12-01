@@ -1,0 +1,37 @@
+{
+  "problem_id": "task-115",
+  "number": 115,
+  "revision": 2,
+  "archived": false,
+  "seal": "730872e6e9e7079cc5be25bbf21c642c",
+  "body": {
+    "id": "task-115",
+    "ref": "IOI16_molecules",
+    "url": "https://oj.uz/problem/view/IOI16_molecules",
+    "pack": "challenge",
+    "tags": [
+      "ioi",
+      "sortings",
+      "two pointers",
+      "constructive algorithms"
+    ],
+    "hints": [
+      "Энэ нь ердийн subset sum биш: u−l ≥ max(w)−min(w) гэсэн онцгой нөхцөлтэй.",
+      "Sort хийсэн array-д ижил тооны molecule-той consecutive window-ийг нэг алхам шилжүүлэхэд sum хамгийн ихдээ max(w)−min(w)-аар өөрчлөгдөнө.",
+      "Original index-тай sort хий. Right pointer-ийг сунгаж sum > u үед left-ийг хөдөлгө; l ≤ sum ≤ u болсон nonempty window-ийн original index-уудыг буцаа. Sum 64-bit; олдохгүй бол empty vector. Grader-ийн find_subset function-ийг хэрэгжүүл."
+    ],
+    "level": "Practice",
+    "title": "IOI 2016 — Detecting Molecules",
+    "lesson": "Range-width нөхцөл нь ямар нэг subset байвал consecutive sorted window бас олдох баталгааг яаж өгдгийг батал.",
+    "number": 115,
+    "rating": 1800,
+    "source": "IOI",
+    "hintsEn": [
+      "This is not general subset sum: the statement guarantees u−l ≥ max(w)−min(w).",
+      "Moving a fixed-size consecutive window in sorted order changes its sum by at most max(w)−min(w).",
+      "Sort while retaining original indices. Extend a right pointer and shrink from the left when the sum exceeds u. Return original indices when l ≤ sum ≤ u, or an empty vector if none exists. Implement find_subset."
+    ],
+    "priority": true,
+    "ratingKind": "estimated"
+  }
+}
