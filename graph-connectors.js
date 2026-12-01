@@ -1,5 +1,5 @@
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
-import {nodeBoundary,nodeGeometry,hasResponsiveNodeGeometry} from './graph-node-geometry.js?v=149';
+import {nodeBoundary,nodeGeometry,hasResponsiveNodeGeometry} from './graph-node-geometry.js?v=158';
 
 // Decorative connectors follow drawing objects without changing graph topology.
 export const MAX_CONNECTORS=100;

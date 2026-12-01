@@ -1,6 +1,6 @@
 import {MAX_GRAPH_NODES,MAX_ARTBOARD_NODES} from './graph-limits.js?v=130';
 import {arrangeInputForest} from './graph-edge-list-layout.js?v=134';
-import {defaultCanvasBoard,defaultCanvasVertex} from './graph-height.js?v=156';
+import {defaultCanvasBoard,defaultCanvasVertex} from './graph-height.js?v=158';
 // Contest input only; never evaluates code, never changes the open graph itself.
 const integer = value => /^\d{1,3}$/.test(value) ? Number(value) : NaN;
 const round = value => Math.round(value * 100) / 100;
@@ -72,6 +72,6 @@ export function parseWeightedEdgeList(text, {base=1,directed=false,custom='auto'
  const board=large?(n<=5?defaultCanvasBoard():n<=32?
   {width:600,height:400,heightUnits:100*400/600,fontSize:18}:
   {width:1200,height:800,heightUnits:100*800/1200,fontSize:16}):null;
- if(large&&n<=5)nodes.forEach(node=>Object.assign(node,defaultCanvasVertex()));
+ if(large)nodes.forEach(node=>Object.assign(node,n<=5?{...defaultCanvasVertex(),size:Math.min(32,Math.round(160/Math.sqrt(n)+4))}:{fill:'none'}));
  return {type:'diagram',kind:'graph',nodes,edges,...(edgeStyles.some(e=>e.label)?{edgeStyles}:{}),...(directed===true?{directed:true}:{}),...(board?{artboard:board}:{})};
 }

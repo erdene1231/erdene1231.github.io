@@ -38,6 +38,8 @@ def test(base,plan):
             for lesson in plan['lessons']:
                 results=page.evaluate('''changes=>{
                   const root=document.getElementById('test-root'),result=[];
+                  const serif=stack=>stack?.split(',').some(name=>name.trim()==='serif')??false;
+                  if(serif('system-ui, sans-serif'))throw Error('Serif check matched sans-serif');
                   for(const {document:d,path} of changes){
                     root.replaceChildren();const lang=path[0]==='translations'?path[1]:'mn';
                     renderBlock(d,root,lang,{draftPreview:true});
@@ -45,13 +47,13 @@ def test(base,plan):
                     if(!svg&&!table)result.push([path,'missing graphic']);
                     if(d.caption && figure?.querySelector('figcaption')?.textContent!==d.caption)result.push([path,'caption']);
                     if(svg){
-                      if(!svg.getAttribute('font-family')?.includes('serif'))result.push([path,'font']);
+                      if(!serif(svg.getAttribute('font-family')))result.push([path,'font']);
                       const count=(q)=>svg.querySelectorAll(q).length;
                       if(!d.shapesOnly&&(count('[data-node-id]')!==d.nodes.length||count('[data-graph-edge]')!==d.edges.length))
                         result.push([path,'topology']);
                       if((d.shapes??[]).length!==count('[data-shape-index]'))result.push([path,'shape count']);
                     }
-                    if(table&&!getComputedStyle(table).fontFamily.includes('serif'))result.push([path,'grid font']);
+                    if(table&&!serif(getComputedStyle(table).fontFamily))result.push([path,'grid font']);
                     const copy=split(d).document;
                     if(copy.artboard?.font!=='serif')result.push([path,'editable copy font']);
                   }
@@ -59,6 +61,21 @@ def test(base,plan):
                 }''',lesson['changes'])
                 assert not results,(width,lesson['id'],results[:4])
                 count+=len(lesson['changes'])
+            if width==390:
+                page.evaluate(r'''()=>{const root=document.querySelector('#test-root');root.replaceChildren();
+                  const text='Өргөн Үзүүлэлт $\\frac{a_i}{b_i+1}$';
+                  renderBlock({type:'diagram',kind:'graph',nodes:[],edges:[],
+                    artboard:{width:320,height:160,font:'serif'},
+                    shapes:[{type:'text',text,x:50,y:50,size:19}]
+                  },root,'mn',{draftPreview:true});}''')
+                page.wait_for_function("document.querySelector('.graph-math-label[data-math-ready=true]')",timeout=20000)
+                contained=page.evaluate('''()=>{
+                  const svg=document.querySelector('.graph-artboard-view'),label=svg.querySelector('.graph-math-label');
+                  const a=svg.getBoundingClientRect(),b=label.getBoundingClientRect(),words=label.querySelector('g > text');
+                  return words?.textContent.includes('Өргөн Үзүүлэлт')&&getComputedStyle(words).fontFamily.split(',').some(f=>f.trim()==='serif')&&
+                    b.left>=a.left&&b.right<=a.right&&b.top>=a.top&&b.bottom<=a.bottom;
+                }''')
+                assert contained,'Mixed Cyrillic and MathJax label should fit the Serif artboard'
             assert not errors,errors
             counts[width]=count
             page.close()

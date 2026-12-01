@@ -167,7 +167,7 @@ def run(browser, url):
         p.locator('[data-mode-tool="node"]').click()
         b=canvas.locator('.gs-coordinate-box').bounding_box()
         p.mouse.click(b['x']+b['width']*.76,b['y']+b['height']*.50)
-        assert saved()['nodes'][-1]['size']==36
+        assert saved()['nodes'][-1]['size']==42
         canvas.press('Control+z')
         p.locator('[data-mode-tool="select"]').click()
         n1=canvas.locator('g[data-node="1"]')

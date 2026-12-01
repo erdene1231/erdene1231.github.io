@@ -1,6 +1,6 @@
-import {validateArtboardStyle} from './graph-artboard.js?v=156';
+import {validateArtboardStyle} from './graph-artboard.js?v=158';
 
-import {canvasGeometrySpan,defaultCanvasBoard,validCanvasHeight,MIN_CANVAS_HEIGHT,MAX_CANVAS_HEIGHT} from './graph-height.js?v=156';
+import {canvasGeometrySpan,defaultCanvasBoard,validCanvasHeight,MIN_CANVAS_HEIGHT,MAX_CANVAS_HEIGHT} from './graph-height.js?v=158';
 function text(tag,cls,value){
   const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=value;return e;
 }
@@ -60,12 +60,13 @@ export function artboardControls(parent,board,apply){
     parent.append(tab);
   }
 }
-export function artboardNodeControls(parent,{form,size,height,radius},change,isArtboard=true){
+export function artboardNodeControls(parent,{form,size,height,radius,strokeWidth},change,isArtboard=true){
   const mode=select(parent,'Оройн дүрс',form,[['',isArtboard?'Анхны дугуй':'Автомат'],['circle','Дугуй'],['square','Дөрвөлжин'],['rect','Тэгш өнцөгт'],...(isArtboard?[['frame','Хүрээ']]:[])],
     (v,e)=>change('form',v,e));
   mode.dataset.artboardForm='';
   const frame=form==='frame',rect=form==='rect';
   number(parent,frame?'Хүрээний өргөн (px)':rect?'Оройн өргөн (px)':'Оройн хэмжээ (px)',size,8,200,'any',(v,e)=>change('size',v,e),true);
+  number(parent,'Оройн хүрээний зузаан (px)',strokeWidth,0,12,'any',(v,e)=>change('strokeWidth',v,e),true).placeholder='1.15';
   if(rect)number(parent,'Булангийн радиус (px)',radius,0,100,'any',(v,e)=>change('radius',v,e),true).placeholder='0';
   if(frame||rect)number(parent,frame?'Хүрээний өндөр (px)':'Оройн өндөр (px)',height,8,320,'any',(v,e)=>change('height',v,e),true);
 }

@@ -1,14 +1,14 @@
 // Storage remains normalized 0–100 in both axes. Authored canvas coordinates
 // are width=100 units and height=30–1000 units. The legacy width/height fields
 // are design-pixel reference dimensions, not editable canvas units.
-import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=156';
+import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=158';
 export const MIN_CANVAS_HEIGHT=30,MAX_CANVAS_HEIGHT=1000;
 export const DEFAULT_CANVAS_HEIGHT=100;
 // New documents use a compact design-pixel reference so ordinary vertex
 // lettering and bodies remain legible and reachable at a phone's fitted width.
 // Imported author-specific design dimensions are never rewritten.
 export const defaultCanvasBoard=()=>({width:320,height:320,heightUnits:DEFAULT_CANVAS_HEIGHT,font:'sans',fontSize:18});
-export const defaultCanvasVertex=()=>({size:48,labelSize:18,color:'#e9f0f6',textColor:'#152132'});
+export const defaultCanvasVertex=()=>({size:48,labelSize:18,fill:'none'});
 // The exact old aspect may be fractional. Do not round it: rounding changes
 // the ratio and stretches a previously published figure.
 export const canvasGeometrySpan=board=>board?board.heightUnits??100*board.height/board.width:100;

@@ -1,5 +1,5 @@
-import {drawableRefs,graphLayerPlan,isLayerEditable} from './graph-layer-order.js?v=156';
-import {connectorVisible} from './graph-connectors.js?v=149';
+import {drawableRefs,graphLayerPlan,isLayerEditable} from './graph-layer-order.js?v=158';
+import {connectorVisible} from './graph-connectors.js?v=158';
 
 export function selectableLayerMembers(graph,active){
   if(!isLayerEditable(graph,active))return [];
