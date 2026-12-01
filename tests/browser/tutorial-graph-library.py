@@ -32,6 +32,12 @@ export function createClient(){return {
  auth:{getSession:async()=>({data:{session:{user}}}),onAuthStateChange:fn=>listen=fn},
  from(){return {select:()=>({eq:()=>Object.assign(Promise.resolve({data:[]}),{maybeSingle:async()=>({data:null})})})};},
  async rpc(name,args={}){
+   if(name==='get_my_studio_graph'&&args.p_id===null)return {data:{graphWriterProtocol:152}};
+   if(['save_my_studio_graph','admin_save_tutorial_draft'].includes(name)){
+    const field=name==='save_my_studio_graph'?'p_document':'p_body';
+    if(args[field]?.__erdeneGraphWriter!==152)throw Error('Fixture received unmarked whole-document write: '+name);
+    args={...args,[field]:{...args[field]}};delete args[field].__erdeneGraphWriter;
+   }
    window.calls.push(name);
    const current={body:window.lesson,revision:1,published:true};
    if(name==='is_admin')return {data:!!user};

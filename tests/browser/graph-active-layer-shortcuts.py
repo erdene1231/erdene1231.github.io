@@ -9,7 +9,7 @@ from threading import Thread
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-DRAFT = 'erdene.graph-studio.v1'
+DRAFT = 'erdene.graph-studio.v2'
 SCENE = {
     'type': 'diagram', 'kind': 'graph', 'artboard': {'width': 720, 'height': 400},
     'nodes': [{'id': 'a', 'label': 'A', 'x': 20, 'y': 25},

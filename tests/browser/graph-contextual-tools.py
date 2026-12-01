@@ -11,7 +11,7 @@ from threading import Thread
 from playwright.sync_api import expect, sync_playwright
 
 ROOT=Path(__file__).resolve().parents[2]
-DRAFT='erdene.graph-studio.v1'
+DRAFT='erdene.graph-studio.v2'
 
 
 class Quiet(SimpleHTTPRequestHandler):

@@ -35,13 +35,13 @@ def main():
             browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),args=['--no-sandbox','--disable-gpu','--disable-dev-shm-usage'])
             page=browser.new_page(viewport={'width':1380,'height':950})
             page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
-            page.add_init_script("if(!localStorage.getItem('erdene.graph-studio.v1'))localStorage.setItem('erdene.graph-studio.v1',"+json.dumps(json.dumps(DOC))+");")
+            page.add_init_script("if(!localStorage.getItem('erdene.graph-studio.v2'))localStorage.setItem('erdene.graph-studio.v2',"+json.dumps(json.dumps(DOC))+");")
             errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
             page.goto(base+'/graph-studio.html')
             work=page.locator('.gs-workspace');canvas=work.locator('.gs-canvas')
             expect(canvas.locator('[data-shape]')).to_have_count(5)
             def btn(s):return work.get_by_role('button',name=s,exact=True)
-            def read():return page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v1'))")
+            def read():return page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v2'))")
             def nd():
                 b=canvas.locator('.gs-coordinate-box').bounding_box();return(b['width']/100,b['height']/100)
             def loc(x,y):

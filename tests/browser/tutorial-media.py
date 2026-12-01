@@ -96,6 +96,11 @@ try:
    const {setupTutorialEditor}=await import('/tutorial-editor.js?v=33');window.actor='00000000-0000-0000-0000-000000000001';
    window.lesson=structuredClone((await (await fetch('/tutorials.json')).json()).tutorials[0]);delete lesson.translations;lesson.sections=[{title:'Upload fixture',blocks:[{type:'p',text:'Example'}]}];window.savedBody=null;window.didUpload=false;
    const client={storage:{from:()=>({upload:async(path,blob,options)=>{if(blob.type!=='image/webp'||options.upsert!==false)throw Error('bad upload');window.didUpload=true;return {error:null};},createSignedUrl:async()=>({data:{signedUrl:'https://example.invalid/test.webp'}})})},rpc:async(name,args)=>{
+    if(name==='get_my_studio_graph'&&args?.p_id===null)return {data:{graphWriterProtocol:152}};
+    if(name==='admin_save_tutorial_draft'){
+     if(args.p_body?.__erdeneGraphWriter!==152)throw Error('Fixture received unmarked tutorial write: '+name);
+     args={...args,p_body:{...args.p_body}};delete args.p_body.__erdeneGraphWriter;
+    }
     if(name==='is_admin')return {data:true};if(name==='admin_tutorial_document')return {data:{current:{body:lesson,revision:7},draft:null}};
     if(name==='admin_save_tutorial_draft'){window.savedBody=structuredClone(args.p_body);return {data:{body:args.p_body,revision:args.p_draft_revision+1,base_revision:7}};}throw Error('Unexpected RPC '+name);
    }};

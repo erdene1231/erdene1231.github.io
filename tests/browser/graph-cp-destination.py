@@ -10,7 +10,7 @@ from playwright.sync_api import expect,sync_playwright
 from graph_workbench_controls import expand,workspace_popup,inspector
 
 ROOT=Path(__file__).resolve().parents[2]
-KEY='erdene.graph-studio.v1'
+KEY='erdene.graph-studio.v2'
 ORIGINAL={'type':'diagram','kind':'graph','nodes':[{'id':'old','label':'Keep this','x':21,'y':42}], 'edges':[]}
 SAMPLE='4 4\n1 2 1\n2 3 2\n3 4 1\n4 1 2'
 WEIGHTS=['1','2','1','2']

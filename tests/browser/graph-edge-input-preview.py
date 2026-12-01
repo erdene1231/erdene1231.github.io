@@ -14,7 +14,7 @@ class Quiet(SimpleHTTPRequestHandler):
 SDK="""export function createClient(){return {
  auth:{onAuthStateChange:()=>{},getSession:async()=>({data:{session:null}})}
 };}"""
-KEY='erdene.graph-studio.v1'
+KEY='erdene.graph-studio.v2'
 TREE='5\n1 2\n2 3\n3 4\n5 4'
 FOREST='5 3\n1 2\n3 5\n5 4'
 ORIGINAL=dict(type='diagram',kind='graph',nodes=[dict(id='draft',label='Do not replace me',x=50,y=50)],edges=[])
@@ -74,7 +74,7 @@ def exercise(page,base,lang):
     child=workspace_popup(page,submit)
     expect(dialog).to_be_hidden()
     expect(child.locator('.gs-canvas [data-edge]')).to_have_count(3)
-    workspace=child.evaluate("() => JSON.parse(localStorage.getItem('erdene.graph-studio.v1.workspace.'+new URL(location.href).searchParams.get('workspace')))")
+    workspace=child.evaluate("() => JSON.parse(localStorage.getItem('erdene.graph-studio.v2.workspace.'+new URL(location.href).searchParams.get('workspace')))")
     board=workspace['artboard']
     assert [float(v) for v in before.split()]==[0,0,board['width'],board['width']*board['heightUnits']/100]
     assert workspace['nodes'][0]['size']==48 and board['width']==320

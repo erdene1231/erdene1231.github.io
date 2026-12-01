@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 from graph_workbench_controls import expand,inspector
 ROOT=Path(__file__).resolve().parents[2]
-KEY='erdene.graph-studio.v1'
+KEY='erdene.graph-studio.v2'
 DOC={'type':'diagram','kind':'graph','nodes':[{'id':'main','label':'Base','x':25,'y':27},
  {'id':'a','label':'A','x':48,'y':50,'size':38},{'id':'b','label':'B','x':64,'y':50}],
  'edges':[['a','b']], 'edgeStyles':[{'label':'10'}],'artboard':{'width':800,'height':480},

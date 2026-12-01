@@ -28,7 +28,7 @@ def exercise(browser, width):
     page.set_default_timeout(7000)
     page.goto(base + '/graph-studio.html', wait_until='domcontentloaded')
     work = page.locator('.gs-workspace')
-    data = lambda: page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v1'))")
+    data = lambda: page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v2'))")
     properties = work.locator('.gs-graph-object-properties')
     def insert(category, item):
         work.locator('.gs-insert-launch').click()
@@ -146,7 +146,7 @@ def gallery_parts(page, work, insert, data):
         'diagrams': ['process', 'branch', 'cycle', 'hierarchy', 'array', 'matrix'],
         'text': ['text'],
     }
-    key = 'erdene.graph-studio.v1'
+    key = 'erdene.graph-studio.v2'
     fixture = {'type': 'diagram', 'kind': 'graph', 'nodes': [{'id': '1', 'label': '1'}],
                'edges': [], 'edgeStyles': []}
     for category, items in groups.items():

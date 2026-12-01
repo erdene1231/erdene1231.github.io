@@ -1,8 +1,9 @@
+import {writerFixture} from './graph-writer-fixture.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createDraftSession} from '../tutorial-drafts.js';
 const tick=()=>new Promise(r=>setTimeout(r,20));
 const sharedStorage=values=>({get length(){return values.size;},key:i=>[...values.keys()][i]??null,getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)});
-function fixture(rpc){const values=new Map();let actor='a';const s=createDraftSession({storage:sharedStorage(values),user:()=>({id:actor}),client:()=>({rpc}),delay:100000});s.open({actor:'a',id:'lesson',body:{id:'lesson'},baseRevision:5,draftRevision:0});return {s,values,actor:v=>actor=v};}
+function fixture(rpc){const values=new Map();let actor='a';const s=createDraftSession({graphWriterProtocol:152,storage:sharedStorage(values),user:()=>({id:actor}),client:()=>({rpc:writerFixture(rpc)}),delay:100000});s.open({actor:'a',id:'lesson',body:{id:'lesson'},baseRevision:5,draftRevision:0});return {s,values,actor:v=>actor=v};}
 test('offline edits persist and retry uses expected revision, never publication RPC',async()=>{
  let fail=true,calls=[];const {s}=fixture(async(name,args)=>{calls.push([name,args]);return fail?{error:Error('offline')}:{data:{revision:1}};});
  s.changed({id:'lesson',title:''});await s.flush();assert.equal(s.dirty(),true);assert.equal(s.local('a','lesson').body.title,'');assert.equal(s.local('b','lesson'),null);
@@ -10,10 +11,10 @@ test('offline edits persist and retry uses expected revision, never publication 
 });
 test('changes during a save are drained with the returned revision',async()=>{
  let resolve,calls=[];const {s}=fixture((name,args)=>{calls.push(args);return calls.length===1?new Promise(r=>resolve=r):Promise.resolve({data:{revision:2}});});
- s.changed({id:'lesson',title:'one'});const first=s.flush();await Promise.resolve();s.changed({id:'lesson',title:'two'});resolve({data:{revision:1}});await first;await tick();assert.equal(calls.length,2);assert.equal(calls[1].p_draft_revision,1);assert.equal(calls[1].p_body.title,'two');assert.equal(s.dirty(),false);s.invalidate();
+ s.changed({id:'lesson',title:'one'});const first=s.flush();await new Promise(setImmediate);s.changed({id:'lesson',title:'two'});resolve({data:{revision:1}});await first;await tick();assert.equal(calls.length,2);assert.equal(calls[1].p_draft_revision,1);assert.equal(calls[1].p_body.title,'two');assert.equal(s.dirty(),false);s.invalidate();
 });
 test('old account responses cannot mutate a new session and old edits remain recoverable',async()=>{
- let resolve;const {s,actor}=fixture(()=>new Promise(r=>resolve=r));s.changed({id:'lesson',title:'private A'});const old=s.flush();await Promise.resolve();s.invalidate();actor('b');s.open({actor:'b',id:'lesson',body:{id:'lesson'},baseRevision:5,draftRevision:0});resolve({data:{revision:99}});await old;assert.equal(s.snapshot().draftRevision,0);assert.equal(s.local('a','lesson').unsynced,true);assert.equal(s.local('b','lesson'),null);s.invalidate();
+ let resolve;const {s,actor}=fixture(()=>new Promise(r=>resolve=r));s.changed({id:'lesson',title:'private A'});const old=s.flush();await new Promise(setImmediate);s.invalidate();actor('b');s.open({actor:'b',id:'lesson',body:{id:'lesson'},baseRevision:5,draftRevision:0});resolve({data:{revision:99}});await old;assert.equal(s.snapshot().draftRevision,0);assert.equal(s.local('a','lesson').unsynced,true);assert.equal(s.local('b','lesson'),null);s.invalidate();
 });
 test('revision conflict retains local payload without retry loop or revision advancement',async()=>{
  let calls=0;const {s}=fixture(async()=>{calls++;return {error:Error('REVISION_CONFLICT')};});s.changed({id:'lesson',title:'local'});await s.flush();await tick();assert.equal(calls,1);assert.equal(s.snapshot().draftRevision,0);assert.equal(s.dirty(),true);assert.equal(s.local('a','lesson').body.title,'local');s.invalidate();
@@ -34,7 +35,7 @@ test('comparison pause prevents autosave until resumed and retains a separate ba
 
 test('flush waits for edits queued during an in-flight save before navigation/publication',async()=>{
  let finish,calls=[];const {s}=fixture((name,args)=>{calls.push(args);return calls.length===1?new Promise(r=>finish=r):Promise.resolve({data:{revision:2}});});
- s.changed({id:'lesson',title:'first'});const old=s.flush();await Promise.resolve();
+ s.changed({id:'lesson',title:'first'});const old=s.flush();await new Promise(setImmediate);
  s.changed({id:'lesson',title:'latest'});const navigation=s.flush();finish({data:{revision:1}});
  await navigation;assert.equal(s.dirty(),false);assert.equal(calls.at(-1).p_body.title,'latest');await old;s.invalidate();
 });
@@ -59,7 +60,7 @@ test('detaching a conflicted session preserves another tab newer local record',(
 
 test('same-account tabs have independent recovery slots; a clean stale tab cannot erase either',async()=>{
  const values=new Map(),storage=sharedStorage(values);let rpcCalls=0;
- const ctx={storage,user:()=>({id:'a'}),client:()=>({rpc:async()=>{rpcCalls++;return {error:{message:'REVISION_CONFLICT'}};}}),autoSave:()=>false};
+ const ctx={graphWriterProtocol:152,storage,user:()=>({id:'a'}),client:()=>({rpc:writerFixture(async()=>{rpcCalls++;return {error:{message:'REVISION_CONFLICT'}};})}),autoSave:()=>false};
  const open=()=>{const s=createDraftSession(ctx);s.open({actor:'a',id:'lesson',body:{id:'lesson'},baseRevision:5,draftRevision:1});return s;};
  const clean=open(),left=open(),right=open(),reader=open();
  left.changed({id:'lesson',title:'Left tab'});right.changed({id:'lesson',title:'Right tab'});
@@ -80,7 +81,7 @@ test('same-account tabs have independent recovery slots; a clean stale tab canno
 test('legacy unsynced cache survives another tab saving and participates in explicit comparison',async()=>{
  const values=new Map(),storage=sharedStorage(values),legacy='erdene:tutorial-draft:v3:a:lesson';
  storage.setItem(legacy,JSON.stringify({actor:'a',id:'lesson',body:{id:'lesson',title:'legacy'},baseRevision:4,draftRevision:1,unsynced:true}));
- const ctx={storage,user:()=>({id:'a'}),client:()=>({rpc:async()=>({data:{revision:3}})}),autoSave:()=>false};
+ const ctx={graphWriterProtocol:152,storage,user:()=>({id:'a'}),client:()=>({rpc:writerFixture(async()=>({data:{revision:3}}))}),autoSave:()=>false};
  const s=createDraftSession(ctx);s.open({actor:'a',id:'lesson',body:{id:'lesson'},baseRevision:5,draftRevision:2});
  s.changed({id:'lesson',title:'new tab saved'});await s.flush();
  assert.equal(s.recoveries('a','lesson')[0].body.title,'legacy');
@@ -90,7 +91,7 @@ test('legacy unsynced cache survives another tab saving and participates in expl
 });
 
 test('published changes remain volatile until save is attempted; failed explicit save is recoverable',async()=>{
- const values=new Map(),s=createDraftSession({storage:sharedStorage(values),user:()=>({id:'a'}),client:()=>({rpc:async()=>({error:{message:'REVISION_CONFLICT'}})}),autoSave:()=>false,persistUnsaved:()=>false});
+ const values=new Map(),s=createDraftSession({graphWriterProtocol:152,storage:sharedStorage(values),user:()=>({id:'a'}),client:()=>({rpc:writerFixture(async()=>({error:{message:'REVISION_CONFLICT'}}))}),autoSave:()=>false,persistUnsaved:()=>false});
  s.open({actor:'a',id:'lesson',body:{id:'lesson'},baseRevision:5,draftRevision:1});s.changed({id:'lesson',title:'published edit'});
  assert.equal(s.recoveries('a','lesson').length,0);await s.flush();assert.equal(s.conflicted(),true);
  assert.equal(s.recoveries('a','lesson')[0].body.title,'published edit');s.invalidate();

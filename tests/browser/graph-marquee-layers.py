@@ -24,7 +24,7 @@ def main():
             page.goto(base+'/graph-studio.html')
             page.locator('#gs-file').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':json.dumps(DOC).encode()})
             work=page.locator('.gs-workspace');canvas=work.locator('.gs-canvas');expect(canvas.locator('[data-node]')).to_have_count(3)
-            def read():return page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v1'))")
+            def read():return page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v2'))")
             def coords(x,y):
                 b=canvas.locator('.gs-coordinate-box').bounding_box();return (b['x']+x*b['width']/100,b['y']+y*b['height']/100)
             def checked():return set(work.locator('[data-selection-key]:checked').evaluate_all('(es)=>es.map(e=>e.dataset.selectionKey)'))

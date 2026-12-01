@@ -1,4 +1,5 @@
-import {validateTutorial} from './tutorial-model.js?v=151';
+import {writeGraphPayload} from './graph-write-protocol.js?v=153';
+import {validateTutorial} from './tutorial-model.js?v=153';
 import {validateRelations} from './learning-model.js?v=146';
 export function publicationBody(draft,topics,problems){
  const body=structuredClone(draft);
@@ -23,9 +24,9 @@ export function mountPublication(root,ctx){
   if(active||!ctx.allowed()||!ctx.session.snapshot())return;active=true;const turn=++generation,actor=ctx.user()?.id;ctx.lock(true);root.hidden=false;root.replaceChildren(el('p','Нийтлэх агуулгыг шалгаж байна…'));root.scrollIntoView({block:'nearest'});
   try{
    ctx.capture();const body=publicationBody(ctx.session.snapshot().body,ctx.topics(),ctx.problems());
-   await ctx.session.flush();if(!valid(turn,actor))return;if(ctx.session.dirty())throw Error('Ноорог онлайн хадгалагдаагүй. Нийтлэхийн өмнө хадгалалтыг засна уу.');
+   const saveError=await ctx.session.flush();if(!valid(turn,actor))return;if(ctx.session.dirty())throw saveError??Error('Ноорог онлайн хадгалагдаагүй. Нийтлэхийн өмнө хадгалалтыг засна уу.');
    await ctx.session.pause();if(!valid(turn,actor))return;const snapshot=ctx.session.snapshot();
-   async function submit(){const {data,error}=await ctx.client().rpc('admin_publish_tutorial_draft',{p_id:snapshot.id,p_body:body,p_base_revision:snapshot.baseRevision,p_draft_revision:snapshot.draftRevision,p_actor:actor});if(error)throw error;if(!valid(turn,actor))return;ctx.accept(data,actor,snapshot.id);close();ctx.message('Хичээл нийтлэгдлээ.');ctx.published?.(data);}
+   async function submit(){const {data,error}=await writeGraphPayload(ctx.client(),'admin_publish_tutorial_draft',{p_id:snapshot.id,p_body:body,p_base_revision:snapshot.baseRevision,p_draft_revision:snapshot.draftRevision,p_actor:actor},{graphWriterProtocol:ctx.graphWriterProtocol,current:()=>valid(turn,actor)});if(error)throw error;if(!valid(turn,actor))return;ctx.accept(data,actor,snapshot.id);close();ctx.message('Хичээл нийтлэгдлээ.');ctx.published?.(data);}
    if(immediate){await submit();return;}
    root.replaceChildren(el('h3','Хичээлийг нийтлэх'),el('p',body.title+' · '+body.id+' · '+body.sections.length+' хэсэг'),el('p','Баталгаажуулбал энэ агуулга бүх уншигчид харагдана.'));
    const warnings=[];if(!body.sections.length)warnings.push('Агуулга хоосон байна.');if(!body.summary?.trim())warnings.push('Товч тайлбар оруулаагүй.');if(!body.category?.trim())warnings.push('Бүлэг сонгоогүй.');if(warnings.length)root.append(el('p',warnings.join(' ')+' Нийтлэх боломжтой.'));

@@ -15,7 +15,7 @@ F=runpy.run_path(str(Path(__file__).with_name('graph-artboard-frames.py')))
 SDK=F['SDK']
 # The same native 31-node composition used for the published handbook lazy tree.
 BOOK=runpy.run_path(str(ROOT/'tools/lazy_native_graph_delta.py'))['native_graph']('propagation')
-KEY='erdene.graph-studio.v1'
+KEY='erdene.graph-studio.v2'
 PNG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jC/QAAAAASUVORK5CYII='
 FLAT={'type':'diagram','kind':'tree','key':'original-lesson-block','nodes':[{'id':'a','label':'A','x':15,'y':50},{'id':'b','label':'B','x':85,'y':50}],
       'edges':[['a','b']],'directed':True,'edgeStyles':[{'label':'13'}],'highlights':['a'],'caption':'Weighted tree'}
@@ -46,7 +46,7 @@ def setup(browser,base,lang,width):
     article=page.locator('#tutorial-content')
     expect(article.locator('.tutorial-diagram').get_by_role('button',name=expected,exact=True)).to_have_count(0)
     page.evaluate('(args)=>localStorage.setItem(args[0],JSON.stringify(args[1]))',[KEY,DEF])
-    assert page.evaluate('Object.keys(localStorage).filter(k=>k.startsWith("erdene.graph-studio.v1.workspace.")).length')==0
+    assert page.evaluate('Object.keys(localStorage).filter(k=>k.startsWith("erdene.graph-studio.v2.workspace.")).length')==0
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     for i,source in enumerate([FLAT,BOARD,TABLE,BOOK,COLOR]):
         if i==1:

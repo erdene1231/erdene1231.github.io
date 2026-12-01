@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 from graph_workbench_controls import inspector
 ROOT=Path(__file__).resolve().parents[2]
-KEY='erdene.graph-studio.v1'
+KEY='erdene.graph-studio.v2'
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*_): pass
 geo={'x':12,'y':12,'w':32,'h':32}

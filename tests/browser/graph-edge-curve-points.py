@@ -12,7 +12,7 @@ import threading
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-KEY = 'erdene.graph-studio.v1'
+KEY = 'erdene.graph-studio.v2'
 STYLE = dict(direction='both', arrowhead='open', arrowSize=13, width=3, color='#8a31b9',
              label='weight = 8', labelSize=17, labelDx=12, labelDy=-18)
 DOC = dict(type='diagram', kind='graph', nodes=[

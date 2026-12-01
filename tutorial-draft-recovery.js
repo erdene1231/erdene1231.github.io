@@ -1,3 +1,4 @@
+import {writeGraphPayload} from './graph-write-protocol.js?v=153';
 // Explicit comparison/rebase; no version is chosen or published automatically.
 const el=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
 export function mountDraftRecovery(root,ctx){
@@ -41,7 +42,7 @@ export function mountDraftRecovery(root,ctx){
     for(const b of root.querySelectorAll('button'))b.disabled=true;
     try{
      ctx.session.preserveRecoveries(reviewed);
-     const {data:result,error}=await ctx.client().rpc('admin_rebase_tutorial_draft',{p_id:id,p_body:structuredClone(selected),p_current_revision:data.current?.revision??0,p_draft_revision:data.draft?.revision??0,p_actor:actor});
+     const {data:result,error}=await writeGraphPayload(ctx.client(),'admin_rebase_tutorial_draft',{p_id:id,p_body:structuredClone(selected),p_current_revision:data.current?.revision??0,p_draft_revision:data.draft?.revision??0,p_actor:actor},{graphWriterProtocol:ctx.graphWriterProtocol,current:()=>valid(turn,actor)});
      if(error)throw error;if(!valid(turn,actor))return;
      ctx.session.resolveRecoveries(locals);ctx.accept(result,actor,id);close();ctx.message('Сонгосон хувилбар ноорогт хадгалагдлаа. Засвараа үргэлжлүүлээрэй.');
     }catch(e){if(!valid(turn,actor))return;

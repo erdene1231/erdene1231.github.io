@@ -84,6 +84,16 @@ html[data-theme=light] :is(.gs-page,.gs-dialog) {
 .gs-foot {border-top:1px solid var(--gs-line)}
 .gs-status,.gs-storage {margin:0}
 .gs-storage {margin-top:10px}
+.gs-draft-recovery {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;color:var(--gs-dim);font-size:12px;line-height:1.5}
+.gs-draft-recovery[hidden] {display:none}
+.gs-draft-recovery>p {flex:1 1 15rem;min-width:0;margin:0}
+.gs-draft-recovery .gs-io {min-width:0}
+.gs-draft-recovery .gs-io button {max-width:100%;white-space:normal;text-align:left}
+@media(max-width:700px) {
+  .gs-draft-recovery {flex-direction:column;align-items:stretch}
+  .gs-draft-recovery>p {flex:0 0 auto}
+}
+
 @media(max-width:700px) {
   .gs-shell {padding:10px}
   .gs-heading {margin-bottom:12px}

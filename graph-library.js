@@ -1,4 +1,5 @@
-import {splitGraphForLibrary} from './graph-format.js?v=151';
+import {writeGraphPayload} from './graph-write-protocol.js?v=153';
+import {splitGraphForLibrary} from './graph-format.js?v=153';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function graphSnapshot(document){
@@ -18,9 +19,10 @@ export function graphFileName(name){
  for(const ch of title){bytes+=utf8.encode(ch).length;if(bytes>240)break;stem+=ch;}
  return (stem.replace(/[. ]+$/,'')||'graph')+'.json';
 }
-async function rpc(client,name,args){
+async function rpc(client,name,args,writer){
  if(!client)throw Error('Эхлээд Erdene Club дээр нэвтэрнэ үү.');
- const {data,error}=await (args===undefined?client.rpc(name):client.rpc(name,args));
+ const {data,error}=name==='save_my_studio_graph'?await writeGraphPayload(client,name,args,writer):
+  await (args===undefined?client.rpc(name):client.rpc(name,args));
  if(error){
   if(error.code==='23505'&&[error.message,error.details,error.hint].some(v=>/GRAPH_NAME_TAKEN/i.test(v??'')))
    throw Object.assign(Error('Таны санд ийм нэртэй граф байна. Графтаа өөр нэр өгнө үү.'),{code:'GRAPH_NAME_TAKEN'});
@@ -56,10 +58,10 @@ export async function getGraph(client,id){
  if(row.id!==id)throw Error('Өөр графын мэдээлэл ирлээ. Дахин оролдоорой.');
  return row;
 }
-export async function saveGraph(client,{id=null,name,document,revision=0}){
+export async function saveGraph(client,{id=null,name,document,revision=0,graphWriterProtocol},current){
  const row=documentRow(await rpc(client,'save_my_studio_graph',{
   p_id:id===null?null:graphId(id),p_name:graphName(name),p_document:graphSnapshot(document),p_revision:revision
- }));
+ },{graphWriterProtocol,current}));
  if(id!==null&&row.id!==id)throw Error('Өөр графын мэдээлэл ирлээ. Дахин оролдоорой.');
  return row;
 }

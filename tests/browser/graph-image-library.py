@@ -10,7 +10,7 @@ from playwright.sync_api import expect, sync_playwright
 from graph_workbench_controls import inspector
 
 F=runpy.run_path(str(Path(__file__).with_name('graph-library.py')))
-DRAFT='erdene.graph-studio.v1'
+DRAFT='erdene.graph-studio.v2'
 PNG=base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jC/QAAAAASUVORK5CYII=')
 PATH={'type':'path','width':5,'stroke':'#369ac7','fill':'none','closed':True,'points':[
     {'x':14,'y':18,'ox':18,'oy':15},{'x':32,'y':21,'ix':28,'iy':14},{'x':23,'y':38}]}

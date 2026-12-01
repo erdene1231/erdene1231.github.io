@@ -80,7 +80,7 @@ def exercise(page,base,language,width,theme):
     expect(work.locator('[data-properties=node]')).not_to_have_attribute('open','')
     advanced(work,'node')
     expect(work.locator('[data-properties=node]')).to_have_attribute('open','')
-    draft=page.evaluate("localStorage.getItem('erdene.graph-studio.v1')")
+    draft=page.evaluate("localStorage.getItem('erdene.graph-studio.v2')")
     assert draft is None, draft
     expect(work.locator('[data-node="1"]')).to_have_class('gs-node gs-active')
     board(work)
@@ -91,7 +91,7 @@ def exercise(page,base,language,width,theme):
     expect(aside).to_be_hidden()
     if width>=700: assert canvas.bounding_box()['width']>before
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    assert page.evaluate("localStorage.getItem('erdene.graph-studio.v1')===null")
+    assert page.evaluate("localStorage.getItem('erdene.graph-studio.v2')===null")
     fullscreen=work.locator('.gs-fullscreen')
     fullscreen.click()
     expect(work).to_have_attribute('data-fullscreen','')

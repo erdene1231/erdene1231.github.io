@@ -30,6 +30,11 @@ export function createClient(){return {
   async createSignedUrl(path,seconds){window.signed.push({path,seconds});return {data:{signedUrl:'https://example.invalid/protected-media.webp'}};}
  };}},
  async rpc(name,args={}){
+  if(name==='get_my_studio_graph'&&args?.p_id===null)return {data:{graphWriterProtocol:152}};
+  if(name==='admin_save_tutorial_draft'){
+   if(args.p_body?.__erdeneGraphWriter!==152)throw Error('Fixture received unmarked tutorial write: '+name);
+   args={...args,p_body:{...args.p_body}};delete args.p_body.__erdeneGraphWriter;
+  }
   window.calls.push(name);
   const item=lessons.find(t=>t.id===args.p_id),draft=item?JSON.parse(localStorage.getItem('visual-test-draft-'+item.id)||'null'):null;
   if(name==='is_admin')return {data:true};

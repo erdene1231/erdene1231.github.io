@@ -42,6 +42,11 @@ try:
     window.cacheKey='erdene:tutorial-draft:v3:'+actor+':complexity';
     localStorage.setItem(cacheKey,JSON.stringify({actor,id:'complexity',body:localBody,baseRevision:4,draftRevision:1,unsynced:true}));
     window.client={rpc:async(name,args)=>{
+     if(name==='get_my_studio_graph'&&args?.p_id===null)return {data:{graphWriterProtocol:152}};
+     if(['admin_save_tutorial_draft','admin_rebase_tutorial_draft'].includes(name)){
+      if(args.p_body?.__erdeneGraphWriter!==152)throw Error('Fixture received unmarked tutorial write: '+name);
+      args={...args,p_body:{...args.p_body}};delete args.p_body.__erdeneGraphWriter;
+     }
      if(name==='is_admin')return {data:true};
      if(name==='admin_tutorial_workspace')return {data:{catalog:[{id:'complexity',title:publishedBody.title,revision:5}],drafts:[{tutorial_id:'complexity',title:onlineBody.title,revision:2,base_revision:5}]}};
      if(name==='admin_tutorial_document')return {data:{current:{body:publishedBody,revision:5,published:true},draft:onlineDraft}};

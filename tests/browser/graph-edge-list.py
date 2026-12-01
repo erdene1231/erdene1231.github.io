@@ -20,6 +20,11 @@ window.writes=[];
 export function createClient(){return {
  auth:{onAuthStateChange:()=>{},getSession:async()=>({data:{session:{user:{id:'account-A'}}}})},
  async rpc(name,args){
+  if(name==='get_my_studio_graph'&&args?.p_id===null)return {data:{graphWriterProtocol:152}};
+  if(name==='save_my_studio_graph'){
+   if(args.p_document?.__erdeneGraphWriter!==152)throw Error('Fixture received unmarked graph write');
+   args={...args,p_document:{...args.p_document}};delete args.p_document.__erdeneGraphWriter;
+  }
   if(name==='list_my_studio_graphs')return {data:library};
   if(name==='get_my_studio_graph')return {data:library.find(r=>r.id===args.p_id)};
   if(name==='save_my_studio_graph'){
@@ -58,7 +63,7 @@ def run():
   return {x:b.x,right:b.right,viewport:innerWidth,bg:c.backgroundColor,ink:c.color,border:c.borderColor,box:c.boxSizing};}""")
   print('mobile import dialog:',layout)
   assert layout['x']>=0 and layout['right']<=layout['viewport'] and layout['bg']==page.evaluate("() => {const p=document.createElement('span');p.style.color='var(--gs-panel)';document.body.append(p);const value=getComputedStyle(p).color;p.remove();return value;}") and layout['box']=='border-box'
-  orig_local=page.evaluate("localStorage.getItem('erdene.graph-studio.v1')")
+  orig_local=page.evaluate("localStorage.getItem('erdene.graph-studio.v2')")
   field.fill('7 2\n1 2')
   def unexpected_confirm(d):
    errors.append('Invalid input unexpectedly requested confirmation')
@@ -68,13 +73,13 @@ def run():
   expect(dialog.get_by_role('status')).to_contain_text('мөрийн тоо')
   page.remove_listener('dialog',unexpected_confirm)
   expect(board.locator('[data-node]')).to_have_count(5)
-  assert page.evaluate("localStorage.getItem('erdene.graph-studio.v1')")==orig_local
+  assert page.evaluate("localStorage.getItem('erdene.graph-studio.v2')")==orig_local
   field.fill('4 2\n0 1 -7\n1 1 trail')
   dialog.locator('#gs-edge-list-base').select_option('0')
   dialog.get_by_label('Чиглэлтэй',exact=True).check()
   dialog.locator('#gs-edge-list-close').click()
   expect(board.locator('[data-node]')).to_have_count(5)
-  assert page.evaluate("localStorage.getItem('erdene.graph-studio.v1')")==orig_local
+  assert page.evaluate("localStorage.getItem('erdene.graph-studio.v2')")==orig_local
   open_edge_list()
   zero=workspace_popup(page,submit)
   expect(dialog).to_be_hidden()
@@ -87,7 +92,7 @@ def run():
   expect(new_board.locator('[data-edge-label="1"] title')).to_have_text('trail')
   expect(board.locator('[data-node]')).to_have_count(5)
   expect(file_toggle).to_be_focused()
-  assert page.evaluate("localStorage.getItem('erdene.graph-studio.v1')")==orig_local
+  assert page.evaluate("localStorage.getItem('erdene.graph-studio.v2')")==orig_local
   zero.close()
 
   # A dirty account board must not be replaced even if a popup is blocked.
@@ -110,13 +115,13 @@ def run():
   expect(child.locator('#gs-save-graph')).to_be_hidden()
   expect(child.locator('#gs-delete-graph')).to_be_hidden()
   assert page.evaluate('writes.length')==0
-  assert page.evaluate("localStorage.getItem('erdene.graph-studio.v1')")==orig_local
+  assert page.evaluate("localStorage.getItem('erdene.graph-studio.v2')")==orig_local
   child.locator('#gs-library-toggle').click()
   child.locator('#gs-graph-name').fill('Imported separately')
   child.locator('#gs-save-new-graph').click()
   expect(child.locator('#gs-account-status')).to_contain_text('Imported separately')
   assert child.evaluate("writes.length===1&&writes[0].p_id===null&&writes[0].p_revision===0&&library[0].name==='Анхны граф'&&library[0].document.nodes[0].id==='S'")
-  assert page.evaluate('writes.length')==0 and page.evaluate("localStorage.getItem('erdene.graph-studio.v1')")==orig_local
+  assert page.evaluate('writes.length')==0 and page.evaluate("localStorage.getItem('erdene.graph-studio.v2')")==orig_local
   child.close()
   dialog.locator('#gs-edge-list-close').click()
   page.evaluate('window.open=window.originalOpen')
@@ -178,7 +183,7 @@ def run():
   expect(child.locator('.gs-canvas [data-edge-label]')).to_have_count(0)
   child.close()
   assert page.evaluate('writes.length')==0
-  assert page.evaluate("localStorage.getItem('erdene.graph-studio.v1')")==orig_local
+  assert page.evaluate("localStorage.getItem('erdene.graph-studio.v2')")==orig_local
   assert not errors,errors
   browser.close()
   print('PASS: desktop/mobile clipboard, all three formats, custom/weights/ignore, invalid/refused imports, weighted/isolated/directed, local/account isolation')
