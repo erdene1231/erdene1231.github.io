@@ -1,0 +1,1858 @@
+{
+  "task-709": {
+    "statement": {
+      "id": "statement-ioi17-wiring",
+      "levelKey": "advanced",
+      "order": 1,
+      "category": "Problem statement",
+      "exampleMode": "grader-api-v1",
+      "title": "Цамхгийн утасны холболт",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Цахилгааны инженер Марьям холбооны цамхгийн утасны холболтыг төлөвлөж байна. Цамхгийг шулуун гэж үзье. Шулуун дээр ялгаатай, сөрөг биш бүхэл координаттай улаан, хөх холболтын цэгүүд байрлана. Дурын хоёр цэгийг утсаар холбож болох бөгөөд нэг цэгт хэдэн ч утас холбож болно."
+            },
+            {
+              "type": "p",
+              "text": "Утасны урт нь хоёр үзүүрийнх нь хоорондох зайтай тэнцүү. Цэг бүрийг өөр өнгийн дор хаяж нэг цэгтэй утсаар шууд холбоно. Ингэхдээ ашигласан бүх утасны нийт уртыг хамгийн бага болго."
+            }
+          ]
+        },
+        {
+          "title": "Хэрэгжүүлэх функц",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "cpp",
+              "text": "long long min_total_length(std::vector<int> r, std::vector<int> b);"
+            },
+            {
+              "type": "p",
+              "text": "$r$ массивт $n$ улаан цэгийн, $b$ массивт $m$ хөх цэгийн координат байна. Массив бүр өсөх дарааллаар эрэмбэлэгдсэн."
+            }
+          ]
+        },
+        {
+          "title": "Буцаах утга",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Нөхцөл хангасан бүх холболтоос утасны нийт уртын хамгийн бага утгыг тэмдэгтэй 64 битийн бүхэл тоогоор буцаа."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт ба дэд бодлогууд",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "$1 \\le n,m \\le 100000$. Координат бүр $[0,10^9]$ завсрын бүхэл тоо. Хоёр массив тус бүр эрс өсөх дараалалтай бөгөөд нийт $n+m$ координат бүгд ялгаатай."
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Дэд бодлого",
+                "Оноо",
+                "Нэмэлт нөхцөл"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "7",
+                  "$n,m \\le 200$"
+                ],
+                [
+                  "2",
+                  "13",
+                  "Аль ч улаан цэгийн координат аль ч хөх цэгийн координатаас бага."
+                ],
+                [
+                  "3",
+                  "10",
+                  "Координатаар эрэмбэлсэн цэгүүдийн дараалсан 7 цэг бүрд өнгө тус бүрээс дор хаяж нэг цэг байна."
+                ],
+                [
+                  "4",
+                  "25",
+                  "Бүх координат $[1,n+m]$ завсарт байна."
+                ],
+                [
+                  "5",
+                  "45",
+                  "Нэмэлт хязгаарлалтгүй."
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Жишээ: функцийн дуудлага",
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "min_total_length([1, 2, 3, 7], [0, 4, 5, 9, 10])"
+                ],
+                [
+                  "program",
+                  "return",
+                  "10"
+                ]
+              ]
+            },
+            {
+              "type": "diagram",
+              "kind": "graph",
+              "caption": "Жишээний цамхагийг хэвтээгээр үзүүлэв. Улаан, хөх дөрвөлжин нь холболтын цэгүүд, муруй шугам нь сонгосон утаснууд юм.",
+              "artboard": {
+                "width": 620,
+                "height": 170,
+                "font": "sans",
+                "fontSize": 17
+              },
+              "nodes": [
+                {
+                  "id": "v0",
+                  "label": "0",
+                  "x": 6.0,
+                  "y": 50,
+                  "form": "rect",
+                  "size": 30,
+                  "height": 27,
+                  "radius": 6,
+                  "color": "#cbeaf6",
+                  "textColor": "#142637"
+                },
+                {
+                  "id": "v1",
+                  "label": "1",
+                  "x": 14.9,
+                  "y": 50,
+                  "form": "rect",
+                  "size": 30,
+                  "height": 27,
+                  "radius": 6,
+                  "color": "#ad322f",
+                  "textColor": "#ffffff"
+                },
+                {
+                  "id": "v2",
+                  "label": "2",
+                  "x": 23.8,
+                  "y": 50,
+                  "form": "rect",
+                  "size": 30,
+                  "height": 27,
+                  "radius": 6,
+                  "color": "#ad322f",
+                  "textColor": "#ffffff"
+                },
+                {
+                  "id": "v3",
+                  "label": "3",
+                  "x": 32.7,
+                  "y": 50,
+                  "form": "rect",
+                  "size": 30,
+                  "height": 27,
+                  "radius": 6,
+                  "color": "#ad322f",
+                  "textColor": "#ffffff"
+                },
+                {
+                  "id": "v4",
+                  "label": "4",
+                  "x": 41.6,
+                  "y": 50,
+                  "form": "rect",
+                  "size": 30,
+                  "height": 27,
+                  "radius": 6,
+                  "color": "#cbeaf6",
+                  "textColor": "#142637"
+                },
+                {
+                  "id": "v5",
+                  "label": "5",
+                  "x": 50.5,
+                  "y": 50,
+                  "form": "rect",
+                  "size": 30,
+                  "height": 27,
+                  "radius": 6,
+                  "color": "#cbeaf6",
+                  "textColor": "#142637"
+                },
+                {
+                  "id": "v7",
+                  "label": "7",
+                  "x": 68.3,
+                  "y": 50,
+                  "form": "rect",
+                  "size": 30,
+                  "height": 27,
+                  "radius": 6,
+                  "color": "#ad322f",
+                  "textColor": "#ffffff"
+                },
+                {
+                  "id": "v9",
+                  "label": "9",
+                  "x": 86.1,
+                  "y": 50,
+                  "form": "rect",
+                  "size": 30,
+                  "height": 27,
+                  "radius": 6,
+                  "color": "#cbeaf6",
+                  "textColor": "#142637"
+                },
+                {
+                  "id": "v10",
+                  "label": "10",
+                  "x": 95.0,
+                  "y": 50,
+                  "form": "rect",
+                  "size": 30,
+                  "height": 27,
+                  "radius": 6,
+                  "color": "#cbeaf6",
+                  "textColor": "#142637"
+                }
+              ],
+              "edges": [
+                [
+                  "v0",
+                  "v1"
+                ],
+                [
+                  "v2",
+                  "v4"
+                ],
+                [
+                  "v3",
+                  "v5"
+                ],
+                [
+                  "v7",
+                  "v9"
+                ],
+                [
+                  "v7",
+                  "v10"
+                ]
+              ],
+              "edgeStyles": [
+                {
+                  "width": 2.25,
+                  "curve": {
+                    "sx": 0,
+                    "sy": 24.0,
+                    "ex": 0,
+                    "ey": 24.0,
+                    "points": [
+                      {
+                        "t": 0.5,
+                        "x": 0,
+                        "y": 30,
+                        "ix": -1.25,
+                        "iy": 0,
+                        "ox": 1.25,
+                        "oy": 0
+                      }
+                    ]
+                  }
+                },
+                {
+                  "width": 2.25,
+                  "curve": {
+                    "sx": 0,
+                    "sy": 24.0,
+                    "ex": 0,
+                    "ey": 24.0,
+                    "points": [
+                      {
+                        "t": 0.5,
+                        "x": 0,
+                        "y": 30,
+                        "ix": -2.5,
+                        "iy": 0,
+                        "ox": 2.5,
+                        "oy": 0
+                      }
+                    ]
+                  }
+                },
+                {
+                  "width": 2.25,
+                  "curve": {
+                    "sx": 0,
+                    "sy": -24.0,
+                    "ex": 0,
+                    "ey": -24.0,
+                    "points": [
+                      {
+                        "t": 0.5,
+                        "x": 0,
+                        "y": -30,
+                        "ix": -2.5,
+                        "iy": 0,
+                        "ox": 2.5,
+                        "oy": 0
+                      }
+                    ]
+                  }
+                },
+                {
+                  "width": 2.25,
+                  "curve": {
+                    "sx": 0,
+                    "sy": -24.0,
+                    "ex": 0,
+                    "ey": -24.0,
+                    "points": [
+                      {
+                        "t": 0.5,
+                        "x": 0,
+                        "y": -30,
+                        "ix": -2.5,
+                        "iy": 0,
+                        "ox": 2.5,
+                        "oy": 0
+                      }
+                    ]
+                  }
+                },
+                {
+                  "width": 2.25,
+                  "curve": {
+                    "sx": 0,
+                    "sy": 28.0,
+                    "ex": 0,
+                    "ey": 28.0,
+                    "points": [
+                      {
+                        "t": 0.5,
+                        "x": 0,
+                        "y": 35,
+                        "ix": -3.75,
+                        "iy": 0,
+                        "ox": 3.75,
+                        "oy": 0
+                      }
+                    ]
+                  }
+                }
+              ],
+              "shapes": [
+                {
+                  "type": "line",
+                  "x1": 2,
+                  "y1": 50,
+                  "x2": 98,
+                  "y2": 50,
+                  "stroke": "#8999a7",
+                  "width": 1.25,
+                  "dash": "dash"
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "$(0,1)$, $(2,4)$, $(3,5)$, $(7,9)$, $(7,10)$ цэгийн хосуудыг утсаар холбоё. Утасны уртын нийлбэр $1+2+2+2+3=10$ бөгөөд энэ нь боломжит хамгийн бага утга. Координат нь 7 байх цэгт хоёр утас холбогдсон."
+            }
+          ]
+        },
+        {
+          "title": "Локал жишээ шалгагч",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Эхний мөрд $n$ ба $m$, хоёр дахь мөрд улаан цэгийн $n$ координат, гурав дахь мөрд хөх цэгийн $m$ координат өгнө. Жишээ шалгагч функцийн буцаасан утгыг нэг мөрд хэвлэнэ."
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "4 5\n1 2 3 7\n0 4 5 9 10\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "10\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Бодлогын зохиогч: Aleksandar Ilić. Эх зургийн зохиогч: Razieh Karamzadeh. Erdene Club IOI 2017 архивын (CC BY 3.0) монгол, англи нөхцөлийг найруулж, жишээний зургийг засварлах боломжтой диаграммаар шинээр зурсан."
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Wiring",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Electrical engineer Maryam is planning the wires for a communication tower. Model the tower as a line with red and blue connection points at distinct, nonnegative integer coordinates. A wire can join any two points, and there is no limit on the number of wires attached to a point."
+                },
+                {
+                  "type": "p",
+                  "text": "A wire has length equal to the distance between its endpoints. Select wires so that every point has at least one wire directly connecting it to a point of the other color, while minimizing the total wire length."
+                }
+              ]
+            },
+            {
+              "title": "Function to implement",
+              "blocks": [
+                {
+                  "type": "code",
+                  "language": "cpp",
+                  "text": "long long min_total_length(std::vector<int> r, std::vector<int> b);"
+                },
+                {
+                  "type": "p",
+                  "text": "$r$ contains the $n$ red coordinates and $b$ the $m$ blue coordinates. Each array is sorted in increasing order."
+                }
+              ]
+            },
+            {
+              "title": "Return value",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Return the smallest total wire length over all valid schemes. The result is a signed 64-bit integer."
+                }
+              ]
+            },
+            {
+              "title": "Constraints and subtasks",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "$1 \\le n,m \\le 100000$. All coordinates are integers in $[0,10^9]$. Both arrays are strictly increasing, and all $n+m$ coordinates are distinct."
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Subtask",
+                    "Points",
+                    "Additional restriction"
+                  ],
+                  "rows": [
+                    [
+                      "1",
+                      "7",
+                      "$n,m \\le 200$"
+                    ],
+                    [
+                      "2",
+                      "13",
+                      "Every red coordinate is smaller than every blue coordinate."
+                    ],
+                    [
+                      "3",
+                      "10",
+                      "Every group of 7 consecutive points in coordinate order contains at least one point of each color."
+                    ],
+                    [
+                      "4",
+                      "25",
+                      "All coordinates are in $[1,n+m]$."
+                    ],
+                    [
+                      "5",
+                      "45",
+                      "None."
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Example: function call",
+              "blocks": [
+                {
+                  "type": "table",
+                  "headers": [
+                    "Executing side",
+                    "Action",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "min_total_length([1, 2, 3, 7], [0, 4, 5, 9, 10])"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "10"
+                    ]
+                  ]
+                },
+                {
+                  "type": "diagram",
+                  "kind": "graph",
+                  "caption": "The horizontal tower in the example. Red and blue squares are connection points; the curved lines are the chosen wires.",
+                  "artboard": {
+                    "width": 620,
+                    "height": 170,
+                    "font": "sans",
+                    "fontSize": 17
+                  },
+                  "nodes": [
+                    {
+                      "id": "v0",
+                      "label": "0",
+                      "x": 6.0,
+                      "y": 50,
+                      "form": "rect",
+                      "size": 30,
+                      "height": 27,
+                      "radius": 6,
+                      "color": "#cbeaf6",
+                      "textColor": "#142637"
+                    },
+                    {
+                      "id": "v1",
+                      "label": "1",
+                      "x": 14.9,
+                      "y": 50,
+                      "form": "rect",
+                      "size": 30,
+                      "height": 27,
+                      "radius": 6,
+                      "color": "#ad322f",
+                      "textColor": "#ffffff"
+                    },
+                    {
+                      "id": "v2",
+                      "label": "2",
+                      "x": 23.8,
+                      "y": 50,
+                      "form": "rect",
+                      "size": 30,
+                      "height": 27,
+                      "radius": 6,
+                      "color": "#ad322f",
+                      "textColor": "#ffffff"
+                    },
+                    {
+                      "id": "v3",
+                      "label": "3",
+                      "x": 32.7,
+                      "y": 50,
+                      "form": "rect",
+                      "size": 30,
+                      "height": 27,
+                      "radius": 6,
+                      "color": "#ad322f",
+                      "textColor": "#ffffff"
+                    },
+                    {
+                      "id": "v4",
+                      "label": "4",
+                      "x": 41.6,
+                      "y": 50,
+                      "form": "rect",
+                      "size": 30,
+                      "height": 27,
+                      "radius": 6,
+                      "color": "#cbeaf6",
+                      "textColor": "#142637"
+                    },
+                    {
+                      "id": "v5",
+                      "label": "5",
+                      "x": 50.5,
+                      "y": 50,
+                      "form": "rect",
+                      "size": 30,
+                      "height": 27,
+                      "radius": 6,
+                      "color": "#cbeaf6",
+                      "textColor": "#142637"
+                    },
+                    {
+                      "id": "v7",
+                      "label": "7",
+                      "x": 68.3,
+                      "y": 50,
+                      "form": "rect",
+                      "size": 30,
+                      "height": 27,
+                      "radius": 6,
+                      "color": "#ad322f",
+                      "textColor": "#ffffff"
+                    },
+                    {
+                      "id": "v9",
+                      "label": "9",
+                      "x": 86.1,
+                      "y": 50,
+                      "form": "rect",
+                      "size": 30,
+                      "height": 27,
+                      "radius": 6,
+                      "color": "#cbeaf6",
+                      "textColor": "#142637"
+                    },
+                    {
+                      "id": "v10",
+                      "label": "10",
+                      "x": 95.0,
+                      "y": 50,
+                      "form": "rect",
+                      "size": 30,
+                      "height": 27,
+                      "radius": 6,
+                      "color": "#cbeaf6",
+                      "textColor": "#142637"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "v0",
+                      "v1"
+                    ],
+                    [
+                      "v2",
+                      "v4"
+                    ],
+                    [
+                      "v3",
+                      "v5"
+                    ],
+                    [
+                      "v7",
+                      "v9"
+                    ],
+                    [
+                      "v7",
+                      "v10"
+                    ]
+                  ],
+                  "edgeStyles": [
+                    {
+                      "width": 2.25,
+                      "curve": {
+                        "sx": 0,
+                        "sy": 24.0,
+                        "ex": 0,
+                        "ey": 24.0,
+                        "points": [
+                          {
+                            "t": 0.5,
+                            "x": 0,
+                            "y": 30,
+                            "ix": -1.25,
+                            "iy": 0,
+                            "ox": 1.25,
+                            "oy": 0
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "width": 2.25,
+                      "curve": {
+                        "sx": 0,
+                        "sy": 24.0,
+                        "ex": 0,
+                        "ey": 24.0,
+                        "points": [
+                          {
+                            "t": 0.5,
+                            "x": 0,
+                            "y": 30,
+                            "ix": -2.5,
+                            "iy": 0,
+                            "ox": 2.5,
+                            "oy": 0
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "width": 2.25,
+                      "curve": {
+                        "sx": 0,
+                        "sy": -24.0,
+                        "ex": 0,
+                        "ey": -24.0,
+                        "points": [
+                          {
+                            "t": 0.5,
+                            "x": 0,
+                            "y": -30,
+                            "ix": -2.5,
+                            "iy": 0,
+                            "ox": 2.5,
+                            "oy": 0
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "width": 2.25,
+                      "curve": {
+                        "sx": 0,
+                        "sy": -24.0,
+                        "ex": 0,
+                        "ey": -24.0,
+                        "points": [
+                          {
+                            "t": 0.5,
+                            "x": 0,
+                            "y": -30,
+                            "ix": -2.5,
+                            "iy": 0,
+                            "ox": 2.5,
+                            "oy": 0
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "width": 2.25,
+                      "curve": {
+                        "sx": 0,
+                        "sy": 28.0,
+                        "ex": 0,
+                        "ey": 28.0,
+                        "points": [
+                          {
+                            "t": 0.5,
+                            "x": 0,
+                            "y": 35,
+                            "ix": -3.75,
+                            "iy": 0,
+                            "ox": 3.75,
+                            "oy": 0
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "shapes": [
+                    {
+                      "type": "line",
+                      "x1": 2,
+                      "y1": 50,
+                      "x2": 98,
+                      "y2": 50,
+                      "stroke": "#8999a7",
+                      "width": 1.25,
+                      "dash": "dash"
+                    }
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "Use the wires $(0,1)$, $(2,4)$, $(3,5)$, $(7,9)$, and $(7,10)$. Their lengths sum to $1+2+2+2+3=10$, which is optimal. Position 7 is the endpoint of two wires."
+                }
+              ]
+            },
+            {
+              "title": "Local sample grader",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The first line contains $n$ and $m$. The second line contains the $n$ red coordinates, and the third contains the $m$ blue coordinates. The sample grader prints the function’s return value on a single line."
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "4 5\n1 2 3 7\n0 4 5 9 10\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "10\n"
+                }
+              ]
+            },
+            {
+              "title": "Sources and license",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Task by Aleksandar Ilić. Source illustration by Razieh Karamzadeh. Erdene Club adapted the English and Mongolian statements and redrew the example as an editable diagram from the IOI 2017 archive (CC BY 3.0)."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://ioi.te.lv/locations/ioi17/contest/day1/wiring.pdf",
+      "sourceSha256": "478a1f03d54c6e96426bf3e79b2b987baee73dfa293ad78e5112e2fed8d28165",
+      "sourceMnUrl": "https://ioi.te.lv/locations/ioi17/contest/day1/wiring/wiring-MNG.pdf",
+      "sourceMnSha256": "b7cb82cdbb70c2412f977963202a2238a49b740d568124544632c2b4bd712f4b",
+      "sourceAuthor": "Aleksandar Ilić",
+      "sourceAuthorReference": "https://ioi.te.lv/locations/ioi17/contest/",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://ioi.te.lv/locations/ioi17/contest/",
+      "licenseLabel": "CC BY 3.0",
+      "judgeUrl": "https://oj.uz/problem/view/IOI17_wiring",
+      "testingToolUrl": "https://static.oj.uz/problem/3427a722bc216b49c90cb33529fa01e/attachment/4ecc35fa34a3f6c01577c7b4c37631d02efe498179908df4dab6576cc59af87f/public.zip",
+      "testingToolSha256": "d14bb4e93107f0c74081c85b05d0c3d7c9189bceb300455fcc6cb5ec9dc6957b",
+      "fixtureMembers": {
+        "public/examples/01.in": "b010f8204d2a68158ee8f83e846233e4bb6dbcdf329a1bbdc55c4bb5cdef0a43",
+        "public/examples/01.out": "917df3320d778ddbaa5c5c7742bc4046bf803c36ed2b050f30844ed206783469"
+      },
+      "toolMembers": {
+        "public/cpp/wiring.h": "604226526059dbfe278e2683caa19701a23ba568ac6a512ff5bfb431664163d7",
+        "public/cpp/grader.cpp": "9f6115e216471b3270631a4378b525b3ff8b03594a74a62b103f8a65505bd722"
+      },
+      "reviewedAt": "2026-12-01",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      }
+    }
+  },
+  "task-926": {
+    "statement": {
+      "id": "statement-ioi17-books",
+      "levelKey": "advanced",
+      "order": 1,
+      "category": "Problem statement",
+      "exampleMode": "grader-api-v1",
+      "title": "Эртний номууд",
+      "sections": [
+        {
+          "title": "Бодлогын нөхцөл",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Тегеран хот дахь Ираны Үндэсний номын сангийн урт танхимд $n$ ширээг нэг эгнээнд байрлуулжээ. Ширээнүүдийг зүүнээс баруун тийш $0$-ээс $n-1$ хүртэл дугаарласан бөгөөд ширээ бүр дээр эртний нэг гар бичмэл ном дэлгэн тавьжээ. Номуудыг насаар нь байрлуулсан учир нэрээр нь олоход хэцүү. Тиймээс номуудыг нэрээр нь цагаан толгойн дарааллаар байрлуулахаар шийджээ."
+            },
+            {
+              "type": "p",
+              "text": "Номын санч Аряан номын шинэ байрлалыг $n$ урттай $p$ массиваар тэмдэглэжээ. Анх $i$ дугаар ширээн дээр байсан номыг эцэст нь $p[i]$ дугаар ширээн дээр тавих ёстой. Аряан $s$ дугаар ширээнээс ажлаа эхлүүлнэ, дуусгаад мөн тэнд буцаж ирнэ. Тэр нэгэн зэрэг хамгийн ихдээ нэг ном авч явж болно."
+            },
+            {
+              "type": "list",
+              "items": [
+                "Гартаа номгүй бөгөөд дэргэдэх ширээн дээр ном байвал түүнийг авч болно.",
+                "Гартаа номтой бөгөөд дэргэдэх ширээн дээр өөр ном байвал гар дахь номоо түүнтэй сольж болно.",
+                "Гартаа номтой бөгөөд дэргэдэх ширээ хоосон бол номоо дээр нь тавьж болно.",
+                "Аль ч ширээ рүү алхаж болно. Явж байхдаа хамгийн ихдээ нэг ном барьж болно."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "$i$ ба $j$ дугаар ширээний хоорондох зай яг $|j-i|$ метр. Бүх номыг заасан байранд нь тавиад эхэлсэн ширээндээ буцахын тулд Аряаны алхах нийт зай хамгийн багадаа хэдэн метр болохыг ол."
+            }
+          ]
+        },
+        {
+          "title": "Хэрэгжүүлэх функц",
+          "blocks": [
+            {
+              "type": "code",
+              "language": "cpp",
+              "text": "long long minimum_walk(std::vector<int> p, int s);"
+            },
+            {
+              "type": "list",
+              "items": [
+                "$p$: ном бүрийн очих ширээг заасан $n$ урттай массив. $p[i]$ нь анх $i$ дугаар ширээн дээр байсан номын очих ширээ.",
+                "$s$: Аряаны эхлэх, эцэст нь буцаж ирэх ширээний дугаар."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Буцаах утга",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Номуудыг зөв байрлуулж, эхэлсэн ширээндээ буцаж ирэхэд алхах нийт зайн хамгийн бага утгыг метрээр, тэмдэгтэй 64 битийн бүхэл тоогоор буцаа."
+            }
+          ]
+        },
+        {
+          "title": "Хязгаарлалт ба дэд бодлогууд",
+          "blocks": [
+            {
+              "type": "list",
+              "items": [
+                "$1 \\le n \\le 1\\,000\\,000$.",
+                "$0 \\le s < n$.",
+                "$p$ массив нь $0$-ээс $n-1$ хүртэлх ялгаатай $n$ бүхэл тоо агуулна."
+              ]
+            },
+            {
+              "type": "table",
+              "headers": [
+                "Дэд бодлого",
+                "Оноо",
+                "Нэмэлт хязгаарлалт"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "12",
+                  "$n \\le 4$, $s=0$"
+                ],
+                [
+                  "2",
+                  "10",
+                  "$n \\le 1000$, $s=0$"
+                ],
+                [
+                  "3",
+                  "28",
+                  "$s=0$"
+                ],
+                [
+                  "4",
+                  "20",
+                  "$n \\le 1000$"
+                ],
+                [
+                  "5",
+                  "30",
+                  "Нэмэлт хязгаарлалтгүй"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Жишээ: функцийн дуудлага",
+          "blocks": [
+            {
+              "type": "table",
+              "headers": [
+                "Функцийг ажиллуулах тал",
+                "Үйлдэл",
+                "Дуудлага эсвэл утга"
+              ],
+              "rows": [
+                [
+                  "program",
+                  "call",
+                  "minimum_walk([0, 2, 3, 1], 0)"
+                ],
+                [
+                  "program",
+                  "return",
+                  "6"
+                ]
+              ]
+            },
+            {
+              "type": "diagram",
+              "kind": "graph",
+              "caption": "Албан ёсны жишээний зургаан агшин. Дээд мөрийн ● нь Аряаны байрлал, хажуугийн тоо нь барьж яваа номын очих ширээ. Дунд мөрд ширээн дээрх ном (хоосон нүд бол номгүй), доод мөрд ширээний дугаар байна.",
+              "artboard": {
+                "width": 615,
+                "height": 440,
+                "font": "sans"
+              },
+              "shapesOnly": true,
+              "nodes": [
+                {
+                  "id": "stage",
+                  "label": "1",
+                  "x": 50,
+                  "y": 50
+                }
+              ],
+              "edges": [],
+              "shapes": [
+                {
+                  "type": "text",
+                  "x": 25,
+                  "y": 4,
+                  "text": "1",
+                  "size": 25
+                },
+                {
+                  "type": "table",
+                  "x": 2,
+                  "y": 7,
+                  "w": 46,
+                  "h": 24,
+                  "rows": [
+                    [
+                      "●",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "0",
+                      "2",
+                      "3",
+                      "1"
+                    ],
+                    [
+                      "0",
+                      "1",
+                      "2",
+                      "3"
+                    ]
+                  ],
+                  "merges": [],
+                  "cellColors": {
+                    "0,0": "#3C82CA"
+                  },
+                  "cellFontSizes": {
+                    "0,0": 25,
+                    "1,0": 25,
+                    "1,1": 25,
+                    "1,2": 25,
+                    "1,3": 25,
+                    "2,0": 25,
+                    "2,1": 25,
+                    "2,2": 25,
+                    "2,3": 25
+                  }
+                },
+                {
+                  "type": "text",
+                  "x": 75,
+                  "y": 4,
+                  "text": "2",
+                  "size": 25
+                },
+                {
+                  "type": "table",
+                  "x": 52,
+                  "y": 7,
+                  "w": 46,
+                  "h": 24,
+                  "rows": [
+                    [
+                      "",
+                      "● 2",
+                      "",
+                      ""
+                    ],
+                    [
+                      "0",
+                      "",
+                      "3",
+                      "1"
+                    ],
+                    [
+                      "0",
+                      "1",
+                      "2",
+                      "3"
+                    ]
+                  ],
+                  "merges": [],
+                  "cellColors": {
+                    "0,1": "#3C82CA"
+                  },
+                  "cellFontSizes": {
+                    "0,1": 25,
+                    "1,0": 25,
+                    "1,2": 25,
+                    "1,3": 25,
+                    "2,0": 25,
+                    "2,1": 25,
+                    "2,2": 25,
+                    "2,3": 25
+                  }
+                },
+                {
+                  "type": "text",
+                  "x": 25,
+                  "y": 37,
+                  "text": "3",
+                  "size": 25
+                },
+                {
+                  "type": "table",
+                  "x": 2,
+                  "y": 40,
+                  "w": 46,
+                  "h": 24,
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "● 2",
+                      ""
+                    ],
+                    [
+                      "0",
+                      "",
+                      "3",
+                      "1"
+                    ],
+                    [
+                      "0",
+                      "1",
+                      "2",
+                      "3"
+                    ]
+                  ],
+                  "merges": [],
+                  "cellColors": {
+                    "0,2": "#3C82CA"
+                  },
+                  "cellFontSizes": {
+                    "0,2": 25,
+                    "1,0": 25,
+                    "1,2": 25,
+                    "1,3": 25,
+                    "2,0": 25,
+                    "2,1": 25,
+                    "2,2": 25,
+                    "2,3": 25
+                  }
+                },
+                {
+                  "type": "text",
+                  "x": 75,
+                  "y": 37,
+                  "text": "4",
+                  "size": 25
+                },
+                {
+                  "type": "table",
+                  "x": 52,
+                  "y": 40,
+                  "w": 46,
+                  "h": 24,
+                  "rows": [
+                    [
+                      "",
+                      "",
+                      "",
+                      "● 3"
+                    ],
+                    [
+                      "0",
+                      "",
+                      "2",
+                      "1"
+                    ],
+                    [
+                      "0",
+                      "1",
+                      "2",
+                      "3"
+                    ]
+                  ],
+                  "merges": [],
+                  "cellColors": {
+                    "0,3": "#3C82CA"
+                  },
+                  "cellFontSizes": {
+                    "0,3": 25,
+                    "1,0": 25,
+                    "1,2": 25,
+                    "1,3": 25,
+                    "2,0": 25,
+                    "2,1": 25,
+                    "2,2": 25,
+                    "2,3": 25
+                  }
+                },
+                {
+                  "type": "text",
+                  "x": 25,
+                  "y": 70,
+                  "text": "5",
+                  "size": 25
+                },
+                {
+                  "type": "table",
+                  "x": 2,
+                  "y": 73,
+                  "w": 46,
+                  "h": 24,
+                  "rows": [
+                    [
+                      "",
+                      "● 1",
+                      "",
+                      ""
+                    ],
+                    [
+                      "0",
+                      "",
+                      "2",
+                      "3"
+                    ],
+                    [
+                      "0",
+                      "1",
+                      "2",
+                      "3"
+                    ]
+                  ],
+                  "merges": [],
+                  "cellColors": {
+                    "0,1": "#3C82CA"
+                  },
+                  "cellFontSizes": {
+                    "0,1": 25,
+                    "1,0": 25,
+                    "1,2": 25,
+                    "1,3": 25,
+                    "2,0": 25,
+                    "2,1": 25,
+                    "2,2": 25,
+                    "2,3": 25
+                  }
+                },
+                {
+                  "type": "text",
+                  "x": 75,
+                  "y": 70,
+                  "text": "6",
+                  "size": 25
+                },
+                {
+                  "type": "table",
+                  "x": 52,
+                  "y": 73,
+                  "w": 46,
+                  "h": 24,
+                  "rows": [
+                    [
+                      "●",
+                      "",
+                      "",
+                      ""
+                    ],
+                    [
+                      "0",
+                      "1",
+                      "2",
+                      "3"
+                    ],
+                    [
+                      "0",
+                      "1",
+                      "2",
+                      "3"
+                    ]
+                  ],
+                  "merges": [],
+                  "cellColors": {
+                    "0,0": "#3C82CA"
+                  },
+                  "cellFontSizes": {
+                    "0,0": 25,
+                    "1,0": 25,
+                    "1,1": 25,
+                    "1,2": 25,
+                    "1,3": 25,
+                    "2,0": 25,
+                    "2,1": 25,
+                    "2,2": 25,
+                    "2,3": 25
+                  }
+                }
+              ]
+            },
+            {
+              "type": "p",
+              "text": "Номыг очих ширээний дугаараар нь нэрлэвэл Аряан 0 дугаар ширээнээс дараах байдлаар явна."
+            },
+            {
+              "type": "ordered",
+              "items": [
+                "1 дүгээр ширээнд очоод, 2 дугаар ширээн дээр тавих номыг авна.",
+                "2 дугаар ширээнд очоод авч явсан номоо тавьж, оронд нь 3 дугаар ширээн дээр тавих номыг авна.",
+                "3 дугаар ширээнд очоод авч явсан номоо тавьж, оронд нь 1 дүгээр ширээн дээр тавих номыг авна.",
+                "1 дүгээр ширээнд очоод авч явсан номоо хоосон ширээн дээр тавина.",
+                "0 дугаар ширээнд буцаж ирнэ."
+              ]
+            },
+            {
+              "type": "p",
+              "text": "0 дугаар ширээний ном анхнаасаа зөв байрандаа байгаа тул түүнийг зөөх шаардлагагүй. Нийт алхах зай $1+1+1+2+1=6$ метр. Үүнээс бага зайгаар дуусгах боломжгүй тул функц 6-г буцаана."
+            }
+          ]
+        },
+        {
+          "title": "Локал жишээ шалгагч",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Жишээ шалгагч эхний мөрөөс $n$, $s$-ийг, хоёр дахь мөрөөс $p[0],p[1],\\ldots,p[n-1]$-ийг уншина. Функцийн буцаасан тоог нэг мөрөнд хэвлэнэ."
+            },
+            {
+              "type": "code",
+              "language": "Input",
+              "text": "4 0\n0 2 3 1\n"
+            },
+            {
+              "type": "code",
+              "language": "Output",
+              "text": "6\n"
+            }
+          ]
+        },
+        {
+          "title": "Эх сурвалж ба лиценз",
+          "blocks": [
+            {
+              "type": "p",
+              "text": "Зохиогч: Daniel Graf. Зургийн зохиогч: Razieh Karamzadeh. Erdene Club нь CC BY лицензтэй IOI 2017 архивын монгол, англи эхийг найруулж, жишээний зургийг засварлах боломжтой хэлбэрээр дахин дүрслэв."
+            }
+          ]
+        }
+      ],
+      "translations": {
+        "en": {
+          "title": "Ancient Books",
+          "sections": [
+            {
+              "title": "Task",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The National Library of Iran in Tehran displays one ancient handwritten book on each of $n$ tables. The tables stand in a row, numbered $0$ to $n-1$ from left to right. The books are currently ordered by age, but the library wants visitors to find them by title, so they are to be rearranged in alphabetical order."
+                },
+                {
+                  "type": "p",
+                  "text": "Aryan, the librarian, records the destination of each book in an array $p$ of length $n$: the book initially on table $i$ must end up on table $p[i]$. He starts at table $s$ and must return there when he is finished. He may carry at most one book at a time."
+                },
+                {
+                  "type": "list",
+                  "items": [
+                    "If his hands are empty and his current table has a book, he may pick it up.",
+                    "If he is holding a book and his current table has another book, he may swap them.",
+                    "If he is holding a book and his current table is empty, he may put the book down on that table.",
+                    "He may walk to any table, with or without one book in hand."
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "Tables $i$ and $j$ are exactly $|j-i|$ metres apart. Find the minimum total distance Aryan must walk to put every book on its assigned table and return to his starting table."
+                }
+              ]
+            },
+            {
+              "title": "Function to implement",
+              "blocks": [
+                {
+                  "type": "code",
+                  "language": "cpp",
+                  "text": "long long minimum_walk(std::vector<int> p, int s);"
+                },
+                {
+                  "type": "list",
+                  "items": [
+                    "$p$: an array of length $n$; $p[i]$ is the destination of the book initially on table $i$.",
+                    "$s$: the table at which Aryan starts and must finish."
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Return value",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Return the minimum total walking distance, in metres, as a signed 64-bit integer."
+                }
+              ]
+            },
+            {
+              "title": "Constraints and subtasks",
+              "blocks": [
+                {
+                  "type": "list",
+                  "items": [
+                    "$1 \\le n \\le 1\\,000\\,000$.",
+                    "$0 \\le s < n$.",
+                    "$p$ contains $n$ distinct integers from $0$ through $n-1$."
+                  ]
+                },
+                {
+                  "type": "table",
+                  "headers": [
+                    "Subtask",
+                    "Points",
+                    "Additional limit"
+                  ],
+                  "rows": [
+                    [
+                      "1",
+                      "12",
+                      "$n \\le 4$, $s=0$"
+                    ],
+                    [
+                      "2",
+                      "10",
+                      "$n \\le 1000$, $s=0$"
+                    ],
+                    [
+                      "3",
+                      "28",
+                      "$s=0$"
+                    ],
+                    [
+                      "4",
+                      "20",
+                      "$n \\le 1000$"
+                    ],
+                    [
+                      "5",
+                      "30",
+                      "No additional restrictions"
+                    ]
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "Example: function call",
+              "blocks": [
+                {
+                  "type": "table",
+                  "headers": [
+                    "Actor",
+                    "Action",
+                    "Call or value"
+                  ],
+                  "rows": [
+                    [
+                      "program",
+                      "call",
+                      "minimum_walk([0, 2, 3, 1], 0)"
+                    ],
+                    [
+                      "program",
+                      "return",
+                      "6"
+                    ]
+                  ]
+                },
+                {
+                  "type": "diagram",
+                  "kind": "graph",
+                  "caption": "Six snapshots of the sample walk. The top row marks Aryan with ● and shows the destination of any book he is holding. The middle row shows the books on the tables (blank means empty); the bottom row numbers the tables.",
+                  "artboard": {
+                    "width": 615,
+                    "height": 440,
+                    "font": "sans"
+                  },
+                  "shapesOnly": true,
+                  "nodes": [
+                    {
+                      "id": "stage",
+                      "label": "1",
+                      "x": 50,
+                      "y": 50
+                    }
+                  ],
+                  "edges": [],
+                  "shapes": [
+                    {
+                      "type": "text",
+                      "x": 25,
+                      "y": 4,
+                      "text": "1",
+                      "size": 25
+                    },
+                    {
+                      "type": "table",
+                      "x": 2,
+                      "y": 7,
+                      "w": 46,
+                      "h": 24,
+                      "rows": [
+                        [
+                          "●",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "0",
+                          "2",
+                          "3",
+                          "1"
+                        ],
+                        [
+                          "0",
+                          "1",
+                          "2",
+                          "3"
+                        ]
+                      ],
+                      "merges": [],
+                      "cellColors": {
+                        "0,0": "#3C82CA"
+                      },
+                      "cellFontSizes": {
+                        "0,0": 25,
+                        "1,0": 25,
+                        "1,1": 25,
+                        "1,2": 25,
+                        "1,3": 25,
+                        "2,0": 25,
+                        "2,1": 25,
+                        "2,2": 25,
+                        "2,3": 25
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "x": 75,
+                      "y": 4,
+                      "text": "2",
+                      "size": 25
+                    },
+                    {
+                      "type": "table",
+                      "x": 52,
+                      "y": 7,
+                      "w": 46,
+                      "h": 24,
+                      "rows": [
+                        [
+                          "",
+                          "● 2",
+                          "",
+                          ""
+                        ],
+                        [
+                          "0",
+                          "",
+                          "3",
+                          "1"
+                        ],
+                        [
+                          "0",
+                          "1",
+                          "2",
+                          "3"
+                        ]
+                      ],
+                      "merges": [],
+                      "cellColors": {
+                        "0,1": "#3C82CA"
+                      },
+                      "cellFontSizes": {
+                        "0,1": 25,
+                        "1,0": 25,
+                        "1,2": 25,
+                        "1,3": 25,
+                        "2,0": 25,
+                        "2,1": 25,
+                        "2,2": 25,
+                        "2,3": 25
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "x": 25,
+                      "y": 37,
+                      "text": "3",
+                      "size": 25
+                    },
+                    {
+                      "type": "table",
+                      "x": 2,
+                      "y": 40,
+                      "w": 46,
+                      "h": 24,
+                      "rows": [
+                        [
+                          "",
+                          "",
+                          "● 2",
+                          ""
+                        ],
+                        [
+                          "0",
+                          "",
+                          "3",
+                          "1"
+                        ],
+                        [
+                          "0",
+                          "1",
+                          "2",
+                          "3"
+                        ]
+                      ],
+                      "merges": [],
+                      "cellColors": {
+                        "0,2": "#3C82CA"
+                      },
+                      "cellFontSizes": {
+                        "0,2": 25,
+                        "1,0": 25,
+                        "1,2": 25,
+                        "1,3": 25,
+                        "2,0": 25,
+                        "2,1": 25,
+                        "2,2": 25,
+                        "2,3": 25
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "x": 75,
+                      "y": 37,
+                      "text": "4",
+                      "size": 25
+                    },
+                    {
+                      "type": "table",
+                      "x": 52,
+                      "y": 40,
+                      "w": 46,
+                      "h": 24,
+                      "rows": [
+                        [
+                          "",
+                          "",
+                          "",
+                          "● 3"
+                        ],
+                        [
+                          "0",
+                          "",
+                          "2",
+                          "1"
+                        ],
+                        [
+                          "0",
+                          "1",
+                          "2",
+                          "3"
+                        ]
+                      ],
+                      "merges": [],
+                      "cellColors": {
+                        "0,3": "#3C82CA"
+                      },
+                      "cellFontSizes": {
+                        "0,3": 25,
+                        "1,0": 25,
+                        "1,2": 25,
+                        "1,3": 25,
+                        "2,0": 25,
+                        "2,1": 25,
+                        "2,2": 25,
+                        "2,3": 25
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "x": 25,
+                      "y": 70,
+                      "text": "5",
+                      "size": 25
+                    },
+                    {
+                      "type": "table",
+                      "x": 2,
+                      "y": 73,
+                      "w": 46,
+                      "h": 24,
+                      "rows": [
+                        [
+                          "",
+                          "● 1",
+                          "",
+                          ""
+                        ],
+                        [
+                          "0",
+                          "",
+                          "2",
+                          "3"
+                        ],
+                        [
+                          "0",
+                          "1",
+                          "2",
+                          "3"
+                        ]
+                      ],
+                      "merges": [],
+                      "cellColors": {
+                        "0,1": "#3C82CA"
+                      },
+                      "cellFontSizes": {
+                        "0,1": 25,
+                        "1,0": 25,
+                        "1,2": 25,
+                        "1,3": 25,
+                        "2,0": 25,
+                        "2,1": 25,
+                        "2,2": 25,
+                        "2,3": 25
+                      }
+                    },
+                    {
+                      "type": "text",
+                      "x": 75,
+                      "y": 70,
+                      "text": "6",
+                      "size": 25
+                    },
+                    {
+                      "type": "table",
+                      "x": 52,
+                      "y": 73,
+                      "w": 46,
+                      "h": 24,
+                      "rows": [
+                        [
+                          "●",
+                          "",
+                          "",
+                          ""
+                        ],
+                        [
+                          "0",
+                          "1",
+                          "2",
+                          "3"
+                        ],
+                        [
+                          "0",
+                          "1",
+                          "2",
+                          "3"
+                        ]
+                      ],
+                      "merges": [],
+                      "cellColors": {
+                        "0,0": "#3C82CA"
+                      },
+                      "cellFontSizes": {
+                        "0,0": 25,
+                        "1,0": 25,
+                        "1,1": 25,
+                        "1,2": 25,
+                        "1,3": 25,
+                        "2,0": 25,
+                        "2,1": 25,
+                        "2,2": 25,
+                        "2,3": 25
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "Identifying each book by its destination, Aryan takes the following steps from table 0."
+                },
+                {
+                  "type": "ordered",
+                  "items": [
+                    "Walk to table 1 and pick up the book destined for table 2.",
+                    "Walk to table 2 and swap it for the book destined for table 3.",
+                    "Walk to table 3 and swap it for the book destined for table 1.",
+                    "Walk to table 1 and put the book down on the empty table.",
+                    "Walk back to table 0."
+                  ]
+                },
+                {
+                  "type": "p",
+                  "text": "The book on table 0 is already in the right place and never needs to be moved. Aryan walks $1+1+1+2+1=6$ metres, which is optimal, so the function returns 6."
+                }
+              ]
+            },
+            {
+              "title": "Local sample grader",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "The sample grader reads $n$ and $s$ from the first line and $p[0],p[1],\\ldots,p[n-1]$ from the second line. It prints the return value on a single line."
+                },
+                {
+                  "type": "code",
+                  "language": "Input",
+                  "text": "4 0\n0 2 3 1\n"
+                },
+                {
+                  "type": "code",
+                  "language": "Output",
+                  "text": "6\n"
+                }
+              ]
+            },
+            {
+              "title": "Sources and license",
+              "blocks": [
+                {
+                  "type": "p",
+                  "text": "Problem by Daniel Graf; original figures by Razieh Karamzadeh. Erdene Club adapted the English and Mongolian statements from the CC BY IOI 2017 archive and redrew the example figure as an editable diagram."
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "statementProvenance": {
+      "sourceUrl": "https://ioi.te.lv/locations/ioi17/contest/day2/books.pdf",
+      "sourceSha256": "633198ec6c2771f7feb3e93a94a56f92e3ed8d60fbde2b2e21ac1c0d0c49f6fb",
+      "sourceMnUrl": "https://ioi.te.lv/locations/ioi17/contest/day2/books/books-MNG.pdf",
+      "sourceMnSha256": "c34599c9dadf16435421e5ceec4f78aa4448220384ee54aa544322eb0be3e764",
+      "sourceAuthor": "Daniel Graf",
+      "sourceAuthorReference": "https://ioi.te.lv/locations/ioi17/contest/",
+      "rightsBasis": "licensed",
+      "rightsReference": "https://ioi.te.lv/locations/ioi17/contest/",
+      "licenseLabel": "CC BY",
+      "judgeUrl": "https://oj.uz/problem/view/IOI17_books",
+      "testingToolUrl": "https://static.oj.uz/problem/2cbb856434ae6cbd3bd15c0c874628b7/attachment/85ae37927adead4aeda6ebf1d71a7374bb50e7011dc903e71ee2843a1fc50691/public.zip",
+      "testingToolSha256": "461da49e8761aeed9de1a9802cf8af2281441ae062edced8fd92e7186782b1d2",
+      "fixtureMembers": {
+        "public/examples/01.in": "f6e7871dfeced0a9bdf3906b45eb1de93001b73b1361e2c592a5fef145b3cab8",
+        "public/examples/01.out": "06e9d52c1720fca412803e3b07c4b228ff113e303f4c7ab94665319d832bbfb7"
+      },
+      "toolMembers": {
+        "public/cpp/books.h": "55d2474f5226279e1d2b7eb760e281da696c59421f4b4225ba429d9d9d166eba",
+        "public/cpp/grader.cpp": "939eae255011d8a711407887ec9357dbd5acff5cec4d8487957898800ea8b28a"
+      },
+      "reviewedAt": "2026-12-01",
+      "checks": {
+        "task": true,
+        "input": true,
+        "output": true,
+        "constraints": true,
+        "samples": true,
+        "translation": true,
+        "rights": true
+      }
+    }
+  }
+}
