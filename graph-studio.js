@@ -432,11 +432,16 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       Math.hypot(e.clientX-prior.x,e.clientY-prior.y)<=(e.pointerType==='touch'?18:8);
     if(!same){lastTextPress={...pick,pointerType:e.pointerType,time:e.timeStamp,x:e.clientX,y:e.clientY};return false;}
     if(groupIndex(graph.groups,pick.object)!==-1&&!isDrilled(pick.object))return false;
+    const folder=folderOf(pick.object);if(folder&&!openFolders.has(folder))return false;
     if(performance.now()-drilledAt<600)return false;
     const target=canvasTextTarget(pick.kind,pick.id);if(!target)return false;
-    const open=()=>requestAnimationFrame(()=>{if(!disposed)editTextInline(target,textAnchor(pick.selector,null));});
+    // The press still selects or drags as usual; only a release in place opens the editor.
+    const open=up=>{
+      if(Math.hypot(up.clientX-e.clientX,up.clientY-e.clientY)>(e.pointerType==='touch'?18:8))return;
+      requestAnimationFrame(()=>{if(!disposed)editTextInline(target,textAnchor(pick.selector,null));});
+    };
     stage.addEventListener('pointerup',open,{once:true});
-    return true;
+    return false;
   }
   const textAnchor=(selector,el)=>el?.closest?.('text')??stage.querySelector(selector)?.querySelector('text')??stage.querySelector(selector);
   let past=[],future=[],lastField=null,lastTime=0,frame=0,disposed=false;
