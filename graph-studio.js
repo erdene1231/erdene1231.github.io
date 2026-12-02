@@ -641,7 +641,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(focus)fullscreen.focus({preventScroll:true});
   }
   function fullscreenKeys(event){
-    if(event.target?.dataset?.inlineText!==undefined)return; // The inline text editor owns Enter/Escape.
+    if(event.target?.dataset?.inlineText!==undefined&&event.key!=='Tab')return; // The inline text editor owns Enter/Escape.
     if(event.isComposing||graphInsertDialog?.open||root.querySelector('dialog[open]'))return;
     if(event.key==='Tab'){
       const controls=[...root.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')]
