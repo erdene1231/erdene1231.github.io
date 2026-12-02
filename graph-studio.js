@@ -2625,15 +2625,19 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     }
   };
   stage.addEventListener('dblclick',e=>{
-    if(mode==='select'&&!drag&&!multi&&!spaceHeld&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.target.closest('[data-layer-locked]')&&found(e,'data-node')===null){
-      const note=found(e,'data-note'),label=found(e,'data-edge-label'),connector=found(e,'data-connector'),shape=found(e,'data-shape');
+    // Pointer capture retargets the click to the stage, and a press can repaint the
+    // pressed label, so resolve what is under the pointer now.
+    const point=document.elementFromPoint(e.clientX,e.clientY),hit=stage.contains(point)?point:e.target;
+    const at=attr=>hit.closest?.('['+attr+']')?.getAttribute(attr)??null;
+    if(mode==='select'&&!drag&&!multi&&!spaceHeld&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!hit.closest?.('[data-layer-locked]')&&at('data-node')===null){
+      const note=at('data-note'),label=at('data-edge-label'),connector=at('data-connector'),shape=at('data-shape');
       const pick=note!==null?['note',note,'[data-note="'+CSS.escape(note)+'"]']:label!==null?['edge',+label,'[data-edge-label="'+label+'"]']:
-        connector!==null&&e.target.closest('text')?['connector',+connector,'[data-connector="'+connector+'"]']:
-        shape!==null&&found(e,'data-shape-handle')===null?['shape',+shape,'[data-shape="'+shape+'"]']:null;
+        connector!==null&&hit.closest?.('text')?['connector',+connector,'[data-connector="'+connector+'"]']:
+        shape!==null&&at('data-shape-handle')===null?['shape',+shape,'[data-shape="'+shape+'"]']:null;
       if(pick){
         const [kind,id,selector]=pick,object=kind==='shape'?{type:'shape',i:id}:null;
         const grouped=object&&groupIndex(graph.groups,object)!==-1&&!isDrilled(object);
-        if(!grouped&&performance.now()-drilledAt>600&&editTextInline(canvasTextTarget(kind,id),textAnchor(selector,e.target))){e.preventDefault();return;}
+        if(!grouped&&performance.now()-drilledAt>600&&editTextInline(canvasTextTarget(kind,id),textAnchor(selector,hit))){e.preventDefault();return;}
       }
     }
     const line=found(e,'data-edge');if(e.target.closest('[data-layer-locked]')||line===null||drag||mode!=='select'||spaceHeld||multi||e.ctrlKey||e.metaKey||e.shiftKey)return;
