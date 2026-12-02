@@ -750,7 +750,9 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const refit=same(openCamera())?openView:same(fitCamera())?fit:null,kept=camera;
     return ()=>{
       if(refit){refit();return;}
-      const {w,h}=extents();camera={...kept,z:Math.max(minZoom(graphFrame({w,h}),h),Math.min(2.5,kept.z))};renderCamera();
+      const {w,h}=extents(),f=graphFrame({w,h}),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+      // Keep the view centred over the board so a shorter canvas never leaves it blank.
+      camera={x:clamp(kept.x,f.x/w,(f.x+f.w)/w),y:clamp(kept.y,f.y/h,(f.y+f.h)/h),z:Math.max(minZoom(f,h),Math.min(2.5,kept.z))};renderCamera();
     };
   }
   function zoom(factor,anchor){
