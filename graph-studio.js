@@ -698,9 +698,9 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(mode==='path'&&(pen.count()||pen.hasRedo())){pen.back(isForward);return;}
     finishForce();
     const src=isForward?future:past,dst=isForward?past:future;if(!src.length)return;
-    dst.push(snapshot());const state=src.pop(),was=heightUnits();documentGeneration++;graph=state.graph;activeLayer=state.activeLayer;forceNodes=state.forceNodes;
+    dst.push(snapshot());const state=src.pop(),was=heightUnits(),view=heightView();documentGeneration++;graph=state.graph;activeLayer=state.activeLayer;forceNodes=state.forceNodes;
     for(const id of openFolders)if(!layerFolderIndices(graph,id).length)openFolders.delete(id);
-    if(was!==heightUnits())openView();
+    if(was!==heightUnits())view();
     lastField=null;clear();first=null;firstConnectorEnd=null;renderList();inspect();commit();say(isForward?'Өөрчлөлтийг сэргээлээ.':'Өмнөх төлөвт буцаалаа.');
   }
   function extents(){return {w:stage.clientWidth||640,h:stage.clientHeight||460};}
@@ -735,12 +735,23 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   // A newly opened/imported unit canvas should not hide its bottom edge
   // behind a shorter desktop viewport. Width-fit remains an explicit action,
   // and no Layer/Properties change or observer repaint resets the camera.
-  function openView(){
+  function openCamera(){
     const {w,h}=extents(),f=graphFrame({w,h});
-    camera={x:.5,y:.5,z:1};
-    if(graph.artboard&&h>72&&f.h>h-72)
-      camera={x:(f.x+f.w/2)/w,y:(f.y+f.h/2)/h,z:(h-72)/f.h};
-    renderCamera();
+    return graph.artboard&&h>72&&f.h>h-72?{x:(f.x+f.w/2)/w,y:(f.y+f.h/2)/h,z:(h-72)/f.h}:{x:.5,y:.5,z:1};
+  }
+  function openView(){camera=openCamera();renderCamera();}
+  function fitCamera(){
+    const {w,h}=extents(),f=graphFrame({w,h});
+    return {x:(f.x+f.w/2)/w,y:(f.y+f.h/2)/h,z:Math.max(.01,Math.min(2.5,(w-42)/Math.max(1,f.w),(h-72)/Math.max(1,f.h)))};
+  }
+  // A canvas-height change keeps a hand-set zoom; a fitted view is refitted.
+  function heightView(){
+    const same=c=>Math.abs(c.z-camera.z)<1e-6&&Math.abs(c.x-camera.x)<1e-6&&Math.abs(c.y-camera.y)<1e-6;
+    const refit=same(openCamera())?openView:same(fitCamera())?fit:null,kept=camera;
+    return ()=>{
+      if(refit){refit();return;}
+      const {w,h}=extents();camera={...kept,z:Math.max(minZoom(graphFrame({w,h}),h),Math.min(2.5,kept.z))};renderCamera();
+    };
   }
   function zoom(factor,anchor){
     const {w,h}=extents(),{x,y,z}=camera,nz=Math.max(minZoom(graphFrame({w,h}),h),Math.min(2.5,z*factor));
@@ -748,12 +759,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     camera={x:x+(a.x/w-.5)*(1/z-1/nz),y:y+(a.y/h-.5)*(1/z-1/nz),z:nz};
     renderCamera();
   }
-  function fit(){
-    const {w,h}=extents(),f=graphFrame({w,h});
-    camera={x:(f.x+f.w/2)/w,y:(f.y+f.h/2)/h,
-      z:Math.max(.01,Math.min(2.5,(w-42)/Math.max(1,f.w),(h-72)/Math.max(1,f.h)))};
-    renderCamera();
-  }
+  function fit(){camera=fitCamera();renderCamera();}
   const snapTo=(v,axis='x',delta=false)=>{
     if(!snap||!delta&&axis==='y'&&heightUnits()!==undefined&&(v===0||v===100))return v;
     const factor=axis==='y'?yUnits()/100:1;
@@ -1992,9 +1998,9 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
         if(JSON.stringify(graph.artboard)===JSON.stringify(next.artboard))return true;
         try{validate(next);}catch(err){say(err.message);return false;}
         record(focusHeight?null:control);
-        const hadBoard=!!graph.artboard;
+        const hadBoard=!!graph.artboard,view=heightView();
         graph=next;
-        if(target!==oldHeight)openView();
+        if(target!==oldHeight)view();
         if(rebuild)inspect();commit();
         if(rebuild&&focusHeight)ins.querySelector('[data-canvas-height-input]')?.focus();
         if(scaled)say('Дүрс, текст, графын хэмжээг ижил харьцаагаар багасгалаа.');
@@ -2122,6 +2128,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const sourceShapes=graph.shapes||[],previewShapes=art?sourceShapes.map(artboardShapePresentation):sourceShapes;
     const activeResize=objectResizeMode();resizeTarget=activeResize?selectedResizeGeometry(f,activeResize==='aspect'&&resizeMode==='aspect'):null;
     const {layer,handles}=studioShapeLayers(previewShapes,designFrame,resizeTarget?null:selectedShape,shapePreview,camera.z,art?'var(--graph-art-ink)':'var(--gs-shape-stroke)',directAnchor);
+    for(const title of layer.querySelectorAll('[data-shape]>title'))title.textContent=translateUI(title.textContent,root);
     if(resizeTarget&&selectedShape!==null)layer.querySelector('[data-shape="'+selectedShape+'"]')?.classList.add('gs-shape-active');
     transformOverlay.replaceChildren();
     if(resizeTarget)transformOverlay.append(resizeOverlay(resizeTarget,f,camera.z,activeResize==='aspect'));
