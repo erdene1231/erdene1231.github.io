@@ -450,8 +450,12 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
 
 /* Font sizes apply to checked strings, not the whole scene or object geometry. */
 .gs-typography[hidden] {display:none}
-.gs-typography-list {display:grid;gap:4px;max-height:144px;overflow:auto;overscroll-behavior:contain}
+.gs-typography-list {display:grid;gap:4px;max-height:220px;overflow:auto;overscroll-behavior:contain}
 .gs-typography-list .gs-check {display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;min-height:26px}
+.gs-typography-row {display:grid;grid-template-columns:auto minmax(0,1fr) 4.5em;gap:4px;align-items:center}
+.gs-typography-row .gs-check {grid-template-columns:auto auto}
+.gs-typography-text,.gs-typography-row input[type=number] {min-width:0;width:100%;box-sizing:border-box}
+.gs-inline-text {position:fixed;z-index:1000;box-sizing:border-box;min-width:4em;padding:2px 4px;font:inherit;border:2px solid var(--gs-accent,#2563eb);border-radius:4px;background:var(--gs-panel,#fff);color:inherit}
 .gs-typography-source {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gs-typography-kind {font-size:11px;opacity:.8}
 .gs-typography-actions {gap:4px;flex-wrap:wrap}

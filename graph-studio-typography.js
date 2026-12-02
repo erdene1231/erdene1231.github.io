@@ -11,14 +11,14 @@ export function setTypographySize(t,value){
   }else if(value===undefined)delete t.item[t.field];
   else t.item[t.field]=value;
 }
-export function createTypographyControls({tag,button,targets,apply}){
+export function createTypographyControls({tag,button,targets,apply,editText}){
   const element=tag('details','gs-properties gs-typography');
-  const summary=tag('summary','','Бичвэрийн хэмжээ');
+  const summary=tag('summary','','Бичвэр ба хэмжээ');
   const body=tag('div','gs-properties-body');
   const list=tag('div','gs-typography-list');
   list.setAttribute('role','group');list.setAttribute('aria-label','Хэмжээг нь өөрчлөх бичвэрүүд');
   const actions=tag('div','gs-tools gs-typography-actions');
-  const label=tag('label','gs-field','Үсгийн хэмжээ (px)');
+  const label=tag('label','gs-field','Сонгосон бичвэрийн хэмжээ (px)');
   const size=tag('input');
   size.type='number';size.min='8';size.max='96';size.step='any';
   label.append(size);
@@ -26,21 +26,22 @@ export function createTypographyControls({tag,button,targets,apply}){
   const selectNone=button('Бичвэрийн сонголтыг арилгах',()=>mark(false));
   const reset=button('Автомат хэмжээнд буцаах',()=>change(undefined));
   actions.append(selectAll,selectNone,reset);
-  body.append(list,label,actions,tag('small','gs-muted','Томьёог $...$ хооронд бичнэ.'));element.append(summary,body);
+  body.append(list,label,actions,tag('small','gs-muted','Томьёог $...$ хооронд бичнэ. Канвас дээрх бичвэр дээр давхар дарж шууд засна.'));element.append(summary,body);
   element.hidden=true;element.open=true;
-  let source=[],signature='',chosen=new Set();
+  let source=[],signature='',chosen=new Set(),rows=new Map();
+  const current=key=>source.find(t=>t.key===key);
   function marked(){return source.filter(t=>chosen.has(t.key));}
   function sync(){
-    const current=marked().map(typographySize),distinct=new Set(current);
-    size.disabled=reset.disabled=!current.length;
-    size.value=distinct.size===1&&current[0]!==undefined?String(current[0]):'';
+    const sizes=marked().map(typographySize),distinct=new Set(sizes);
+    size.disabled=reset.disabled=!sizes.length;
+    size.value=distinct.size===1&&sizes[0]!==undefined?String(sizes[0]):'';
     size.placeholder=distinct.size>1?'Ялгаатай хэмжээ':'Автомат';
-    selectAll.disabled=!!source.length&&current.length===source.length;
-    selectNone.disabled=!current.length;
+    selectAll.disabled=!!source.length&&sizes.length===source.length;
+    selectNone.disabled=!sizes.length;
   }
   function choose(predicate){
     chosen=new Set(source.filter(predicate).map(t=>t.key));
-    for(const input of list.querySelectorAll('input'))input.checked=chosen.has(input.dataset.typographyKey);
+    for(const input of list.querySelectorAll('input[type=checkbox]'))input.checked=chosen.has(input.dataset.typographyKey);
     sync();
   }
   function mark(on){choose(()=>on);}
@@ -48,18 +49,26 @@ export function createTypographyControls({tag,button,targets,apply}){
     choose(predicate);
     if(chosen.size){element.open=true;size.focus();size.select();}
   }
-  function change(value){
-    const items=marked().filter(t=>typographySize(t)!==value);
+  function change(value,items=marked()){
+    items=items.filter(t=>typographySize(t)!==value);
     if(items.length)apply(items,value);
     else sync();
   }
+  const sizeInput=()=>{const input=tag('input');input.type='number';input.min='8';input.max='96';input.step='any';input.placeholder='Автомат';return input;};
+  const blurOnEnter=input=>input.onkeydown=e=>{if(e.key==='Enter'&&!(e.shiftKey&&input.tagName==='TEXTAREA')){e.preventDefault();input.blur();}};
   size.onchange=()=>{
     if(size.value!==''&&size.checkValidity())change(size.valueAsNumber);
   };
-  size.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();size.blur();}};
+  blurOnEnter(size);
+  function fill(t,row){
+    const own=typographySize(t);
+    if(document.activeElement!==row.size)row.size.value=own===undefined?'':String(own);
+    if(row.text&&document.activeElement!==row.text&&row.text.value!==t.text)row.text.value=t.text;
+    if(row.preview)row.preview.textContent=t.position?t.position+(t.text?' · '+t.text:''):t.text;
+  }
   function refresh(){
-    const latest=targets(),next=JSON.stringify(latest.map(t=>[t.key,t.kind,t.position,t.text]));
-    // Preserve edits and checkboxes while rerendering the board on a commit.
+    const latest=targets(),next=JSON.stringify(latest.map(t=>[t.key,t.kind,t.position,!!t.textField]));
+    // Preserve edits, focus and checkboxes while rerendering the board on a commit.
     const changed=next!==signature;
     if(changed){
       const oldKeys=new Set(source.map(t=>t.key));
@@ -67,18 +76,35 @@ export function createTypographyControls({tag,button,targets,apply}){
     }
     source=latest;element.hidden=!source.length;
     if(changed){
+      rows=new Map();
       list.replaceChildren(...source.map(t=>{
-        const row=tag('label','gs-check'),checkbox=tag('input');
+        const row=tag('div','gs-typography-row'),check=tag('label','gs-check'),checkbox=tag('input');
         checkbox.type='checkbox';checkbox.checked=chosen.has(t.key);checkbox.dataset.typographyKey=t.key;
         checkbox.onchange=()=>{if(checkbox.checked)chosen.add(t.key);else chosen.delete(t.key);sync();};
-        const name=tag('span','gs-typography-kind',t.kind),value=tag('span','gs-typography-source',t.text);
-        value.dataset.siteNoTranslate='';
-        if(t.position){value.textContent=t.position+(t.text?' · '+t.text:'');}
-        row.append(checkbox,name,value);return row;
+        check.append(checkbox,tag('span','gs-typography-kind',t.kind));
+        const parts={size:sizeInput()};
+        parts.size.dataset.typographySize=t.key;parts.size.setAttribute('aria-label',t.kind+' · үсгийн хэмжээ');
+        parts.size.onchange=()=>{
+          const target=current(t.key);if(!target)return;
+          if(parts.size.value==='')change(undefined,[target]);
+          else if(parts.size.checkValidity())change(parts.size.valueAsNumber,[target]);
+        };
+        blurOnEnter(parts.size);
+        if(t.textField&&editText){
+          parts.text=tag('input','gs-typography-text');parts.text.type='text';parts.text.maxLength=t.maxLength??100;
+          parts.text.dataset.typographyText=t.key;parts.text.setAttribute('aria-label',t.kind+' · бичвэр');
+          parts.text.oninput=()=>{const target=current(t.key);if(target)editText(target,parts.text.value);};
+          // A text shape cannot be blank; leaving the field empty restores its text.
+          parts.text.onchange=()=>{const target=current(t.key);if(target&&parts.text.value!==target.text)parts.text.value=target.text;};
+          blurOnEnter(parts.text);
+        }else{
+          parts.preview=tag('span','gs-typography-source');parts.preview.dataset.siteNoTranslate='';
+        }
+        row.append(check,parts.text??parts.preview,parts.size);rows.set(t.key,parts);fill(t,parts);return row;
       }));
       signature=next;
-    }
+    }else for(const t of source)fill(t,rows.get(t.key));
     if(document.activeElement!==size)sync();
   }
-  return {element,refresh,editTargets};
+  return {element,refresh,editTargets,focusText(key){const input=rows.get(key)?.text;if(input){element.open=true;input.focus();input.select();}}};
 }

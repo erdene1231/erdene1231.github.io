@@ -120,6 +120,10 @@ export const graphLocale = {
   "Нүд тодруулах": "Highlight cells",
   "Нүдний тодруулгыг арилгах": "Remove cell highlight",
   "Бичвэрийн хэмжээ": "Text size",
+  "Бичвэр ба хэмжээ": "Text and size",
+  "Сонгосон бичвэрийн хэмжээ (px)": "Selected text size (px)",
+  "Томьёог $...$ хооронд бичнэ. Канвас дээрх бичвэр дээр давхар дарж шууд засна.": "Write formulas between $...$. Double-click text on the canvas to edit it in place.",
+  "Бичвэрийг өөрчиллөө.": "Text updated.",
   "Томьёог $...$ хооронд бичнэ.": "Write formulas between $...$.",
   "Хэмжээг нь өөрчлөх бичвэрүүд": "Text labels to resize",
   "Үсгийн хэмжээ (px)": "Font size (px)",
@@ -739,6 +743,12 @@ export const graphLocale = {
 const vertices = n => n === '1' ? '1 vertex' : n + ' vertices';
 const edges = n => n === '1' ? '1 edge' : n + ' edges';
 const counted = (n, singular, plural) => n + ' ' + (n === '1' ? singular : plural);
+// Compose a label only from a translated part so English never mixes in Mongolian.
+function knownPart(source,value,compose) {
+  const part=graphPart(value);
+  return part===value?source:compose(part);
+}
+
 function graphPart(value) {
   if (Object.hasOwn(graphLocale, value)) return graphLocale[value];
   for (const [pattern, replacement] of graphPatterns) {
@@ -751,6 +761,10 @@ function graphPart(value) {
 export const graphPatterns = [
   [/^([^\n]+) · хэмжээний гулсуур$/u, (_,title)=>graphPart(title)+' slider'],
   [/^Давхаргын бүлэг (\d+)$/u,'Layer group $1'],
+  [/^([^\n]+) · бичвэр$/u, (m,title)=>knownPart(m,title,t=>t+' text')],
+  [/^([^\n]+) · үсгийн хэмжээ$/u, (m,title)=>knownPart(m,title,t=>t+' font size')],
+  [/^([^\n]+) HEX$/u, (m,title)=>knownPart(m,title,t=>t+' HEX')],
+  [/^([^\n]+) анхны өнгө$/u, (m,title)=>knownPart(m,title,t=>'Reset '+t[0].toLowerCase()+t.slice(1))],
   [/^(\d+) дүрс$/u, (_,n)=>counted(n,'shape','shapes')],
   [/^(\d+) орой · (\d+) ирмэг · (\d+) дүрс$/u, (_,v,e,s)=>vertices(v)+' · '+edges(e)+' · '+counted(s,'shape','shapes')],
   [/^Холбоос (\d+)$/u,'Connector $1'],
