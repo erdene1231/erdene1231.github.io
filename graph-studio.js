@@ -216,7 +216,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   }
   function discloseFolder(folder){
     if(openFolders.delete(folder)){selectLayerFolder(folder);return;}
-    openFolders.add(folder);inspect();paint();
+    openFolders.add(folder);drilledAt=performance.now();inspect();paint();
   }
   function documentLayersForScene(doc,refs,blankRow=null,names=layerTitles(doc)){
     return refs.map((ref,i)=>{
