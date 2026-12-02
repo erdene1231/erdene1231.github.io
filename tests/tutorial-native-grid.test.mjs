@@ -70,8 +70,10 @@ test('restores source grid tracks, indexed styles, hidden merged cells and all n
 test('manual layout, style, stack or unsupported attributes always drop the compact view rather than concealing edits',()=>{
   const original=markNativeLessonGrid(graph,{kind:'array'});
   const mutations=[g=>g.shapes[0].x++,g=>g.shapes[0].h--,g=>g.shapes.push(g.shapes[0]),g=>g.shapesOnly=false,
-    g=>g.artboard.width++,g=>g.artboard.font='serif',g=>g.artboard.heightUnits=110,g=>g.shapes[0].rotation=20,g=>g.layerOrder=[['shape',0]],
+    g=>g.artboard.width++,g=>g.artboard.font='monospace',g=>g.artboard.heightUnits=110,g=>g.shapes[0].rotation=20,g=>g.layerOrder=[['shape',0]],
     g=>g.lessonGrid.version=4,g=>g.lessonGrid.frame.pop(),g=>g.lessonGrid.fixedCells='true',g=>g.lessonGrid.foo=123];
   for(const mutate of mutations){const g=structuredClone(original);mutate(g);assert.equal(compactNativeLessonGrid(g),null);}
+  const serif=structuredClone(original);serif.artboard.font='serif';
+  assert.deepEqual(compactNativeLessonGrid(serif),compactNativeLessonGrid(original));
   assert.equal(compactNativeLessonGrid(null),null);assert.equal(compactNativeLessonGrid({lessonGrid:{}}),null);
 });
