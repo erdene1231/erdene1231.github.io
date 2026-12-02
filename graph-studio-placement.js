@@ -19,6 +19,12 @@ export function freePlacement(boxes,want,{maxX=100,maxY=100,step=2,margin=1}={})
   for(let y=0;y<=maxY-want.h+1e-9;y+=step)for(let x=0;x<=maxX-want.w+1e-9;x+=step)
     spots.push({x,y,d:Math.hypot(x-want.x,y-want.y)});
   spots.sort((a,b)=>a.d-b.d);
-  const spot=spots.find(p=>!live.some(b=>overlaps({...want,x:p.x,y:p.y},b,margin)));
+  // With no free spot left, take the nearest one that covers the least.
+  const covered=p=>live.reduce((sum,b)=>sum+Math.max(0,Math.min(p.x+want.w,b.x+b.w)-Math.max(p.x,b.x))*Math.max(0,Math.min(p.y+want.h,b.y+b.h)-Math.max(p.y,b.y)),0);
+  let spot=spots.find(p=>!live.some(b=>overlaps({...want,x:p.x,y:p.y},b,margin)));
+  if(!spot){
+    let best=covered(want);
+    for(const p of spots){const c=covered(p);if(c<best-1e-9){best=c;spot=p;}}
+  }
   return spot?{...want,x:spot.x,y:spot.y}:want;
 }

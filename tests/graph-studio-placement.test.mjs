@@ -25,3 +25,10 @@ test('object boxes cover boxes, endpoints, paths and text points',()=>{
   assert.deepEqual(objectBox({type:'text',x:5,y:6}),{x:5,y:6,w:4,h:4});
   assert.equal(objectBox({}),null);
 });
+test('a preset that fits nowhere takes the spot covering the least',()=>{
+  const taken={x:26,y:27,w:48,h:46},want={x:22.5,y:21,w:55,h:58};
+  const placed=freePlacement([taken],want);
+  const area=b=>Math.max(0,Math.min(b.x+b.w,taken.x+taken.w)-Math.max(b.x,taken.x))*Math.max(0,Math.min(b.y+b.h,taken.y+taken.h)-Math.max(b.y,taken.y));
+  assert.ok(area(placed)<area(want)/2);
+  assert.ok(placed.x>=0&&placed.y>=0&&placed.x+placed.w<=100&&placed.y+placed.h<=100);
+});
