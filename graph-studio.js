@@ -352,9 +352,9 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   const pickValue=s=>s.type==='node'?'n'+graph.nodes.findIndex(n=>n.id===s.id):({edge:'e',shape:'s',connector:'c'})[s.type]+s.i;
   function typographyTargets(){
     const result=[];
-    const add=(kind,id,item,field,text,textField,{keep=false,maxLength=100}={})=>{
+    const add=(kind,id,item,field,text,textField,{keep=false,maxLength=100,required=false}={})=>{
       if(item&&typeof text==='string'&&(keep||text.trim()))
-        result.push({key:JSON.stringify([kind,id]),kind,text,item,field,textField,maxLength});
+        result.push({key:JSON.stringify([kind,id]),kind,text,item,field,textField,maxLength,required});
     };
     for(const n of graph.nodes)if(selectedNodes.has(n.id)&&!(graph.artboard&&n.form==='frame')){
       add('Оройн утга',n.id,n,'labelSize',n.label,'label',{keep:true,maxLength:500});
@@ -369,7 +369,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     for(const i of new Set(selectedShape===null?selectedShapes:[...selectedShapes,selectedShape])){
       const shape=graph.shapes?.[i];
       if(shape)result.push(...dataTypographyTargets(shape,i));
-      if(shape?.type==='text'||shape?.type==='rect')add('Дүрсний текст',i,shape,shape.type==='text'?'size':'labelSize',shape.text??'','text',{keep:true});
+      if(shape?.type==='text'||shape?.type==='rect')add('Дүрсний текст',i,shape,shape.type==='text'?'size':'labelSize',shape.text??'','text',{keep:true,required:shape.type==='text'});
     }
     return result;
   }
@@ -380,6 +380,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       readCoordinates();commit();
     },
     editText(target,value){
+      if(target.required&&!value.trim())return false;
       record('text:'+target.key);target.item[target.textField]=value;renderList();commit();
     }});
   let inlineText=null;
@@ -389,7 +390,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(kind==='note'){const n=graph.nodes.find(v=>v.id===id);return n&&typeof n.annotation==='string'&&{key:'note:'+id,kind:'Оройн тайлбар',item:n,textField:'annotation',text:n.annotation,maxLength:100};}
     if(kind==='edge'){const e=graph.edgeStyles?.[id];return e&&typeof e.label==='string'&&{key:'edge:'+id,kind:'Ирмэгийн жин',item:e,textField:'label',text:e.label,maxLength:100};}
     if(kind==='connector'){const c=graph.connectors?.[id];return c&&typeof c.label==='string'&&{key:'connector:'+id,kind:'Холбоосын текст',item:c,textField:'label',text:c.label,maxLength:100};}
-    if(kind==='shape'){const sh=graph.shapes?.[id];return sh&&(sh.type==='text'||sh.type==='rect')&&{key:'shape:'+id,kind:'Дүрсний текст',item:sh,textField:'text',text:sh.text??'',maxLength:100};}
+    if(kind==='shape'){const sh=graph.shapes?.[id];return sh&&(sh.type==='text'||sh.type==='rect')&&{key:'shape:'+id,kind:'Дүрсний текст',item:sh,textField:'text',text:sh.text??'',maxLength:100,required:sh.type==='text'};}
     return null;
   }
   function editTextInline(target,anchor){
@@ -403,7 +404,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     let closed=false;
     const finish=save=>{
       if(closed)return;closed=true;inlineText=null;input.remove();
-      if(save&&input.value!==target.text){record();target.item[target.textField]=input.value;renderList();inspect();commit();say('Бичвэрийг өөрчиллөө.');}
+      if(save&&input.value!==target.text&&!(target.required&&!input.value.trim())){record();target.item[target.textField]=input.value;renderList();inspect();commit();say('Бичвэрийг өөрчиллөө.');}
     };
     input.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();finish(true);}else if(e.key==='Escape'){e.preventDefault();finish(false);}};
     input.onpointerdown=e=>e.stopPropagation();
