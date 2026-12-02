@@ -92,7 +92,7 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
         blurOnEnter(parts.size);
         if(t.textField&&editText){
           parts.text=tag('input','gs-typography-text');parts.text.type='text';parts.text.maxLength=t.maxLength??100;
-          parts.text.dataset.typographyText=t.key;parts.text.dataset.siteNoTranslate='';parts.text.setAttribute('aria-label',t.kind+' · бичвэр');
+          parts.text.dataset.typographyText=t.key;parts.text.setAttribute('aria-label',t.kind+' · бичвэр');
           parts.text.oninput=()=>{const target=current(t.key);if(target)editText(target,parts.text.value);};
           // A text shape cannot be blank; leaving the field empty restores its text.
           parts.text.onchange=()=>{const target=current(t.key);if(target&&parts.text.value!==target.text)parts.text.value=target.text;};

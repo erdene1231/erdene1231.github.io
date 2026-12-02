@@ -397,8 +397,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(!target||!anchor?.isConnected)return false;
     inlineText?.blur();
     const box=anchor.getBoundingClientRect(),input=tag('input','gs-inline-text');
-    input.type='text';input.value=target.text;input.maxLength=target.maxLength;input.dataset.siteNoTranslate='';input.dataset.inlineText=target.key;
-    input.setAttribute('aria-label',target.kind+' · бичвэр');
+    input.type='text';input.value=target.text;input.maxLength=target.maxLength;input.dataset.inlineText=target.key;
+    input.setAttribute('aria-label',translateUI(target.kind+' · бичвэр',root));
     const width=Math.max(box.width+24,96);
     Object.assign(input.style,{left:Math.max(0,box.left+box.width/2-width/2)+'px',top:Math.max(0,box.top+box.height/2-15)+'px',width:width+'px',height:'30px'});
     let closed=false;
@@ -410,6 +410,33 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     input.onpointerdown=e=>e.stopPropagation();
     input.onblur=()=>finish(true);
     root.append(input);inlineText=input;input.focus();input.select();return true;
+  }
+  // Canvas presses can repaint the pressed label and capture the pointer, so the
+  // browser may not dispatch dblclick; detect two presses on the same text instead.
+  let lastTextPress=null;
+  function textPick(el){
+    const at=attr=>el.closest?.('['+attr+']')?.getAttribute(attr)??null;
+    if(!el.closest||el.closest('[data-layer-locked]')||at('data-node')!==null||at('data-shape-handle')!==null)return null;
+    const note=at('data-note'),label=at('data-edge-label'),connector=at('data-connector'),shape=at('data-shape');
+    if(note!==null)return {kind:'note',id:note,object:{type:'node',id:note},selector:'[data-note="'+CSS.escape(note)+'"]'};
+    if(label!==null)return {kind:'edge',id:+label,object:{type:'edge',i:+label},selector:'[data-edge-label="'+label+'"]'};
+    if(connector!==null&&el.closest('text'))return {kind:'connector',id:+connector,object:{type:'connector',i:+connector},selector:'[data-connector="'+connector+'"]'};
+    if(shape!==null)return {kind:'shape',id:+shape,object:{type:'shape',i:+shape},selector:'[data-shape="'+shape+'"]'};
+    return null;
+  }
+  function textPress(e){
+    const prior=lastTextPress;lastTextPress=null;
+    if(mode!=='select'||multi||spaceHeld||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return false;
+    const pick=textPick(e.target);if(!pick)return false;
+    const same=prior&&prior.kind===pick.kind&&prior.id===pick.id&&prior.pointerType===e.pointerType&&e.timeStamp-prior.time<=500&&
+      Math.hypot(e.clientX-prior.x,e.clientY-prior.y)<=(e.pointerType==='touch'?18:8);
+    if(!same){lastTextPress={...pick,pointerType:e.pointerType,time:e.timeStamp,x:e.clientX,y:e.clientY};return false;}
+    if(groupIndex(graph.groups,pick.object)!==-1&&!isDrilled(pick.object))return false;
+    if(performance.now()-drilledAt<600)return false;
+    const target=canvasTextTarget(pick.kind,pick.id);if(!target)return false;
+    const open=()=>requestAnimationFrame(()=>{if(!disposed)editTextInline(target,textAnchor(pick.selector,null));});
+    stage.addEventListener('pointerup',open,{once:true});
+    return true;
   }
   const textAnchor=(selector,el)=>el?.closest?.('text')??stage.querySelector(selector)?.querySelector('text')??stage.querySelector(selector);
   let past=[],future=[],lastField=null,lastTime=0,frame=0,disposed=false;
@@ -2274,7 +2301,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     lastNodeTap={id,pointerType:e.pointerType,time:e.timeStamp,x:e.clientX,y:e.clientY};return false;
   }
   stage.onpointerdown=e=>{
-    if((e.button!==0&&e.button!==1)||!e.isPrimary||drag)return;const p=xy(e),id=found(e,'data-node'),note=found(e,'data-note'),line=found(e,'data-edge'),edgeLabel=found(e,'data-edge-label');
+    if((e.button!==0&&e.button!==1)||!e.isPrimary||drag)return;
+    if(textPress(e)){e.preventDefault();return;}const p=xy(e),id=found(e,'data-node'),note=found(e,'data-note'),line=found(e,'data-edge'),edgeLabel=found(e,'data-edge-label');
     const priorGroupTap=groupEdgeTap;groupEdgeTap=null;
     const priorNodeTap=lastNodeTap;lastNodeTap=null;
     if(!spaceHeld)stage.focus({preventScroll:true});
@@ -2627,21 +2655,6 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     }
   };
   stage.addEventListener('dblclick',e=>{
-    // Pointer capture retargets the click to the stage, and a press can repaint the
-    // pressed label, so resolve what is under the pointer now.
-    const point=document.elementFromPoint(e.clientX,e.clientY),hit=stage.contains(point)?point:e.target;
-    const at=attr=>hit.closest?.('['+attr+']')?.getAttribute(attr)??null;
-    if(mode==='select'&&!drag&&!multi&&!spaceHeld&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!hit.closest?.('[data-layer-locked]')&&at('data-node')===null){
-      const note=at('data-note'),label=at('data-edge-label'),connector=at('data-connector'),shape=at('data-shape');
-      const pick=note!==null?['note',note,'[data-note="'+CSS.escape(note)+'"]']:label!==null?['edge',+label,'[data-edge-label="'+label+'"]']:
-        connector!==null&&hit.closest?.('text')?['connector',+connector,'[data-connector="'+connector+'"]']:
-        shape!==null&&at('data-shape-handle')===null?['shape',+shape,'[data-shape="'+shape+'"]']:null;
-      if(pick){
-        const [kind,id,selector]=pick,object=kind==='shape'?{type:'shape',i:id}:null;
-        const grouped=object&&groupIndex(graph.groups,object)!==-1&&!isDrilled(object);
-        if(!grouped&&performance.now()-drilledAt>600&&editTextInline(canvasTextTarget(kind,id),textAnchor(selector,hit))){e.preventDefault();return;}
-      }
-    }
     const line=found(e,'data-edge');if(e.target.closest('[data-layer-locked]')||line===null||drag||mode!=='select'||spaceHeld||multi||e.ctrlKey||e.metaKey||e.shiftKey)return;
     const i=+line;
     if(suppressEdgeDouble?.i===i&&e.timeStamp-suppressEdgeDouble.time<500){suppressEdgeDouble=null;return;}
