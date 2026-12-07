@@ -1,3 +1,11 @@
+## Private course
+
+The deployed 100-day plan is temporarily visible only to the site's primary admin, from Admin → 100-day plan. Public Pages no longer ship the course JSON, legacy plan, or course day/quiz manifests. This does not remove copies of past public revisions. It does not change the public Advanced / IOI roadmap or existing learning records.
+
+Migration `supabase/187-private-course-assets.sql` creates the protected asset store. The owner-scoped row `olympiad-100-v1` contains the exact pre-change study plan (gzip/base64); `olympiad-100-v1-archive` contains the original course audit files (gzip tar/base64). Do not put either archive back in the public repository while the course is private. For authorized content checks, unpack the plan outside the Pages checkout and set `COURSE100_TEST_FILE` to its absolute path. The older course quiz/bookmark browser scripts describe the old public course; use `tests/browser/private-course.py` for access checks on this build.
+
+---
+
 # 100-day course rebuild and native practice quizzes
 
 Full newly authored day1–100 curriculum, not a patch of the previous ordering. Stable plan/day identities and existing learner records remain untouched. A read-only check found two started plan records and no completed days; no assumption was made about their owners and no migration/reset was performed.

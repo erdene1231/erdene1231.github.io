@@ -1,16 +1,17 @@
+import {readPrivateCourse} from './private-course.js?v=169';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {writeGraphPayload} from './graph-write-protocol.js?v=156';
 import {siteLanguage,siteText,onSiteLanguage,defaultReadingLanguage,rememberReadingLanguage} from './site-i18n.js?v=165';
 import {ratingColumns,highestSolvedProblem,averageSolvedRating,weeklyTutorialActivity,activityWindow} from './profile-progress.js?v=120';
 import {readState,tutorialActivity,sectionActivity} from './tutorial-activity.js?v=146';
 import {priorityLevel,priorityLabel} from './priority.js?v=52';
-import {CHECKS,canonicalKey,problemIndex,planProblemDays,resolvePractice,orderedTutorialPractice,tutorialMastery,dayCompletion,buildStatistics,weekStatistics,dateKey,addDays,monday,loadLearningContent,validateRelations,withArchivedProblems} from './learning-model.js?v=146';
+import {CHECKS,canonicalKey,problemIndex,planProblemDays,resolvePractice,orderedTutorialPractice,tutorialMastery,dayCompletion,buildStatistics,weekStatistics,dateKey,addDays,monday,loadLearningContent,validateRelations,withArchivedProblems} from './learning-model.js?v=169';
 import {createLearningStore} from './learning-store.js?v=87';
 import {ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {avatarUrl} from './accounts.js?v=52';
 import {typeset,drawArticle} from './tutorials.js?v=167';
 import {view,tutorialTitle} from './tutorial-model.js?v=167';
-import {renderAdvancedRoadmap,roadmapNavigation} from './advanced-roadmap.js?v=114';
+import {renderAdvancedRoadmap,roadmapNavigation} from './advanced-roadmap.js?v=169';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;};
 const button=(text,action,cls)=>{const x=el('button',text,cls);x.type='button';x.onclick=action;return x;};
@@ -20,14 +21,30 @@ const checkEN=['I can explain why it is useful.','I can justify its correctness.
 const stageMN={'Warm-up':'Халаалт','Standard':'Үндсэн дасгал','Observation':'Ажиглалтаа өөрчлөх','Application':'Хэрэглээ','Challenge':'Сорилт','Olympiad extension':'Олимпиадын өргөтгөл'};
 const statusText=(status,en=false)=>status==='solved'?(en?'✓ Solved':'✓ Бодсон'):status==='trying'?(en?'◷ Attempting':'◷ Оролдож байгаа'):(en?'○ Not started':'○ Эхлээгүй');
 export async function setupLearning(ctx) {
- const content=await loadLearningContent();let planLang=defaultReadingLanguage('erdene:plan-language');let topics=[],admin=ctx.isAdmin?.()===true,scheduled=false,importBusy=false,accountId,profileToken=0,profileData=null,viewed=null,profileLoading=false,weekOffset=0,tutorialStatusRefresh,lastTutorial;
+ const content={...await loadLearningContent(),plan:null};let planLang=defaultReadingLanguage('erdene:plan-language');let topics=[],admin=ctx.isAdmin?.()===true,scheduled=false,importBusy=false,accountId,profileToken=0,profileData=null,viewed=null,profileLoading=false,weekOffset=0,tutorialStatusRefresh,lastTutorial;
  let activityYear=null,activityProfile=null;
+ let planOwner=null,planLoad='idle',planTurn=0;
+ function syncPrivatePlan(){
+  const owner=admin&&ctx.client()?ctx.user()?.id||null:null;
+  if(owner===planOwner)return;
+  planOwner=owner;content.plan=null;planLoad='idle';const turn=++planTurn;
+  if(!owner){ctx.redraw?.();ctx.refreshDetail?.();return;}
+  planLoad='loading';
+  void readPrivateCourse(ctx.client()).then(plan=>{
+   if(turn!==planTurn||!admin||owner!==ctx.user()?.id)return;
+   content.plan=plan;planLoad=plan?'ready':'unavailable';
+  }).catch(()=>{if(turn===planTurn)planLoad='error';}).finally(()=>{
+   if(turn===planTurn){render();ctx.redraw?.();ctx.refreshDetail?.();}
+  });
+ }
+
  let indexedProblems,indexedMap;
  const index=()=>{const ps=ctx.problems();if(ps!==indexedProblems){indexedProblems=ps;indexedMap=problemIndex(ps);}return indexedMap;};
- let indexedPlanCatalog,indexedPlanDays;
+ let indexedPlanCatalog,indexedPlanDays,indexedPlan;
  function planDaysFor(problem){
+  if(!admin||!content.plan||planOwner!==ctx.user()?.id)return [];
   const current=index();
-  if(current!==indexedPlanCatalog){indexedPlanCatalog=current;indexedPlanDays=planProblemDays(content.plan.days,current);}
+  if(current!==indexedPlanCatalog||content.plan!==indexedPlan){indexedPlanCatalog=current;indexedPlan=content.plan;indexedPlanDays=planProblemDays(content.plan.days,current);}
   const id=typeof problem==='string'?current.get(problem)?.id:problem?.id;
   return indexedPlanDays.get(id)?.slice()||[];
  }
@@ -127,16 +144,27 @@ export async function setupLearning(ctx) {
  }
  let advancedState;
  function renderPlan(){const root=$('study-plan-body');if(!root)return;
-  const advanced=location.hash==='#plan/advanced';$('plan-course-header').hidden=$('plan-course-intro').hidden=advanced;
+  const advanced=location.hash==='#plan/advanced',hasPlan=!!content.plan&&admin&&planOwner===ctx.user()?.id;
+  $('plan-course-header').hidden=advanced||!hasPlan;$('plan-course-intro').hidden=advanced||!hasPlan;
+  if(!advanced&&!hasPlan){
+   advancedState=null;
+   const copy=planLoad==='loading'
+    ?siteText('Төлөвлөгөөг ачаалж байна…','Loading the course…')
+    :planLoad==='error'
+     ?siteText('Төлөвлөгөөг ачаалж чадсангүй. Хуудсаа дахин ачаална уу.','Could not load the course. Reload the page to try again.')
+     :siteText('100 хоногийн төлөвлөгөө одоогоор нийтэд нээлттэй биш.','The 100-day course is not currently public.');
+   root.replaceChildren(el('p',copy,'learning-note'),link('Advanced / IOI','#plan/advanced'));
+   return;
+  }
   if(advanced){
    const problems=index();
-   if(advancedState?.topics===topics&&advancedState?.problems===problems&&advancedState?.lang===planLang&&root.firstElementChild?.matches('.advanced-roadmap'))return;
+   if(advancedState?.topics===topics&&advancedState?.problems===problems&&advancedState?.lang===planLang&&advancedState?.hasPlan===hasPlan&&root.firstElementChild?.matches('.advanced-roadmap'))return;
    const entering=!root.firstElementChild?.matches('.advanced-roadmap'),focused=document.activeElement;
    const keepLanguage=root.contains(focused)&&focused.matches('[data-plan-language]');
    const keepHeading=root.contains(focused)&&focused.matches('#advanced-roadmap-title');
    const keepLink=root.contains(focused)&&focused.matches('a')?focused.hash:null;
-   const language=planLanguage();root.replaceChildren(renderAdvancedRoadmap({lang:planLang,language,tutorials:topics,problems,openProblem:open}));
-   advancedState={topics,problems,lang:planLang};
+   const language=planLanguage();root.replaceChildren(renderAdvancedRoadmap({lang:planLang,language,tutorials:topics,problems,openProblem:open,showCourse:hasPlan}));
+   advancedState={topics,problems,lang:planLang,hasPlan};
    if(entering||keepHeading)root.querySelector('h2').focus({preventScroll:true});
    else if(keepLanguage)language.focus({preventScroll:true});
    else if(keepLink)[...root.querySelectorAll('a')].find(a=>a.hash===keepLink)?.focus({preventScroll:true});
@@ -308,13 +336,13 @@ export async function setupLearning(ctx) {
   const start=addDays(monday(dateKey(new Date())),weekOffset*7),week=weekStatistics(stats,dates,start),previous=weekStatistics(stats,dates,addDays(start,-7)),box=el('section',undefined,'profile-panel weekly-progress'),nav=el('div',undefined,'learning-nav');nav.append(button('← Өмнөх 7 хоног',()=>{weekOffset--;renderProfile();}),el('strong',start+' — '+addDays(start,6)));const next=button('Дараагийн →',()=>{weekOffset++;renderProfile();});next.disabled=weekOffset>=0;nav.append(next);box.append(el('h3','Долоо хоногийн ахиц'),nav);
   const metrics=el('dl',undefined,'weekly-metrics');function metric(label,value){const row=el('div');row.append(el('dt',label));const cell=el('dd');cell.append(value instanceof Node?value:document.createTextNode(String(value)));row.append(cell);metrics.append(row);}
   metric('Шинээр оролдсон',week.attempted.length);metric('Бодсон',week.solved.length);const change=week.solved.length-previous.solved.length;metric('Өмнөх 7 хоногоос',(change>=0?'+':'')+change);const highest=highestSolvedProblem(week);if(highest){const a=link(highest.title+' · '+ratingLabel(highest),'#problem/'+encodeURIComponent(highest.id));a.className='weekly-highest';metric('Хамгийн өндөр rating-тай бодсон',a);}else metric('Хамгийн өндөр rating-тай бодсон','—');metric('Бодсон бодлогуудын дундаж rating',averageSolvedRating(week)??'—');
-  const activity=self?weeklyTutorialActivity(store.all('tutorial'),start,addDays(start,7),dateKey):null;metric('Үзсэн хичээл · давхардалгүй',activity?activity.viewed.length:'Хувийн мэдээлэл');metric('Бүрэн уншиж дуусгасан хичээл',activity?activity.completed.length:'Хувийн мэдээлэл');metric('100 хоног · нийт дууссан өдөр',self?planSummary().completed+'/100':(profileData?.plan?.completedDays===undefined?'—':profileData.plan.completedDays+'/100'));box.append(metrics,el('p','Улаанбаатарын цагаар. Бодлого: анх оролдсон/бодсон огноо, хичээл: хадгалсан үзсэн/дууссан огноо. Огноогүй хуучин тэмдэглэлийг 7 хоногт нөхөж тооцохгүй. 100 хоногийн үзүүлэлт нь нийт дууссан өдөр.','muted'));
+  const activity=self?weeklyTutorialActivity(store.all('tutorial'),start,addDays(start,7),dateKey):null;metric('Үзсэн хичээл · давхардалгүй',activity?activity.viewed.length:'Хувийн мэдээлэл');metric('Бүрэн уншиж дуусгасан хичээл',activity?activity.completed.length:'Хувийн мэдээлэл');if(self&&content.plan)metric('100 хоног · нийт дууссан өдөр',planSummary().completed+'/100');box.append(metrics,el('p',siteText('Улаанбаатарын цагаар. Бодлого: анх оролдсон/бодсон огноо, хичээл: хадгалсан үзсэн/дууссан огноо. Огноогүй хуучин тэмдэглэлийг 7 хоногт нөхөж тооцохгүй.','Times are in Ulaanbaatar. Problems count on their first attempt or solve date; lessons on their recorded view or finish date. Older undated entries do not count toward the week.'),'muted'));
   if(activity?.unknownRead)box.append(el('p','Огноо тодорхойгүй өмнөх уншилтын тэмдэглэл: '+activity.unknownRead+'.','muted'));box.append(el('p','Сайтын “Бодсон” тэмдэглэгээнд үндэслэнэ. Judge submission, AC/WA/TLE өгөгдөл энд хадгалагддаггүй.','muted'));for(const p of week.solved)box.append(p.archived?el('p',p.title,'learning-inline'):link(p.title+' · '+ratingLabel(p),'#problem/'+encodeURIComponent(p.id)));parent.append(box);
  }
  function renderProfile(){const root=$('learning-profile-body');if(!root)return;root.replaceChildren();const self=!viewed||viewed===ctx.user()?.id,profile=profileData?.profile||(self?ctx.profile():null)||{full_name:siteText('Миний progress','My progress')},progress=self?ctx.progress():publicProgress(profileData?.progress),dates=dateMap(profileData?.progress);if(self)for(const[id,value]of Object.entries(store.dates())){const remote=dates[id]||{};dates[id]={first_solved_at:remote.first_solved_at||value.first_solved_at,first_attempted_at:remote.first_attempted_at||value.first_attempted_at};}
   if(profileData?.error){root.append(el('p',profileData.error),button('Дахин ачаалах',()=>void loadProfile()));return;}
   const head=el('div',undefined,'profile-page-head'),url=avatarUrl(ctx.client(),profile);if(url){const img=el('img');img.src=url;img.alt='Profile picture';img.className='profile-page-avatar';head.append(img);}const info=el('div'),school=el('p',profile.school||'Сургууль оруулаагүй');if(profile.school)school.dataset.siteNoTranslate='';info.append(el('h2',profile.full_name||profile.username||'Profile'),el('p',profile.username?'@'+profile.username:ctx.user()?'Username тохируулаагүй':'Зочны progress','muted'),school);if(profile.bio){const bio=el('p',profile.bio);bio.dataset.siteNoTranslate='';info.append(bio);}if(profile.joined_at)info.append(el('small','Бүртгүүлсэн: '+dateKey(profile.joined_at)));head.append(info);if(self)head.append(button(ctx.user()?'Profile засах':'Нэвтрэх',()=>ctx.openAccount()));else if(viewed)head.append(button('Friends / Following',()=>ctx.socialProfile?.(viewed)));head.append(button('Шинэчлэх',()=>void loadProfile()));root.append(head);if(profileLoading)root.append(el('p','Онлайн profile ачаалж байна…','muted'));
-  const stats=buildStatistics(withArchivedProblems(ctx.problems(),progress),progress,dates),priority=ctx.problems().filter(p=>p.priority),summary=planSummary(),row=el('div',undefined,'learning-stats');row.append(tile('Нийт бодсон',stats.solved.length),tile('Оролдож байгаа',stats.trying.length),tile('Priority',priority.filter(p=>progress[p.id]?.status==='solved').length+'/'+priority.length),tile('100 хоног',self?summary.completed+'/100':(profileData?.plan?.completedDays??'—')));root.append(row);const inactive=stats.solved.concat(stats.trying).filter(p=>p.archived).length;if(inactive)root.append(el('p','Идэвхгүй '+inactive+' бодлогын progress хадгалагдсан. Rating/tag metadata нь одоогийн санд байхгүй тул зохиож нөхөөгүй.','muted'));
+  const stats=buildStatistics(withArchivedProblems(ctx.problems(),progress),progress,dates),priority=ctx.problems().filter(p=>p.priority),row=el('div',undefined,'learning-stats');row.append(tile('Нийт бодсон',stats.solved.length),tile('Оролдож байгаа',stats.trying.length),tile('Priority',priority.filter(p=>progress[p.id]?.status==='solved').length+'/'+priority.length));if(self&&content.plan)row.append(tile('100 хоног',planSummary().completed+'/100'));root.append(row);const inactive=stats.solved.concat(stats.trying).filter(p=>p.archived).length;if(inactive)root.append(el('p','Идэвхгүй '+inactive+' бодлогын progress хадгалагдсан. Rating/tag metadata нь одоогийн санд байхгүй тул зохиож нөхөөгүй.','muted'));
   if(self&&ctx.user()){const form=el('form',undefined,'profile-bio-form'),label=el('label','Богино танилцуулга'),input=el('textarea');input.maxLength=300;input.rows=2;input.value=profile.bio||'';label.append(input);const save=el('button','Танилцуулга хадгалах');save.type='submit';const msg=el('p',undefined,'muted');form.append(label,save,msg);form.onsubmit=async e=>{e.preventDefault();const uid=ctx.user()?.id;save.disabled=true;try{const{error}=await ctx.client().from('profiles').update({bio:input.value.trim()}).eq('user_id',uid);if(error)throw error;if(uid!==ctx.user()?.id)return;void loadProfile();}catch{msg.textContent='Хадгалж чадсангүй. Дахин оролдоорой.';}finally{save.disabled=false;}};root.append(form);}
   heatmap(stats,root);const charts=el('div',undefined,'profile-charts profile-stat-charts');ratingChart(stats,charts);tagChart(stats,charts);root.append(charts);weekly(stats,dates,root,self);const lists=el('div',undefined,'profile-charts');for(const[title,items]of[['Бодсон бодлогууд',stats.solved],['Оролдож байгаа',stats.trying],...(self?[['Дараа бодох',ctx.problems().filter(p=>store.get('bookmark',p.id).saved)],['Дахин бодох',ctx.problems().filter(p=>progress[p.id]?.status==='trying')]]:[])]){const panel=el('section',undefined,'profile-panel');panel.append(el('h3',title+' · '+items.length));for(const p of items.slice(0,100))panel.append(p.archived?el('p',p.title,'learning-inline'):button(p.title+' · '+ratingLabel(p),()=>open(p),'learning-inline'));if(items.length>100)panel.append(el('p','Эхний 100 бодлого. Бүх жагсаалтыг Бодлогууд хэсгийн шүүлтүүрээр харна уу.','muted'));if(!items.length)panel.append(el('p','Одоогоор байхгүй.','muted'));lists.append(panel);}root.append(lists);
  }
@@ -329,7 +357,7 @@ export async function setupLearning(ctx) {
   reviewList('Tutorial-тай холбогдоогүй бодлого',unlinked.map(p=>p.title+' · '+p.source+' '+p.ref));
   reviewList('Practice-гүй tutorial',topics.filter(t=>!relationsFor(t.id)?.practice.length).map(t=>t.title));
   reviewList('Санд дутуу practice холбоос',rels.flatMap(([id,rel])=>rel.practice.filter(p=>!idx.has(p.key)).map(p=>id+' → '+p.key)));
-  reviewList('Санд дутуу 100 хоногийн бодлого',[...new Set(content.plan.days.flatMap(d=>d.required.concat(d.challenge)).filter(key=>!idx.has(key)))]);
+  if(content.plan) reviewList('Санд дутуу 100 хоногийн бодлого',[...new Set(content.plan.days.flatMap(d=>d.required.concat(d.challenge)).filter(key=>!idx.has(key)))]);
   reviewList('Бүрэн бус metadata',pool.filter(p=>!p.title||!p.ref||!p.url||!p.tags?.length||!Number.isFinite(p.rating)).map(p=>p.id));
   const seen=new Set(),duplicates=[];for(const p of ctx.problems()){const key=canonicalKey(p);if(seen.has(key))duplicates.push(p.title+' · '+key);seen.add(key);}reviewList('Давхардсан source/ID',duplicates);root.append(checks);
   const backlog=el('details');backlog.append(el('summary','Нийтлээгүй сэдвүүд · '+content.curriculum.backlog.length));for(const t of content.curriculum.backlog)backlog.append(el('p',t.id+' — '+t.reason));root.append(backlog);
@@ -338,10 +366,10 @@ export async function setupLearning(ctx) {
   if(lastTutorial&&lastTutorial.catalog!==ctx.problems()&&location.hash.split('/').slice(0,2).join('/')==='#tutorial/'+lastTutorial.t.id){
    const {t,lang,parent}=lastTutorial;parent.replaceChildren();renderTutorial(t,lang,parent);
   }
-  window.dispatchEvent(new Event('erdene-learning-records'));for(const box of document.querySelectorAll('#tutorial-learning-extras [data-tutorial-id]'))for(const input of box.querySelectorAll('[data-tutorial-check]'))input.checked=(recordFor(box.dataset.tutorialId).checks||[]).includes(input.dataset.tutorialCheck);if(location.hash==='#tutorials')ctx.refreshTutorialLibrary?.();for(const card of document.querySelectorAll('#tutorial-learning-extras .learning-problem[data-problem-id],#tutorial-content .learning-problem[data-problem-id],#tutorial-preview-content .learning-problem[data-problem-id]')){const id=card.dataset.problemId,status=ctx.progress()[id]?.status||'new',en=card.dataset.lang==='en',badge=card.querySelector('.badge');if(badge){badge.className='badge '+status;badge.textContent=statusText(status,en);}const saved=card.querySelector('[data-bookmark]');if(saved)saved.textContent=store.get('bookmark',id).saved?(en?'Saved ✓':'Хадгалсан ✓'):(en?'Save for later':'Дараа бодох');}tutorialStatusRefresh?.();const state=store.get('plan',content.plan.id);if(state.startedAt){const summary=planSummary(),completedDays=content.plan.days.filter((_,i)=>summary.values[i].complete).map(d=>d.day),firstIncomplete=summary.values.findIndex(x=>!x.complete),currentDay=firstIncomplete<0?100:firstIncomplete+1;if(JSON.stringify(state.completedDays||[])!==JSON.stringify(completedDays)||state.currentDay!==currentDay)store.set('plan',content.plan.id,{...state,completedDays,currentDay});}if(location.hash.startsWith('#plan'))renderPlan();if(location.hash.startsWith('#profile'))renderProfile();if(location.hash==='#learning-admin'&&!importBusy)renderAdmin();}
- async function accountChanged(){const next=ctx.user()?.id||null;if(next===accountId)return;accountId=next;const loading=store.accountChanged();if(location.hash.startsWith('#profile'))void loadProfile();await loading;}
+  window.dispatchEvent(new Event('erdene-learning-records'));for(const box of document.querySelectorAll('#tutorial-learning-extras [data-tutorial-id]'))for(const input of box.querySelectorAll('[data-tutorial-check]'))input.checked=(recordFor(box.dataset.tutorialId).checks||[]).includes(input.dataset.tutorialCheck);if(location.hash==='#tutorials')ctx.refreshTutorialLibrary?.();for(const card of document.querySelectorAll('#tutorial-learning-extras .learning-problem[data-problem-id],#tutorial-content .learning-problem[data-problem-id],#tutorial-preview-content .learning-problem[data-problem-id]')){const id=card.dataset.problemId,status=ctx.progress()[id]?.status||'new',en=card.dataset.lang==='en',badge=card.querySelector('.badge');if(badge){badge.className='badge '+status;badge.textContent=statusText(status,en);}const saved=card.querySelector('[data-bookmark]');if(saved)saved.textContent=store.get('bookmark',id).saved?(en?'Saved ✓':'Хадгалсан ✓'):(en?'Save for later':'Дараа бодох');}tutorialStatusRefresh?.();const state=content.plan&&store.get('plan',content.plan.id);if(state?.startedAt){const summary=planSummary(),completedDays=content.plan.days.filter((_,i)=>summary.values[i].complete).map(d=>d.day),firstIncomplete=summary.values.findIndex(x=>!x.complete),currentDay=firstIncomplete<0?100:firstIncomplete+1;if(JSON.stringify(state.completedDays||[])!==JSON.stringify(completedDays)||state.currentDay!==currentDay)store.set('plan',content.plan.id,{...state,completedDays,currentDay});}if(location.hash.startsWith('#plan'))renderPlan();if(location.hash.startsWith('#profile'))renderProfile();if(location.hash==='#learning-admin'&&!importBusy)renderAdmin();}
+ async function accountChanged(){const next=ctx.user()?.id||null;if(next===accountId)return;accountId=next;syncPrivatePlan();const loading=store.accountChanged();if(location.hash.startsWith('#profile'))void loadProfile();await loading;}
  onSiteLanguage(next=>{planLang=next;rememberReadingLanguage('erdene:plan-language',next);if(location.hash.startsWith('#plan'))renderPlan();if(location.hash.startsWith('#profile'))renderProfile();ctx.redraw?.();});
- window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#profile'))void loadProfile();else{profileToken++;render();}});window.addEventListener('erdene-admin',e=>{const next=e.detail===true,changed=admin!==next;admin=next;if(!admin)document.querySelectorAll('[data-admin-reasons]').forEach(x=>x.remove());if(changed&&lastTutorial){const {t,lang,parent}=lastTutorial;parent.replaceChildren();renderTutorial(t,lang,parent);}render();});$('learning-retry-save')?.addEventListener('click',()=>void store.flush());await store.accountChanged();if(location.hash.startsWith('#profile'))void loadProfile();render();
+ window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#profile'))void loadProfile();else{profileToken++;render();}});window.addEventListener('erdene-admin',e=>{const next=e.detail===true,changed=admin!==next;admin=next;syncPrivatePlan();if(!admin)document.querySelectorAll('[data-admin-reasons]').forEach(x=>x.remove());if(changed&&lastTutorial){const {t,lang,parent}=lastTutorial;parent.replaceChildren();renderTutorial(t,lang,parent);}render();});$('learning-retry-save')?.addEventListener('click',()=>void store.flush());syncPrivatePlan();await store.accountChanged();if(location.hash.startsWith('#profile'))void loadProfile();render();
  return {store,content,activityEnabled,activityReady,markViewed:t=>markReading(t,'viewed'),markCompleted:t=>markReading(t,'completed'),markSection:(t,index)=>markReading(t,'viewed',index),readingState:t=>readState(recordFor(t.id),t.sections.length),render,storeChanged:schedule,accountChanged,relationsFor,problemsForRelations:()=>ctx.problems(),progressForPicker:()=>ctx.progress(),renderTutorial,lessonRecord:recordFor,
   renderEmbeddedProblem(key,parent,lang='mn'){const problem=index().get(key);if(problem)parent.append(problemCard({key,problem},lang));else parent.append(el('p',lang==='en'?'Linked problem is unavailable.':'Холбосон бодлого одоогоор боломжгүй.','learning-note'));},
   setTopics(value){topics=value;render();ctx.redraw?.();},

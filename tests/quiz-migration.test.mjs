@@ -12,7 +12,7 @@ test('041 quiz/image validation preserves ACLs and old data; exact bounded nativ
   for(const f of baseline){await db.exec(f.definition);await db.exec(`revoke all on function public.${f.signature} from public,anon,authenticated;grant execute on function public.${f.signature} to service_role;`);}
   const before=(await db.query('select *from tutorial_catalog order by id')).rows;
   const sql=fs.readFileSync('supabase/041-native-tutorial-quiz-assets.sql','utf8');await db.exec(sql);
-  const plan=JSON.parse(fs.readFileSync('study-plan.json')),setup=JSON.parse(fs.readFileSync('audit/course100-v2/setup-tutorials.json'));
+  const plan=process.env.COURSE100_TEST_FILE?JSON.parse(fs.readFileSync(process.env.COURSE100_TEST_FILE)):{days:[]},setup=JSON.parse(fs.readFileSync('audit/course100-v2/setup-tutorials.json'));
   for(const t of [...plan.days.map(d=>d.document),...setup]){validateTutorial(t);await db.query('select public.validate_tutorial_body($1,$2)',[t.id,t]);}
   for(const row of before)await db.query('select public.validate_tutorial_body($1,$2)',[row.id,row.body]);
   assert.deepEqual((await db.query('select *from tutorial_catalog order by id')).rows,before);

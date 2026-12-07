@@ -55,10 +55,8 @@ try:
                'localStorage.setItem("erdene:learning:v1:guest", JSON.stringify('+json.dumps(plan)+'));')
             page.goto(base+'/#plan')
             root=page.locator('#study-plan-body')
-            expect(root.locator('.plan-day')).to_have_count(100,timeout=15000)
-            assert root.locator('.plan-day').evaluate_all('(a)=>a.map(n=>n.hash)')==[f'#plan/{i}' for i in range(1,101)]
-            expect(root.get_by_role('progressbar')).to_have_attribute('max','100')
-            expect(root.get_by_role('button',name='Үргэлжлүүлэх',exact=True)).to_be_visible()
+            expect(root).to_contain_text('одоогоор нийтэд нээлттэй биш',timeout=15000)
+            expect(root.locator('.plan-day')).to_have_count(0)
             before=page.evaluate('localStorage.getItem("erdene:learning:v1:guest")')
             link=root.get_by_role('link',name='Advanced / IOI',exact=True)
             link.press('Enter')
@@ -93,13 +91,7 @@ try:
             expect(page.locator('#detail-title')).to_contain_text('Path Queries II')
             page.locator('#problem-back').click();expect(hld).to_be_visible()
             assert page.evaluate('localStorage.getItem("erdene:learning:v1:guest")')==before
-            roadmap.get_by_role('link',name='100-day core course',exact=True).click()
-            expect(root.locator('.plan-day')).to_have_count(100)
-            expect(roadmap).to_have_count(0)
-            root.locator('.plan-day').first.click()
-            expect(root.locator('.tutorial-quiz')).to_be_visible()
-            expect(root.locator('.learning-checklist input').first).to_be_checked()
-            expect(root.locator('.learning-checklist input').first).to_be_disabled()
+            expect(roadmap.locator('a[href="#plan"]')).to_have_count(0)
             assert page.evaluate('localStorage.getItem("erdene:learning:v1:guest")')==before
             assert page.evaluate("document.documentElement.dataset.theme")==theme
             assert not any(n.startswith(('admin_','save_','upsert_')) for n in page.evaluate('calls'))

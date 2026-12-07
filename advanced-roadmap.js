@@ -68,11 +68,12 @@ export const roadmapTracks=[
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node;};
 const link=(label,href)=>{const a=el('a',label);a.href=href;return a;};
 const localized=(lang,mn,en)=>lang==='en'?en:mn;
-export function roadmapNavigation(lang,current){
+export function roadmapNavigation(lang,current,showCourse=true){
  const text=(mn,en)=>localized(lang,mn,en);
  const nav=el('nav',null,'plan-route-nav');
  nav.lang=lang;nav.setAttribute('aria-label',text('Бэлтгэлийн хөтөлбөрүүд','Training plans'));
  for(const [key,label,href] of [['course',text('100 хоногийн үндсэн хөтөлбөр','100-day core course'),'#plan'],['advanced','Advanced / IOI','#plan/advanced']]){
+  if(key==='course'&&!showCourse)continue;
   const a=link(label,href);if(key===current)a.setAttribute('aria-current','page');nav.append(a);
  }
  return nav;
@@ -83,14 +84,14 @@ function items(title,list){
  for(const item of list){const li=el('li');li.append(item);ul.append(li);}
  return box;
 }
-export function renderAdvancedRoadmap({lang,language,tutorials,problems,openProblem}){
+export function renderAdvancedRoadmap({lang,language,tutorials,problems,openProblem,showCourse=true}){
  const text=(mn,en)=>localized(lang,mn,en),t=value=>value[lang==='en'?1:0];
  const roadmap=el('section',null,'advanced-roadmap'),header=el('header',null,'roadmap-header'),
   heading=el('h2',text('Advanced / IOI бэлтгэлийн замын зураг','Advanced / IOI training roadmap'));
  roadmap.lang=lang;roadmap.setAttribute('aria-labelledby','advanced-roadmap-title');heading.id='advanced-roadmap-title';heading.tabIndex=-1;
  const languageLabel=el('label',text('Хөтөлбөрийн хэл','Course language'));languageLabel.append(language);
  header.append(heading,languageLabel);
- roadmap.append(roadmapNavigation(lang,'advanced'),header,
+ roadmap.append(roadmapNavigation(lang,'advanced',showCourse),header,
   el('p',text('100 хоногийн үндсэн хөтөлбөрөөс тусдаа, ахисан шатны нэмэлт бэлтгэл. Үндсээ эзэмшсэн бол сонирхсон чиглэлээсээ шууд эхэлж болно. Энд ахиц тэмдэглэхгүй.','Optional training beyond the 100-day course. If you have the foundations, start with any track. This roadmap does not record progress.')),
   el('p',text('Нэг чиглэл сонго. Эхний удаа 60–90 минут төлөвлөж, хичээлээ уншаад дор хаяж нэг бодлогыг өөрөө оролд. Дараагийн удаа шалгах даалгавраа хий. Уншсан нь эзэмшсэн гэсэн үг биш.','Pick one track. Set aside 60–90 minutes to start a lesson and attempt at least one task independently. Use the next session for its checkpoint. Reading alone is not mastery.'),'learning-note'));
  const byId=new Map(tutorials.map(lesson=>[lesson.id,lesson]));

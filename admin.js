@@ -9,7 +9,7 @@ import {setupProblemEditorialEditor} from './problem-editorial.js?v=167';
 import {assertNewProblemRatingReady,assertProblemContentReady} from './problem-content-policy.js?v=167';
 import {priorityLevel} from './priority.js?v=52';
 import {openProblemSelection} from './problem-selection-dialog.js?v=146';
-import {setAdminRoute} from './navigation.js?v=52';
+import {setAdminRoute} from './navigation.js?v=169';
 import {rpc,accountError} from './accounts.js?v=52';
 import {validateProblem,parseProblemImport,validateSource,getSources} from './problem-store.js?v=167';
 export function setupAdmin(ctx) {

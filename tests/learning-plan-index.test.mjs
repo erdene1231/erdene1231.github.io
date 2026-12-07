@@ -15,9 +15,9 @@ test('plan backlink index resolves numeric and legacy aliases and emits each day
   assert.deepEqual([...planProblemDays(days,problemIndex([a,{...b,id:'replacement'}]))], [['a',[1]],['replacement',[1,3]]]);
 });
 
-test('optimized reverse links match the former scan over the bundled catalog and study plan', () => {
+test('optimized reverse links match the former scan over the bundled catalog and private study plan', {skip:!process.env.COURSE100_TEST_FILE}, () => {
   const read=file=>JSON.parse(fs.readFileSync(new URL('../'+file,import.meta.url)));
-  const problems=read('problems.json').problems, days=read('study-plan.json').days;
+  const problems=read('problems.json').problems, days=process.env.COURSE100_TEST_FILE?JSON.parse(fs.readFileSync(process.env.COURSE100_TEST_FILE)).days:[];
   const index=problemIndex(problems), result=planProblemDays(days,index);
   assert.ok(result.size>0);
   for(const problem of problems){

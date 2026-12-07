@@ -1,6 +1,6 @@
 const byId=id=>document.getElementById(id);
 let admin=false;
-export function setAdminRoute(allowed){admin=allowed===true;byId('admin-nav').hidden=!admin;byId('admin-tutorial-nav').hidden=!admin;byId('learning-admin-nav').hidden=!admin;window.dispatchEvent(new CustomEvent('erdene-admin',{detail:admin}));route({preserveScroll:true});}
+export function setAdminRoute(allowed){admin=allowed===true;byId('admin-nav').hidden=!admin;byId('admin-tutorial-nav').hidden=!admin;byId('learning-admin-nav').hidden=!admin;if(byId('private-course-nav'))byId('private-course-nav').hidden=!admin;window.dispatchEvent(new CustomEvent('erdene-admin',{detail:admin}));route({preserveScroll:true});}
 export function route({preserveScroll=false}={}){
  const hash=location.hash, tutorial=/^#tutorial(?:s|\/)/.test(hash);
  const community=['#community','#friends','#following'].includes(hash);
