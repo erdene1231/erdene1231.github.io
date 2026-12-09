@@ -26,5 +26,7 @@ test('public learning data and navigation no longer expose the plan',async()=>{
   assert.equal(requests.length,3);
   assert(!requests.some(url=>/study-plan|course100/.test(url)));
  }finally{globalThis.fetch=oldFetch;}
- assert.match(fs.readFileSync('index.html','utf8'),/data-route="plan" href="#plan\/advanced"/);
+ const html=fs.readFileSync('index.html','utf8');
+ assert.doesNotMatch(html,/data-route="plan" href="#plan\/advanced"/);
+ assert.match(html,/id="private-roadmap-nav" href="#plan\/advanced" class="admin-hub-card" hidden/);
 });

@@ -1,4 +1,4 @@
-import {readPrivateCourse} from './private-course.js?v=169';
+import {readPrivateCourse,readPrivateRoadmap} from './private-course.js?v=170';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {writeGraphPayload} from './graph-write-protocol.js?v=156';
 import {siteLanguage,siteText,onSiteLanguage,defaultReadingLanguage,rememberReadingLanguage} from './site-i18n.js?v=165';
@@ -11,7 +11,7 @@ import {ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {avatarUrl} from './accounts.js?v=52';
 import {typeset,drawArticle} from './tutorials.js?v=167';
 import {view,tutorialTitle} from './tutorial-model.js?v=167';
-import {renderAdvancedRoadmap,roadmapNavigation} from './advanced-roadmap.js?v=169';
+import {renderAdvancedRoadmap,roadmapNavigation} from './advanced-roadmap.js?v=170';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;};
 const button=(text,action,cls)=>{const x=el('button',text,cls);x.type='button';x.onclick=action;return x;};
@@ -23,16 +23,23 @@ const statusText=(status,en=false)=>status==='solved'?(en?'✓ Solved':'✓ Бо
 export async function setupLearning(ctx) {
  const content={...await loadLearningContent(),plan:null};let planLang=defaultReadingLanguage('erdene:plan-language');let topics=[],admin=ctx.isAdmin?.()===true,scheduled=false,importBusy=false,accountId,profileToken=0,profileData=null,viewed=null,profileLoading=false,weekOffset=0,tutorialStatusRefresh,lastTutorial;
  let activityYear=null,activityProfile=null;
- let planOwner=null,planLoad='idle',planTurn=0;
+ let planOwner=null,planLoad='idle',planTurn=0,roadmapLoad='idle',roadmapData=null;
  function syncPrivatePlan(){
   const owner=admin&&ctx.client()?ctx.user()?.id||null:null;
   if(owner===planOwner)return;
-  planOwner=owner;content.plan=null;planLoad='idle';const turn=++planTurn;
-  if(!owner){ctx.redraw?.();ctx.refreshDetail?.();return;}
-  planLoad='loading';
+  planOwner=owner;content.plan=null;roadmapData=null;planLoad='idle';roadmapLoad='idle';const turn=++planTurn;
+  for(const id of ['private-course-nav','private-roadmap-nav'])if($(id))$(id).hidden=true;
+  if(!owner){renderPlan();ctx.redraw?.();ctx.refreshDetail?.();return;}
+  planLoad=roadmapLoad='loading';renderPlan();
+  void readPrivateRoadmap(ctx.client()).then(data=>{
+   if(turn!==planTurn||!admin||owner!==ctx.user()?.id)return;
+   roadmapData=data;roadmapLoad=data?'ready':'unavailable';if(data&&$('private-roadmap-nav'))$('private-roadmap-nav').hidden=false;
+  }).catch(()=>{if(turn===planTurn)roadmapLoad='error';}).finally(()=>{
+   if(turn===planTurn&&location.hash.startsWith('#plan'))renderPlan();
+  });
   void readPrivateCourse(ctx.client()).then(plan=>{
    if(turn!==planTurn||!admin||owner!==ctx.user()?.id)return;
-   content.plan=plan;planLoad=plan?'ready':'unavailable';
+   content.plan=plan;planLoad=plan?'ready':'unavailable';if(plan&&$('private-course-nav'))$('private-course-nav').hidden=false;
   }).catch(()=>{if(turn===planTurn)planLoad='error';}).finally(()=>{
    if(turn===planTurn){render();ctx.redraw?.();ctx.refreshDetail?.();}
   });
@@ -146,6 +153,17 @@ export async function setupLearning(ctx) {
  function renderPlan(){const root=$('study-plan-body');if(!root)return;
   const advanced=location.hash==='#plan/advanced',hasPlan=!!content.plan&&admin&&planOwner===ctx.user()?.id;
   $('plan-course-header').hidden=advanced||!hasPlan;$('plan-course-intro').hidden=advanced||!hasPlan;
+  const hasRoadmap=!!roadmapData&&admin&&planOwner===ctx.user()?.id;
+  if(advanced&&!hasRoadmap){
+   advancedState=null;
+   const copy=roadmapLoad==='loading'
+    ?siteText('Замын зургийг ачаалж байна…','Loading the roadmap…')
+    :roadmapLoad==='error'
+     ?siteText('Замын зургийг ачаалж чадсангүй. Хуудсаа дахин ачаална уу.','Could not load the roadmap. Reload the page to try again.')
+     :siteText('Advanced / IOI замын зураг одоогоор нийтэд нээлттэй биш.','The Advanced / IOI roadmap is not currently public.');
+   root.replaceChildren(el('p',copy,'learning-note'));
+   return;
+  }
   if(!advanced&&!hasPlan){
    advancedState=null;
    const copy=planLoad==='loading'
@@ -153,18 +171,18 @@ export async function setupLearning(ctx) {
     :planLoad==='error'
      ?siteText('Төлөвлөгөөг ачаалж чадсангүй. Хуудсаа дахин ачаална уу.','Could not load the course. Reload the page to try again.')
      :siteText('100 хоногийн төлөвлөгөө одоогоор нийтэд нээлттэй биш.','The 100-day course is not currently public.');
-   root.replaceChildren(el('p',copy,'learning-note'),link('Advanced / IOI','#plan/advanced'));
+   root.replaceChildren(el('p',copy,'learning-note'));
    return;
   }
   if(advanced){
    const problems=index();
-   if(advancedState?.topics===topics&&advancedState?.problems===problems&&advancedState?.lang===planLang&&advancedState?.hasPlan===hasPlan&&root.firstElementChild?.matches('.advanced-roadmap'))return;
+   if(advancedState?.topics===topics&&advancedState?.problems===problems&&advancedState?.lang===planLang&&advancedState?.hasPlan===hasPlan&&advancedState?.roadmapData===roadmapData&&root.firstElementChild?.matches('.advanced-roadmap'))return;
    const entering=!root.firstElementChild?.matches('.advanced-roadmap'),focused=document.activeElement;
    const keepLanguage=root.contains(focused)&&focused.matches('[data-plan-language]');
    const keepHeading=root.contains(focused)&&focused.matches('#advanced-roadmap-title');
    const keepLink=root.contains(focused)&&focused.matches('a')?focused.hash:null;
-   const language=planLanguage();root.replaceChildren(renderAdvancedRoadmap({lang:planLang,language,tutorials:topics,problems,openProblem:open,showCourse:hasPlan}));
-   advancedState={topics,problems,lang:planLang,hasPlan};
+   const language=planLanguage();root.replaceChildren(renderAdvancedRoadmap({lang:planLang,language,tutorials:topics,problems,openProblem:open,roadmapData,showCourse:hasPlan}));
+   advancedState={topics,problems,lang:planLang,hasPlan,roadmapData};
    if(entering||keepHeading)root.querySelector('h2').focus({preventScroll:true});
    else if(keepLanguage)language.focus({preventScroll:true});
    else if(keepLink)[...root.querySelectorAll('a')].find(a=>a.hash===keepLink)?.focus({preventScroll:true});
@@ -178,7 +196,7 @@ export async function setupLearning(ctx) {
   const bar=el('progress');bar.max=100;bar.value=summary.completed;bar.setAttribute('aria-label','100 өдрийн ахиц');head.append(bar);head.append(planLanguage());root.append(head,el('p',planLang==='en'?'100 days means 100 study steps, not a promise of mastery in 100 calendar days. Use one core exercise, review honestly and continue at your pace.':'100 өдөр нь100 суралцах алхам; календарийн100 хоногт бүгдийг эзэмшинэ гэсэн амлалт биш. Нэг үндсэн дасгалаа чанартай хийж, давталтаа гүйцээгээд өөрийн хурдаар үргэлжлүүлээрэй.','muted'));
   if(summary.missing)root.append(el('p','Зарим өдрийн бодлого санд хараахан идэвхжээгүй байна. Бэлэн өдрүүдээр эхэлж болно.','learning-note'));
   const match=location.hash.match(/^#plan\/(\d+)$/);if(match){const day=content.plan.days.find(d=>d.day===Number(match[1]));if(day){renderDay(day,root,state);if(keepBookmarkFocus===String(day.day))root.querySelector('[data-course-day-bookmark]')?.focus({preventScroll:true});void typeset([root]).catch(()=>{});}else root.append(el('p','Өдөр олдсонгүй.'));return;}
-  root.prepend(roadmapNavigation(planLang,'course'));
+  root.prepend(roadmapNavigation(planLang,'course',true,hasRoadmap));
   const groups=el('div',undefined,'plan-phases');for(let phase=1;phase<=10;phase++){const days=content.plan.days.filter(d=>d.phase===phase),section=el('section',undefined,'plan-phase');section.append(el('p','ШАТ '+phase,'eyebrow'),el('h3',planLang==='en'?days[0].phaseNameEn||days[0].phaseName:days[0].phaseName));const list=el('div',undefined,'plan-day-list');for(const day of days){const complete=summary.values[day.day-1].complete,a=link((complete?'✓ ':'')+'Өдөр '+day.day+' · '+dayTitle(day),'#plan/'+day.day);a.className='plan-day'+(complete?' completed':'');list.append(a);}section.append(list);groups.append(section);}root.append(renderBookmarkedDays(expandedBookmarks),groups);
  }
  function renderDay(day,parent,state){const status=dayState(day),article=el('article',undefined,'plan-detail'),actions=el('div',undefined,'plan-day-actions');actions.append(link('← Бүх 100 өдөр','#plan'),dayBookmarkButton(day));article.append(actions,el('p','ӨДӨР '+day.day+' · '+(planLang==='en'?day.phaseNameEn||day.phaseName:day.phaseName),'eyebrow'),el('h3',dayTitle(day)),el('p',planLang==='en'?day.goalEn||day.goal:day.goal,'tutorial-lead'),el('p','Тооцоолсон хугацаа: '+day.minutes+' минут · Өөрийн хурдаар үргэлжлүүлж болно.','muted'));
