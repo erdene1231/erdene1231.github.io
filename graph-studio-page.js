@@ -3,7 +3,7 @@ import {graphWorkspaceScope,readGraphDraft,writeGraphDraft,draftRecovery,createG
 import {validateExtendedBlock} from './tutorial-blocks.js?v=167';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=164';
 import {defaultCanvasBoard} from './graph-height.js?v=164';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=177';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=178';
 import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=167';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=151';
 import {shapeElement} from './graph-shapes.js?v=164';
