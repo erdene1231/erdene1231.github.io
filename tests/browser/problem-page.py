@@ -40,7 +40,7 @@ try:
   checks.append('auth interruption keeps route and switches to the current user progress')
   for width,theme in [(375,'light'),(1440,'dark')]:
    page.set_viewport_size({'width':width,'height':950});page.evaluate('(t)=>document.documentElement.dataset.theme=t',theme);assert page.locator('#detail').evaluate('e=>e.scrollWidth<=e.clientWidth');assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');page.locator('#detail').screenshot(path=str(ROOT/f'audit/browser/part04-problem-page-{width}-{theme}.png'))
-  page.locator('#problem-back').click();page.wait_for_url('**#library');assert page.locator('#search').input_value()=='Route';assert page.locator('#sort').input_value()=='number-asc';assert page.locator('#priority-filter').input_value()=='high';assert page.locator('#problems .problem').count()==24
+  page.go_back();page.wait_for_url('**#library');assert page.locator('#search').input_value()=='Route';assert page.locator('#sort').input_value()=='number-asc';assert page.locator('#priority-filter').input_value()=='high';assert page.locator('#problems .problem').count()==24
   page.wait_for_function('(s)=>Math.abs(scrollY-s)<3',arg=origin['scroll']);page.go_forward();page.wait_for_url('**#problem/'+pid);page.wait_for_selector('#problem-status')
   page.reload(wait_until='networkidle');page.wait_for_function("document.querySelector('#detail-title').textContent.includes('Route Problem')");assert page.url.endswith('#problem/'+pid)
   page.go_back();page.wait_for_url('**#library');assert page.locator('#search').input_value()=='Route';assert page.locator('#problems .problem').count()==24

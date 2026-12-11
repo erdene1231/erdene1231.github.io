@@ -30,7 +30,7 @@ try:
   assert page.evaluate('writes.length')==0;assert page.evaluate("calls.filter(c=>c.kind==='upsert').length")==0;assert page.evaluate('JSON.stringify({...localStorage})')==snapshot
   assert page.locator('.hint-meter').count()==0;assert not page.locator('#detail').get_by_text('Hint 3/3',exact=True).count();assert page.locator('#problem-status').input_value()=='solved'
   checks.append('legacy hint history ignored; guest status/notes preserved; staged MN/EN reveal/hide has zero Storage writes and zero upserts')
-  page.locator('#problem-back').click();page.get_by_role('button',name='History High',exact=False).first.click();page.locator('#problem-hints-button').click();assert page.locator('#hint-list .hint').count()==0
+  page.go_back();page.get_by_role('button',name='History High',exact=False).first.click();page.locator('#problem-hints-button').click();assert page.locator('#hint-list .hint').count()==0
   page.locator('#next-hint').click();page.reload(wait_until='networkidle');page.wait_for_selector('#problem-hints-button');page.locator('#problem-hints-button').click();assert page.locator('#hint-list .hint').count()==0
   checks.append('navigation and reload start with no revealed hints; no persisted language/usage preference')
   page.evaluate("authCallback('SIGNED_IN',{user:{id:'00000000-0000-0000-0000-000000000002',email:'test@example.invalid'}})");page.wait_for_function("document.querySelector('#problem-status').value==='trying'&&!document.querySelector('#problem-status').disabled");assert page.locator('#notes').input_value()=='Remote note'
@@ -42,7 +42,7 @@ try:
   modern=page.evaluate("JSON.parse(localStorage.getItem('think-cp:v2:00000000-0000-0000-0000-000000000002'))")
   assert modern['progress']['history-high']=={'status':'trying','notes':'Updated note'}
   checks.append('account switch resets reveal; remote SELECT omits history; explicit notes save whitelists status/notes without hints, preserving stored historical value and legacy blob')
-  page.locator('#problem-back').click()
+  page.go_back()
   with page.expect_download()as download:page.locator('#export').click()
   exported=json.loads(Path(download.value.path()).read_text());assert exported['version']==2;assert exported['progress']['history-high']=={'status':'trying','notes':'Updated note'}
   page.on('dialog',lambda d:d.accept());page.locator('#import').set_input_files({'name':'legacy-progress.json','mimeType':'application/json','buffer':json.dumps({'version':1,'progress':{'history-high':{'status':'solved','notes':'Imported note','hints':2}}}).encode()})

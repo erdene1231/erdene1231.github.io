@@ -35,7 +35,7 @@ try:
   before=page.evaluate("localStorage.getItem('think-cp:v1:guest')")
   page.evaluate("document.querySelector('#next-hint').onclick()")
   assert page.evaluate("localStorage.getItem('think-cp:v1:guest')")==before
-  page.locator('#problem-back').click();report['low_hint_suppression_all_modes_without_progress_mutation']='PASS'
+  page.go_back();report['low_hint_suppression_all_modes_without_progress_mutation']='PASS'
 
   assert page.locator('#problems .priority-low').count()==3
   page.locator('#reset-filters').click();page.locator('#sort').select_option('priority')
@@ -49,7 +49,7 @@ try:
    assert page.locator('#detail-note .rating').count()==1
    label=page.locator('#detail-note .rating').inner_text()
    assert ('Unrated' in label) if problem['ratingKind']=='unrated' else ('≈' in label)==(problem['ratingKind']=='estimated')
-   page.locator('#problem-back').click()
+   page.go_back()
   report['rating_detail_official_estimated_unrated']='PASS'
   page.evaluate('(p)=>window.fixturePool=p',data['problems'])
   page.evaluate('''async()=>{const {openProblemSelection}=await import('/problem-selection-dialog.js?v=41');openProblemSelection({problems:()=>fixturePool,onSelect:()=>{}})}''')

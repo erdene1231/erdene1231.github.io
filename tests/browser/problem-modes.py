@@ -46,7 +46,7 @@ try:
   page.locator('#search').fill('no-matching-fixture');assert page.locator('#problems .problem').count()==0
   assert 'Тохирох бодлого' in page.locator('#problems').inner_text()
   page.locator('#reset-filters').click();assert page.locator('#problems .problem').count()==100
-  page.locator('#problems .open').first.click();assert page.locator('#notes').input_value()=='Keep me';page.locator('#problem-back').click()
+  page.locator('#problems .open').first.click();assert page.locator('#notes').input_value()=='Keep me';page.go_back()
   for theme,mode in [('light','compact'),('dark','minimalist'),('light','comfortable')]:
    if page.evaluate('document.documentElement.dataset.theme')!=theme:page.locator('#theme-toggle').click()
    page.locator('#problem-density').select_option(mode);page.reload(wait_until='networkidle');page.wait_for_selector('#problems .problem')
