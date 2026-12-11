@@ -10,7 +10,7 @@ import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
 import {setupLearning} from './learning.js?v=171';
 import {setupTutorials,typeset} from './tutorials.js?v=175';
-import {setupGroups} from './groups.js?v=185';
+import {setupGroups} from './groups.js?v=186';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch,PROGRESS_SCORE_CAP} from './progress.js?v=180';
 import {getSolvers} from './community.js?v=52';
@@ -27,6 +27,7 @@ const readRouteHash=()=>siteRouteHash(location.hash,location.pathname);
 const STATUS = {new:'Эхлээгүй',trying:'Оролдож байгаа',solved:'Бодсон'};
 let scoreTarget=null,detailScoreSnapshot=null;
 let data, selectedProblem, state={}, dirty={}, user=null, client=null, loading=false, syncing=false, syncAgain=false, epoch=0;
+let progressSyncDone=Promise.resolve();
 let username=null, profileLoading=false, profileSaving=false, solverRequest=0, solverNames=[], solverTotal=0;
 let detailTagsShown=false,hintPanelOpen=false,revealedHintCount=0,problemPage=0,lastFilterKey='',activityPending={},problemAdminAllowed=false,previousProblemHash=readRouteHash();
 const PROBLEMS_PER_COLUMN=100;
@@ -284,7 +285,8 @@ async function switchUser(next) {
 async function sync() {
   if(!user || !client || loading)return;
   if(syncing){syncAgain=true;return;}if(!Object.keys(dirty).length)return;
-  syncing=true;const turn=epoch,uid=user.id, batch={...dirty},activityBatch={...activityPending};notice('Онлайнаар хадгалж байна…');
+  syncing=true;let done;progressSyncDone=new Promise(resolve=>{done=resolve;});
+  const turn=epoch,uid=user.id, batch={...dirty},activityBatch={...activityPending};notice('Онлайнаар хадгалж байна…');
   try {
     const pending=progressRows(uid,batch,activityBatch);
     for(let offset=0;offset<pending.length;offset+=2000){
@@ -294,7 +296,12 @@ async function sync() {
     for(const id of Object.keys(batch)){if(dirty[id]===batch[id])delete dirty[id];if(activityPending[id]===activityBatch[id])delete activityPending[id];}persist();notice(Object.keys(dirty).length?'Өөрчлөлтийг хадгалж байна…':'Онлайн progress хадгалагдлаа.');
     if(problemPageActive() && batch[selectedProblem?.id])void loadSolvers();learningUI?.profileUpdated();
   } catch(error) {if(turn===epoch)notice('Онлайн хадгалалт амжилтгүй. Browser-т хадгалсан; дахин оролдох боломжтой. '+error.message);}
-  finally {syncing=false;updateAccount();if(syncAgain){syncAgain=false;void sync();}}
+  finally {syncing=false;done();updateAccount();if(syncAgain){syncAgain=false;void sync();}}
+}
+async function flushPracticeProgress(){
+  const turn=epoch;
+  if(!syncing&&Object.keys(dirty).length)await sync();
+  while(syncing&&epoch===turn)await progressSyncDone;
 }
 function renderOwnAvatar() {
   const url=avatarPreviewUrl||avatarUrl(client,myProfile);$('own-avatar').hidden=!url;if(url)$('own-avatar').src=url;else $('own-avatar').removeAttribute('src');$('own-avatar-fallback').hidden=!!url;$('own-avatar-fallback').textContent=((myProfile?.full_name||myProfile?.username||'?')[0]||'?').toUpperCase();
@@ -413,7 +420,7 @@ async function init() {
   window.addEventListener('popstate',syncProblemRoute);
   window.addEventListener('hashchange',syncProblemRoute);
   $('account').onclick=()=>{updateAccount();$('auth').showModal();};
-  groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,progress:()=>state,openProblem,onPracticeScore:reflectPracticeScore,openAccount:()=>{$('account').onclick();}});
+  groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,progress:()=>state,openProblem,onPracticeScore:reflectPracticeScore,flushPracticeProgress,openAccount:()=>{$('account').onclick();}});
   problemStatementUI=setupProblemStatement($('problem-statement'),{client:()=>client,user:()=>user,active:id=>selectedProblem?.id===id&&problemPageActive()});
   problemEditorialUI=setupProblemEditorial($('problem-editorial'),{client:()=>client,user:()=>user,active:id=>selectedProblem?.id===id&&problemPageActive()});
   social=setupSocial({client:()=>client,user:()=>user,problems:()=>data.problems,openProblem,viewProfile:id=>{if(learningUI)location.hash='#profile/'+id;else void social?.openProfile(id);},openAccount:()=>{$('account').onclick();},notice});
