@@ -294,3 +294,14 @@ html[data-theme=dark] #problems.minimalist .minimal-status::before{border-color:
 
 #problems.minimalist .catalog-tag-strip {min-width:0;max-width:100%;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;}
 #problems.minimalist .catalog-tag-strip .tag-chip {flex:0 0 auto;max-width:none;white-space:nowrap;}
+
+/* A compact personal score entry next to each status, including narrow lists. */
+.catalog-score {padding:3px 9px;min-height:28px;border-color:var(--line);font-size:11px;font-variant-numeric:tabular-nums;background:var(--paper);white-space:nowrap;}
+.catalog-score[data-score-set="false"] {color:var(--muted);}
+#problems.minimalist .problem-signals {align-items:center;gap:2px;}
+#problems.minimalist .problem-signals .catalog-score {min-height:24px;padding:2px 4px;font-size:10px;}
+.problem-score-row {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;}
+.problem-score-row .catalog-score {min-height:36px;}
+#progress-score-dialog {width:min(380px,calc(100vw - 24px));}
+#progress-score-dialog h2 {margin:0;overflow-wrap:anywhere;}
+#progress-score-editor-problem {overflow-wrap:anywhere;}

@@ -16,15 +16,15 @@ Open a group and choose **Practice sets**. Group admins can create a dated set
 set the maximum for each problem (100 by default). **Shuffle** changes only the
 order of the filtered candidates, not the selected problems.
 
-Members can record only their own points, including group admins.
-**Solved** records the configured maximum. Scores are manual, not CMS imports.
+Members record their own points; a group admin can record for members of that group.
+**Solved** records the configured maximum. The personal catalog keeps the same raw score and maximum (e.g. 250/250), and derives completion from that maximum. Across different sets, a higher completion ratio wins; equal completion keeps the higher raw score. Scores are manual, not CMS imports.
 Standings use the raw sum of available problem scores, share ranks for ties, and
 distinguish missing scores, zero, partial, and full points. The standings are not
 shown to nonmembers of public groups. Full group scores appear automatically in
 that group's reports on the day they were recorded. Personal site solves prefill
 the owner's report draft for the selected day and are shared only when they save.
 
-Apply `supabase/189-group-practice-sets.sql` before publishing the frontend.
+Install migrations 189–193 before publishing the corresponding frontend.
 The migration installs isolated tables and changes no existing group or catalog
 data. Tests: `node --test tests/group-practice.test.mjs tests/report-activity.test.mjs`
 and `python tests/browser/group-practice.py` with Playwright Chromium.

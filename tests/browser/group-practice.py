@@ -26,7 +26,7 @@ fixture = r"""async gid=>{
  const client={from(table){const q={select(){return q},eq(k,v){return q},gte(k,v){return q},lt(k,v){return q},order(){return q},limit(){return {data:[{problem_id:'p18',status:'solved',first_solved_at:new Date().toISOString()}]}}};return q;},async rpc(name,args={}){
   sent.push([name,JSON.parse(JSON.stringify(args))]);
   if(name==='study_list_groups')return {data:{groups:[]}};
-  if(name==='study_group_detail')return {data:{group:{id:gid,name:'Test group',visibility:'public',description:''},is_member:actor!=='outsider',can_manage:actor==='coach',members:[]}};
+  if(name==='study_group_detail')return {data:{group:{id:gid,name:'Test group',visibility:'public',description:''},is_member:actor!=='outsider',can_manage:actor==='coach',members:people.map(m=>({user_id:m.id,username:m.username,role:m.id==='coach'?'admin':'member'}))}};
   if(name==='study_report_data')return {data:people.map(m=>({user_id:m.id,full_name:m.name,has_report:m.id==='pupil',is_member:true,can_edit:m.id===actor,report_date:args.p_dates[0],solved_problems:m.id==='pupil'?'Pinned note':'',topics:'',notes:'',difficulty:''}))};
   if(name==='study_practice_reports'){
    return {data:args.p_dates.includes(todayInMongolia())?[...books.values()].flatMap(b=>b.members.flatMap(m=>b.tasks.filter(t=>m.scores[t.id]===t.max_score).map(t=>({day:todayInMongolia(),user_id:m.id,problem_id:t.id,title:t.title})) )):[]};
@@ -39,7 +39,7 @@ fixture = r"""async gid=>{
    return {data:id};
   }
   if(name==='study_practice_record'){
-   if(args.p_user_id!==actor)return {error:{message:'GROUP_PRACTICE_ACCESS'}};
+   if(args.p_user_id!==actor&&actor!=='coach')return {error:{message:'GROUP_PRACTICE_ACCESS'}};
    const points=books.get(args.p_set_id).members.find(m=>m.id===args.p_user_id).scores;
    if(args.p_score===null)delete points[args.p_problem_id];else points[args.p_problem_id]=args.p_score;
    return {data:null};
@@ -126,7 +126,7 @@ try:
         student=board.get_by_role("row").filter(has_text="Student")
         coach=board.get_by_role("row").filter(has_text="Coach")
         expect(student).to_be_visible()
-        expect(student.locator(".practice-cell-button")).to_have_count(0)
+        expect(student.locator(".practice-cell-button")).to_have_count(15)
         expect(coach.locator(".practice-cell-button")).to_have_count(15)
         page.evaluate("actor='pupil';groupsUI.accountChanged()")
         page.locator("#group-practice-tab").click()
@@ -168,7 +168,7 @@ try:
         board.get_by_role("button", name="Ranking · Daily 15", exact=True).click()
         expect(tasks).to_have_count(0)
         expect(student.locator(".practice-total")).to_have_text("350")
-        expect(student.locator(".practice-cell-button")).to_have_count(0)
+        expect(student.locator(".practice-cell-button")).to_have_count(15)
         page.set_viewport_size({"width": 390, "height": 860})
         assert page.evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth")
         assert board.locator(".practice-score-scroll").evaluate("e=>e.scrollWidth>e.clientWidth")
@@ -199,6 +199,6 @@ try:
         expect(page.locator("#group-practice-tab")).to_be_hidden()
         expect(board).to_be_hidden()
         assert not errors, errors
-        print("PASS: paginated set list; assignment and ranking routes; only logged-in actor can edit own scores from assignment or ranking; 15 columns, shuffle preserves selections, 100/250/partial, day isolation, coach/member/guest views, mobile overflow, daily notes")
+        print("PASS: paginated set list; assignment and ranking routes; members edit their own scores while group admins can also grade members; 15 columns, shuffle preserves selections, 100/250/partial, day isolation, coach/member/guest views, mobile overflow, daily notes")
 finally:
     server.shutdown()
