@@ -17,7 +17,7 @@ try:
         window.actor='00000000-0000-4000-8000-000000000001';
         window.personal=JSON.parse(localStorage.getItem('fixture:score')||'null')||{a:{status:'trying',notes:'Existing note',score:null},b:{status:'solved',notes:'Old solve',score:null,max_score:350}};
         window.scoreWrites=[];
-        window.practiceScores={};const gid='00000000-0000-4000-8000-000000000010',sid='00000000-0000-4000-8000-000000000011';
+        const gid='00000000-0000-4000-8000-000000000010',sid='00000000-0000-4000-8000-000000000011';
         const set={id:sid,title:'Raw scores',practice_date:'2026-12-11',revision:1};
         window.clientFixture={
           auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{user:{id:actor,email:'a@example.invalid'}}}})},
@@ -29,11 +29,11 @@ try:
            }
            if(name==='study_group_detail')return {data:{group:{id:gid,name:'Class',visibility:'private'},is_member:true,can_manage:true,members:[{user_id:actor,role:'admin'}]}};
            if(name==='study_practice_list')return {data:[set]};
-           if(name==='study_practice_read')return {data:{set,tasks:[{id:'a',number:1,title:'Alpine',max_score:250}],members:[{id:actor,name:'Reader',scores:practiceScores}]}};
+           if(name==='study_practice_read')return {data:{set,tasks:[{id:'a',number:1,title:'Alpine',max_score:250}],members:[{id:actor,name:'Reader',scores:personal.a.score==null?{}:{a:personal.a.score},score_maxima:personal.a.max_score?{a:personal.a.max_score}:{}}]}};
            if(name==='study_practice_record'){
              if(args.p_user_id!==actor)throw Error('owner mismatch');
-             practiceScores[args.p_problem_id]=args.p_score;
-             personal[args.p_problem_id]={...personal[args.p_problem_id],score:args.p_score,max_score:250,status:args.p_score===250?'solved':'trying'};
+             const max=Math.max(250,personal.a.max_score||0,args.p_score||0);
+             personal[args.p_problem_id]={...personal[args.p_problem_id],score:args.p_score,max_score:max,status:args.p_score===max?'solved':'trying'};
              localStorage.setItem('fixture:score',JSON.stringify(personal));
              return {data:null,error:null};
            }
@@ -119,7 +119,16 @@ try:
         expect(alpine).to_have_text('250/250')
         assert p.evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth")
         record(alpine,'275.50');expect(alpine).to_have_text('275.5/275.5')
-        p.wait_for_function("personal.a.score===275.5&&personal.a.max_score===275.5")
+        p.evaluate("location.hash='#groups/00000000-0000-4000-8000-000000000010/problemset/00000000-0000-4000-8000-000000000011/ranking'")
+        expect(board.locator('.practice-total').last).to_have_text('275.5')
+        board.get_by_role('button',name='Бодлогууд',exact=True).click()
+        expect(board.get_by_text('275.5 / 275.5',exact=True)).to_be_visible()
+        board.get_by_text('275.5 / 275.5',exact=True).click()
+        p.locator('dialog.practice-dialog[open]').get_by_role('button',name='Оноо арилгах',exact=True).click()
+        expect(board.get_by_text('— / 275.5',exact=True)).to_be_visible()
+        p.evaluate("location.hash='#library'")
+        expect(alpine).to_have_text('—/275.5')
+        p.wait_for_function("personal.a.score===null&&personal.a.max_score===275.5")
         p.locator('a.open[data-problem-id=b]').click()
         detail.fill('400')
         expect(p.locator('#problem-score-limit')).to_have_text('/ 400')

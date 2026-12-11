@@ -42,7 +42,7 @@ test('group database RPCs scope books and scores, protect historical results, an
   `);
   await db.exec(await readFile(new URL('../supabase/189-group-practice-sets.sql',import.meta.url),'utf8'));
   await db.exec(await readFile(new URL('../supabase/190-own-group-practice-scores.sql',import.meta.url),'utf8'));
-  for(const file of ['017-real-progress-dates.sql','191-personal-problem-scores.sql','192-personal-score-maxima.sql','193-group-admin-and-personal-score-sync.sql','196-study-group-readable-links.sql','197-study-practice-personal-completion.sql'])
+  for(const file of ['017-real-progress-dates.sql','191-personal-problem-scores.sql','192-personal-score-maxima.sql','193-group-admin-and-personal-score-sync.sql','196-study-group-readable-links.sql','197-study-practice-personal-completion.sql','198-study-practice-shared-scores.sql'])
     await db.exec(await readFile(new URL('../supabase/'+file,import.meta.url),'utf8'));
   async function personal(task){
    return (await db.query('select status,score::text score,max_score::text max_score,notes,first_solved_at from public.progress where problem_id=$1',[task])).rows[0];
@@ -59,12 +59,12 @@ test('group database RPCs scope books and scores, protect historical results, an
   await as(student);
   await assert.rejects(api('save',[g1,null,'Bad','2026-12-11',JSON.stringify(input),null]),{code:'42501'});
   await assert.rejects(api('record',[g1,sid,'one',other,100]),{code:'42501'});
-  await assert.rejects(api('record',[g1,sid,'one',student,250.01]),{message:'GROUP_PRACTICE_SCORE'});
+  await assert.rejects(api('record',[g1,sid,'one',student,1000000000.01]),{message:'GROUP_PRACTICE_SCORE'});
   await api('record',[g1,sid,'one',student,173.25]);await api('record',[g1,sid,'two',student,0]);
   await assert.rejects(db.query('select * from study_private.practice_scores'),{code:'42501'});
   const read=await api('read',[g1,sid]);assert.deepEqual(read.members.find(m=>m.id===student).scores,{one:173.25,two:0});
   assert.deepEqual(read.members.find(m=>m.id===other).scores,{});
-  assert.deepEqual((await api('read',[g1,sid2])).members.find(m=>m.id===student).scores,{});
+  assert.deepEqual((await api('read',[g1,sid2])).members.find(m=>m.id===student).scores,{one:173.25,two:0});
   await as(outsider);await assert.rejects(api('read',[g1,sid]),{code:'42501'});await assert.rejects(api('reports',[g1,['2026-12-11']]),{code:'42501'});
   await as(null,'anon');await assert.rejects(api('list',[g1,0]),{code:'42501'});
   await as(coach);
@@ -87,7 +87,8 @@ test('group database RPCs scope books and scores, protect historical results, an
   assert.deepEqual(await api('reports',[g1,['2000-01-01']]),[]);
   const revised=await api('read',[g1,sid]);assert.deepEqual(revised.tasks.map(t=>t.id),['two','one']);assert.equal(revised.members.find(m=>m.id===other).scores.one,250);
   await as(student);await api('record',[g1,sid,'two',student,null]);assert.deepEqual((await api('read',[g1,sid])).members.find(m=>m.id===student).scores,{one:173.25});
-  await as(admin);assert.equal((await api('read',[g1,sid])).set.revision,2);
+  await as(admin);const outsiderAdmin=await api('read',[g1,sid]);assert.equal(outsiderAdmin.set.revision,2);
+  assert(outsiderAdmin.members.every(m=>Object.keys(m.scores).length===0));
   await assert.rejects(api('record',[g1,sid,'one',other,20]),{code:'42501'},'only an admin of the specific group can edit for members');
   await as(student);
   await db.query("update public.progress set status='solved' where user_id=$1 and problem_id='one'",[student]);
@@ -96,7 +97,7 @@ test('group database RPCs scope books and scores, protect historical results, an
   assert.deepEqual([mine.my_solved_count,mine.task_count],[2,2]);
   const mineDetail=await api('read',[g1,sid]);
   assert(mineDetail.tasks.every(t=>t.my_catalog_solved));
-  assert.deepEqual(mineDetail.members.find(m=>m.id===student).scores,{one:173.25},'catalog solve leaves group score untouched');
+  assert.deepEqual(mineDetail.members.find(m=>m.id===student).scores,{one:250,two:100},'catalog scores drive ranking');
   await as(coach);
   assert.equal((await api('list',[g1,0])).find(s=>s.id===sid).my_solved_count,0,'cannot infer another member’s catalog completion');
   assert((await api('read',[g1,sid])).tasks.every(t=>!t.my_catalog_solved));
@@ -104,5 +105,19 @@ test('group database RPCs scope books and scores, protect historical results, an
   const groupAndCatalog=(await api('list',[g1,0])).find(s=>s.id===sid);
   assert.equal(groupAndCatalog.my_solved_count,1,'same solve from group and catalog counts once');
   assert.equal((await api('reports',[g1,[date]])).length,1,'catalog-only solves do not fabricate group report entries');
+  assert.deepEqual((await api('read',[g1,sid])).members.find(m=>m.id===student).score_maxima,{});
+  assert.deepEqual((await api('read',[g1,sid])).members.find(m=>m.id===student).scores,{one:250,two:100});
+  await as(coach);
+  await api('record',[g1,sid2,'one',student,275.5]);
+  assert.equal((await api('read',[g1,sid])).members.find(m=>m.id===student).scores.one,275.5);
+  await api('save',[g1,sid2,'Same caps','2026-12-12',JSON.stringify(input),1]);
+  await as(student);
+  assert.equal((await personal('one')).score,'275.50');
+  await api('record',[g1,sid,'one',student,130]);
+  assert.equal((await personal('one')).score,'130.00');
+  assert.equal((await api('read',[g1,sid2])).members.find(m=>m.id===student).scores.one,130);
+  await api('record',[g1,sid2,'one',student,null]);
+  assert.equal((await personal('one')).score,null);
+  assert.equal((await api('read',[g1,sid])).members.find(m=>m.id===student).scores.one,undefined);
  }finally{await db.close();}
 });

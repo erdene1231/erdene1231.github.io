@@ -23,7 +23,9 @@ fixture = r"""async gid=>{
  const catalog=ids.map(i=>({id:'p'+i,number:i,title:i===1?'Problem 1 with a long heading for the standings':'Problem '+i,source:'CSES',ref:'sample'+i,rating:1000+i,ratingKind:'official',tags:[i<=16?'graph':'math']}));
  const books=new Map(),people=[{id:'coach',name:'Coach',username:'coach'},{id:'pupil',name:'Student',username:'student'}];
  const known=new Map(catalog.map(p=>[p.id,p]));window.actor='coach';window.stored=books;window.sent=[];
- const requests=new Map(), newMembers=new Set(); window.copied='';window.catalogSolves=new Map();
+ const requests=new Map(), newMembers=new Set(); window.copied='';window.catalogSolves=new Map();const sharedScores=window.sharedScores=new Map();
+ const scoresFor=id=>sharedScores.get(id)||{};
+ const pointsFor=id=>Object.fromEntries(Object.entries(scoresFor(id)).map(([k,v])=>[k,v.score]));
  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.copied=value;}}});
  const client={from(table){const q={select(){return q},eq(k,v){return q},gte(k,v){return q},lt(k,v){return q},order(){return q},limit(){return {data:[{problem_id:'p18',status:'solved',first_solved_at:new Date().toISOString()}]}}};return q;},async rpc(name,args={}){
   sent.push([name,JSON.parse(JSON.stringify(args))]);
@@ -47,11 +49,12 @@ fixture = r"""async gid=>{
    return {data:args.p_dates.includes(todayInMongolia())?[...books.values()].flatMap(b=>b.members.flatMap(m=>b.tasks.filter(t=>m.scores[t.id]===t.max_score).map(t=>({day:todayInMongolia(),user_id:m.id,problem_id:t.id,title:t.title})) )):[]};
   }
   if(name==='study_practice_list')return {data:[...books.values()].map(x=>{
-   const tasks=x.tasks||[],myPoints=x.members?.find(m=>m.id===actor)?.scores||{};
-   return {...x.set,task_count:tasks.length,my_solved_count:tasks.filter(t=>myPoints[t.id]===t.max_score||catalogSolves.get(actor)?.has(t.id)).length};
+   const tasks=x.tasks||[],myPoints=pointsFor(actor);
+   return {...x.set,task_count:tasks.length,my_solved_count:tasks.filter(t=>myPoints[t.id]>=t.max_score||catalogSolves.get(actor)?.has(t.id)).length};
   }).sort((a,b)=>b.practice_date.localeCompare(a.practice_date)).slice(args.p_offset,args.p_offset+31)};
   if(name==='study_practice_read'){
-   const book=books.get(args.p_set_id);return {data:{...book,tasks:book.tasks.map(t=>({...t,my_catalog_solved:catalogSolves.get(actor)?.has(t.id)||false}))}};
+   const book=books.get(args.p_set_id);return {data:{...book,tasks:book.tasks.map(t=>({...t,my_catalog_solved:catalogSolves.get(actor)?.has(t.id)||false})),
+     members:book.members.map(m=>({...m,scores:pointsFor(m.id),score_maxima:Object.fromEntries(Object.entries(scoresFor(m.id)).map(([k,v])=>[k,v.max]))}))}};
   }
   if(name==='study_practice_save'){
    const id=args.p_set_id??'00000000-0000-4000-8000-'+String(100+books.size).padStart(12,'0'),old=books.get(id);
@@ -61,7 +64,11 @@ fixture = r"""async gid=>{
   if(name==='study_practice_record'){
    if(args.p_user_id!==actor&&actor!=='coach')return {error:{message:'GROUP_PRACTICE_ACCESS'}};
    const points=books.get(args.p_set_id).members.find(m=>m.id===args.p_user_id).scores;
-   if(args.p_score===null)delete points[args.p_problem_id];else points[args.p_problem_id]=args.p_score;
+   const owner=args.p_user_id,k=args.p_problem_id,score=args.p_score,account=scoresFor(owner);
+   if(score===null){delete points[k];delete account[k];}else{
+     points[k]=score;account[k]={score,max:Math.max(books.get(args.p_set_id).tasks.find(t=>t.id===k).max_score,account[k]?.max||0,score)};
+   }
+   sharedScores.set(owner,account);
    return {data:null};
   }
   throw Error(name);
@@ -210,6 +217,7 @@ try:
         editor.get_by_role("textbox", name="Сангийн нэр").fill("Next day")
         editor.locator("input[type=date]").fill("2026-12-12")
         editor.get_by_role("button", name="Бодлогууд сонгох", exact=True).click()
+        picker.locator('[data-filter="query"]').fill("Problem 18")
         available.first.click()
         picker.locator("[data-selection-apply]").click()
         editor.get_by_role("button", name="Хадгалах", exact=True).click()
@@ -249,7 +257,7 @@ try:
         expect(board.locator(".practice-set-list li")).to_have_count(7)
         board.get_by_role("button", name="Шинэ өдрүүд").click()
         expect(board.locator(".practice-set-list li")).to_have_count(30)
-        page.evaluate("()=>{const task=[...stored.values()].find(x=>x.set.title==='Next day').tasks[0];catalogSolves.set(actor,new Set([task.id]));}")
+        page.evaluate("()=>{const task=[...stored.values()].find(x=>x.set.title==='Next day').tasks[0];catalogSolves.set(actor,new Set([task.id]));sharedScores.get(actor)[task.id]={score:250,max:250};}")
         board.locator(".practice-toolbar").get_by_role("button",name="Шинэчлэх",exact=True).click()
         next_row=board.locator(".practice-set-row").filter(has_text="Next day")
         expect(next_row).to_have_attribute("data-complete","true")
@@ -257,16 +265,16 @@ try:
         assert next_row.evaluate("e=>getComputedStyle(e).backgroundColor") != "rgba(0, 0, 0, 0)"
         daily_row=board.locator(".practice-set-row").filter(has_text="Daily 15")
         expect(daily_row.get_by_role("progressbar")).to_have_accessible_name(
-            page.evaluate("()=>{const id=[...catalogSolves.get(actor)][0];return '15 бодлогоос '+(id==='p1'||id==='p2'?2:3)+' бодсон';}"))
+            "15 бодлогоос 2 бодсон")
         permalink=board.get_by_role("link", name="Санг нээх: Next day", exact=True).get_attribute("href")
         assert permalink == base + "/#groups/test-group/problemset/next-day"
         page.get_by_role("link", name="Санг нээх: Next day", exact=True).click()
         expect(page).to_have_url(permalink)
         expect(tasks.locator("li")).to_have_count(1)
-        expect(tasks.locator("li .practice-task-solved")).to_have_text("✓ Бодсон · Үндсэн сан")
-        expect(tasks.locator("li").get_by_role("button")).to_have_text("— / 100")
+        expect(tasks.locator("li .practice-task-solved")).to_have_text("✓ Бодсон")
+        expect(tasks.locator("li").get_by_role("button")).to_have_text("250 / 250")
         board.get_by_role("button",name="Ranking",exact=True).click()
-        expect(student.locator(".practice-total")).to_have_text("0")
+        expect(student.locator(".practice-total")).to_have_text("250")
         board.get_by_role("button",name="Бодлогууд",exact=True).click()
         old_set=page.evaluate("[...stored.values()].find(x=>x.set.title==='Next day').set.id")
         page.goto(base + "/#groups/" + GID + "/sets/" + old_set)
