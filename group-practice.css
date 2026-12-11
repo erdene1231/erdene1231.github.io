@@ -79,3 +79,10 @@
 #group-public-join:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-block:8px;}
 #group-join-queue .group-actions {flex-wrap:wrap;}
 .practice-set-open {justify-self:start;text-decoration:underline;text-underline-offset:3px;}
+
+/* Compact group header actions preserve a touch-sized hit area. */
+.group-header-actions {gap:6px;flex-wrap:wrap;}
+.group-header-actions > .group-header-icon {inline-size:44px;block-size:44px;padding:0;}
+.group-header-actions > .group-header-icon:not([hidden]) {display:inline-grid;place-items:center;}
+.group-header-icon svg {inline-size:20px;block-size:20px;pointer-events:none;}
+.group-header-icon:focus-visible {outline:2px solid currentColor;outline-offset:2px;}
