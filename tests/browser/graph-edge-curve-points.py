@@ -27,7 +27,11 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 
 def run(browser, base, board):
+    mac=os.getenv('GRAPH_TEST_MAC')=='1'
+    primary,secondary=('Alt','Meta') if mac else ('Control','Alt')
     page=browser.new_page(viewport={'width':1360,'height':950})
+    if mac:
+        page.add_init_script("Object.defineProperty(Navigator.prototype,'platform',{get:()=> 'MacIntel'}); Object.defineProperty(Navigator.prototype,'userAgentData',{get:()=>({platform:'macOS'})});")
     errors=[]
     page.on('pageerror',lambda err:errors.append(str(err)))
     page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
@@ -62,14 +66,14 @@ def run(browser, base, board):
         target=work.locator('[data-edge-add-point]')
         target.click()
         page.mouse.click(*sample(i,[fraction])[0])
-    def drag(i,part,delta,alt=False):
+    def drag(i,part,delta,alt=False,paired=False):
         x,y=pointer_point(i,part)
         page.mouse.move(x,y)
-        if alt:page.keyboard.down('Alt')
+        if alt or paired:page.keyboard.down(secondary if alt else primary)
         page.mouse.down()
         page.mouse.move(x+delta[0],y+delta[1],steps=7)
         page.mouse.up()
-        if alt:page.keyboard.up('Alt')
+        if alt or paired:page.keyboard.up(secondary if alt else primary)
     def vector(center,tip):
         return (tip[0]-center[0],tip[1]-center[1])
     def diff(v,w):
@@ -91,7 +95,7 @@ def run(browser, base, board):
         for a,b in zip(before,after):near(a,b,.7)
         near(pointer_point(0,'anchor'),hit,1.8)
         if index:
-            canvas.press('Control+z')
+            canvas.press(primary+'+z')
             assert not any('curve' in style for style in data().get('edgeStyles',[]))
             for a,b in zip(before,sample(index,marks)):near(a,b)
     assert data()['edges']==DOC['edges'] and data()['nodes']==DOC['nodes']
@@ -101,7 +105,7 @@ def run(browser, base, board):
     # and edge styling stay put. Restoring handles participates in history.
     anchor=canvas.locator('[data-edge-anchor="0"][data-edge-part="anchor"]')
     before=data()['edgeStyles'][0]['curve']
-    anchor.click(modifiers=['Alt'])
+    anchor.click(modifiers=[secondary])
     corner=data()['edgeStyles'][0]['curve']
     def position(p):
         return (p['t'],p['x'],p['y'])
@@ -112,8 +116,8 @@ def run(browser, base, board):
     expect(canvas.locator('[data-edge-part="in"],[data-edge-part="out"]')).to_have_count(2)
     restored=data()['edgeStyles'][0]['curve']
     assert position(restored['points'][0])==position(corner['points'][0])
-    canvas.press('Control+z');assert data()['edgeStyles'][0]['curve']==corner
-    canvas.press('Control+Shift+z');assert data()['edgeStyles'][0]['curve']==restored
+    canvas.press(primary+'+z');assert data()['edgeStyles'][0]['curve']==corner
+    canvas.press(primary+'+Shift+z');assert data()['edgeStyles'][0]['curve']==restored
     pick(0);anchor.click()
     # Break symmetry with Alt; the next ordinary drag must preserve *that*
     # arbitrary angle and the existing opposite length, not snap back to 180°.
@@ -127,6 +131,14 @@ def run(browser, base, board):
     assert abs(diff(a1,a2))>.08
     assert abs(math.remainder(diff(a1,b1)-diff(a2,b2),2*math.pi))<.01
     assert abs(math.hypot(*b2)-math.hypot(*b1))<.2
+    current_curve=data()['edgeStyles'][0]['curve']
+    length=math.hypot(*b2)
+    drag(0,'out',tuple(14*x/length for x in b2),paired=True)
+    a3,b3=handles()
+    for next_,prev in [(a3,a2),(b3,b2)]:assert abs(math.hypot(*next_)-math.hypot(*prev)-14)<1.5
+    canvas.press(primary+'+z')
+    assert data()['edgeStyles'][0]['curve']==current_curve
+    pick(0);anchor.click()
     # Moving an anchor moves both handles as vectors, in zoomed artboard/screen coordinates.
     old=pointer_point(0,'anchor')
     drag(0,'anchor',(11,16))
@@ -163,9 +175,9 @@ def run(browser, base, board):
     page.mouse.click(*pointer_point(1,'anchor'))
     work.locator('[data-edge-remove-point]').click()
     assert len(data()['edgeStyles'][0]['curve']['points'])==1
-    canvas.press('Control+z')
+    canvas.press(primary+'+z')
     assert data()['edgeStyles'][0]==saved['edgeStyles'][0]
-    canvas.press('Control+Shift+z')
+    canvas.press(primary+'+Shift+z')
     assert len(data()['edgeStyles'][0]['curve']['points'])==1
     pick(0)
     page.mouse.click(*pointer_point(0,'anchor'))

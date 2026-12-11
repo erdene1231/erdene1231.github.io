@@ -27,6 +27,8 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
 
 def main():
+    mac=os.getenv('GRAPH_TEST_MAC')=='1'
+    primary,secondary=('Alt','Meta') if mac else ('Control','Alt')
     server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=ROOT))
     threading.Thread(target=server.serve_forever,daemon=True).start()
     base='http://127.0.0.1:'+str(server.server_port)
@@ -34,9 +36,12 @@ def main():
         with sync_playwright() as pw:
             browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),args=['--no-sandbox','--disable-gpu','--disable-dev-shm-usage'])
             page=browser.new_page(viewport={'width':1380,'height':950})
+            page.set_default_timeout(6000)
             page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
             page.add_init_script("if(!localStorage.getItem('erdene.graph-studio.v2'))localStorage.setItem('erdene.graph-studio.v2',"+json.dumps(json.dumps(DOC))+");")
             errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+            if mac:
+                page.add_init_script("Object.defineProperty(Navigator.prototype,'platform',{get:()=> 'MacIntel'}); Object.defineProperty(Navigator.prototype,'userAgentData',{get:()=>({platform:'macOS'})});")
             page.goto(base+'/graph-studio.html')
             work=page.locator('.gs-workspace');canvas=work.locator('.gs-canvas')
             expect(canvas.locator('[data-shape]')).to_have_count(5)
@@ -63,19 +68,19 @@ def main():
                 page.mouse.up()
             def near(a,b,limit=.15):assert abs(a-b)<=limit,(a,b)
             canvas.scroll_into_view_if_needed()
-            btn('Графыг бүхэлд нь багтаах').click()
+            btn('Самбарыг бүхэлд нь багтаах').click()
             # Ordinary rectangle retains native edit grips; Ctrl enters free.
             page.mouse.click(*loc(24,18))
             expect(canvas.locator('[data-object-resize-handle]')).to_have_count(0)
             expect(canvas.locator('circle[data-shape-handle]')).to_have_count(4)
-            with_click(loc(24,18),['Control'])
+            with_click(loc(24,18),[primary])
             expect(canvas.locator('[data-object-resize-handle]')).to_have_count(8)
             grip('e',7,6)
             rect=read()['shapes'][0]
             near(rect['w'],DOC['shapes'][0]['w']+7);near(rect['h'],DOC['shapes'][0]['h'])
             assert {k:v for k,v in rect.items() if k!='w'}=={k:v for k,v in DOC['shapes'][0].items() if k!='w'}
             btn('Буцаах').click();assert read()==DOC
-            with_click(loc(24,18),['Control','Alt'])
+            with_click(loc(24,18),[primary,secondary])
             expect(canvas.locator('[data-object-resize-handle]')).to_have_count(4)
             grip('se',5,6)
             rect=read()['shapes'][0]
@@ -83,7 +88,7 @@ def main():
             assert rect['w']>18 and rect['h']>10
             btn('Буцаах').click();assert read()==DOC
             # Free closed and proportional open Path without changing px styling.
-            with_click(loc(56,20),['Control'])
+            with_click(loc(56,20),[primary])
             expect(canvas.locator('[data-object-resize-handle]')).to_have_count(8)
             grip('e',5,7)
             path=read()['shapes'][1];old=DOC['shapes'][1]
@@ -94,7 +99,7 @@ def main():
             for k in ('y','oy','iy'):near(path['points'][0][k],old['points'][0][k])
             assert path['points'][0]['linked'] and path['points'][0]['handleAngle']!=old['points'][0]['handleAngle']
             btn('Буцаах').click();assert read()==DOC
-            with_click(point_on_path(2),['Control','Alt'])
+            with_click(point_on_path(2),[primary,secondary])
             expect(canvas.locator('[data-object-resize-handle]')).to_have_count(4)
             grip('se',6,7)
             curve=read()['shapes'][2];old=DOC['shapes'][2];n=curve['points'][1];p=old['points'][1]
@@ -103,26 +108,26 @@ def main():
             near(n['y'],29+(p['y']-29)*scale);near(n['iy'],29+(p['iy']-29)*scale);near(n['oy'],29+(p['oy']-29)*scale)
             assert curve['closed'] is False and curve['width']==old['width'] and n['handleAngle']==p['handleAngle']
             btn('Буцаах').click();assert read()==DOC
-            # Mixed group including a table and text anchor stays one edit.
-            with_click(loc(24,30),['Control'])
+            # Activating resize from a node scopes it to the graph topology.
+            with_click(loc(24,30),[primary])
             expect(canvas.locator('[data-object-resize-handle]')).to_have_count(8)
             grip('se',8,5)
             out=read();assert out['nodes'][1]['size']==43 and out['nodes'][0]['radius']==10 and out['nodes'][0]['x']>24
-            assert out['shapes'][4]['size']==22 and out['shapes'][4]['x']>53
+            assert out['shapes'][4]==DOC['shapes'][4]
             assert out['shapes'][3]['rows']==DOC['shapes'][3]['rows'] and out['shapes'][3]['merges']==DOC['shapes'][3]['merges']
             assert out['edgeStyles']==DOC['edgeStyles'] and out['connectors']==DOC['connectors']
             btn('Буцаах').click();assert read()==DOC
-            with_click(loc(24,18),['Control'])
+            with_click(loc(24,18),[primary])
             grip('se',3,7,cancel=True)
             assert read()==DOC
             expect(btn('Буцаах')).to_be_disabled()
             # Group modifier remains additive while Multi is on.
             btn('Олон сонгох').click()
             expect(work.locator('[data-selection-key="s0"]')).to_be_checked()
-            with_click(loc(56,20),['Control'])
+            with_click(loc(56,20),[primary])
             expect(work.locator('[data-selection-key="s0"]')).to_be_checked()
             expect(work.locator('[data-selection-key="s1"]')).to_be_checked()
-            with_click(loc(56,20),['Control'])
+            with_click(loc(56,20),[primary])
             expect(work.locator('[data-selection-key="s1"]')).not_to_be_checked()
             # The same mode is reachable with normal taps/pointers.
             btn('Олон сонгох').click()
@@ -131,7 +136,7 @@ def main():
             expect(canvas.locator('[data-object-resize-handle]')).to_have_count(4)
             assert not errors,errors
             browser.close()
-            print('PASS: original selection handles, Ctrl sides/corners, Ctrl+Alt ratio, open/closed tall linked Path, mixed topology, Undo/cancel, Multi and accessible resize picker')
+            print('PASS: original selection handles, Ctrl sides/corners, Ctrl+Alt ratio, open/closed tall linked Path, graph-layer topology, Undo/cancel, Multi and accessible resize picker')
     finally:
         server.shutdown();server.server_close()
 if __name__=='__main__':main()

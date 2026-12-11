@@ -1,8 +1,9 @@
+import {primaryPointer,secondaryPointer} from './graph-studio-keys.js?v=2';
 import {MAX_EDGE_ANCHORS,insertEdgeAnchor,removeEdgeAnchor,hasEdgeHandles,toggleEdgeHandles,dragEdgeAnchor} from './graph-edge-curves.js?v=164';
 
 const addName='Ирмэгт цэг нэмэх',removeName='Ирмэгийн цэгийг хасах';
 const help='Шинэ цэг тавих газраа ирмэг дээр дарна уу. Гар ашиглах бол Enter дарж дунд нь нэмнэ.';
-const hint='Ирмэг дээр давхар дарж цэг нэмнэ. Бариулыг чирэхэд хоёр бариул хамт эргэнэ. Alt: нэг бариул. Ctrl/⌘: хоёрын уртыг ижил хэмжээгээр өөрчилнө.';
+const hint='Ирмэг дээр давхар дарж цэг нэмнэ. Бариулыг чирэхэд хоёр бариул хамт эргэнэ. Alt / ⌘: нэг бариул. Ctrl/⌥: хоёрын уртыг ижил хэмжээгээр өөрчилнө.';
 
 // This controller has no independent history or copy of the document. Every
 // completed gesture participates in the host editor's normal undo/save cycle.
@@ -48,7 +49,7 @@ export function createEdgeCurveTools({svg,tag,button,style,finishForce,snapshot,
    remove.disabled=!point;
    const handles=button(point&&hasEdgeHandles(point)?'Бариул арилгах':'Бариул нэмэх',changeHandles);
    handles.disabled=!point;handles.dataset.edgeHandles='';
-   handles.title='Alt + товшилт: тулгуур цэгийн бариулыг нэмэх эсвэл арилгах.';
+   handles.title='Alt / ⌘ + товшилт: тулгуур цэгийн бариулыг нэмэх эсвэл арилгах.';
    row.append(add,remove,handles);parent.append(row,tag('small','gs-muted',hint));
  }
  function insert(q,nearOnly=false){
@@ -94,9 +95,9 @@ export function createEdgeCurveTools({svg,tag,button,style,finishForce,snapshot,
    d.last=p;d.moved=true;
  }
  function end(d,e,p){
-   if(e.type==='pointerup'&&p)update(d,p,e.altKey,e.ctrlKey||e.metaKey);
+   if(e.type==='pointerup'&&p)update(d,p,secondaryPointer(e),primaryPointer(e));
    if(!d.moved){
-     if(e.type==='pointerup'&&d.part==='anchor'&&d.alt&&e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey)changeHandles();
+     if(e.type==='pointerup'&&d.part==='anchor'&&d.alt&&secondaryPointer(e)&&!primaryPointer(e)&&!e.shiftKey)changeHandles();
      return;
    }
    if(e.type==='pointerup'){remember(null,d.previous);inspect();commit();}

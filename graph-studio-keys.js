@@ -1,5 +1,14 @@
 // The same editor is used on the full page and in the tutorial dialog.
 export const primaryModifier=event=>Boolean(event.ctrlKey||event.metaKey);
+export const isMacStudio=(platform=globalThis.navigator?.userAgentData?.platform||globalThis.navigator?.platform||'')=>/^Mac/i.test(platform);
+// Keep native Command keyboard aliases, but Option is the Mac equivalent of
+// Windows Control inside the studio. An extra modifier is not an alias.
+export function studioCommand(event,mac=isMacStudio()){
+ return event.altKey?mac&&!primaryModifier(event):primaryModifier(event);
+}
+export const primaryPointer=(event,mac=isMacStudio())=>mac?Boolean(event.altKey):primaryModifier(event);
+export const secondaryPointer=(event,mac=isMacStudio())=>Boolean(mac?event.metaKey:event.altKey);
+export const studioAria=(keys)=>isMacStudio()?'Alt+'+keys+' Meta+'+keys:'Control+'+keys+' Meta+'+keys;
 export const optionOnly=event=>Boolean(event.altKey&&!primaryModifier(event));
 
 export function physicalKey(event,code,key){
@@ -25,11 +34,11 @@ export function panelKeyStep(event){
  return 0;
 }
 
-export function canvasHistoryDirection(event){
- if(event.defaultPrevented||event.isComposing||event.altKey||!primaryModifier(event)||typingTarget(event.target))return null;
+export function canvasHistoryDirection(event,mac=isMacStudio()){
+ if(event.defaultPrevented||event.isComposing||!studioCommand(event,mac)||typingTarget(event.target))return null;
  if(physicalKey(event,'KeyZ','z'))return event.shiftKey?'redo':'undo';
  // Ctrl+Y is also the Windows convention for redo. Avoid taking Cmd+Y
  // from the host browser, where it may open the History page.
- if(event.ctrlKey&&!event.metaKey&&!event.shiftKey&&physicalKey(event,'KeyY','y'))return 'redo';
+ if((event.ctrlKey||event.altKey&&mac)&&!event.metaKey&&!event.shiftKey&&physicalKey(event,'KeyY','y'))return 'redo';
  return null;
 }

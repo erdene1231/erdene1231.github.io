@@ -1,3 +1,4 @@
+import {studioAria} from './graph-studio-keys.js?v=2';
 import {edgeModes} from './graph-edge-routes.js?v=164';
 
 // Creation defaults are workspace-local controls, not part of the saved graph.
@@ -32,7 +33,7 @@ export function mountToolOptions(parent,{tag,button,modes,penControls,selectAll,
   };
   const selection=group('select'),all=button('Бүгдийг сонгох',selectAll);all.dataset.contextSelectAll='';
   all.setAttribute('aria-label','Давхаргын объектыг сонгох');
-  all.setAttribute('aria-keyshortcuts','Control+A Meta+A');all.title='Давхаргын бүх объектыг сонгох (Ctrl+A / ⌘A)';
+  all.setAttribute('aria-keyshortcuts',studioAria('A'));all.title='Давхаргын бүх объектыг сонгох (Ctrl+A / ⌥A)';
   const clear=button('Сонголт цуцлах',clearSelection);clear.dataset.contextClear='';selection.append(all,clear);
 
   const node=group('node');

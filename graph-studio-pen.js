@@ -99,7 +99,7 @@ export function pathInspector(host,shape,{tag,button,read,change,heightUnits=100
   const smooth=button('Муруй цэг',()=>updatePoint((p,s)=>smoothPoint(p,...pathTangentDelta(s,index))));
   const corner=button('Бариул арилгах',()=>updatePoint(cornerPoint));
   let hadHandles;
-  smooth.title=corner.title='Alt + товшилт: тулгуур цэгийн бариулыг нэмэх эсвэл арилгах.';
+  smooth.title=corner.title='Alt / ⌘ + товшилт: тулгуур цэгийн бариулыг нэмэх эсвэл арилгах.';
   const linkedLabel=tag('label','gs-switch'),linked=tag('input');linked.type='checkbox';
   const setAngle=value=>updatePoint((p,s)=>linkPathPoint(p,true,...pathTangentDelta(s,index),{angle:value,aspect:pathAspect()}));
   const readableAngle=()=>String(Math.round((read().points[index].handleAngle??180)*100)/100);
@@ -118,7 +118,7 @@ export function pathInspector(host,shape,{tag,button,read,change,heightUnits=100
     const value=angleBetweenPathHandles(read().points[index],pathAspect());if(value!==null)setAngle(value);
   });
   angleActions.append(preset,capture);angleGroup.append(angleActions);wrap.append(angleGroup);
-  wrap.append(tag('small','gs-muted','Ердийн чирэлт бариулуудын өнцгийг хадгална. Alt-тай чирэхэд зөвхөн барьсан бариул хөдөлнө.'));
+  wrap.append(tag('small','gs-muted','Ердийн чирэлт бариулуудын өнцгийг хадгална. Alt / ⌘-тай чирэхэд зөвхөн барьсан бариул хөдөлнө.'));
   const c=tag('label','gs-switch'),check=tag('input');check.type='checkbox';check.onchange=()=>{change('closed',check.checked);sync();};
   c.append(check,tag('span','','Битүү зам'));wrap.append(c);
   actions.append(place,split,remove,smooth,corner);wrap.append(actions);host.append(wrap);
