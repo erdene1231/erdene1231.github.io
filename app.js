@@ -10,7 +10,7 @@ import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
 import {setupLearning} from './learning.js?v=171';
 import {setupTutorials,typeset} from './tutorials.js?v=175';
-import {setupGroups} from './groups.js?v=183';
+import {setupGroups} from './groups.js?v=184';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch,PROGRESS_SCORE_CAP} from './progress.js?v=180';
 import {getSolvers} from './community.js?v=52';
@@ -262,7 +262,7 @@ function renderDetail() {
 }
 async function switchUser(next) {
   if(user?.id===next?.id)return;
-  scoreTarget=null;$('progress-score-dialog').close();
+  scoreTarget=null;$('progress-score-dialog').close();notice('');
   const turn=++epoch;user=next;adminProfileUI?.accountChanged();username=null;myProfile=null;if(avatarPreviewUrl){URL.revokeObjectURL(avatarPreviewUrl);avatarPreviewUrl=null;}for(const id of ['full-name','first-name','last-name','school','avatar-file'])$(id).value='';$('legacy-name-note').textContent='';$('remove-avatar').checked=false;renderOwnAvatar();profileLoading=false;profileSaving=false;$('username').value='';$('profile-feedback').textContent='';loading=!!user;resetHintView();problemStatementUI?.clear();problemEditorialUI?.clear();readLocal();void learningProgressStore?.accountChanged();render();updateAccount();if(selectedProblem){$('notes').value=entry(selectedProblem.id).notes;renderDetail();void loadSolvers();}
   if(user) {
     void loadProfile();
@@ -276,7 +276,7 @@ async function switchUser(next) {
         for(const row of rows)if(validProgressId(row.problem_id))remote[row.problem_id]=cleanProgress(row);
         if(rows.length<pageSize)break;
       }
-      state={...remote,...dirty};persist();notice('Account-ын progress ачаалагдлаа.');
+      state={...remote,...dirty};persist();
     } catch(error) {if(turn===epoch)notice('Онлайн progress ачаалагдсангүй. Энэ төхөөрөмжийн хуулбарыг ашиглаж байна: '+error.message);}
     finally {if(turn===epoch){loading=false;render();if(selectedProblem){$('notes').value=entry(selectedProblem.id).notes;renderDetail();}void sync();}}
   } else {notice('Зочин горим. Progress энэ browser-т хадгалагдана.');}

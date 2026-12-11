@@ -19,7 +19,7 @@ const groupHeaderIcons=GROUP_HEADER_ACTIONS.map(([id,mn,_en,path,hidden]) =>
  `<button id="${id}" class="group-header-icon" type="button" aria-label="${mn}" title="${mn}" data-site-no-translate${hidden?' hidden':''}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></button>`).join('');
 
 const MARKUP = `
-<div class="section-head"><div><p class="eyebrow">ХАМТДАА СУРЪЯ</p><h2>Групп ба өдрийн тэмдэглэл</h2></div><button id="group-create" class="primary" type="button" hidden>+ Групп үүсгэх</button></div>
+<div id="group-list-heading" class="section-head"><div><p class="eyebrow">ХАМТДАА СУРЪЯ</p><h2>Групп ба өдрийн тэмдэглэл</h2></div><button id="group-create" class="primary" type="button" hidden>+ Групп үүсгэх</button></div>
 <p id="group-message" class="muted" role="status" aria-live="polite"></p>
 <button id="group-login" type="button" hidden>Account-аар нэвтрэх</button>
 <div id="group-list-view" hidden><div class="group-toolbar"><label>Харуулах<select id="group-filter"><option value="all">Хандах боломжтой бүх групп</option><option value="mine">Миний группүүд</option></select></label><button id="group-reload" type="button">Шинэчлэх</button></div><div id="group-list" class="group-grid"></div></div>
@@ -30,8 +30,7 @@ const MARKUP = `
  <button id="group-join-send" class="primary" type="button" hidden></button>
 </div>
 <div id="group-detail-view" hidden>
- <a href="#groups">← Группүүд</a>
- <div class="section-head"><div><span id="group-privacy" class="badge"></span><h3 id="group-title"></h3></div><div class="group-actions group-header-actions">${groupHeaderIcons}</div></div>
+ <div class="section-head group-detail-heading"><h2 id="group-title" data-site-no-translate></h2><div class="group-actions group-header-actions"><a id="group-back" class="group-header-icon group-back-link" href="#groups" aria-label="Группүүд" title="Группүүд" data-site-no-translate><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg></a>${groupHeaderIcons}</div></div>
  <div id="group-public-join" hidden data-site-no-translate><button id="group-public-join-send" class="primary" type="button"></button><span id="group-public-join-status" role="status"></span></div>
  <p id="group-description" class="group-text"></p><p id="group-access-note" class="muted"></p>
  <div class="group-practice-tabs" aria-label="Группийн хэсгүүд">
@@ -107,6 +106,8 @@ export function setupGroups(ctx) {
     const groupAdmin = () => detail?.members.some(m => m.user_id === ctx.user()?.id && m.role === 'admin');
     function joinText() {
         const t = siteText;
+        $('group-back').title=t('Группүүд','Groups');
+        $('group-back').setAttribute('aria-label',$('group-back').title);
         for(const [id,mn,en] of GROUP_HEADER_ACTIONS){
             const label=t(mn,en);$(id).title=label;$(id).setAttribute('aria-label',label);
         }
@@ -202,7 +203,7 @@ export function setupGroups(ctx) {
             const result = await rpc(ctx.client(), 'study_list_groups');
             if (!current(token) || request !== listToken) return;
             groups = result.groups || []; renderList();
-            if (!currentId) $('group-message').textContent = 'Өдрийн ажлаа тэмдэглэж, хамтдаа ахиц гаргая.';
+            if (location.hash==='#groups') $('group-message').textContent = 'Өдрийн ажлаа тэмдэглэж, хамтдаа ахиц гаргая.';
         } catch (error) {if (current(token) && request === listToken) $('group-message').textContent = errorText(error);}
     }
     function renderMembers() {
@@ -259,7 +260,6 @@ export function setupGroups(ctx) {
             detail = result;joinText();
             $('group-title').textContent = detail.group.name;
             $('group-description').textContent = detail.group.description;
-            $('group-privacy').textContent = detail.group.visibility === 'private' ? 'Private group' : 'Public group';
             $('group-access-note').textContent = detail.group.visibility === 'private' ? 'Тэмдэглэлүүд зөвхөн группын гишүүд болон сайтын админд харагдана.' : 'Энэ группын тэмдэглэлийг нэвтэрсэн хүн бүр уншиж болно.';
             $('group-settings').hidden = !detail.can_manage; $('group-join-open').hidden=!groupAdmin();
             $('group-own-report').hidden = !detail.is_member; $('group-own-report').disabled = true;
@@ -518,6 +518,7 @@ export function setupGroups(ctx) {
     function route() {
         if (!/^#groups(?:\/|$)/.test(location.hash)) {detailToken++;dayToken++;closeDialogs();practice.reset();showingPractice=false;return;}
         const target=readGroupRoute(location.hash);
+        $('group-list-heading').hidden=Boolean(target);
         if(target?.setId){
             const canonical=groupHash(target.groupId,target.view,target.setId);
             if(canonical!==location.hash)history.replaceState(history.state,'',canonical);
@@ -642,12 +643,13 @@ export function setupGroups(ctx) {
     const api = {
         accountChanged() {
             const id = ctx.user()?.id || null;
+            $('group-list-heading').hidden=Boolean(readGroupRoute(location.hash));
             $('group-create').hidden = !online(); $('group-login').hidden = online();
             if (id === accountId) return;
             accountId = id; todayRequest++; todayBusy=false; version++; detailToken++; dayToken++; listToken++;
             closeDialogs();practice.reset();showingPractice=false; clearDownload(); resetExportStudents(); detail = null; rows = []; groups = []; currentId = null; editing = null; teacherEditing = null; loadedDay = null; selectedDates.clear();
             for (const form of root.querySelectorAll('form')) form.reset();
-            for (const id of ['group-title','group-description','group-access-note','group-report-person','group-report-date','group-day-summary','group-privacy','group-teacher-person','group-teacher-date']) $(id).textContent = '';
+            for (const id of ['group-title','group-description','group-access-note','group-report-person','group-report-date','group-day-summary','group-teacher-person','group-teacher-date']) $(id).textContent = '';
             $('group-list').replaceChildren(); $('group-members-list').replaceChildren(); $('group-reports').replaceChildren();
             $('group-list-view').hidden = true; $('group-detail-view').hidden = true; $('group-join-view').hidden=true; joinState='';
             $('group-message').textContent = online() ? 'Группүүд ачаалж байна…' : 'Групп болон өдрийн тэмдэглэлээ харахын тулд нэвтэрнэ үү.';

@@ -58,6 +58,10 @@ try:
         p.goto(base+'/#library',wait_until='domcontentloaded')
         alpine=p.locator('.catalog-score[data-problem-id=a]');backpack=p.locator('.catalog-score[data-problem-id=b]')
         expect(alpine).to_have_text('—/100');expect(backpack).to_have_text('350/350')
+        expect(p.locator('#notice')).to_have_text('')
+        expect(p.locator('#library > .section-head')).to_have_count(0)
+        expect(p.locator('#catalog-filter-panel')).to_be_visible()
+        assert p.locator('#notice').evaluate('e=>e.getBoundingClientRect().height') == 0
         score=p.locator('#progress-score-input');dialog=p.locator('#progress-score-dialog')
         def record(locator,value):
             locator.click();expect(dialog).to_be_visible();score.fill(value);p.locator('#progress-score-editor-save').click();expect(dialog).not_to_be_visible()
