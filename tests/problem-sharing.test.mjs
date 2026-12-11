@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
-import {bindProblemLink,problemHash,problemSharePath} from '../problem-links.js';
+import {bindProblemLink,problemHash,problemSharePath,siteRouteHash,problemIdInPath} from '../problem-links.js';
 import {previewIds} from '../problem-preview-ids.js';
 import {previewHtml,publicPreviewRows} from '../tools/build-problem-previews.mjs';
 
@@ -43,4 +43,13 @@ test('plain clicks use the app route, Alt-click opens a tab, other gestures are 
   assert.deepEqual(seen,[p]);
   assert.deepEqual(opened,[['/problem/task-914/','_blank','noopener']]);
  }finally{globalThis.window=old;}
+});
+
+test('legacy fragments and clean share URLs resolve the same problem, without taking over other routes',()=>{
+ assert.equal(siteRouteHash('#problem/task-914','/'),'#problem/task-914');
+ assert.equal(siteRouteHash('','/problem/task-914/'),'#problem/task-914');
+ assert.equal(siteRouteHash('','/problem/task-914'),'#problem/task-914');
+ assert.equal(siteRouteHash('#library','/problem/task-914/'),'#library');
+ assert.equal(siteRouteHash('','/'),'');
+ assert.equal(problemIdInPath('/problem/task-914/another'),null);
 });

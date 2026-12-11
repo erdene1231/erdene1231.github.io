@@ -1,6 +1,15 @@
 import {previewIds} from './problem-preview-ids.js?v=1';
 
 export function problemHash(id){return '#problem/'+encodeURIComponent(id);}
+export function problemIdInPath(pathname){
+ const match=/^\/problem\/([a-z0-9][a-z0-9_-]{0,99})\/?$/i.exec(pathname);
+ return match?.[1]||null;
+}
+export function siteRouteHash(hash,pathname){
+ if(hash)return hash;
+ const id=problemIdInPath(pathname);
+ return id?problemHash(id):'';
+}
 export function problemSharePath(id){
  return previewIds.has(id)?'/problem/'+encodeURIComponent(id)+'/':'/'+problemHash(id);
 }
