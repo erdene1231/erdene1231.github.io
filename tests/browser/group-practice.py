@@ -31,7 +31,7 @@ fixture = r"""async gid=>{
   if(name==='study_practice_reports'){
    return {data:args.p_dates.includes(todayInMongolia())?[...books.values()].flatMap(b=>b.members.flatMap(m=>b.tasks.filter(t=>m.scores[t.id]===t.max_score).map(t=>({day:todayInMongolia(),user_id:m.id,problem_id:t.id,title:t.title})) )):[]};
   }
-  if(name==='study_practice_list')return {data:[...books.values()].map(x=>x.set).sort((a,b)=>b.practice_date.localeCompare(a.practice_date))};
+  if(name==='study_practice_list')return {data:[...books.values()].map(x=>x.set).sort((a,b)=>b.practice_date.localeCompare(a.practice_date)).slice(args.p_offset,args.p_offset+31)};
   if(name==='study_practice_read')return {data:books.get(args.p_set_id)};
   if(name==='study_practice_save'){
    const id=args.p_set_id??'set-'+(books.size+1),old=books.get(id);
@@ -39,6 +39,7 @@ fixture = r"""async gid=>{
    return {data:id};
   }
   if(name==='study_practice_record'){
+   if(args.p_user_id!==actor)return {error:{message:'GROUP_PRACTICE_ACCESS'}};
    const points=books.get(args.p_set_id).members.find(m=>m.id===args.p_user_id).scores;
    if(args.p_score===null)delete points[args.p_problem_id];else points[args.p_problem_id]=args.p_score;
    return {data:null};
@@ -92,6 +93,18 @@ try:
         editor.locator("input[type=number]").first.fill("250")
         editor.get_by_role("button", name="Хадгалах", exact=True).click()
         expect(board.get_by_role("heading", name="Daily 15")).to_be_visible()
+        tasks = board.locator(".practice-assignment-list")
+        expect(tasks.locator("li")).to_have_count(15)
+        expect(board.locator(".practice-standing")).to_have_count(0)
+        task = tasks.locator("li").first
+        expect(task.get_by_role("link")).to_have_text("Problem 1 with a long heading for the standings")
+        task.get_by_role("button").click()
+        score = page.locator("dialog.practice-dialog[open]")
+        score.locator("input").fill("25")
+        score.get_by_role("button", name="Оноо хадгалах").click()
+        expect(task.get_by_role("button")).to_have_text("25 / 250")
+        board.get_by_role("button", name="Ranking", exact=True).click()
+        expect(tasks).to_have_count(0)
         expect(board.locator("thead .practice-task")).to_have_count(15)
         first_header = board.locator("thead .practice-task").first
         heading = first_header.locator(".practice-task-heading")
@@ -111,6 +124,14 @@ try:
         heading.press("Enter")
         assert page.evaluate("window.openedProblem") == "p1"
         student=board.get_by_role("row").filter(has_text="Student")
+        coach=board.get_by_role("row").filter(has_text="Coach")
+        expect(student).to_be_visible()
+        expect(student.locator(".practice-cell-button")).to_have_count(0)
+        expect(coach.locator(".practice-cell-button")).to_have_count(15)
+        page.evaluate("actor='pupil';groupsUI.accountChanged()")
+        page.locator("#group-practice-tab").click()
+        board.get_by_role("button", name="Ranking · Daily 15", exact=True).click()
+        expect(coach.locator(".practice-cell-button")).to_have_count(0)
         student.locator(".practice-cell-button").nth(0).click()
         score=page.locator("dialog.practice-dialog[open]")
         score.locator("input").fill("173.25")
@@ -122,6 +143,15 @@ try:
         student.locator(".practice-cell-button").nth(0).click()
         score.get_by_role("button", name="Бодсон · 250").click()
         expect(student.locator(".practice-total")).to_have_text("350")
+        board.get_by_role("button", name="Бодлогууд", exact=True).click()
+        expect(tasks).to_be_visible()
+        expect(board.locator(".practice-standing")).to_have_count(0)
+        board.get_by_role("button", name="← Бүх сан").click()
+        first_set = board.get_by_role("button", name="Санг нээх: Daily 15", exact=True)
+        expect(first_set).to_be_focused()
+        expect(tasks).to_have_count(0)
+        page.evaluate("actor='coach';groupsUI.accountChanged()")
+        page.locator("#group-practice-tab").click()
         board.get_by_role("button", name="+ Шинэ сан", exact=True).click()
         editor.get_by_role("textbox", name="Сангийн нэр").fill("Next day")
         editor.locator("input[type=date]").fill("2026-12-12")
@@ -130,9 +160,15 @@ try:
         picker.locator("[data-selection-apply]").click()
         editor.get_by_role("button", name="Хадгалах", exact=True).click()
         expect(board.get_by_role("heading", name="Next day")).to_be_visible()
+        expect(tasks.locator("li")).to_have_count(1)
+        board.get_by_role("button", name="Ranking", exact=True).click()
         expect(student.locator(".practice-total")).to_have_text("0")
-        board.locator("select").select_option(label=board.locator("option").filter(has_text="Daily 15").text_content())
+        board.get_by_role("button", name="← Бүх сан").click()
+        expect(board.locator(".practice-set-list li")).to_have_count(2)
+        board.get_by_role("button", name="Ranking · Daily 15", exact=True).click()
+        expect(tasks).to_have_count(0)
         expect(student.locator(".practice-total")).to_have_text("350")
+        expect(student.locator(".practice-cell-button")).to_have_count(0)
         page.set_viewport_size({"width": 390, "height": 860})
         assert page.evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth")
         assert board.locator(".practice-score-scroll").evaluate("e=>e.scrollWidth>e.clientWidth")
@@ -147,11 +183,22 @@ try:
         page.evaluate("actor='pupil';groupsUI.accountChanged()")
         page.locator("#group-practice-tab").click()
         expect(board.get_by_role("button", name="+ Шинэ сан", exact=True)).to_be_hidden()
+        board.get_by_role("button", name="Санг нээх: Daily 15", exact=True).click()
+        expect(tasks.locator("li").first.get_by_role("button")).to_have_text("250 / 250")
+        board.get_by_role("button", name="Ranking", exact=True).click()
+        expect(board.get_by_role("row").filter(has_text="Coach")).to_be_visible()
         expect(board.get_by_role("row").filter(has_text="Coach").locator(".practice-cell-button")).to_have_count(0)
+        page.evaluate("()=>{for(let i=1;i<=35;i++){const id='old'+i;stored.set(id,{set:{id,title:id,practice_date:'2025-01-'+String(i%28+1).padStart(2,'0')}});}}")
+        board.get_by_role("button", name="← Бүх сан").click()
+        expect(board.locator(".practice-set-list li")).to_have_count(30)
+        board.get_by_role("button", name="Хуучин өдрүүд").click()
+        expect(board.locator(".practice-set-list li")).to_have_count(7)
+        board.get_by_role("button", name="Шинэ өдрүүд").click()
+        expect(board.locator(".practice-set-list li")).to_have_count(30)
         page.evaluate("actor='outsider';groupsUI.accountChanged()")
         expect(page.locator("#group-practice-tab")).to_be_hidden()
         expect(board).to_be_hidden()
         assert not errors, errors
-        print("PASS: daily sets, 15 columns, shuffle preserves selections, 100/250/partial, day isolation, coach/member/guest views, mobile overflow, daily notes")
+        print("PASS: paginated set list; assignment and ranking routes; only logged-in actor can edit own scores from assignment or ranking; 15 columns, shuffle preserves selections, 100/250/partial, day isolation, coach/member/guest views, mobile overflow, daily notes")
 finally:
     server.shutdown()

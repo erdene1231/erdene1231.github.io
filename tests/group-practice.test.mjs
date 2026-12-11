@@ -36,6 +36,7 @@ test('group database RPCs scope books and scores, protect historical results, an
    insert into public.study_group_members(group_id,user_id,role) values ('${g1}','${coach}','admin'),('${g1}','${student}','member'),('${g1}','${other}','member'),('${g2}','${coach}','admin');
   `);
   await db.exec(await readFile(new URL('../supabase/189-group-practice-sets.sql',import.meta.url),'utf8'));
+  await db.exec(await readFile(new URL('../supabase/190-own-group-practice-scores.sql',import.meta.url),'utf8'));
   async function as(uid,role='authenticated'){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[uid||'']);await db.exec('set role '+role);}
   async function api(name,args){return (await db.query('select public.study_practice_'+name+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') as result',args)).rows[0].result;}
   const input=[{id:'one',max_score:250},{id:'two',max_score:100}];
@@ -63,7 +64,8 @@ test('group database RPCs scope books and scores, protect historical results, an
   await assert.rejects(api('save',[g1,sid,'Remove','2026-12-11',JSON.stringify([input[1]]),1]),{message:'GROUP_PRACTICE_SCORED_TASK'});
   await assert.rejects(api('save',[g1,sid,'Lower cap','2026-12-11',JSON.stringify([{id:'one',max_score:50},input[1]]),1]),{message:'GROUP_PRACTICE_SCORED_TASK'});
   await api('save',[g1,sid,'Reordered','2026-12-11',JSON.stringify([input[1],input[0]]),1]);
-  await api('record',[g1,sid,'one',other,250]);
+  await assert.rejects(api('record',[g1,sid,'one',other,250]),{code:'42501'},'group admins cannot edit another member score');
+  await as(other);await api('record',[g1,sid,'one',other,250]);
   const date=(await db.query("select (now() at time zone 'Asia/Ulaanbaatar')::date::text as date")).rows[0].date;
   const report=await api('reports',[g1,[date]]);assert.deepEqual(report.map(r=>[r.user_id,r.problem_id]),[[other,'one']],'only full scores enter a report on the actual recording day');
   assert.deepEqual(await api('reports',[g1,['2000-01-01']]),[]);

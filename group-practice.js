@@ -28,73 +28,123 @@ function errorMessage(e){
 }
 
 export function setupGroupPractice(root,ctx){
- // Manage any pending request separately from the daily notes route.
+ // Keep the set list, assignment, and ranking distinct. Pending requests
+ // belong to the current member, group and view, not just a set ID.
  let group=null, gen=0, setGen=0, page=0, sets=[], current=null, currentId=null, listBusy=false, readBusy=false;
- let editor=null, scoreEditor=null, picker=null;
- const heading=node('h3',undefined), lead=node('p',undefined,'muted'), actions=node('div',undefined,'practice-toolbar'),
-   list=node('select'), listLabel=label('',list), create=button('',()=>editSet()), edit=button('',()=>editSet(current),''), reload=button('',()=>void loadList(currentId)),
-   previous=button('',()=>{if(page>0){page--;void loadList();}}), next=button('',()=>{page++;void loadList();}), message=node('p',undefined,'muted'),
-   panel=node('div',undefined,'practice-board'), setDialog=node('dialog',undefined,'practice-dialog'), scoreDialog=node('dialog',undefined,'practice-dialog');
+ let view='sets',returnId=null,editor=null,scoreEditor=null,picker=null;
+ const heading=node('h3',undefined),lead=node('p',undefined,'muted'),actions=node('div',undefined,'practice-toolbar'),
+   list=node('ul',undefined,'practice-set-list'),create=button('',()=>editSet(),'primary'),edit=button('',()=>editSet(current)),
+   reload=button('',()=>void (view==='sets'?loadList():loadSet(currentId,view))),back=button('',backToSets),
+   changeView=button('',()=>{if(current)renderView(view==='tasks'?'ranking':'tasks',true);}),
+   previous=button('',()=>{if(!listBusy&&page>0){page--;void loadList(null,true);}}),
+   next=button('',()=>{if(!listBusy&&sets.length>30){page++;void loadList(null,true);}}),
+   message=node('p',undefined,'muted'),panel=node('div',undefined,'practice-board'),
+   setDialog=node('dialog',undefined,'practice-dialog'),scoreDialog=node('dialog',undefined,'practice-dialog');
+ heading.tabIndex=-1;
  message.setAttribute('role','status');message.setAttribute('aria-live','polite');
  setDialog.setAttribute('aria-labelledby','practice-edit-title');scoreDialog.setAttribute('aria-labelledby','practice-score-title');
- actions.append(listLabel,previous,next,reload,create,edit);root.append(heading,lead,actions,message,panel,setDialog,scoreDialog);
- list.onchange=()=>void loadSet(list.value);
+ actions.append(back,changeView,previous,next,reload,create,edit);root.append(heading,lead,actions,message,list,panel,setDialog,scoreDialog);
  function text(){
-  heading.textContent=tr('Бодлогын сан ба standings','Practice sets and standings');
+  heading.textContent=view==='ranking'?tr('Группийн эрэмбэ','Ranking'):view==='tasks'?tr('Сангийн бодлогууд','Assigned problems'):tr('Бодлогын сангууд','Practice sets');
   lead.textContent=tr('Оноог гараар бүртгэнэ. Зөвхөн группийн гишүүд болон админ харна.','Scores are recorded manually. Only group members and admins can see them.');
-  if(listLabel.firstChild!==list)listLabel.firstChild.remove();
-  listLabel.prepend(document.createTextNode(tr('Бодлогын сан','Practice set')));
   previous.textContent=tr('Шинэ өдрүүд','Newer');next.textContent=tr('Хуучин өдрүүд','Older');
   reload.textContent=tr('Шинэчлэх','Refresh');create.textContent=tr('+ Шинэ сан','+ New set');edit.textContent=tr('Санг засах','Edit set');
+  back.textContent=tr('← Бүх сан','← All sets');
+  changeView.textContent=view==='ranking'?tr('Бодлогууд','Problems'):'Ranking';
  }
  function controls(){
-  create.hidden=edit.hidden=!group?.manage;edit.disabled=!current||listBusy||readBusy;
-  list.disabled=listBusy||(!sets.length&&!current);previous.disabled=listBusy||page===0;next.disabled=listBusy||sets.length<=30;
-  previous.hidden=page===0;next.hidden=sets.length<=30;
+  const browsing=view==='sets';
+  root.dataset.practiceView=view;
+  list.hidden=!browsing;panel.hidden=browsing;
+  lead.hidden=view==='ranking';
+  back.hidden=browsing;changeView.hidden=browsing||!current;changeView.disabled=readBusy;
+  create.hidden=!browsing||!group?.manage;edit.hidden=view!=='tasks'||!group?.manage;edit.disabled=!current||readBusy;
+  previous.disabled=listBusy||page===0;next.disabled=listBusy||sets.length<=30;
+  previous.hidden=!browsing||page===0;next.hidden=!browsing||sets.length<=30;
+  reload.disabled=listBusy||readBusy;
  }
  function paintList(){
   list.replaceChildren();
-  if(!sets.length){const o=node('option',listBusy?tr('Ачаалж байна…','Loading…'):tr('Сан алга','No sets'));o.value='';list.append(o);}
-  for(const item of sets.slice(0,30)){const o=node('option',item.practice_date+' · '+item.title);o.value=item.id;list.append(o);}
-  list.value=currentId||list.options[0]?.value||'';controls();
+  for(const item of sets.slice(0,30)){
+   const row=node('li',undefined,'practice-set-row');
+   const open=button(item.title,()=>openSet(item.id,'tasks'),'practice-set-open');
+   open.setAttribute('aria-label',tr('Санг нээх: ','Open set: ')+item.title);
+   open.dataset.practiceSet=item.id;
+   const date=node('time',item.practice_date,'muted');date.dateTime=item.practice_date;
+   const rank=button('Ranking',()=>openSet(item.id,'ranking'));
+   rank.setAttribute('aria-label','Ranking · '+item.title);
+   row.append(open,date,rank);list.append(row);
+  }
  }
  function live(token){return token===gen&&group&&ctx.user()?.id===group.actor;}
  function reset(){
-  gen++;setGen++;group=null;page=0;sets=[];current=null;currentId=null;listBusy=readBusy=false;editor=scoreEditor=null;
+  gen++;setGen++;group=null;page=0;sets=[];current=null;currentId=returnId=null;view='sets';listBusy=readBusy=false;editor=scoreEditor=null;
   picker?.close();picker=null;setDialog.close();scoreDialog.close();
-  setDialog.replaceChildren();scoreDialog.replaceChildren();panel.replaceChildren();list.replaceChildren();message.textContent='';root.hidden=true;
+  setDialog.replaceChildren();scoreDialog.replaceChildren();panel.replaceChildren();list.replaceChildren();message.textContent='';root.hidden=true;text();controls();
  }
  function show(id,detail){
-  reset();if(!ctx.user()||!detail||( !detail.is_member&&!detail.can_manage))return;
+  reset();if(!ctx.user()||!detail||(!detail.is_member&&!detail.can_manage))return;
   group={id,actor:ctx.user().id,manage:detail.can_manage,isMember:detail.is_member};root.hidden=false;void loadList();
  }
- async function loadList(preferred){
-  if(!group)return;const token=gen, request=++setGen;listBusy=true;current=null;currentId=null;readBusy=false;panel.replaceChildren();
-  message.textContent=tr('Ачаалж байна…','Loading…');controls();
+ function openSet(id,target){returnId=id;void loadSet(id,target,true);}
+ function backToSets(){void loadList(returnId,true);}
+ async function loadList(focusId=null,focus=false){
+  if(!group)return;const token=gen,request=++setGen;
+  view='sets';listBusy=true;current=null;currentId=null;readBusy=false;panel.replaceChildren();list.replaceChildren();
+  message.textContent=tr('Ачаалж байна…','Loading…');text();controls();
   try{
    const rows=await rpc(ctx.client(),'study_practice_list',{p_group_id:group.id,p_offset:page*30});
    if(!live(token)||setGen!==request)return;
-   sets=Array.isArray(rows)?rows:[];listBusy=false;paintList();
-   if(preferred||sets.length){
-    const first=sets.slice(0,30).find(x=>x.practice_date<=todayInMongolia())||sets[0];
-    await loadSet(preferred||first.id);
-   }else message.textContent=tr('Одоогоор бодлогын сан алга.','No practice sets yet.');
-  }catch(e){if(live(token)&&setGen===request){listBusy=false;message.textContent=errorMessage(e);paintList();}}
+   sets=Array.isArray(rows)?rows:[];paintList();
+   message.textContent=sets.length?'':tr('Одоогоор бодлогын сан алга.','No practice sets yet.');
+   if(focus)([...list.querySelectorAll('[data-practice-set]')].find(open=>open.dataset.practiceSet===focusId)||heading).focus();
+  }catch(e){if(live(token)&&setGen===request)message.textContent=errorMessage(e);}
+  finally{if(live(token)&&setGen===request){listBusy=false;controls();}}
  }
- async function loadSet(id){
-  const token=gen,request=++setGen;if(!id||!group)return;
-  current=null;currentId=id;readBusy=true;list.value=id;controls();
-  panel.replaceChildren();message.textContent=tr('Standings ачаалж байна…','Loading standings…');
+ async function loadSet(id,target=view,focus=false){
+  if(!id||!group||!['tasks','ranking'].includes(target))return;
+  const token=gen,request=++setGen;
+  view=target;current=null;currentId=id;listBusy=false;readBusy=true;panel.replaceChildren();
+  message.textContent=tr('Санг ачаалж байна…','Loading set…');text();controls();
   try{
    const result=await rpc(ctx.client(),'study_practice_read',{p_group_id:group.id,p_set_id:id});
    if(!live(token)||setGen!==request)return;
-   current=result;message.textContent='';
-   if(![...list.options].some(o=>o.value===id)){
-    const o=node('option',result.set.practice_date+' · '+result.set.title);o.value=id;list.prepend(o);
-   }
-   list.value=id;controls();if(!sets.length)list.disabled=false;renderBoard();
+   current=result;message.textContent='';renderView(target,focus);
   }catch(e){if(live(token)&&setGen===request)message.textContent=errorMessage(e);}
   finally{if(live(token)&&setGen===request){readBusy=false;controls();}}
+ }
+ function renderView(target,focus=false){
+  view=target;text();controls();panel.replaceChildren();
+  if(current){
+   const {set,tasks}=current;
+   const max=tasks.reduce((sum,t)=>sum+Math.round(Number(t.max_score)*100),0)/100;
+   panel.append(node('h4',set.title),node('p',set.practice_date+' · '+tasks.length+' '+tr('бодлого','problems')+' · '+tr('Нийт дээд оноо','Total available')+' '+scoreText(max),'muted'));
+   if(view==='ranking')renderBoard();else if(view==='tasks')renderTasks();
+  }
+  if(focus)heading.focus();
+ }
+ function practiceProblemLink(anchor,t){
+  const p=ctx.problems().find(x=>x.id===t.id);
+  if(p)bindProblemLink(anchor,p,ctx.openProblem);
+  else anchor.href=problemSharePath(t.id);
+ }
+ function renderTasks(){
+  const {tasks,members}=current;
+  const me=members.find(m=>m.id===group.actor),taskList=node('ol',undefined,'practice-assignment-list');
+  for(const [i,t] of tasks.entries()){
+   const row=node('li',undefined,'practice-assignment-row'),tag=i<26?String.fromCharCode(65+i):String(i+1);
+   const name=node(t.archived?'span':'a',t.title||t.id,'practice-assignment-title');
+   if(!t.archived)practiceProblemLink(name,t);
+   row.append(node('span',tag,'practice-assignment-letter'),name);
+   if(me){
+    const points=me.scores?.[t.id];
+    const score=button((points==null?'—':scoreText(points))+' / '+scoreText(t.max_score),()=>openScore(t,me));
+    score.setAttribute('aria-label',tr('Миний оноо: ','My score: ')+(t.title||t.id)+' · '+score.textContent);
+    row.append(score);
+   }else row.append(node('span',scoreText(t.max_score),'muted'));
+   taskList.append(row);
+  }
+  panel.append(taskList);
  }
  function dialogHead(dialog,id,title){
   const h=node('div',undefined,'dialog-head'), name=node('h3',title);name.id=id;
@@ -145,7 +195,7 @@ export function setupGroupPractice(root,ctx){
    save.disabled=pick.disabled=true;warnings.textContent=tr('Хадгалж байна…','Saving…');
    try{
     const id=await rpc(ctx.client(),'study_practice_save',{p_group_id:group.id,p_set_id:doc?.set.id??null,p_title:name.value.trim(),p_date:date.value,p_tasks:tasks,p_revision:doc?.set.revision??null});
-    if(live(data.token)&&editor===data){setDialog.close();page=0;await loadList(id);}
+    if(live(data.token)&&editor===data){setDialog.close();if(!doc)page=0;openSet(id,'tasks');}
    }catch(err){if(live(data.token)&&editor===data)warnings.textContent=errorMessage(err);}
    finally{save.disabled=pick.disabled=false;}
   };
@@ -154,7 +204,7 @@ export function setupGroupPractice(root,ctx){
   paintTasks();setDialog.showModal();
  }
  function openScore(task,member){
-  if(scoreDialog.open||!current)return;
+  if(scoreDialog.open||!current||member.id!==group?.actor||member.id!==ctx.user()?.id)return;
   const data={token:gen,id:current.set.id};scoreEditor=data;
   const old=member.scores?.[task.id],value=numberInput(old,task.max_score),form=node('form'),status=node('p',undefined,'muted'),controls=node('div',undefined,'practice-toolbar');
   status.setAttribute('role','status');value.required=true;
@@ -176,10 +226,7 @@ export function setupGroupPractice(root,ctx){
   scoreDialog.showModal();value.focus();
  }
  function renderBoard(){
-  panel.replaceChildren();if(!current)return;
-  const {set,tasks,members}=current, ranks=standings(members,tasks);
-  const max=tasks.reduce((sum,t)=>sum+Math.round(Number(t.max_score)*100),0)/100;
-  panel.append(node('h4',set.title),node('p',set.practice_date+' · '+tasks.length+' '+tr('бодлого','problems')+' · '+tr('Нийт дээд оноо','Total available')+' '+scoreText(max),'muted'));
+  const {tasks,members}=current, ranks=standings(members,tasks);
   const scroller=node('div',undefined,'practice-score-scroll'), table=node('table',undefined,'practice-standing');
   scroller.tabIndex=0;scroller.setAttribute('role','region');scroller.setAttribute('aria-label',tr('Бодлого тус бүрийн оноо','Scores by problem'));
   const thead=node('thead'), hr=node('tr'), tbody=node('tbody');
@@ -192,10 +239,7 @@ export function setupGroupPractice(root,ctx){
    title.setAttribute('aria-label',tag+' · '+name);
    title.append(node('span',tag,'practice-task-letter'),node('span',name,'practice-task-name'));
    if(t.archived)title.tabIndex=0;
-   else{
-    const p=ctx.problems().find(x=>x.id===t.id);
-    if(p)bindProblemLink(title,p,ctx.openProblem);else title.href=problemSharePath(t.id);
-   }
+   else practiceProblemLink(title,t);
    const tip=node('span',name,'practice-task-tip');
    tip.setAttribute('aria-hidden','true'); // Title is already present in the accessible link name.
    th.append(title,node('small',scoreText(t.max_score),'muted'),tip);
@@ -209,7 +253,7 @@ export function setupGroupPractice(root,ctx){
     const points=member.scores?.[task.id],visible=points==null?'—':scoreText(points);
     const state=points==null?'none':Number(points)===0?'zero':Number(points)>=Number(task.max_score)?'full':'partial';
     const cell=node('td',undefined,'practice-task');cell.dataset.scoreState=state;
-    const canEdit=group.manage||member.id===group.actor;
+    const canEdit=member.id===group.actor;
     if(canEdit){
      const editScore=button(visible,()=>openScore(task,member),'practice-cell-button');
      editScore.setAttribute('aria-label',name+' · '+(task.title||task.id)+' · '+visible+' / '+scoreText(task.max_score)+' · '+tr('Оноо засах','Edit score'));cell.append(editScore);
@@ -221,6 +265,6 @@ export function setupGroupPractice(root,ctx){
   table.append(thead,tbody);scroller.append(table);panel.append(scroller);
   if(!ranks.length)panel.append(node('p',tr('Группт гишүүн алга.','This group has no members.'),'muted'));
  }
- onSiteLanguage(()=>{text();if(group){paintList();renderBoard();}});text();reset();
+ onSiteLanguage(()=>{text();if(group){if(view==='sets')paintList();else if(current)renderView(view);}});reset();
  return {show,reset};
 }
