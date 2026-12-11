@@ -10,9 +10,9 @@ import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
 import {setupLearning} from './learning.js?v=171';
 import {setupTutorials,typeset} from './tutorials.js?v=175';
-import {setupGroups} from './groups.js?v=186';
+import {setupGroups} from './groups.js?v=188';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
-import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch,PROGRESS_SCORE_CAP} from './progress.js?v=180';
+import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch,PROGRESS_SCORE_CAP} from './progress.js?v=188';
 import {getSolvers} from './community.js?v=52';
 import {setupAdmin} from './admin.js?v=169';
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=167';
@@ -95,7 +95,7 @@ function openScoreEditor(problem){
   $('progress-score-editor-problem').textContent=problem.title;
   const progress=entry(problem.id),max=progressMaxScore(progress);
   $('progress-score-editor-label').textContent=siteText('Оноо','Score');
-  $('progress-score-editor-help').textContent=siteText(`Одоогийн дээд оноо: ${max}. Илүү оноо оруулбал дээд оноо дагаж өснө.`,`Current maximum: ${max}. Entering a higher score raises it.`);
+  $('progress-score-editor-help').textContent=siteText(`Дээд оноо ${max} хэвээр. Үүнээс өндөр оноо оруулж болно.`,`The maximum stays at ${max}. You can enter a higher score.`);
   $('progress-score-editor-clear').textContent=siteText('Оноог арилгах','Clear score');
   $('progress-score-editor-save').textContent=siteText('Хадгалах','Save');
   $('progress-score-editor-close').setAttribute('aria-label',siteText('Хаах','Close'));
@@ -450,8 +450,7 @@ async function init() {
   $('problem-status').onchange=()=>{setEntry(selectedProblem.id,{status:$('problem-status').value});renderDetail();};
   $('problem-score').oninput=event=>{
     const field=event.target;field.setCustomValidity('');$('problem-score-feedback').textContent='';
-    if(selectedProblem){const max=progressMaxScore(entry(selectedProblem.id)),score=parseProgressScore(field.value,PROGRESS_SCORE_CAP);
-      $('problem-score-limit').textContent='/ '+Math.max(max,score??0);}
+
   };
   $('problem-score-clear').onclick=()=>saveDetailScore(null);
   $('problem-score-form').onsubmit=event=>{

@@ -46,7 +46,7 @@ fixture = r"""async gid=>{
   if(name==='study_review_join'){if(args.p_accept)newMembers.add(args.p_user_id);requests.delete(args.p_user_id);return {data:null};}
   if(name==='study_report_data')return {data:people.map(m=>({user_id:m.id,full_name:m.name,has_report:m.id==='pupil',is_member:true,can_edit:m.id===actor,report_date:args.p_dates[0],solved_problems:m.id==='pupil'?'Pinned note':'',topics:'',notes:'',difficulty:''}))};
   if(name==='study_practice_reports'){
-   return {data:args.p_dates.includes(todayInMongolia())?[...books.values()].flatMap(b=>b.members.flatMap(m=>b.tasks.filter(t=>m.scores[t.id]===t.max_score).map(t=>({day:todayInMongolia(),user_id:m.id,problem_id:t.id,title:t.title})) )):[]};
+   return {data:args.p_dates.includes(todayInMongolia())?[...books.values()].flatMap(b=>b.members.flatMap(m=>b.tasks.filter(t=>m.scores[t.id]>=t.max_score).map(t=>({day:todayInMongolia(),user_id:m.id,problem_id:t.id,title:t.title})) )):[]};
   }
   if(name==='study_practice_list')return {data:[...books.values()].map(x=>{
    const tasks=x.tasks||[],myPoints=pointsFor(actor);
@@ -66,7 +66,7 @@ fixture = r"""async gid=>{
    const points=books.get(args.p_set_id).members.find(m=>m.id===args.p_user_id).scores;
    const owner=args.p_user_id,k=args.p_problem_id,score=args.p_score,account=scoresFor(owner);
    if(score===null){delete points[k];delete account[k];}else{
-     points[k]=score;account[k]={score,max:Math.max(books.get(args.p_set_id).tasks.find(t=>t.id===k).max_score,account[k]?.max||0,score)};
+     points[k]=score;account[k]={score,max:100};
    }
    sharedScores.set(owner,account);
    return {data:null};
@@ -145,9 +145,8 @@ try:
         for _ in range(14):
             available.first.click()
         picker.locator("[data-selection-apply]").click()
-        expect(editor.locator("input[type=number]")).to_have_count(15)
-        expect(editor.locator("input[type=number]").first).to_have_value("100")
-        editor.locator("input[type=number]").first.fill("250")
+        expect(editor.locator("input[type=number]")).to_have_count(0)
+        expect(editor.locator(".practice-edit-tasks li")).to_have_count(15)
         editor.get_by_role("button", name="Хадгалах", exact=True).click()
         expect(board.get_by_role("heading", name="Daily 15")).to_be_visible()
         for name in ["← Бүх сан", "Ranking", "Сангийн линк хуулах", "Шинэчлэх", "Санг засах"]:
@@ -165,7 +164,7 @@ try:
         score = page.locator("dialog.practice-dialog[open]")
         score.locator("input").fill("25")
         score.get_by_role("button", name="Оноо хадгалах").click()
-        expect(task.get_by_role("button")).to_have_text("25 / 250")
+        expect(task.get_by_role("button")).to_have_text("25 / 100")
         board.get_by_role("button", name="Ranking", exact=True).click()
         expect(tasks).to_have_count(0)
         expect(board.locator("thead .practice-task")).to_have_count(15)
@@ -176,7 +175,7 @@ try:
         expect(heading).to_have_accessible_name("A · " + task_title)
         expect(first_header.locator(".practice-task-letter")).to_have_text("A")
         expect(first_header.locator(".practice-task-name")).to_have_text(task_title)
-        expect(first_header.locator("small")).to_have_text("250")
+        expect(first_header.locator("small")).to_have_text("100")
         assert heading.locator(".practice-task-name").evaluate(
             "e=>e.scrollWidth>e.clientWidth&&getComputedStyle(e).textOverflow==='ellipsis'")
         board.locator(".practice-score-scroll").focus()
@@ -203,8 +202,8 @@ try:
         score.get_by_role("button", name="Бодсон · 100").click()
         expect(student.locator(".practice-total")).to_have_text("273.25")
         student.locator(".practice-cell-button").nth(0).click()
-        score.get_by_role("button", name="Бодсон · 250").click()
-        expect(student.locator(".practice-total")).to_have_text("350")
+        score.get_by_role("button", name="Бодсон · 100").click()
+        expect(student.locator(".practice-total")).to_have_text("273.25")
         board.get_by_role("button", name="Бодлогууд", exact=True).click()
         expect(tasks).to_be_visible()
         expect(board.locator(".practice-standing")).to_have_count(0)
@@ -229,7 +228,7 @@ try:
         expect(board.locator(".practice-set-list li")).to_have_count(2)
         board.get_by_role("button", name="Ranking · Daily 15", exact=True).click()
         expect(tasks).to_have_count(0)
-        expect(student.locator(".practice-total")).to_have_text("350")
+        expect(student.locator(".practice-total")).to_have_text("273.25")
         expect(student.locator(".practice-cell-button")).to_have_count(15)
         page.set_viewport_size({"width": 390, "height": 860})
         assert page.evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth")
@@ -256,7 +255,7 @@ try:
         page.locator("#group-practice-tab").click()
         expect(board.get_by_role("button", name="+ Шинэ сан", exact=True)).to_be_hidden()
         board.get_by_role("link", name="Санг нээх: Daily 15", exact=True).click()
-        expect(tasks.locator("li").first.get_by_role("button")).to_have_text("250 / 250")
+        expect(tasks.locator("li").first.get_by_role("button")).to_have_text("173.25 / 100")
         board.get_by_role("button", name="Ranking", exact=True).click()
         expect(board.get_by_role("row").filter(has_text="Coach")).to_be_visible()
         expect(board.get_by_role("row").filter(has_text="Coach").locator(".practice-cell-button")).to_have_count(0)
@@ -282,7 +281,7 @@ try:
         expect(page).to_have_url(permalink)
         expect(tasks.locator("li")).to_have_count(1)
         expect(tasks.locator("li .practice-task-solved")).to_have_text("✓ Бодсон")
-        expect(tasks.locator("li").get_by_role("button")).to_have_text("250 / 250")
+        expect(tasks.locator("li").get_by_role("button")).to_have_text("250 / 100")
         board.get_by_role("button",name="Ranking",exact=True).click()
         expect(student.locator(".practice-total")).to_have_text("250")
         board.get_by_role("button",name="Бодлогууд",exact=True).click()

@@ -15,7 +15,7 @@ try:
         p=browser.new_page(viewport={'width':1280,'height':850});errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
         p.add_init_script("""
         window.actor='00000000-0000-4000-8000-000000000001';
-        window.personal=JSON.parse(localStorage.getItem('fixture:score')||'null')||{a:{status:'trying',notes:'Existing note',score:null},b:{status:'solved',notes:'Old solve',score:null,max_score:350}};
+        window.personal=JSON.parse(localStorage.getItem('fixture:score')||'null')||{a:{status:'trying',notes:'Existing note',score:null},b:{status:'solved',notes:'Old solve',score:350,max_score:100}};
         window.scoreWrites=[];
         const gid='00000000-0000-4000-8000-000000000010',sid='00000000-0000-4000-8000-000000000011';
         const set={id:sid,title:'Raw scores',practice_date:'2026-12-11',revision:1};
@@ -29,11 +29,11 @@ try:
            }
            if(name==='study_group_detail')return {data:{group:{id:gid,name:'Class',visibility:'private'},is_member:true,can_manage:true,members:[{user_id:actor,role:'admin'}]}};
            if(name==='study_practice_list')return {data:[set]};
-           if(name==='study_practice_read')return {data:{set,tasks:[{id:'a',number:1,title:'Alpine',max_score:250}],members:[{id:actor,name:'Reader',scores:personal.a.score==null?{}:{a:personal.a.score},score_maxima:personal.a.max_score?{a:personal.a.max_score}:{}}]}};
+           if(name==='study_practice_read')return {data:{set,tasks:[{id:'a',number:1,title:'Alpine',max_score:100}],members:[{id:actor,name:'Reader',scores:personal.a.score==null?{}:{a:personal.a.score},score_maxima:personal.a.max_score?{a:personal.a.max_score}:{}}]}};
            if(name==='study_practice_record'){
              if(args.p_user_id!==actor)throw Error('owner mismatch');
-             const max=Math.max(250,personal.a.max_score||0,args.p_score||0);
-             personal[args.p_problem_id]={...personal[args.p_problem_id],score:args.p_score,max_score:max,status:args.p_score===max?'solved':'trying'};
+             const max=100;
+             personal[args.p_problem_id]={...personal[args.p_problem_id],score:args.p_score,max_score:max,status:args.p_score>=max?'solved':'trying'};
              localStorage.setItem('fixture:score',JSON.stringify(personal));
              return {data:null,error:null};
            }
@@ -57,7 +57,7 @@ try:
         p.route('**/*',transport)
         p.goto(base+'/#library',wait_until='domcontentloaded')
         alpine=p.locator('.catalog-score[data-problem-id=a]');backpack=p.locator('.catalog-score[data-problem-id=b]')
-        expect(alpine).to_have_text('—/100');expect(backpack).to_have_text('350/350')
+        expect(alpine).to_have_text('—/100');expect(backpack).to_have_text('350/100')
         expect(p.locator('#notice')).to_have_text('')
         expect(p.locator('#library > .section-head')).to_have_count(0)
         expect(p.locator('#catalog-filter-panel')).to_be_visible()
@@ -65,8 +65,8 @@ try:
         score=p.locator('#progress-score-input');dialog=p.locator('#progress-score-dialog')
         def record(locator,value):
             locator.click();expect(dialog).to_be_visible();score.fill(value);p.locator('#progress-score-editor-save').click();expect(dialog).not_to_be_visible()
-        record(backpack,'250');expect(backpack).to_have_text('250/350')
-        p.wait_for_function("scoreWrites.some(r=>r.problem_id==='b'&&r.score===250&&r.max_score===350&&r.status==='trying')")
+        record(backpack,'250');expect(backpack).to_have_text('250/100')
+        p.wait_for_function("scoreWrites.some(r=>r.problem_id==='b'&&r.score===250&&r.max_score===100&&r.status==='solved')")
         record(alpine,'49.75');expect(alpine).to_have_text('49.75/100')
         p.wait_for_function("scoreWrites.some(r=>r.problem_id==='a'&&r.score===49.75&&r.status==='trying'&&r.notes==='Existing note')")
         p.locator('#problem-density').select_option('compact');expect(alpine).to_have_text('49.75/100')
@@ -89,53 +89,53 @@ try:
         detail.fill('100.001');p.locator('#problem-score-save').click()
         assert not detail.evaluate('e=>e.validity.valid')
         assert p.evaluate('personal.a.score===null')
-        p.set_viewport_size({'width':390,'height':844});p.goto(base+'/#library');expect(alpine).to_have_text('—/100');expect(backpack).to_have_text('250/350')
+        p.set_viewport_size({'width':390,'height':844});p.goto(base+'/#library');expect(alpine).to_have_text('—/100');expect(backpack).to_have_text('250/100')
         p.locator('a.open[data-problem-id=b]').click()
         detail.fill('251.75')
         p.locator('#site-language').select_option('en')
         expect(p.locator('#problem-score-label')).to_have_text('Score (partial credit)')
         expect(detail).to_have_value('251.75')
-        expect(p.locator('#problem-score-limit')).to_have_text('/ 350')
+        expect(p.locator('#problem-score-limit')).to_have_text('/ 100')
         expect(p.locator('#problem-score-save')).to_have_text('Save score')
         p.locator('#problem-score-save').click()
-        expect(p.locator('#problem-status')).to_have_value('trying')
+        expect(p.locator('#problem-status')).to_have_value('solved')
         expect(p.locator('#problem-score-feedback')).to_have_text('Score updated.')
-        p.wait_for_function("personal.b.status==='trying'&&personal.b.score===251.75&&personal.b.max_score===350")
+        p.wait_for_function("personal.b.status==='solved'&&personal.b.score===251.75&&personal.b.max_score===100")
         assert p.evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth")
         p.locator('#site-language').select_option('mn')
-        p.goto(base+'/#library');expect(backpack).to_have_text('251.75/350')
+        p.goto(base+'/#library');expect(backpack).to_have_text('251.75/100')
         p.set_viewport_size({'width':1280,'height':850})
         p.evaluate("location.hash='#groups/00000000-0000-4000-8000-000000000010'")
         p.locator('#group-practice-tab').click()
         board=p.locator('#group-practice-view')
         board.get_by_role('link',name='Санг нээх: Raw scores',exact=True).click()
-        board.get_by_text('— / 250',exact=True).click()
-        p.locator('dialog.practice-dialog[open]').get_by_role('button',name='Бодсон · 250').click()
-        expect(board.get_by_text('250 / 250',exact=True)).to_be_visible()
+        board.get_by_text('— / 100',exact=True).click()
+        p.locator('dialog.practice-dialog[open]').get_by_role('button',name='Бодсон · 100').click()
+        expect(board.get_by_text('100 / 100',exact=True)).to_be_visible()
         p.evaluate("location.hash='#library'")
-        expect(alpine).to_have_text('250/250')
+        expect(alpine).to_have_text('100/100')
         expect(p.locator('select[data-problem-id=a]')).to_have_value('solved')
         p.reload(wait_until='domcontentloaded')
-        expect(alpine).to_have_text('250/250')
+        expect(alpine).to_have_text('100/100')
         assert p.evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth")
-        record(alpine,'275.50');expect(alpine).to_have_text('275.5/275.5')
+        record(alpine,'275.50');expect(alpine).to_have_text('275.5/100')
         p.evaluate("location.hash='#groups/00000000-0000-4000-8000-000000000010/problemset/00000000-0000-4000-8000-000000000011/ranking'")
         expect(board.locator('.practice-total').last).to_have_text('275.5')
         board.get_by_role('button',name='Бодлогууд',exact=True).click()
-        expect(board.get_by_text('275.5 / 275.5',exact=True)).to_be_visible()
-        board.get_by_text('275.5 / 275.5',exact=True).click()
+        expect(board.get_by_text('275.5 / 100',exact=True)).to_be_visible()
+        board.get_by_text('275.5 / 100',exact=True).click()
         p.locator('dialog.practice-dialog[open]').get_by_role('button',name='Оноо арилгах',exact=True).click()
-        expect(board.get_by_text('— / 275.5',exact=True)).to_be_visible()
+        expect(board.get_by_text('— / 100',exact=True)).to_be_visible()
         p.evaluate("location.hash='#library'")
-        expect(alpine).to_have_text('—/275.5')
-        p.wait_for_function("personal.a.score===null&&personal.a.max_score===275.5")
+        expect(alpine).to_have_text('—/100')
+        p.wait_for_function("personal.a.score===null&&personal.a.max_score===100")
         p.locator('a.open[data-problem-id=b]').click()
         detail.fill('400')
-        expect(p.locator('#problem-score-limit')).to_have_text('/ 400')
+        expect(p.locator('#problem-score-limit')).to_have_text('/ 100')
         detail.press('Enter')
-        p.wait_for_function("personal.b.score===400&&personal.b.max_score===400")
+        p.wait_for_function("personal.b.score===400&&personal.b.max_score===100")
         p.reload(wait_until='domcontentloaded')
-        expect(detail).to_have_value('400');expect(p.locator('#problem-score-limit')).to_have_text('/ 400')
+        expect(detail).to_have_value('400');expect(p.locator('#problem-score-limit')).to_have_text('/ 100')
         assert not errors,errors
         print('PASS: catalog and editable My progress scores, keyboard, bilingual mobile, decimal/full/zero/clear, reload, notes, activity intent and group sync')
 finally:

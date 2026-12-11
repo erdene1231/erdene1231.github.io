@@ -23,31 +23,24 @@ test('private catalog scores normalize status, retain notes and preserve old/new
  assert.deepEqual(updateProgress(partial,{status:'new'}),e);
  assert.equal(progressScore({status:'solved'}),100);
  assert.equal(parseProgressScore('99.99'),99.99);assert.equal(parseProgressScore('.25'),.25);
- for(const n of ['','-1','2e1','100.01','12.251','NaN','Infinity'])assert.equal(parseProgressScore(n),null,n);
+ for(const n of ['','-1','2e1','12.251','NaN','Infinity'])assert.equal(parseProgressScore(n),null,n);
  const ids=new Set(['a']);assert.deepEqual(parseCurrentBackup({version:3,progress:{a:partial}},ids),{a:partial});
  assert.deepEqual(parseCurrentBackup({version:1,progress:{a:{status:'solved',notes:'Old',hints:1}}},ids),{a:{status:'solved',notes:'Old',score:100}});
- assert.throws(()=>parseCurrentBackup({version:3,progress:{a:{...partial,score:120}}},ids));
+ assert.equal(parseCurrentBackup({version:3,progress:{a:{...partial,score:120}}},ids).a.score,120);
  const rows=progressRows('me',{one:partial,two:{status:'trying',notes:'unscored'},three:e},{one:{}});
  assert.deepEqual(rows.map(r=>[r.score,r.record_activity]),[[47.25,true],[null,false],[null,false]]);
 });
 
-test('non-default personal maxima preserve raw points and drive status without normalization',()=>{
- const base={status:'new',notes:'Custom',max_score:350};
- const partial=updateProgress(base,{score:250});
- assert.deepEqual(partial,{...base,status:'trying',score:250});
- assert.equal(progressMaxScore(partial),350);
- assert.equal(progressScore(partial),250);
- assert.equal(parseProgressScore('250.01',350),250.01);
- assert.equal(parseProgressScore('350.01',350),null);
- assert.equal(parseProgressScore('1000000000',1e9),1e9);
- assert.equal(parseProgressScore('1000000000.01',1e9+1),null);
- for(const max_score of [0,-1,1.001,1e9+1])assert.throws(()=>cleanProgress({...base,max_score}));
- const full=updateProgress(partial,{status:'solved'});
- assert.deepEqual(full,{...base,status:'solved',score:350});
- assert.deepEqual(full,updateProgress(partial,{score:350}));
- assert.deepEqual(updateProgress(full,{status:'trying'}),{...base,status:'trying'});
- assert.deepEqual(updateProgress(partial,{status:'new'}),base);
- assert.deepEqual(updateProgress(partial,{score:250,max_score:250}),{...base,status:'solved',max_score:250,score:250});
- assert.deepEqual(parseCurrentBackup({version:3,progress:{a:partial}},new Set(['a'])),{a:partial});
- assert.deepEqual(progressRows('me',{p:partial}),[{user_id:'me',problem_id:'p',status:'trying',notes:'Custom',score:250,max_score:350,record_activity:false}]);
+test('scores above 100 retain raw points through edits, backup and sync',()=>{
+ const base={status:'new',notes:'Keep',max_score:350};
+ const full=updateProgress(base,{score:150});
+ assert.deepEqual(full,{status:'solved',notes:'Keep',score:150});
+ assert.equal(progressMaxScore(full),100);
+ assert.equal(progressScore(full),150);
+ assert.equal(parseProgressScore('150.25'),150.25);
+ assert.equal(parseProgressScore('1000000000.01'),null);
+ assert.deepEqual(updateProgress(full,{status:'solved'}),full);
+ assert.deepEqual(updateProgress(full,{score:80}),{status:'trying',notes:'Keep',score:80});
+ assert.deepEqual(parseCurrentBackup({version:3,progress:{a:{...base,score:150}}},new Set(['a'])),{a:full});
+ assert.deepEqual(progressRows('me',{p:full}),[{user_id:'me',problem_id:'p',status:'solved',notes:'Keep',score:150,max_score:100,record_activity:false}]);
 });
