@@ -1,3 +1,4 @@
+import {bindProblemLink} from './problem-links.js?v=1';
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node;};
 const link=(label,href)=>{const a=el('a',label);a.href=href;return a;};
 const localized=(lang,mn,en)=>lang==='en'?en:mn;
@@ -43,9 +44,7 @@ export function renderAdvancedRoadmap({lang,language,tutorials,problems,openProb
   if(!lessons)card.append(el('p',text('Энэ чиглэлийн хичээлийн холбоос одоогоор алга. Доорх дасгалаар өөрийгөө шалгаж болно.','Lesson links for this track are not available right now. You can still try the checkpoint.'),'muted'));
   const practice=items(text('Бие дааж бодох','Practice problems'),track.practice.flatMap(key=>{
    const problem=problems.get(key);if(!problem||problem.archived)return [];
-   const a=link(problem.source+' · '+problem.title,'#problem/'+encodeURIComponent(problem.id));
-   a.onclick=e=>{if(!e.defaultPrevented&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();openProblem(problem);}};
-   return [a];
+   return [bindProblemLink(el('a',problem.source+' · '+problem.title),problem,openProblem)];
   }));
   if(practice)card.append(practice);
   card.append(el('h4',text('Өөрийгөө шалгах','Checkpoint')),el('p',t(track.checkpoint)));cards.append(card);

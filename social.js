@@ -1,3 +1,4 @@
+import {bindProblemLink} from './problem-links.js?v=1';
 import {avatarUrl,rpc,accountError,requestRecovery,setRecoveredPassword} from './accounts.js?v=52';
 export function setupSocial(ctx) {
  const $=id=>document.getElementById(id),node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
@@ -49,7 +50,7 @@ export function setupSocial(ctx) {
    $('public-profile-name').textContent=p.full_name||p.username||'Нэрээ тохируулаагүй';const head=node('div','profile-heading');head.append(avatar(p));const info=node('div');info.append(node('p','profile-username',p.username?'@'+p.username:'Username тохируулаагүй'),node('p','muted',p.school||'Сургууль оруулаагүй'));head.append(info);$('public-profile-body').append(head);
    const known=new Map(ctx.problems().map(p=>[p.id,p])),solved=(progress||[]).filter(x=>x.status==='solved'&&known.has(x.problem_id)),trying=(progress||[]).filter(x=>x.status==='trying'&&known.has(x.problem_id)),percent=ctx.problems().length?Math.round(solved.length/ctx.problems().length*100):0;
    const stats=node('div','profile-stats');stats.append(node('strong','',solved.length+' бодсон'),node('strong','',trying.length+' бодож байгаа'),node('strong','',percent+'%'),node('strong','','#'+p.rank));$('public-profile-body').append(stats);const bar=node('progress');bar.max=100;bar.value=percent;bar.setAttribute('aria-label','Бодсон хувь');$('public-profile-body').append(bar);
-   for(const [items,target] of [[solved,'public-solved'],[trying,'public-trying']]){for(const x of items){const task=known.get(x.problem_id),li=node('li'),b=node('button','','#'+task.number+' · '+task.title+' · '+task.ref);b.onclick=()=>{$('public-profile').close();ctx.openProblem(task);};li.append(b);$(target).append(li);}if(!items.length)$(target).append(node('li','muted','Одоогоор байхгүй.'));}
+   for(const [items,target] of [[solved,'public-solved'],[trying,'public-trying']]){for(const x of items){const task=known.get(x.problem_id),li=node('li'),b=bindProblemLink(node('a','profile-problem-link','#'+task.number+' · '+task.title+' · '+task.ref),task,()=>{$('public-profile').close();ctx.openProblem(task);});li.append(b);$(target).append(li);}if(!items.length)$(target).append(node('li','muted','Одоогоор байхгүй.'));}
    addActions($('public-profile-actions'),relation,id);addFollow($('public-profile-actions'),id,following);
    if(relation==='self'){const b=node('button','','Profile засах');b.onclick=()=>{$('public-profile').close();ctx.openAccount();};$('public-profile-actions').append(b);}
    if(relation==='guest')$('public-profile-actions').append(node('p','muted','Найзын хүсэлт илгээхийн тулд нэвтэрнэ үү.'));
