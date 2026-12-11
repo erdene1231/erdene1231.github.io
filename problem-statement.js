@@ -3,7 +3,7 @@ const confirmUI=message=>window.confirm(translateUI(message,document.getElementB
 import {assertProblemStatementReady,STATEMENT_CHECKS,PROTOCOL_EXAMPLE_MODE,GRADER_API_EXAMPLE_MODE,allowsProtocolExample} from './problem-statement-policy.js?v=167';
 import {validateTutorial} from './tutorial-model.js?v=167';
 import {drawArticle,typeset} from './tutorials.js?v=167';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=167';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=175';
 import {normalizeStatementIO,statementSampleView} from './problem-statement-samples.js?v=143';
 import {readProblemStatement,problemBackend} from './problem-backend.js?v=86';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=167';

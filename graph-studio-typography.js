@@ -1,3 +1,4 @@
+import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 // Selected graph objects can expose more than one string (vertex value and
 // note, for example). Typography selection is separate from object geometry.
 export const typographySize=t=>t.mapField?t.item[t.mapField]?.[t.field]:t.item[t.field];
@@ -11,6 +12,15 @@ export function setTypographySize(t,value){
   }else if(value===undefined)delete t.item[t.field];
   else t.item[t.field]=value;
 }
+export function setTypographyText(target,value){
+  if(typeof value!=='string'||[...value].length>(target.maxLength??100)||target.required&&!value.trim())return false;
+  if(target.textField==='cell'){const [r,c]=target.textIndex;target.item.rows[r][c]=value;}
+  else if(target.textField==='column')target.item.colLabels[target.textIndex]=value;
+  else if(target.textField==='valueText'||target.textField==='annotation'){
+    const formatted=value.trim();if(formatted)target.item[target.textField]=formatted;else delete target.item[target.textField];
+  }else target.item[target.textField]=value;
+  return true;
+}
 export function createTypographyControls({tag,button,targets,apply,editText}){
   const element=tag('details','gs-properties gs-typography');
   const summary=tag('summary','','Бичвэр ба хэмжээ');
@@ -18,15 +28,16 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
   const list=tag('div','gs-typography-list');
   list.setAttribute('role','group');list.setAttribute('aria-label','Хэмжээг нь өөрчлөх бичвэрүүд');
   const actions=tag('div','gs-tools gs-typography-actions');
-  const label=tag('label','gs-field','Сонгосон бичвэрийн хэмжээ (px)');
+  const label=tag('label','gs-field','Сонгосон бичвэрийн хэмжээ (px)'),count=tag('small','gs-muted');
+  count.setAttribute('aria-live','polite');
   const size=tag('input');
   size.type='number';size.min='8';size.max='96';size.step='any';
   label.append(size);
   const selectAll=button('Бүх бичвэрийг сонгох',()=>mark(true));
   const selectNone=button('Бичвэрийн сонголтыг арилгах',()=>mark(false));
   const reset=button('Автомат хэмжээнд буцаах',()=>change(undefined));
-  actions.append(selectAll,selectNone,reset);
-  body.append(list,label,actions,tag('small','gs-muted','Томьёог $...$ хооронд бичнэ. Канвас дээрх бичвэр дээр давхар дарж шууд засна.'));element.append(summary,body);
+  actions.append(propertyIcon(selectAll,'all'),propertyIcon(selectNone,'clear'),propertyIcon(reset,'reset'));
+  body.append(list,label,actions,count,tag('small','gs-muted','Shift + бичвэр дээр дарах: олон бичвэр сонгоно. Давхар дарах: шууд засна. Томьёо: $...$.'));element.append(summary,body);
   element.hidden=true;element.open=true;
   let source=[],signature='',chosen=new Set(),rows=new Map();
   const current=key=>source.find(t=>t.key===key);
@@ -37,7 +48,7 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
     size.value=distinct.size===1&&sizes[0]!==undefined?String(sizes[0]):'';
     size.placeholder=distinct.size>1?'Ялгаатай хэмжээ':'Автомат';
     selectAll.disabled=!!source.length&&sizes.length===source.length;
-    selectNone.disabled=!sizes.length;
+    selectNone.disabled=!sizes.length;count.textContent=chosen.size+' / '+source.length+' бичвэр сонгосон';
   }
   function choose(predicate){
     chosen=new Set(source.filter(predicate).map(t=>t.key));
@@ -62,12 +73,17 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
   blurOnEnter(size);
   function fill(t,row){
     const own=typographySize(t);
-    if(document.activeElement!==row.size)row.size.value=own===undefined?'':String(own);
+    if(document.activeElement!==row.size){
+      row.size.value=own===undefined?'':String(own);
+      row.size.placeholder=t.autoSize===undefined?'Автомат':'≈ '+Math.round(t.autoSize*10)/10;
+      row.size.title=t.autoSize===undefined?'Автомат':Math.round(t.autoSize*10)/10+' px';
+    }
     if(row.text&&document.activeElement!==row.text&&row.text.value!==t.text)row.text.value=t.text;
     if(row.preview)row.preview.textContent=t.position?t.position+(t.text?' · '+t.text:''):t.text;
+    row.checkbox.setAttribute('aria-label',t.kind+(t.position?' '+t.position:'')+(t.text?' · '+t.text:''));
   }
   function refresh(){
-    const latest=targets(),next=JSON.stringify(latest.map(t=>[t.key,t.kind,t.position,!!t.textField]));
+    const latest=targets(),next=JSON.stringify(latest.map(t=>[t.key,t.kind,t.position,t.editLabel,!!t.textField]));
     // Preserve edits, focus and checkboxes while rerendering the board on a commit.
     const changed=next!==signature;
     if(changed){
@@ -81,8 +97,8 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
         const row=tag('div','gs-typography-row'),check=tag('label','gs-check'),checkbox=tag('input');
         checkbox.type='checkbox';checkbox.checked=chosen.has(t.key);checkbox.dataset.typographyKey=t.key;
         checkbox.onchange=()=>{if(checkbox.checked)chosen.add(t.key);else chosen.delete(t.key);sync();};
-        check.append(checkbox,tag('span','gs-typography-kind',t.kind));
-        const parts={size:sizeInput()};
+        check.append(checkbox,tag('span','gs-typography-kind',t.kind+(t.position?' '+t.position:'')));
+        const parts={size:sizeInput(),checkbox};
         parts.size.dataset.typographySize=t.key;parts.size.setAttribute('aria-label',t.kind+' · үсгийн хэмжээ');
         parts.size.onchange=()=>{
           const target=current(t.key);if(!target)return;
@@ -91,9 +107,10 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
         };
         blurOnEnter(parts.size);
         if(t.textField&&editText){
-          parts.text=tag('input','gs-typography-text');parts.text.type='text';parts.text.maxLength=t.maxLength??100;
-          parts.text.dataset.typographyText=t.key;parts.text.setAttribute('aria-label',t.kind+' · бичвэр');
-          parts.text.oninput=()=>{const target=current(t.key);if(target)editText(target,parts.text.value);};
+          parts.text=tag('input','gs-typography-text');parts.text.type='text';parts.text.maxLength=2*(t.maxLength??100);
+          parts.text.dataset.typographyText=t.key;parts.text.setAttribute('aria-label',t.editLabel??(t.kind+(t.position?' '+t.position:'')+' · бичвэр'));
+          parts.text.oninput=e=>{if(e.isComposing)return;const target=current(t.key);if(target)editText(target,parts.text.value);};
+          parts.text.oncompositionend=parts.text.oninput;
           // A text shape cannot be blank; leaving the field empty restores its text.
           parts.text.onchange=()=>{const target=current(t.key);if(target&&parts.text.value!==target.text)parts.text.value=target.text;};
           blurOnEnter(parts.text);
@@ -106,5 +123,11 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
     }else for(const t of source)fill(t,rows.get(t.key));
     if(document.activeElement!==size)sync();
   }
-  return {element,refresh,editTargets,focusText(key){const input=rows.get(key)?.text;if(input){element.open=true;input.focus();input.select();}}};
+  return {element,refresh,editTargets,checked:()=>new Set(chosen),
+    canvasPick(key,previous,toggle=false){
+      if(!source.some(t=>t.key===key))return;
+      const next=new Set(toggle?previous:[]);
+      if(toggle&&next.has(key))next.delete(key);else next.add(key);
+      choose(t=>next.has(t.key));element.open=true;
+    },focusText(key){const input=rows.get(key)?.text;if(input){element.open=true;input.focus();input.select();}}};
 }

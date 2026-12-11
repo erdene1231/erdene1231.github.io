@@ -629,3 +629,18 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
 .gs-workspace .gs-layer-row .gs-layer-inline-name {flex:1;min-width:0;min-height:27px;width:100%;padding:4px 6px}
 
 .gs-layer-settings[data-no-layer] {visibility:hidden}
+
+/* Precise label hit targets and restrained, labelled Properties actions. */
+.gs-canvas[data-mode="select"] [data-node-value],
+.gs-canvas[data-mode="select"] [data-node-value] text,
+.gs-canvas[data-mode="select"] [data-shape] :is([data-cell-text],[data-col-label],[data-series-label],[data-series-value]) {pointer-events:all;cursor:text}
+.gs-canvas[data-mode="select"] [data-shape] [data-cell] > rect {pointer-events:all}
+.gs-canvas[data-mode="select"] :is([data-note],[data-edge-label]) {cursor:text}
+.gs-inspector .gs-property-icon {display:inline-grid;place-items:center;width:32px;min-width:32px;min-height:32px;height:32px;padding:4px;vertical-align:middle;border-radius:6px}
+.gs-inspector .gs-property-icon svg {display:block}
+.gs-inspector .gs-group-actions .gs-property-icon {width:32px}
+.gs-typography-row {grid-template-columns:minmax(0,1fr) minmax(48px,4em);gap:3px 5px;padding:4px 0;border-bottom:1px solid var(--gs-line)}
+.gs-typography-row > .gs-check {grid-column:1/-1;min-height:21px}
+.gs-typography-row .gs-typography-kind {overflow-wrap:anywhere}
+.gs-typography-actions {display:inline-flex;vertical-align:middle}
+.gs-typography-actions + small {margin-inline-start:6px}

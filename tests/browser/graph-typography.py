@@ -26,7 +26,7 @@ def run(browser,base,width):
  w.get_by_role('button',name='Олон сонгох',exact=True).click()
  for k in ('n0','e0','s0','s1','c0'):
   w.locator('[data-selection-key="'+k+'"]').check()
- font=typ.get_by_label('Үсгийн хэмжээ (px)',exact=True)
+ font=typ.get_by_label('Сонгосон бичвэрийн хэмжээ (px)',exact=True)
  check=lambda text:typ.get_by_role('checkbox',name=text,exact=False)
  expect(typ.get_by_role('checkbox')).to_have_count(6)
  check('Note A').uncheck()

@@ -21,7 +21,7 @@ def run(browser,base,width):
     w=p.locator('.gs-workspace');inspector(w)
     picker=w.locator('select[aria-label="Засах элемент"]')
     typ=w.locator('.gs-typography')
-    font=typ.get_by_label('Үсгийн хэмжээ (px)',exact=True)
+    font=typ.get_by_label('Сонгосон бичвэрийн хэмжээ (px)',exact=True)
     btn=lambda el,s:el.get_by_role('button',name=s,exact=True)
     field=lambda el,s:el.get_by_label(s,exact=True)
     cell=lambda name:w.locator('.gs-data-grid [data-field="'+name+'"]')

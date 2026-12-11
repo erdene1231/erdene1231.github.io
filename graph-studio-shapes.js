@@ -1,3 +1,4 @@
+import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 import {resizeImageNumeric} from './graph-raster-image.js?v=156';
 import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=164';
 import {dataInspector,dataNames} from './graph-studio-data.js?v=156';
@@ -189,6 +190,6 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
   back.dataset.layerShift='-1';front.dataset.layerShift='1';
   back.setAttribute('aria-label','Дүрсийг ард шилжүүлэх');front.setAttribute('aria-label','Дүрсийг урд шилжүүлэх');
   back.disabled=canReorder?!canReorder(-1):i===0;front.disabled=canReorder?!canReorder(1):i===len-1;
-  actions.append(back,front,button('Дүрс устгах',remove,'gs-danger'));ins.append(actions);
+  actions.append(propertyIcon(back,'down'),propertyIcon(front,'up'),propertyIcon(button('Дүрс устгах',remove,'gs-danger'),'trash'));ins.append(actions);
   return ()=>inputs.forEach(read=>read());
 }
