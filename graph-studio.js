@@ -30,7 +30,7 @@ import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=164';
 import {edgeRoutes,edgeMode,edgeModes} from './graph-edge-routes.js?v=164';
 import {graphPoint, createLayerForceLayout} from './graph-studio-layout.js?v=165';
 import {nextGraphNodeId, removeGraphItems} from './graph-studio-numbering.js?v=165';
-import {translateUI} from './site-i18n.js?v=165';
+import {translateUI,siteText} from './site-i18n.js?v=165';
 import {objectBox,freePlacement} from './graph-studio-placement.js?v=177';
 import {validateExtendedBlock} from './tutorial-blocks.js?v=167';
 import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=164';
@@ -513,6 +513,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   bar.setAttribute('aria-label','Граф зурах хэрэгслүүд');
   const grid=tag('div','gs-main'),drawing=tag('div','gs-drawing'),stage=svg('svg',{class:'gs-canvas',tabindex:'0',role:'group','aria-label':'Графын самбар'});
   const count=tag('span','gs-count'),aside=tag('aside','gs-inspector'),ins=tag('div','gs-ins-body'),picker=tag('select');
+  // Render this label in the active language before paint, not in the DOM translation pass.
+  count.dataset.siteNoTranslate='';
   picker.setAttribute('aria-label','Засах элемент');
   const layersWindow=tag('section','gs-layers-window'),propertiesWindow=tag('section','gs-properties-window');
   const rail=tag('div','gs-ins-header'),selection=tag('p','gs-selection'),list=tag('fieldset','gs-selection-list');
@@ -2296,8 +2298,12 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     figure.replaceChildren(paper,...gridTiles.map(t=>t.rect),scene,handles);renderCamera();readCoordinates();
     ins.querySelector('[data-force-pin]')?.setAttribute('aria-pressed',String(selectedNodes.size>0&&[...selectedNodes].every(isFixed)));
     buttons.node.disabled=buttons.edge.disabled=!!graph.shapesOnly;
-    const shapeCount=(graph.shapes?.length??0)+' дүрс';
-    count.textContent=graph.shapesOnly?shapeCount:graph.nodes.length+' орой · '+graph.edges.length+' ирмэг'+(graph.shapes?.length?' · '+shapeCount:'');
+    const vertices=graph.nodes.length,edges=graph.edges.length,shapes=graph.shapes?.length??0;
+    const shapesText=shapes+' '+siteText('дүрс',shapes===1?'shape':'shapes');
+    const graphText=vertices+' '+siteText('орой',vertices===1?'vertex':'vertices')+' · '+
+      edges+' '+siteText('ирмэг',edges===1?'edge':'edges');
+    const countText=graph.shapesOnly?shapesText:graphText+(shapes?' · '+shapesText:'');
+    if(count.textContent!==countText)count.textContent=countText;
   }
   const xy=e=>{const r=stage.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height};};
   function penCloseDistance(q){
