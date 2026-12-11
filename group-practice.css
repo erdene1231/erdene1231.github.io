@@ -17,7 +17,20 @@
 .practice-standing .practice-person {min-width:125px;max-width:175px;position:sticky;left:42px;z-index:1;text-align:left;white-space:normal;overflow-wrap:anywhere;}
 .practice-standing thead .practice-rank,.practice-standing thead .practice-person {z-index:3;}
 .practice-standing .practice-task {min-width:64px;text-align:center;}
-.practice-standing .practice-task a {font-weight:700;text-decoration:underline;text-underline-offset:2px;}
+.practice-task-heading {display:block;inline-size:3.625rem;margin-inline:auto;}
+.practice-task-letter {display:block;font-weight:700;}
+.practice-task-name {display:block;font-size:11px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.practice-standing a.practice-task-heading {text-decoration:none;}
+.practice-standing a.practice-task-heading .practice-task-letter,
+.practice-standing a.practice-task-heading:hover .practice-task-name {text-decoration:underline;text-underline-offset:2px;}
+.practice-task-tip {
+ display:none;position:absolute;inset-block-start:calc(100% - 3px);inset-inline-end:0;
+ inline-size:max-content;max-inline-size:min(220px,58vw);padding:5px 8px;
+ color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;
+ box-shadow:0 4px 12px #0002;font-weight:500;white-space:normal;overflow-wrap:anywhere;pointer-events:none;
+}
+.practice-standing thead .practice-task:focus-within {z-index:4;}
+.practice-task-heading:focus-visible~.practice-task-tip {display:block;}
 .practice-standing .practice-task small {display:block;font-size:11px;}
 .practice-standing .practice-total {text-align:right;min-width:74px;font-weight:700;border-right:0;}
 .practice-standing .practice-own .practice-person {border-inline-start:3px solid var(--green);}
@@ -37,6 +50,7 @@
 @media(max-width:540px){
  .practice-standing .practice-person {min-width:95px;max-width:120px;}
  .practice-standing .practice-task {min-width:58px;}
+ .practice-task-heading {inline-size:2.875rem;}
  .practice-edit-tasks li {grid-template-columns:minmax(60px,1fr) 86px auto auto auto;font-size:12px;}
  .practice-edit-tasks button {padding:7px;}
  .practice-standing .practice-cell-button {min-height:40px;}

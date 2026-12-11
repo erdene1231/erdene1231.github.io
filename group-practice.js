@@ -187,13 +187,18 @@ export function setupGroupPractice(root,ctx){
   head('#','practice-rank');head(tr('Оролцогч','Participant'),'practice-person');
   for(const [i,t] of tasks.entries()){
    const th=head(undefined,'practice-task'),tag=i<26?String.fromCharCode(65+i):String(i+1), name=t.title||t.id;
-   const title=node(t.archived?'span':'a',tag);
+   const title=node(t.archived?'span':'a',undefined,'practice-task-heading');
    title.title=name;
-   if(!t.archived){title.setAttribute('aria-label',tag+' · '+name);
+   title.setAttribute('aria-label',tag+' · '+name);
+   title.append(node('span',tag,'practice-task-letter'),node('span',name,'practice-task-name'));
+   if(t.archived)title.tabIndex=0;
+   else{
     const p=ctx.problems().find(x=>x.id===t.id);
     if(p)bindProblemLink(title,p,ctx.openProblem);else title.href=problemSharePath(t.id);
    }
-   th.append(title,node('small',scoreText(t.max_score),'muted'));
+   const tip=node('span',name,'practice-task-tip');
+   tip.setAttribute('aria-hidden','true'); // Title is already present in the accessible link name.
+   th.append(title,node('small',scoreText(t.max_score),'muted'),tip);
   }
   head(tr('Нийт','Total'),'practice-total');thead.append(hr);
   for(const member of ranks){

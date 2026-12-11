@@ -20,7 +20,7 @@ fixture = r"""async gid=>{
  const {setupGroups}=await import('/groups.js?v=174');
  const {todayInMongolia}=await import('/group-export.js?v=52');
  const ids=Array.from({length:18},(_,i)=>i+1);
- const catalog=ids.map(i=>({id:'p'+i,number:i,title:'Problem '+i,source:'CSES',ref:'sample'+i,rating:1000+i,ratingKind:'official',tags:[i<=16?'graph':'math']}));
+ const catalog=ids.map(i=>({id:'p'+i,number:i,title:i===1?'Problem 1 with a long heading for the standings':'Problem '+i,source:'CSES',ref:'sample'+i,rating:1000+i,ratingKind:'official',tags:[i<=16?'graph':'math']}));
  const books=new Map(),people=[{id:'coach',name:'Coach',username:'coach'},{id:'pupil',name:'Student',username:'student'}];
  const known=new Map(catalog.map(p=>[p.id,p]));window.actor='coach';window.stored=books;window.sent=[];
  const client={from(table){const q={select(){return q},eq(k,v){return q},gte(k,v){return q},lt(k,v){return q},order(){return q},limit(){return {data:[{problem_id:'p18',status:'solved',first_solved_at:new Date().toISOString()}]}}};return q;},async rpc(name,args={}){
@@ -93,6 +93,23 @@ try:
         editor.get_by_role("button", name="Хадгалах", exact=True).click()
         expect(board.get_by_role("heading", name="Daily 15")).to_be_visible()
         expect(board.locator("thead .practice-task")).to_have_count(15)
+        first_header = board.locator("thead .practice-task").first
+        heading = first_header.locator(".practice-task-heading")
+        task_title = "Problem 1 with a long heading for the standings"
+        expect(heading).to_have_attribute("title", task_title)
+        expect(heading).to_have_accessible_name("A · " + task_title)
+        expect(first_header.locator(".practice-task-letter")).to_have_text("A")
+        expect(first_header.locator(".practice-task-name")).to_have_text(task_title)
+        expect(first_header.locator("small")).to_have_text("250")
+        assert heading.locator(".practice-task-name").evaluate(
+            "e=>e.scrollWidth>e.clientWidth&&getComputedStyle(e).textOverflow==='ellipsis'")
+        board.locator(".practice-score-scroll").focus()
+        page.keyboard.press("Tab")
+        expect(heading).to_be_focused()
+        expect(first_header.locator(".practice-task-tip")).to_be_visible()
+        expect(first_header.locator(".practice-task-tip")).to_have_text(task_title)
+        heading.press("Enter")
+        assert page.evaluate("window.openedProblem") == "p1"
         student=board.get_by_role("row").filter(has_text="Student")
         student.locator(".practice-cell-button").nth(0).click()
         score=page.locator("dialog.practice-dialog[open]")
