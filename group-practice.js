@@ -1,4 +1,4 @@
-import {groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=1';
+import {groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=2';
 import {rpc} from './accounts.js?v=52';
 import {todayInMongolia} from './group-export.js?v=52';
 import {siteText,onSiteLanguage} from './site-i18n.js?v=165';

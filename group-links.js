@@ -1,16 +1,18 @@
 import {siteText} from './site-i18n.js?v=165';
 
 const uuid='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
-const routePattern=new RegExp('^#groups/('+uuid+')(?:/sets(?:/('+uuid+')(/ranking)?)?)?$','i');
+const routePattern=new RegExp('^#groups/('+uuid+')(?:(/sets)|/(?:problemset|sets)/('+uuid+')(/ranking)?)?$','i');
 
 export function readGroupRoute(hash){
  const match=routePattern.exec(hash);
- return match?{groupId:match[1].toLowerCase(),sets:/\/sets(?:\/|$)/i.test(hash),
-  setId:match[2]?.toLowerCase()||null,view:match[3]?'ranking':'tasks'}:null;
+ return match?{groupId:match[1].toLowerCase(),sets:Boolean(match[2]||match[3]),
+  setId:match[3]?.toLowerCase()||null,view:match[4]?'ranking':'tasks'}:null;
 }
 
 export function groupHash(groupId,section='group',setId=null){
- return '#groups/'+groupId+(section==='group'?'':'/sets'+(setId?'/'+setId+(section==='ranking'?'/ranking':''):''));
+ const root='#groups/'+groupId;
+ if(section==='group')return root;
+ return setId?root+'/problemset/'+setId+(section==='ranking'?'/ranking':''):root+'/sets';
 }
 export const groupShareUrl=(groupId,setId=null)=>location.origin+'/'+groupHash(groupId,setId?'tasks':'group',setId);
 

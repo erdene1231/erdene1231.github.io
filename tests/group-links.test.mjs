@@ -8,9 +8,11 @@ test('permalinks distinguish group, list, set and ranking, and reject malformed 
  const g='00000000-0000-4000-8000-000000000001',s='00000000-0000-4000-8000-000000000002';
  assert.deepEqual(readGroupRoute(groupHash(g)),{groupId:g,sets:false,setId:null,view:'tasks'});
  assert.deepEqual(readGroupRoute(groupHash(g,'sets')),{groupId:g,sets:true,setId:null,view:'tasks'});
+ assert.equal(groupHash(g,'tasks',s),'#groups/'+g+'/problemset/'+s);
+ assert.deepEqual(readGroupRoute('#groups/'+g+'/sets/'+s+'/ranking'),readGroupRoute(groupHash(g,'ranking',s)));
  assert.deepEqual(readGroupRoute(groupHash(g,'tasks',s)),{groupId:g,sets:true,setId:s,view:'tasks'});
  assert.deepEqual(readGroupRoute(groupHash(g,'ranking',s)),{groupId:g,sets:true,setId:s,view:'ranking'});
- for(const bad of ['#groups','junk','#groups/'+g+'/sets/ranking','#groups/'+g+'/sets/'+s+'/extra','#groups/'+g+'/sets/../','https://example.com/#groups/'+g])assert.equal(readGroupRoute(bad),null);
+ for(const bad of ['#groups','junk','#groups/'+g+'/sets/ranking','#groups/'+g+'/problemset','#groups/'+g+'/problemset/'+s+'/other','#groups/'+g+'/sets/'+s+'/extra','#groups/'+g+'/sets/../','https://example.com/#groups/'+g])assert.equal(readGroupRoute(bad),null);
 });
 
 test('join requests require owner sign-in and designated group admin decision, without revealing private content',async()=>{
