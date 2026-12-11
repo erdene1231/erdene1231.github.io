@@ -1,5 +1,5 @@
-import {readGroupRoute,groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=1';
-import {setupGroupPractice} from './group-practice.js?v=5';
+import {readGroupRoute,groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=2';
+import {setupGroupPractice} from './group-practice.js?v=6';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {translateUI,siteText,onSiteLanguage} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('groups')));
@@ -490,9 +490,13 @@ export function setupGroups(ctx) {
     function dateAction(action) {try {action();} catch (error) {$('group-export-message').textContent = errorText(error);}}
     function route() {
         if (!/^#groups(?:\/|$)/.test(location.hash)) {detailToken++;dayToken++;closeDialogs();practice.reset();showingPractice=false;return;}
+        const target=readGroupRoute(location.hash);
+        if(target?.setId){
+            const canonical=groupHash(target.groupId,target.view,target.setId);
+            if(canonical!==location.hash)history.replaceState(history.state,'',canonical);
+        }
         if (!online()) return;
-        const id = readGroupRoute(location.hash)?.groupId;
-        if (id) {void openGroup(id); return;}
+        if (target) {void openGroup(target.groupId); return;}
         currentId = null; detail = null; rows = []; loadedDay = null; detailToken++; dayToken++;
         closeDialogs();practice.reset();showingPractice=false; $('group-join-view').hidden=true; $('group-list-view').hidden = false; $('group-detail-view').hidden = true; void loadList();
     }
