@@ -28,10 +28,15 @@ fixture = r"""async gid=>{
  const client={from(table){const q={select(){return q},eq(k,v){return q},gte(k,v){return q},lt(k,v){return q},order(){return q},limit(){return {data:[{problem_id:'p18',status:'solved',first_solved_at:new Date().toISOString()}]}}};return q;},async rpc(name,args={}){
   sent.push([name,JSON.parse(JSON.stringify(args))]);
   if(name==='study_list_groups')return {data:{groups:[]}};
+  if(name==='study_resolve_link'){
+   const allow=actor==='coach'||actor==='pupil'||newMembers.has(actor);
+   const set=allow&&[...books.values()].find(x=>[x.set.id,x.set.link_slug].includes(args.p_set_key));
+   return {data:[gid,'test-group'].includes(args.p_group_key)?{group_id:gid,set_id:set?.set?.id||null}:null};
+  }
   if(name==='study_group_detail'){
    const allow=actor==='coach'||actor==='pupil'||newMembers.has(actor);
    if(!allow)return {error:{code:'42501'}};
-   return {data:{group:{id:gid,name:'Test group',visibility:'private',description:''},is_member:allow,can_manage:actor==='coach',members:[...people,...[...newMembers].map(id=>({id,username:id}))].map(m=>({user_id:m.id,username:m.username,role:m.id==='coach'?'admin':'member'}))}};
+   return {data:{group:{id:gid,link_slug:'test-group',name:'Test group',visibility:'private',description:''},is_member:allow,can_manage:actor==='coach',members:[...people,...[...newMembers].map(id=>({id,username:id}))].map(m=>({user_id:m.id,username:m.username,role:m.id==='coach'?'admin':'member'}))}};
   }
   if(name==='study_join_state')return {data:requests.get(actor)||'available'};
   if(name==='study_request_join'){requests.set(actor,'pending');return {data:'pending'};}
@@ -45,7 +50,7 @@ fixture = r"""async gid=>{
   if(name==='study_practice_read')return {data:books.get(args.p_set_id)};
   if(name==='study_practice_save'){
    const id=args.p_set_id??'00000000-0000-4000-8000-'+String(100+books.size).padStart(12,'0'),old=books.get(id);
-   books.set(id,{set:{id,title:args.p_title,practice_date:args.p_date,revision:old?old.set.revision+1:1},tasks:args.p_tasks.map(t=>({...t,...{title:known.get(t.id).title,number:known.get(t.id).number}})),members:old?.members??people.map(m=>({...m,scores:{}}))});
+   books.set(id,{set:{id,link_slug:old?.set.link_slug||args.p_title.toLowerCase().replace(/ +/g,'-'),title:args.p_title,practice_date:args.p_date,revision:old?old.set.revision+1:1},tasks:args.p_tasks.map(t=>({...t,...{title:known.get(t.id).title,number:known.get(t.id).number}})),members:old?.members??people.map(m=>({...m,scores:{}}))});
    return {data:id};
   }
   if(name==='study_practice_record'){
@@ -114,6 +119,12 @@ try:
         editor.locator("input[type=number]").first.fill("250")
         editor.get_by_role("button", name="Хадгалах", exact=True).click()
         expect(board.get_by_role("heading", name="Daily 15")).to_be_visible()
+        for name in ["← Бүх сан", "Ranking", "Сангийн линк хуулах", "Шинэчлэх", "Санг засах"]:
+            icon=board.locator(".practice-toolbar").get_by_role("button",name=name,exact=True)
+            expect(icon).to_be_visible()
+            expect(icon).to_have_attribute("title",name)
+            expect(icon.locator("svg")).to_have_count(1)
+            assert icon.inner_text() == ""
         tasks = board.locator(".practice-assignment-list")
         expect(tasks.locator("li")).to_have_count(15)
         expect(board.locator(".practice-standing")).to_have_count(0)
@@ -215,17 +226,18 @@ try:
         board.get_by_role("button", name="Шинэ өдрүүд").click()
         expect(board.locator(".practice-set-list li")).to_have_count(30)
         permalink=board.get_by_role("link", name="Санг нээх: Next day", exact=True).get_attribute("href")
-        assert permalink.startswith(base + "/#groups/" + GID + "/problemset/")
+        assert permalink == base + "/#groups/test-group/problemset/next-day"
         page.get_by_role("link", name="Санг нээх: Next day", exact=True).click()
         expect(page).to_have_url(permalink)
         expect(tasks.locator("li")).to_have_count(1)
-        page.goto(permalink.replace("/problemset/", "/sets/"))
+        old_set=page.evaluate("[...stored.values()].find(x=>x.set.title==='Next day').set.id")
+        page.goto(base + "/#groups/" + GID + "/sets/" + old_set)
         expect(page).to_have_url(permalink)
         expect(tasks.locator("li")).to_have_count(1)
         page.get_by_role("button",name="Сангийн линк хуулах").click()
         assert page.evaluate("copied")==permalink
         page.get_by_role("button",name="Группийн линк хуулах").click()
-        assert page.evaluate("copied")==base+"/#groups/"+GID
+        assert page.evaluate("copied")==base+"/#groups/test-group"
         page.evaluate("actor=null;groupsUI.accountChanged()")
         expect(page.locator("#group-login")).to_be_visible()
         expect(board).to_be_hidden()

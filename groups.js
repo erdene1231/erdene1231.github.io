@@ -1,5 +1,5 @@
-import {readGroupRoute,groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=2';
-import {setupGroupPractice} from './group-practice.js?v=6';
+import {readGroupRoute,isGroupRouteUuid,groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=3';
+import {setupGroupPractice} from './group-practice.js?v=7';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {translateUI,siteText,onSiteLanguage} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('groups')));
@@ -85,8 +85,8 @@ export function setupGroups(ctx) {
         $('group-practice-tab').textContent=siteText('Бодлогын сан','Practice sets');
     };
     updatePracticeTabs();onSiteLanguage(updatePracticeTabs);
-    $('group-notes-tab').onclick=()=>{if(showingPractice){history.pushState(null,'',groupHash(currentId));setPracticeTab(false);void loadDay();}};
-    $('group-practice-tab').onclick=()=>{if(!showingPractice&&detail){history.pushState(null,'',groupHash(currentId,'sets'));setPracticeTab(true);}};
+    $('group-notes-tab').onclick=()=>{if(showingPractice){history.pushState(null,'',groupHash(detail?.group.link_slug||currentId));setPracticeTab(false);void loadDay();}};
+    $('group-practice-tab').onclick=()=>{if(!showingPractice&&detail){history.pushState(null,'',groupHash(detail.group.link_slug||currentId,'sets'));setPracticeTab(true);}};
     let todayBusy = false, todayRequest = 0;
     let mutating = false, exporting = false, loadedDay = null, downloadUrl = null;
     const selectedDates = new Set();
@@ -180,14 +180,14 @@ export function setupGroups(ctx) {
         }catch{if(live())message.textContent=siteText('Хүсэлтүүдийг ачаалж чадсангүй.','Could not load requests.');}
     }
     $('group-join-send').onclick=$('group-public-join-send').onclick=()=>void sendJoin();
-    $('group-share').onclick=()=>{if(currentId&&detail)void copyGroupLink(groupShareUrl(currentId),$('group-message'));};
+    $('group-share').onclick=()=>{if(currentId&&detail)void copyGroupLink(groupShareUrl(detail.group.link_slug||currentId),$('group-message'));};
     $('group-join-open').onclick=()=>{if(groupAdmin()){$('group-join-dialog').showModal();void loadJoinQueue();}};
     function closeDialogs() {root.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());}
     function renderList() {
         $('group-list').replaceChildren();
         const visible = groups.filter(group => $('group-filter').value !== 'mine' || group.my_role);
         for (const group of visible) {
-            const card = node('a', 'group-card'); card.href = '#groups/' + group.id;
+            const card = node('a', 'group-card'); card.href = groupShareUrl(group.link_slug||group.id);
             card.append(node('span', 'muted', group.visibility === 'private' ? 'PRIVATE' : 'PUBLIC'), node('h3', '', group.name),
                 node('p', 'muted', `${group.member_count} гишүүн${group.my_role === 'admin' ? ' · Админ' : group.my_role ? ' · Гишүүн' : ''}`));
             if (group.description) card.append(node('p', 'group-text', group.description));
@@ -223,17 +223,27 @@ export function setupGroups(ctx) {
             $('group-members-list').append(item);
         }
     }
-    async function openGroup(id, keepDialogs = false) {
+    async function openGroup(key, keepDialogs = false) {
         if (!online()) return;
         const token = version, request = ++detailToken;
-        const target=readGroupRoute(location.hash);
+        const openingHash=location.hash,target=readGroupRoute(openingHash);
         const keepPractice=!!target?.sets;practice.reset();
-        currentId = id; detail = null; joinState=''; rows = []; loadedDay = null; dayToken++;
+        currentId = null; detail = null; joinState=''; rows = []; loadedDay = null; dayToken++;
         $('group-list-view').hidden = true; $('group-detail-view').hidden = true; $('group-join-view').hidden=true; $('group-reports').replaceChildren();
         $('group-message').textContent = 'Групп ачаалж байна…';
         if (!keepDialogs) closeDialogs();
         try {
-            const live=()=>current(token)&&request===detailToken&&currentId===id&&readGroupRoute(location.hash)?.groupId===id;
+            const live=()=>current(token)&&request===detailToken&&location.hash===openingHash;
+            let id=key, setId=target?.setId||null;
+            if(!isGroupRouteUuid(key)||(setId&&!isGroupRouteUuid(setId))){
+                const resolved=await rpc(ctx.client(),'study_resolve_link',{p_group_key:key,p_set_key:setId});
+                if(!live())return;
+                if(!resolved?.group_id){
+                    joinState='unavailable';$('group-message').textContent='';$('group-join-view').hidden=false;joinText();return;
+                }
+                id=resolved.group_id;setId=resolved.set_id;
+            }
+            currentId=id;
             let result;
             try {result=await rpc(ctx.client(),'study_group_detail',{p_group_id:id});}
             catch(error){if(error?.code!=='42501')throw error;}
@@ -254,7 +264,13 @@ export function setupGroups(ctx) {
             $('group-settings').hidden = !detail.can_manage; $('group-join-open').hidden=!groupAdmin();
             $('group-own-report').hidden = !detail.is_member; $('group-own-report').disabled = true;
             $('group-detail-view').hidden = false; $('group-message').textContent = '';
-            renderMembers();setPracticeTab(keepPractice,target);if(!showingPractice)await loadDay();
+            const groupKey=detail.group.link_slug||id;
+            if(!target?.setId){
+                const canonical=groupHash(groupKey,keepPractice?'sets':'group');
+                if(canonical!==location.hash)history.replaceState(history.state,'',canonical);
+            }
+            if(target?.setId&&!setId)$('group-message').textContent=siteText('Энэ сан олдсонгүй.','This set was not found.');
+            renderMembers();setPracticeTab(keepPractice,target?{...target,setId}:null);if(!showingPractice)await loadDay();
         } catch (error) {
             if (current(token) && request === detailToken) {$('group-message').textContent = errorText(error); closeDialogs();}
         }

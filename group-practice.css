@@ -82,7 +82,7 @@
 
 /* Compact group header actions preserve a touch-sized hit area. */
 .group-header-actions {gap:6px;flex-wrap:wrap;}
-.group-header-actions > .group-header-icon {inline-size:44px;block-size:44px;padding:0;}
-.group-header-actions > .group-header-icon:not([hidden]) {display:inline-grid;place-items:center;}
-.group-header-icon svg {inline-size:20px;block-size:20px;pointer-events:none;}
-.group-header-icon:focus-visible {outline:2px solid currentColor;outline-offset:2px;}
+:is(.group-header-actions > .group-header-icon,.practice-toolbar > .practice-action-icon) {inline-size:44px;block-size:44px;padding:0;}
+:is(.group-header-actions > .group-header-icon,.practice-toolbar > .practice-action-icon):not([hidden]) {display:inline-grid;place-items:center;}
+:is(.group-header-icon,.practice-action-icon) svg {inline-size:20px;block-size:20px;pointer-events:none;}
+:is(.group-header-icon,.practice-action-icon):focus-visible {outline:2px solid currentColor;outline-offset:2px;}
