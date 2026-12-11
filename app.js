@@ -12,7 +12,7 @@ import {setupLearning} from './learning.js?v=171';
 import {setupTutorials,typeset} from './tutorials.js?v=175';
 import {setupGroups} from './groups.js?v=179';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
-import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore} from './progress.js?v=178';
+import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch,PROGRESS_SCORE_CAP} from './progress.js?v=180';
 import {getSolvers} from './community.js?v=52';
 import {setupAdmin} from './admin.js?v=169';
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=167';
@@ -93,17 +93,18 @@ function openScoreEditor(problem){
   $('progress-score-editor-title').textContent=siteText('Миний оноо','My score');
   $('progress-score-editor-problem').textContent=problem.title;
   const progress=entry(problem.id),max=progressMaxScore(progress);
-  $('progress-score-editor-label').textContent=siteText(`Оноо (0–${max})`,`Score (0–${max})`);
+  $('progress-score-editor-label').textContent=siteText('Оноо','Score');
+  $('progress-score-editor-help').textContent=siteText(`Одоогийн дээд оноо: ${max}. Илүү оноо оруулбал дээд оноо дагаж өснө.`,`Current maximum: ${max}. Entering a higher score raises it.`);
   $('progress-score-editor-clear').textContent=siteText('Оноог арилгах','Clear score');
   $('progress-score-editor-save').textContent=siteText('Хадгалах','Save');
   $('progress-score-editor-close').setAttribute('aria-label',siteText('Хаах','Close'));
-  const field=$('progress-score-input'),score=progressScore(progress);field.max=String(max);
+  const field=$('progress-score-input'),score=progressScore(progress);field.max=String(PROGRESS_SCORE_CAP);
   $('progress-score-editor-clear').hidden=score===null;field.value=score??'';field.setCustomValidity('');
   $('progress-score-dialog').showModal();field.select();
 }
 function saveScore(score){
   const target=scoreTarget;if(!target||target.epoch!==epoch||loading||!$('progress-score-dialog').open)return;
-  setEntry(target.id,{score});$('progress-score-dialog').close();scoreTarget=null;
+  setEntry(target.id,personalScorePatch(entry(target.id),score));$('progress-score-dialog').close();scoreTarget=null;
   if(selectedProblem?.id===target.id&&problemPageActive())renderDetail();
   const control=$('problems').querySelector('.catalog-score[data-problem-id="'+CSS.escape(target.id)+'"]');
   (control||$('status-filter')).focus({preventScroll:true});
@@ -117,7 +118,7 @@ function renderDetailScore(id,value){
     detailScoreSnapshot=snapshot;field.value=score??'';field.setCustomValidity('');
     $('problem-score-feedback').textContent='';
   }
-  field.disabled=loading;field.max=String(max);
+  field.disabled=loading;field.max=String(PROGRESS_SCORE_CAP);
   $('problem-score-limit').textContent='/ '+max;
   $('problem-score-save').disabled=loading;$('problem-score-clear').disabled=loading;
   $('problem-score-clear').hidden=score===null;
@@ -125,7 +126,7 @@ function renderDetailScore(id,value){
 function saveDetailScore(score){
   if(loading||!problemPageActive())return;
   const field=$('problem-score');
-  setEntry(selectedProblem.id,{score});
+  setEntry(selectedProblem.id,personalScorePatch(entry(selectedProblem.id),score));
   renderDetail();
   $('problem-score-feedback').textContent=score===null
     ?siteText('Оноог арилгалаа.','Score cleared.')
@@ -440,18 +441,22 @@ async function init() {
   $('reload-profile').onclick=()=>void loadProfile();
   $('refresh-solvers').onclick=()=>void loadSolvers();$('more-solvers').onclick=()=>void loadSolvers(true);
   $('problem-status').onchange=()=>{setEntry(selectedProblem.id,{status:$('problem-status').value});renderDetail();};
-  $('problem-score').oninput=event=>{event.target.setCustomValidity('');$('problem-score-feedback').textContent='';};
+  $('problem-score').oninput=event=>{
+    const field=event.target;field.setCustomValidity('');$('problem-score-feedback').textContent='';
+    if(selectedProblem){const max=progressMaxScore(entry(selectedProblem.id)),score=parseProgressScore(field.value,PROGRESS_SCORE_CAP);
+      $('problem-score-limit').textContent='/ '+Math.max(max,score??0);}
+  };
   $('problem-score-clear').onclick=()=>saveDetailScore(null);
   $('problem-score-form').onsubmit=event=>{
     event.preventDefault();if(loading||!problemPageActive())return;
-    const field=$('problem-score'),max=progressMaxScore(entry(selectedProblem.id)),score=parseProgressScore(field.value,max);
+    const field=$('problem-score'),max=PROGRESS_SCORE_CAP,score=parseProgressScore(field.value,max);
     if(score===null){field.setCustomValidity(siteText(`0–${max} хооронд, дээд тал нь 2 орны бутархай оруулна уу.`,`Enter 0–${max} with at most two decimal places.`));field.reportValidity();return;}
     saveDetailScore(score);
   };
   $('progress-score-editor-clear').onclick=()=>saveScore(null);
   $('progress-score-input').oninput=event=>event.target.setCustomValidity('');
   $('progress-score-editor').onsubmit=event=>{
-    event.preventDefault();const field=$('progress-score-input'),max=Number(field.max),score=parseProgressScore(field.value,max);
+    event.preventDefault();const field=$('progress-score-input'),max=PROGRESS_SCORE_CAP,score=parseProgressScore(field.value,max);
     if(score===null){field.setCustomValidity(siteText(`0–${max} хооронд, дээд тал нь 2 орны бутархай оруулна уу.`,`Enter 0–${max} with at most two decimal places.`));field.reportValidity();return;}
     saveScore(score);
   };
