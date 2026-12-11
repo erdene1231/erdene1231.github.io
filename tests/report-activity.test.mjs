@@ -1,4 +1,4 @@
-import test from'node:test';import assert from'node:assert/strict';import{todayProblemItems,todayTutorialItems,appendActivity,loadOwnerActivity}from'../report-activity.js';
+import test from'node:test';import assert from'node:assert/strict';import{todayProblemItems,todayTutorialItems,appendActivity,loadOwnerActivity,practiceReportRows}from'../report-activity.js';
 test('today is Mongolia day; only actual dated solved/viewed/completed own rows qualify',()=>{
  const rows=[{problem_id:'a',status:'solved',first_solved_at:'2026-10-30T16:00:00Z'},{problem_id:'b',status:'solved',first_solved_at:'2026-10-30T15:59:59Z'},{problem_id:'c',status:'trying',first_solved_at:'2026-10-31T01:00:00Z'},{problem_id:'d',status:'solved',first_solved_at:null},{problem_id:'a',status:'solved',first_solved_at:'2026-10-31T15:59:59Z'},{problem_id:'next',status:'solved',first_solved_at:'2026-10-31T16:00:00Z'}];assert.deepEqual(todayProblemItems(rows,[{id:'a',title:'A',url:'https://source/a'}],'2026-10-31','https://site/').map(x=>x.id),['a']);
  const records=[{kind:'tutorial',key:'old',value:{readSections:[0,1]}},{kind:'tutorial',key:'view',value:{viewedDays:['2026-10-31']}},{kind:'tutorial',key:'complete',value:{completedAt:'2026-10-31T00:00:00Z'}},{kind:'tutorial',key:'bad',value:{viewedDays:['2026-10-32']}},{kind:'bookmark',key:'notTutorial',value:{viewedDays:['2026-10-31']}}];assert.deepEqual(todayTutorialItems(records,[],'2026-10-31','https://site/').map(x=>x.id),['view','complete']);assert.equal(records[0].value.viewedAt,undefined);
@@ -8,4 +8,19 @@ test('append preserves literal existing whitespace, stable IDs after host change
 });
 test('owner reads paginate and fail closed on a later-page error',async()=>{
  const reads=[];let fail=false;const client={from:table=>({select:fields=>({eq:(key,actor)=>({order(){return this;},range:async(start,end)=>{reads.push({table,key,actor,start,end});return start===0?{data:Array.from({length:500},(_,id)=>({id})),error:null}:fail?{data:null,error:new Error('page2')}: {data:[{id:501}],error:null};}})})})};assert.equal((await loadOwnerActivity(client,'progress','problem_id','alice')).length,501);assert(reads.every(r=>r.actor==='alice'&&r.key==='user_id'));fail=true;await assert.rejects(loadOwnerActivity(client,'progress','problem_id','alice'),/page2/);
+});
+
+test('group report merges only matching days and members, without replacing authored text',()=>{
+ const rows=[{user_id:'m',report_date:'2026-12-11',solved_problems:'  IOI — Garage  \nPinned'},{user_id:'other',report_date:'2026-12-11',solved_problems:''}];
+ const output=practiceReportRows(rows,[
+ {day:'2026-12-11',user_id:'m',problem_id:'task-914',title:'Garage'},
+ {day:'2026-12-11',user_id:'m',problem_id:'task-857',title:'Ferris Wheel'},
+ {day:'2026-12-11',user_id:'m',problem_id:'task-857',title:'Ferris Wheel'},
+ {day:'2026-12-12',user_id:'m',problem_id:'next',title:'Tomorrow'},
+ {day:'2026-12-11',user_id:'missing',problem_id:'unknown',title:'Others'}
+ ],[],'https://erdeneclub.com');
+ assert.equal(output[0].solved_problems,rows[0].solved_problems);
+ assert.equal(output[0].practice_solved_count,1);
+ assert.equal(output[0].display_solved_problems,rows[0].solved_problems+'\nFerris Wheel — https://erdeneclub.com/problem/task-857/');
+ assert.equal(output[1].display_solved_problems,'');
 });

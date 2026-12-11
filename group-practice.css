@@ -1,0 +1,43 @@
+.group-practice-tabs {display:flex;gap:8px;flex-wrap:wrap;margin:16px 0;}
+.group-practice-tabs [aria-pressed=true] {background:var(--green);color:var(--on-accent,#fff);border-color:var(--green);}
+.group-practice {min-width:0;padding:clamp(12px,2vw,24px);border:1px solid var(--line);border-radius:12px;}
+.group-practice h3,.group-practice h4 {margin:0;}
+.practice-toolbar {display:flex;align-items:end;flex-wrap:wrap;gap:8px;}
+.practice-toolbar label {flex:1 1 220px;max-width:420px;}
+.practice-toolbar button {font-size:13px;}
+.practice-board {min-width:0;}
+.practice-board h4 {margin-top:14px;}
+.practice-score-scroll {overflow:auto;max-height:64vh;border:1px solid var(--line);border-radius:8px;}
+.practice-standing {width:100%;border-collapse:separate;border-spacing:0;table-layout:auto;font-size:13px;font-variant-numeric:tabular-nums;}
+.practice-standing th,.practice-standing td {border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 9px;background:var(--paper);white-space:nowrap;}
+.practice-standing tr:last-child td,.practice-standing tr:last-child th {border-bottom:0;}
+.practice-standing thead tr:last-child th {border-bottom:1px solid var(--line);}
+.practice-standing thead th {position:sticky;top:0;z-index:2;}
+.practice-standing .practice-rank {min-width:42px;text-align:center;position:sticky;left:0;z-index:1;}
+.practice-standing .practice-person {min-width:125px;max-width:175px;position:sticky;left:42px;z-index:1;text-align:left;white-space:normal;overflow-wrap:anywhere;}
+.practice-standing thead .practice-rank,.practice-standing thead .practice-person {z-index:3;}
+.practice-standing .practice-task {min-width:64px;text-align:center;}
+.practice-standing .practice-task a {font-weight:700;text-decoration:underline;text-underline-offset:2px;}
+.practice-standing .practice-task small {display:block;font-size:11px;}
+.practice-standing .practice-total {text-align:right;min-width:74px;font-weight:700;border-right:0;}
+.practice-standing .practice-own .practice-person {border-inline-start:3px solid var(--green);}
+.practice-standing [data-score-state=none] {color:var(--muted);}
+.practice-standing [data-score-state=zero] {background:color-mix(in srgb,#c83344 18%,var(--paper));}
+.practice-standing [data-score-state=partial] {background:color-mix(in srgb,#e5a324 23%,var(--paper));}
+.practice-standing [data-score-state=full] {background:color-mix(in srgb,#2d9f58 24%,var(--paper));}
+.practice-standing .practice-cell-button {border:0;background:transparent;color:inherit;padding:4px 3px;min-width:38px;min-height:32px;border-radius:4px;font:inherit;text-decoration:underline;text-underline-offset:2px;}
+.practice-standing .practice-cell-button:hover {background:color-mix(in srgb,currentColor 12%,transparent);}
+.practice-dialog {width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;}
+.practice-dialog form {display:grid;gap:12px;}
+.practice-dialog form>button {justify-self:start;}
+.practice-edit-tasks {display:grid;gap:10px;padding:0;list-style:none;margin:0;}
+.practice-edit-tasks li {display:grid;grid-template-columns:minmax(0,1fr) 104px auto auto auto;align-items:end;gap:5px;border-bottom:1px solid var(--line);padding-bottom:8px;}
+.practice-edit-tasks li>span {align-self:center;overflow-wrap:anywhere;}
+.practice-edit-tasks button {padding:8px 9px;}
+@media(max-width:540px){
+ .practice-standing .practice-person {min-width:95px;max-width:120px;}
+ .practice-standing .practice-task {min-width:58px;}
+ .practice-edit-tasks li {grid-template-columns:minmax(60px,1fr) 86px auto auto auto;font-size:12px;}
+ .practice-edit-tasks button {padding:7px;}
+ .practice-standing .practice-cell-button {min-height:40px;}
+}
