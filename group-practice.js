@@ -84,7 +84,8 @@ export function setupGroupPractice(root,ctx){
  }
  function show(id,detail){
   reset();if(!ctx.user()||!detail||(!detail.is_member&&!detail.can_manage))return;
-  group={id,actor:ctx.user().id,manage:detail.can_manage,isMember:detail.is_member};root.hidden=false;void loadList();
+  const actor=ctx.user().id;
+  group={id,actor,manage:detail.can_manage,isMember:detail.is_member,scoreAdmin:detail.members.some(m=>m.user_id===actor&&m.role==='admin')};root.hidden=false;void loadList();
  }
  function openSet(id,target){returnId=id;void loadSet(id,target,true);}
  function backToSets(){void loadList(returnId,true);}
@@ -204,7 +205,7 @@ export function setupGroupPractice(root,ctx){
   paintTasks();setDialog.showModal();
  }
  function openScore(task,member){
-  if(scoreDialog.open||!current||member.id!==group?.actor||member.id!==ctx.user()?.id)return;
+  if(scoreDialog.open||!current||!group||group.actor!==ctx.user()?.id||member.id!==group.actor&&!group.scoreAdmin)return;
   const data={token:gen,id:current.set.id};scoreEditor=data;
   const old=member.scores?.[task.id],value=numberInput(old,task.max_score),form=node('form'),status=node('p',undefined,'muted'),controls=node('div',undefined,'practice-toolbar');
   status.setAttribute('role','status');value.required=true;
@@ -214,7 +215,10 @@ export function setupGroupPractice(root,ctx){
    for(const b of controls.children)b.disabled=true;
    try{
     await rpc(ctx.client(),'study_practice_record',{p_group_id:group.id,p_set_id:data.id,p_problem_id:task.id,p_user_id:member.id,p_score:points});
-    if(live(data.token)&&scoreEditor===data){scoreDialog.close();if(currentId===data.id)await loadSet(data.id);}
+    if(live(data.token)){
+     if(points!=null)void ctx.onPracticeScore?.(task.id,member.id);
+     if(scoreEditor===data){scoreDialog.close();if(currentId===data.id)await loadSet(data.id);}
+    }
    }catch(e){if(live(data.token)&&scoreEditor===data)status.textContent=errorMessage(e);}
    finally{for(const b of controls.children)b.disabled=false;}
   }
@@ -253,7 +257,7 @@ export function setupGroupPractice(root,ctx){
     const points=member.scores?.[task.id],visible=points==null?'—':scoreText(points);
     const state=points==null?'none':Number(points)===0?'zero':Number(points)>=Number(task.max_score)?'full':'partial';
     const cell=node('td',undefined,'practice-task');cell.dataset.scoreState=state;
-    const canEdit=member.id===group.actor;
+    const canEdit=member.id===group.actor||group.scoreAdmin;
     if(canEdit){
      const editScore=button(visible,()=>openScore(task,member),'practice-cell-button');
      editScore.setAttribute('aria-label',name+' · '+(task.title||task.id)+' · '+visible+' / '+scoreText(task.max_score)+' · '+tr('Оноо засах','Edit score'));cell.append(editScore);

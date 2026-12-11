@@ -10,9 +10,9 @@ import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
 import {setupLearning} from './learning.js?v=171';
 import {setupTutorials,typeset} from './tutorials.js?v=175';
-import {setupGroups} from './groups.js?v=177';
+import {setupGroups} from './groups.js?v=178';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
-import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows} from './progress.js?v=52';
+import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore} from './progress.js?v=178';
 import {getSolvers} from './community.js?v=52';
 import {setupAdmin} from './admin.js?v=169';
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=167';
@@ -25,6 +25,7 @@ let sourceFacet,tagFacet;
 const $ = id => document.getElementById(id);
 const readRouteHash=()=>siteRouteHash(location.hash,location.pathname);
 const STATUS = {new:'Эхлээгүй',trying:'Оролдож байгаа',solved:'Бодсон'};
+let scoreTarget=null;
 let data, selectedProblem, state={}, dirty={}, user=null, client=null, loading=false, syncing=false, syncAgain=false, epoch=0;
 let username=null, profileLoading=false, profileSaving=false, solverRequest=0, solverNames=[], solverTotal=0;
 let detailTagsShown=false,hintPanelOpen=false,revealedHintCount=0,problemPage=0,lastFilterKey='',activityPending={},problemAdminAllowed=false,previousProblemHash=readRouteHash();
@@ -62,8 +63,54 @@ function persist() {
   catch {notice('Browser хадгалалт боломжгүй байна. Хуудсаа хаахаас өмнө progress-оо татаж аваарай.');return false;}
 }
 function entry(id) {return state[id] || {...CURRENT_EMPTY};}
-function setEntry(id, patch) {if(loading)return; const before=entry(id).status;state[id]=cleanProgress({...entry(id),...patch});if(learningUI)learningUI.progressChanged(id,before,state[id].status);else learningProgressStore?.recordTransition(id,before,state[id].status);if(before!==state[id].status){if(['trying','solved'].includes(state[id].status))activityPending[id]={};else delete activityPending[id];}dirty[id]=state[id];const saved=persist();render();if(user)void sync();else if(saved)notice('Progress энэ browser-т хадгалагдлаа.');}
+function setEntry(id, patch) {if(loading)return; const before=entry(id).status;state[id]=updateProgress(entry(id),patch);if(learningUI)learningUI.progressChanged(id,before,state[id].status);else learningProgressStore?.recordTransition(id,before,state[id].status);if(before!==state[id].status){if(['trying','solved'].includes(state[id].status))activityPending[id]={};else delete activityPending[id];}dirty[id]=state[id];const saved=persist();render();if(user)void sync();else if(saved)notice('Progress энэ browser-т хадгалагдлаа.');}
+async function reflectPracticeScore(id, memberId){
+  if(!user||user.id!==memberId||!validProgressId(id))return;
+  const turn=epoch,owner=user.id;
+  try{
+    const {data:remote,error}=await client.from('progress').select('status,score,max_score').eq('user_id',owner).eq('problem_id',id).maybeSingle();
+    if(error||!remote||turn!==epoch||user?.id!==owner)return;
+    const previous=entry(id),next=cleanProgress({...previous,...remote});
+    state[id]=next;
+    if(previous.status!==next.status){
+      if(learningUI)learningUI.progressChanged(id,previous.status,next.status);
+      else learningProgressStore?.recordTransition(id,previous.status,next.status);
+    }
+    if(dirty[id]){dirty[id]=next;void sync();}
+    persist();render();if(problemPageActive())renderDetail();
+  }catch{/* A later account load reads the same authoritative result. */}
+}
 function el(tag, cls, text) {const node=document.createElement(tag); if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
+function scoreButtonText(button,p) {
+  const progress=entry(p.id),score=progressScore(progress),shown=(score??'—')+'/'+progressMaxScore(progress);
+  button.textContent=shown;button.dataset.scoreSet=String(score!==null);
+  const label=siteText('Оноо засах','Edit score')+' · '+p.title+' · '+shown;
+  button.title=label;button.setAttribute('aria-label',label);
+}
+function openScoreEditor(problem,fromDetail=false){
+  if(loading||!problem||$('progress-score-dialog').open)return;
+  scoreTarget={id:problem.id,epoch,fromDetail};
+  $('progress-score-editor-title').textContent=siteText('Миний оноо','My score');
+  $('progress-score-editor-problem').textContent=problem.title;
+  const progress=entry(problem.id),max=progressMaxScore(progress);
+  $('progress-score-editor-label').textContent=siteText(`Оноо (0–${max})`,`Score (0–${max})`);
+  $('progress-score-editor-clear').textContent=siteText('Оноог арилгах','Clear score');
+  $('progress-score-editor-save').textContent=siteText('Хадгалах','Save');
+  $('progress-score-editor-close').setAttribute('aria-label',siteText('Хаах','Close'));
+  const field=$('progress-score-input'),score=progressScore(progress);field.max=String(max);
+  $('progress-score-editor-clear').hidden=score===null;field.value=score??'';field.setCustomValidity('');
+  $('progress-score-dialog').showModal();field.select();
+}
+function saveScore(score){
+  const target=scoreTarget;if(!target||target.epoch!==epoch||loading||!$('progress-score-dialog').open)return;
+  setEntry(target.id,{score});$('progress-score-dialog').close();scoreTarget=null;
+  if(target.fromDetail&&selectedProblem?.id===target.id&&problemPageActive()){
+    renderDetail();$('problem-score').focus({preventScroll:true});
+  }else{
+    const control=$('problems').querySelector('.catalog-score[data-problem-id="'+CSS.escape(target.id)+'"]');
+    (control||$('status-filter')).focus({preventScroll:true});
+  }
+}
 function renderHome() {
   const active=data.problems.filter(problem=>entry(problem.id).status==='trying');
   const list=$('home-continue-list');if(!list)return;list.replaceChildren();
@@ -131,12 +178,15 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
       const current=$('problems').querySelector('.catalog-status-select[data-problem-id="'+CSS.escape(p.id)+'"]');
       (current||$('status-filter')).focus({preventScroll:true});
     };
+    const score=el('button','catalog-score');score.type='button';score.dataset.problemId=p.id;score.disabled=loading||catalogLoading;
+    scoreButtonText(score,p);score.onclick=()=>openScoreEditor(p);
+    const signals=el('div','problem-signals');
     if(minimalist){
       const control=el('label','minimal-status');control.dataset.status=value;control.title=STATUS[value];
-      control.append(select);row.append(n,b,control);
+      control.append(select);signals.append(control,score);row.append(n,b,signals);
     }else{
       const arrow=bindProblemLink(el('a','arrow','↗'),p,openProblem,loading||catalogLoading);arrow.setAttribute('aria-label',siteText(p.title+' нээх','Open '+p.title));
-      const signals=el('div','problem-signals');signals.append(select);row.append(n,b,signals,arrow);
+      signals.append(select,score);row.append(n,b,signals,arrow);
     }
     const learningLinks=el('div','problem-learning-links');for(const t of (!minimalist&&($('show-tags').checked||entry(p.id).status==='solved')?learningUI?.linksForProblem(p)||[]:[])){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}const days=minimalist?[]:learningUI?.planDaysFor(p)||[];if(days.length){const a=el('a','','Өдөр '+days.slice(0,3).join(', ')+(days.length>3?'…':''));a.href='#plan/'+days[0];learningLinks.append(a);}if(learningLinks.children.length)row.append(learningLinks);rows.append(row);
   }
@@ -174,7 +224,7 @@ function syncProblemRoute(){
 }
 function showProblemPage(p) {$('problem-share').disabled=false;const path=problemSharePath(p.id);if(location.pathname+location.hash!==path)history.replaceState(history.state,'',path);previousProblemHash=readRouteHash();const changed=selectedProblem?.id!==p.id;selectedProblem=p;if(changed){detailTagsShown=false;resetHintView();$('problem-share-message').textContent='';$('problem-share-url').hidden=true;}$('problem-detail-body').hidden=false;$('problem-route-state').textContent='';$('problem-retry').hidden=true;$('detail-title').dataset.siteNoTranslate='';$('detail-title').textContent=(isHighPriority(p)?'★ ':'')+p.title;$('detail-source').textContent='#'+p.number+' · '+p.source+' · '+p.ref;$('detail-note').textContent=(p.ratingKind==='unrated'?'Үнэлгээгүй':p.ratingKind==='official'?'CF албан rating':'CF difficulty-ийн баримжаа'+(p.ratingConfidence==='rough'?' · Урьдчилсан үнэлгээ':''))+(p.level==='Interactive'?' · Interactive':'')+(p.source==='EGOI'?' · Full task; subtask-аас эхэл':'')+' · '+priorityLabel(p);const detailRating=el('span','rating '+ratingClass(p),ratingLabel(p));$('detail-note').prepend(detailRating,document.createTextNode(' · '));$('problem-link').href=p.url;if(changed)$('notes').value=entry(p.id).notes;$('detail-feedback').textContent='';document.title=p.title+' — Erdene Club';renderDetail();if(changed){void loadSolvers();requestAnimationFrame(()=>$('detail-title').focus({preventScroll:true}));}}
 function renderDetail() {
-  if(!selectedProblem)return;problemEditorialUI?.render(selectedProblem);problemStatementUI?.render(selectedProblem);const p=selectedProblem,e=entry(p.id),tagsVisible=$('show-tags').checked||detailTagsShown||e.status==='solved',learningLinks=$('detail-learning-links');learningLinks.replaceChildren();if(tagsVisible){for(const t of learningUI?.linksForProblem(p)||[]){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}}learningUI?.renderProblemLinks(p,learningLinks);const hintCount=hintTexts(p,'mn').length;$('hint-list').closest('.hints').hidden=priorityLevel(p)==='low'||!hintPanelOpen;$('problem-hints-button').hidden=priorityLevel(p)==='low'||!hintCount;$('problem-hints-button').setAttribute('aria-expanded',String(hintPanelOpen));$('problem-editorial-button').hidden=!p.hasEditorial&&!p.editorial;$('problem-admin-edit').hidden=!problemAdminAllowed;$('hint-language').closest('label').hidden=!hintCount;$('problem-status').value=e.status;$('problem-status').disabled=loading;$('notes').disabled=loading;$('save-note').disabled=loading;const hintTurn=++hintRenderTurn;try{window.MathJax?.typesetClear?.([$ ('hint-list')]);}catch{}const hintBody=el('div','hint-render-body');$('hint-list').replaceChildren(hintBody);
+  if(!selectedProblem)return;problemEditorialUI?.render(selectedProblem);problemStatementUI?.render(selectedProblem);const p=selectedProblem,e=entry(p.id),tagsVisible=$('show-tags').checked||detailTagsShown||e.status==='solved',learningLinks=$('detail-learning-links');learningLinks.replaceChildren();if(tagsVisible){for(const t of learningUI?.linksForProblem(p)||[]){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}}learningUI?.renderProblemLinks(p,learningLinks);const hintCount=hintTexts(p,'mn').length;$('hint-list').closest('.hints').hidden=priorityLevel(p)==='low'||!hintPanelOpen;$('problem-hints-button').hidden=priorityLevel(p)==='low'||!hintCount;$('problem-hints-button').setAttribute('aria-expanded',String(hintPanelOpen));$('problem-editorial-button').hidden=!p.hasEditorial&&!p.editorial;$('problem-admin-edit').hidden=!problemAdminAllowed;$('hint-language').closest('label').hidden=!hintCount;$('problem-status').value=e.status;$('problem-status').disabled=loading;scoreButtonText($('problem-score'),p);$('problem-score').disabled=loading;$('notes').disabled=loading;$('save-note').disabled=loading;const hintTurn=++hintRenderTurn;try{window.MathJax?.typesetClear?.([$ ('hint-list')]);}catch{}const hintBody=el('div','hint-render-body');$('hint-list').replaceChildren(hintBody);
   hintTexts(p,hintLanguage).slice(0,revealedHintCount).forEach((hint,i)=>{const h=el('div','hint');const text=el('span');appendHintText(text,hint);h.append(el('b','','HINT '+(i+1)),text);hintBody.append(h);});
   const hintsVisible=!hiddenHints.has(p.id);
   $('hint-list').hidden=!hintsVisible;
@@ -190,13 +240,20 @@ function renderDetail() {
 }
 async function switchUser(next) {
   if(user?.id===next?.id)return;
+  scoreTarget=null;$('progress-score-dialog').close();
   const turn=++epoch;user=next;adminProfileUI?.accountChanged();username=null;myProfile=null;if(avatarPreviewUrl){URL.revokeObjectURL(avatarPreviewUrl);avatarPreviewUrl=null;}for(const id of ['full-name','first-name','last-name','school','avatar-file'])$(id).value='';$('legacy-name-note').textContent='';$('remove-avatar').checked=false;renderOwnAvatar();profileLoading=false;profileSaving=false;$('username').value='';$('profile-feedback').textContent='';loading=!!user;resetHintView();problemStatementUI?.clear();problemEditorialUI?.clear();readLocal();void learningProgressStore?.accountChanged();render();updateAccount();if(selectedProblem){$('notes').value=entry(selectedProblem.id).notes;renderDetail();void loadSolvers();}
   if(user) {
     void loadProfile();
     try {
-      const {data:rows,error}=await client.from('progress').select('problem_id,status,notes').eq('user_id',user.id);
-      if(error)throw error;if(turn!==epoch)return;
-      const remote={};for(const row of rows)if(validProgressId(row.problem_id))remote[row.problem_id]=cleanProgress(row);
+      const uid=user.id,remote={},pageSize=500;
+      for(let start=0;;start+=pageSize){
+        const {data:rows,error}=await client.from('progress').select('problem_id,status,notes,score,max_score')
+          .eq('user_id',uid).order('problem_id').range(start,start+pageSize-1);
+        if(error)throw error;if(turn!==epoch)return;
+        if(!Array.isArray(rows))throw Error(siteText('Онооны өгөгдөл дутуу ирлээ.','The progress response was incomplete.'));
+        for(const row of rows)if(validProgressId(row.problem_id))remote[row.problem_id]=cleanProgress(row);
+        if(rows.length<pageSize)break;
+      }
       state={...remote,...dirty};persist();notice('Account-ын progress ачаалагдлаа.');
     } catch(error) {if(turn===epoch)notice('Онлайн progress ачаалагдсангүй. Энэ төхөөрөмжийн хуулбарыг ашиглаж байна: '+error.message);}
     finally {if(turn===epoch){loading=false;render();if(selectedProblem){$('notes').value=entry(selectedProblem.id).notes;renderDetail();}void sync();}}
@@ -207,9 +264,11 @@ async function sync() {
   if(syncing){syncAgain=true;return;}if(!Object.keys(dirty).length)return;
   syncing=true;const turn=epoch,uid=user.id, batch={...dirty},activityBatch={...activityPending};notice('Онлайнаар хадгалж байна…');
   try {
-    let result=await client.from('progress').upsert(progressRows(uid,batch,activityBatch),{onConflict:'user_id,problem_id',defaultToNull:false});
-    if(result.error&&String(result.error.message).includes('record_activity')&&['PGRST204','42703'].includes(result.error.code))result=await client.from('progress').upsert(progressRows(uid,batch).map(({record_activity,...row})=>row),{onConflict:'user_id,problem_id',defaultToNull:false});
-    if(result.error)throw result.error;if(turn!==epoch)return;
+    const pending=progressRows(uid,batch,activityBatch);
+    for(let offset=0;offset<pending.length;offset+=2000){
+      const {error}=await client.rpc('save_scored_progress',{p_rows:pending.slice(offset,offset+2000)});
+      if(error)throw error;if(turn!==epoch)return;
+    }
     for(const id of Object.keys(batch)){if(dirty[id]===batch[id])delete dirty[id];if(activityPending[id]===activityBatch[id])delete activityPending[id];}persist();notice(Object.keys(dirty).length?'Өөрчлөлтийг хадгалж байна…':'Онлайн progress хадгалагдлаа.');
     if(problemPageActive() && batch[selectedProblem?.id])void loadSolvers();learningUI?.profileUpdated();
   } catch(error) {if(turn===epoch)notice('Онлайн хадгалалт амжилтгүй. Browser-т хадгалсан; дахин оролдох боломжтой. '+error.message);}
@@ -319,7 +378,7 @@ async function init() {
   $('reset-filters').onclick=()=>{sourceFacet.reset();tagFacet.reset();for(const id of ['search','status-filter','min-rating','max-rating','priority-filter'])$(id).value='';$('sort').value='rating-asc';savePreferences();renderCatalog();};
   render();
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
-  const updateProblemLabels=()=>{const back=$('problem-back'),label=siteText('Бодлогын жагсаалт','Problem list');back.setAttribute('aria-label',label);back.title=label;$('problem-more-label').textContent=siteText('Бусад үйлдэл','More actions');};
+  const updateProblemLabels=()=>{const back=$('problem-back'),label=siteText('Бодлогын жагсаалт','Problem list');back.setAttribute('aria-label',label);back.title=label;$('problem-more-label').textContent=siteText('Бусад үйлдэл','More actions');$('problem-score-label').textContent=siteText('Оноо','Score');};
   updateProblemLabels();onSiteLanguage(updateProblemLabels);
   $('problem-back').onclick=()=>{if(history.state?.erdeneProblemOrigin?.hash==='#library'&&history.length>1)history.back();else location.hash='#library';};
   $('problem-retry').onclick=()=>location.reload();
@@ -332,7 +391,7 @@ async function init() {
   window.addEventListener('popstate',syncProblemRoute);
   window.addEventListener('hashchange',syncProblemRoute);
   $('account').onclick=()=>{updateAccount();$('auth').showModal();};
-  groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,progress:()=>state,openProblem,openAccount:()=>{$('account').onclick();}});
+  groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,progress:()=>state,openProblem,onPracticeScore:reflectPracticeScore,openAccount:()=>{$('account').onclick();}});
   problemStatementUI=setupProblemStatement($('problem-statement'),{client:()=>client,user:()=>user,active:id=>selectedProblem?.id===id&&problemPageActive()});
   problemEditorialUI=setupProblemEditorial($('problem-editorial'),{client:()=>client,user:()=>user,active:id=>selectedProblem?.id===id&&problemPageActive()});
   social=setupSocial({client:()=>client,user:()=>user,problems:()=>data.problems,openProblem,viewProfile:id=>{if(learningUI)location.hash='#profile/'+id;else void social?.openProfile(id);},openAccount:()=>{$('account').onclick();},notice});
@@ -360,13 +419,21 @@ async function init() {
   $('reload-profile').onclick=()=>void loadProfile();
   $('refresh-solvers').onclick=()=>void loadSolvers();$('more-solvers').onclick=()=>void loadSolvers(true);
   $('problem-status').onchange=()=>{setEntry(selectedProblem.id,{status:$('problem-status').value});renderDetail();};
+  $('problem-score').onclick=()=>openScoreEditor(selectedProblem,true);
+  $('progress-score-editor-clear').onclick=()=>saveScore(null);
+  $('progress-score-input').oninput=event=>event.target.setCustomValidity('');
+  $('progress-score-editor').onsubmit=event=>{
+    event.preventDefault();const field=$('progress-score-input'),max=Number(field.max),score=parseProgressScore(field.value,max);
+    if(score===null){field.setCustomValidity(siteText(`0–${max} хооронд, дээд тал нь 2 орны бутархай оруулна уу.`,`Enter 0–${max} with at most two decimal places.`));field.reportValidity();return;}
+    saveScore(score);
+  };
   $('toggle-hints').onclick=()=>{const id=selectedProblem.id;if(hiddenHints.has(id))hiddenHints.delete(id);else hiddenHints.add(id);renderDetail();};
   $('next-hint').onclick=()=>{if(!selectedProblem||!problemPageActive()||priorityLevel(selectedProblem)==='low'||!selectedProblem.hints?.length)return;hiddenHints.delete(selectedProblem.id);revealedHintCount=Math.min(revealedHintCount+1,selectedProblem.hints.length);renderDetail();};
   $('save-note').onclick=()=>{setEntry(selectedProblem.id,{notes:$('notes').value});$('detail-feedback').textContent='Тэмдэглэлийг progress-д нэмлээ. Хадгалалтын төлөвийг үндсэн хуудаснаас харна уу.';};
-  $('export').onclick=()=>{const blob=new Blob([JSON.stringify({version:2,progress:state},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='erdene-club-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+  $('export').onclick=()=>{const blob=new Blob([JSON.stringify({version:3,progress:state},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='erdene-club-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   $('import').onchange=async event=>{
     const file=event.target.files[0],turn=epoch;if(!file)return;
-    try {if(loading)throw new Error('Account ачаалагдаж байна. Түр хүлээгээд дахин сонгоно уу.');if(file.size>2_000_000)throw new Error('Файл хэт том байна.');const imported=parseCurrentBackup(JSON.parse(await file.text()),catalogIds);if(turn!==epoch)throw new Error('Account солигдлоо. Файлаа дахин сонгоно уу.');if(!confirm(translateUI('Файлд байгаа бодлогуудын progress-ийг сэргээх үү? Одоогийн ижил бодлогын төлөв солигдоно.')))return;for(const [id,e] of Object.entries(imported)){state[id]=e;dirty[id]=e;delete activityPending[id];}const saved=persist();render();if(saved)notice('Progress сэргээгдлээ.');void sync();}
+    try {if(loading)throw new Error('Account ачаалагдаж байна. Түр хүлээгээд дахин сонгоно уу.');if(file.size>2_000_000)throw new Error('Файл хэт том байна.');const imported=parseCurrentBackup(JSON.parse(await file.text()),catalogIds);if(turn!==epoch)throw new Error('Account солигдлоо. Файлаа дахин сонгоно уу.');if(!confirm(translateUI('Файлд байгаа бодлогуудын progress-ийг сэргээх үү? Одоогийн ижил бодлогын төлөв солигдоно.')))return;for(const [id,e] of Object.entries(imported)){state[id]=e;dirty[id]=e;delete activityPending[id];}const saved=persist();render();if(selectedProblem&&problemPageActive()){$('notes').value=entry(selectedProblem.id).notes;renderDetail();}if(saved)notice('Progress сэргээгдлээ.');void sync();}
     catch(error){notice(error.message);}finally{event.target.value='';}
   };
   $('auth-form').onsubmit=event=>{event.preventDefault();void authAction(false);};$('signup').onclick=()=>void authAction(true);

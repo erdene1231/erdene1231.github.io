@@ -25,6 +25,11 @@ test('group database RPCs scope books and scores, protect historical results, an
   create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
   grant usage on schema auth to authenticated,anon;
   create function public.is_admin() returns boolean language sql stable as $$select auth.uid()='${admin}'::uuid$$;
+  create table public.progress(user_id uuid,problem_id text,status text not null default 'new',hints integer default 0,notes text default '',primary key(user_id,problem_id));
+  insert into public.progress(user_id,problem_id,status,notes) values ('${other}','one','trying','private note');
+  alter table public.progress enable row level security;
+  grant select,insert,update on public.progress to authenticated;
+  create policy test_owner on public.progress for all to authenticated using(auth.uid()=user_id) with check(auth.uid()=user_id);
   create table public.profiles(user_id uuid primary key,username text,full_name text);
   insert into public.profiles values ('${coach}','coach','Coach'),('${student}','s','Student'),('${other}','o','Other');
   create table public.problem_catalog(problem_id text primary key,number bigint,body jsonb,archived boolean default false);
@@ -37,6 +42,11 @@ test('group database RPCs scope books and scores, protect historical results, an
   `);
   await db.exec(await readFile(new URL('../supabase/189-group-practice-sets.sql',import.meta.url),'utf8'));
   await db.exec(await readFile(new URL('../supabase/190-own-group-practice-scores.sql',import.meta.url),'utf8'));
+  for(const file of ['017-real-progress-dates.sql','191-personal-problem-scores.sql','192-personal-score-maxima.sql','193-group-admin-and-personal-score-sync.sql'])
+    await db.exec(await readFile(new URL('../supabase/'+file,import.meta.url),'utf8'));
+  async function personal(task){
+   return (await db.query('select status,score::text score,max_score::text max_score,notes,first_solved_at from public.progress where problem_id=$1',[task])).rows[0];
+  }
   async function as(uid,role='authenticated'){await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false)",[uid||'']);await db.exec('set role '+role);}
   async function api(name,args){return (await db.query('select public.study_practice_'+name+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') as result',args)).rows[0].result;}
   const input=[{id:'one',max_score:250},{id:'two',max_score:100}];
@@ -64,13 +74,20 @@ test('group database RPCs scope books and scores, protect historical results, an
   await assert.rejects(api('save',[g1,sid,'Remove','2026-12-11',JSON.stringify([input[1]]),1]),{message:'GROUP_PRACTICE_SCORED_TASK'});
   await assert.rejects(api('save',[g1,sid,'Lower cap','2026-12-11',JSON.stringify([{id:'one',max_score:50},input[1]]),1]),{message:'GROUP_PRACTICE_SCORED_TASK'});
   await api('save',[g1,sid,'Reordered','2026-12-11',JSON.stringify([input[1],input[0]]),1]);
-  await assert.rejects(api('record',[g1,sid,'one',other,250]),{code:'42501'},'group admins cannot edit another member score');
-  await as(other);await api('record',[g1,sid,'one',other,250]);
+  await api('record',[g1,sid,'one',other,250]);
+  assert.equal(await personal('one'),undefined,'group admin cannot read personal progress');
+  await as(other);
+  const projected=await personal('one');
+  assert.equal(projected.score,'250.00');assert.equal(projected.max_score,'250.00');assert.equal(projected.status,'solved');
+  assert.equal(projected.notes,'private note');assert(projected.first_solved_at);
+  await as(coach);
+
   const date=(await db.query("select (now() at time zone 'Asia/Ulaanbaatar')::date::text as date")).rows[0].date;
   const report=await api('reports',[g1,[date]]);assert.deepEqual(report.map(r=>[r.user_id,r.problem_id]),[[other,'one']],'only full scores enter a report on the actual recording day');
   assert.deepEqual(await api('reports',[g1,['2000-01-01']]),[]);
   const revised=await api('read',[g1,sid]);assert.deepEqual(revised.tasks.map(t=>t.id),['two','one']);assert.equal(revised.members.find(m=>m.id===other).scores.one,250);
   await as(student);await api('record',[g1,sid,'two',student,null]);assert.deepEqual((await api('read',[g1,sid])).members.find(m=>m.id===student).scores,{one:173.25});
   await as(admin);assert.equal((await api('read',[g1,sid])).set.revision,2);
+  await assert.rejects(api('record',[g1,sid,'one',other,20]),{code:'42501'},'only an admin of the specific group can edit for members');
  }finally{await db.close();}
 });

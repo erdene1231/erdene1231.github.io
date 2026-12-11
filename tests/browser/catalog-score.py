@@ -1,0 +1,104 @@
+"""Personal catalog score controls with isolated synthetic account transport."""
+import functools, http.server, json, os, threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright,expect
+
+ROOT=Path(__file__).resolve().parents[2]
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*_):pass
+srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=ROOT))
+threading.Thread(target=srv.serve_forever,daemon=True).start()
+base=f'http://127.0.0.1:{srv.server_port}'
+try:
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),args=['--no-sandbox','--disable-dev-shm-usage'])
+        p=browser.new_page(viewport={'width':1280,'height':850});errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+        p.add_init_script("""
+        window.actor='00000000-0000-4000-8000-000000000001';
+        window.personal=JSON.parse(localStorage.getItem('fixture:score')||'null')||{a:{status:'trying',notes:'Existing note',score:null},b:{status:'solved',notes:'Old solve',score:null,max_score:350}};
+        window.scoreWrites=[];
+        window.practiceScores={};const gid='00000000-0000-4000-8000-000000000010',sid='00000000-0000-4000-8000-000000000011';
+        const set={id:sid,title:'Raw scores',practice_date:'2026-12-11',revision:1};
+        window.clientFixture={
+          auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{user:{id:actor,email:'a@example.invalid'}}}})},
+          from(table){return {select(columns){const filters={};const q={eq(k,v){filters[k]=v;return q;},order(){return q;},range(){return q;},maybeSingle:async()=>({data:table==='progress'&&filters.user_id===actor?personal[filters.problem_id]:null}),then(ok,bad){return Promise.resolve({data:table==='progress'&&filters.user_id===actor?Object.entries(personal).map(([problem_id,v])=>({problem_id,...v})):[],error:null}).then(ok,bad);}};return q;}};},
+          async rpc(name,args){
+           if(name==='get_catalog'){
+            const problems=[['a','Alpine'],['b','Backpack']].map(([id,title],i)=>({id,number:i+1,title,source:'CSES',ref:id,url:'https://example.invalid/'+id,rating:1200,ratingKind:'estimated',priority:false,level:'Practice',tags:['graph'],hints:[],hintsEn:[]}));
+            return {data:{problems,knownIds:['a','b']},error:null};
+           }
+           if(name==='study_group_detail')return {data:{group:{id:gid,name:'Class',visibility:'private'},is_member:true,can_manage:true,members:[{user_id:actor,role:'admin'}]}};
+           if(name==='study_practice_list')return {data:[set]};
+           if(name==='study_practice_read')return {data:{set,tasks:[{id:'a',number:1,title:'Alpine',max_score:250}],members:[{id:actor,name:'Reader',scores:practiceScores}]}};
+           if(name==='study_practice_record'){
+             if(args.p_user_id!==actor)throw Error('owner mismatch');
+             practiceScores[args.p_problem_id]=args.p_score;
+             personal[args.p_problem_id]={...personal[args.p_problem_id],score:args.p_score,max_score:250,status:args.p_score===250?'solved':'trying'};
+             localStorage.setItem('fixture:score',JSON.stringify(personal));
+             return {data:null,error:null};
+           }
+           if(name==='save_scored_progress'){
+            for(const row of args.p_rows){
+              if(row.user_id!==actor)throw Error('owner mismatch');
+              scoreWrites.push(row);personal[row.problem_id]={status:row.status,notes:row.notes,score:row.score,max_score:row.max_score};
+            }
+            localStorage.setItem('fixture:score',JSON.stringify(personal));return {data:null,error:null};
+           }
+           return {data:name==='is_admin'?false:name==='study_list_groups'?{groups:[]}:[],error:null};
+          }
+        };
+        """)
+        def transport(r):
+            if r.request.url.startswith(base):
+                r.continue_()
+            elif 'supabase-js' in r.request.url:
+                r.fulfill(status=200,content_type='text/javascript',headers={'access-control-allow-origin':'*'},body='export const createClient=()=>window.clientFixture')
+            else:r.abort()
+        p.route('**/*',transport)
+        p.goto(base+'/#library',wait_until='domcontentloaded')
+        alpine=p.locator('.catalog-score[data-problem-id=a]');backpack=p.locator('.catalog-score[data-problem-id=b]')
+        expect(alpine).to_have_text('—/100');expect(backpack).to_have_text('350/350')
+        score=p.locator('#progress-score-input');dialog=p.locator('#progress-score-dialog')
+        def record(locator,value):
+            locator.click();expect(dialog).to_be_visible();score.fill(value);p.locator('#progress-score-editor-save').click();expect(dialog).not_to_be_visible()
+        record(backpack,'250');expect(backpack).to_have_text('250/350')
+        p.wait_for_function("scoreWrites.some(r=>r.problem_id==='b'&&r.score===250&&r.max_score===350&&r.status==='trying')")
+        record(alpine,'49.75');expect(alpine).to_have_text('49.75/100')
+        p.wait_for_function("scoreWrites.some(r=>r.problem_id==='a'&&r.score===49.75&&r.status==='trying'&&r.notes==='Existing note')")
+        p.locator('#problem-density').select_option('compact');expect(alpine).to_have_text('49.75/100')
+        p.locator('#problem-density').select_option('minimalist');expect(alpine).to_have_text('49.75/100')
+        record(alpine,'100');expect(alpine).to_have_text('100/100')
+        p.wait_for_function("scoreWrites.some(r=>r.problem_id==='a'&&r.score===100&&r.status==='solved'&&r.record_activity===true)")
+        p.locator('a.open[data-problem-id=a]').click()
+        expect(p.locator('#problem-score')).to_have_text('100/100')
+        expect(p.locator('#notes')).to_have_value('Existing note')
+        p.locator('#problem-status').select_option('trying');expect(p.locator('#problem-score')).to_have_text('—/100')
+        record(p.locator('#problem-score'),'0');expect(p.locator('#problem-score')).to_have_text('0/100')
+        p.wait_for_function("personal.a.status==='trying'&&personal.a.score===0")
+        p.reload(wait_until='domcontentloaded')
+        expect(p.locator('#problem-score')).to_have_text('0/100');expect(p.locator('#notes')).to_have_value('Existing note')
+        p.locator('#problem-score').click();p.locator('#progress-score-editor-clear').click()
+        expect(p.locator('#problem-score')).to_have_text('—/100')
+        p.wait_for_function("personal.a.status==='trying'&&personal.a.score===null")
+        p.locator('#problem-score').click();score.fill('100.01');p.locator('#progress-score-editor-save').click()
+        expect(dialog).to_be_visible();assert not score.evaluate('e=>e.validity.valid')
+        p.keyboard.press('Escape')
+        p.set_viewport_size({'width':390,'height':844});p.goto(base+'/#library');expect(alpine).to_have_text('—/100');expect(backpack).to_have_text('250/350')
+        p.set_viewport_size({'width':1280,'height':850})
+        p.evaluate("location.hash='#groups/00000000-0000-4000-8000-000000000010'")
+        p.locator('#group-practice-tab').click()
+        board=p.locator('#group-practice-view')
+        board.get_by_role('button',name='Санг нээх: Raw scores',exact=True).click()
+        board.get_by_text('— / 250',exact=True).click()
+        p.locator('dialog.practice-dialog[open]').get_by_role('button',name='Бодсон · 250').click()
+        expect(board.get_by_text('250 / 250',exact=True)).to_be_visible()
+        p.evaluate("location.hash='#library'")
+        expect(alpine).to_have_text('250/250')
+        expect(p.locator('select[data-problem-id=a]')).to_have_value('solved')
+        p.reload(wait_until='domcontentloaded')
+        expect(alpine).to_have_text('250/250')
+        assert p.evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth")
+        assert not errors,errors
+        print('PASS: private catalog scores, all densities, no extra navigation, decimal/full/zero/clear, reload, notes, activity intent and mobile')
+finally:
+    srv.shutdown();srv.server_close()
