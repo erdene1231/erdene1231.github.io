@@ -1,3 +1,4 @@
+import {groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=1';
 import {rpc} from './accounts.js?v=52';
 import {todayInMongolia} from './group-export.js?v=52';
 import {siteText,onSiteLanguage} from './site-i18n.js?v=165';
@@ -35,7 +36,8 @@ export function setupGroupPractice(root,ctx){
  const heading=node('h3',undefined),lead=node('p',undefined,'muted'),actions=node('div',undefined,'practice-toolbar'),
    list=node('ul',undefined,'practice-set-list'),create=button('',()=>editSet(),'primary'),edit=button('',()=>editSet(current)),
    reload=button('',()=>void (view==='sets'?loadList():loadSet(currentId,view))),back=button('',backToSets),
-   changeView=button('',()=>{if(current)renderView(view==='tasks'?'ranking':'tasks',true);}),
+   changeView=button('',()=>{if(current){const target=view==='tasks'?'ranking':'tasks';setRoute(target,currentId);renderView(target,true);}}),
+   share=button('',()=>{if(group&&current)void copyGroupLink(groupShareUrl(group.id,current.set.id),message);}),
    previous=button('',()=>{if(!listBusy&&page>0){page--;void loadList(null,true);}}),
    next=button('',()=>{if(!listBusy&&sets.length>30){page++;void loadList(null,true);}}),
    message=node('p',undefined,'muted'),panel=node('div',undefined,'practice-board'),
@@ -43,13 +45,14 @@ export function setupGroupPractice(root,ctx){
  heading.tabIndex=-1;
  message.setAttribute('role','status');message.setAttribute('aria-live','polite');
  setDialog.setAttribute('aria-labelledby','practice-edit-title');scoreDialog.setAttribute('aria-labelledby','practice-score-title');
- actions.append(back,changeView,previous,next,reload,create,edit);root.append(heading,lead,actions,message,list,panel,setDialog,scoreDialog);
+ actions.append(back,changeView,share,previous,next,reload,create,edit);root.append(heading,lead,actions,message,list,panel,setDialog,scoreDialog);
  function text(){
   heading.textContent=view==='ranking'?tr('Группийн эрэмбэ','Ranking'):view==='tasks'?tr('Сангийн бодлогууд','Assigned problems'):tr('Бодлогын сангууд','Practice sets');
   lead.textContent=tr('Оноог гараар бүртгэнэ. Зөвхөн группийн гишүүд болон админ харна.','Scores are recorded manually. Only group members and admins can see them.');
   previous.textContent=tr('Шинэ өдрүүд','Newer');next.textContent=tr('Хуучин өдрүүд','Older');
   reload.textContent=tr('Шинэчлэх','Refresh');create.textContent=tr('+ Шинэ сан','+ New set');edit.textContent=tr('Санг засах','Edit set');
   back.textContent=tr('← Бүх сан','← All sets');
+  share.textContent=tr('Сангийн линк хуулах','Copy set link');
   changeView.textContent=view==='ranking'?tr('Бодлогууд','Problems'):'Ranking';
  }
  function controls(){
@@ -57,7 +60,7 @@ export function setupGroupPractice(root,ctx){
   root.dataset.practiceView=view;
   list.hidden=!browsing;panel.hidden=browsing;
   lead.hidden=view==='ranking';
-  back.hidden=browsing;changeView.hidden=browsing||!current;changeView.disabled=readBusy;
+  share.hidden=browsing||!current;back.hidden=browsing;changeView.hidden=browsing||!current;changeView.disabled=readBusy;
   create.hidden=!browsing||!group?.manage;edit.hidden=view!=='tasks'||!group?.manage;edit.disabled=!current||readBusy;
   previous.disabled=listBusy||page===0;next.disabled=listBusy||sets.length<=30;
   previous.hidden=!browsing||page===0;next.hidden=!browsing||sets.length<=30;
@@ -67,7 +70,8 @@ export function setupGroupPractice(root,ctx){
   list.replaceChildren();
   for(const item of sets.slice(0,30)){
    const row=node('li',undefined,'practice-set-row');
-   const open=button(item.title,()=>openSet(item.id,'tasks'),'practice-set-open');
+   const open=node('a',item.title,'practice-set-open');open.href=groupShareUrl(group.id,item.id);
+   open.onclick=e=>{if(e.button===0&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();openSet(item.id,'tasks');}};
    open.setAttribute('aria-label',tr('Санг нээх: ','Open set: ')+item.title);
    open.dataset.practiceSet=item.id;
    const date=node('time',item.practice_date,'muted');date.dateTime=item.practice_date;
@@ -82,13 +86,17 @@ export function setupGroupPractice(root,ctx){
   picker?.close();picker=null;setDialog.close();scoreDialog.close();
   setDialog.replaceChildren();scoreDialog.replaceChildren();panel.replaceChildren();list.replaceChildren();message.textContent='';root.hidden=true;text();controls();
  }
- function show(id,detail){
+ function show(id,detail,target){
   reset();if(!ctx.user()||!detail||(!detail.is_member&&!detail.can_manage))return;
   const actor=ctx.user().id;
-  group={id,actor,manage:detail.can_manage,isMember:detail.is_member,scoreAdmin:detail.members.some(m=>m.user_id===actor&&m.role==='admin')};root.hidden=false;void loadList();
+  group={id,actor,manage:detail.can_manage,isMember:detail.is_member,scoreAdmin:detail.members.some(m=>m.user_id===actor&&m.role==='admin')};root.hidden=false;if(target?.setId){returnId=target.setId;void loadSet(target.setId,target.view,true);}else void loadList();
  }
- function openSet(id,target){returnId=id;void loadSet(id,target,true);}
- function backToSets(){void loadList(returnId,true);}
+ function setRoute(target,id=null){
+  const hash=groupHash(group.id,target,id);
+  if(location.hash!==hash)history.pushState(null,'',hash);
+ }
+ function openSet(id,target){returnId=id;setRoute(target,id);void loadSet(id,target,true);}
+ function backToSets(){setRoute('sets');void loadList(returnId,true);}
  async function loadList(focusId=null,focus=false){
   if(!group)return;const token=gen,request=++setGen;
   view='sets';listBusy=true;current=null;currentId=null;readBusy=false;panel.replaceChildren();list.replaceChildren();

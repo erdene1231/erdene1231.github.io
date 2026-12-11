@@ -23,10 +23,20 @@ fixture = r"""async gid=>{
  const catalog=ids.map(i=>({id:'p'+i,number:i,title:i===1?'Problem 1 with a long heading for the standings':'Problem '+i,source:'CSES',ref:'sample'+i,rating:1000+i,ratingKind:'official',tags:[i<=16?'graph':'math']}));
  const books=new Map(),people=[{id:'coach',name:'Coach',username:'coach'},{id:'pupil',name:'Student',username:'student'}];
  const known=new Map(catalog.map(p=>[p.id,p]));window.actor='coach';window.stored=books;window.sent=[];
+ const requests=new Map(), newMembers=new Set(); window.copied='';
+ Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.copied=value;}}});
  const client={from(table){const q={select(){return q},eq(k,v){return q},gte(k,v){return q},lt(k,v){return q},order(){return q},limit(){return {data:[{problem_id:'p18',status:'solved',first_solved_at:new Date().toISOString()}]}}};return q;},async rpc(name,args={}){
   sent.push([name,JSON.parse(JSON.stringify(args))]);
   if(name==='study_list_groups')return {data:{groups:[]}};
-  if(name==='study_group_detail')return {data:{group:{id:gid,name:'Test group',visibility:'public',description:''},is_member:actor!=='outsider',can_manage:actor==='coach',members:people.map(m=>({user_id:m.id,username:m.username,role:m.id==='coach'?'admin':'member'}))}};
+  if(name==='study_group_detail'){
+   const allow=actor==='coach'||actor==='pupil'||newMembers.has(actor);
+   if(!allow)return {error:{code:'42501'}};
+   return {data:{group:{id:gid,name:'Test group',visibility:'private',description:''},is_member:allow,can_manage:actor==='coach',members:[...people,...[...newMembers].map(id=>({id,username:id}))].map(m=>({user_id:m.id,username:m.username,role:m.id==='coach'?'admin':'member'}))}};
+  }
+  if(name==='study_join_state')return {data:requests.get(actor)||'available'};
+  if(name==='study_request_join'){requests.set(actor,'pending');return {data:'pending'};}
+  if(name==='study_join_queue')return {data:[...requests].filter(([,state])=>state==='pending').map(([id])=>({user_id:id,username:id}))};
+  if(name==='study_review_join'){if(args.p_accept)newMembers.add(args.p_user_id);requests.delete(args.p_user_id);return {data:null};}
   if(name==='study_report_data')return {data:people.map(m=>({user_id:m.id,full_name:m.name,has_report:m.id==='pupil',is_member:true,can_edit:m.id===actor,report_date:args.p_dates[0],solved_problems:m.id==='pupil'?'Pinned note':'',topics:'',notes:'',difficulty:''}))};
   if(name==='study_practice_reports'){
    return {data:args.p_dates.includes(todayInMongolia())?[...books.values()].flatMap(b=>b.members.flatMap(m=>b.tasks.filter(t=>m.scores[t.id]===t.max_score).map(t=>({day:todayInMongolia(),user_id:m.id,problem_id:t.id,title:t.title})) )):[]};
@@ -34,7 +44,7 @@ fixture = r"""async gid=>{
   if(name==='study_practice_list')return {data:[...books.values()].map(x=>x.set).sort((a,b)=>b.practice_date.localeCompare(a.practice_date)).slice(args.p_offset,args.p_offset+31)};
   if(name==='study_practice_read')return {data:books.get(args.p_set_id)};
   if(name==='study_practice_save'){
-   const id=args.p_set_id??'set-'+(books.size+1),old=books.get(id);
+   const id=args.p_set_id??'00000000-0000-4000-8000-'+String(100+books.size).padStart(12,'0'),old=books.get(id);
    books.set(id,{set:{id,title:args.p_title,practice_date:args.p_date,revision:old?old.set.revision+1:1},tasks:args.p_tasks.map(t=>({...t,...{title:known.get(t.id).title,number:known.get(t.id).number}})),members:old?.members??people.map(m=>({...m,scores:{}}))});
    return {data:id};
   }
@@ -46,7 +56,7 @@ fixture = r"""async gid=>{
   }
   throw Error(name);
  }};
- window.groupsUI=setupGroups({client:()=>client,user:()=>({id:actor}),problems:()=>catalog,progress:()=>({}),openProblem:p=>{window.openedProblem=p.id;},openAccount:()=>{}});
+ window.groupsUI=setupGroups({client:()=>client,user:()=>actor?{id:actor}:null,problems:()=>catalog,progress:()=>({}),openProblem:p=>{window.openedProblem=p.id;},openAccount:()=>{}});
  document.getElementById('groups').hidden=false;
 }"""
 
@@ -129,8 +139,7 @@ try:
         expect(student.locator(".practice-cell-button")).to_have_count(15)
         expect(coach.locator(".practice-cell-button")).to_have_count(15)
         page.evaluate("actor='pupil';groupsUI.accountChanged()")
-        page.locator("#group-practice-tab").click()
-        board.get_by_role("button", name="Ranking · Daily 15", exact=True).click()
+        expect(board).to_have_attribute("data-practice-view","ranking")
         expect(coach.locator(".practice-cell-button")).to_have_count(0)
         student.locator(".practice-cell-button").nth(0).click()
         score=page.locator("dialog.practice-dialog[open]")
@@ -147,11 +156,10 @@ try:
         expect(tasks).to_be_visible()
         expect(board.locator(".practice-standing")).to_have_count(0)
         board.get_by_role("button", name="← Бүх сан").click()
-        first_set = board.get_by_role("button", name="Санг нээх: Daily 15", exact=True)
+        first_set = board.get_by_role("link", name="Санг нээх: Daily 15", exact=True)
         expect(first_set).to_be_focused()
         expect(tasks).to_have_count(0)
         page.evaluate("actor='coach';groupsUI.accountChanged()")
-        page.locator("#group-practice-tab").click()
         board.get_by_role("button", name="+ Шинэ сан", exact=True).click()
         editor.get_by_role("textbox", name="Сангийн нэр").fill("Next day")
         editor.locator("input[type=date]").fill("2026-12-12")
@@ -183,7 +191,7 @@ try:
         page.evaluate("actor='pupil';groupsUI.accountChanged()")
         page.locator("#group-practice-tab").click()
         expect(board.get_by_role("button", name="+ Шинэ сан", exact=True)).to_be_hidden()
-        board.get_by_role("button", name="Санг нээх: Daily 15", exact=True).click()
+        board.get_by_role("link", name="Санг нээх: Daily 15", exact=True).click()
         expect(tasks.locator("li").first.get_by_role("button")).to_have_text("250 / 250")
         board.get_by_role("button", name="Ranking", exact=True).click()
         expect(board.get_by_role("row").filter(has_text="Coach")).to_be_visible()
@@ -195,9 +203,32 @@ try:
         expect(board.locator(".practice-set-list li")).to_have_count(7)
         board.get_by_role("button", name="Шинэ өдрүүд").click()
         expect(board.locator(".practice-set-list li")).to_have_count(30)
-        page.evaluate("actor='outsider';groupsUI.accountChanged()")
-        expect(page.locator("#group-practice-tab")).to_be_hidden()
+        permalink=board.get_by_role("link", name="Санг нээх: Next day", exact=True).get_attribute("href")
+        assert permalink.startswith(base + "/#groups/" + GID + "/sets/")
+        page.goto(permalink)
+        expect(tasks.locator("li")).to_have_count(1)
+        page.get_by_role("button",name="Сангийн линк хуулах").click()
+        assert page.evaluate("copied")==permalink
+        page.get_by_role("button",name="Группийн линк хуулах").click()
+        assert page.evaluate("copied")==base+"/#groups/"+GID
+        page.evaluate("actor=null;groupsUI.accountChanged()")
+        expect(page.locator("#group-login")).to_be_visible()
         expect(board).to_be_hidden()
+        page.evaluate("actor='outsider';groupsUI.accountChanged()")
+        expect(page.locator("#group-join-view")).to_be_visible()
+        expect(board).to_be_hidden()
+        expect(page.locator("#group-detail-view")).to_be_hidden()
+        page.get_by_role("button",name="Нэгдэх хүсэлт илгээх",exact=True).click()
+        expect(page.locator("#group-join-status")).to_contain_text("Хүсэлт илгээгдсэн")
+        page.evaluate("actor='coach';groupsUI.accountChanged()")
+        page.get_by_role("button",name="Нэгдэх хүсэлтүүд",exact=True).click()
+        expect(page.locator("#group-join-queue")).to_contain_text("@outsider")
+        page.get_by_role("button",name="Зөвшөөрөх",exact=True).click()
+        expect(page.locator("#group-join-queue-message")).to_have_text("Хүлээгдэж буй хүсэлт алга.")
+        page.evaluate("actor='outsider';groupsUI.accountChanged()")
+        expect(tasks.locator("li")).to_have_count(1)
+        expect(page.locator("#group-join-view")).to_be_hidden()
+        expect(page.get_by_role("button",name="Нэгдэх хүсэлтүүд",exact=True)).to_be_hidden()
         assert not errors, errors
         print("PASS: paginated set list; assignment and ranking routes; members edit their own scores while group admins can also grade members; 15 columns, shuffle preserves selections, 100/250/partial, day isolation, coach/member/guest views, mobile overflow, daily notes")
 finally:

@@ -300,8 +300,15 @@ html[data-theme=dark] #problems.minimalist .minimal-status::before{border-color:
 .catalog-score[data-score-set="false"] {color:var(--muted);}
 #problems.minimalist .problem-signals {align-items:center;gap:2px;}
 #problems.minimalist .problem-signals .catalog-score {min-height:24px;padding:2px 4px;font-size:10px;}
-.problem-score-row {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;}
-.problem-score-row .catalog-score {min-height:36px;}
+.problem-score-form {display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;}
+.problem-score-form > label {margin:0;font-weight:600;}
+.problem-score-row {display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;}
+.problem-score-row input {flex:1;min-width:0;width:100%;}
+#problem-score-limit {white-space:nowrap;}
+.problem-score-actions {display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+.problem-score-actions button {font-size:12px;min-height:36px;padding:6px 10px;}
+#problem-score-feedback {margin:0;}
+#problem-score-feedback:empty {display:none;}
 #progress-score-dialog {width:min(380px,calc(100vw - 24px));}
 #progress-score-dialog h2 {margin:0;overflow-wrap:anywhere;}
 #progress-score-editor-problem {overflow-wrap:anywhere;}
