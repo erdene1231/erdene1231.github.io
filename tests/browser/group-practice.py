@@ -82,8 +82,14 @@ try:
         page.route("**/*", route)
         page.goto(base + "/#groups/" + GID, wait_until="domcontentloaded")
         page.evaluate(fixture, GID)
-        icons = page.locator(".group-header-actions .group-header-icon")
+        icons = page.locator(".group-header-actions button.group-header-icon")
         expect(icons).to_have_count(5)
+        expect(page.locator("#group-list-heading")).to_be_hidden()
+        expect(page.locator("#group-privacy")).to_have_count(0)
+        expect(page.get_by_role("heading", name="Test group", exact=True)).to_be_visible()
+        back_to_groups=page.locator(".group-header-actions").get_by_role("link",name="Группүүд",exact=True)
+        expect(back_to_groups).to_be_visible()
+        expect(back_to_groups.locator("svg")).to_have_count(1)
         for icon, name in zip(icons.all(), ["Группийн линк хуулах", "Нэгдэх хүсэлтүүд", "Гишүүд", "Групп засах", "Тайлан татах"]):
             expect(icon).to_be_visible()
             expect(icon).to_have_accessible_name(name)
@@ -256,6 +262,10 @@ try:
         expect(tasks.locator("li")).to_have_count(1)
         expect(page.locator("#group-join-view")).to_be_hidden()
         expect(page.get_by_role("button",name="Нэгдэх хүсэлтүүд",exact=True)).to_be_hidden()
+        back_to_groups.click()
+        expect(page.locator("#group-list-heading")).to_be_visible()
+        expect(page.locator("#group-create")).to_be_visible()
+        expect(page.locator("#group-detail-view")).to_be_hidden()
         assert not errors, errors
         print("PASS: paginated set list; assignment and ranking routes; members edit their own scores while group admins can also grade members; 15 columns, shuffle preserves selections, 100/250/partial, day isolation, coach/member/guest views, mobile overflow, daily notes")
 finally:
