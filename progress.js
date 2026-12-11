@@ -29,6 +29,9 @@ export function parseProgressScore(raw,max=MAX_PROGRESS_SCORE){
   if(!/^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(text))return null;
   const n=Number(text);return validMax(max)&&validScore(n,max)?n:null;
 }
+export function personalScorePatch(value,score){
+  return score===null?{score}:{score,max_score:Math.max(progressMaxScore(value),score)};
+}
 export function progressScore(value){
   const max=progressMaxScore(value);
   if(value?.status==='solved')return max;
