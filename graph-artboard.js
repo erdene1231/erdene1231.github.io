@@ -1,3 +1,4 @@
+import {edgeWeightMetrics,vertexNoteMetrics} from './graph-text-metrics.js?v=1';
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
 import {graphLayerPlan,usesLayerPaint,paintGraphLayers} from './graph-layer-order.js?v=165';
 import {imageDescription} from './graph-raster-image.js?v=156';
@@ -179,6 +180,7 @@ export function renderGraphArtboard(graph,options={}){
     {ink,resolveColor:artboardColor,nodeBounds:new Map(points.map((p,i)=>[graph.nodes[i].id,p]))}):svg('g',{});
   if(!ordered&&graph.connectors?.length)root.append(connectorLayer);
   const frames=svg('g',{class:'artboard-frames'}),edges=svg('g',{class:'artboard-edges'}),nodes=svg('g',{class:'artboard-nodes'}),labels=svg('g',{class:'artboard-labels'});
+  const nodesById=new Map(graph.nodes.map(n=>[n.id,n]));
   if(!graph.shapesOnly)artboardRoutes(graph,points).forEach((r,i)=>{
     const s=graph.edgeStyles?.[i]||{},mode=edgeMode(graph,i),color=artboardColor(s.color),weight=s.width??1.6,
       arrowhead=s.arrowhead??'solid',g=svg('g',{'data-graph-edge':i});
@@ -187,7 +189,11 @@ export function renderGraphArtboard(graph,options={}){
       d:artboardArrowPath(tip,angle,weight,arrowhead,s.arrowSize),fill:arrowhead==='open'?'none':color,
       stroke:arrowhead==='open'?color:'none','stroke-width':weight,'stroke-linejoin':'round','stroke-linecap':'round'}));
     if(mode.start)head(r.startTip,r.startAngle,'start');if(mode.end)head(r.tip,r.angle,'end');
-    if(s.label)labels.append(textAt(r.x+(s.labelDx??0),r.y+(s.labelDy??-8),color,s.label,{'data-edge-label':i,'font-size':s.labelSize??fontSize}));
+    if(s.label){
+      const [from,to]=graph.edges[i].map(id=>nodesById.get(id));
+      const {size,dy}=edgeWeightMetrics(s,from,to,fontSize);
+      labels.append(textAt(r.x+(s.labelDx??0),r.y+dy,color,s.label,{'data-edge-label':i,'font-size':size}));
+    }
     edges.append(g);
   });
   if(!graph.shapesOnly)graph.nodes.forEach((n,i)=>{
@@ -202,7 +208,10 @@ export function renderGraphArtboard(graph,options={}){
       attrs={fill,stroke:artboardColor(n.stroke,ink),'stroke-width':n.strokeWidth??1.15,class:'artboard-node-body'};
     g.append(boxed?svg('rect',{...attrs,x:x-r,y:y-ry,width:size,height:ry*2,...(form==='rect'?{rx:corner,ry:corner}:{})}):
       svg('circle',{...attrs,cx:x,cy:y,r}),textAt(x,y,artboardTextColor(n.fill??n.color,n.textColor),n.label,{class:'artboard-node-label','font-size':vertexLabelSize(n,fontSize)}));
-    if(n.annotation)labels.append(textAt(x+(n.annotationDx??0),y+(n.annotationDy??-35),artboardColor(n.annotationColor),n.annotation,{'data-node-note':n.id,'font-size':n.annotationSize??fontSize}));
+    if(n.annotation){
+      const {size,dy}=vertexNoteMetrics(n,fontSize);
+      labels.append(textAt(x+(n.annotationDx??0),y+dy,artboardColor(n.annotationColor),n.annotation,{'data-node-note':n.id,'font-size':size}));
+    }
     nodes.append(g);
   });
   if(ordered){

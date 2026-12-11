@@ -1,3 +1,4 @@
+import {optionOnly} from './graph-studio-keys.js?v=1';
 import {drawableRefs,graphLayerPlan,isLayerEditable,layerFolderName} from './graph-layer-order.js?v=165';
 import {connectorVisible} from './graph-connectors.js?v=164';
 
@@ -227,7 +228,9 @@ export function createLayers(parent,{graph,layerTitles,visibleGroup,groupTitle,s
     all.disabled=!current||!!(setting?.locked||setting?.hidden);
     layerGlyph(hide,setting?.hidden?'show':'hide',setting?.hidden?'Харуулах':'Нуух');hide.setAttribute('aria-pressed',String(!!setting?.hidden));
     layerGlyph(lock,setting?.locked?'unlock':'lock',setting?.locked?'Тайлах':'Түгжих');lock.setAttribute('aria-pressed',String(!!setting?.locked));
-    const grouping=groupAction(false);group.disabled=!grouping;layerGlyph(group,grouping==='ungroup'?'ungroup':'group',grouping==='ungroup'?'Бүлэг задлах':'Бүлэг болгох');
+    const grouping=groupAction(false),ungroup=grouping==='ungroup';group.disabled=!grouping;
+    layerGlyph(group,ungroup?'ungroup':'group',ungroup?'Бүлэг задлах':'Бүлэг болгох',ungroup?'Бүлэг задлах (Ctrl+Shift+G / ⌘⇧G)':'Бүлэг болгох (Ctrl+G / ⌘G)');
+    group.setAttribute('aria-keyshortcuts',ungroup?'Control+Shift+G Meta+Shift+G':'Control+G Meta+G');
     const titles=layerTitles();
     const makeLayer=([type,i],rank)=>[{type,i},titles.get(type+':'+i),rank];
     const blocks=[],folders=new Map();
@@ -266,8 +269,8 @@ export function createLayers(parent,{graph,layerTitles,visibleGroup,groupTitle,s
       select.setAttribute('aria-pressed',String(obj.type==='folder'?activeFolder()===obj.i:chosen));
       if(rank!==undefined){
         row.dataset.stackType=obj.type;row.dataset.stackId=String(obj.i);
-        select.setAttribute('aria-keyshortcuts','F2 Alt+ArrowUp Alt+ArrowDown');
-        select.setAttribute('aria-description','Чирж эрэмбэлнэ. Давхар товшиж нэр солино.');
+        select.setAttribute('aria-keyshortcuts','F2 Alt+Enter Alt+ArrowUp Alt+ArrowDown');
+        select.setAttribute('aria-description','Давхар товших, F2 эсвэл Alt / ⌥ + Enter: нэр солих. Alt / ⌥ + ↑ / ↓: эрэмбэлэх.');
       }
       if(folder){row.classList.add('gs-layer-child');row.dataset.stackParent=String(folder);}
       if(obj.type==='folder'){
@@ -298,8 +301,9 @@ export function createLayers(parent,{graph,layerTitles,visibleGroup,groupTitle,s
         pick(obj,undefined,event);focus(obj);
       };
       if(rank!==undefined)select.onkeydown=e=>{
-        if(e.key==='F2'){e.preventDefault();beginRename(obj,title);return;}
-        if(!e.altKey||!['ArrowUp','ArrowDown'].includes(e.key))return;
+        if(e.defaultPrevented||e.isComposing)return;
+        if((e.key==='F2'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)||(e.key==='Enter'&&optionOnly(e)&&!e.shiftKey)){e.preventDefault();beginRename(obj,title);return;}
+        if(!optionOnly(e)||e.shiftKey||!['ArrowUp','ArrowDown'].includes(e.key))return;
         e.preventDefault();
         const siblings=main.filter(([o,, ,parent])=>parent===folder),i=siblings.findIndex(([o])=>same(o,obj));
         const up=e.key==='ArrowUp',neighbor=siblings[i+(up?-1:1)]?.[0];

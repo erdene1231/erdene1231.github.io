@@ -1,3 +1,4 @@
+import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 // Inspector for native chart series and table data. Each gesture replaces the
 // complete shape in one history entry. Ranges and focus never enter the file.
 import {cellRange,rangeHighlighted,mergeRange,spanAt,sizedTable,SERIES_LIMIT,TABLE_MAX_ROWS,TABLE_MAX_COLS,CHART_TEXT_LIMIT,CELL_TEXT_LIMIT,seriesColor,validDataShape} from './graph-data-shapes.js?v=156';
@@ -17,18 +18,18 @@ export function dataTypographyTargets(shape,shapeIndex){
   const result=[],prefix=(shapeIndex+1)+' / ';
   if(shape.type==='table'){
     shape.colLabels?.forEach((text,c)=>result.push({key:JSON.stringify(['column',shapeIndex,c]),kind:'Баганын гарчиг',
-      position:prefix+columnName(c),item:shape,mapField:'colLabelFontSizes',field:String(c),text}));
+      position:prefix+columnName(c),item:shape,mapField:'colLabelFontSizes',field:String(c),text,textField:'column',textIndex:c,maxLength:CELL_TEXT_LIMIT}));
     shape.rows.forEach((row,r)=>row.forEach((text,c)=>{
       const [y,x]=spanAt(shape,r,c);if(y!==r||x!==c)return;
       const field=r+','+c;
       result.push({key:JSON.stringify(['cell',shapeIndex,r,c]),kind:'Нүд',position:prefix+labelCell(r,c),
-        item:shape,mapField:'cellFontSizes',field,text});
+        item:shape,mapField:'cellFontSizes',field,text,textField:'cell',textIndex:[r,c],maxLength:CELL_TEXT_LIMIT});
     }));
   }else if(shape.type==='pie'||shape.type==='bar'){
     shape.series.forEach((entry,i)=>{
       const position=prefix+(i+1);
       for(const [field,kind,text] of [['labelSize','Ангилал',entry.label],['valueSize','Утга',entry.valueText??String(entry.value)]])
-        result.push({key:JSON.stringify(['series',shapeIndex,i,field]),kind,position,text,item:entry,field});
+        result.push({key:JSON.stringify(['series',shapeIndex,i,field]),kind,position,text,item:entry,field,textField:field==='labelSize'?'label':'valueText',required:field==='labelSize',maxLength:CHART_TEXT_LIMIT});
     });
   }
   return result;
@@ -92,7 +93,7 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
       }
       const add=button('Ангилал нэмэх',()=>{const s=read(),count=s.series.length;
         if(apply({...s,series:[...s.series,{label:String.fromCharCode(65+count),value:1,color:seriesColor(count)}]}))draw(count);});
-      add.disabled=shape.series.length>=SERIES_LIMIT;contents.append(add,
+      propertyIcon(add,'add');add.disabled=shape.series.length>=SERIES_LIMIT;contents.append(add,
         tag('small','gs-muted','Утгын бичвэрийг хоосон үлдээвэл тоог харуулна. $...$ томьёо бичиж болно. Диаграммын хэмжээ тоон утгаар хэвээр тооцогдоно.'));
       area.replaceChildren(contents);
       if(panel)panel.scrollTop=scrollTop;
@@ -147,7 +148,7 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
       select.setAttribute('aria-pressed',String(axisSelection===axis));
       select.dataset.field=axis;group.append(select);
     }
-    group.append(merge,split);
+    group.append(propertyIcon(merge,'group'),propertyIcon(split,'unlink'));
     if(editCellFonts)group.append(button('Сонгосон нүдний үсгийн хэмжээ',()=>{
       const live=read(),cells=new Set();
       for(let r=rr;r<rr+rh;r++)for(let c=cc;c<cc+cw;c++){const [y,x]=spanAt(live,r,c);cells.add(y+','+x);}
@@ -199,7 +200,7 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
     };
     const shapeActions=tag('div','gs-data-actions gs-data-size'),resize=(h,w)=>{const next=sizedTable(read(),h,w);if(apply(next)){picking=false;draw();}};
     for(const [label,h,w,disabled] of [['Мөр нэмэх',H+1,W,H===TABLE_MAX_ROWS],['Багана нэмэх',H,W+1,W===TABLE_MAX_COLS],['Сүүлийн мөр хасах',H-1,W,H===1],['Сүүлийн багана хасах',H,W-1,W===1]]){
-      const btn=button(label,()=>resize(h,w));btn.disabled=disabled;shapeActions.append(btn);
+      const btn=button(label,()=>resize(h,w));btn.disabled=disabled;shapeActions.append(propertyIcon(btn,h>H||w>W?'add':'trash'));
     }
     const trackActions=tag('div','gs-data-actions');
     for(const [axis,delta,label] of [['row',1,'Дээр нь мөр оруулах'],['row',-1,'Сонгосон мөрийг хасах'],
@@ -213,7 +214,7 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
         start=active.slice(0,2);end=[...start];picking=false;axisSelection=null;draw(labelCell(...start));
       });
       btn.disabled=delta<0?size===1:size===(row?TABLE_MAX_ROWS:TABLE_MAX_COLS);
-      trackActions.append(btn);
+      trackActions.append(propertyIcon(btn,delta>0?'add':'trash'));
     }
     const status=tag('output','gs-data-range',labelCell(rr,cc)+(rh*cw>1?' : '+labelCell(rr+rh-1,cc+cw-1):''));
     status.dataset.siteNoTranslate='';status.setAttribute('aria-live','polite');

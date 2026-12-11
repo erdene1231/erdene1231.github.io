@@ -3,13 +3,13 @@ import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v
 import {columnPreference,effectiveColumns} from './minimalist.js?v=121';
 import {setupAdminProfiles} from './admin-profile.js?v=165';
 import {createLearningStore} from './learning-store.js?v=87';
-import {setupProblemStatement} from './problem-statement.js?v=167';
-import {setupProblemEditorial} from './problem-editorial.js?v=167';
+import {setupProblemStatement} from './problem-statement.js?v=175';
+import {setupProblemEditorial} from './problem-editorial.js?v=175';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
 import {setupLearning} from './learning.js?v=171';
-import {setupTutorials,typeset} from './tutorials.js?v=167';
+import {setupTutorials,typeset} from './tutorials.js?v=175';
 import {setupGroups} from './groups.js?v=174';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows} from './progress.js?v=52';
