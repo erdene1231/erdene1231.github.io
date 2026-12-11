@@ -236,6 +236,16 @@ try:
         assert board.locator(".practice-score-scroll").evaluate("e=>e.scrollWidth>e.clientWidth")
         page.locator("#group-notes-tab").click()
         expect(page.locator("#group-notes-view")).to_be_visible()
+        date=page.locator("#group-day")
+        expected_date=date.input_value()
+        page.evaluate("document.documentElement.dataset.theme='dark'")
+        assert date.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(33, 48, 62)"
+        assert date.evaluate("e=>getComputedStyle(e).color") == "rgb(240, 245, 248)"
+        assert date.evaluate("e=>getComputedStyle(e).colorScheme") == "dark"
+        assert date.input_value() == expected_date
+        page.evaluate("document.documentElement.dataset.theme='light'")
+        assert date.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(255, 255, 255)"
+
         expect(page.locator("#group-reports")).to_contain_text("Pinned note")
         expect(page.locator("#group-reports")).to_contain_text("Problem 1")
         expect(page.locator("#group-day-summary")).to_contain_text("2 группийн сангаас нэмэгдсэн")
