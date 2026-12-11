@@ -38,9 +38,12 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
-def exercise(browser, base, width):
+def exercise(browser, base, width, mac=False):
     ctx = browser.new_context(viewport={'width': width, 'height': 890},
                               is_mobile=width < 600, has_touch=width < 600)
+    if mac:
+        ctx.add_init_script("Object.defineProperty(Navigator.prototype,'platform',{get:()=> 'MacIntel'}); Object.defineProperty(Navigator.prototype,'userAgentData',{get:()=>({platform:'macOS'})});")
+    primary = 'Alt' if mac else 'Control'
     ctx.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base + '/') else r.abort())
     page = ctx.new_page()
     errors = []
@@ -70,10 +73,13 @@ def exercise(browser, base, width):
     # On earlier graph documents the implicit topology is its own layer.
     upload(SCENE)
     stage.locator('[data-node=a]').click()
-    stage.press('Control+a')
+    stage.press(primary+'+a')
     assert selected() == {'node:a', 'node:b', 'edge:0'}, selected()
     assert page.evaluate('window.getSelection().isCollapsed')
     assert 'layers' not in stored()
+    if mac:
+        stage.locator('[data-node=a]').click(modifiers=['Alt','Shift'])
+        assert selected() == {'node:a','node:b'}, selected()
 
     upload({**SCENE, 'layers': LAYERS})
     page.wait_for_function('k=>JSON.parse(localStorage[k]).layers?.length===5', arg=DRAFT)
@@ -107,9 +113,9 @@ def exercise(browser, base, width):
     assert nudged['nodes'][0]['x'] == baseline['nodes'][0]['x'] + 1
     assert nudged['shapes'][0]['x'] == baseline['shapes'][0]['x'] + 1
     assert nudged['shapes'][1:] == baseline['shapes'][1:]
-    stage.press('Control+z')
+    stage.press(primary+'+z')
     assert stored() == baseline
-    stage.press('Control+Shift+z')
+    stage.press(primary+'+Shift+z')
     assert stored() == nudged
 
     click_layer(1)
@@ -137,7 +143,7 @@ def exercise(browser, base, width):
 
     for idx in (2, 3, 4):
         click_layer(idx)
-        stage.press('Control+a')
+        stage.press(primary+'+a')
         assert not selected(), (idx, selected())
         if idx in (3, 4):
             expect(action).to_be_disabled()
@@ -159,6 +165,7 @@ if __name__ == '__main__':
                                          args=['--no-sandbox', '--disable-dev-shm-usage'])
             for width in (1280, 390):
                 exercise(browser, f'http://127.0.0.1:{server.server_port}', width)
+            exercise(browser, f'http://127.0.0.1:{server.server_port}', 1280, mac=True)
             browser.close()
     finally:
         server.shutdown()

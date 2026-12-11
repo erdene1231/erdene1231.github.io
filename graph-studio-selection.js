@@ -1,4 +1,4 @@
-import {optionOnly} from './graph-studio-keys.js?v=1';
+import {optionOnly,studioAria} from './graph-studio-keys.js?v=2';
 import {drawableRefs,graphLayerPlan,isLayerEditable,layerFolderName} from './graph-layer-order.js?v=165';
 import {connectorVisible} from './graph-connectors.js?v=164';
 
@@ -114,12 +114,12 @@ export function createLayers(parent,{graph,layerTitles,visibleGroup,groupTitle,s
   function action(parent,caption,key,fn){
     const b=make('button','gs-layer-icon-button');b.type='button';b.dataset.layerAction=key;b.onclick=fn;
     const glyph=key==='group-layers'?'group':key==='ungroup-layers'?'ungroup':key;
-    layerGlyph(b,glyph,caption,key==='all'?'Давхаргын бүх объектыг сонгох (Ctrl+A / ⌘A)':caption);
+    layerGlyph(b,glyph,caption,key==='all'?'Давхаргын бүх объектыг сонгох (Ctrl+A / ⌥A)':caption);
     parent.append(b);return b;
   }
   action(tools,'Шинэ давхарга','new',()=>{editLayer('new');name.focus({preventScroll:true});name.select();});
   const all=action(tools,'Давхаргын бүх объектыг сонгох','all',selectAll);
-  all.dataset.selectLayerAll='';all.setAttribute('aria-keyshortcuts','Control+A Meta+A');
+  all.dataset.selectLayerAll='';all.setAttribute('aria-keyshortcuts',studioAria('A'));
   const group=action(tools,'Бүлэг болгох','group',()=>groupAction(true));
   const groupingLayers=action(tools,'Давхаргуудыг бүлэглэх','group-layers',()=>editFolder('group'));
   const ungroupingLayers=action(tools,'Давхаргын бүлэг задлах','ungroup-layers',()=>editFolder('ungroup'));
@@ -229,8 +229,8 @@ export function createLayers(parent,{graph,layerTitles,visibleGroup,groupTitle,s
     layerGlyph(hide,setting?.hidden?'show':'hide',setting?.hidden?'Харуулах':'Нуух');hide.setAttribute('aria-pressed',String(!!setting?.hidden));
     layerGlyph(lock,setting?.locked?'unlock':'lock',setting?.locked?'Тайлах':'Түгжих');lock.setAttribute('aria-pressed',String(!!setting?.locked));
     const grouping=groupAction(false),ungroup=grouping==='ungroup';group.disabled=!grouping;
-    layerGlyph(group,ungroup?'ungroup':'group',ungroup?'Бүлэг задлах':'Бүлэг болгох',ungroup?'Бүлэг задлах (Ctrl+Shift+G / ⌘⇧G)':'Бүлэг болгох (Ctrl+G / ⌘G)');
-    group.setAttribute('aria-keyshortcuts',ungroup?'Control+Shift+G Meta+Shift+G':'Control+G Meta+G');
+    layerGlyph(group,ungroup?'ungroup':'group',ungroup?'Бүлэг задлах':'Бүлэг болгох',ungroup?'Бүлэг задлах (Ctrl+Shift+G / ⌥⇧G)':'Бүлэг болгох (Ctrl+G / ⌥G)');
+    group.setAttribute('aria-keyshortcuts',studioAria(ungroup?'Shift+G':'G'));
     const titles=layerTitles();
     const makeLayer=([type,i],rank)=>[{type,i},titles.get(type+':'+i),rank];
     const blocks=[],folders=new Map();

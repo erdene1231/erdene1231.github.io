@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {canvasHistoryDirection,panelKeyStep,primaryModifier} from '../graph-studio-keys.js';
+import {canvasHistoryDirection,panelKeyStep,primaryModifier,primaryPointer,secondaryPointer,studioCommand,isMacStudio} from '../graph-studio-keys.js';
 
 test('Mac Command and Windows Control both operate graph history',()=>{
  assert.equal(canvasHistoryDirection({metaKey:true,code:'KeyZ'}),'undo');
@@ -21,4 +21,24 @@ test('Option bracket cycles Mac panels without function keys or overriding text 
  const target={closest:()=>({})};
  assert.equal(panelKeyStep({altKey:true,code:'BracketLeft',target}),0);
  assert.equal(canvasHistoryDirection({metaKey:true,key:'z',target}),null);
+});
+
+test('Mac swaps editor pointer modifiers and accepts Option with physical keyboard keys',()=>{
+ assert.equal(isMacStudio('MacIntel'),true);
+ assert.equal(isMacStudio('Windows'),false);
+ assert.equal(studioCommand({altKey:true},true),true);
+ assert.equal(studioCommand({altKey:true},false),false);
+ assert.equal(studioCommand({altKey:true,metaKey:true},true),false);
+ assert.equal(canvasHistoryDirection({altKey:true,code:'KeyZ',key:'Ω'},true),'undo');
+ assert.equal(canvasHistoryDirection({altKey:true,shiftKey:true,code:'KeyZ',key:'¸'},true),'redo');
+ assert.equal(canvasHistoryDirection({altKey:true,code:'KeyY',key:'¥'},true),'redo');
+ assert.equal(canvasHistoryDirection({altKey:true,code:'KeyZ',target:{isContentEditable:true}},true),null);
+ assert.equal(primaryPointer({altKey:true},true),true);
+ assert.equal(secondaryPointer({altKey:true},true),false);
+ assert.equal(primaryPointer({metaKey:true},true),false);
+ assert.equal(secondaryPointer({metaKey:true},true),true);
+ assert.equal(primaryPointer({altKey:true,metaKey:true},true),true);
+ assert.equal(secondaryPointer({altKey:true,metaKey:true},true),true);
+ assert.equal(primaryPointer({ctrlKey:true},false),true);
+ assert.equal(secondaryPointer({altKey:true},false),true);
 });

@@ -1,12 +1,12 @@
 import {propertyIcon} from './graph-studio-property-icons.js?v=1';
-import {canvasHistoryDirection,panelKeyStep,physicalKey,primaryModifier} from './graph-studio-keys.js?v=1';
+import {canvasHistoryDirection,panelKeyStep,physicalKey,primaryPointer,secondaryPointer,studioCommand,studioAria} from './graph-studio-keys.js?v=2';
 import {edgeWeightMetrics,vertexNoteMetrics} from './graph-text-metrics.js?v=1';
 import {graphLayerTopology,setGraphLayerIndex,inheritedVertexStyle,readGraphLayerWeights,numericVertexLabel,readGraphLayerEdgeEdits,deletedGraphLayerRows,graphLayerDirection,setGraphLayerDirection} from './graph-layer-topology.js?v=165';
 import {installLayerDock} from './graph-studio-pane-dock.js?v=165';
 import {installPaneSplitter} from './graph-studio-pane-splitter.js?v=165';
 import {installStudioSizeSliders} from './graph-studio-size-sliders.js?v=166';
 import {createTypographyControls,setTypographySize,setTypographyText} from './graph-studio-typography.js?v=175';
-import {mountToolOptions} from './graph-studio-tool-options.js?v=164';
+import {mountToolOptions} from './graph-studio-tool-options.js?v=176';
 import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,layerFolderIndices,layerFolderName,renameLayerFolder,moveGraphLayerRows,groupGraphLayers,ungroupGraphLayers,mergeTopologyLayers,pruneVacantGraphLayers,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=165';
 import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=160';
 import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay,scaleLimits} from './graph-studio-resize.js?v=164';
@@ -15,7 +15,7 @@ import {fitImageBox,prepareRasterImage,imageBudget,imageErrors,MAX_IMAGE_SRC,MAX
 import {artboardDimensions,canvasGeometrySpan,defaultCanvasBoard,defaultCanvasVertex,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,fitGraphHeight} from './graph-height.js?v=164';
 import {mountInsertGallery} from './graph-studio-insert.js?v=165';
 import {placeInsertScene} from './graph-insert-presets.js?v=164';
-import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers,selectableLayerMembers} from './graph-studio-selection.js?v=175';
+import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers,selectableLayerMembers} from './graph-studio-selection.js?v=176';
 import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=167';
 import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=175';
 import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=165';
@@ -25,7 +25,7 @@ import {MAX_GRAPH_NODES,maxGraphNodes} from './graph-limits.js?v=130';
 import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=175';
 import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=175';
 // The public workspace and the tutorial dialog edit the same diagram document.
-import {createEdgeCurveTools} from './graph-studio-edge-curves.js?v=164';
+import {createEdgeCurveTools} from './graph-studio-edge-curves.js?v=176';
 import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=164';
 import {edgeRoutes,edgeMode,edgeModes} from './graph-edge-routes.js?v=164';
 import {graphPoint, createLayerForceLayout} from './graph-studio-layout.js?v=165';
@@ -37,7 +37,7 @@ import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?
 import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=175';
 
 import {nearestPathSegment,splitPathSegment,removePathPoint,togglePathHandles,MAX_PATH_POINTS} from './graph-vector-path.js?v=156';
-import {createPenDraft,drawPenDraft} from './graph-studio-pen.js?v=164';
+import {createPenDraft,drawPenDraft} from './graph-studio-pen.js?v=176';
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
 import {nodeGeometry,hasResponsiveNodeGeometry,vertexLabelSize,resizeExplicitVertexLabel} from './graph-node-geometry.js?v=164';
 
@@ -93,7 +93,7 @@ function actionIcon(el,name,label){
 const modes={path:'✒ Үзэг',ellipse:'+ Зууван',triangle:'+ Гурвалжин',select:'Сонгох',pan:'Зөөж харах',node:'+ Орой',edge:'+ Ирмэг',connector:'+ Дүрс холбох',line:'+ Шугам',rect:'+ Тэгш өнцөгт',text:'+ Текст',brace:'+ Хаалт',...dataModes};
 const toolShortcuts={select:'V',pan:'H',path:'P',text:'T'};
 const help={path:'Дарж булан цэг, чирж муруй цэг тавина. Эхний цэг дээр дарж битүүлнэ, эсвэл чирж муруйлган битүүлнэ. Enter: дуусгах. Esc: цуцлах.',
-  ellipse:'Зуувангийн хүрээг нэг булангаас нөгөө хүртэл чирнэ.',triangle:'Гурвалжны хүрээг чирж зурна. Цэгүүдийг дараа нь зөөж болно.',pan:'Самбарыг чирж эсвэл сумтай товчоор зөөж харна. + / − томруулж, 0 дарж графыг бүхэлд нь харна.',select:'Чирж байрлуулна. Shift: олон сонгох. Ctrl/⌘: хэмжээг чөлөөтэй, Ctrl+Alt / ⌘⌥: харьцаатай өөрчлөх. Ctrl/⌘ + Shift: графыг бүхэлд нь сонгох. Зай + чирэх: самбар зөөх.',
+  ellipse:'Зуувангийн хүрээг нэг булангаас нөгөө хүртэл чирнэ.',triangle:'Гурвалжны хүрээг чирж зурна. Цэгүүдийг дараа нь зөөж болно.',pan:'Самбарыг чирж эсвэл сумтай товчоор зөөж харна. + / − томруулж, 0 дарж графыг бүхэлд нь харна.',select:'Чирж байрлуулна. Shift: олон сонгох. Ctrl/⌥: хэмжээг чөлөөтэй, Ctrl+Alt / ⌥⌘: харьцаатай өөрчлөх. Ctrl/⌥ + Shift: графыг бүхэлд нь сонгох. Зай + чирэх: самбар зөөх.',
   node:'Самбар дээр дарж орой нэмнэ. Гараас нэмэх бол самбарт Tab-аар очоод Enter дарна.',
   edge:'Холбох хоёр оройг дарааллаар нь сонгоно уу.',
   connector:'Холбох дүрс эсвэл оройг дарааллаар нь сонгоно уу.',
@@ -648,9 +648,9 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   zoomTools.append(minus,scale,plus,fitButton,widthButton);gridTools.append(gridButton,snapButton);viewBar.append(zoomTools,gridTools);
   const back=button('↶',()=>travel(false)),forward=button('↷',()=>travel(true));
   back.setAttribute('aria-label','Буцаах');forward.setAttribute('aria-label','Сэргээх');
-  back.setAttribute('aria-keyshortcuts','Control+Z Meta+Z');
-  forward.setAttribute('aria-keyshortcuts','Control+Shift+Z Meta+Shift+Z Control+Y');
-  back.title='Буцаах (Ctrl+Z / ⌘Z)';forward.title='Сэргээх (Ctrl+Shift+Z / ⌘⇧Z)';
+  back.setAttribute('aria-keyshortcuts',studioAria('Z'));
+  forward.setAttribute('aria-keyshortcuts',studioAria('Shift+Z')+' '+studioAria('Y').split(' ')[0]);
+  back.title='Буцаах (Ctrl+Z / ⌥Z)';forward.title='Сэргээх (Ctrl+Shift+Z / ⌥⇧Z)';
   const fullscreen=button('Бүтэн дэлгэц',()=>setFullscreen(!root.hasAttribute('data-fullscreen')),'gs-fullscreen');
   fullscreen.title='Графын засварлагчийг бүтэн дэлгэцээр харах';
   history.append(back,forward);
@@ -1388,7 +1388,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   }
   function pickLayer(o,additive=multi,event){
     if(o.type==='folder'){selectLayerFolder(o.i);return;}
-    if(event&&(event.shiftKey||event.ctrlKey||event.metaKey)){
+    if(event&&(event.shiftKey||primaryPointer(event))){
       const current=activeLayerRef(),key=layerKey([o.type,o.i]);
       if(!chosenLayers.size&&current)chosenLayers.add(layerKey(current));
       if(chosenLayers.has(key))chosenLayers.delete(key);else chosenLayers.add(key);
@@ -1869,7 +1869,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
         applyWeights(!e.isComposing&&e.inputType==='insertLineBreak');
       });
       editor.addEventListener('keydown',e=>{
-        if(e.isComposing||!(e.ctrlKey||e.metaKey))return;
+        if(e.isComposing||!studioCommand(e))return;
         if(e.key==='Enter'){e.preventDefault();applyWeights(true);}
         else if((e.code==='KeyZ'||e.key.toLowerCase()==='z')&&'documentDeletion' in editor.dataset){e.preventDefault();travel(e.shiftKey);}
       });
@@ -1952,7 +1952,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       const row=tag('label','gs-field gs-object-resize-mode','Хэмжээ өөрчлөх хэлбэр'),control=tag('select');
       control.setAttribute('aria-label','Хэмжээ өөрчлөх хэлбэр');
       const isImage=selectedShape!==null&&graph.shapes[selectedShape].type==='image';
-      for(const [value,title] of [['',isImage?'Зургийн тохиргоог дагах':'Ердийн сонголт'],['free','Чөлөөтэй (Ctrl / ⌘)'],['aspect','Харьцаатай (Ctrl+Alt / ⌘⌥)']])control.add(new Option(title,value));
+      for(const [value,title] of [['',isImage?'Зургийн тохиргоог дагах':'Ердийн сонголт'],['free','Чөлөөтэй (Ctrl / ⌥)'],['aspect','Харьцаатай (Ctrl+Alt / ⌥⌘)']])control.add(new Option(title,value));
       control.value=resizeMode??'';
       control.onchange=()=>{activateResize(control.value||null);ins.querySelector('.gs-object-resize-mode select')?.focus({preventScroll:true});};
       row.append(control);ins.append(row);
@@ -2369,11 +2369,11 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       drag={kind:'pan',temporary:spaceHeld&&e.button===0,ptr:e.pointerId,p,start:{...camera}};stage.dataset.panning='true';stage.setPointerCapture(e.pointerId);e.preventDefault();return;
     }
     if(mode==='select'&&e.target.closest('[data-layer-locked]'))return;
-    if(mode==='select'&&pathPlacement&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+    if(mode==='select'&&pathPlacement&&!primaryPointer(e)&&!e.shiftKey){
       if(!insertPathAnchor(p,e.pointerType))say('Цэг нэмэхийн тулд замын шугам дээр товшино уу.');
       e.preventDefault();return;
     }
-    if(mode==='select'&&edgeCurves.armed(edgeCurves.activeId())&&!e.ctrlKey&&!e.shiftKey&&!e.metaKey){
+    if(mode==='select'&&edgeCurves.armed(edgeCurves.activeId())&&!primaryPointer(e)&&!e.shiftKey){
       // Labels/handles can sit directly on the path. Project the click onto its
       // centerline rather than relying on the topmost SVG hit element.
       edgeCurves.insert(toGraph(p.x,p.y),true);e.preventDefault();return;
@@ -2393,14 +2393,14 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     }
     const edgeAnchor=found(e,'data-edge-anchor'),part=found(e,'data-edge-part');
     if(mode==='select'&&e.button===0&&edgeAnchor!==null){
-      drag=edgeCurves.startDrag(+edgeAnchor,part,p,e.pointerId,camera.z,e.altKey,e.ctrlKey||e.metaKey);
+      drag=edgeCurves.startDrag(+edgeAnchor,part,p,e.pointerId,camera.z,secondaryPointer(e),primaryPointer(e));
       if(drag){stage.setPointerCapture(e.pointerId);e.preventDefault();}return;
     }
     const shapeIndex=found(e,'data-shape'),connectorIndex=found(e,'data-connector');
-    const handle=found(e,'data-object-resize-handle'),cmd=(e.ctrlKey||e.metaKey)&&!e.shiftKey;
+    const handle=found(e,'data-object-resize-handle'),cmd=primaryPointer(e)&&!e.shiftKey;
     if(mode==='select'&&handle!==null&&resizeTarget){
       finishForce();
-      const active=cmd?(e.altKey?'aspect':'free'):objectResizeMode(),aspect=active==='aspect';
+      const active=cmd?(secondaryPointer(e)?'aspect':'free'):objectResizeMode(),aspect=active==='aspect';
       if(!resizeHandleNames(resizeTarget,aspect).includes(handle)){activateResize(active);return;}
       if(cmd&&active!==resizeMode){resizeMode=active;resizeTarget=selectedResizeGeometry(graphFrame(),aspect);}
       if(!resizeTarget)return;
@@ -2451,10 +2451,10 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const pick=id??note,edge=line??edgeLabel,s=pick!==null?{type:'node',id:pick}:edge!==null?{type:'edge',i:Number(edge)}:null;
     const obj=connectorIndex!==null?{type:'connector',i:Number(connectorIndex)}:
       shapeIndex!==null?{type:'shape',i:Number(shapeIndex)}:s;
-    if(mode==='select'&&id!==null&&!e.altKey&&(e.ctrlKey||e.metaKey)&&e.shiftKey&&selectGraphLayer({type:'node',id},true)){
+    if(mode==='select'&&id!==null&&!secondaryPointer(e)&&primaryPointer(e)&&e.shiftKey&&selectGraphLayer({type:'node',id},true)){
       e.preventDefault();return;
     }
-    if(mode==='select'&&(e.ctrlKey||e.metaKey)&&e.shiftKey&&!e.altKey&&obj){
+    if(mode==='select'&&primaryPointer(e)&&e.shiftKey&&!secondaryPointer(e)&&obj){
       const [kind,i]=graphLayerPlan(graph).resolve(obj.type,memberValue(obj));
       if(kind==='group'||kind==='graph'||kind==='layer'){
         finishForce();pickLayer({type:kind,i},false);e.preventDefault();return;
@@ -2474,10 +2474,10 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       else if(member||obj.type==='node'||obj.type==='edge')select(obj);
       else if(obj.type==='shape')selectShape(obj.i);
       else selectConnector(obj.i);
-      activateResize(e.altKey?'aspect':'free');e.preventDefault();return;
+      activateResize(secondaryPointer(e)?'aspect':'free');e.preventDefault();return;
     }
     if((multi||member)&&mode==='select'){
-      const additive=e.shiftKey||e.ctrlKey||e.metaKey;
+      const additive=e.shiftKey||primaryPointer(e);
       if(!obj){
         finishForce();const at={x:e.clientX,y:e.clientY};
         drag={kind:'marquee',ptr:e.pointerId,p,at,ui:startMarquee(stage,at),additive};
@@ -2500,7 +2500,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       const recent=lastPathTap;lastPathTap=null;
       // A redraw can replace the SVG hit target between clicks, so native
       // dblclick alone cannot reliably identify the same selected path.
-      if(!handle&&e.pointerType==='mouse'&&!e.altKey&&!e.shiftKey&&i===selectedShape&&recent?.i===i&&
+      if(!handle&&e.pointerType==='mouse'&&!secondaryPointer(e)&&!e.shiftKey&&i===selectedShape&&recent?.i===i&&
         e.timeStamp-recent.time<420&&Math.hypot(p.x-recent.p.x,p.y-recent.p.y)<7&&insertPathAnchor(p)){
         e.preventDefault();return;
       }
@@ -2510,11 +2510,11 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       if(current){graphDrill=current;inspect();}
       const original=clone(graph.shapes[i]);
       drag={kind:pathHandle?'pathHandle':handle?'shapeResize':'shapeMove',i,handle,p,start:shapePoint(p),original,baseline:original,
-        previous:pathHandle?snapshot():null,independent:e.altKey,paired:e.ctrlKey||e.metaKey,ptr:e.pointerId};
+        previous:pathHandle?snapshot():null,independent:secondaryPointer(e),paired:primaryPointer(e),ptr:e.pointerId};
       stage.setPointerCapture(e.pointerId);e.preventDefault();return;
     }
     if(!s){if(!multi)select(null);return;}
-    if(e.shiftKey||e.ctrlKey||e.metaKey){select(s,true);say(selection.textContent);return;}
+    if(e.shiftKey||primaryPointer(e)){select(s,true);say(selection.textContent);return;}
     if(pick!==null)finishForce(true,forceScopes([pick]).map(forceKey));
     else if(edgeLabel!==null)finishForce(true,forceScopes(graph.edges[Number(edgeLabel)]).map(forceKey));
     const existing=includes(s);
@@ -2558,7 +2558,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     }
     if(e.pointerId!==d.ptr)return;const p=xy(e),sx=p.x-d.p.x,sy=p.y-d.p.y;
     if(d.kind==='edgeCurve'){
-      edgeCurves.update(d,p,e.altKey,e.ctrlKey||e.metaKey);if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});return;
+      edgeCurves.update(d,p,secondaryPointer(e),primaryPointer(e));if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});return;
     }
     if(d.kind==='penPoint'){updatePenDrag(d,p);return;}
     if(d.kind==='objectResize'){
@@ -2602,8 +2602,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(d.kind==='pathHandle'){
       if(!d.moved&&Math.hypot(sx,sy)<3)return;
       d.moved=true;
-      const paired=e.ctrlKey||e.metaKey;
-      if(d.independent!==e.altKey||d.paired!==paired){d.baseline=graph.shapes[d.i];d.independent=e.altKey;d.paired=paired;}
+      const paired=primaryPointer(e),independent=secondaryPointer(e);
+      if(d.independent!==independent||d.paired!==paired){d.baseline=graph.shapes[d.i];d.independent=independent;d.paired=paired;}
       const now=shapePoint(p);
       graph.shapes[d.i]=resizeShape(d.baseline,d.handle,now.x,now.y,minShapeHeight(),pathAspect(),{independent:d.independent,pairedLength:d.paired});
       if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});
@@ -2691,7 +2691,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       return;
     }
     if(d.kind==='pathHandle'){
-      if(!d.moved&&e.type==='pointerup'&&d.independent&&e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&d.handle.startsWith('anchor:')){
+      if(!d.moved&&e.type==='pointerup'&&d.independent&&secondaryPointer(e)&&!primaryPointer(e)&&!e.shiftKey&&d.handle.startsWith('anchor:')){
         remember(null,d.previous);graph.shapes[d.i]=togglePathHandles(d.original,Number(d.handle.slice('anchor:'.length)));inspect();commit();
       }else if(d.moved){
         if(e.type==='pointerup'){remember(null,d.previous);inspect();commit();}
@@ -2716,7 +2716,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     }
   };
   stage.addEventListener('dblclick',e=>{
-    const line=found(e,'data-edge');if(e.target.closest('[data-layer-locked]')||line===null||drag||mode!=='select'||spaceHeld||multi||e.ctrlKey||e.metaKey||e.shiftKey)return;
+    const line=found(e,'data-edge');if(e.target.closest('[data-layer-locked]')||line===null||drag||mode!=='select'||spaceHeld||multi||primaryPointer(e)||e.shiftKey)return;
     const i=+line;
     if(suppressEdgeDouble?.i===i&&e.timeStamp-suppressEdgeDouble.time<500){suppressEdgeDouble=null;return;}
     const object={type:'edge',i},owner=groupIndex(graph.groups,object);
@@ -2733,12 +2733,12 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   function cancelMarquee(){const d=drag;drag=null;d.ui.end();if(stage.hasPointerCapture(d.ptr))stage.releasePointerCapture(d.ptr);}
   stage.onkeydown=e=>{
     if(e.defaultPrevented||e.isComposing||e.target!==stage)return;
-    if(!drag&&(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&(e.code==='KeyA'||e.key.toLowerCase()==='a')){
+    if(!drag&&studioCommand(e)&&!e.shiftKey&&physicalKey(e,'KeyA','a')){
       e.preventDefault();
       selectAllInLayer();
       return;
     }
-    if(!drag&&mode==='select'&&primaryModifier(e)&&!e.altKey&&physicalKey(e,'KeyG','g')){
+    if(!drag&&mode==='select'&&studioCommand(e)&&physicalKey(e,'KeyG','g')){
       const group=activeGroup();
       if(e.shiftKey&&group!==-1){e.preventDefault();ungroup(group);stage.focus({preventScroll:true});return;}
       if(!e.shiftKey&&group===-1&&total()>1){e.preventDefault();makeGroup();stage.focus({preventScroll:true});return;}
