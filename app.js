@@ -1,3 +1,4 @@
+import {bindProblemLink,problemHash,problemSharePath} from './problem-links.js?v=1';
 import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
 import {columnPreference,effectiveColumns} from './minimalist.js?v=121';
 import {setupAdminProfiles} from './admin-profile.js?v=165';
@@ -7,7 +8,7 @@ import {setupProblemEditorial} from './problem-editorial.js?v=167';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
-import {setupLearning} from './learning.js?v=170';
+import {setupLearning} from './learning.js?v=171';
 import {setupTutorials,typeset} from './tutorials.js?v=167';
 import {setupGroups} from './groups.js?v=165';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
@@ -17,7 +18,7 @@ import {setupAdmin} from './admin.js?v=169';
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=167';
 import {rpc} from './accounts.js?v=52';
 import {ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=52';
-import {setupSocial} from './social.js?v=52';
+import {setupSocial} from './social.js?v=171';
 import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {createCatalogFacet} from './catalog-facet.js?v=110';
 let sourceFacet,tagFacet;
@@ -67,12 +68,12 @@ function renderHome() {
   const list=$('home-continue-list');if(!list)return;list.replaceChildren();
   $('home-trying-count').textContent=active.length+' бодлого';
   for(const problem of active.slice(0,3)) {
-    const button=el('button','home-recent');button.type='button';button.disabled=loading||catalogLoading;
+    const button=bindProblemLink(el('a','home-recent'),problem,openProblem,loading||catalogLoading);
     const info=el('span','home-recent-info');
     const name=el('strong','',problem.title);name.dataset.siteNoTranslate='';
     info.append(name,el('small','',problem.source+' · '+ratingLabel(problem)));
     const arrow=el('span','home-recent-arrow','↗');arrow.setAttribute('aria-hidden','true');
-    button.append(info,arrow);button.onclick=()=>openProblem(problem);list.append(button);
+    button.append(info,arrow);list.append(button);
   }
   if(!active.length) {
     const empty=el('div','home-empty');
@@ -114,15 +115,15 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
   $('problem-page').textContent=pageCount?(problemPage+1)+' / '+pageCount+' хуудас · '+(start+1)+'–'+end+' / '+filtered.length+' бодлого':'0 бодлого';
   $('rating-range-message').textContent=invalidRange?'Rating хязгаар 0–4000 бүхэл тоо байна. Min rating нь Max rating-аас их байж болохгүй.':'';
   for(const p of filtered.slice(start,end)) {
-    const row=el('article','problem'+(isHighPriority(p)?' is-priority':'')), n=el('span','number','#'+String(p.number).padStart(3,'0')), b=el('button','open');b.disabled=loading||catalogLoading;
+    const row=el('article','problem'+(isHighPriority(p)?' is-priority':'')), n=el('span','number','#'+String(p.number).padStart(3,'0')), b=bindProblemLink(el('a','open'),p,openProblem,loading||catalogLoading);
     const heading=el('h3','',p.title);
     if(isHighPriority(p)){const star=el('span','priority-star','★');star.title='Priority бодлого';star.setAttribute('aria-label','Priority');heading.prepend(star);}
     const meta=el('div','problem-meta');const rating=el('span','rating '+ratingClass(p),ratingLabel(p));rating.title=p.ratingKind==='unrated'?'Түвшин тогтоогоогүй':p.ratingKind==='official'?'Codeforces-ийн албан rating':(($('show-tags').checked||(!minimalist&&entry(p.id).status==='solved'))&&p.ratingBasis&&(siteLanguage()!=='en'||!/\p{Script=Cyrillic}/u.test(p.ratingBasis))?p.ratingBasis:'Зохиогчийн CF difficulty-ийн estimate; official биш');
     meta.append(rating,el('span','priority-badge priority-'+priorityLevel(p),priorityLabel(p)),el('small','',p.source+' · '+p.ref+' · '+difficultyLabel(p,siteLanguage())+(p.level==='Interactive'?' · Interactive':'')));
-    b.dataset.problemId=p.id;b.append(heading,meta);b.onclick=()=>openProblem(p);
+    b.dataset.problemId=p.id;b.append(heading,meta);
     {const tags=el('div','tag-chips');if($('show-tags').checked||(!minimalist&&entry(p.id).status==='solved')){if(minimalist&&p.tags.length)tags.classList.add('catalog-tag-strip');for(const tag of p.tags)tags.append(el('span','tag-chip',tag));tags.title=p.tags.join(' · ');}else tags.append(el('span','muted','Сэдэв нуусан'));b.append(tags);}
     const badge=el('span','badge '+entry(p.id).status,STATUS[entry(p.id).status]);
-    const arrow=el('button','arrow','↗');arrow.setAttribute('aria-label',siteText(p.title+' нээх','Open '+p.title));arrow.disabled=loading||catalogLoading;arrow.onclick=()=>openProblem(p);
+    const arrow=bindProblemLink(el('a','arrow','↗'),p,openProblem,loading||catalogLoading);arrow.setAttribute('aria-label',siteText(p.title+' нээх','Open '+p.title));
     const signals=el('div','problem-signals');signals.append(badge);
     if(minimalist){
       const value=entry(p.id).status,control=el('label','minimal-status'),select=el('select','minimal-status-select');control.dataset.status=value;control.title=STATUS[value];select.dataset.problemId=p.id;select.setAttribute('aria-label',p.title+' — төлөв');select.title=STATUS[value];select.disabled=loading||catalogLoading;
@@ -139,7 +140,7 @@ function currentProblemId(){try{const m=/^#problem\/([^/]+)\/?$/.exec(location.h
 function problemPageActive(){return !!selectedProblem&&currentProblemId()===selectedProblem.id&&!$('detail').hidden;}
 function problemSnapshot(){return{hash:location.hash||'#library',scroll:scrollY,page:problemPage,pageSize:catalogPageSize,filters:{...Object.fromEntries(problemFilterIds.map(id=>[id,$(id).value])),source:sourceFacet.values(),'tag-filter':tagFacet.values(),requireAllTags:tagFacet.requireAll},showTags:$('show-tags').checked,problemId:selectedProblem?.id};}
 function openProblem(p){
- const hash='#problem/'+encodeURIComponent(p.id);if(location.hash===hash){showProblemPage(p);return;}
+ const hash=problemHash(p.id);if(location.hash===hash){showProblemPage(p);return;}
  const origin={...problemSnapshot(),problemId:p.id};history.replaceState({...history.state,erdeneProblemReturn:origin},'');history.pushState({erdeneProblemOrigin:origin},'',hash);window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
 function resetHintView(){revealedHintCount=0;hiddenHints.clear();hintPanelOpen=false;}
@@ -160,7 +161,7 @@ function syncProblemRoute(){
   }return;
  }
  const id=currentProblemId(),p=data?.problems.find(p=>p.id===id)||data?.problems.find(p=>String(p.number)===id);
- if(p){if(id!==p.id){history.replaceState(history.state,'','#problem/'+encodeURIComponent(p.id));}showProblemPage(p);return;}
+ if(p){if(id!==p.id){history.replaceState(history.state,'',problemHash(p.id));}showProblemPage(p);return;}
  leaveProblem();$('problem-share').disabled=true;$('problem-admin-edit').hidden=true;delete $('detail-title').dataset.siteNoTranslate;$('detail-title').textContent=catalogLoading?'Бодлого ачаалж байна…':'Бодлого олдсонгүй';$('detail-source').textContent='БОДЛОГЫН САН';$('detail-note').replaceChildren();$('problem-detail-body').hidden=true;$('problem-retry').hidden=catalogLoading;$('problem-route-state').textContent=catalogLoading?'Онлайн санг шалгаж байна…':'Энэ бодлого байхгүй эсвэл жагсаалтаас хасагдсан байж болно. ID-г шалгах эсвэл жагсаалт руу буцна уу.';
 }
 function showProblemPage(p) {$('problem-share').disabled=false;$('problem-back').textContent=history.state?.erdeneProblemOrigin?.hash&&history.state.erdeneProblemOrigin.hash!=='#library'?'← Буцах':'← Бодлогын жагсаалт';const changed=selectedProblem?.id!==p.id;selectedProblem=p;if(changed){detailTagsShown=false;resetHintView();}$('problem-detail-body').hidden=false;$('problem-route-state').textContent='';$('problem-retry').hidden=true;$('detail-title').dataset.siteNoTranslate='';$('detail-title').textContent=(isHighPriority(p)?'★ ':'')+p.title;$('detail-source').textContent='#'+p.number+' · '+p.source+' · '+p.ref;$('detail-note').textContent=(p.ratingKind==='unrated'?'Үнэлгээгүй':p.ratingKind==='official'?'CF албан rating':'CF difficulty-ийн баримжаа'+(p.ratingConfidence==='rough'?' · Урьдчилсан үнэлгээ':''))+(p.level==='Interactive'?' · Interactive':'')+(p.source==='EGOI'?' · Full task; subtask-аас эхэл':'')+' · '+priorityLabel(p);const detailRating=el('span','rating '+ratingClass(p),ratingLabel(p));$('detail-note').prepend(detailRating,document.createTextNode(' · '));$('problem-link').href=p.url;if(changed)$('notes').value=entry(p.id).notes;$('detail-feedback').textContent='';document.title=p.title+' — Erdene Club';renderDetail();if(changed){void loadSolvers();requestAnimationFrame(()=>$('detail-title').focus({preventScroll:true}));}}
@@ -317,7 +318,7 @@ async function init() {
   $('problem-editorial-button').onclick=()=>{const details=$('problem-editorial').querySelector('details');if(details){details.open=true;details.scrollIntoView({block:'start'});details.querySelector('summary').focus({preventScroll:true});}};
   $('problem-admin-edit').onclick=()=>{if(selectedProblem)adminUI?.editProblem(selectedProblem.id);};
   window.addEventListener('erdene-admin',e=>{problemAdminAllowed=e.detail===true;$('problem-admin-edit').hidden=!problemAdminAllowed;});
-  $('problem-share').onclick=async()=>{if(!selectedProblem)return;const url=location.origin+location.pathname+'#problem/'+encodeURIComponent(selectedProblem.id);try{await navigator.clipboard.writeText(url);$('problem-share-message').textContent='Бодлогын холбоос хуулагдлаа.';}catch{$('problem-share-url').hidden=false;$('problem-share-url').value=url;$('problem-share-url').select();$('problem-share-message').textContent='Холбоосыг сонгон хуулна уу.';}};
+  $('problem-share').onclick=async()=>{if(!selectedProblem)return;const url=new URL(problemSharePath(selectedProblem.id),location.origin).href;try{await navigator.clipboard.writeText(url);$('problem-share-message').textContent='Бодлогын холбоос хуулагдлаа.';}catch{$('problem-share-url').hidden=false;$('problem-share-url').value=url;$('problem-share-url').select();$('problem-share-message').textContent='Холбоосыг сонгон хуулна уу.';}};
   window.addEventListener('hashchange',syncProblemRoute);
   $('account').onclick=()=>{updateAccount();$('auth').showModal();};
   groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,openAccount:()=>{$('account').onclick();}});

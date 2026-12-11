@@ -180,3 +180,9 @@
 .tutorial-visibility-option label{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .tutorial-visibility-option input{flex:none;width:17px;height:17px;margin:0;accent-color:var(--green)}
 .tutorial-visibility-option small{color:var(--muted);font-size:.8rem;overflow-wrap:anywhere}
+
+/* Keep the card styling while preserving native browser link gestures. */
+.site-problem-link{color:inherit;text-decoration:none}
+.problem .open.site-problem-link{display:block}
+.site-problem-link[aria-disabled="true"]{cursor:default;opacity:.55}
+.learning-inline.site-problem-link:hover strong,.learning-problem-open.site-problem-link:hover strong,.profile-problem-link:hover,.roadmap-links .site-problem-link:hover{text-decoration:underline}
