@@ -1,4 +1,5 @@
-import {setupGroupPractice} from './group-practice.js?v=4';
+import {readGroupRoute,groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=1';
+import {setupGroupPractice} from './group-practice.js?v=5';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {translateUI,siteText,onSiteLanguage} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('groups')));
@@ -12,9 +13,16 @@ const MARKUP = `
 <p id="group-message" class="muted" role="status" aria-live="polite"></p>
 <button id="group-login" type="button" hidden>Account-аар нэвтрэх</button>
 <div id="group-list-view" hidden><div class="group-toolbar"><label>Харуулах<select id="group-filter"><option value="all">Хандах боломжтой бүх групп</option><option value="mine">Миний группүүд</option></select></label><button id="group-reload" type="button">Шинэчлэх</button></div><div id="group-list" class="group-grid"></div></div>
+<div id="group-join-view" hidden data-site-no-translate>
+ <a id="group-join-back" href="#groups"></a>
+ <div class="section-head"><h3 id="group-join-title"></h3></div>
+ <p id="group-join-status" class="muted" role="status"></p>
+ <button id="group-join-send" class="primary" type="button" hidden></button>
+</div>
 <div id="group-detail-view" hidden>
  <a href="#groups">← Группүүд</a>
- <div class="section-head"><div><span id="group-privacy" class="badge"></span><h3 id="group-title"></h3></div><div class="group-actions"><button id="group-members-open" type="button">Гишүүд</button><button id="group-settings" type="button" hidden>Групп засах</button><button id="group-export-open" type="button">Тайлан export</button></div></div>
+ <div class="section-head"><div><span id="group-privacy" class="badge"></span><h3 id="group-title"></h3></div><div class="group-actions"><button id="group-share" type="button" data-site-no-translate></button><button id="group-join-open" type="button" hidden data-site-no-translate></button><button id="group-members-open" type="button">Гишүүд</button><button id="group-settings" type="button" hidden>Групп засах</button><button id="group-export-open" type="button">Тайлан export</button></div></div>
+ <div id="group-public-join" hidden data-site-no-translate><button id="group-public-join-send" class="primary" type="button"></button><span id="group-public-join-status" role="status"></span></div>
  <p id="group-description" class="group-text"></p><p id="group-access-note" class="muted"></p>
  <div class="group-practice-tabs" aria-label="Группийн хэсгүүд">
    <button type="button" id="group-notes-tab" aria-pressed="true" data-site-no-translate>Өдрийн тэмдэглэл</button>
@@ -29,6 +37,7 @@ const MARKUP = `
 </div>
 <dialog id="group-editor" aria-labelledby="group-editor-title"><div class="dialog-head"><h2 id="group-editor-title">Групп үүсгэх</h2><button data-group-close="group-editor" type="button" aria-label="Хаах">✕</button></div><form id="group-editor-form"><label>Группын нэр<input id="group-name" maxlength="100" required></label><label>Тайлбар<textarea id="group-description-input" maxlength="2000" rows="3"></textarea></label><label>Харагдах хүрээ<select id="group-visibility"><option value="private">Private — гишүүд болон сайтын админ</option><option value="public">Public — нэвтэрсэн хүн бүр уншина</option></select></label><p class="muted">Гишүүд бусдыг username-аар нэмж чадна. Public сонговол тэмдэглэлүүд нэвтэрсэн бүх хэрэглэгчид харагдана.</p><button id="group-editor-save" class="primary" type="submit">Хадгалах</button><p id="group-editor-message" role="status" aria-live="polite"></p></form></dialog>
 <dialog id="group-members-dialog" aria-labelledby="group-members-title"><div class="dialog-head"><h2 id="group-members-title">Группын гишүүд</h2><button data-group-close="group-members-dialog" type="button" aria-label="Хаах">✕</button></div><form id="group-add-form"><label>Нэмэх хэрэглэгчийн username<input id="group-add-username" minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" placeholder="username" required></label><button id="group-add-submit" class="primary" type="submit">Гишүүн нэмэх</button></form><p id="group-members-message" class="muted" role="status" aria-live="polite"></p><ul id="group-members-list" class="group-member-list"></ul></dialog>
+<dialog id="group-join-dialog" aria-labelledby="group-join-heading" data-site-no-translate><div class="dialog-head"><h2 id="group-join-heading"></h2><button id="group-join-close" data-group-close="group-join-dialog" type="button">✕</button></div><p id="group-join-queue-message" class="muted" role="status"></p><ul id="group-join-queue" class="group-member-list"></ul></dialog>
 <dialog id="group-report-editor" aria-labelledby="group-report-title"><div class="dialog-head"><h2 id="group-report-title">Өдрийн тэмдэглэл</h2><button data-group-close="group-report-editor" type="button" aria-label="Хаах">✕</button></div><p id="group-report-person"></p><p id="group-report-date" class="muted"></p><p class="muted">Бүх талбар сонголттой. Бодлогын нэр, ID эсвэл холбоосыг мөр бүрт нэгээр бичээрэй. Энэ тэмдэглэл бодлогын сан дахь progress-ийг автоматаар өөрчлөхгүй.</p><div id="group-report-today" class="group-today-actions" hidden><p id="group-report-today-date" class="muted"></p><button id="group-report-add-problems" type="button">Өнөөдөр бодсон бодлогуудыг нэмэх үү?</button><button id="group-report-add-tutorials" type="button">Өнөөдөр үзсэн хичээлүүдийг нэмэх үү?</button><p id="group-report-today-message" role="status" aria-live="polite"></p></div><form id="group-report-form"><label>Бодсон бодлогууд<textarea id="group-report-problems" maxlength="12000" rows="5" placeholder="CSES — Counting Rooms\nCF 1661B — Getting Zero"></textarea></label><div class="group-count-field"><label>Нийт бодлогын тоо<input id="group-report-count" type="number" min="0" max="100000" step="1" placeholder="Бөглөөгүй"></label><button id="group-count-lines" type="button">Жагсаалтын мөрөөр тоолох</button></div><label>Хэр хэцүү бодлогууд бодсон бэ?<textarea id="group-report-difficulty" maxlength="1200" rows="2" placeholder="Жишээ: CF 1400–1700; хоёр нь бие даан, нэг нь hint-тэй"></textarea></label><label>Судалсан сэдвүүд<textarea id="group-report-topics" maxlength="2000" rows="2" placeholder="BFS, grid, path сэргээх"></textarea></label><label>Нэмэлт тэмдэглэл<textarea id="group-report-notes" maxlength="8000" rows="3" placeholder="Хаана гацсан, юу ойлгосон, дараа юу үргэлжлүүлэх вэ?"></textarea></label><button id="group-report-save" class="primary" type="submit">Тэмдэглэл хадгалах</button><p id="group-report-message" role="status" aria-live="polite"></p></form></dialog>
 <dialog id="group-teacher-editor" aria-labelledby="group-teacher-title"><div class="dialog-head"><h2 id="group-teacher-title">Багшийн тэмдэглэл</h2><button data-group-close="group-teacher-editor" type="button" aria-label="Хаах">✕</button></div><p id="group-teacher-person"></p><p id="group-teacher-date" class="muted"></p><p class="muted">Группын болон сайтын админ засна. Группийг харах эрхтэй хүмүүс уншина. Сурагчийн өөрийн тэмдэглэл тусдаа хадгалагдана.</p><form id="group-teacher-form"><label>Багшийн тэмдэглэл<textarea id="group-teacher-note" maxlength="8000" rows="7" placeholder="Сурагчийн ахиц, зөвлөгөө, дараагийн ажил…"></textarea></label><button id="group-teacher-save" class="primary" type="submit">Багшийн тэмдэглэл хадгалах</button><p id="group-teacher-message" role="status" aria-live="polite"></p></form></dialog>
 <dialog id="group-export-dialog" aria-labelledby="group-export-title"><div class="dialog-head"><h2 id="group-export-title">Тайлан export хийх</h2><button data-group-close="group-export-dialog" type="button" aria-label="Хаах">✕</button></div><p>Өдөр, гараг, сурагчдаа сонгоод тайлангаа татна. Excel-д өдөр бүр тусдаа sheet үүснэ. PDF нь A4 хэвтээ, 3 баганатай.</p><div class="group-export-range"><label>Эхлэх өдөр<input id="group-export-start" type="date"></label><label>Дуусах өдөр<input id="group-export-end" type="date"></label><button id="group-export-range-add" type="button">Эдгээр өдрийг нэмэх</button></div><div class="group-toolbar"><label>Тусдаа өдөр нэмэх<input id="group-export-date" type="date"></label><button id="group-export-date-add" type="button">Өдөр нэмэх</button><button id="group-export-clear" type="button">Сонголт цэвэрлэх</button></div><fieldset class="group-export-weekdays"><legend>Export хийх гаргууд</legend><label><input type="checkbox" data-export-weekday value="1" checked>Даваа</label><label><input type="checkbox" data-export-weekday value="2" checked>Мягмар</label><label><input type="checkbox" data-export-weekday value="3" checked>Лхагва</label><label><input type="checkbox" data-export-weekday value="4" checked>Пүрэв</label><label><input type="checkbox" data-export-weekday value="5" checked>Баасан</label><label><input type="checkbox" data-export-weekday value="6" checked>Бямба</label><label><input type="checkbox" data-export-weekday value="0" checked>Ням</label></fieldset><fieldset class="group-export-students"><legend>Export хийх сурагчид</legend><p class="muted">Анх нээхэд бүгд сонгогдоно. Сонголт нь Excel, PDF, LaTeX болон бүх сонгосон өдөрт хамаарна. Өмнөх гишүүний хадгалсан тэмдэглэлийг мөн сонгож болно.</p><label>Сурагч хайх<input id="group-export-student-search" type="search" placeholder="Овог, нэр эсвэл username…" maxlength="120"></label><div class="group-export-student-actions"><button id="group-export-students-all" type="button">Бүгдийг сонгох</button><button id="group-export-students-none" type="button">Сурагчдын сонголтыг цэвэрлэх</button><button id="group-export-students-retry" type="button" hidden>Жагсаалтыг дахин ачаалах</button></div><p id="group-export-students-count" class="muted" role="status" aria-live="polite"></p><div id="group-export-students-list" class="group-export-students-list"></div></fieldset><label>Файлын төрөл<select id="group-export-format"><option value="xlsx">Excel (.xlsx)</option><option value="latex">A4 LaTeX (.tex)</option><option value="pdf">A4 PDF (.pdf)</option></select></label><div id="group-export-dates" class="group-date-chips"></div><p id="group-export-count" class="muted"></p><p class="muted">Нэг export-д гаргийн шүүлтүүрт таарсан 1–62 өдөр. Овог, нэр, бодлогууд, тоо, хүндрэл, сэдэв, сурагчийн болон багшийн тэмдэглэл багтана. </p><button id="group-export-download" class="primary" type="button">Excel (.xlsx) татах</button><p id="group-export-message" role="status" aria-live="polite"></p></dialog>`;
@@ -52,22 +61,22 @@ export function setupGroups(ctx) {
     let currentId = null, detail = null, rows = [], groups = [], editing = null, teacherEditing = null, editingGroup = false;
     const practice=setupGroupPractice($('group-practice-view'),ctx);
     let showingPractice=false;
-    function setPracticeTab(next){
+    function setPracticeTab(next,target=null){
         const allowed=Boolean(detail?.is_member||detail?.can_manage);
         showingPractice=next&&allowed;
         $('group-practice-tab').hidden=!allowed;
         $('group-notes-tab').setAttribute('aria-pressed',String(!showingPractice));
         $('group-practice-tab').setAttribute('aria-pressed',String(showingPractice));
         $('group-notes-view').hidden=showingPractice;
-        if(showingPractice)practice.show(currentId,detail);else practice.reset();
+        if(showingPractice)practice.show(currentId,detail,target);else practice.reset();
     }
     const updatePracticeTabs=()=>{
         $('group-notes-tab').textContent=siteText('Өдрийн тэмдэглэл','Daily reports');
         $('group-practice-tab').textContent=siteText('Бодлогын сан','Practice sets');
     };
     updatePracticeTabs();onSiteLanguage(updatePracticeTabs);
-    $('group-notes-tab').onclick=()=>{if(showingPractice){setPracticeTab(false);void loadDay();}};
-    $('group-practice-tab').onclick=()=>{if(!showingPractice)setPracticeTab(true);};
+    $('group-notes-tab').onclick=()=>{if(showingPractice){history.pushState(null,'',groupHash(currentId));setPracticeTab(false);void loadDay();}};
+    $('group-practice-tab').onclick=()=>{if(!showingPractice&&detail){history.pushState(null,'',groupHash(currentId,'sets'));setPracticeTab(true);}};
     let todayBusy = false, todayRequest = 0;
     let mutating = false, exporting = false, loadedDay = null, downloadUrl = null;
     const selectedDates = new Set();
@@ -84,7 +93,84 @@ export function setupGroups(ctx) {
     $('group-day').value = todayInMongolia();
     const current = token => token === version;
     const online = () => Boolean(ctx.client() && ctx.user());
-    const activeGroup = () => /^#groups\/[0-9a-f-]{36}$/i.test(location.hash) ? location.hash.slice(8) : null;
+    let joinState = '', joinBusy = false, queueVersion = 0;
+    const groupAdmin = () => detail?.members.some(m => m.user_id === ctx.user()?.id && m.role === 'admin');
+    function joinText() {
+        const t = siteText;
+        $('group-share').textContent = t('Группийн линк хуулах','Copy group link');
+        $('group-join-open').textContent = t('Нэгдэх хүсэлтүүд','Join requests');
+        $('group-join-heading').textContent = t('Нэгдэх хүсэлтүүд','Join requests');
+        $('group-join-close').setAttribute('aria-label', t('Хаах','Close'));
+        $('group-join-back').textContent = t('← Группүүд','← Groups');
+        $('group-join-title').textContent = t('Группт нэгдэх','Join a group');
+        for(const key of ['group-join-send','group-public-join-send']) $(key).textContent = t('Нэгдэх хүсэлт илгээх','Request to join');
+        for(const key of ['group-join-send','group-public-join-send']) $(key).hidden = joinState !== 'available';
+        $('group-public-join').hidden = !detail || !joinState || ['member','unavailable'].includes(joinState);
+        const status = {
+            available:t('Группийн админ зөвшөөрсний дараа гишүүн болно.','A group admin needs to approve your request.'),
+            pending:t('Хүсэлт илгээгдсэн. Админы шийдвэрийг хүлээж байна.','Request sent. Awaiting admin approval.'),
+            declined:t('Нэгдэх хүсэлтийг зөвшөөрөөгүй.','Your request was declined.'),
+            unavailable:t('Энэ групп олдсонгүй. Линкээ шалгана уу.','Group not found. Check the link.')
+        }[joinState]||'';
+        for(const key of ['group-join-status','group-public-join-status']) $(key).textContent = status;
+    }
+    joinText(); onSiteLanguage(()=>{joinText();if($('group-join-dialog').open)void loadJoinQueue();});
+    async function sendJoin(){
+        if(joinBusy||!online()||!currentId||joinState!=='available')return;
+        const id=currentId, token=version, request=detailToken;
+        const live=()=>current(token)&&request===detailToken&&currentId===id;
+        joinBusy=true;
+        for(const key of ['group-join-send','group-public-join-send']) $(key).disabled=true;
+        try{
+            const state=await rpc(ctx.client(),'study_request_join',{p_group_id:id});
+            if(!live())return;
+            if(state==='member'){void openGroup(id);return;}
+            joinState=state;joinText();
+        }catch{
+            if(live()) for(const key of ['group-join-status','group-public-join-status']) $(key).textContent=siteText('Хүсэлт илгээж чадсангүй. Дахин оролдоорой.','Could not send the request. Try again.');
+        }finally{
+            joinBusy=false;
+            for(const key of ['group-join-send','group-public-join-send']) $(key).disabled=false;
+        }
+    }
+    async function loadJoinQueue(){
+        if(!groupAdmin()||!$('group-join-dialog').open)return;
+        const id=currentId, token=version, request=++queueVersion;
+        const live=()=>current(token)&&currentId===id&&request===queueVersion&&$('group-join-dialog').open;
+        const list=$('group-join-queue'), message=$('group-join-queue-message');
+        list.replaceChildren(); message.textContent=siteText('Ачаалж байна…','Loading…');
+        try{
+            const data=await rpc(ctx.client(),'study_join_queue',{p_group_id:id});
+            if(!live())return;
+            message.textContent=data.length?siteText('Эхний 50 хүртэлх хүсэлт.','Showing up to 50 requests.') : siteText('Хүлээгдэж буй хүсэлт алга.','No pending requests.');
+            for(const applicant of data){
+                const row=node('li'), info=node('div'), controls=node('div','group-actions');
+                info.append(node('strong','',personName(applicant)==='Нэрээ тохируулаагүй'?siteText('Нэрээ тохируулаагүй','Unnamed user'):personName(applicant)));
+                if(applicant.username) info.append(node('p','muted','@'+applicant.username));
+                for(const [accept,mn,en] of [[true,'Зөвшөөрөх','Approve'],[false,'Татгалзах','Decline']]){
+                    const b=node('button',accept?'primary':'',siteText(mn,en));b.type='button';
+                    b.onclick=async()=>{
+                        if(!live()||mutating)return;
+                        mutating=true;controls.querySelectorAll('button').forEach(el=>el.disabled=true);
+                        try{
+                            await rpc(ctx.client(),'study_review_join',{p_group_id:id,p_user_id:applicant.user_id,p_accept:accept});
+                            if(live()){
+                                if(accept) await openGroup(id,true);
+                                void loadJoinQueue();void loadList();
+                            }
+                        }catch{
+                            if(live())message.textContent=siteText('Өөрчлөлтийг хадгалж чадсангүй.','Could not save the decision.');
+                        }finally{mutating=false;controls.querySelectorAll('button').forEach(el=>el.disabled=false);}
+                    };
+                    controls.append(b);
+                }
+                row.append(info,controls);list.append(row);
+            }
+        }catch{if(live())message.textContent=siteText('Хүсэлтүүдийг ачаалж чадсангүй.','Could not load requests.');}
+    }
+    $('group-join-send').onclick=$('group-public-join-send').onclick=()=>void sendJoin();
+    $('group-share').onclick=()=>{if(currentId&&detail)void copyGroupLink(groupShareUrl(currentId),$('group-message'));};
+    $('group-join-open').onclick=()=>{if(groupAdmin()){$('group-join-dialog').showModal();void loadJoinQueue();}};
     function closeDialogs() {root.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());}
     function renderList() {
         $('group-list').replaceChildren();
@@ -129,23 +215,35 @@ export function setupGroups(ctx) {
     async function openGroup(id, keepDialogs = false) {
         if (!online()) return;
         const token = version, request = ++detailToken;
-        const keepPractice=showingPractice&&currentId===id;practice.reset();
-        currentId = id; detail = null; rows = []; loadedDay = null; dayToken++;
-        $('group-list-view').hidden = true; $('group-detail-view').hidden = true; $('group-reports').replaceChildren();
+        const target=readGroupRoute(location.hash);
+        const keepPractice=!!target?.sets;practice.reset();
+        currentId = id; detail = null; joinState=''; rows = []; loadedDay = null; dayToken++;
+        $('group-list-view').hidden = true; $('group-detail-view').hidden = true; $('group-join-view').hidden=true; $('group-reports').replaceChildren();
         $('group-message').textContent = 'Групп ачаалж байна…';
         if (!keepDialogs) closeDialogs();
         try {
-            const result = await rpc(ctx.client(), 'study_group_detail', {p_group_id: id});
-            if (!current(token) || request !== detailToken || currentId !== id) return;
-            detail = result;
+            const live=()=>current(token)&&request===detailToken&&currentId===id&&readGroupRoute(location.hash)?.groupId===id;
+            let result;
+            try {result=await rpc(ctx.client(),'study_group_detail',{p_group_id:id});}
+            catch(error){if(error?.code!=='42501')throw error;}
+            if(!live())return;
+            if(!result?.is_member){
+                const state=await rpc(ctx.client(),'study_join_state',{p_group_id:id});
+                if(!live())return;
+                joinState=state;
+            }
+            if(!result||(keepPractice&&!result.is_member&&!result.can_manage)){
+                $('group-join-view').hidden=false;$('group-message').textContent='';joinText();return;
+            }
+            detail = result;joinText();
             $('group-title').textContent = detail.group.name;
             $('group-description').textContent = detail.group.description;
             $('group-privacy').textContent = detail.group.visibility === 'private' ? 'Private group' : 'Public group';
             $('group-access-note').textContent = detail.group.visibility === 'private' ? 'Тэмдэглэлүүд зөвхөн группын гишүүд болон сайтын админд харагдана.' : 'Энэ группын тэмдэглэлийг нэвтэрсэн хүн бүр уншиж болно.';
-            $('group-settings').hidden = !detail.can_manage;
+            $('group-settings').hidden = !detail.can_manage; $('group-join-open').hidden=!groupAdmin();
             $('group-own-report').hidden = !detail.is_member; $('group-own-report').disabled = true;
             $('group-detail-view').hidden = false; $('group-message').textContent = '';
-            renderMembers();setPracticeTab(keepPractice);await loadDay();
+            renderMembers();setPracticeTab(keepPractice,target);if(!showingPractice)await loadDay();
         } catch (error) {
             if (current(token) && request === detailToken) {$('group-message').textContent = errorText(error); closeDialogs();}
         }
@@ -391,12 +489,12 @@ export function setupGroups(ctx) {
     }
     function dateAction(action) {try {action();} catch (error) {$('group-export-message').textContent = errorText(error);}}
     function route() {
-        if (!location.hash.startsWith('#groups')) {closeDialogs();practice.reset();showingPractice=false;return;}
+        if (!/^#groups(?:\/|$)/.test(location.hash)) {detailToken++;dayToken++;closeDialogs();practice.reset();showingPractice=false;return;}
         if (!online()) return;
-        const id = activeGroup();
+        const id = readGroupRoute(location.hash)?.groupId;
         if (id) {void openGroup(id); return;}
         currentId = null; detail = null; rows = []; loadedDay = null; detailToken++; dayToken++;
-        closeDialogs();practice.reset();showingPractice=false; $('group-list-view').hidden = false; $('group-detail-view').hidden = true; void loadList();
+        closeDialogs();practice.reset();showingPractice=false; $('group-join-view').hidden=true; $('group-list-view').hidden = false; $('group-detail-view').hidden = true; void loadList();
     }
     // Async mutation handlers are below; all writes go through authorized server RPCs.
     $('group-teacher-form').onsubmit = async event => {
@@ -520,7 +618,7 @@ export function setupGroups(ctx) {
             for (const form of root.querySelectorAll('form')) form.reset();
             for (const id of ['group-title','group-description','group-access-note','group-report-person','group-report-date','group-day-summary','group-privacy','group-teacher-person','group-teacher-date']) $(id).textContent = '';
             $('group-list').replaceChildren(); $('group-members-list').replaceChildren(); $('group-reports').replaceChildren();
-            $('group-list-view').hidden = true; $('group-detail-view').hidden = true;
+            $('group-list-view').hidden = true; $('group-detail-view').hidden = true; $('group-join-view').hidden=true; joinState='';
             $('group-message').textContent = online() ? 'Группүүд ачаалж байна…' : 'Групп болон өдрийн тэмдэглэлээ харахын тулд нэвтэрнэ үү.';
             if (online()) {void loadList(); route();}
         },

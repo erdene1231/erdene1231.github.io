@@ -10,7 +10,7 @@ import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
 import {setupLearning} from './learning.js?v=171';
 import {setupTutorials,typeset} from './tutorials.js?v=175';
-import {setupGroups} from './groups.js?v=178';
+import {setupGroups} from './groups.js?v=179';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore} from './progress.js?v=178';
 import {getSolvers} from './community.js?v=52';
@@ -25,7 +25,7 @@ let sourceFacet,tagFacet;
 const $ = id => document.getElementById(id);
 const readRouteHash=()=>siteRouteHash(location.hash,location.pathname);
 const STATUS = {new:'Эхлээгүй',trying:'Оролдож байгаа',solved:'Бодсон'};
-let scoreTarget=null;
+let scoreTarget=null,detailScoreSnapshot=null;
 let data, selectedProblem, state={}, dirty={}, user=null, client=null, loading=false, syncing=false, syncAgain=false, epoch=0;
 let username=null, profileLoading=false, profileSaving=false, solverRequest=0, solverNames=[], solverTotal=0;
 let detailTagsShown=false,hintPanelOpen=false,revealedHintCount=0,problemPage=0,lastFilterKey='',activityPending={},problemAdminAllowed=false,previousProblemHash=readRouteHash();
@@ -87,9 +87,9 @@ function scoreButtonText(button,p) {
   const label=siteText('Оноо засах','Edit score')+' · '+p.title+' · '+shown;
   button.title=label;button.setAttribute('aria-label',label);
 }
-function openScoreEditor(problem,fromDetail=false){
+function openScoreEditor(problem){
   if(loading||!problem||$('progress-score-dialog').open)return;
-  scoreTarget={id:problem.id,epoch,fromDetail};
+  scoreTarget={id:problem.id,epoch};
   $('progress-score-editor-title').textContent=siteText('Миний оноо','My score');
   $('progress-score-editor-problem').textContent=problem.title;
   const progress=entry(problem.id),max=progressMaxScore(progress);
@@ -104,12 +104,33 @@ function openScoreEditor(problem,fromDetail=false){
 function saveScore(score){
   const target=scoreTarget;if(!target||target.epoch!==epoch||loading||!$('progress-score-dialog').open)return;
   setEntry(target.id,{score});$('progress-score-dialog').close();scoreTarget=null;
-  if(target.fromDetail&&selectedProblem?.id===target.id&&problemPageActive()){
-    renderDetail();$('problem-score').focus({preventScroll:true});
-  }else{
-    const control=$('problems').querySelector('.catalog-score[data-problem-id="'+CSS.escape(target.id)+'"]');
-    (control||$('status-filter')).focus({preventScroll:true});
+  if(selectedProblem?.id===target.id&&problemPageActive())renderDetail();
+  const control=$('problems').querySelector('.catalog-score[data-problem-id="'+CSS.escape(target.id)+'"]');
+  (control||$('status-filter')).focus({preventScroll:true});
+}
+function renderDetailScore(id,value){
+  const field=$('problem-score'),max=progressMaxScore(value),score=progressScore(value);
+  const snapshot=JSON.stringify([epoch,id,score,max]);
+  // Refresh only on a different problem, account or saved score, not on an
+  // unrelated panel render while the learner is entering a value.
+  if(snapshot!==detailScoreSnapshot){
+    detailScoreSnapshot=snapshot;field.value=score??'';field.setCustomValidity('');
+    $('problem-score-feedback').textContent='';
   }
+  field.disabled=loading;field.max=String(max);
+  $('problem-score-limit').textContent='/ '+max;
+  $('problem-score-save').disabled=loading;$('problem-score-clear').disabled=loading;
+  $('problem-score-clear').hidden=score===null;
+}
+function saveDetailScore(score){
+  if(loading||!problemPageActive())return;
+  const field=$('problem-score');
+  setEntry(selectedProblem.id,{score});
+  renderDetail();
+  $('problem-score-feedback').textContent=score===null
+    ?siteText('Оноог арилгалаа.','Score cleared.')
+    :siteText('Оноог шинэчиллээ.','Score updated.');
+  if(score===null)field.focus({preventScroll:true});
 }
 function renderHome() {
   const active=data.problems.filter(problem=>entry(problem.id).status==='trying');
@@ -202,7 +223,7 @@ function openProblem(p){
  const origin={...problemSnapshot(),problemId:p.id};history.replaceState({...history.state,erdeneProblemReturn:origin},'');history.pushState({erdeneProblemOrigin:origin},'',path);window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
 function resetHintView(){revealedHintCount=0;hiddenHints.clear();hintPanelOpen=false;}
-function leaveProblem(){resetHintView();solverRequest++;selectedProblem=null;hintRenderTurn++;problemEditorialUI?.clear();problemStatementUI?.clear();try{window.MathJax?.typesetClear?.([$ ('hint-list')]);}catch{}$('hint-list').replaceChildren();}
+function leaveProblem(){detailScoreSnapshot=null;resetHintView();solverRequest++;selectedProblem=null;hintRenderTurn++;problemEditorialUI?.clear();problemStatementUI?.clear();try{window.MathJax?.typesetClear?.([$ ('hint-list')]);}catch{}$('hint-list').replaceChildren();}
 function syncProblemRoute(){
  const previous=previousProblemHash;previousProblemHash=readRouteHash();
  if(!/^#problem\//.test(readRouteHash())){
@@ -224,7 +245,7 @@ function syncProblemRoute(){
 }
 function showProblemPage(p) {$('problem-share').disabled=false;const path=problemSharePath(p.id);if(location.pathname+location.hash!==path)history.replaceState(history.state,'',path);previousProblemHash=readRouteHash();const changed=selectedProblem?.id!==p.id;selectedProblem=p;if(changed){detailTagsShown=false;resetHintView();$('problem-share-message').textContent='';$('problem-share-url').hidden=true;}$('problem-detail-body').hidden=false;$('problem-route-state').textContent='';$('problem-retry').hidden=true;$('detail-title').dataset.siteNoTranslate='';$('detail-title').textContent=(isHighPriority(p)?'★ ':'')+p.title;$('detail-source').textContent='#'+p.number+' · '+p.source+' · '+p.ref;$('detail-note').textContent=(p.ratingKind==='unrated'?'Үнэлгээгүй':p.ratingKind==='official'?'CF албан rating':'CF difficulty-ийн баримжаа'+(p.ratingConfidence==='rough'?' · Урьдчилсан үнэлгээ':''))+(p.level==='Interactive'?' · Interactive':'')+(p.source==='EGOI'?' · Full task; subtask-аас эхэл':'')+' · '+priorityLabel(p);const detailRating=el('span','rating '+ratingClass(p),ratingLabel(p));$('detail-note').prepend(detailRating,document.createTextNode(' · '));$('problem-link').href=p.url;if(changed)$('notes').value=entry(p.id).notes;$('detail-feedback').textContent='';document.title=p.title+' — Erdene Club';renderDetail();if(changed){void loadSolvers();requestAnimationFrame(()=>$('detail-title').focus({preventScroll:true}));}}
 function renderDetail() {
-  if(!selectedProblem)return;problemEditorialUI?.render(selectedProblem);problemStatementUI?.render(selectedProblem);const p=selectedProblem,e=entry(p.id),tagsVisible=$('show-tags').checked||detailTagsShown||e.status==='solved',learningLinks=$('detail-learning-links');learningLinks.replaceChildren();if(tagsVisible){for(const t of learningUI?.linksForProblem(p)||[]){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}}learningUI?.renderProblemLinks(p,learningLinks);const hintCount=hintTexts(p,'mn').length;$('hint-list').closest('.hints').hidden=priorityLevel(p)==='low'||!hintPanelOpen;$('problem-hints-button').hidden=priorityLevel(p)==='low'||!hintCount;$('problem-hints-button').setAttribute('aria-expanded',String(hintPanelOpen));$('problem-editorial-button').hidden=!p.hasEditorial&&!p.editorial;$('problem-admin-edit').hidden=!problemAdminAllowed;$('hint-language').closest('label').hidden=!hintCount;$('problem-status').value=e.status;$('problem-status').disabled=loading;scoreButtonText($('problem-score'),p);$('problem-score').disabled=loading;$('notes').disabled=loading;$('save-note').disabled=loading;const hintTurn=++hintRenderTurn;try{window.MathJax?.typesetClear?.([$ ('hint-list')]);}catch{}const hintBody=el('div','hint-render-body');$('hint-list').replaceChildren(hintBody);
+  if(!selectedProblem)return;problemEditorialUI?.render(selectedProblem);problemStatementUI?.render(selectedProblem);const p=selectedProblem,e=entry(p.id),tagsVisible=$('show-tags').checked||detailTagsShown||e.status==='solved',learningLinks=$('detail-learning-links');learningLinks.replaceChildren();if(tagsVisible){for(const t of learningUI?.linksForProblem(p)||[]){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}}learningUI?.renderProblemLinks(p,learningLinks);const hintCount=hintTexts(p,'mn').length;$('hint-list').closest('.hints').hidden=priorityLevel(p)==='low'||!hintPanelOpen;$('problem-hints-button').hidden=priorityLevel(p)==='low'||!hintCount;$('problem-hints-button').setAttribute('aria-expanded',String(hintPanelOpen));$('problem-editorial-button').hidden=!p.hasEditorial&&!p.editorial;$('problem-admin-edit').hidden=!problemAdminAllowed;$('hint-language').closest('label').hidden=!hintCount;$('problem-status').value=e.status;$('problem-status').disabled=loading;renderDetailScore(p.id,e);$('notes').disabled=loading;$('save-note').disabled=loading;const hintTurn=++hintRenderTurn;try{window.MathJax?.typesetClear?.([$ ('hint-list')]);}catch{}const hintBody=el('div','hint-render-body');$('hint-list').replaceChildren(hintBody);
   hintTexts(p,hintLanguage).slice(0,revealedHintCount).forEach((hint,i)=>{const h=el('div','hint');const text=el('span');appendHintText(text,hint);h.append(el('b','','HINT '+(i+1)),text);hintBody.append(h);});
   const hintsVisible=!hiddenHints.has(p.id);
   $('hint-list').hidden=!hintsVisible;
@@ -378,7 +399,7 @@ async function init() {
   $('reset-filters').onclick=()=>{sourceFacet.reset();tagFacet.reset();for(const id of ['search','status-filter','min-rating','max-rating','priority-filter'])$(id).value='';$('sort').value='rating-asc';savePreferences();renderCatalog();};
   render();
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
-  const updateProblemLabels=()=>{const back=$('problem-back'),label=siteText('Бодлогын жагсаалт','Problem list');back.setAttribute('aria-label',label);back.title=label;$('problem-more-label').textContent=siteText('Бусад үйлдэл','More actions');$('problem-score-label').textContent=siteText('Оноо','Score');};
+  const updateProblemLabels=()=>{const back=$('problem-back'),label=siteText('Бодлогын жагсаалт','Problem list');back.setAttribute('aria-label',label);back.title=label;$('problem-more-label').textContent=siteText('Бусад үйлдэл','More actions');$('problem-score-label').textContent=siteText('Оноо (partial score)','Score (partial credit)');$('problem-score-save').textContent=siteText('Оноо хадгалах','Save score');$('problem-score-clear').textContent=siteText('Арилгах','Clear score');$('problem-score-feedback').textContent='';$('problem-score').setCustomValidity('');};
   updateProblemLabels();onSiteLanguage(updateProblemLabels);
   $('problem-back').onclick=()=>{if(history.state?.erdeneProblemOrigin?.hash==='#library'&&history.length>1)history.back();else location.hash='#library';};
   $('problem-retry').onclick=()=>location.reload();
@@ -419,7 +440,14 @@ async function init() {
   $('reload-profile').onclick=()=>void loadProfile();
   $('refresh-solvers').onclick=()=>void loadSolvers();$('more-solvers').onclick=()=>void loadSolvers(true);
   $('problem-status').onchange=()=>{setEntry(selectedProblem.id,{status:$('problem-status').value});renderDetail();};
-  $('problem-score').onclick=()=>openScoreEditor(selectedProblem,true);
+  $('problem-score').oninput=event=>{event.target.setCustomValidity('');$('problem-score-feedback').textContent='';};
+  $('problem-score-clear').onclick=()=>saveDetailScore(null);
+  $('problem-score-form').onsubmit=event=>{
+    event.preventDefault();if(loading||!problemPageActive())return;
+    const field=$('problem-score'),max=progressMaxScore(entry(selectedProblem.id)),score=parseProgressScore(field.value,max);
+    if(score===null){field.setCustomValidity(siteText(`0–${max} хооронд, дээд тал нь 2 орны бутархай оруулна уу.`,`Enter 0–${max} with at most two decimal places.`));field.reportValidity();return;}
+    saveDetailScore(score);
+  };
   $('progress-score-editor-clear').onclick=()=>saveScore(null);
   $('progress-score-input').oninput=event=>event.target.setCustomValidity('');
   $('progress-score-editor').onsubmit=event=>{
