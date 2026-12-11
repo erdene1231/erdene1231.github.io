@@ -11,20 +11,95 @@ export function objectBox(s){
   if(Number.isFinite(s.x)&&Number.isFinite(s.y))return {x:s.x,y:s.y,w:s.w??4,h:s.h??4};
   return null;
 }
-const overlaps=(a,b,m)=>a.x<b.x+b.w+m&&b.x<a.x+a.w+m&&a.y<b.y+b.h+m&&b.y<a.y+a.h+m;
-export function freePlacement(boxes,want,{maxX=100,maxY=100,step=2,margin=1}={}){
-  const live=boxes.filter(Boolean);
-  if(!live.some(b=>overlaps(want,b,margin)))return want;
-  const spots=[];
-  for(let y=0;y<=maxY-want.h+1e-9;y+=step)for(let x=0;x<=maxX-want.w+1e-9;x+=step)
-    spots.push({x,y,d:Math.hypot(x-want.x,y-want.y)});
-  spots.sort((a,b)=>a.d-b.d);
-  // With no free spot left, take the nearest one that covers the least.
-  const covered=p=>live.reduce((sum,b)=>sum+Math.max(0,Math.min(p.x+want.w,b.x+b.w)-Math.max(p.x,b.x))*Math.max(0,Math.min(p.y+want.h,b.y+b.h)-Math.max(p.y,b.y)),0);
-  let spot=spots.find(p=>!live.some(b=>overlaps({...want,x:p.x,y:p.y},b,margin)));
-  if(!spot){
-    let best=covered(want);
-    for(const p of spots){const c=covered(p);if(c<best-1e-9){best=c;spot=p;}}
+const inBounds=(value,max)=>value>=0&&value<=max;
+const clamp=(value,max)=>Math.max(0,Math.min(value,max));
+const intervalOverlap=(a,width,b,length)=>Math.max(0,Math.min(a+width,b+length)-Math.max(a,b));
+
+function sweepPoints(base){
+  const rows=new Map();
+  const point=y=>{
+    if(!rows.has(y))rows.set(y,{y,starts:[],ends:[],slopes:[]});
+    return rows.get(y);
+  };
+  base.forEach(point);
+  return {point,sorted:()=>[...rows.values()].sort((a,b)=>a.y-b.y)};
+}
+
+const closer=(x,y,d,best)=>!best||d<best.d||(d===best.d&&(y<best.y||y===best.y&&x<best.x));
+
+function nearestClear(blocked,want,px,py,lx,ly){
+  const xs=new Set([0,px,lx]), ys=sweepPoints([0,py,ly]);
+  for(const [i,{left,right,top,bottom}] of blocked.entries()){
+    if(inBounds(left,lx))xs.add(left);
+    if(inBounds(right,lx))xs.add(right);
+    ys.point(top).starts.push(i);
+    ys.point(bottom).ends.push(i);
   }
-  return spot?{...want,x:spot.x,y:spot.y}:want;
+  const rows=ys.sorted();
+  let best=null;
+  for(const x of xs){
+    const dx=(x-want.x)**2;
+    if(best&&dx>best.d)continue;
+    const activeX=blocked.map(b=>x>b.left&&x<b.right);
+    let count=0;
+    for(const {y,starts,ends} of rows){
+      // Collision intervals are open. Remove their ends before checking the
+      // point, then add their starts: even a zero-width clear gap is usable.
+      for(const i of ends)if(activeX[i])count--;
+      const d=dx+(y-want.y)**2;
+      if(!count&&inBounds(y,ly)&&closer(x,y,d,best))best={x,y,d};
+      for(const i of starts)if(activeX[i])count++;
+    }
+  }
+  return best;
+}
+
+// The sum of actual overlap areas is linear in either coordinate with the
+// other fixed, between these breakpoints. Sweeping y tracks the change in
+// area slope; it avoids evaluating every box again at each (x,y) candidate.
+function leastCovered(boxes,want,px,py,lx,ly){
+  const xs=new Set([0,px,lx]), ys=sweepPoints([0,py,ly]);
+  for(const [i,b] of boxes.entries()){
+    for(const x of [b.x-want.w,b.x,b.x+b.w-want.w,b.x+b.w])
+      if(inBounds(x,lx))xs.add(x);
+    for(const [y,delta] of [[b.y-want.h,1],[b.y,-1],[b.y+b.h-want.h,-1],[b.y+b.h,1]])
+      ys.point(y).slopes.push([i,delta]);
+  }
+  const rows=ys.sorted();
+  let best=null;
+  for(const x of xs){
+    const widths=boxes.map(b=>intervalOverlap(x,want.w,b.x,b.w));
+    let area=0,slope=0,previous=rows[0].y;
+    for(const {y,slopes} of rows){
+      area+=slope*(y-previous);
+      if(inBounds(y,ly)){
+        const cost=Math.max(0,area),d=(x-want.x)**2+(y-want.y)**2;
+        if(!best||cost<best.cost-1e-9||(Math.abs(cost-best.cost)<=1e-9&&closer(x,y,d,best)))
+          best={x,y,d,cost};
+      }
+      for(const [i,delta] of slopes)slope+=widths[i]*delta;
+      previous=y;
+    }
+  }
+  return best;
+}
+
+export function freePlacement(boxes,want,{maxX=100,maxY=100,margin=1}={}){
+  const lx=maxX-want.w, ly=maxY-want.h;
+  if(!(lx>=0&&ly>=0))return want; // The preset itself is larger than the board.
+  const px=clamp(want.x,lx),py=clamp(want.y,ly);
+  const live=boxes.filter(Boolean);
+  const blocked=live.map(b=>({
+    left:b.x-want.w-margin,right:b.x+b.w+margin,
+    top:b.y-want.h-margin,bottom:b.y+b.h+margin
+  })).filter(b=>b.left<b.right&&b.top<b.bottom);
+  if(!blocked.some(b=>px>b.left&&px<b.right&&py>b.top&&py<b.bottom))
+    return px===want.x&&py===want.y?want:{...want,x:px,y:py};
+  // Obstacle and board edges partition origin space. In each feasible cell
+  // the closest point is obtained by clamping the desired origin to that
+  // cell. Its coordinates come from the edges or the board-clamped origin.
+  // Both sweeps sort O(n) coordinates once and take O(n^2) time / O(n) space.
+  const spot=nearestClear(blocked,want,px,py,lx,ly)||
+    leastCovered(live,want,px,py,lx,ly);
+  return {...want,x:spot.x,y:spot.y};
 }

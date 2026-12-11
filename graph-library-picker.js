@@ -75,7 +75,7 @@ export function openGraphLibraryPicker({client,opener,sectionLabel,valid,onChoos
   if(busy||!destinationCurrent()||!targetPosition())return;
   busy=true;controls();
   try{
-   const {openTutorialGraph}=await import('./graph-studio.js?v=176');
+   const {openTutorialGraph}=await import('./graph-studio.js?v=177');
    if(!destinationCurrent()){close('context');return;}
    let document=stage.document;
    if(!document){

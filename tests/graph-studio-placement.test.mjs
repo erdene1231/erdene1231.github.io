@@ -32,3 +32,56 @@ test('a preset that fits nowhere takes the spot covering the least',()=>{
   assert.ok(area(placed)<area(want)/2);
   assert.ok(placed.x>=0&&placed.y>=0&&placed.x+placed.w<=100&&placed.y+placed.h<=100);
 });
+
+test('places a full-height preset in the only legal gap, between old grid ticks',()=>{
+  const boxes=[{x:0,y:0,w:30,h:100},{x:42,y:0,w:58,h:100}];
+  const want={x:29,y:0,w:10,h:100};
+  assert.deepEqual(freePlacement(boxes,want,{margin:1}),{...want,x:31});
+});
+
+test('handles fractional x and y boundaries without expanding the board',()=>{
+  const want={x:3.875,y:3.875,w:2,h:2,kind:'preset'};
+  const boxes=[
+    {x:0,y:0,w:4,h:10}, {x:6.5,y:0,w:3.5,h:10},
+    {x:0,y:0,w:10,h:4}, {x:0,y:6.5,w:10,h:3.5},
+  ];
+  assert.deepEqual(freePlacement(boxes,want,{maxX:10,maxY:10,margin:.25}),{...want,x:4.25,y:4.25});
+  assert.deepEqual(freePlacement([], {...want,x:-1,y:9},{maxX:10,maxY:10}),{...want,x:0,y:8});
+});
+
+test('breaks equal-distance ties by y then x, independent of obstacle order',()=>{
+  const want={x:4,y:4,w:2,h:2},box={x:4,y:4,w:2,h:2};
+  const offscreen={x:-3,y:-3,w:1,h:1};
+  const opts={maxX:10,maxY:10,margin:0};
+  for(const boxes of [[box,offscreen],[offscreen,box]])
+    assert.deepEqual(freePlacement(boxes,want,opts),{...want,y:2});
+});
+
+test('matches exhaustive search on seeded integer and fractional boards',()=>{
+  // For integer geometry all critical coordinates are integers, so brute
+  // force can enumerate the entire candidate lattice on these small boards.
+  let state=123456789;
+  const random=n=>(state=(Math.imul(1664525,state)+1013904223)>>>0)%n;
+  const span=(a,al,b,bl)=>Math.max(0,Math.min(a+al,b+bl)-Math.max(a,b));
+  let clear=0, covered=0;
+  for(let k=0;k<1500;k++){
+    const maxX=10,maxY=9,margin=random(3);
+    const want={x:random(14)-2,y:random(13)-2,w:1+random(9),h:1+random(8)};
+    const boxes=Array.from({length:random(11)},()=>({
+      x:random(15)-2,y:random(14)-2,w:random(10),h:random(10)
+    }));
+    let best=null;
+    for(let y=0;y<=maxY-want.h;y++)for(let x=0;x<=maxX-want.w;x++){
+      const valid=boxes.every(b=>x>=b.x+b.w+margin||b.x>=x+want.w+margin||y>=b.y+b.h+margin||b.y>=y+want.h+margin);
+      const cost=valid?-1:boxes.reduce((sum,b)=>sum+span(x,want.w,b.x,b.w)*span(y,want.h,b.y,b.h),0);
+      const d=(x-want.x)**2+(y-want.y)**2;
+      if(!best||cost<best.cost||(cost===best.cost&&d<best.d))best={x,y,cost,d};
+    }
+    if(best.cost===-1)clear++;else covered++;
+    const scale=k%2?1:.125;
+    const scaled=b=>({x:b.x*scale,y:b.y*scale,w:b.w*scale,h:b.h*scale});
+    const actual=freePlacement(boxes.map(scaled),scaled(want),{maxX:maxX*scale,maxY:maxY*scale,margin:margin*scale});
+    assert.deepEqual([actual.x,actual.y],[best.x*scale,best.y*scale],JSON.stringify({boxes,want,margin,best}));
+  }
+  assert.ok(clear>100&&covered>100,{clear,covered});
+});
