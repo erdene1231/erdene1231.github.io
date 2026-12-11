@@ -75,7 +75,7 @@ try:
             url = r.request.url
             if not url.startswith(base):
                 r.abort()
-            elif "/app.js?" in url or "/navigation.js?" in url:
+            elif "/app.js?" in url:
                 r.fulfill(status=200, content_type="text/javascript", body="")
             else:
                 r.continue_()
@@ -90,6 +90,19 @@ try:
         back_to_groups=page.locator(".group-header-actions").get_by_role("link",name="Группүүд",exact=True)
         expect(back_to_groups).to_be_visible()
         expect(back_to_groups.locator("svg")).to_have_count(1)
+        heading_gap = """() => {
+            const top = document.querySelector('.top'), nav = document.querySelector('.site-nav');
+            const headerBottom = Math.max(top.getBoundingClientRect().bottom,
+                getComputedStyle(nav).position === 'fixed' ? 0 : nav.getBoundingClientRect().bottom);
+            return document.querySelector('.group-detail-heading').getBoundingClientRect().top - headerBottom;
+        }"""
+        print(f"Group heading gap, desktop: {page.evaluate(heading_gap):.1f}px")
+        assert page.locator('#group-message').evaluate('e=>e.getBoundingClientRect().height') == 0
+        assert 0 <= page.evaluate(heading_gap) <= 32
+        page.set_viewport_size({"width":390, "height":860})
+        print(f"Group heading gap, mobile: {page.evaluate(heading_gap):.1f}px")
+        assert 0 <= page.evaluate(heading_gap) <= 40
+        page.set_viewport_size({"width":1440, "height":950})
         for icon, name in zip(icons.all(), ["Группийн линк хуулах", "Нэгдэх хүсэлтүүд", "Гишүүд", "Групп засах", "Тайлан татах"]):
             expect(icon).to_be_visible()
             expect(icon).to_have_accessible_name(name)
