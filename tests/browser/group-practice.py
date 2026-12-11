@@ -23,7 +23,7 @@ fixture = r"""async gid=>{
  const catalog=ids.map(i=>({id:'p'+i,number:i,title:i===1?'Problem 1 with a long heading for the standings':'Problem '+i,source:'CSES',ref:'sample'+i,rating:1000+i,ratingKind:'official',tags:[i<=16?'graph':'math']}));
  const books=new Map(),people=[{id:'coach',name:'Coach',username:'coach'},{id:'pupil',name:'Student',username:'student'}];
  const known=new Map(catalog.map(p=>[p.id,p]));window.actor='coach';window.stored=books;window.sent=[];
- const requests=new Map(), newMembers=new Set(); window.copied='';
+ const requests=new Map(), newMembers=new Set(); window.copied='';window.catalogSolves=new Map();
  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.copied=value;}}});
  const client={from(table){const q={select(){return q},eq(k,v){return q},gte(k,v){return q},lt(k,v){return q},order(){return q},limit(){return {data:[{problem_id:'p18',status:'solved',first_solved_at:new Date().toISOString()}]}}};return q;},async rpc(name,args={}){
   sent.push([name,JSON.parse(JSON.stringify(args))]);
@@ -46,8 +46,13 @@ fixture = r"""async gid=>{
   if(name==='study_practice_reports'){
    return {data:args.p_dates.includes(todayInMongolia())?[...books.values()].flatMap(b=>b.members.flatMap(m=>b.tasks.filter(t=>m.scores[t.id]===t.max_score).map(t=>({day:todayInMongolia(),user_id:m.id,problem_id:t.id,title:t.title})) )):[]};
   }
-  if(name==='study_practice_list')return {data:[...books.values()].map(x=>x.set).sort((a,b)=>b.practice_date.localeCompare(a.practice_date)).slice(args.p_offset,args.p_offset+31)};
-  if(name==='study_practice_read')return {data:books.get(args.p_set_id)};
+  if(name==='study_practice_list')return {data:[...books.values()].map(x=>{
+   const tasks=x.tasks||[],myPoints=x.members?.find(m=>m.id===actor)?.scores||{};
+   return {...x.set,task_count:tasks.length,my_solved_count:tasks.filter(t=>myPoints[t.id]===t.max_score||catalogSolves.get(actor)?.has(t.id)).length};
+  }).sort((a,b)=>b.practice_date.localeCompare(a.practice_date)).slice(args.p_offset,args.p_offset+31)};
+  if(name==='study_practice_read'){
+   const book=books.get(args.p_set_id);return {data:{...book,tasks:book.tasks.map(t=>({...t,my_catalog_solved:catalogSolves.get(actor)?.has(t.id)||false}))}};
+  }
   if(name==='study_practice_save'){
    const id=args.p_set_id??'00000000-0000-4000-8000-'+String(100+books.size).padStart(12,'0'),old=books.get(id);
    books.set(id,{set:{id,link_slug:old?.set.link_slug||args.p_title.toLowerCase().replace(/ +/g,'-'),title:args.p_title,practice_date:args.p_date,revision:old?old.set.revision+1:1},tasks:args.p_tasks.map(t=>({...t,...{title:known.get(t.id).title,number:known.get(t.id).number}})),members:old?.members??people.map(m=>({...m,scores:{}}))});
@@ -244,11 +249,25 @@ try:
         expect(board.locator(".practice-set-list li")).to_have_count(7)
         board.get_by_role("button", name="Шинэ өдрүүд").click()
         expect(board.locator(".practice-set-list li")).to_have_count(30)
+        page.evaluate("()=>{const task=[...stored.values()].find(x=>x.set.title==='Next day').tasks[0];catalogSolves.set(actor,new Set([task.id]));}")
+        board.locator(".practice-toolbar").get_by_role("button",name="Шинэчлэх",exact=True).click()
+        next_row=board.locator(".practice-set-row").filter(has_text="Next day")
+        expect(next_row).to_have_attribute("data-complete","true")
+        expect(next_row.get_by_role("progressbar")).to_have_accessible_name("1 бодлогоос 1 бодсон")
+        assert next_row.evaluate("e=>getComputedStyle(e).backgroundColor") != "rgba(0, 0, 0, 0)"
+        daily_row=board.locator(".practice-set-row").filter(has_text="Daily 15")
+        expect(daily_row.get_by_role("progressbar")).to_have_accessible_name(
+            page.evaluate("()=>{const id=[...catalogSolves.get(actor)][0];return '15 бодлогоос '+(id==='p1'||id==='p2'?2:3)+' бодсон';}"))
         permalink=board.get_by_role("link", name="Санг нээх: Next day", exact=True).get_attribute("href")
         assert permalink == base + "/#groups/test-group/problemset/next-day"
         page.get_by_role("link", name="Санг нээх: Next day", exact=True).click()
         expect(page).to_have_url(permalink)
         expect(tasks.locator("li")).to_have_count(1)
+        expect(tasks.locator("li .practice-task-solved")).to_have_text("✓ Бодсон · Үндсэн сан")
+        expect(tasks.locator("li").get_by_role("button")).to_have_text("— / 100")
+        board.get_by_role("button",name="Ranking",exact=True).click()
+        expect(student.locator(".practice-total")).to_have_text("0")
+        board.get_by_role("button",name="Бодлогууд",exact=True).click()
         old_set=page.evaluate("[...stored.values()].find(x=>x.set.title==='Next day').set.id")
         page.goto(base + "/#groups/" + GID + "/sets/" + old_set)
         expect(page).to_have_url(permalink)

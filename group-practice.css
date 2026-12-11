@@ -68,7 +68,7 @@
 .practice-assignment-title[href] {text-decoration:underline;text-underline-offset:2px;}
 @media(max-width:540px){
  .practice-set-row {grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;}
- .practice-set-open {grid-column:1/-1;}
+ .practice-set-summary {grid-column:1/-1;}
  .practice-set-row time {padding-inline-start:6px;}
  .practice-assignment-row {grid-template-columns:1.5rem minmax(0,1fr) auto;padding-inline:8px;gap:6px;}
  .practice-assignment-row button {padding-inline:8px;}
@@ -94,3 +94,11 @@
 .group-detail-heading #group-title {margin-block:0;overflow-wrap:anywhere;min-inline-size:0;}
 .group-header-actions .group-back-link {border:1px solid var(--line);border-radius:8px;background:var(--home-surface,var(--paper));color:var(--ink);text-decoration:none;}
 .group-header-actions .group-back-link:hover {border-color:var(--green);}
+
+.practice-set-summary,.practice-assignment-info {min-inline-size:0;display:grid;justify-items:start;gap:4px;}
+.practice-set-progress {display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:.8125rem;}
+.practice-set-progress progress {inline-size:4.75rem;block-size:.5rem;accent-color:var(--green);}
+.practice-set-progress-count {font-variant-numeric:tabular-nums;}
+.practice-set-row[data-complete=true] {background:color-mix(in srgb,var(--green) 11%,var(--home-surface,var(--paper)));border-color:var(--green);}
+.practice-set-row[data-complete=true] .practice-set-progress-count,.practice-task-solved {color:var(--green);font-weight:650;}
+.practice-task-solved {font-size:.75rem;}

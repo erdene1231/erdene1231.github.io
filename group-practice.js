@@ -64,7 +64,7 @@ export function setupGroupPractice(root,ctx){
  actions.append(back,changeView,share,previous,next,reload,create,edit);root.append(heading,lead,actions,message,list,panel,setDialog,scoreDialog);
  function text(){
   heading.textContent=view==='ranking'?tr('Группийн эрэмбэ','Ranking'):view==='tasks'?tr('Сангийн бодлогууд','Assigned problems'):tr('Бодлогын сангууд','Practice sets');
-  lead.textContent=tr('Оноог гараар бүртгэнэ. Зөвхөн группийн гишүүд болон админ харна.','Scores are recorded manually. Only group members and admins can see them.');
+  lead.textContent=tr('Таны ахицад үндсэн санд бодсон бодлого мөн тооцогдоно. Ranking-д зөвхөн группийн бүртгэсэн оноо орно.','Your completion includes solves from the main catalog. Ranking uses only scores recorded in the group.');
   previous.textContent=tr('Шинэ өдрүүд','Newer');next.textContent=tr('Хуучин өдрүүд','Older');
   create.textContent=tr('+ Шинэ сан','+ New set');
   labelToolbarIcon(reload,tr('Шинэчлэх','Refresh'),'refresh');
@@ -95,7 +95,17 @@ export function setupGroupPractice(root,ctx){
    const date=node('time',item.practice_date,'muted');date.dateTime=item.practice_date;
    const rank=button('Ranking',()=>openSet(item.id,'ranking',item.link_slug));
    rank.setAttribute('aria-label','Ranking · '+item.title);
-   row.append(open,date,rank);list.append(row);
+   const info=node('div',undefined,'practice-set-summary');info.append(open);
+   const total=Number(item.task_count),solved=Number(item.my_solved_count);
+   if(Number.isInteger(total)&&total>0&&Number.isInteger(solved)&&solved>=0&&solved<=total){
+    const summary=tr(`${total} бодлогоос ${solved} бодсон`,`${solved} of ${total} problems solved`);
+    const stats=node('div',undefined,'practice-set-progress'),bar=node('progress');
+    bar.max=total;bar.value=solved;bar.setAttribute('aria-label',summary);
+    const count=node('span',solved+'/'+total,'practice-set-progress-count');count.title=summary;count.setAttribute('aria-hidden','true');
+    if(solved===total)row.dataset.complete='true';
+    stats.append(bar,count);info.append(stats);
+   }
+   row.append(info,date,rank);list.append(row);
   }
  }
  function live(token){return token===gen&&group&&ctx.user()?.id===group.actor;}
@@ -162,9 +172,15 @@ export function setupGroupPractice(root,ctx){
    const row=node('li',undefined,'practice-assignment-row'),tag=i<26?String.fromCharCode(65+i):String(i+1);
    const name=node(t.archived?'span':'a',t.title||t.id,'practice-assignment-title');
    if(!t.archived)practiceProblemLink(name,t);
-   row.append(node('span',tag,'practice-assignment-letter'),name);
+   const info=node('div',undefined,'practice-assignment-info'),points=me?.scores?.[t.id];
+   const full=points!=null&&Number(points)===Number(t.max_score);
+   info.append(name);
+   if(full||t.my_catalog_solved){
+    const solved=node('span','✓ '+(full?tr('Бодсон','Solved'):tr('Бодсон · Үндсэн сан','Solved · Main catalog')),'practice-task-solved');
+    info.append(solved);
+   }
+   row.append(node('span',tag,'practice-assignment-letter'),info);
    if(me){
-    const points=me.scores?.[t.id];
     const score=button((points==null?'—':scoreText(points))+' / '+scoreText(t.max_score),()=>openScore(t,me));
     score.setAttribute('aria-label',tr('Миний оноо: ','My score: ')+(t.title||t.id)+' · '+score.textContent);
     row.append(score);
