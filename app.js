@@ -1,4 +1,4 @@
-import {bindProblemLink,problemHash,problemSharePath} from './problem-links.js?v=1';
+import {bindProblemLink,problemSharePath,siteRouteHash} from './problem-links.js?v=2';
 import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
 import {columnPreference,effectiveColumns} from './minimalist.js?v=121';
 import {setupAdminProfiles} from './admin-profile.js?v=165';
@@ -18,15 +18,16 @@ import {setupAdmin} from './admin.js?v=169';
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=167';
 import {rpc} from './accounts.js?v=52';
 import {ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=52';
-import {setupSocial} from './social.js?v=171';
+import {setupSocial} from './social.js?v=172';
 import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {createCatalogFacet} from './catalog-facet.js?v=110';
 let sourceFacet,tagFacet;
 const $ = id => document.getElementById(id);
+const readRouteHash=()=>siteRouteHash(location.hash,location.pathname);
 const STATUS = {new:'Эхлээгүй',trying:'Оролдож байгаа',solved:'Бодсон'};
 let data, selectedProblem, state={}, dirty={}, user=null, client=null, loading=false, syncing=false, syncAgain=false, epoch=0;
 let username=null, profileLoading=false, profileSaving=false, solverRequest=0, solverNames=[], solverTotal=0;
-let detailTagsShown=false,hintPanelOpen=false,revealedHintCount=0,problemPage=0,lastFilterKey='',activityPending={},problemAdminAllowed=false,previousProblemHash=location.hash;
+let detailTagsShown=false,hintPanelOpen=false,revealedHintCount=0,problemPage=0,lastFilterKey='',activityPending={},problemAdminAllowed=false,previousProblemHash=readRouteHash();
 const PROBLEMS_PER_COLUMN=100;
 let preferredColumns=1,catalogPageSize=PROBLEMS_PER_COLUMN;
 function updateMinimalColumns(){
@@ -136,18 +137,18 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
   $('problems').replaceChildren(rows);
 }
 const problemFilterIds=['search','status-filter','min-rating','max-rating','priority-filter','sort','problem-density'];
-function currentProblemId(){try{const m=/^#problem\/([^/]+)\/?$/.exec(location.hash);return m?decodeURIComponent(m[1]):null;}catch{return null;}}
+function currentProblemId(){try{const m=/^#problem\/([^/]+)\/?$/.exec(readRouteHash());return m?decodeURIComponent(m[1]):null;}catch{return null;}}
 function problemPageActive(){return !!selectedProblem&&currentProblemId()===selectedProblem.id&&!$('detail').hidden;}
-function problemSnapshot(){return{hash:location.hash||'#library',scroll:scrollY,page:problemPage,pageSize:catalogPageSize,filters:{...Object.fromEntries(problemFilterIds.map(id=>[id,$(id).value])),source:sourceFacet.values(),'tag-filter':tagFacet.values(),requireAllTags:tagFacet.requireAll},showTags:$('show-tags').checked,problemId:selectedProblem?.id};}
+function problemSnapshot(){return{hash:readRouteHash()||'#library',scroll:scrollY,page:problemPage,pageSize:catalogPageSize,filters:{...Object.fromEntries(problemFilterIds.map(id=>[id,$(id).value])),source:sourceFacet.values(),'tag-filter':tagFacet.values(),requireAllTags:tagFacet.requireAll},showTags:$('show-tags').checked,problemId:selectedProblem?.id};}
 function openProblem(p){
- const hash=problemHash(p.id);if(location.hash===hash){showProblemPage(p);return;}
- const origin={...problemSnapshot(),problemId:p.id};history.replaceState({...history.state,erdeneProblemReturn:origin},'');history.pushState({erdeneProblemOrigin:origin},'',hash);window.dispatchEvent(new HashChangeEvent('hashchange'));
+ const path=problemSharePath(p.id);if(currentProblemId()===p.id){showProblemPage(p);return;}
+ const origin={...problemSnapshot(),problemId:p.id};history.replaceState({...history.state,erdeneProblemReturn:origin},'');history.pushState({erdeneProblemOrigin:origin},'',path);window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
 function resetHintView(){revealedHintCount=0;hiddenHints.clear();hintPanelOpen=false;}
 function leaveProblem(){resetHintView();solverRequest++;selectedProblem=null;hintRenderTurn++;problemEditorialUI?.clear();problemStatementUI?.clear();try{window.MathJax?.typesetClear?.([$ ('hint-list')]);}catch{}$('hint-list').replaceChildren();}
 function syncProblemRoute(){
- const previous=previousProblemHash;previousProblemHash=location.hash;
- if(!/^#problem\//.test(location.hash)){
+ const previous=previousProblemHash;previousProblemHash=readRouteHash();
+ if(!/^#problem\//.test(readRouteHash())){
   leaveProblem();const back=history.state?.erdeneProblemReturn;if(/^#problem\//.test(previous)&&back&&back.hash===location.hash){
    if(location.hash==='#library'&&back.filters){sourceFacet.setValues(back.filters.source);tagFacet.setValues(back.filters['tag-filter']);tagFacet.setRequireAll(back.filters.requireAllTags);for(const id of problemFilterIds){const value=back.filters[id];if(typeof value==='string'&&value.length<=1000)$(id).value=value;}$('show-tags').checked=back.showTags===true;}
    requestAnimationFrame(()=>{
@@ -161,10 +162,10 @@ function syncProblemRoute(){
   }return;
  }
  const id=currentProblemId(),p=data?.problems.find(p=>p.id===id)||data?.problems.find(p=>String(p.number)===id);
- if(p){if(id!==p.id){history.replaceState(history.state,'',problemHash(p.id));}showProblemPage(p);return;}
+ if(p){showProblemPage(p);return;}
  leaveProblem();$('problem-share').disabled=true;$('problem-admin-edit').hidden=true;delete $('detail-title').dataset.siteNoTranslate;$('detail-title').textContent=catalogLoading?'Бодлого ачаалж байна…':'Бодлого олдсонгүй';$('detail-source').textContent='БОДЛОГЫН САН';$('detail-note').replaceChildren();$('problem-detail-body').hidden=true;$('problem-retry').hidden=catalogLoading;$('problem-route-state').textContent=catalogLoading?'Онлайн санг шалгаж байна…':'Энэ бодлого байхгүй эсвэл жагсаалтаас хасагдсан байж болно. ID-г шалгах эсвэл жагсаалт руу буцна уу.';
 }
-function showProblemPage(p) {$('problem-share').disabled=false;$('problem-back').textContent=history.state?.erdeneProblemOrigin?.hash&&history.state.erdeneProblemOrigin.hash!=='#library'?'← Буцах':'← Бодлогын жагсаалт';const changed=selectedProblem?.id!==p.id;selectedProblem=p;if(changed){detailTagsShown=false;resetHintView();}$('problem-detail-body').hidden=false;$('problem-route-state').textContent='';$('problem-retry').hidden=true;$('detail-title').dataset.siteNoTranslate='';$('detail-title').textContent=(isHighPriority(p)?'★ ':'')+p.title;$('detail-source').textContent='#'+p.number+' · '+p.source+' · '+p.ref;$('detail-note').textContent=(p.ratingKind==='unrated'?'Үнэлгээгүй':p.ratingKind==='official'?'CF албан rating':'CF difficulty-ийн баримжаа'+(p.ratingConfidence==='rough'?' · Урьдчилсан үнэлгээ':''))+(p.level==='Interactive'?' · Interactive':'')+(p.source==='EGOI'?' · Full task; subtask-аас эхэл':'')+' · '+priorityLabel(p);const detailRating=el('span','rating '+ratingClass(p),ratingLabel(p));$('detail-note').prepend(detailRating,document.createTextNode(' · '));$('problem-link').href=p.url;if(changed)$('notes').value=entry(p.id).notes;$('detail-feedback').textContent='';document.title=p.title+' — Erdene Club';renderDetail();if(changed){void loadSolvers();requestAnimationFrame(()=>$('detail-title').focus({preventScroll:true}));}}
+function showProblemPage(p) {$('problem-share').disabled=false;const path=problemSharePath(p.id);if(location.pathname+location.hash!==path)history.replaceState(history.state,'',path);previousProblemHash=readRouteHash();const changed=selectedProblem?.id!==p.id;selectedProblem=p;if(changed){detailTagsShown=false;resetHintView();$('problem-share-message').textContent='';$('problem-share-url').hidden=true;}$('problem-detail-body').hidden=false;$('problem-route-state').textContent='';$('problem-retry').hidden=true;$('detail-title').dataset.siteNoTranslate='';$('detail-title').textContent=(isHighPriority(p)?'★ ':'')+p.title;$('detail-source').textContent='#'+p.number+' · '+p.source+' · '+p.ref;$('detail-note').textContent=(p.ratingKind==='unrated'?'Үнэлгээгүй':p.ratingKind==='official'?'CF албан rating':'CF difficulty-ийн баримжаа'+(p.ratingConfidence==='rough'?' · Урьдчилсан үнэлгээ':''))+(p.level==='Interactive'?' · Interactive':'')+(p.source==='EGOI'?' · Full task; subtask-аас эхэл':'')+' · '+priorityLabel(p);const detailRating=el('span','rating '+ratingClass(p),ratingLabel(p));$('detail-note').prepend(detailRating,document.createTextNode(' · '));$('problem-link').href=p.url;if(changed)$('notes').value=entry(p.id).notes;$('detail-feedback').textContent='';document.title=p.title+' — Erdene Club';renderDetail();if(changed){void loadSolvers();requestAnimationFrame(()=>$('detail-title').focus({preventScroll:true}));}}
 function renderDetail() {
   if(!selectedProblem)return;problemEditorialUI?.render(selectedProblem);problemStatementUI?.render(selectedProblem);const p=selectedProblem,e=entry(p.id),tagsVisible=$('show-tags').checked||detailTagsShown||e.status==='solved',learningLinks=$('detail-learning-links');learningLinks.replaceChildren();if(tagsVisible){for(const t of learningUI?.linksForProblem(p)||[]){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}}learningUI?.renderProblemLinks(p,learningLinks);const hintCount=hintTexts(p,'mn').length;$('hint-list').closest('.hints').hidden=priorityLevel(p)==='low'||!hintPanelOpen;$('problem-hints-button').hidden=priorityLevel(p)==='low'||!hintCount;$('problem-hints-button').setAttribute('aria-expanded',String(hintPanelOpen));$('problem-editorial-button').hidden=!p.hasEditorial&&!p.editorial;$('problem-admin-edit').hidden=!problemAdminAllowed;$('hint-language').closest('label').hidden=!hintCount;$('problem-status').value=e.status;$('problem-status').disabled=loading;$('notes').disabled=loading;$('save-note').disabled=loading;const hintTurn=++hintRenderTurn;try{window.MathJax?.typesetClear?.([$ ('hint-list')]);}catch{}const hintBody=el('div','hint-render-body');$('hint-list').replaceChildren(hintBody);
   hintTexts(p,hintLanguage).slice(0,revealedHintCount).forEach((hint,i)=>{const h=el('div','hint');const text=el('span');appendHintText(text,hint);h.append(el('b','','HINT '+(i+1)),text);hintBody.append(h);});
@@ -255,7 +256,7 @@ async function authAction(signup) {
   if(!$('auth-form').reportValidity())return;const buttons=$('auth-form').querySelectorAll('button');buttons.forEach(b=>b.disabled=true);$('auth-feedback').textContent='Түр хүлээнэ үү…';
   try {
     const credentials={email:$('email').value.trim(),password:$('password').value};
-    const result=signup?await client.auth.signUp({...credentials,options:{emailRedirectTo:location.origin+location.pathname}}):await client.auth.signInWithPassword(credentials);
+    const result=signup?await client.auth.signUp({...credentials,options:{emailRedirectTo:location.origin+'/'}}):await client.auth.signInWithPassword(credentials);
     if(result.error)throw result.error;$('password').value='';$('auth-feedback').textContent=result.data.session?'Амжилттай нэвтэрлээ.':'Баталгаажуулах email дээрх холбоос дээр дарна уу.';await switchUser(result.data.session?.user || null);
   } catch(error){$('auth-feedback').textContent=error.message;}finally{buttons.forEach(b=>b.disabled=false);}
 }
@@ -311,7 +312,9 @@ async function init() {
   $('reset-filters').onclick=()=>{sourceFacet.reset();tagFacet.reset();for(const id of ['search','status-filter','min-rating','max-rating','priority-filter'])$(id).value='';$('sort').value='rating-asc';savePreferences();renderCatalog();};
   render();
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
-  $('problem-back').onclick=()=>{if(history.state?.erdeneProblemOrigin&&history.length>1)history.back();else location.hash='#library';};
+  const updateProblemLabels=()=>{const back=$('problem-back'),label=siteText('Бодлогын жагсаалт','Problem list');back.setAttribute('aria-label',label);back.title=label;$('problem-more-label').textContent=siteText('Бусад үйлдэл','More actions');};
+  updateProblemLabels();onSiteLanguage(updateProblemLabels);
+  $('problem-back').onclick=()=>{if(history.state?.erdeneProblemOrigin?.hash==='#library'&&history.length>1)history.back();else location.hash='#library';};
   $('problem-retry').onclick=()=>location.reload();
   $('problem-hints-button').onclick=()=>{if(!selectedProblem||priorityLevel(selectedProblem)==='low')return;hintPanelOpen=!hintPanelOpen;renderDetail();if(hintPanelOpen){$('problem-hints-panel').scrollIntoView({block:'start'});$('problem-hints-panel').focus({preventScroll:true});}};
   $('problem-solvers-button').onclick=()=>{$('solver-list').closest('section').scrollIntoView({block:'start'});$('refresh-solvers').focus({preventScroll:true});};
@@ -319,6 +322,7 @@ async function init() {
   $('problem-admin-edit').onclick=()=>{if(selectedProblem)adminUI?.editProblem(selectedProblem.id);};
   window.addEventListener('erdene-admin',e=>{problemAdminAllowed=e.detail===true;$('problem-admin-edit').hidden=!problemAdminAllowed;});
   $('problem-share').onclick=async()=>{if(!selectedProblem)return;const url=new URL(problemSharePath(selectedProblem.id),location.origin).href;try{await navigator.clipboard.writeText(url);$('problem-share-message').textContent='Бодлогын холбоос хуулагдлаа.';}catch{$('problem-share-url').hidden=false;$('problem-share-url').value=url;$('problem-share-url').select();$('problem-share-message').textContent='Холбоосыг сонгон хуулна уу.';}};
+  window.addEventListener('popstate',syncProblemRoute);
   window.addEventListener('hashchange',syncProblemRoute);
   $('account').onclick=()=>{updateAccount();$('auth').showModal();};
   groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,openAccount:()=>{$('account').onclick();}});
