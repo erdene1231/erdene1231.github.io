@@ -87,8 +87,10 @@
 :is(.group-header-icon,.practice-action-icon) svg {inline-size:20px;block-size:20px;pointer-events:none;}
 :is(.group-header-icon,.practice-action-icon):focus-visible {outline:2px solid currentColor;outline-offset:2px;}
 
-#group-message:empty {margin:0;}
-.group-detail-heading {align-items:center;}
+.groups-section #group-message:empty {min-height:0;margin:0;}
+/* Group detail starts directly under site navigation; the group list keeps its own spacing. */
+.groups-section:has(> #group-detail-view:not([hidden])) {margin-block-start:16px;}
+.group-detail-heading {align-items:center;margin-block-start:0;}
 .group-detail-heading #group-title {margin-block:0;overflow-wrap:anywhere;min-inline-size:0;}
 .group-header-actions .group-back-link {border:1px solid var(--line);border-radius:8px;background:var(--home-surface,var(--paper));color:var(--ink);text-decoration:none;}
 .group-header-actions .group-back-link:hover {border-color:var(--green);}
