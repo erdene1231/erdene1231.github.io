@@ -73,7 +73,7 @@ fixture = r"""async gid=>{
   }
   throw Error(name);
  }};
- window.groupsUI=setupGroups({client:()=>client,user:()=>actor?{id:actor}:null,problems:()=>catalog,progress:()=>({}),openProblem:p=>{window.openedProblem=p.id;},openAccount:()=>{}});
+ window.groupsUI=setupGroups({client:()=>client,user:()=>actor?{id:actor}:null,problems:()=>catalog,progress:()=>({}),openProblem:p=>{window.openedProblem=p.id;history.pushState(null,'','/problem/task-914/');window.dispatchEvent(new HashChangeEvent('hashchange'));},openAccount:()=>{}});
  document.getElementById('groups').hidden=false;
 }"""
 
@@ -185,6 +185,18 @@ try:
         expect(first_header.locator(".practice-task-tip")).to_have_text(task_title)
         heading.press("Enter")
         assert page.evaluate("window.openedProblem") == "p1"
+        expect(page).to_have_url(base + "/problem/task-914/")
+        expect(board).to_be_hidden()
+        original_ranking = base + "/#groups/test-group/problemset/daily-15/ranking"
+        page.go_back()
+        expect(page).to_have_url(original_ranking)
+        expect(board.locator("thead .practice-task")).to_have_count(15)
+        page.go_forward()
+        expect(page).to_have_url(base + "/problem/task-914/")
+        expect(board).to_be_hidden()
+        page.go_back()
+        expect(page).to_have_url(original_ranking)
+        expect(board.locator("thead .practice-task")).to_have_count(15)
         student=board.get_by_role("row").filter(has_text="Student")
         coach=board.get_by_role("row").filter(has_text="Coach")
         expect(student).to_be_visible()
