@@ -639,7 +639,19 @@ export function setupGroups(ctx) {
     $('group-export-students-retry').onclick = () => {if (!exporting && !rosterLoading) {rosterKey = null; renderDates();}};
     $('group-export-date-add').onclick = () => dateAction(() => {const date = $('group-export-date').value; if (!validDate(date)) throw new Error('Өдөр сонгоно уу.'); addDates([date]);});
     $('group-export-clear').onclick = () => {if (!exporting) {selectedDates.clear(); clearDownload(); $('group-export-message').textContent = ''; renderDates();}};
-    window.addEventListener('hashchange', route);
+    // Back/Forward from a canonical /problem/... URL is a history traversal;
+    // browsers do not always send hashchange for it. If both events arrive,
+    // keep the first load instead of resetting the practice panel a second time.
+    let traversalUrl = null;
+    window.addEventListener('popstate', () => {
+        route();
+        traversalUrl = location.href;
+    });
+    window.addEventListener('hashchange', () => {
+        const alreadyRouted = traversalUrl === location.href;
+        traversalUrl = null;
+        if (!alreadyRouted) route();
+    });
     const api = {
         accountChanged() {
             const id = ctx.user()?.id || null;
