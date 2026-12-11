@@ -99,7 +99,7 @@ try:
    verify(matching(sources[:2],['dp','graphs'],True))
    assert page.evaluate("()=>{const home=document.querySelector('#home-continue-list'),before=home.firstElementChild;document.querySelector('#search').dispatchEvent(new Event('input'));return before===home.firstElementChild}")
    page.locator('#problems .open').first.click();page.wait_for_url('**#problem/*');page.reload()
-   page.locator('#problem-back').click();page.wait_for_url('**#library')
+   page.go_back();page.wait_for_url('**#library')
    verify(matching(sources[:2],['dp','graphs'],True))
    if not page.locator('#catalog-filter-panel').evaluate('e=>e.open'):page.locator('#catalog-filter-panel > summary').click()
    assert len(source.locator('.facet-chip').all())==len(tag.locator('.facet-chip').all())==2

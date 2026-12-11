@@ -26,10 +26,10 @@ try:
    assert page.locator('#problem-editorial').evaluate('e=>e.scrollWidth<=e.clientWidth')
    page.locator('#problem-editorial select').select_option('en');assert 'not published' in page.locator('#problem-editorial p.muted').inner_text()
    page.locator('#problem-status').select_option('trying');assert page.locator('#problem-editorial details').get_attribute('open') is not None
-   page.locator('#problem-back').click()
+   page.go_back()
   checks.append('actual app: lazy body RPC only on open; rich code, language fallback, status preserves reader, mobile/light and desktop/dark')
   page.get_by_role('button',name='Slow editorial',exact=False).first.click();page.locator('#problem-editorial summary').click();page.wait_for_function('typeof resolveSlow==="function"')
-  page.locator('#problem-back').click();page.get_by_role('button',name='Missing editorial',exact=False).first.click();page.evaluate('resolveSlow()');page.wait_for_timeout(100)
+  page.go_back();page.get_by_role('button',name='Missing editorial',exact=False).first.click();page.evaluate('resolveSlow()');page.wait_for_timeout(100)
   assert page.locator('#problem-editorial').is_hidden();assert page.locator('#problem-editorial article section').count()==0
   checks.append('stale lazy response cannot populate another problem; absent optional editorial has no placeholder');page.close()
   # Isolate the real admin component; the application itself is blocked to avoid duplicate handlers.

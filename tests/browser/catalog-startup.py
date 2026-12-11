@@ -28,7 +28,7 @@ try:
    results.append({'version':version,'learning_requests_deliberately_unresolved':len(held),'catalog_calls_before_release':called,'usable_rows_before_release':usable,'seed_requests':len(seed),'study_asset_start_catalog_call_counts':page.evaluate('assetStartCatalogCalls')})
    recorded=None
    if version=='after':
-    assert all(n>=1 for n in page.evaluate('assetStartCatalogCalls'));page.get_by_role('button',name=pool[0]['title'],exact=False).first.click();page.locator('#problem-status').select_option('solved');recorded=page.evaluate("JSON.parse(localStorage.getItem('erdene:learning:v1:guest')).dates")[pool[0]['id']]['first_solved_at'];assert recorded;page.locator('#problem-status').select_option('new');page.locator('#problem-back').click()
+    assert all(n>=1 for n in page.evaluate('assetStartCatalogCalls'));page.get_by_role('button',name=pool[0]['title'],exact=False).first.click();page.locator('#problem-status').select_option('solved');recorded=page.evaluate("JSON.parse(localStorage.getItem('erdene:learning:v1:guest')).dates")[pool[0]['id']]['first_solved_at'];assert recorded;page.locator('#problem-status').select_option('new');page.go_back()
    for r in held:
     name=r.request.url.split('/')[-1].split('?')[0];r.fulfill(status=200,content_type='application/json',body=(ROOT/name).read_text())
    page.wait_for_function('document.querySelectorAll("#problems .open:not(:disabled)").length===100');page.get_by_role('button',name=pool[0]['title'],exact=False).first.click();page.wait_for_function('location.hash.startsWith("#problem/")');assert page.locator('#detail-tags').inner_text()==''

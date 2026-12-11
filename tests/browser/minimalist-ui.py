@@ -35,7 +35,7 @@ window.testClient={auth:{onAuthStateChange:cb=>{authCallback=cb;},getSession:asy
   select().select_option('trying');wait_saved();assert page.locator('.minimal-status').first.get_attribute('data-status')=='trying';check_swatch('trying','rgb(232, 196, 66)','Оролдож байгаа');assert page.evaluate('location.hash')=='#library'
   select().focus();select().press('ArrowDown');wait_saved();assert select().input_value()=='solved';check_swatch('solved','rgb(35, 122, 65)','Бодсон');assert page.evaluate('document.activeElement.classList.contains("minimal-status-select")');assert page.locator('#problems .tag-chip').count()==0
   select().select_option('new');wait_saved();check_swatch('new','rgb(185, 45, 59)','Эхлээгүй');select().select_option('solved');wait_saved();select().select_option('solved');assert page.evaluate('location.hash')=='#library'
-  page.locator('#problems .open').first.click();page.wait_for_function('location.hash.startsWith("#problem/")');before=page.evaluate('JSON.stringify(remote)');page.locator('#problem-back').click();page.wait_for_function('location.hash==="#library"');assert page.evaluate('JSON.stringify(remote)')==before
+  page.locator('#problems .open').first.click();page.wait_for_function('location.hash.startsWith("#problem/")');before=page.evaluate('JSON.stringify(remote)');page.go_back();page.wait_for_function('location.hash==="#library"');assert page.evaluate('JSON.stringify(remote)')==before
   page.reload(wait_until='networkidle');page.wait_for_function('document.querySelectorAll(".minimal-status-select:not(:disabled)").length===300');assert select().input_value()=='solved';assert page.locator('#minimalist-columns').input_value()=='3';assert page.locator('#problem-density').input_value()=='minimalist'
   # Container width, independently from viewport, determines the effective grid.
   page.locator('#problems').evaluate("e=>e.style.width='615px'");page.wait_for_function("document.getElementById('problems').dataset.columns==='1'");assert page.locator('#minimalist-columns').input_value()=='3';page.locator('#problems').evaluate("e=>e.style.width='616px'");page.wait_for_function("document.getElementById('problems').dataset.columns==='2'");page.locator('#problems').evaluate("e=>e.style.width='932px'");page.wait_for_function("document.getElementById('problems').dataset.columns==='3'");page.locator('#problems').evaluate("e=>e.style.removeProperty('width')")
@@ -73,7 +73,7 @@ window.testClient={auth:{onAuthStateChange:cb=>{authCallback=cb;},getSession:asy
   # A narrower viewport on return still puts the opened problem on the visible page.
   page.locator('#problems .open').nth(270).click();page.wait_for_url('**#problem/'+sorted_ids[270])
   page.set_viewport_size({'width':375,'height':950})
-  page.locator('#problem-back').click();page.wait_for_url('**#library')
+  page.go_back();page.wait_for_url('**#library')
   page.wait_for_function("id=>[...document.querySelectorAll('#problems .open')].some(x=>x.dataset.problemId===id)",arg=sorted_ids[270])
   assert ids()==sorted_ids[200:300]
   page.set_viewport_size({'width':1200,'height':950})

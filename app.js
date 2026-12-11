@@ -407,9 +407,8 @@ async function init() {
   $('reset-filters').onclick=()=>{sourceFacet.reset();tagFacet.reset();for(const id of ['search','status-filter','min-rating','max-rating','priority-filter'])$(id).value='';$('sort').value='rating-asc';savePreferences();renderCatalog();};
   render();
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
-  const updateProblemLabels=()=>{const back=$('problem-back'),label=siteText('Бодлогын жагсаалт','Problem list');back.setAttribute('aria-label',label);back.title=label;$('problem-more-label').textContent=siteText('Бусад үйлдэл','More actions');$('problem-score-label').textContent=siteText('Оноо (partial score)','Score (partial credit)');$('problem-score-save').textContent=siteText('Оноо хадгалах','Save score');$('problem-score-clear').textContent=siteText('Арилгах','Clear score');$('problem-score-feedback').textContent='';$('problem-score').setCustomValidity('');};
+  const updateProblemLabels=()=>{$('problem-more-label').textContent=siteText('Бусад үйлдэл','More actions');$('problem-score-label').textContent=siteText('Оноо (partial score)','Score (partial credit)');$('problem-score-save').textContent=siteText('Оноо хадгалах','Save score');$('problem-score-clear').textContent=siteText('Арилгах','Clear score');$('problem-score-feedback').textContent='';$('problem-score').setCustomValidity('');};
   updateProblemLabels();onSiteLanguage(updateProblemLabels);
-  $('problem-back').onclick=()=>{if(history.state?.erdeneProblemOrigin?.hash==='#library'&&history.length>1)history.back();else location.hash='#library';};
   $('problem-retry').onclick=()=>location.reload();
   $('problem-hints-button').onclick=()=>{if(!selectedProblem||priorityLevel(selectedProblem)==='low')return;hintPanelOpen=!hintPanelOpen;renderDetail();if(hintPanelOpen){$('problem-hints-panel').scrollIntoView({block:'start'});$('problem-hints-panel').focus({preventScroll:true});}};
   $('problem-solvers-button').onclick=()=>{$('solver-list').closest('section').scrollIntoView({block:'start'});$('refresh-solvers').focus({preventScroll:true});};
