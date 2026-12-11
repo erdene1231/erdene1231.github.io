@@ -16,7 +16,7 @@ Open a group and choose **Practice sets**. Group admins can create a dated set
 set the maximum for each problem (100 by default). **Shuffle** changes only the
 order of the filtered candidates, not the selected problems.
 
-Members can record their own points; group admins can correct member scores.
+Members can record only their own points, including group admins.
 **Solved** records the configured maximum. Scores are manual, not CMS imports.
 Standings use the raw sum of available problem scores, share ranks for ties, and
 distinguish missing scores, zero, partial, and full points. The standings are not
