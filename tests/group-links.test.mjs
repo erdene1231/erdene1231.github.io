@@ -8,11 +8,12 @@ test('permalinks distinguish group, list, set and ranking, and reject malformed 
  const g='00000000-0000-4000-8000-000000000001',s='00000000-0000-4000-8000-000000000002';
  assert.deepEqual(readGroupRoute(groupHash(g)),{groupId:g,sets:false,setId:null,view:'tasks'});
  assert.deepEqual(readGroupRoute(groupHash(g,'sets')),{groupId:g,sets:true,setId:null,view:'tasks'});
+ assert.deepEqual(readGroupRoute('#groups/erkhet-erdem-1/problemset/2026-12-11-10'),{groupId:'erkhet-erdem-1',sets:true,setId:'2026-12-11-10',view:'tasks'});
  assert.equal(groupHash(g,'tasks',s),'#groups/'+g+'/problemset/'+s);
  assert.deepEqual(readGroupRoute('#groups/'+g+'/sets/'+s+'/ranking'),readGroupRoute(groupHash(g,'ranking',s)));
  assert.deepEqual(readGroupRoute(groupHash(g,'tasks',s)),{groupId:g,sets:true,setId:s,view:'tasks'});
  assert.deepEqual(readGroupRoute(groupHash(g,'ranking',s)),{groupId:g,sets:true,setId:s,view:'ranking'});
- for(const bad of ['#groups','junk','#groups/'+g+'/sets/ranking','#groups/'+g+'/problemset','#groups/'+g+'/problemset/'+s+'/other','#groups/'+g+'/sets/'+s+'/extra','#groups/'+g+'/sets/../','https://example.com/#groups/'+g])assert.equal(readGroupRoute(bad),null);
+ for(const bad of ['#groups','junk','#groups/'+g+'/sets/../','#groups/'+g+'/problemset','#groups/'+g+'/problemset/'+s+'/other','#groups/'+g+'/sets/'+s+'/extra','#groups/'+g+'/sets/../','https://example.com/#groups/'+g])assert.equal(readGroupRoute(bad),null);
 });
 
 test('join requests require owner sign-in and designated group admin decision, without revealing private content',async()=>{
@@ -39,12 +40,32 @@ test('join requests require owner sign-in and designated group admin decision, w
   async function api(name,...args){return (await db.query('select public.study_'+name+'('+args.map((_,i)=>'$'+(i+1)).join(',')+') as result',args)).rows[0].result;}
   const forbidden={code:'42501'};
   await as(coach);
-  const sid=await api('practice_save',g,null,'Private set','2026-12-11','[{"id":"one","max_score":250}]',null);
+  const sid=await api('practice_save',g,null,'Өдрийн Бодлого','2026-12-11','[{"id":"one","max_score":250}]',null);
+  await as(null,'postgres');
+  await db.exec(await readFile(new URL('../supabase/196-study-group-readable-links.sql',import.meta.url),'utf8'));
+  assert.equal((await db.query("select study_private.readable_slug('Эрхэт Эрдэм','group') slug")).rows[0].slug,'erkhet-erdem');
+  assert.equal((await db.query("select study_private.readable_slug('École 🎯','group') slug")).rows[0].slug,'ecole');
+  assert.equal((await db.query("select study_private.readable_slug('🎯','group') slug")).rows[0].slug,'group');
+  for(let i=0;i<11;i++)await db.query("insert into public.study_groups(name,visibility,created_by) values('Эрхэт Эрдэм','private',$1)",[coach]);
+  assert.deepEqual((await db.query("select link_slug from public.study_groups where name='Эрхэт Эрдэм'")).rows.map(x=>x.link_slug),
+    ['erkhet-erdem',...Array.from({length:10},(_,i)=>'erkhet-erdem-'+(i+1))]);
+  await as(coach);
+  assert.equal((await api('practice_list',g,0))[0].link_slug,'odriin-bodlogo');
+  const dup=await api('practice_save',g,null,'Өдрийн Бодлого','2026-12-12','[{"id":"one","max_score":100}]',null);
+  assert.equal((await api('practice_read',g,dup)).set.link_slug,'odriin-bodlogo-1');
+  assert.deepEqual(await api('resolve_link','private-roster','odriin-bodlogo'),{group_id:g,set_id:sid});
+  await api('update_group',g,'New name','','private');
+  assert.deepEqual(await api('resolve_link','private-roster','odriin-bodlogo'),{group_id:g,set_id:sid});
+  await as(otherCoach);
+  const otherSet=await api('practice_save',g2,null,'Өдрийн Бодлого','2026-12-13','[{"id":"one","max_score":100}]',null);
+  assert.equal((await api('practice_read',g2,otherSet)).set.link_slug,'odriin-bodlogo');
   await as(null,'anon');
+  await assert.rejects(api('resolve_link','private-roster','odriin-bodlogo'),forbidden);
   await assert.rejects(api('join_state',g),forbidden);
   await assert.rejects(api('request_join',g),forbidden);
   await as(visitor);
   assert.equal(await api('join_state',g),'available');
+  assert.deepEqual(await api('resolve_link','private-roster','odriin-bodlogo'),{group_id:g,set_id:null});
   assert.equal(await api('join_state',unknown),'unavailable');
   assert.equal(await api('request_join',unknown),'unavailable');
   await assert.rejects(api('group_detail',g),forbidden);
@@ -72,7 +93,7 @@ test('join requests require owner sign-in and designated group admin decision, w
   await as(visitor);
   assert.equal(await api('join_state',g),'member');
   assert.equal((await api('group_detail',g)).members.find(m=>m.user_id===visitor).role,'member');
-  assert.equal((await api('practice_read',g,sid)).set.title,'Private set');
+  assert.equal((await api('practice_read',g,sid)).set.title,'Өдрийн Бодлого');
   await assert.rejects(api('practice_read',g2,sid),forbidden);
   await as(declined);
   assert.equal(await api('join_state',g),'declined');

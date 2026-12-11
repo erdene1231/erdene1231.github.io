@@ -1,4 +1,4 @@
-import {groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=2';
+import {groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=3';
 import {rpc} from './accounts.js?v=52';
 import {todayInMongolia} from './group-export.js?v=52';
 import {siteText,onSiteLanguage} from './site-i18n.js?v=165';
@@ -11,6 +11,22 @@ const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefi
 const button=(text,run,cls)=>{const b=node('button',text,cls);b.type='button';b.onclick=run;return b;};
 const label=(title,input,cls)=>{const l=node('label',title,cls);l.append(input);return l;};
 const tr=siteText;
+const toolbarPaths={
+ back:'M20 12H4m6-6-6 6 6 6',
+ ranking:'M3 20h18M5 17v-4h3v4m2 0V5h4v12m2 0V9h3v8',
+ tasks:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+ share:'M10 13.5l4-4m-6 .5-2 2a3.5 3.5 0 0 0 5 5l2-2m-2-7 2-2a3.5 3.5 0 0 1 5 5l-2 2',
+ refresh:'M20 5v5h-5M4 19v-5h5M5 9a7.5 7.5 0 0 1 13-3l2 4M4 14l2 4a7.5 7.5 0 0 0 13-3',
+ edit:'m4 16-.5 4 4-.5L19 8l-4-4L4 16Zm9-10 4 4m-5 10h8',
+};
+function labelToolbarIcon(control,label,key){
+ control.title=label;control.setAttribute('aria-label',label);control.classList.add('practice-action-icon');
+ if(control.dataset.icon===key)return;control.dataset.icon=key;
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+ for(const [attribute,value] of Object.entries({viewBox:'0 0 24 24','aria-hidden':'true',focusable:'false',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round'}))svg.setAttribute(attribute,value);
+ path.setAttribute('d',toolbarPaths[key]);svg.append(path);control.replaceChildren(svg);
+}
+
 const fmt=new Intl.NumberFormat('en',{maximumFractionDigits:2,useGrouping:false});
 const scoreText=value=>fmt.format(value);
 const numberInput=(value,max=MAX_SCORE,min=0)=>{const i=node('input');i.type='number';i.step='0.01';i.min=min;i.max=max;i.value=value??'';return i;};
@@ -36,8 +52,8 @@ export function setupGroupPractice(root,ctx){
  const heading=node('h3',undefined),lead=node('p',undefined,'muted'),actions=node('div',undefined,'practice-toolbar'),
    list=node('ul',undefined,'practice-set-list'),create=button('',()=>editSet(),'primary'),edit=button('',()=>editSet(current)),
    reload=button('',()=>void (view==='sets'?loadList():loadSet(currentId,view))),back=button('',backToSets),
-   changeView=button('',()=>{if(current){const target=view==='tasks'?'ranking':'tasks';setRoute(target,currentId);renderView(target,true);}}),
-   share=button('',()=>{if(group&&current)void copyGroupLink(groupShareUrl(group.id,current.set.id),message);}),
+   changeView=button('',()=>{if(current){const target=view==='tasks'?'ranking':'tasks';setRoute(target,current.set.link_slug||currentId);renderView(target,true);}}),
+   share=button('',()=>{if(group&&current)void copyGroupLink(groupShareUrl(group.key,current.set.link_slug||current.set.id),message);}),
    previous=button('',()=>{if(!listBusy&&page>0){page--;void loadList(null,true);}}),
    next=button('',()=>{if(!listBusy&&sets.length>30){page++;void loadList(null,true);}}),
    message=node('p',undefined,'muted'),panel=node('div',undefined,'practice-board'),
@@ -50,10 +66,12 @@ export function setupGroupPractice(root,ctx){
   heading.textContent=view==='ranking'?tr('Группийн эрэмбэ','Ranking'):view==='tasks'?tr('Сангийн бодлогууд','Assigned problems'):tr('Бодлогын сангууд','Practice sets');
   lead.textContent=tr('Оноог гараар бүртгэнэ. Зөвхөн группийн гишүүд болон админ харна.','Scores are recorded manually. Only group members and admins can see them.');
   previous.textContent=tr('Шинэ өдрүүд','Newer');next.textContent=tr('Хуучин өдрүүд','Older');
-  reload.textContent=tr('Шинэчлэх','Refresh');create.textContent=tr('+ Шинэ сан','+ New set');edit.textContent=tr('Санг засах','Edit set');
-  back.textContent=tr('← Бүх сан','← All sets');
-  share.textContent=tr('Сангийн линк хуулах','Copy set link');
-  changeView.textContent=view==='ranking'?tr('Бодлогууд','Problems'):'Ranking';
+  create.textContent=tr('+ Шинэ сан','+ New set');
+  labelToolbarIcon(reload,tr('Шинэчлэх','Refresh'),'refresh');
+  labelToolbarIcon(edit,tr('Санг засах','Edit set'),'edit');
+  labelToolbarIcon(back,tr('← Бүх сан','← All sets'),'back');
+  labelToolbarIcon(share,tr('Сангийн линк хуулах','Copy set link'),'share');
+  labelToolbarIcon(changeView,view==='ranking'?tr('Бодлогууд','Problems'):'Ranking',view==='ranking'?'tasks':'ranking');
  }
  function controls(){
   const browsing=view==='sets';
@@ -70,12 +88,12 @@ export function setupGroupPractice(root,ctx){
   list.replaceChildren();
   for(const item of sets.slice(0,30)){
    const row=node('li',undefined,'practice-set-row');
-   const open=node('a',item.title,'practice-set-open');open.href=groupShareUrl(group.id,item.id);
-   open.onclick=e=>{if(e.button===0&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();openSet(item.id,'tasks');}};
+   const open=node('a',item.title,'practice-set-open');open.href=groupShareUrl(group.key,item.link_slug||item.id);
+   open.onclick=e=>{if(e.button===0&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();openSet(item.id,'tasks',item.link_slug);}};
    open.setAttribute('aria-label',tr('Санг нээх: ','Open set: ')+item.title);
    open.dataset.practiceSet=item.id;
    const date=node('time',item.practice_date,'muted');date.dateTime=item.practice_date;
-   const rank=button('Ranking',()=>openSet(item.id,'ranking'));
+   const rank=button('Ranking',()=>openSet(item.id,'ranking',item.link_slug));
    rank.setAttribute('aria-label','Ranking · '+item.title);
    row.append(open,date,rank);list.append(row);
   }
@@ -89,13 +107,13 @@ export function setupGroupPractice(root,ctx){
  function show(id,detail,target){
   reset();if(!ctx.user()||!detail||(!detail.is_member&&!detail.can_manage))return;
   const actor=ctx.user().id;
-  group={id,actor,manage:detail.can_manage,isMember:detail.is_member,scoreAdmin:detail.members.some(m=>m.user_id===actor&&m.role==='admin')};root.hidden=false;if(target?.setId){returnId=target.setId;void loadSet(target.setId,target.view,true);}else void loadList();
+  group={id,key:detail.group.link_slug||id,actor,manage:detail.can_manage,isMember:detail.is_member,scoreAdmin:detail.members.some(m=>m.user_id===actor&&m.role==='admin')};root.hidden=false;if(target?.setId){returnId=target.setId;void loadSet(target.setId,target.view,true);}else void loadList();
  }
- function setRoute(target,id=null){
-  const hash=groupHash(group.id,target,id);
-  if(location.hash!==hash)history.pushState(null,'',hash);
+ function setRoute(target,key=null,replace=false){
+  const hash=groupHash(group.key,target,key);
+  if(location.hash!==hash){if(replace)history.replaceState(history.state,'',hash);else history.pushState(null,'',hash);}
  }
- function openSet(id,target){returnId=id;setRoute(target,id);void loadSet(id,target,true);}
+ function openSet(id,target,key){returnId=id;setRoute(target,key||id);void loadSet(id,target,true);}
  function backToSets(){setRoute('sets');void loadList(returnId,true);}
  async function loadList(focusId=null,focus=false){
   if(!group)return;const token=gen,request=++setGen;
@@ -112,13 +130,13 @@ export function setupGroupPractice(root,ctx){
  }
  async function loadSet(id,target=view,focus=false){
   if(!id||!group||!['tasks','ranking'].includes(target))return;
-  const token=gen,request=++setGen;
+  const token=gen,request=++setGen,openingHash=location.hash;
   view=target;current=null;currentId=id;listBusy=false;readBusy=true;panel.replaceChildren();
   message.textContent=tr('Санг ачаалж байна…','Loading set…');text();controls();
   try{
    const result=await rpc(ctx.client(),'study_practice_read',{p_group_id:group.id,p_set_id:id});
    if(!live(token)||setGen!==request)return;
-   current=result;message.textContent='';renderView(target,focus);
+   current=result;if(location.hash===openingHash)setRoute(target,result.set.link_slug||id,true);message.textContent='';renderView(target,focus);
   }catch(e){if(live(token)&&setGen===request)message.textContent=errorMessage(e);}
   finally{if(live(token)&&setGen===request){readBusy=false;controls();}}
  }
