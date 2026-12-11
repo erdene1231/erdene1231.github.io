@@ -123,15 +123,22 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
     meta.append(rating,el('span','priority-badge priority-'+priorityLevel(p),priorityLabel(p)),el('small','',p.source+' · '+p.ref+' · '+difficultyLabel(p,siteLanguage())+(p.level==='Interactive'?' · Interactive':'')));
     b.dataset.problemId=p.id;b.append(heading,meta);
     {const tags=el('div','tag-chips');if($('show-tags').checked||(!minimalist&&entry(p.id).status==='solved')){if(minimalist&&p.tags.length)tags.classList.add('catalog-tag-strip');for(const tag of p.tags)tags.append(el('span','tag-chip',tag));tags.title=p.tags.join(' · ');}else tags.append(el('span','muted','Сэдэв нуусан'));b.append(tags);}
-    const badge=el('span','badge '+entry(p.id).status,STATUS[entry(p.id).status]);
-    const arrow=bindProblemLink(el('a','arrow','↗'),p,openProblem,loading||catalogLoading);arrow.setAttribute('aria-label',siteText(p.title+' нээх','Open '+p.title));
-    const signals=el('div','problem-signals');signals.append(badge);
+    const value=entry(p.id).status,select=el('select',minimalist?'minimal-status-select catalog-status-select':'badge '+value+' catalog-status-select');
+    select.dataset.problemId=p.id;select.setAttribute('aria-label',p.title+' — '+siteText('Миний төлөв','My status'));select.disabled=loading||catalogLoading;
+    for(const[status,label]of Object.entries(STATUS)){const option=el('option','',label);option.value=status;select.append(option);}select.value=value;
+    select.onchange=()=>{
+      setEntry(p.id,{status:select.value});
+      const current=$('problems').querySelector('.catalog-status-select[data-problem-id="'+CSS.escape(p.id)+'"]');
+      (current||$('status-filter')).focus({preventScroll:true});
+    };
     if(minimalist){
-      const value=entry(p.id).status,control=el('label','minimal-status'),select=el('select','minimal-status-select');control.dataset.status=value;control.title=STATUS[value];select.dataset.problemId=p.id;select.setAttribute('aria-label',p.title+' — төлөв');select.title=STATUS[value];select.disabled=loading||catalogLoading;
-      for(const[status,label]of Object.entries(STATUS)){const option=el('option','',label);option.value=status;select.append(option);}select.value=value;
-      select.onchange=()=>{setEntry(p.id,{status:select.value});const current=[...document.querySelectorAll('.minimal-status-select')].find(x=>x.dataset.problemId===p.id);(current||$('status-filter')).focus({preventScroll:true});};
+      const control=el('label','minimal-status');control.dataset.status=value;control.title=STATUS[value];
       control.append(select);row.append(n,b,control);
-    }else row.append(n,b,signals,arrow);const learningLinks=el('div','problem-learning-links');for(const t of (!minimalist&&($('show-tags').checked||entry(p.id).status==='solved')?learningUI?.linksForProblem(p)||[]:[])){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}const days=minimalist?[]:learningUI?.planDaysFor(p)||[];if(days.length){const a=el('a','','Өдөр '+days.slice(0,3).join(', ')+(days.length>3?'…':''));a.href='#plan/'+days[0];learningLinks.append(a);}if(learningLinks.children.length)row.append(learningLinks);rows.append(row);
+    }else{
+      const arrow=bindProblemLink(el('a','arrow','↗'),p,openProblem,loading||catalogLoading);arrow.setAttribute('aria-label',siteText(p.title+' нээх','Open '+p.title));
+      const signals=el('div','problem-signals');signals.append(select);row.append(n,b,signals,arrow);
+    }
+    const learningLinks=el('div','problem-learning-links');for(const t of (!minimalist&&($('show-tags').checked||entry(p.id).status==='solved')?learningUI?.linksForProblem(p)||[]:[])){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}const days=minimalist?[]:learningUI?.planDaysFor(p)||[];if(days.length){const a=el('a','','Өдөр '+days.slice(0,3).join(', ')+(days.length>3?'…':''));a.href='#plan/'+days[0];learningLinks.append(a);}if(learningLinks.children.length)row.append(learningLinks);rows.append(row);
   }
   if(!filtered.length)rows.append(el('p','muted','Тохирох бодлого олдсонгүй. Шүүлтүүрээ өөрчлөөрэй.'));
   $('problems').replaceChildren(rows);
