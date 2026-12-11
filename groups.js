@@ -8,6 +8,16 @@ import {createReportLatex, createReportPdf} from './group-document.js?v=52';
 import {rpc} from './accounts.js?v=52';
 import {createReportWorkbook, todayInMongolia, validDate, weekday, shiftDate, dateRange, filterWeekdays, selectReportRows} from './group-export.js?v=52';
 
+const GROUP_HEADER_ACTIONS = [
+ ['group-share','Группийн линк хуулах','Copy group link','M10 13.5l4-4m-6 .5-2 2a3.5 3.5 0 0 0 5 5l2-2m-2-7 2-2a3.5 3.5 0 0 1 5 5l-2 2'],
+ ['group-join-open','Нэгдэх хүсэлтүүд','Join requests','M3.5 19v-1.5a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4V19M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6m9-1v6m-3-3h6',true],
+ ['group-members-open','Гишүүд','Members','M3 19v-2a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3v2m2-5a3 3 0 0 1 4 3v2M8.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M16 4a3 3 0 1 1 0 6'],
+ ['group-settings','Групп засах','Edit group','m4 16-.5 4 4-.5L19 8l-4-4L4 16Zm9-10 4 4m-5 10h8',true],
+ ['group-export-open','Тайлан татах','Export reports','M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4'],
+];
+const groupHeaderIcons=GROUP_HEADER_ACTIONS.map(([id,mn,_en,path,hidden]) =>
+ `<button id="${id}" class="group-header-icon" type="button" aria-label="${mn}" title="${mn}" data-site-no-translate${hidden?' hidden':''}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></button>`).join('');
+
 const MARKUP = `
 <div class="section-head"><div><p class="eyebrow">ХАМТДАА СУРЪЯ</p><h2>Групп ба өдрийн тэмдэглэл</h2></div><button id="group-create" class="primary" type="button" hidden>+ Групп үүсгэх</button></div>
 <p id="group-message" class="muted" role="status" aria-live="polite"></p>
@@ -21,7 +31,7 @@ const MARKUP = `
 </div>
 <div id="group-detail-view" hidden>
  <a href="#groups">← Группүүд</a>
- <div class="section-head"><div><span id="group-privacy" class="badge"></span><h3 id="group-title"></h3></div><div class="group-actions"><button id="group-share" type="button" data-site-no-translate></button><button id="group-join-open" type="button" hidden data-site-no-translate></button><button id="group-members-open" type="button">Гишүүд</button><button id="group-settings" type="button" hidden>Групп засах</button><button id="group-export-open" type="button">Тайлан export</button></div></div>
+ <div class="section-head"><div><span id="group-privacy" class="badge"></span><h3 id="group-title"></h3></div><div class="group-actions group-header-actions">${groupHeaderIcons}</div></div>
  <div id="group-public-join" hidden data-site-no-translate><button id="group-public-join-send" class="primary" type="button"></button><span id="group-public-join-status" role="status"></span></div>
  <p id="group-description" class="group-text"></p><p id="group-access-note" class="muted"></p>
  <div class="group-practice-tabs" aria-label="Группийн хэсгүүд">
@@ -97,8 +107,9 @@ export function setupGroups(ctx) {
     const groupAdmin = () => detail?.members.some(m => m.user_id === ctx.user()?.id && m.role === 'admin');
     function joinText() {
         const t = siteText;
-        $('group-share').textContent = t('Группийн линк хуулах','Copy group link');
-        $('group-join-open').textContent = t('Нэгдэх хүсэлтүүд','Join requests');
+        for(const [id,mn,en] of GROUP_HEADER_ACTIONS){
+            const label=t(mn,en);$(id).title=label;$(id).setAttribute('aria-label',label);
+        }
         $('group-join-heading').textContent = t('Нэгдэх хүсэлтүүд','Join requests');
         $('group-join-close').setAttribute('aria-label', t('Хаах','Close'));
         $('group-join-back').textContent = t('← Группүүд','← Groups');

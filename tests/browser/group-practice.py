@@ -77,6 +77,17 @@ try:
         page.route("**/*", route)
         page.goto(base + "/#groups/" + GID, wait_until="domcontentloaded")
         page.evaluate(fixture, GID)
+        icons = page.locator(".group-header-actions .group-header-icon")
+        expect(icons).to_have_count(5)
+        for icon, name in zip(icons.all(), ["Группийн линк хуулах", "Нэгдэх хүсэлтүүд", "Гишүүд", "Групп засах", "Тайлан татах"]):
+            expect(icon).to_be_visible()
+            expect(icon).to_have_accessible_name(name)
+            expect(icon).to_have_attribute("title", name)
+            expect(icon.locator("svg")).to_have_count(1)
+            assert icon.inner_text() == ""
+        page.get_by_role("button", name="Гишүүд", exact=True).click()
+        expect(page.locator("#group-members-dialog")).to_be_visible()
+        page.locator('[data-group-close="group-members-dialog"]').click()
         page.locator("#group-practice-tab").click()
         expect(page.locator("#group-notes-view")).to_be_hidden()
         board = page.locator("#group-practice-view")
