@@ -42,7 +42,7 @@ test('group database RPCs scope books and scores, protect historical results, an
   `);
   await db.exec(await readFile(new URL('../supabase/189-group-practice-sets.sql',import.meta.url),'utf8'));
   await db.exec(await readFile(new URL('../supabase/190-own-group-practice-scores.sql',import.meta.url),'utf8'));
-  for(const file of ['017-real-progress-dates.sql','191-personal-problem-scores.sql','192-personal-score-maxima.sql','193-group-admin-and-personal-score-sync.sql'])
+  for(const file of ['017-real-progress-dates.sql','191-personal-problem-scores.sql','192-personal-score-maxima.sql','193-group-admin-and-personal-score-sync.sql','196-study-group-readable-links.sql','197-study-practice-personal-completion.sql'])
     await db.exec(await readFile(new URL('../supabase/'+file,import.meta.url),'utf8'));
   async function personal(task){
    return (await db.query('select status,score::text score,max_score::text max_score,notes,first_solved_at from public.progress where problem_id=$1',[task])).rows[0];
@@ -89,5 +89,20 @@ test('group database RPCs scope books and scores, protect historical results, an
   await as(student);await api('record',[g1,sid,'two',student,null]);assert.deepEqual((await api('read',[g1,sid])).members.find(m=>m.id===student).scores,{one:173.25});
   await as(admin);assert.equal((await api('read',[g1,sid])).set.revision,2);
   await assert.rejects(api('record',[g1,sid,'one',other,20]),{code:'42501'},'only an admin of the specific group can edit for members');
+  await as(student);
+  await db.query("update public.progress set status='solved' where user_id=$1 and problem_id='one'",[student]);
+  await db.query("update public.progress set status='solved' where user_id=$1 and problem_id='two'",[student]);
+  const mine=(await api('list',[g1,0])).find(s=>s.id===sid);
+  assert.deepEqual([mine.my_solved_count,mine.task_count],[2,2]);
+  const mineDetail=await api('read',[g1,sid]);
+  assert(mineDetail.tasks.every(t=>t.my_catalog_solved));
+  assert.deepEqual(mineDetail.members.find(m=>m.id===student).scores,{one:173.25},'catalog solve leaves group score untouched');
+  await as(coach);
+  assert.equal((await api('list',[g1,0])).find(s=>s.id===sid).my_solved_count,0,'cannot infer another member’s catalog completion');
+  assert((await api('read',[g1,sid])).tasks.every(t=>!t.my_catalog_solved));
+  await as(other);
+  const groupAndCatalog=(await api('list',[g1,0])).find(s=>s.id===sid);
+  assert.equal(groupAndCatalog.my_solved_count,1,'same solve from group and catalog counts once');
+  assert.equal((await api('reports',[g1,[date]])).length,1,'catalog-only solves do not fabricate group report entries');
  }finally{await db.close();}
 });
