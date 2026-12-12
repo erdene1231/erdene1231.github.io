@@ -3,8 +3,8 @@ import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-editorial')));
 import {priorityLevel} from './priority.js?v=52';
 import {validateTutorial} from './tutorial-model.js?v=167';
-import {drawArticle,typeset} from './tutorials.js?v=179';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=175';
+import {drawArticle,typeset} from './tutorials.js?v=180';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=179';
 import {readProblemEditorial,problemBackend} from './problem-backend.js?v=86';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=167';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -39,7 +39,7 @@ export function setupProblemEditorial(root,ctx){
   async function paint(){if(!valid()||!doc)return;clearMath(article);article.replaceChildren();const lang=language.value;article.lang=lang;if(lang==='en'&&!doc.translations?.en){message.textContent='An English editorial has not been published. Select Mongolian to read the available version.';return;}message.textContent='';const target=node('div');article.append(target);
    // Draw readable prose and literal samples now, even if a previous formula's runtime is still loading.
    const current=()=>valid()&&language.value===lang&&target.isConnected;
-   try{drawArticle(doc,target,lang,{iconOnlyGraphAction:true,client:ctx.client(),viewerId:ctx.user?.()?.id||'public'});
+   try{drawArticle(doc,target,lang,{client:ctx.client(),viewerId:ctx.user?.()?.id||'public'});
     await typeset([target],undefined,current);
    }catch{if(current())message.textContent='Томьёог дүрсэлж чадсангүй; эх бичвэрийг харуулж байна.';}
   }

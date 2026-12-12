@@ -10,7 +10,7 @@ import {CHECKS,canonicalKey,problemIndex,planProblemDays,resolvePractice,ordered
 import {createLearningStore} from './learning-store.js?v=87';
 import {ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {avatarUrl} from './accounts.js?v=52';
-import {typeset,drawArticle} from './tutorials.js?v=167';
+import {typeset,drawArticle} from './tutorials.js?v=180';
 import {view,tutorialTitle} from './tutorial-model.js?v=167';
 import {renderAdvancedRoadmap,roadmapNavigation} from './advanced-roadmap.js?v=171';
 const $=id=>document.getElementById(id);
