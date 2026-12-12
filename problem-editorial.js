@@ -1,3 +1,4 @@
+import {rpc} from './accounts.js?v=52';
 import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-editorial')));
 import {priorityLevel} from './priority.js?v=52';
@@ -16,10 +17,23 @@ export function setupProblemEditorial(root,ctx){
  let turn=0,key=null,updateLanguage=null;
  onSiteLanguage(next=>updateLanguage?.(next));
  function clear(){turn++;key=null;updateLanguage=null;clearMath(root);root.replaceChildren();root.hidden=true;}
- function render(problem){
-  const next=[problem.id,problem.revision,problem.priorityLevel,!!problem.hasEditorial,!!problem.editorial].join('|');if(next===key)return;
-  clear();key=next;if(!problem.hasEditorial&&!problem.editorial)return;
-  root.hidden=false;const generation=turn,details=node('details'),summary=node('summary','Editorial'),message=node('p','Тайлбарыг нээж унших боломжтой.','muted'),article=node('article',undefined,'tutorial-content'),language=node('select'),label=node('label','Editorial-ийн хэл');
+ function render(problem,scope=null){
+  const viewer=ctx.user?.()?.id;
+  const next=[problem.id,problem.revision,problem.priorityLevel,!!problem.hasEditorial,!!problem.editorial,viewer,scope?.groupId,scope?.setId].join('|');if(next===key)return;
+  clear();key=next;const generation=turn;
+  if(!scope||!viewer||!ctx.client()){mount(problem,generation);return;}
+  void (async()=>{
+   let practiceBody;
+   try{practiceBody=await rpc(ctx.client(),'study_practice_editorial',{p_group_id:scope.groupId,p_set_id:scope.setId,p_problem_id:problem.id});
+    if(practiceBody)validateTutorial(practiceBody);
+   }catch{practiceBody=null;}
+   if(turn!==generation||!ctx.active(problem.id)||ctx.user?.()?.id!==viewer)return;
+   mount(practiceBody?{...problem,editorial:practiceBody}:problem,generation);
+  })();
+ }
+ function mount(problem,generation){
+  if(!problem.hasEditorial&&!problem.editorial)return;
+  root.hidden=false;const details=node('details'),summary=node('summary','Editorial'),message=node('p','Тайлбарыг нээж унших боломжтой.','muted'),article=node('article',undefined,'tutorial-content'),language=node('select'),label=node('label','Editorial-ийн хэл');
   for(const [value,text]of [['mn','Монгол'],['en','English']]){const o=node('option',text);o.value=value;language.append(o);}language.value=siteLanguage();label.append(language);label.hidden=true;details.append(summary,label,message,article);root.append(details);
   let doc=null,pending=false;const valid=()=>turn===generation&&details.isConnected&&ctx.active(problem.id);
   async function paint(){if(!valid()||!doc)return;clearMath(article);article.replaceChildren();const lang=language.value;article.lang=lang;if(lang==='en'&&!doc.translations?.en){message.textContent='An English editorial has not been published. Select Mongolian to read the available version.';return;}message.textContent='';const target=node('div');article.append(target);
