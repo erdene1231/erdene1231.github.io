@@ -1,4 +1,4 @@
-import {validDate, weekday} from './group-export.js?v=52';
+import {validDate, weekday} from './group-export.js?v=53';
 
 function text(value) {
     return String(value ?? '').replace(/\r\n?/g, '\n').replace(/\t/g, '    ')
@@ -10,6 +10,7 @@ function name(row) {
 export function reportFields(row) {
     return [
         ['Бодсон бодлогууд', row.solved_problems || '-'],
+        ...(row.partial_problems ? [['Дутуу оноотой бодлогууд',row.partial_problems]] : []),
         ['Нийт бодлогын тоо', row.problem_count ?? 'Бөглөөгүй'],
         ['Бодлогын хүндрэл', row.difficulty || '-'],
         ['Судалсан сэдвүүд', row.topics || '-'],
@@ -142,6 +143,7 @@ export async function createReportPdf(data, providedAssets) {
         const optional = [
             ['Бодлогын хүндрэл', row.difficulty],
             ['Бодсон бодлогууд', row.solved_problems],
+            ['Дутуу оноотой бодлогууд', row.partial_problems],
             ['Судалсан сэдвүүд', row.topics],
             ['Нэмэлт тэмдэглэл', row.notes],
             ['Багшийн тэмдэглэл', row.teacher_note]
