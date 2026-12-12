@@ -21,7 +21,7 @@ fixture = r"""async gid=>{
  const {todayInMongolia}=await import('/group-export.js?v=52');
  const ids=Array.from({length:18},(_,i)=>i+1);
  const catalog=ids.map(i=>({id:'p'+i,number:i,title:i===1?'Problem 1 with a long heading for the standings':'Problem '+i,source:'CSES',ref:'sample'+i,rating:1000+i,ratingKind:'official',tags:[i<=16?'graph':'math']}));
- const books=new Map(),people=[{id:'coach',name:'Coach',username:'coach'},{id:'pupil',name:'Student',username:'student'}];
+ const books=new Map(),people=[{id:'coach',name:'Coach',username:'coach'},{id:'pupil',name:'Example Student',username:'student'}];
  const known=new Map(catalog.map(p=>[p.id,p]));window.actor='coach';window.stored=books;window.sent=[];
  const requests=new Map(), newMembers=new Set(); window.copied='';window.catalogSolves=new Map();const sharedScores=window.sharedScores=new Map();
  const scoresFor=id=>sharedScores.get(id)||{};
@@ -29,6 +29,11 @@ fixture = r"""async gid=>{
  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.copied=value;}}});
  const client={from(table){const q={select(){return q},eq(k,v){return q},gte(k,v){return q},lt(k,v){return q},order(){return q},limit(){return {data:[{problem_id:'p18',status:'solved',first_solved_at:new Date().toISOString()}]}}};return q;},async rpc(name,args={}){
   sent.push([name,JSON.parse(JSON.stringify(args))]);
+  if(name==='get_profile_id')return {data:people.find(m=>m.id===args.p_username)?.id||null};
+  if(name==='get_learning_profile'){
+   const member=people.find(m=>m.id===args.p_user_id);
+   return {data:member?{profile:{user_id:member.id,full_name:member.name,username:member.username},progress:[],plan:{}}:null};
+  }
   if(name==='study_list_groups')return {data:{groups:[]}};
   if(name==='study_resolve_link'){
    const allow=actor==='coach'||actor==='pupil'||newMembers.has(actor);
@@ -44,7 +49,7 @@ fixture = r"""async gid=>{
   if(name==='study_request_join'){requests.set(actor,'pending');return {data:'pending'};}
   if(name==='study_join_queue')return {data:[...requests].filter(([,state])=>state==='pending').map(([id])=>({user_id:id,username:id}))};
   if(name==='study_review_join'){if(args.p_accept)newMembers.add(args.p_user_id);requests.delete(args.p_user_id);return {data:null};}
-  if(name==='study_report_data')return {data:people.map(m=>({user_id:m.id,full_name:m.name,has_report:m.id==='pupil',is_member:true,can_edit:m.id===actor,report_date:args.p_dates[0],solved_problems:m.id==='pupil'?'Pinned note':'',topics:'',notes:'',difficulty:''}))};
+  if(name==='study_report_data')return {data:people.map(m=>({user_id:m.id,full_name:m.id==='pupil'?'Outdated display name':m.name,first_name:m.id==='pupil'?'Student':undefined,last_name:m.id==='pupil'?'Example':undefined,username:m.username,has_report:m.id==='pupil',is_member:true,can_edit:m.id===actor,report_date:args.p_dates[0],solved_problems:m.id==='pupil'?'Pinned note':'',topics:'',notes:'',difficulty:''}))};
   if(name==='study_practice_reports'){
    return {data:args.p_dates.includes(todayInMongolia())?[...books.values()].flatMap(b=>b.members.flatMap(m=>b.tasks.filter(t=>m.scores[t.id]>=t.max_score).map(t=>({day:todayInMongolia(),user_id:m.id,problem_id:t.id,title:t.title})) )):[]};
   }
@@ -74,6 +79,11 @@ fixture = r"""async gid=>{
   throw Error(name);
  }};
  window.groupsUI=setupGroups({client:()=>client,user:()=>actor?{id:actor}:null,problems:()=>catalog,progress:()=>({}),openProblem:p=>{window.openedProblem=p.id;history.pushState(null,'','/problem/task-914/');window.dispatchEvent(new HashChangeEvent('hashchange'));},openAccount:()=>{}});
+ window.initLearningProfile=async ()=>{
+  const {setupLearning}=await import('/learning.js');
+  return setupLearning({client:()=>client,user:()=>actor?{id:actor}:null,profile:()=>null,
+   problems:()=>catalog,progress:()=>({}),learningStore:{accountChanged:async()=>{},get:()=>({}),dates:()=>({}),all:()=>[]}});
+ };
  document.getElementById('groups').hidden=false;
 }"""
 
@@ -200,6 +210,14 @@ try:
         student=board.get_by_role("row").filter(has_text="Student")
         coach=board.get_by_role("row").filter(has_text="Coach")
         expect(student).to_be_visible()
+        page.evaluate("initLearningProfile()")
+        ranking_profile = student.get_by_role("link", name="Example Student @student", exact=True)
+        expect(ranking_profile).to_have_attribute("href", "#profile/pupil")
+        ranking_profile.press("Enter")
+        expect(page).to_have_url(base + "/#profile/pupil")
+        expect(page.locator("#profile").get_by_role("heading", name="Example Student")).to_be_visible()
+        page.go_back()
+        expect(page).to_have_url(original_ranking)
         expect(student.locator(".practice-cell-button")).to_have_count(15)
         expect(coach.locator(".practice-cell-button")).to_have_count(15)
         page.evaluate("actor='pupil';groupsUI.accountChanged()")
@@ -258,6 +276,14 @@ try:
         assert date.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(255, 255, 255)"
 
         expect(page.locator("#group-reports")).to_contain_text("Pinned note")
+        report_url=page.url
+        report_profile=page.locator("#group-reports").get_by_role("link",name="Example Student @student",exact=True)
+        expect(report_profile).to_have_attribute("href","#profile/pupil")
+        report_profile.locator(".group-profile-username").click()
+        expect(page).to_have_url(base + "/#profile/pupil")
+        expect(page.locator("#profile").get_by_role("heading", name="Example Student")).to_be_visible()
+        page.go_back()
+        expect(page).to_have_url(report_url)
         expect(page.locator("#group-reports")).to_contain_text("Problem 1")
         expect(page.locator("#group-day-summary")).to_contain_text("2 группийн сангаас нэмэгдсэн")
         page.locator("#group-own-report").click()

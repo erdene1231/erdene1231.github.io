@@ -1,4 +1,5 @@
 import {groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=3';
+import {groupProfileLink} from './group-profile-link.js?v=1';
 import {rpc} from './accounts.js?v=52';
 import {todayInMongolia} from './group-export.js?v=52';
 import {siteText,onSiteLanguage} from './site-i18n.js?v=165';
@@ -296,7 +297,8 @@ export function setupGroupPractice(root,ctx){
   for(const member of ranks){
    const r=node('tr'), name=member.name||member.username||tr('Гишүүн','Member');
    if(member.id===group.actor)r.className='practice-own';
-   const who=node('th',name,'practice-person');who.scope='row';r.append(node('td',String(member.rank),'practice-rank'),who);
+   const who=node('th',undefined,'practice-person');who.scope='row';
+   who.append(groupProfileLink(member.id,name,member.username));r.append(node('td',String(member.rank),'practice-rank'),who);
    for(const task of tasks){
     const points=member.scores?.[task.id],visible=points==null?'—':scoreText(points);
     const state=points==null?'none':Number(points)===0?'zero':Number(points)>=FULL_SCORE?'full':'partial';
