@@ -10,7 +10,7 @@ import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
 import {setupLearning} from './learning.js?v=171';
 import {setupTutorials,typeset} from './tutorials.js?v=178';
-import {setupGroups} from './groups.js?v=189';
+import {setupGroups} from './groups.js?v=190';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch,PROGRESS_SCORE_CAP} from './progress.js?v=188';
 import {getSolvers} from './community.js?v=52';
@@ -350,8 +350,24 @@ async function loadSolvers(append=false) {
 async function authAction(signup) {
   if(!$('auth-form').reportValidity())return;const buttons=$('auth-form').querySelectorAll('button');buttons.forEach(b=>b.disabled=true);$('auth-feedback').textContent='Түр хүлээнэ үү…';
   try {
-    const credentials={email:$('email').value.trim(),password:$('password').value};
-    const result=signup?await client.auth.signUp({...credentials,options:{emailRedirectTo:location.origin+'/'}}):await client.auth.signInWithPassword(credentials);
+    const entry=$('email').value.trim(),password=$('password').value;
+    const emailCheck=document.createElement('input');
+    emailCheck.type='email';emailCheck.required=true;emailCheck.value=entry;
+    let result;
+    if (emailCheck.checkValidity()) {
+      const credentials={email:entry,password};
+      result=signup?await client.auth.signUp({...credentials,options:{emailRedirectTo:location.origin+'/'}}):await client.auth.signInWithPassword(credentials);
+    } else {
+      if (signup) throw Error(siteText('Бүртгүүлэхийн тулд имэйл хаягаа оруулна уу.','Enter your email address to create an account.'));
+      const handle=entry.replace(/^@/,'').toLowerCase();
+      if (!/^[a-z0-9_]{3,24}$/.test(handle)) throw Error(siteText('Имэйл хаяг эсвэл username-ээ зөв оруулна уу.','Enter a valid email address or username.'));
+      const {data,error}=await client.functions.invoke('username-sign-in',{body:{username:handle,password}});
+      if (error||!data?.access_token||!data?.refresh_token) {
+        const status=error?.context?.status;
+        throw Error(status===429?siteText('Хэт олон оролдлого хийсэн байна. Түр хүлээгээд дахин оролдоно уу.','Too many attempts. Wait a moment and try again.'):status===400||status===401?siteText('Username эсвэл нууц үг буруу байна.','Incorrect username or password.'):siteText('Username-аар нэвтрэх боломж түр алга. Имэйлээрээ нэвтэрч үзээрэй.','Username sign-in is temporarily unavailable. Try signing in with your email.'));
+      }
+      result=await client.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
+    }
     if(result.error)throw result.error;$('password').value='';$('auth-feedback').textContent=result.data.session?'Амжилттай нэвтэрлээ.':'Баталгаажуулах email дээрх холбоос дээр дарна уу.';await switchUser(result.data.session?.user || null);
   } catch(error){$('auth-feedback').textContent=error.message;}finally{buttons.forEach(b=>b.disabled=false);}
 }
@@ -474,6 +490,8 @@ async function init() {
     try {if(loading)throw new Error('Account ачаалагдаж байна. Түр хүлээгээд дахин сонгоно уу.');if(file.size>2_000_000)throw new Error('Файл хэт том байна.');const imported=parseCurrentBackup(JSON.parse(await file.text()),catalogIds);if(turn!==epoch)throw new Error('Account солигдлоо. Файлаа дахин сонгоно уу.');if(!confirm(translateUI('Файлд байгаа бодлогуудын progress-ийг сэргээх үү? Одоогийн ижил бодлогын төлөв солигдоно.')))return;for(const [id,e] of Object.entries(imported)){state[id]=e;dirty[id]=e;delete activityPending[id];}const saved=persist();render();if(selectedProblem&&problemPageActive()){$('notes').value=entry(selectedProblem.id).notes;renderDetail();}if(saved)notice('Progress сэргээгдлээ.');void sync();}
     catch(error){notice(error.message);}finally{event.target.value='';}
   };
+  const updateIdentifierLabel=()=>{$('sign-in-identifier-label').textContent=siteText('Имэйл эсвэл username','Email or username');};
+  updateIdentifierLabel();onSiteLanguage(updateIdentifierLabel);
   $('auth-form').onsubmit=event=>{event.preventDefault();void authAction(false);};$('signup').onclick=()=>void authAction(true);
   $('signout').onclick=async()=>{if(syncing){$('auth-feedback').textContent='Хадгалалт дуусахыг хүлээгээрэй.';return;}const {error}=await client.auth.signOut();if(error){$('auth-feedback').textContent=error.message;return;}await switchUser(null);$('auth-feedback').textContent='Account-аас гарлаа.';};
   $('retry-sync').onclick=()=>void sync();window.addEventListener('online',()=>void sync());

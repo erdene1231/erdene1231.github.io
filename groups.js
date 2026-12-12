@@ -1,5 +1,6 @@
 import {readGroupRoute,isGroupRouteUuid,groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=3';
-import {setupGroupPractice} from './group-practice.js?v=10';
+import {setupGroupPractice} from './group-practice.js?v=11';
+import {groupProfileLink} from './group-profile-link.js?v=1';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {translateUI,siteText,onSiteLanguage} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('groups')));
@@ -287,7 +288,10 @@ export function setupGroups(ctx) {
         const visible = rows.filter(row => filter === 'all' || (filter === 'filled' ? row.has_report||row.practice_solved_count : !row.has_report&&!row.practice_solved_count));
         for (const row of visible) {
             const card = node('article', 'group-report-card'), head = node('div', 'group-report-head'), info = node('div');
-            info.append(node('h4', '', personName(row)), node('span', 'muted', (row.username ? '@' + row.username : 'Username тохируулаагүй') + (!row.is_member ? ' · Өмнөх гишүүн' : '')));
+            const identity = node('h4');
+            identity.append(groupProfileLink(row.user_id, personName(row), row.username));
+            info.append(identity);
+            if (!row.is_member) info.append(node('span', 'muted', 'Өмнөх гишүүн'));
             head.append(info, node('span', 'badge', row.has_report ? 'Бөглөсөн' : row.practice_solved_count ? 'Сангаас нэмсэн' : 'Бөглөөгүй'));
             if (row.can_edit) {const button = node('button', '', row.has_report ? 'Засах' : 'Бөглөх'); button.type = 'button'; button.onclick = () => editReport(row); head.append(button);}
             card.append(head);
