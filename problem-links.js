@@ -15,7 +15,8 @@ export function problemPracticeScope(hash){
 export function problemPracticePath(id,scope){
  if(!scope)return problemSharePath(id);
  const hash=problemHash(id)+'/practice/'+scope.groupId+'/'+scope.setId;
- return (previewIds.has(id)?problemSharePath(id):'/')+hash;
+ // The canonical preview page is a static redirect and drops fragments.
+ return '/'+hash;
 }
 export function siteRouteHash(hash,pathname){
  if(hash)return practiceProblemRoute.exec(hash)?.[1]||hash;

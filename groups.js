@@ -1,5 +1,5 @@
 import {readGroupRoute,isGroupRouteUuid,groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=3';
-import {setupGroupPractice} from './group-practice.js?v=12';
+import {setupGroupPractice} from './group-practice.js?v=13';
 import {groupProfileLink} from './group-profile-link.js?v=1';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {translateUI,siteText,onSiteLanguage} from './site-i18n.js?v=165';

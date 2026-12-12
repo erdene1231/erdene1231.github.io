@@ -1,16 +1,17 @@
-import {problemPracticePath,problemPracticeScope,bindProblemLink,problemSharePath,siteRouteHash} from './problem-links.js?v=3';
+import {problemPracticePath,problemPracticeScope,bindProblemLink,problemSharePath,siteRouteHash} from './problem-links.js?v=4';
+import {groupHash} from './group-links.js?v=3';
 import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
 import {columnPreference,effectiveColumns} from './minimalist.js?v=121';
 import {setupAdminProfiles} from './admin-profile.js?v=165';
 import {createLearningStore} from './learning-store.js?v=87';
 import {setupProblemStatement} from './problem-statement.js?v=175';
-import {setupProblemEditorial} from './problem-editorial.js?v=176';
+import {setupProblemEditorial} from './problem-editorial.js?v=177';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
 import {setupLearning} from './learning.js?v=171';
-import {setupTutorials,typeset} from './tutorials.js?v=178';
-import {setupGroups} from './groups.js?v=192';
+import {setupTutorials,typeset} from './tutorials.js?v=179';
+import {setupGroups} from './groups.js?v=193';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch,PROGRESS_SCORE_CAP} from './progress.js?v=188';
 import {getSolvers} from './community.js?v=52';
@@ -225,7 +226,14 @@ function openProblem(p,practiceScope=null){
  const origin={...problemSnapshot(),problemId:p.id};history.replaceState({...history.state,erdeneProblemReturn:origin},'');history.pushState({erdeneProblemOrigin:origin},'',path);window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
 function resetHintView(){revealedHintCount=0;hiddenHints.clear();hintPanelOpen=false;}
-function leaveProblem(){detailScoreSnapshot=null;resetHintView();solverRequest++;selectedProblem=null;hintRenderTurn++;problemEditorialUI?.clear();problemStatementUI?.clear();try{window.MathJax?.typesetClear?.([$ ('hint-list')]);}catch{}$('hint-list').replaceChildren();}
+function updatePracticeReturnLink(link,scope){
+ link.hidden=!scope;
+ if(!scope){link.removeAttribute('href');return;}
+ link.setAttribute('href',groupHash(scope.groupId,'tasks',scope.setId));
+ const name=siteText('Сангийн бодлогууд руу буцах','Back to set problems');
+ link.setAttribute('aria-label',name);link.title=name;
+}
+function leaveProblem(){updatePracticeReturnLink($('problem-practice-back'),null);detailScoreSnapshot=null;resetHintView();solverRequest++;selectedProblem=null;hintRenderTurn++;problemEditorialUI?.clear();problemStatementUI?.clear();try{window.MathJax?.typesetClear?.([$ ('hint-list')]);}catch{}$('hint-list').replaceChildren();}
 function syncProblemRoute(){
  const previous=previousProblemHash;previousProblemHash=readRouteHash();
  if(!/^#problem\//.test(readRouteHash())){
@@ -247,7 +255,7 @@ function syncProblemRoute(){
 }
 function showProblemPage(p) {$('problem-share').disabled=false;const scope=problemPracticeScope(location.hash);const path=problemPracticePath(p.id,scope?.problemId===p.id?scope:null);if(location.pathname+location.hash!==path)history.replaceState(history.state,'',path);previousProblemHash=readRouteHash();const changed=selectedProblem?.id!==p.id;selectedProblem=p;if(changed){detailTagsShown=false;resetHintView();$('problem-share-message').textContent='';$('problem-share-url').hidden=true;}$('problem-detail-body').hidden=false;$('problem-route-state').textContent='';$('problem-retry').hidden=true;$('detail-title').dataset.siteNoTranslate='';$('detail-title').textContent=(isHighPriority(p)?'★ ':'')+p.title;$('detail-source').textContent='#'+p.number+' · '+p.source+' · '+p.ref;$('detail-note').textContent=(p.ratingKind==='unrated'?'Үнэлгээгүй':p.ratingKind==='official'?'CF албан rating':'CF difficulty-ийн баримжаа'+(p.ratingConfidence==='rough'?' · Урьдчилсан үнэлгээ':''))+(p.level==='Interactive'?' · Interactive':'')+(p.source==='EGOI'?' · Full task; subtask-аас эхэл':'')+' · '+priorityLabel(p);const detailRating=el('span','rating '+ratingClass(p),ratingLabel(p));$('detail-note').prepend(detailRating,document.createTextNode(' · '));$('problem-link').href=p.url;if(changed)$('notes').value=entry(p.id).notes;$('detail-feedback').textContent='';document.title=p.title+' — Erdene Club';renderDetail();if(changed){void loadSolvers();requestAnimationFrame(()=>$('detail-title').focus({preventScroll:true}));}}
 function renderDetail() {
-  if(!selectedProblem)return;const editorialScope=problemPracticeScope(location.hash);problemEditorialUI?.render(selectedProblem,editorialScope?.problemId===selectedProblem.id?editorialScope:null);problemStatementUI?.render(selectedProblem);const p=selectedProblem,e=entry(p.id),tagsVisible=$('show-tags').checked||detailTagsShown||e.status==='solved',learningLinks=$('detail-learning-links');learningLinks.replaceChildren();if(tagsVisible){for(const t of learningUI?.linksForProblem(p)||[]){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}}learningUI?.renderProblemLinks(p,learningLinks);const hintCount=hintTexts(p,'mn').length;$('hint-list').closest('.hints').hidden=priorityLevel(p)==='low'||!hintPanelOpen;$('problem-hints-button').hidden=priorityLevel(p)==='low'||!hintCount;$('problem-hints-button').setAttribute('aria-expanded',String(hintPanelOpen));$('problem-editorial-button').hidden=!p.hasEditorial&&!p.editorial;$('problem-admin-edit').hidden=!problemAdminAllowed;$('hint-language').closest('label').hidden=!hintCount;$('problem-status').value=e.status;$('problem-status').disabled=loading;renderDetailScore(p.id,e);$('notes').disabled=loading;$('save-note').disabled=loading;const hintTurn=++hintRenderTurn;try{window.MathJax?.typesetClear?.([$ ('hint-list')]);}catch{}const hintBody=el('div','hint-render-body');$('hint-list').replaceChildren(hintBody);
+  if(!selectedProblem)return;const parsedScope=problemPracticeScope(location.hash),scope=parsedScope?.problemId===selectedProblem.id?parsedScope:null;updatePracticeReturnLink($('problem-practice-back'),scope);problemEditorialUI?.render(selectedProblem,scope);problemStatementUI?.render(selectedProblem);const p=selectedProblem,e=entry(p.id),tagsVisible=$('show-tags').checked||detailTagsShown||e.status==='solved',learningLinks=$('detail-learning-links');learningLinks.replaceChildren();if(tagsVisible){for(const t of learningUI?.linksForProblem(p)||[]){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}}learningUI?.renderProblemLinks(p,learningLinks);const hintCount=hintTexts(p,'mn').length;$('hint-list').closest('.hints').hidden=priorityLevel(p)==='low'||!hintPanelOpen;$('problem-hints-button').hidden=priorityLevel(p)==='low'||!hintCount;$('problem-hints-button').setAttribute('aria-expanded',String(hintPanelOpen));$('problem-editorial-button').hidden=!p.hasEditorial&&!p.editorial;$('problem-admin-edit').hidden=!problemAdminAllowed;$('hint-language').closest('label').hidden=!hintCount;$('problem-status').value=e.status;$('problem-status').disabled=loading;renderDetailScore(p.id,e);$('notes').disabled=loading;$('save-note').disabled=loading;const hintTurn=++hintRenderTurn;try{window.MathJax?.typesetClear?.([$ ('hint-list')]);}catch{}const hintBody=el('div','hint-render-body');$('hint-list').replaceChildren(hintBody);
   hintTexts(p,hintLanguage).slice(0,revealedHintCount).forEach((hint,i)=>{const h=el('div','hint');const text=el('span');appendHintText(text,hint);h.append(el('b','','HINT '+(i+1)),text);hintBody.append(h);});
   const hintsVisible=!hiddenHints.has(p.id);
   $('hint-list').hidden=!hintsVisible;
