@@ -7,19 +7,34 @@ export function problemIdInPath(pathname){
 }
 const uuid='[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}';
 const practiceProblemRoute=new RegExp('^(#problem/([^/]+))/practice/('+uuid+')/('+uuid+')$','i');
-export function problemPracticeScope(hash){
- const m=practiceProblemRoute.exec(hash);
- if(!m)return null;
- try{return {problemId:decodeURIComponent(m[2]),groupId:m[3].toLowerCase(),setId:m[4].toLowerCase()};}catch{return null;}
+const practiceKey=new RegExp('^'+uuid+'$','i');
+const practiceProblemId=/^[a-z0-9_-]{1,100}$/i;
+export function problemPracticeScope(hash,search='',pathname='/'){
+ // Explicit navigation by hash always takes precedence over an old query.
+ const legacy=practiceProblemRoute.exec(hash);
+ if(legacy){
+  try{
+   const problemId=decodeURIComponent(legacy[2]);
+   return practiceProblemId.test(problemId)?{problemId,groupId:legacy[3].toLowerCase(),setId:legacy[4].toLowerCase()}:null;
+  }catch{return null;}
+ }
+ if(hash||pathname!=='/')return null;
+ const params=new URLSearchParams(search);
+ const problemId=params.get('problem'),groupId=params.get('practiceGroup'),setId=params.get('practiceSet');
+ if(!problemId||!groupId||!setId||!practiceProblemId.test(problemId)||!practiceKey.test(groupId)||!practiceKey.test(setId))return null;
+ if(['problem','practiceGroup','practiceSet'].some(key=>params.getAll(key).length!==1))return null;
+ return {problemId,groupId:groupId.toLowerCase(),setId:setId.toLowerCase()};
 }
 export function problemPracticePath(id,scope){
  if(!scope)return problemSharePath(id);
- const hash=problemHash(id)+'/practice/'+scope.groupId+'/'+scope.setId;
- // The canonical preview page is a static redirect and drops fragments.
- return '/'+hash;
+ // Query parameters reach the app shell even on a hard reload. Never use the
+ // separate static /problem/<id>/ preview document for a practice-set visit.
+ return '/?'+new URLSearchParams({problem:id,practiceGroup:scope.groupId,practiceSet:scope.setId});
 }
-export function siteRouteHash(hash,pathname){
- if(hash)return practiceProblemRoute.exec(hash)?.[1]||hash;
+export function siteRouteHash(hash,pathname,search=''){
+ const scope=problemPracticeScope(hash,search,pathname);
+ if(scope)return problemHash(scope.problemId);
+ if(hash)return hash;
  const id=problemIdInPath(pathname);
  return id?problemHash(id):'';
 }

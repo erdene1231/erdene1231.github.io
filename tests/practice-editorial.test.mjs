@@ -8,9 +8,8 @@ const script=(name,bindings,expr)=>vm.runInNewContext(read(name)
  .replace(/^import .+;\n/gm,'').replace(/^export /gm,'')+'\n'+expr,bindings);
 const groupId='abc00000-1234-4321-abcd-000000000001';
 const setId='abc00000-1234-4321-abcd-000000000002';
-const links=script('problem-links.js',{previewIds:new Set(['task-1'])},
+const links=script('problem-links.js',{URLSearchParams,previewIds:new Set(['task-1'])},
  '({problemPracticePath,problemPracticeScope,problemSharePath,siteRouteHash,bindProblemLink})');
-const hash=url=>new URL(url,'https://erdeneclub.com').hash;
 const turn=()=>new Promise(resolve=>setImmediate(resolve));
 const n=tag=>({tagName:tag,isConnected:true,hidden:false,open:false,children:[],events:{},
  append(...children){this.children.push(...children);},replaceChildren(...children){this.children=children;},
@@ -19,16 +18,29 @@ const scope={groupId,setId};
 const task={id:'task-1',revision:1};
 const mnDoc={title:'Private',translations:{en:{title:'Private EN'}}};
 
-test('practice link preserves context in the fragment without changing public links',()=>{
+test('practice links restore the same canonical problem and scope on a cold reload',()=>{
  assert.equal(links.problemSharePath('task-1'),'/problem/task-1/');
  assert.equal(links.problemSharePath('task-2'),'/#problem/task-2');
  for(const id of ['task-1','task-2']){
   const path=links.problemPracticePath(id,scope);
-  assert.equal(links.siteRouteHash(hash(path),new URL(path,'https://erdeneclub.com').pathname),'#problem/'+id);
-  assert.deepEqual({...links.problemPracticeScope(hash(path))},{...scope,problemId:id});
+  const {hash,pathname,search}=new URL(path,'https://erdeneclub.com');
+  assert.equal(pathname,'/');
+  assert.equal(hash,'');
+  assert.equal(links.siteRouteHash(hash,pathname,search),'#problem/'+id);
+  const restored=links.problemPracticeScope(hash,search,pathname);
+  assert.deepEqual({...restored},{...scope,problemId:id});
+  assert.equal(links.problemPracticePath(id,restored),path);
+  assert.equal(links.siteRouteHash('#library',pathname,search),'#library');
+  assert.equal(links.problemPracticeScope('#library',search,pathname),null);
+  assert.equal(links.problemPracticeScope(hash,search,'/problem/'+id+'/'),null);
+  assert.equal(links.problemPracticeScope(hash,search+'&problem=other',pathname),null);
  }
+ const legacy='#problem/task-1/practice/'+groupId+'/'+setId;
+ assert.equal(links.siteRouteHash(legacy,'/'),'#problem/task-1');
+ assert.deepEqual({...links.problemPracticeScope(legacy)},{...scope,problemId:'task-1'});
  assert.equal(links.problemPracticeScope('#problem/task-1/practice/not-a-uuid/'+setId),null);
  assert.equal(links.problemPracticeScope('#problem/task-1'),null);
+ assert.equal(links.siteRouteHash('','/problem/task-1/'),'#problem/task-1');
 });
 
 test('section is directly below statement and native group links retain scoped href',()=>{
