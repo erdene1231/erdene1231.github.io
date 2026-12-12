@@ -1,5 +1,5 @@
 import {edgeWeightMetrics,vertexNoteMetrics} from './graph-text-metrics.js?v=1';
-import {appendTutorialGraphAction} from './tutorial-graph-studio.js?v=176';
+import {appendTutorialGraphAction} from './tutorial-graph-studio.js?v=177';
 import {usesLayerPaint} from './graph-layer-order.js?v=165';
 import {imageDescription} from './graph-raster-image.js?v=156';
 import {renderConnectors,isVertexEndpoint,connectorVisible,describeConnector} from './graph-connectors.js?v=164';
@@ -43,7 +43,7 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
  if(!b||typeof b!=='object'){parent.append(node('aside',lang==='en'?'This content needs a review.':'Энэ агуулгын хэсгийг шалгах шаардлагатай.','tutorial-note'));return true;}
  if(b.type==='table'){
   renderSemanticTable(b,parent);
-  if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang,{iconOnly:options.iconOnlyGraphAction});
+  if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang);
   return true;
  }
  if(!['rich','heading','quote','callout','checklist','divider','image','diagram','problem','tutorial','quiz'].includes(b.type))return false;
@@ -70,7 +70,7 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
   const compact=compactNativeLessonGrid(b);
   if(compact?.type==='table'){
    renderSemanticTable(compact,parent,b.artboard?.font==='serif');
-   if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang,{iconOnly:options.iconOnlyGraphAction});
+   if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang);
    return true;
   }
   if(compact){
@@ -132,7 +132,7 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
       previousPorts=ports;
     });}
   if(b.caption)figure.append(node('figcaption',b.caption));parent.append(figure);
-  if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang,{iconOnly:options.iconOnlyGraphAction});
+  if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang);
  }
  return true;
 }

@@ -12,13 +12,13 @@ import {mountTutorialLifecycle} from './tutorial-lifecycle.js?v=52';
 import {createBlock} from './tutorial-blocks.js?v=167';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=167';
 import {mountPublication} from './tutorial-publication.js?v=167';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=178';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=179';
 import {mountDraftRecovery} from './tutorial-draft-recovery.js?v=156';
 import {createDraftSession} from './tutorial-drafts.js?v=156';
 import {editableVersion} from './tutorial-editor-compat.js?v=52';
 import {validateRelations} from './learning-model.js?v=146';
 import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=167';
-import {node,drawArticle,typeset} from './tutorials.js?v=167';
+import {node,drawArticle,typeset} from './tutorials.js?v=180';
 import {openGraphLibraryPicker} from './graph-library-picker.js?v=178';
 const $=id=>document.getElementById(id);
 export function setupTutorialEditor(ctx){
