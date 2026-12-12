@@ -1,4 +1,4 @@
-import {problemIdInPath,siteRouteHash} from './problem-links.js?v=2';
+import {problemIdInPath,siteRouteHash} from './problem-links.js?v=3';
 const byId=id=>document.getElementById(id);
 let admin=false;
 export function setAdminRoute(allowed){admin=allowed===true;byId('admin-nav').hidden=!admin;byId('admin-tutorial-nav').hidden=!admin;byId('learning-admin-nav').hidden=!admin;window.dispatchEvent(new CustomEvent('erdene-admin',{detail:admin}));route({preserveScroll:true});}
