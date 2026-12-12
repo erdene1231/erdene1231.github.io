@@ -4,10 +4,10 @@ import {groupProfileLink} from './group-profile-link.js?v=1';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {translateUI,siteText,onSiteLanguage} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('groups')));
-import {todayProblemItems,todayTutorialItems,appendActivity,loadOwnerActivity,practiceReportRows} from './report-activity.js?v=174';
-import {createReportLatex, createReportPdf} from './group-document.js?v=52';
+import {todayProblemItems,todayTutorialItems,appendActivity,loadOwnerActivity,practiceReportRows} from './report-activity.js?v=175';
+import {createReportLatex, createReportPdf} from './group-document.js?v=53';
 import {rpc} from './accounts.js?v=52';
-import {createReportWorkbook, todayInMongolia, validDate, weekday, shiftDate, dateRange, filterWeekdays, selectReportRows} from './group-export.js?v=52';
+import {createReportWorkbook, todayInMongolia, validDate, weekday, shiftDate, dateRange, filterWeekdays, selectReportRows} from './group-export.js?v=53';
 
 const GROUP_HEADER_ACTIONS = [
  ['group-share','Группийн линк хуулах','Copy group link','M10 13.5l4-4m-6 .5-2 2a3.5 3.5 0 0 0 5 5l2-2m-2-7 2-2a3.5 3.5 0 0 1 5 5l-2 2'],
@@ -285,18 +285,19 @@ export function setupGroups(ctx) {
         const total = withCount.reduce((sum, row) => sum + row.problem_count, 0);
         $('group-day-summary').textContent = `${filled}/${rows.length} тэмдэглэл · ${total} бодлого (${withCount.length} гишүүн тоо бөглөсөн)`+(practiceCount?' · '+practiceCount+' группийн сангаас нэмэгдсэн':'');
         const filter = $('group-report-filter').value;
-        const visible = rows.filter(row => filter === 'all' || (filter === 'filled' ? row.has_report||row.practice_solved_count : !row.has_report&&!row.practice_solved_count));
+        const hasActivity = row => Boolean(row.has_report||row.practice_solved_count||row.practice_partial_count);
+        const visible = rows.filter(row => filter === 'all' || (filter === 'filled' ? hasActivity(row) : !hasActivity(row)));
         for (const row of visible) {
             const card = node('article', 'group-report-card'), head = node('div', 'group-report-head'), info = node('div');
             const identity = node('h4');
             identity.append(groupProfileLink(row.user_id, personName(row), row.username));
             info.append(identity);
             if (!row.is_member) info.append(node('span', 'muted', 'Өмнөх гишүүн'));
-            head.append(info, node('span', 'badge', row.has_report ? 'Бөглөсөн' : row.practice_solved_count ? 'Сангаас нэмсэн' : 'Бөглөөгүй'));
+            head.append(info, node('span', 'badge', row.has_report ? 'Бөглөсөн' : hasActivity(row) ? 'Сангаас нэмсэн' : 'Бөглөөгүй'));
             if (row.can_edit) {const button = node('button', '', row.has_report ? 'Засах' : 'Бөглөх'); button.type = 'button'; button.onclick = () => editReport(row); head.append(button);}
             card.append(head);
-            if (row.has_report || row.practice_solved_count) {
-                const fields = [['Бодсон бодлогууд', row.display_solved_problems??row.solved_problems], ['Нийт бодлогын тоо', row.problem_count], ['Бодлогын хүндрэл', row.difficulty], ['Судалсан сэдвүүд', row.topics], ['Нэмэлт тэмдэглэл', row.notes]];
+            if (hasActivity(row)) {
+                const fields = [['Бодсон бодлогууд', row.display_solved_problems??row.solved_problems], [siteText('Дутуу оноотой бодлогууд','Problems with partial scores'), row.display_partial_problems], ['Нийт бодлогын тоо', row.problem_count], ['Бодлогын хүндрэл', row.difficulty], ['Судалсан сэдвүүд', row.topics], ['Нэмэлт тэмдэглэл', row.notes]];
                 for (const [label, value] of fields) {
                     if (value === null || value === undefined || value === '') continue;
                     const block = node('div', 'group-report-field'); block.append(node('strong', '', label), node('p', 'group-text', String(value))); card.append(block);
@@ -322,8 +323,10 @@ export function setupGroups(ctx) {
         const notes=rpc(ctx.client(),'study_report_data',args);
         // Public-group visitors can see the old report text but not private score-derived rows.
         const items=allowPractice?rpc(ctx.client(),'study_practice_reports',args).catch(()=>[]):Promise.resolve([]);
-        const [reports,solved]=await Promise.all([notes,items]);
-        return practiceReportRows(reports,Array.isArray(solved)?solved:[],ctx.problems(),location.origin);
+        const partialItems=allowPractice?rpc(ctx.client(),'study_daily_partial_reports',args).catch(()=>[]):Promise.resolve([]);
+        const [reports,solved,partial]=await Promise.all([notes,items,partialItems]);
+        const entries=[...(Array.isArray(solved)?solved:[]),...(Array.isArray(partial)?partial.filter(item=>typeof item.partial_score==='number'&&item.partial_score>=0&&item.partial_score<100):[])];
+        return practiceReportRows(reports,entries,ctx.problems(),location.origin);
     }
     async function loadDay() {
         if (!detail || !online()) return;
@@ -595,7 +598,7 @@ export function setupGroups(ctx) {
         try {
             const result = await reportsWithPractice(group.id,dates,detail.is_member||detail.can_manage);
             if (!current(token) || currentId !== group.id) return;
-            const data = {group, dates, rows: selectReportRows(result, students).map(row=>({...row,solved_problems:row.display_solved_problems??row.solved_problems}))};
+            const data = {group, dates, rows: selectReportRows(result, students).map(row=>({...row,solved_problems:row.display_solved_problems??row.solved_problems,partial_problems:row.display_partial_problems}))};
             let bytes, extension, mime;
             if (format === 'pdf') {bytes = await createReportPdf(data); extension = 'pdf'; mime = 'application/pdf';}
             else if (format === 'latex') {bytes = createReportLatex(data); extension = 'tex'; mime = 'application/x-tex;charset=utf-8';}

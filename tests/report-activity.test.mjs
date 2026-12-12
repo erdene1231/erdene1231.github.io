@@ -36,3 +36,15 @@ test('three additional dated solves complete a five-problem report without dupli
  assert.equal(result.display_solved_problems.split('\n').length,5);
  assert.ok(result.display_solved_problems.startsWith(manual+'\n'));
 });
+
+test('daily partial scores are separate from solves, numeric, and deduplicated',()=>{
+ const row={user_id:'member',report_date:'2026-12-11',solved_problems:'Already written'};
+ const data=(problem_id,title,partial_score,day=row.report_date)=>({day,user_id:row.user_id,problem_id,title,partial_score});
+ const items=[data('a','A',75),data('b','B',41.25),data('a','A',null),data('b','B',41.25),data('c','C',0),data('z','Other day',5,'2026-12-12')];
+ const [result]=practiceReportRows([row],items,[],'https://erdeneclub.com');
+ assert.equal(result.practice_solved_count,1);
+ assert.equal(result.practice_partial_count,2);
+ assert.match(result.display_solved_problems,/Already written\nA — /);
+ assert.doesNotMatch(result.display_solved_problems,/B — /);
+ assert.equal(result.display_partial_problems,'B — 41.25/100 · https://erdeneclub.com/#problem/b\nC — 0/100 · https://erdeneclub.com/#problem/c');
+});

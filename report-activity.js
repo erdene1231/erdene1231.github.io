@@ -42,14 +42,21 @@ export function practiceReportRows(rows,items,problems,origin){
  for(const item of items){
   const key=item.user_id+':'+item.day,p=catalog.get(item.problem_id),url=new URL(problemSharePath(item.problem_id),origin).href;
   const title=item.title||p?.title||item.problem_id;
-  const line={id:item.problem_id,title,url,aliases:p?.url?[p.url]:[],line:title+' — '+url};
+  const partial=item.partial_score;
+  const hasPartial=typeof partial==='number'&&Number.isFinite(partial)&&partial>=0&&partial<100;
+  const line={id:item.problem_id,title,url,aliases:p?.url?[p.url]:[],line:title+' — '+url,partial:hasPartial?partial:null};
   if(!byMemberDay.has(key))byMemberDay.set(key,[]);
   byMemberDay.get(key).push(line);
  }
  return rows.map(row=>{
   const list=byMemberDay.get(row.user_id+':'+row.report_date)||[];
-  const manual=row.solved_problems||'',add=appendActivity(manual,list,Infinity);
-  return {...row,practice_solved_count:add.added,display_solved_problems:add.value};
+  const full=list.filter(item=>item.partial===null);
+  const solvedIds=new Set(full.map(item=>item.id));
+  const partials=new Map(list.filter(item=>item.partial!==null&&!solvedIds.has(item.id)).map(item=>[item.id,item]));
+  const manual=row.solved_problems||'',add=appendActivity(manual,full,Infinity);
+  const partialLines=[...partials.values()].map(item=>item.title+' — '+item.partial+'/100 · '+item.url);
+  return {...row,practice_solved_count:add.added,display_solved_problems:add.value,
+   practice_partial_count:partialLines.length,display_partial_problems:partialLines.join('\n')};
  });
 }
 

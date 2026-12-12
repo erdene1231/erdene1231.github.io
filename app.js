@@ -10,7 +10,7 @@ import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
 import {setupLearning} from './learning.js?v=171';
 import {setupTutorials,typeset} from './tutorials.js?v=178';
-import {setupGroups} from './groups.js?v=190';
+import {setupGroups} from './groups.js?v=191';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch,PROGRESS_SCORE_CAP} from './progress.js?v=188';
 import {getSolvers} from './community.js?v=52';
@@ -64,7 +64,7 @@ function persist() {
   catch {notice('Browser хадгалалт боломжгүй байна. Хуудсаа хаахаас өмнө progress-оо татаж аваарай.');return false;}
 }
 function entry(id) {return state[id] || {...CURRENT_EMPTY};}
-function setEntry(id, patch) {if(loading)return; const before=entry(id).status;state[id]=updateProgress(entry(id),patch);if(learningUI)learningUI.progressChanged(id,before,state[id].status);else learningProgressStore?.recordTransition(id,before,state[id].status);if(before!==state[id].status){if(['trying','solved'].includes(state[id].status))activityPending[id]={};else delete activityPending[id];}dirty[id]=state[id];const saved=persist();render();if(user)void sync();else if(saved)notice('Progress энэ browser-т хадгалагдлаа.');}
+function setEntry(id, patch) {if(loading)return; const before=entry(id).status;state[id]=updateProgress(entry(id),patch);if(learningUI)learningUI.progressChanged(id,before,state[id].status);else learningProgressStore?.recordTransition(id,before,state[id].status);if(before!==state[id].status){if(['trying','solved'].includes(state[id].status))activityPending[id]={};else delete activityPending[id];}if(Object.hasOwn(patch,'score')&&patch.score!==null)activityPending[id]={};dirty[id]=state[id];const saved=persist();render();if(user)void sync();else if(saved)notice('Progress энэ browser-т хадгалагдлаа.');}
 async function reflectPracticeScore(id, memberId){
   if(!user||user.id!==memberId||!validProgressId(id))return;
   const turn=epoch,owner=user.id;

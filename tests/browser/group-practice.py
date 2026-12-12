@@ -50,6 +50,7 @@ fixture = r"""async gid=>{
   if(name==='study_join_queue')return {data:[...requests].filter(([,state])=>state==='pending').map(([id])=>({user_id:id,username:id}))};
   if(name==='study_review_join'){if(args.p_accept)newMembers.add(args.p_user_id);requests.delete(args.p_user_id);return {data:null};}
   if(name==='study_report_data')return {data:people.map(m=>({user_id:m.id,full_name:m.id==='pupil'?'Outdated display name':m.name,first_name:m.id==='pupil'?'Student':undefined,last_name:m.id==='pupil'?'Example':undefined,username:m.username,has_report:m.id==='pupil',is_member:true,can_edit:m.id===actor,report_date:args.p_dates[0],solved_problems:m.id==='pupil'?'Pinned note':'',topics:'',notes:'',difficulty:''}))};
+  if(name==='study_daily_partial_reports')return {data:args.p_dates.includes(todayInMongolia())?[{day:todayInMongolia(),user_id:'pupil',problem_id:'p18',title:'Problem 18',partial_score:42.5}]:[]};
   if(name==='study_practice_reports'){
    return {data:args.p_dates.includes(todayInMongolia())?[...books.values()].flatMap(b=>b.members.flatMap(m=>b.tasks.filter(t=>m.scores[t.id]>=t.max_score).map(t=>({day:todayInMongolia(),user_id:m.id,problem_id:t.id,title:t.title})) )):[]};
   }
@@ -276,6 +277,10 @@ try:
         assert date.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(255, 255, 255)"
 
         expect(page.locator("#group-reports")).to_contain_text("Pinned note")
+        expect(page.locator("#group-reports")).to_contain_text("Problem 18 — 42.5/100")
+        solved_fields=page.locator("#group-reports .group-report-field").filter(has_text="Бодсон бодлогууд")
+        for field in solved_fields.all():
+            expect(field).not_to_contain_text("42.5/100")
         report_url=page.url
         report_profile=page.locator("#group-reports").get_by_role("link",name="Example Student @student",exact=True)
         expect(report_profile).to_have_attribute("href","#profile/pupil")

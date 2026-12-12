@@ -55,9 +55,10 @@ function cell(value, address, style = 0) {
     return `<c r="${address}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xml(value)}</t></is></c>`;
 }
 export const REPORT_HEADERS = ['Овог', 'Нэр', 'Бодсон бодлогууд', 'Нийт бодлогын тоо', 'Бодлогын хүндрэл', 'Судалсан сэдвүүд', 'Нэмэлт тэмдэглэл', 'Багшийн тэмдэглэл', 'Өмнөх овог нэр'];
-const HEADERS = REPORT_HEADERS;
-const LAST_COLUMN = col(HEADERS.length - 1);
 function worksheet(group, date, rows) {
+    const hasPartial = rows.some(row=>row.partial_problems);
+    const HEADERS = hasPartial?[...REPORT_HEADERS,'Дутуу оноотой бодлогууд']:REPORT_HEADERS;
+    const LAST_COLUMN = col(HEADERS.length - 1);
     const count = rows.filter(row => row.has_report).length;
     const totals = rows.filter(row => Number.isInteger(row.problem_count));
     const total = totals.reduce((sum, row) => sum + row.problem_count, 0);
@@ -72,12 +73,13 @@ function worksheet(group, date, rows) {
         const values = [row.last_name ?? '', row.first_name ?? '', row.solved_problems ?? '',
             row.problem_count ?? null, row.difficulty ?? '', row.topics ?? '', row.notes ?? '', row.teacher_note ?? '',
             (!row.last_name && !row.first_name) ? row.full_name ?? '' : ''];
-        const lineCount = Math.max(...[2, 4, 5, 6, 7].map(i => Math.ceil(String(values[i]).length / 45) + String(values[i]).split('\n').length - 1));
+        if(hasPartial) values.push(row.partial_problems??'');
+        const lineCount = Math.max(...[2, 4, 5, 6, 7, ...(hasPartial?[9]:[])].map(i => Math.ceil(String(values[i]).length / 45) + String(values[i]).split('\n').length - 1));
         const height = Math.min(240, Math.max(36, lineCount * 16));
         const number = index + 4;
         lines.push(`<row r="${number}" ht="${height}" customHeight="1">${values.map((v, i) => cell(v, col(i) + number, i === 3 ? 3 : 0)).join('')}</row>`);
     });
-    const widths = [23, 23, 58, 16, 30, 36, 48, 48, 30];
+    const widths = [23, 23, 58, 16, 30, 36, 48, 48, 30, ...(hasPartial?[58]:[])];
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
 <dimension ref="A1:${LAST_COLUMN}${Math.max(3, rows.length + 3)}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
