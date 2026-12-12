@@ -24,3 +24,15 @@ test('group report merges only matching days and members, without replacing auth
  assert.equal(output[0].display_solved_problems,rows[0].solved_problems+'\nFerris Wheel — https://erdeneclub.com/problem/task-857/');
  assert.equal(output[1].display_solved_problems,'');
 });
+
+test('three additional dated solves complete a five-problem report without duplicating two saved links',()=>{
+ const problems=Array.from({length:5},(_,i)=>({id:'task-'+(i+1),title:'Problem '+(i+1)}));
+ const manual='Problem 1 — https://erdeneclub.com/#problem/task-1\nProblem 2 — https://erdeneclub.com/problem/task-2/';
+ const row={user_id:'member',report_date:'2026-12-11',solved_problems:manual};
+ const items=problems.map(p=>({day:row.report_date,user_id:row.user_id,problem_id:p.id,title:p.title}));
+ const [result]=practiceReportRows([row],items,problems,'https://erdeneclub.com');
+ assert.equal(result.solved_problems,manual);
+ assert.equal(result.practice_solved_count,3);
+ assert.equal(result.display_solved_problems.split('\n').length,5);
+ assert.ok(result.display_solved_problems.startsWith(manual+'\n'));
+});
