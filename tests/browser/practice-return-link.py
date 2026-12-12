@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GID = "00000000-0000-4000-8000-000000000001"
 SID = "00000000-0000-4000-8000-000000000002"
 ACTOR = "00000000-0000-4000-8000-000000000003"
-PROBLEM = {"id":"task-914","number":914,"title":"Garage","source":"IOI","ref":"Garage","url":"https://example.invalid/garage","rating":1800,"ratingKind":"official","tags":["graph"],"level":"Advanced","hints":[],"revision":1}
+PROBLEM = {"id":"task-914","number":914,"title":"Garage","source":"IOI","ref":"Garage","url":"https://example.invalid/garage","rating":1800,"ratingKind":"estimated","tags":["graph"],"level":"Practice","hints":[],"revision":1}
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *_):
         pass
@@ -26,7 +26,7 @@ const set={id:sid,link_slug:'practice-test',title:'Practice test',practice_date:
 const person={id:actor,user_id:actor,role:'member',name:'Example',username:'example',scores:{}};
 window.testClient={
  auth:{onAuthStateChange:()=>{},getSession:async()=>({data:{session}})},
- from(){const q={select:()=>q,eq:()=>q,gte:()=>q,lt:()=>q,order:()=>q,limit:()=>q,maybeSingle:async()=>({data:null}),then(resolve){return Promise.resolve({data:[]}).then(resolve);}};return q;},
+ from(){const q={select:()=>q,eq:()=>q,gte:()=>q,lt:()=>q,order:()=>q,range:()=>q,limit:()=>q,maybeSingle:async()=>({data:null}),then(resolve){return Promise.resolve({data:[]}).then(resolve);}};return q;},
  async rpc(name,args){
   if(name==='get_catalog')return {data:{problems:[problem],knownIds:[problem.id]}};
   if(name==='study_resolve_link')return {data:{group_id:gid,set_id:sid}};
@@ -58,12 +58,12 @@ try:
         page=ctx.new_page()
         tasks="#groups/sample-group/problemset/practice-test"
         page.goto(base+"/"+tasks)
-        item=page.locator("#groups a.site-problem-link").filter(has_text="Garage")
+        item=page.locator("#groups").get_by_role("link",name="Garage")
         expect(item).to_be_visible()
         href=item.get_attribute("href")
         assert href==f"/#problem/task-914/practice/{GID}/{SID}",href
-        with page.expect_popup() as popup:
-            item.click(modifiers=["Control"])
+        with page.expect_popup(timeout=5000) as popup:
+            item.click(modifiers=["Alt"])
         other=popup.value
         other.wait_for_url("**"+href)
         back=other.locator("#problem-practice-back")
@@ -75,7 +75,7 @@ try:
         back.focus()
         other.keyboard.press("Enter")
         other.wait_for_url("**"+tasks)
-        expect(other.locator("#groups a.site-problem-link").filter(has_text="Garage")).to_be_visible()
+        expect(other.locator("#groups").get_by_role("link",name="Garage")).to_be_visible()
         other.go_back()
         other.wait_for_url("**"+href)
         expect(back).to_be_visible()
