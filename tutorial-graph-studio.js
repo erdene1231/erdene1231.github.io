@@ -80,12 +80,17 @@ export function asSemanticTable(block){
    return markNativeLessonGrid({...document,...tutorialFields},block);
  }catch{return null;}
 }
-export function appendTutorialGraphAction(parent,block,lang){
+export function appendTutorialGraphAction(parent,block,lang,{iconOnly=false}={}){
  const source=isGraphDiagram(block)?block:block?.type==='table'?asSemanticTable(block):asTable(block);
  if(!source)return;
  const words=text[lang]||text.mn,bar=document.createElement('div'),button=document.createElement('button'),status=document.createElement('span');
  const popup=graphPopupFallback(words.link);
  bar.className='tutorial-graph-action';button.type='button';button.textContent=words.button;button.title=words.title;button.setAttribute('aria-description',words.title);
+ if(iconOnly){
+  const icon=document.createElement('span');icon.setAttribute('aria-hidden','true');icon.textContent='▶';
+  button.className='tutorial-graph-play';button.setAttribute('aria-label',words.button);
+  button.title=words.button;button.replaceChildren(icon);
+ }
  status.setAttribute('role','status');status.className='muted';bar.append(button,status,popup.element);parent.append(bar);
  button.addEventListener('click',()=>{
   let doc;
