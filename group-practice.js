@@ -3,7 +3,7 @@ import {groupProfileLink} from './group-profile-link.js?v=1';
 import {rpc} from './accounts.js?v=52';
 import {todayInMongolia} from './group-export.js?v=52';
 import {siteText,onSiteLanguage} from './site-i18n.js?v=165';
-import {bindProblemLink,problemSharePath} from './problem-links.js?v=2';
+import {bindProblemLink,problemPracticePath} from './problem-links.js?v=3';
 import {problemReferenceKey} from './learning-model.js?v=146';
 import {openProblemSelection} from './problem-selection-dialog.js?v=174';
 import {MAX_TASKS,MAX_SCORE,parseScore,standings} from './group-practice-model.js?v=1';
@@ -165,8 +165,9 @@ export function setupGroupPractice(root,ctx){
  }
  function practiceProblemLink(anchor,t){
   const p=ctx.problems().find(x=>x.id===t.id);
-  if(p)bindProblemLink(anchor,p,ctx.openProblem);
-  else anchor.href=problemSharePath(t.id);
+  const scope={groupId:group.id,setId:current.set.id};
+  if(p)bindProblemLink(anchor,p,problem=>ctx.openProblem(problem,scope));
+  anchor.href=problemPracticePath(t.id,scope);
  }
  function renderTasks(){
   const {tasks,members}=current;
