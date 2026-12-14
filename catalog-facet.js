@@ -1,4 +1,3 @@
-import {onSiteLanguage,siteText} from './site-i18n.js?v=165';
 // The catalog and shared problem-selection dialog use the same floating multi-picker.
 const fieldText={
   source:{label:'Эх сурвалж',all:'Бүх эх сурвалж',help:'Сонгосон эх сурвалжийн аль нэгээс авсан бодлогыг харуулна.'},
@@ -11,13 +10,10 @@ function element(tag,cls,text){
   return node;
 }
 let facetId=0,closeActive=null;
-function labelChip(chip){
-  const {facetKind:kind,facetValue:value}=chip.dataset, {label}=fieldText[kind];
-  chip.setAttribute('aria-label',siteText(label+': '+value+' сонголтыг арилгах','Remove '+(kind==='tag'?'tag':'source')+': '+value));
-}
+const chipLabels=new WeakMap();
 // A single listener covers the permanent catalog and any attached picker.
-if(typeof window!=='undefined')onSiteLanguage(()=>{
-  for(const chip of document.querySelectorAll('.facet-chip[data-facet-kind]'))labelChip(chip);
+if(typeof window!=='undefined')window.addEventListener('erdene:site-language',()=>{
+  for(const chip of document.querySelectorAll('.facet-chip'))chipLabels.get(chip)?.();
 });
 function attachPopup(trigger,panel) {
   panel.id='catalog-facet-popup-'+(++facetId);
@@ -88,7 +84,7 @@ function attachPopup(trigger,panel) {
   }
   return schedule;
 }
-export function createCatalogFacet(container,kind,onChange){
+export function createCatalogFacet(container,kind,onChange,localize=(mn)=>mn){
   const {label,all,help}=fieldText[kind],isTag=kind==='tag';
   container.classList.add('catalog-facet');
   const heading=element('span','facet-heading',label),summary=element('button','facet-trigger'),
@@ -116,7 +112,8 @@ export function createCatalogFacet(container,kind,onChange){
     chips.replaceChildren();
     for(const value of names){
       const chip=element('button','facet-chip',value+' ×');chip.type='button';
-      chip.dataset.facetKind=kind;chip.dataset.facetValue=value;labelChip(chip);
+      const announce=()=>chip.setAttribute('aria-label',localize(label+': '+value+' сонголтыг арилгах','Remove '+(isTag?'tag':'source')+': '+value));
+      chipLabels.set(chip,announce);announce();
       chip.onclick=()=>{
         const position=values().indexOf(value);selected.delete(value);renderOptions();updateSummary();onChange();
         (chips.children[position]||chips.lastElementChild||summary).focus();

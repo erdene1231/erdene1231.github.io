@@ -393,7 +393,7 @@ async function refreshCatalog(){if(!client){catalogLoading=false;render();notice
  finally{catalogLoading=false;render();syncProblemRoute();}
 }
 async function init() {
-  sourceFacet=createCatalogFacet($('source'),'source',renderCatalog);tagFacet=createCatalogFacet($('tag-filter'),'tag',renderCatalog);
+  sourceFacet=createCatalogFacet($('source'),'source',renderCatalog,siteText);tagFacet=createCatalogFacet($('tag-filter'),'tag',renderCatalog,siteText);
   const filterPanel=$('catalog-filter-panel'),smallScreen=matchMedia('(max-width:700px)');if(filterPanel){filterPanel.open=!smallScreen.matches;smallScreen.addEventListener('change',event=>{filterPanel.open=!event.matches;});}
 
   data={problems:[],sources:[]};catalogLoading=configured;

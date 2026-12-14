@@ -12,7 +12,7 @@ export function openProblemSelection({problems,progress=()=>({}),selected=[],val
  const chosen=new Set(selected.map(k=>lookup.has(String(k))?canonicalKey(lookup.get(String(k))):String(k))),marked=new Set(),fields={};let rows=[],shuffled=null;
  function field(key,label,choices){const wrap=el('label',label),input=el(choices?'select':'input');if(choices)for(const [value,text]of choices){const o=el('option',text);o.value=value;input.append(o);}else{input.type=key==='query'?'search':'number';if(input.type==='number'){input.min=0;input.max=4000;input.step=1;}}input.dataset.filter=key;wrap.append(input);filters.append(wrap);fields[key]=input;input.oninput=()=>{shuffled=null;render();};}
  field('query','Хайлт');fields.query.placeholder='Нэр, #дугаар эсвэл tag: binary search, grid, dp…';
- function facet(key,options){const wrap=el('div');wrap.dataset.filter=key;filters.append(wrap);const control=createCatalogFacet(wrap,key,()=>{shuffled=null;render();});control.setOptions(options);return control;}
+ function facet(key,options){const wrap=el('div');wrap.dataset.filter=key;filters.append(wrap);const control=createCatalogFacet(wrap,key,()=>{shuffled=null;render();},siteText);control.setOptions(options);return control;}
  const sourceNames=new Map(pool.map(p=>[p.source.toLowerCase(),p.source]));
  const sourceFacet=facet('source',[...sourceNames.values()].sort((a,b)=>a.localeCompare(b)));
  field('status','Миний төлөв',[['','Бүгд'],['new','Эхлээгүй'],['trying','Оролдож байгаа'],['solved','Бодсон']]);
