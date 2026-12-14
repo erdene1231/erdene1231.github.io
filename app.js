@@ -1,3 +1,4 @@
+import {olympiadTree,renderOlympiads} from './olympiads.js?v=1';
 import {problemPracticePath,problemPracticeScope,bindProblemLink,siteRouteHash} from './problem-links.js?v=5';
 import {groupHash} from './group-links.js?v=3';
 import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
@@ -153,12 +154,20 @@ function renderHome() {
     list.append(empty);
   }
 }
+let olympiadCatalog, olympiadIndex;
+function renderOlympiadRoute(){
+  $('olympiads-nav').textContent=siteText('Олимпиадууд','Olympiads');
+  const hash=readRouteHash();
+  if(!/^#olympiads(?:\/|$)/.test(hash)||!data?.problems)return;
+  if(olympiadCatalog!==data.problems){olympiadCatalog=data.problems;olympiadIndex=olympiadTree(olympiadCatalog);}
+  renderOlympiads({root:$('olympiads'),tree:olympiadIndex,hash,loading:catalogLoading,siteText,openProblem,getStatus:id=>entry(id).status,ratingLabel});
+}
 function render() {
   const solved=data.problems.filter(p=>entry(p.id).status==='solved').length;
   const trying=data.problems.filter(p=>entry(p.id).status==='trying').length;
   const percent=(data.problems.length?Math.round(solved/data.problems.length*100):0);
   $('total').textContent=data.problems.length;$('solved').textContent=solved;$('trying').textContent=trying;$('percent').textContent=percent+'%';$('progress').value=percent;
-  renderHome();learningUI?.render();renderCatalog();
+  renderHome();learningUI?.render();renderCatalog();renderOlympiadRoute();
 }
 function scrollCatalogTags(strip,delta){
   if(!delta||strip.scrollWidth<=strip.clientWidth)return false;
@@ -407,7 +416,7 @@ async function init() {
   populateTags();populateSources();
   $('hint-language').value=hintLanguage;
   $('hint-language').onchange=()=>{hintLanguage=$('hint-language').value;renderDetail();};
-  onSiteLanguage(next=>{hintLanguage=next;$('hint-language').value=next;renderCatalog();if(selectedProblem&&problemPageActive())renderDetail();});
+  onSiteLanguage(next=>{hintLanguage=next;$('hint-language').value=next;renderCatalog();renderOlympiadRoute();if(selectedProblem&&problemPageActive())renderDetail();});
   $('refresh-catalog').onclick=()=>void refreshCatalog();
   try {const prefs=JSON.parse(localStorage.getItem('think-cp:catalog-preferences')||'{}');$('show-tags').checked=prefs.showTags===true;if(['rating-asc','rating-desc','priority','title','number-asc'].includes(prefs.sort))$('sort').value=prefs.sort;}catch{}
   const savePreferences=()=>{try{localStorage.setItem('think-cp:catalog-preferences',JSON.stringify({showTags:$('show-tags').checked,sort:$('sort').value}));}catch{}};
@@ -442,6 +451,7 @@ async function init() {
   $('problem-share').onclick=async()=>{if(!selectedProblem)return;const scope=problemPracticeScope(location.hash,location.search,location.pathname);const url=new URL(problemPracticePath(selectedProblem.id,scope?.problemId===selectedProblem.id?scope:null),location.origin).href;try{await navigator.clipboard.writeText(url);$('problem-share-message').textContent='Бодлогын холбоос хуулагдлаа.';}catch{$('problem-share-url').hidden=false;$('problem-share-url').value=url;$('problem-share-url').select();$('problem-share-message').textContent='Холбоосыг сонгон хуулна уу.';}};
   window.addEventListener('popstate',syncProblemRoute);
   window.addEventListener('hashchange',syncProblemRoute);
+  window.addEventListener('hashchange',renderOlympiadRoute);
   $('account').onclick=()=>{updateAccount();$('auth').showModal();};
   groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,progress:()=>state,openProblem,onPracticeScore:reflectPracticeScore,flushPracticeProgress,openAccount:()=>{$('account').onclick();}});
   problemStatementUI=setupProblemStatement($('problem-statement'),{client:()=>client,user:()=>user,active:id=>selectedProblem?.id===id&&problemPageActive()});
