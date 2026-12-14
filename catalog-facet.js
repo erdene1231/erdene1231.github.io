@@ -10,6 +10,11 @@ function element(tag,cls,text){
   return node;
 }
 let facetId=0,closeActive=null;
+const chipLabels=new WeakMap();
+// A single listener covers the permanent catalog and any attached picker.
+if(typeof window!=='undefined')window.addEventListener('erdene:site-language',()=>{
+  for(const chip of document.querySelectorAll('.facet-chip'))chipLabels.get(chip)?.();
+});
 function attachPopup(trigger,panel) {
   panel.id='catalog-facet-popup-'+(++facetId);
   panel.setAttribute('role','group');
@@ -79,7 +84,7 @@ function attachPopup(trigger,panel) {
   }
   return schedule;
 }
-export function createCatalogFacet(container,kind,onChange){
+export function createCatalogFacet(container,kind,onChange,localize=(mn)=>mn){
   const {label,all,help}=fieldText[kind],isTag=kind==='tag';
   container.classList.add('catalog-facet');
   const heading=element('span','facet-heading',label),summary=element('button','facet-trigger'),
@@ -107,7 +112,8 @@ export function createCatalogFacet(container,kind,onChange){
     chips.replaceChildren();
     for(const value of names){
       const chip=element('button','facet-chip',value+' ×');chip.type='button';
-      chip.setAttribute('aria-label',label+': '+value+' сонголтыг арилгах');
+      const announce=()=>chip.setAttribute('aria-label',localize(label+': '+value+' сонголтыг арилгах','Remove '+(isTag?'tag':'source')+': '+value));
+      chipLabels.set(chip,announce);announce();
       chip.onclick=()=>{
         const position=values().indexOf(value);selected.delete(value);renderOptions();updateSummary();onChange();
         (chips.children[position]||chips.lastElementChild||summary).focus();

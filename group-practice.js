@@ -5,13 +5,14 @@ import {todayInMongolia} from './group-export.js?v=52';
 import {siteText,onSiteLanguage} from './site-i18n.js?v=165';
 import {bindProblemLink,problemPracticePath} from './problem-links.js?v=5';
 import {problemReferenceKey} from './learning-model.js?v=146';
-import {openProblemSelection} from './problem-selection-dialog.js?v=174';
+import {openProblemSelection} from './problem-selection-dialog.js?v=175';
 import {MAX_TASKS,MAX_SCORE,parseScore,standings} from './group-practice-model.js?v=1';
 
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const button=(text,run,cls)=>{const b=node('button',text,cls);b.type='button';b.onclick=run;return b;};
 const label=(title,input,cls)=>{const l=node('label',title,cls);l.append(input);return l;};
-const tr=siteText, FULL_SCORE=100;
+import {problemMaxScore} from './problem-score-limits.js?v=1';
+const tr=siteText, taskMax=t=>t.max_score??problemMaxScore(t.id);
 const toolbarPaths={
  back:'M20 12H4m6-6-6 6 6 6',
  ranking:'M3 20h18M5 17v-4h3v4m2 0V5h4v12m2 0V9h3v8',
@@ -157,7 +158,7 @@ export function setupGroupPractice(root,ctx){
   view=target;text();controls();panel.replaceChildren();
   if(current){
    const {set,tasks}=current;
-   const max=tasks.length*FULL_SCORE;
+   const max=tasks.reduce((sum,t)=>sum+Math.round(taskMax(t)*100),0)/100;
    panel.append(node('h4',set.title),node('p',set.practice_date+' · '+tasks.length+' '+tr('бодлого','problems')+' · '+tr('Нийт дээд оноо','Total available')+' '+scoreText(max),'muted'));
    if(view==='ranking')renderBoard();else if(view==='tasks')renderTasks();
   }
@@ -177,7 +178,7 @@ export function setupGroupPractice(root,ctx){
    const name=node(t.archived?'span':'a',t.title||t.id,'practice-assignment-title');
    if(!t.archived)practiceProblemLink(name,t);
    const info=node('div',undefined,'practice-assignment-info'),points=me?.scores?.[t.id];
-   const full=points!=null&&Number(points)>=FULL_SCORE;
+   const full=points!=null&&Number(points)>=taskMax(t);
    info.append(name);
    if(full||t.my_catalog_solved){
     const solved=node('span','✓ '+tr('Бодсон','Solved'),'practice-task-solved');
@@ -185,10 +186,10 @@ export function setupGroupPractice(root,ctx){
    }
    row.append(node('span',tag,'practice-assignment-letter'),info);
    if(me){
-    const score=button((points==null?'—':scoreText(points))+' / '+FULL_SCORE,()=>openScore(t,me));
+    const score=button((points==null?'—':scoreText(points))+' / '+taskMax(t),()=>openScore(t,me));
     score.setAttribute('aria-label',tr('Миний оноо: ','My score: ')+(t.title||t.id)+' · '+score.textContent);
     row.append(score);
-   }else row.append(node('span',scoreText(FULL_SCORE),'muted'));
+   }else row.append(node('span',scoreText(taskMax(t)),'muted'));
    taskList.append(row);
   }
   panel.append(taskList);
@@ -230,13 +231,13 @@ export function setupGroupPractice(root,ctx){
     const up=button('↑',()=>reorder(-1)),down=button('↓',()=>reorder(1)),remove=button('×',()=>{data.tasks.splice(i,1);paintTasks();});
     up.disabled=i===0;down.disabled=i===data.tasks.length-1;
     up.setAttribute('aria-label',tr('Дээш зөөх','Move up'));down.setAttribute('aria-label',tr('Доош зөөх','Move down'));remove.setAttribute('aria-label',tr('Жагсаалтаас хасах','Remove from set'));
-    row.append(title,node('span',String(FULL_SCORE),'muted'),up,down,remove);taskBox.append(row);
+    row.append(title,node('span',String(taskMax(t)),'muted'),up,down,remove);taskBox.append(row);
    }
    save.disabled=data.tasks.length<1||data.tasks.length>MAX_TASKS;
   }
   form.onsubmit=async e=>{
    e.preventDefault();if(!live(data.token)||editor!==data||save.disabled||!form.reportValidity())return;
-   const tasks=data.tasks.map(t=>({id:t.id,max_score:FULL_SCORE}));
+   const tasks=data.tasks.map(t=>({id:t.id,max_score:taskMax(t)}));
    if(!name.value.trim()){warnings.textContent=errorMessage({message:'GROUP_PRACTICE_SCORE'});return;}
    save.disabled=pick.disabled=true;warnings.textContent=tr('Хадгалж байна…','Saving…');
    try{
@@ -252,8 +253,8 @@ export function setupGroupPractice(root,ctx){
  function openScore(task,member){
   if(scoreDialog.open||!current||!group||group.actor!==ctx.user()?.id||member.id!==group.actor&&!group.scoreAdmin)return;
   const data={token:gen,id:current.set.id};scoreEditor=data;
-  const old=member.scores?.[task.id],max=FULL_SCORE;
-  const value=numberInput(old,MAX_SCORE),form=node('form'),status=node('p',undefined,'muted'),controls=node('div',undefined,'practice-toolbar');
+  const old=member.scores?.[task.id],max=taskMax(task);
+  const value=numberInput(old,max),form=node('form'),status=node('p',undefined,'muted'),controls=node('div',undefined,'practice-toolbar');
   status.setAttribute('role','status');value.required=true;
   const save=node('button',tr('Оноо хадгалах','Save score'),'primary');save.type='submit';
   async function record(points){
@@ -268,8 +269,8 @@ export function setupGroupPractice(root,ctx){
    }catch(e){if(live(data.token)&&scoreEditor===data)status.textContent=errorMessage(e);}
    finally{for(const b of controls.children)b.disabled=false;}
   }
-  form.onsubmit=e=>{e.preventDefault();const n=parseScore(value.value,MAX_SCORE);if(n===null){status.textContent=errorMessage({message:'GROUP_PRACTICE_SCORE'});return;}void record(n);};
-  controls.append(save,button(tr('Бодсон · '+scoreText(max),'Solved · '+scoreText(max)),()=>void record(Math.max(max,Number(old??0)))));
+  form.onsubmit=e=>{e.preventDefault();const n=parseScore(value.value,max);if(n===null){status.textContent=errorMessage({message:'GROUP_PRACTICE_SCORE'});return;}void record(n);};
+  controls.append(save,button(tr('Бодсон · '+scoreText(max),'Solved · '+scoreText(max)),()=>void record(max)));
   if(old!=null)controls.append(button(tr('Оноо арилгах','Clear score'),()=>void record(null)));
   form.append(label(tr('Оноо','Score')+' / '+scoreText(max),value),controls,status);
   scoreDialog.replaceChildren(dialogHead(scoreDialog,'practice-score-title',task.title||task.id),node('p',member.name||member.username||tr('Гишүүн','Member'),'muted'),form);
@@ -292,7 +293,7 @@ export function setupGroupPractice(root,ctx){
    else practiceProblemLink(title,t);
    const tip=node('span',name,'practice-task-tip');
    tip.setAttribute('aria-hidden','true'); // Title is already present in the accessible link name.
-   th.append(title,node('small',scoreText(FULL_SCORE),'muted'),tip);
+   th.append(title,node('small',scoreText(taskMax(t)),'muted'),tip);
   }
   head(tr('Нийт','Total'),'practice-total');thead.append(hr);
   for(const member of ranks){
@@ -302,12 +303,12 @@ export function setupGroupPractice(root,ctx){
    who.append(groupProfileLink(member.id,name,member.username));r.append(node('td',String(member.rank),'practice-rank'),who);
    for(const task of tasks){
     const points=member.scores?.[task.id],visible=points==null?'—':scoreText(points);
-    const state=points==null?'none':Number(points)===0?'zero':Number(points)>=FULL_SCORE?'full':'partial';
+    const state=points==null?'none':Number(points)===0?'zero':Number(points)>=taskMax(task)?'full':'partial';
     const cell=node('td',undefined,'practice-task');cell.dataset.scoreState=state;
     const canEdit=member.id===group.actor||group.scoreAdmin;
     if(canEdit){
      const editScore=button(visible,()=>openScore(task,member),'practice-cell-button');
-     editScore.setAttribute('aria-label',name+' · '+(task.title||task.id)+' · '+visible+' / '+scoreText(FULL_SCORE)+' · '+tr('Оноо засах','Edit score'));cell.append(editScore);
+     editScore.setAttribute('aria-label',name+' · '+(task.title||task.id)+' · '+visible+' / '+scoreText(taskMax(task))+' · '+tr('Оноо засах','Edit score'));cell.append(editScore);
     }else cell.textContent=visible;
     r.append(cell);
    }

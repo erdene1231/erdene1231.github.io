@@ -26,21 +26,16 @@ test('private catalog scores normalize status, retain notes and preserve old/new
  for(const n of ['','-1','2e1','12.251','NaN','Infinity'])assert.equal(parseProgressScore(n),null,n);
  const ids=new Set(['a']);assert.deepEqual(parseCurrentBackup({version:3,progress:{a:partial}},ids),{a:partial});
  assert.deepEqual(parseCurrentBackup({version:1,progress:{a:{status:'solved',notes:'Old',hints:1}}},ids),{a:{status:'solved',notes:'Old',score:100}});
- assert.equal(parseCurrentBackup({version:3,progress:{a:{...partial,score:120}}},ids).a.score,120);
+ assert.equal(parseCurrentBackup({version:3,progress:{a:{...partial,score:120}}},ids).a.score,100);
  const rows=progressRows('me',{one:partial,two:{status:'trying',notes:'unscored'},three:e},{one:{}});
  assert.deepEqual(rows.map(r=>[r.score,r.record_activity]),[[47.25,true],[null,false],[null,false]]);
 });
 
-test('scores above 100 retain raw points through edits, backup and sync',()=>{
- const base={status:'new',notes:'Keep',max_score:350};
- const full=updateProgress(base,{score:150});
- assert.deepEqual(full,{status:'solved',notes:'Keep',score:150});
- assert.equal(progressMaxScore(full),100);
- assert.equal(progressScore(full),150);
- assert.equal(parseProgressScore('150.25'),150.25);
- assert.equal(parseProgressScore('1000000000.01'),null);
- assert.deepEqual(updateProgress(full,{status:'solved'}),full);
- assert.deepEqual(updateProgress(full,{score:80}),{status:'trying',notes:'Keep',score:80});
- assert.deepEqual(parseCurrentBackup({version:3,progress:{a:{...base,score:150}}},new Set(['a'])),{a:full});
- assert.deepEqual(progressRows('me',{p:full}),[{user_id:'me',problem_id:'p',status:'solved',notes:'Keep',score:150,max_score:100,record_activity:false}]);
+test('nonexception problems cap legacy points at 100 and reject new over-max entries',()=>{
+ const base={status:'new',notes:'Keep'};
+ assert.throws(()=>updateProgress(base,{score:150}));
+ assert.equal(progressMaxScore('unknown'),100);
+ assert.equal(progressScore({...base,score:150}),100);
+ assert.equal(parseProgressScore('150.25',100),null);
+ assert.deepEqual(progressRows('me',{p:{...base,score:150}}),[{user_id:'me',problem_id:'p',status:'solved',notes:'Keep',score:100,max_score:100,record_activity:false}]);
 });
