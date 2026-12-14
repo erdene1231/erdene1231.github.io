@@ -13,7 +13,7 @@ export function route({preserveScroll=false}={}){
  }
  const hash=siteRouteHash(location.hash,location.pathname,location.search), tutorial=/^#tutorial(?:s|\/)/.test(hash);
  const community=['#community','#friends','#following'].includes(hash);
- const selected=/^#problem\//.test(hash)?'detail':/^#profile(?:\/|$)/.test(hash)?'profile':/^#plan(?:\/|$)/.test(hash)?'plan':hash==='#admin-users'?'admin-users':hash==='#admin'?'admin':hash==='#learning-admin'?'learning-admin':tutorial?'tutorials':community?'community':/^#groups(?:\/|$)/.test(hash)?'groups':hash==='#admin-section'?'admin-section':hash==='#admin-tutorials'?'admin-tutorials':hash==='#library'?'library':'home';
+ const selected=/^#problem\//.test(hash)?'detail':/^#profile(?:\/|$)/.test(hash)?'profile':/^#plan(?:\/|$)/.test(hash)?'plan':hash==='#admin-users'?'admin-users':hash==='#admin'?'admin':hash==='#learning-admin'?'learning-admin':tutorial?'tutorials':community?'community':/^#groups(?:\/|$)/.test(hash)?'groups':hash==='#admin-section'?'admin-section':hash==='#admin-tutorials'?'admin-tutorials':/^#olympiads(?:\/|$)/.test(hash)?'olympiads':hash==='#library'?'library':'home';
  document.querySelectorAll('main > section').forEach(el=>{const home=el.classList.contains('hero')||el.classList.contains('method');const stats=el.classList.contains('stats');el.hidden=home?selected!=='home':stats?!['home','library'].includes(selected):el.id!==selected||(['admin','admin-section','admin-tutorials','learning-admin','admin-users'].includes(el.id)&&!admin);});
  document.body.dataset.sitePage=selected;
  byId('route-message').hidden=!(['admin','admin-section','admin-tutorials','learning-admin','admin-users'].includes(selected)&&!admin);
