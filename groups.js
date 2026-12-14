@@ -1,10 +1,10 @@
 import {readGroupRoute,isGroupRouteUuid,groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=3';
-import {setupGroupPractice} from './group-practice.js?v=14';
+import {setupGroupPractice} from './group-practice.js?v=15';
 import {groupProfileLink} from './group-profile-link.js?v=1';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {translateUI,siteText,onSiteLanguage} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('groups')));
-import {todayProblemItems,todayTutorialItems,appendActivity,loadOwnerActivity,practiceReportRows} from './report-activity.js?v=175';
+import {todayProblemItems,todayTutorialItems,appendActivity,loadOwnerActivity,practiceReportRows} from './report-activity.js?v=200';
 import {createReportLatex, createReportPdf} from './group-document.js?v=53';
 import {rpc} from './accounts.js?v=52';
 import {createReportWorkbook, todayInMongolia, validDate, weekday, shiftDate, dateRange, filterWeekdays, selectReportRows} from './group-export.js?v=53';
@@ -325,7 +325,7 @@ export function setupGroups(ctx) {
         const items=allowPractice?rpc(ctx.client(),'study_practice_reports',args).catch(()=>[]):Promise.resolve([]);
         const partialItems=allowPractice?rpc(ctx.client(),'study_daily_partial_reports',args).catch(()=>[]):Promise.resolve([]);
         const [reports,solved,partial]=await Promise.all([notes,items,partialItems]);
-        const entries=[...(Array.isArray(solved)?solved:[]),...(Array.isArray(partial)?partial.filter(item=>typeof item.partial_score==='number'&&item.partial_score>=0&&item.partial_score<100):[])];
+        const entries=[...(Array.isArray(solved)?solved:[]),...(Array.isArray(partial)?partial.filter(item=>typeof item.partial_score==='number'&&item.partial_score>=0&&item.partial_score<(item.max_score??100)):[])];
         return practiceReportRows(reports,entries,ctx.problems(),location.origin);
     }
     async function loadDay() {

@@ -11,9 +11,9 @@ import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
 import {setupLearning} from './learning.js?v=172';
 import {setupTutorials,typeset} from './tutorials.js?v=180';
-import {setupGroups} from './groups.js?v=194';
+import {setupGroups} from './groups.js?v=200';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
-import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch,PROGRESS_SCORE_CAP} from './progress.js?v=188';
+import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch} from './progress.js?v=200';
 import {getSolvers} from './community.js?v=52';
 import {setupAdmin} from './admin.js?v=170';
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=167';
@@ -21,7 +21,7 @@ import {rpc} from './accounts.js?v=52';
 import {ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=52';
 import {setupSocial} from './social.js?v=172';
 import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=102';
-import {createCatalogFacet} from './catalog-facet.js?v=110';
+import {createCatalogFacet} from './catalog-facet.js?v=111';
 let sourceFacet,tagFacet;
 const $ = id => document.getElementById(id);
 const readRouteHash=()=>siteRouteHash(location.hash,location.pathname,location.search);
@@ -54,7 +54,7 @@ function readLocal() {
   state={};dirty={};activityPending={};let damaged=false;
   const read=name=>{try{const value=JSON.parse(localStorage.getItem(name)||'{}');return value&&typeof value==='object'?value:{};}catch{damaged=true;return{};}};
   const legacy=read('think-cp:v1:'+(user?.id||'guest')),current=read(key());
-  for(const saved of [legacy,current])for(const[id,value]of Object.entries(saved.progress||{})){if(!validProgressId(id))continue;try{state[id]=cleanProgress(value);}catch{damaged=true;}}
+  for(const saved of [legacy,current])for(const[id,value]of Object.entries(saved.progress||{})){if(!validProgressId(id))continue;try{state[id]=cleanProgress(value,id);}catch{damaged=true;}}
   for(const id of Array.isArray(legacy.dirty)?legacy.dirty:[])if(state[id]&&!Object.hasOwn(current.progress||{},id))dirty[id]=state[id];
   for(const id of Array.isArray(current.dirty)?current.dirty:[])if(state[id])dirty[id]=state[id];
   for(const id of Array.isArray(current.activityPending)?current.activityPending:[])if(validProgressId(id)&&dirty[id])activityPending[id]={};
@@ -65,14 +65,14 @@ function persist() {
   catch {notice('Browser хадгалалт боломжгүй байна. Хуудсаа хаахаас өмнө progress-оо татаж аваарай.');return false;}
 }
 function entry(id) {return state[id] || {...CURRENT_EMPTY};}
-function setEntry(id, patch) {if(loading)return; const before=entry(id).status;state[id]=updateProgress(entry(id),patch);if(learningUI)learningUI.progressChanged(id,before,state[id].status);else learningProgressStore?.recordTransition(id,before,state[id].status);if(before!==state[id].status){if(['trying','solved'].includes(state[id].status))activityPending[id]={};else delete activityPending[id];}if(Object.hasOwn(patch,'score')&&patch.score!==null)activityPending[id]={};dirty[id]=state[id];const saved=persist();render();if(user)void sync();else if(saved)notice('Progress энэ browser-т хадгалагдлаа.');}
+function setEntry(id, patch) {if(loading)return; const before=entry(id).status;state[id]=updateProgress(entry(id),patch,id);if(learningUI)learningUI.progressChanged(id,before,state[id].status);else learningProgressStore?.recordTransition(id,before,state[id].status);if(before!==state[id].status){if(['trying','solved'].includes(state[id].status))activityPending[id]={};else delete activityPending[id];}if(Object.hasOwn(patch,'score')&&patch.score!==null)activityPending[id]={};dirty[id]=state[id];const saved=persist();render();if(user)void sync();else if(saved)notice('Progress энэ browser-т хадгалагдлаа.');}
 async function reflectPracticeScore(id, memberId){
   if(!user||user.id!==memberId||!validProgressId(id))return;
   const turn=epoch,owner=user.id;
   try{
     const {data:remote,error}=await client.from('progress').select('status,score,max_score').eq('user_id',owner).eq('problem_id',id).maybeSingle();
     if(error||!remote||turn!==epoch||user?.id!==owner)return;
-    const previous=entry(id),next=cleanProgress({...previous,...remote});
+    const previous=entry(id),next=cleanProgress({...previous,...remote},id);
     state[id]=next;
     if(previous.status!==next.status){
       if(learningUI)learningUI.progressChanged(id,previous.status,next.status);
@@ -84,7 +84,7 @@ async function reflectPracticeScore(id, memberId){
 }
 function el(tag, cls, text) {const node=document.createElement(tag); if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
 function scoreButtonText(button,p) {
-  const progress=entry(p.id),score=progressScore(progress),shown=(score??'—')+'/'+progressMaxScore(progress);
+  const progress=entry(p.id),score=progressScore(progress,p.id),shown=(score??'—')+'/'+progressMaxScore(p.id);
   button.textContent=shown;button.dataset.scoreSet=String(score!==null);
   const label=siteText('Оноо засах','Edit score')+' · '+p.title+' · '+shown;
   button.title=label;button.setAttribute('aria-label',label);
@@ -94,13 +94,13 @@ function openScoreEditor(problem){
   scoreTarget={id:problem.id,epoch};
   $('progress-score-editor-title').textContent=siteText('Миний оноо','My score');
   $('progress-score-editor-problem').textContent=problem.title;
-  const progress=entry(problem.id),max=progressMaxScore(progress);
+  const progress=entry(problem.id),max=progressMaxScore(problem.id);
   $('progress-score-editor-label').textContent=siteText('Оноо','Score');
-  $('progress-score-editor-help').textContent=siteText(`Дээд оноо ${max} хэвээр. Үүнээс өндөр оноо оруулж болно.`,`The maximum stays at ${max}. You can enter a higher score.`);
+  $('progress-score-editor-help').textContent=siteText(`Дээд оноо: ${max}.`,`Maximum score: ${max}.`);
   $('progress-score-editor-clear').textContent=siteText('Оноог арилгах','Clear score');
   $('progress-score-editor-save').textContent=siteText('Хадгалах','Save');
   $('progress-score-editor-close').setAttribute('aria-label',siteText('Хаах','Close'));
-  const field=$('progress-score-input'),score=progressScore(progress);field.max=String(PROGRESS_SCORE_CAP);
+  const field=$('progress-score-input'),score=progressScore(progress,problem.id);field.max=String(max);
   $('progress-score-editor-clear').hidden=score===null;field.value=score??'';field.setCustomValidity('');
   $('progress-score-dialog').showModal();field.select();
 }
@@ -112,7 +112,7 @@ function saveScore(score){
   (control||$('status-filter')).focus({preventScroll:true});
 }
 function renderDetailScore(id,value){
-  const field=$('problem-score'),max=progressMaxScore(value),score=progressScore(value);
+  const field=$('problem-score'),max=progressMaxScore(id),score=progressScore(value,id);
   const snapshot=JSON.stringify([epoch,id,score,max]);
   // Refresh only on a different problem, account or saved score, not on an
   // unrelated panel render while the learner is entering a value.
@@ -120,7 +120,7 @@ function renderDetailScore(id,value){
     detailScoreSnapshot=snapshot;field.value=score??'';field.setCustomValidity('');
     $('problem-score-feedback').textContent='';
   }
-  field.disabled=loading;field.max=String(PROGRESS_SCORE_CAP);
+  field.disabled=loading;field.max=String(max);
   $('problem-score-limit').textContent='/ '+max;
   $('problem-score-save').disabled=loading;$('problem-score-clear').disabled=loading;
   $('problem-score-clear').hidden=score===null;
@@ -282,7 +282,7 @@ async function switchUser(next) {
           .eq('user_id',uid).order('problem_id').range(start,start+pageSize-1);
         if(error)throw error;if(turn!==epoch)return;
         if(!Array.isArray(rows))throw Error(siteText('Онооны өгөгдөл дутуу ирлээ.','The progress response was incomplete.'));
-        for(const row of rows)if(validProgressId(row.problem_id))remote[row.problem_id]=cleanProgress(row);
+        for(const row of rows)if(validProgressId(row.problem_id))remote[row.problem_id]=cleanProgress(row,row.problem_id);
         if(rows.length<pageSize)break;
       }
       state={...remote,...dirty};persist();
@@ -478,14 +478,14 @@ async function init() {
   $('problem-score-clear').onclick=()=>saveDetailScore(null);
   $('problem-score-form').onsubmit=event=>{
     event.preventDefault();if(loading||!problemPageActive())return;
-    const field=$('problem-score'),max=PROGRESS_SCORE_CAP,score=parseProgressScore(field.value,max);
+    const field=$('problem-score'),max=progressMaxScore(selectedProblem.id),score=parseProgressScore(field.value,max);
     if(score===null){field.setCustomValidity(siteText(`0–${max} хооронд, дээд тал нь 2 орны бутархай оруулна уу.`,`Enter 0–${max} with at most two decimal places.`));field.reportValidity();return;}
     saveDetailScore(score);
   };
   $('progress-score-editor-clear').onclick=()=>saveScore(null);
   $('progress-score-input').oninput=event=>event.target.setCustomValidity('');
   $('progress-score-editor').onsubmit=event=>{
-    event.preventDefault();const field=$('progress-score-input'),max=PROGRESS_SCORE_CAP,score=parseProgressScore(field.value,max);
+    event.preventDefault();const field=$('progress-score-input'),max=progressMaxScore(scoreTarget?.id),score=parseProgressScore(field.value,max);
     if(score===null){field.setCustomValidity(siteText(`0–${max} хооронд, дээд тал нь 2 орны бутархай оруулна уу.`,`Enter 0–${max} with at most two decimal places.`));field.reportValidity();return;}
     saveScore(score);
   };

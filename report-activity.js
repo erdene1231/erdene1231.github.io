@@ -1,6 +1,7 @@
 import {problemSharePath} from './problem-links.js?v=2';
 import {dateKey} from './learning-model.js?v=146';
 import {validActivityDay} from './profile-progress.js?v=120';
+import {problemMaxScore} from './problem-score-limits.js?v=1';
 const datedToday=(stamp,today)=>typeof stamp==='string'&&Number.isFinite(Date.parse(stamp))&&dateKey(stamp)===today;
 export function todayProblemItems(rows,problems,today,base){
  const catalog=new Map(problems.map(p=>[String(p.id),p])),seen=new Set(),items=[];
@@ -42,9 +43,9 @@ export function practiceReportRows(rows,items,problems,origin){
  for(const item of items){
   const key=item.user_id+':'+item.day,p=catalog.get(item.problem_id),url=new URL(problemSharePath(item.problem_id),origin).href;
   const title=item.title||p?.title||item.problem_id;
-  const partial=item.partial_score;
-  const hasPartial=typeof partial==='number'&&Number.isFinite(partial)&&partial>=0&&partial<100;
-  const line={id:item.problem_id,title,url,aliases:p?.url?[p.url]:[],line:title+' — '+url,partial:hasPartial?partial:null};
+  const partial=item.partial_score,max=item.max_score??problemMaxScore(item.problem_id);
+  const hasPartial=typeof partial==='number'&&Number.isFinite(partial)&&partial>=0&&partial<max;
+  const line={id:item.problem_id,title,url,aliases:p?.url?[p.url]:[],line:title+' — '+url,partial:hasPartial?partial:null,max};
   if(!byMemberDay.has(key))byMemberDay.set(key,[]);
   byMemberDay.get(key).push(line);
  }
@@ -54,7 +55,7 @@ export function practiceReportRows(rows,items,problems,origin){
   const solvedIds=new Set(full.map(item=>item.id));
   const partials=new Map(list.filter(item=>item.partial!==null&&!solvedIds.has(item.id)).map(item=>[item.id,item]));
   const manual=row.solved_problems||'',add=appendActivity(manual,full,Infinity);
-  const partialLines=[...partials.values()].map(item=>item.title+' — '+item.partial+'/100 · '+item.url);
+  const partialLines=[...partials.values()].map(item=>item.title+' — '+item.partial+'/'+item.max+' · '+item.url);
   return {...row,practice_solved_count:add.added,display_solved_problems:add.value,
    practice_partial_count:partialLines.length,display_partial_problems:partialLines.join('\n')};
  });

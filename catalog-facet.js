@@ -1,3 +1,4 @@
+import {onSiteLanguage,siteText} from './site-i18n.js?v=165';
 // The catalog and shared problem-selection dialog use the same floating multi-picker.
 const fieldText={
   source:{label:'Эх сурвалж',all:'Бүх эх сурвалж',help:'Сонгосон эх сурвалжийн аль нэгээс авсан бодлогыг харуулна.'},
@@ -10,6 +11,14 @@ function element(tag,cls,text){
   return node;
 }
 let facetId=0,closeActive=null;
+function labelChip(chip){
+  const {facetKind:kind,facetValue:value}=chip.dataset, {label}=fieldText[kind];
+  chip.setAttribute('aria-label',siteText(label+': '+value+' сонголтыг арилгах','Remove '+(kind==='tag'?'tag':'source')+': '+value));
+}
+// A single listener covers the permanent catalog and any attached picker.
+if(typeof window!=='undefined')onSiteLanguage(()=>{
+  for(const chip of document.querySelectorAll('.facet-chip[data-facet-kind]'))labelChip(chip);
+});
 function attachPopup(trigger,panel) {
   panel.id='catalog-facet-popup-'+(++facetId);
   panel.setAttribute('role','group');
@@ -107,7 +116,7 @@ export function createCatalogFacet(container,kind,onChange){
     chips.replaceChildren();
     for(const value of names){
       const chip=element('button','facet-chip',value+' ×');chip.type='button';
-      chip.setAttribute('aria-label',label+': '+value+' сонголтыг арилгах');
+      chip.dataset.facetKind=kind;chip.dataset.facetValue=value;labelChip(chip);
       chip.onclick=()=>{
         const position=values().indexOf(value);selected.delete(value);renderOptions();updateSummary();onChange();
         (chips.children[position]||chips.lastElementChild||summary).focus();
