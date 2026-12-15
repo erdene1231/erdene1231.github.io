@@ -1,3 +1,4 @@
+import {siteText} from './site-i18n.js?v=165';
 import {optionOnly,studioAria} from './graph-studio-keys.js?v=2';
 import {drawableRefs,graphLayerPlan,isLayerEditable,layerFolderName} from './graph-layer-order.js?v=165';
 import {connectorVisible} from './graph-connectors.js?v=164';
@@ -87,6 +88,8 @@ const layerIcons={
   lock:'M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Zm6 4v2',
   unlock:'M7 11V8a5 5 0 0 1 9.6-2M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Zm6 4v2',
   delete:'M4 6h16M9 6V3h6v3m3 0-1 14H7L6 6m4 4v6m4-6v6',
+  stackTitle:'M3 8l9-5 9 5-9 5-9-5Zm0 4 9 5 9-5M3 16l9 5 9-5',
+  grip:'M5 7h14M5 12h14M5 17h14',
   up:'M12 19V5M6.5 10.5 12 5l5.5 5.5',
   down:'M12 5v14m-5.5-5.5L12 19l5.5-5.5',
   open:'m6 9 6 6 6-6',
@@ -107,7 +110,7 @@ function layerGlyph(btn,key,caption,tooltip=caption){
   }
 }
 
-export function createLayers(parent,{graph,layerTitles,visibleGroup,groupTitle,selected,active,pick,renameRow,moveRow,selectAll,editLayer,groupAction,activeFolder,openFolders,chosenLayers,discloseFolder,editFolder}){
+export function createLayers(parent,{graph,layerTitles,visibleGroup,groupTitle,selected,active,pick,renameRow,moveRow,selectAll,editLayer,groupAction,activeFolder,openFolders,chosenLayers,discloseFolder,editFolder,compactRows=false}){
   const make=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text!==undefined)e.textContent=text;return e;};
   const details=make('details','gs-layers'),summary=make('summary','','Давхарга'),body=make('div','gs-layer-list');
   const tools=make('div','gs-layer-tools'),settings=make('div','gs-layer-settings'),name=make('input','gs-layer-name');
@@ -116,6 +119,11 @@ export function createLayers(parent,{graph,layerTitles,visibleGroup,groupTitle,s
     const glyph=key==='group-layers'?'group':key==='ungroup-layers'?'ungroup':key;
     layerGlyph(b,glyph,caption,key==='all'?'Давхаргын бүх объектыг сонгох (Ctrl+A / ⌥A)':caption);
     parent.append(b);return b;
+  }
+  if(compactRows){
+    const icon=make('span','gs-layer-title-icon');
+    layerGlyph(icon,'stackTitle','');icon.removeAttribute('aria-label');icon.removeAttribute('title');icon.setAttribute('aria-hidden','true');
+    summary.prepend(icon);
   }
   action(tools,'Шинэ давхарга','new',()=>{editLayer('new');name.focus({preventScroll:true});name.select();});
   const all=action(tools,'Давхаргын бүх объектыг сонгох','all',selectAll);
@@ -188,7 +196,7 @@ export function createLayers(parent,{graph,layerTitles,visibleGroup,groupTitle,s
     if(e.button!==0||!e.isPrimary||gesture||e.pointerType==='touch')return;
     ignoreClick=false;
     const row=e.target.closest('[data-stack-type]');
-    if(row&&e.target.closest('.gs-layer-select'))gesture={id:e.pointerId,o:rowRef(row),row,x:e.clientX,y:e.clientY,moved:false};
+    if(row&&e.target.closest('.gs-layer-select,[data-layer-drag-grip]'))gesture={id:e.pointerId,o:rowRef(row),row,x:e.clientX,y:e.clientY,moved:false};
   };
   body.onpointermove=e=>{
     if(gesture?.id!==e.pointerId)return;
@@ -319,6 +327,26 @@ export function createLayers(parent,{graph,layerTitles,visibleGroup,groupTitle,s
         input.onblur=()=>endRename(true,input);
         row.append(input);
       }else row.append(select);
+      if(compactRows&&!same(renaming?.o,obj)){
+        if(rank!==undefined&&obj.type!=='folder'){
+          const state=obj.type==='layer'?g.layers[obj.i]:{},ref=[obj.type,obj.i];
+          const act=key=>{editLayer(key,undefined,ref);focus(obj);};
+          const visibility=action(row,state.hidden?'Харуулах':'Нуух',state.hidden?'show':'hide',()=>act('hide'));
+          visibility.dataset.rowAction='visibility';visibility.setAttribute('aria-pressed',String(!!state.hidden));
+          const locking=action(row,state.locked?'Тайлах':'Түгжих',state.locked?'unlock':'lock',()=>act('lock'));
+          locking.dataset.rowAction='lock';locking.setAttribute('aria-pressed',String(!!state.locked));
+          const del=action(row,'Давхарга устгах','delete',()=>{
+            const text=siteText('«'+title+'» давхаргыг устгах уу? Буцаах боломжтой.','Delete “'+title+'”? You can undo it.');
+            if(window.confirm(text))act('delete');
+          });
+          del.dataset.rowAction='delete';del.disabled=!!(state.hidden||state.locked);
+        }
+        if(rank!==undefined){
+          const grip=make('span','gs-layer-drag-grip');layerGlyph(grip,'grip','');
+          grip.removeAttribute('aria-label');grip.setAttribute('aria-hidden','true');
+          grip.title=siteText('Чирж эрэмбэлэх','Drag to reorder');grip.dataset.layerDragGrip='';row.append(grip);
+        }
+      }
       frag.append(row);
     }
     if(!groups.length)frag.append(boundary('below'));

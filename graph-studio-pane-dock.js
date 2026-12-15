@@ -10,7 +10,7 @@ const captions={
 };
 
 export function installLayerDock(grid,dock,layers,handle){
- let preferred='top',wide=false,drag=null,ignoreClick=false;
+ let preferred=grid.closest('.gs-page')?'right':'top',wide=false,drag=null,ignoreClick=false;
  try{const saved=localStorage.getItem(storageKey);if(modes.includes(saved))preferred=saved;}catch{}
  const targets=document.createElement('div');targets.className='gs-dock-targets';targets.hidden=true;
  targets.setAttribute('aria-hidden','true');targets.dataset.siteNoTranslate='';

@@ -1,0 +1,49 @@
+"""Check reference layout and that layer shortcuts don't replace existing controls."""
+import os
+import threading
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from playwright.sync_api import expect, sync_playwright
+
+root = Path(__file__).resolve().parents[2]
+server = ThreadingHTTPServer(('127.0.0.1', 0), partial(SimpleHTTPRequestHandler, directory=str(root)))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+base = f'http://127.0.0.1:{server.server_port}/graph-studio.html'
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH', '/usr/bin/chromium'), args=['--no-sandbox'])
+    page = b.new_page(viewport={'width': 1435, 'height': 704})
+    page.route('https://**/*', lambda r: r.abort())
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto(base)
+    expect(page.locator('.gs-inspector')).to_have_attribute('data-layer-dock', 'right')
+    assert page.locator('.gs-properties-window').bounding_box()['x'] < page.locator('.gs-layers-window').bounding_box()['x']
+    assert page.locator('.gs-drawing').bounding_box()['width'] >= 0.63 * 1435
+    tools = page.locator('.gs-layer-tools')
+    for action in ['new','all','group','clear']:
+        expect(tools.locator(f'[data-layer-action="{action}"]')).to_be_visible()
+    row = page.locator('.gs-layer-row').first
+    row.locator('.gs-layer-select').click()
+    for action in ['hide','lock','delete']:
+        expect(page.locator(f'.gs-layer-settings [data-layer-action="{action}"]')).to_be_visible()
+    row.locator('[data-row-action="lock"]').click()
+    expect(row.locator('[data-row-action="lock"]')).to_have_attribute('aria-pressed','true')
+    expect(row.locator('[data-row-action="delete"]')).to_be_disabled()
+    row.locator('[data-row-action="lock"]').click()
+    row.locator('[data-row-action="visibility"]').click()
+    expect(row.locator('[data-row-action="visibility"]')).to_have_attribute('aria-pressed','true')
+    expect(page.locator('.gs-canvas [data-node]')).to_have_count(0)
+    row.locator('[data-row-action="visibility"]').click()
+    expect(page.locator('.gs-canvas [data-node]').first).to_be_visible()
+    assert not errors, errors
+    if os.environ.get('SCREENSHOT_PATH'):
+        page.mouse.click(360, 23)
+        page.screenshot(path=os.environ['SCREENSHOT_PATH'])
+    page.evaluate("localStorage.setItem('erdene.graph-studio.layer-dock','left')")
+    page.reload()
+    expect(page.locator('.gs-inspector')).to_have_attribute('data-layer-dock', 'left')
+    page.set_viewport_size({'width': 390, 'height': 844})
+    expect(page.locator('.gs-inspector')).to_have_attribute('data-layer-dock', 'top')
+    assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
+    print('Right-hand default, existing tools, inline visibility/lock, saved dock, and mobile layout passed')
