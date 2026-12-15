@@ -21,7 +21,7 @@ def main():
             page=browser.new_page(viewport={'width':1360,'height':960},accept_downloads=True)
             page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
             errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-            page.goto(base+'/graph-studio.html')
+            page.goto(base+'/graph-studio.html?studio=graph')
             page.locator('#gs-file').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':json.dumps(DOC).encode()})
             work=page.locator('.gs-workspace');canvas=work.locator('.gs-canvas');expect(canvas.locator('[data-node]')).to_have_count(3)
             def read():return page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v2'))")

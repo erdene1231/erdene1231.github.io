@@ -29,7 +29,7 @@ def download(page):
     return json.loads(Path(e.value.path()).read_text())
 
 def edit(page,base,board):
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     page.locator('#gs-file').set_input_files(dict(name='node.json',mimeType='application/json',buffer=json.dumps(doc(board)).encode()))
     root=page.locator('.gs-workspace');canvas=root.locator('.gs-canvas');body=canvas.locator('[data-node="1"]')
     computed=lambda loc:loc.evaluate('n=>parseFloat(getComputedStyle(n).fontSize)')

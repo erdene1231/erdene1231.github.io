@@ -70,7 +70,7 @@ def add(scene,page,modal,action):
 
 def scenario(page,base,mobile):
     page.add_init_script(f"if(!location.search)localStorage.setItem({json.dumps(KEY)},{json.dumps(json.dumps(ORIGINAL))});")
-    page.goto(base+'/graph-studio.html')
+    page.goto(base+'/graph-studio.html?studio=graph')
     scene=page.locator('#gs-app .gs-workspace')
     dialog=modal_header(page)
     expect(dialog.locator('input[value=new]')).to_be_checked()

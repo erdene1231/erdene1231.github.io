@@ -36,7 +36,7 @@ def run(browser, base, board):
     page.on('pageerror',lambda err:errors.append(str(err)))
     page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base+'/') else route.abort())
     fixture={**DOC,**({'artboard':{'width':640,'height':480,'heightUnits':160}} if board else {})}
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     page.locator('#gs-file').set_input_files(dict(name='edge.json',mimeType='application/json',buffer=json.dumps(fixture).encode()))
     work=page.locator('.gs-workspace')
     canvas=work.locator('.gs-canvas')
@@ -243,7 +243,7 @@ def run(browser, base, board):
 def touch_run(browser,base,board=False):
     page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
     page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     fixture={**DOC,**({'artboard':{'width':400,'height':400,'heightUnits':100}} if board else {})}
     page.locator('#gs-file').set_input_files(dict(name='edge.json',mimeType='application/json',buffer=json.dumps(fixture).encode()))
     work=page.locator('.gs-workspace');canvas=work.locator('.gs-canvas')

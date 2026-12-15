@@ -14,7 +14,7 @@ with sync_playwright() as p:
   errors=[]
   page.route("https://cdn.jsdelivr.net/**",lambda route:route.abort())
   page.on('pageerror',lambda error:errors.append(str(error)))
-  page.goto(f'http://127.0.0.1:{server.server_port}/graph-studio.html',wait_until='domcontentloaded')
+  page.goto(f'http://127.0.0.1:{server.server_port}/graph-studio.html?studio=graph',wait_until='domcontentloaded')
   page.locator('.gs-document:not([hidden]) svg.gs-canvas').wait_for(timeout=5000)
   page.locator('#gs-tab-new').click()
   page.locator('#gs-new-height').fill('35')
@@ -46,7 +46,7 @@ with sync_playwright() as p:
  sdk=(root/'tests/browser/graph-library.py').read_text().split('sdk = """',1)[1].split('"""',1)[0]
  page.route("**/config.js?*",lambda r:r.fulfill(body="window.THINK_CP_CONFIG={supabaseUrl:'https://mock.invalid',supabaseKey:'fixture'};",content_type='text/javascript'))
  page.route("https://cdn.jsdelivr.net/npm/@supabase/**",lambda r:r.fulfill(body=sdk,content_type='text/javascript'))
- page.goto(f'http://127.0.0.1:{server.server_port}/graph-studio.html')
+ page.goto(f'http://127.0.0.1:{server.server_port}/graph-studio.html?studio=graph')
  page.locator('#gs-tab-new').click()
  page.locator('#gs-template-apply').click()
  def file_action(id):

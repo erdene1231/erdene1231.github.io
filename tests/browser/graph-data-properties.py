@@ -19,7 +19,7 @@ def exercise(browser, base, width):
     page = context.new_page()
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.goto(base+'/graph-studio.html')
+    page.goto(base+'/graph-studio.html?studio=graph')
     page.locator('#site-language').select_option('en')
     work = page.locator('.gs-workspace')
     button = lambda name: work.get_by_role('button', name=name, exact=True)

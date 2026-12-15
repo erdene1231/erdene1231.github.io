@@ -106,7 +106,7 @@ try:
                     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(item['id'],lang,width)
             # The published native figure is a regular, editable Studio document.
             graph = DOCS['cses-2415']['statement']['sections'][0]['blocks'][1]
-            page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+            page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
             page.locator('#gs-file').set_input_files({
                 'name':'functional-graph.json','mimeType':'application/json','buffer':json.dumps(graph).encode(),
             })

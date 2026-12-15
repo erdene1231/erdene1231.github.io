@@ -45,7 +45,7 @@ DOC={
 
 def exercise(page,base):
     page.add_init_script("localStorage.setItem('erdene.graph-studio.v2',"+json.dumps(json.dumps(DOC))+");")
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     page.locator('.gs-document:visible g[data-node="1"]').click()
     saved=lambda:page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v2'))")
     edges=page.locator('.gs-document:visible [data-topology-list=edges]')
@@ -80,7 +80,7 @@ def additional_regressions(page,base):
     doc['nodes'].append({'id':'4','label':'4','x':86,'y':84,'size':20})
     doc['layers'].append({'name':'Second','members':[['node','4']]})
     page.add_init_script("localStorage.setItem('erdene.graph-studio.v2',"+json.dumps(json.dumps(doc))+");")
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     work=page.locator('.gs-document:visible')
     work.locator('g[data-node="1"]').click()
     saved=lambda:page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v2'))")
@@ -163,7 +163,7 @@ def mobile_layer_drag(page,base):
     doc['nodes'].append({'id':'4','label':'4','x':86,'y':84,'size':20})
     doc['layers'].append({'name':'Second','members':[['node','4']]})
     page.add_init_script("localStorage.setItem('erdene.graph-studio.v2',"+json.dumps(json.dumps(doc))+");")
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     work=page.locator('.gs-document:visible')
     layers=work.locator('.gs-layers')
     if not layers.is_visible():
@@ -204,7 +204,7 @@ def tab_and_layer_labels(page,base):
     doc['nodes'].append({'id':'4','label':'1','x':86,'y':84,'size':20})
     doc['layers'].append({'name':'Second','members':[['node','4']]})
     page.add_init_script("localStorage.setItem('erdene.graph-studio.v2',"+json.dumps(json.dumps(doc))+");")
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     work=page.locator('.gs-document:visible')
     selector=work.locator('.gs-properties-window select').first
     expect(selector.locator('option[value=n0]')).to_have_text('Орой · 1 · Graph')
@@ -247,7 +247,7 @@ def tab_and_layer_labels(page,base):
 
 
 def viewbar_icons(page,base):
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     host=page.locator('.gs-document:visible')
     def control(name):
         return host.locator(f'[data-view-icon="{name}"]')

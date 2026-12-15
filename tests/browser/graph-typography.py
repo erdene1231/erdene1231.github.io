@@ -18,7 +18,7 @@ def run(browser,base,width):
  p=browser.new_page(viewport={'width':width,'height':880})
  p.context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
  p.add_init_script(f"localStorage.setItem({json.dumps(KEY)},{json.dumps(json.dumps(DOC))});")
- p.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+ p.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
  w=p.locator('.gs-workspace');inspector(w)
  typ=w.locator('.gs-typography')
  draft=lambda:p.evaluate('(key)=>JSON.parse(localStorage.getItem(key))',KEY)

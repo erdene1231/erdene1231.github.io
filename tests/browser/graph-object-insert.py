@@ -37,7 +37,7 @@ def main():
                 return r.abort()
             page.route('**/*',route)
             failures=[];page.on('pageerror',lambda e:failures.append(str(e)))
-            page.goto(base+'/graph-studio.html')
+            page.goto(base+'/graph-studio.html?studio=graph')
             stage=page.locator('.gs-canvas')
             expect(stage.locator('[data-node]')).to_have_count(5)
             def dialog():

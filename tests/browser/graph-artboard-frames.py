@@ -94,7 +94,7 @@ def export(page):
 
 
 def studio(page,base,graph):
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     page.locator('#gs-file').set_input_files({
         'name':'frame-test.json','mimeType':'application/json','buffer':json.dumps(graph).encode()
     })

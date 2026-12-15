@@ -36,7 +36,7 @@ def upload_json(page, fixture):
 
 
 def vertex_numbering(page, base):
-    page.goto(base + '/graph-studio.html')
+    page.goto(base + '/graph-studio.html?studio=graph')
     fixture = {
         'type':'diagram','kind':'graph','directed':True,'caption':'Sparse numbering',
         'nodes': [{'id':'10','label':'10','x':24,'y':26},
@@ -111,7 +111,7 @@ def vertex_numbering(page, base):
             'edge-only deletion no renumber; one-step undo/redo and reload round-trip']
 
 def contest_numbering(page,base):
-    page.goto(base+'/graph-studio.html')
+    page.goto(base+'/graph-studio.html?studio=graph')
     dialog=page.locator('#gs-edge-list-dialog')
     child=None
     for base_id in [0,1]:

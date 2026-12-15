@@ -81,7 +81,7 @@ def context_for(browser, base, width, lang):
 
 def open_version(ctx, base, version, workspace=None):
     page = ctx.new_page()
-    page.goto(f'{base}/{version}/graph-studio.html'+(f'?workspace={workspace}' if workspace else ''),
+    page.goto(f'{base}/{version}/graph-studio.html'+(f'?workspace={workspace}' if workspace else '?studio=graph'),
               wait_until='domcontentloaded')
     page.locator('.gs-canvas').wait_for(state='visible')
     return page

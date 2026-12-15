@@ -25,7 +25,7 @@ def run(browser,base,width,language,theme):
     page.add_init_script(f"localStorage.setItem('erdene-club:theme','{theme}');"
                          f"localStorage.setItem('erdene:site-language','{language}');")
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     work=page.locator('.gs-workspace');stage=work.locator('.gs-canvas')
     strip=work.locator('.gs-contextual-options')
     expect(strip).to_have_accessible_name('Active tool options' if language=='en' else 'Идэвхтэй хэрэгслийн тохиргоо')

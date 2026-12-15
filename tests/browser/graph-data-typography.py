@@ -17,7 +17,7 @@ def run(browser,base,width):
     errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
     p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
     p.add_init_script(f'if(!localStorage.getItem({json.dumps(KEY)}))localStorage.setItem({json.dumps(KEY)},{json.dumps(json.dumps(doc))});')
-    p.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    p.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     w=p.locator('.gs-workspace');inspector(w)
     picker=w.locator('select[aria-label="Засах элемент"]')
     typ=w.locator('.gs-typography')

@@ -46,7 +46,7 @@ def export(page):
     return json.loads(Path(event.value.path()).read_text())
 
 def new_sample(page,base,width,lang):
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     work=page.locator('#gs-app .gs-workspace');canvas=work.locator('.gs-canvas')
     expect(canvas).to_have_attribute('data-canvas-height','100')
     bbox=canvas.bounding_box();frame=canvas.locator('.gs-coordinate-box').bounding_box()
@@ -69,7 +69,7 @@ def new_sample(page,base,width,lang):
 def editor(page,base,lang):
     p=page
     p.add_init_script(f"localStorage.setItem({json.dumps(KEY)},JSON.stringify({json.dumps(scene(100))}));")
-    p.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    p.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     work=p.locator('#gs-app .gs-workspace');canvas=work.locator('.gs-canvas')
     pick=work.locator('.gs-inspector select').first
     ht=work.locator('[data-canvas-height-input]');frame=canvas.locator('.gs-coordinate-box')

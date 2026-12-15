@@ -16,7 +16,7 @@ with sync_playwright() as p:
   errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.route('https://**/*',lambda r:r.abort())
   page.add_init_script("""localStorage.setItem('erdene.graph-studio.v1','{"type":"diagram","kind":"graph","nodes":[{"id":"n","label":"1","x":50,"y":50}],"edges":[]}'); localStorage.setItem('erdene.graph-studio.v2','{"type":"diagram","kind":"graph","artboard":{"width":320,"height":320,"heightUnits":100},"nodes":[{"id":"n","label":"A","x":50,"y":50},{"id":"p","label":"B","x":75,"y":75}],"edges":[["n","p"]]}');""")
-  page.goto(f'http://127.0.0.1:{s.server_port}/graph-studio.html')
+  page.goto(f'http://127.0.0.1:{s.server_port}/graph-studio.html?studio=graph')
   a=page.locator('.gs-canvas-selection [data-context-select-all]')
   c=page.locator('.gs-canvas-selection [data-context-clear]')
   expect(a).to_be_visible()

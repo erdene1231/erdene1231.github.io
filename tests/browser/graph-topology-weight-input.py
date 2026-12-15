@@ -23,7 +23,7 @@ def run(browser,url):
     p.set_default_timeout(6000)
     p.context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url+'/') else r.abort())
     errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
-    p.goto(url+'/graph-studio.html',wait_until='domcontentloaded')
+    p.goto(url+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     canvas=p.locator('.gs-canvas')
     saved=lambda:p.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v2'))")
     def open_doc(doc):

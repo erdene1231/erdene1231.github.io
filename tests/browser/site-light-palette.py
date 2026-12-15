@@ -56,7 +56,7 @@ with sync_playwright() as p:
         equals(page,'.tutorial-code .hljs-keyword','rgb(105, 54, 149)','color')
         page.locator('body > .tutorial-content').evaluate('(el)=>el.remove()')
         screenshot(page,'library',width)
-        page.goto(base+'/graph-studio.html')
+        page.goto(base+'/graph-studio.html?studio=graph')
         expect(page.locator('.gs-document:not([hidden]) .gs-canvas')).to_be_visible()
         equals(page,'.gs-product-header',surface)
         equals(page,'.gs-product-home',blue)

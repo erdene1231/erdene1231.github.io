@@ -51,7 +51,7 @@ def export(page):
 
 
 def tests(page,base):
-    page.goto(base+'/graph-studio.html')
+    page.goto(base+'/graph-studio.html?studio=graph')
     chooser=page.locator('#gs-template-dialog')
     select=page.locator('#gs-template-choice')
     preview=page.locator('#gs-template-preview')

@@ -34,7 +34,7 @@ def main():
             page = browser.new_page(viewport={'width': 1390, 'height': 930})
             page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
             page.add_init_script(f'if (!localStorage.getItem({json.dumps(KEY)})) localStorage.setItem({json.dumps(KEY)}, {json.dumps(json.dumps(DOC))})')
-            page.goto(base + '/graph-studio.html')
+            page.goto(base + '/graph-studio.html?studio=graph')
             board = page.locator('.gs-canvas')
             number = page.locator('[data-force-edge-length]')
             def state():

@@ -71,7 +71,7 @@ def upload_json(page, graph):
 
 
 def studio(page, base):
-    page.goto(base + '/graph-studio.html')
+    page.goto(base + '/graph-studio.html?studio=graph')
     work = page.locator('.gs-workspace')
     canvas = work.locator('.gs-canvas')
     shapes = canvas.locator('g.graph-shape[data-shape]')

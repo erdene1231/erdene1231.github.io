@@ -91,7 +91,7 @@ def edit_number(scope,label,value):
 
 
 def audit_studio(page,base):
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     expected=native_graph('update')
     page.locator('#gs-file').set_input_files({'name':'book-figure.json','mimeType':'application/json','buffer':json.dumps(expected).encode()})
     scope=page.locator('.gs-workspace')

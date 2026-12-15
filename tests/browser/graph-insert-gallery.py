@@ -32,7 +32,7 @@ def save_json(page):
     return json.loads(Path(event.value.path()).read_text())
 
 def studio(page,base):
-    page.goto(base+'/graph-studio.html')
+    page.goto(base+'/graph-studio.html?studio=graph')
     workspace=page.locator('.gs-workspace')
     canvas=workspace.locator('.gs-canvas')
     expect(canvas.locator('[data-node]')).to_have_count(5)
