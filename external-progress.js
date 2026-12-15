@@ -1,8 +1,10 @@
 import {fetchAccepted,judges,judgeOverlay,matchJudgeSolves,validJudgeHandle} from './external-judges.js?v=1';
 
+const preferenceRpc='external_judge_leaderboard_preferences';
 const table='external_judge_progress';
-export function setupExternalProgress({root,client,user,problems,catalogReady,siteText:t,changed}){
+export function setupExternalProgress({root,client,user,problems,catalogReady,siteText:t,changed,leaderboardChanged=()=>{}}){
  let owner=null,generation=0,rows={},overlay=new Map(),lastCatalog=null,ready=false,loadFailed=false;
+ let preferences=new Map(),preferencesReady=false,savingPreference=false;
  const active=new Map(), pending=new Map(), forms={};
  const el=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
  const title=el('h3'),note=el('p'),availability=el('p'),retry=el('button');
@@ -26,23 +28,54 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    for(const [provider,f] of Object.entries(forms)){
      const busy=active.has(provider);
      f.form.hidden=!owner;
-     f.input.disabled=f.go.disabled=!ready||busy||!catalogReady();
-     f.clear.disabled=!ready||busy;f.clear.hidden=false;
+     f.input.disabled=f.go.disabled=!ready||busy||savingPreference||!catalogReady();
+     f.clear.disabled=!ready||busy||savingPreference;f.clear.hidden=false;
      f.go.textContent=busy?t('Уншиж байна…','Fetching…'):rows[provider]?t('Шинэчлэх','Sync'):t('Холбох','Link');
      f.clear.textContent=t('Салгах','Disconnect');
      const challenge=pending.get(provider);
      f.challenge.hidden=!challenge;
      f.open.textContent=t('Шалгах бодлого нээх','Open verification problem');
-     f.check.textContent=t('Шалгах','Check');f.check.disabled=busy||!ready;
+     f.check.textContent=t('Шалгах','Check');f.check.disabled=busy||!ready||savingPreference;
      f.instructions.textContent=challenge?(provider==='atcoder'
        ?t(challenge.handle+' account-аасаа 15 минутын дотор Compilation Error илгээнэ үү. AtCoder Problems-д мэдээлэл орохыг хүлээгээд нэг цагийн дотор «Шалгах» дарна уу. Зөвхөн сүүлийн 10 илгээлтийг шалгана.', 'Submit a Compilation Error as '+challenge.handle+' within 15 minutes. Allow AtCoder Problems to index it, then click Check within one hour. Only the last 10 submissions are checked.')
        :t(challenge.handle+' account-аасаа энэ бодлогод Compilation Error илгээгээд 15 минутын дотор «Шалгах» товчийг дарна уу. Зөвхөн сүүлийн 10 илгээлтийг шалгана.','Submit a Compilation Error on this problem as '+challenge.handle+', then click Check within 15 minutes. Only the last 10 submissions are checked.')):'';
      if(challenge)f.open.href=challenge.url;
      else f.open.removeAttribute('href');
      f.input.placeholder=t('Хэрэглэгчийн нэр','Username');
+     f.preferenceLabel.hidden=!preferencesReady||!rows[provider]||!preferences.has(provider);
+     f.preference.checked=preferences.get(provider)===true;
+     f.preference.disabled=savingPreference||active.size>0;
+     f.preferenceText.textContent=t('Нийтийн хэрэглэгчдийн жагсаалтад бодсон тоогоо оруулах','Include my solved count in the public Users leaderboard');
      const count=Object.keys(rows[provider]?.solves||{}).length;
      f.saved.textContent=rows[provider]?t(`${count} бодлого холбогдсон.`,`${count} matched solves.`):'';
    }
+ }
+ function setPreferences(data){
+   if(!Array.isArray(data))throw new Error('preferences');
+   preferences=new Map(data.filter(r=>Object.hasOwn(judges,r.provider)).map(r=>[r.provider,r.enabled===true]));
+   preferencesReady=true;
+ }
+ async function refreshLeaderboardPreferences(id,turn){
+   try{
+     const {data,error}=await client().rpc(preferenceRpc);
+     if(turn!==generation||owner!==id||user()?.id!==id)return;
+     if(error)throw error;
+     setPreferences(data);
+   }catch{if(turn===generation)preferencesReady=false;}
+   finally{if(turn===generation)render();}
+ }
+ async function setLeaderboardPreference(provider,enabled){
+   if(savingPreference||!preferencesReady||!preferences.has(provider)||!rows[provider]||!owner||active.size){render();return;}
+   const id=owner,turn=generation,f=forms[provider];
+   const current=()=>turn===generation&&owner===id&&user()?.id===id;
+   savingPreference=true;f.msg.textContent='';render();
+   try{
+     const {data,error}=await client().rpc(preferenceRpc,{p_provider:provider,p_enabled:enabled});
+     if(!current())return;
+     if(error)throw error;
+     setPreferences(data);leaderboardChanged();
+   }catch{if(current())f.msg.textContent=t('Жагсаалтын тохиргоог хадгалж чадсангүй.','Could not save the leaderboard preference.');}
+   finally{if(current()){savingPreference=false;render();}}
  }
  function setInputs(){
    for(const [provider,f] of Object.entries(forms)){f.input.value=rows[provider]?.handle||'';f.msg.textContent='';}
@@ -53,14 +86,14 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    for(const op of active.values())op.abort();
    active.clear();pending.clear();
    owner=next;const turn=++generation;
-   rows={};ready=false;loadFailed=false;setInputs();publish();
+   rows={};preferences=new Map();preferencesReady=savingPreference=false;ready=false;loadFailed=false;setInputs();publish();
    if(!next||!client())return;
    try{
      const {data,error}=await client().from(table).select('provider,handle,solves').eq('user_id',next);
      if(turn!==generation)return;
      if(error||!Array.isArray(data))throw new Error('load');
      for(const row of data)if(Object.hasOwn(judges,row.provider)&&validJudgeHandle(row.handle)&&row.solves&&typeof row.solves==='object'&&!Array.isArray(row.solves))rows[row.provider]=row;
-     ready=true;setInputs();publish();
+     ready=true;setInputs();publish();void refreshLeaderboardPreferences(next,turn);
    } catch {if(turn===generation){loadFailed=true;render();}}
  }
  function reason(e){
@@ -79,7 +112,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    }
  }
  async function operate(provider,remove=false,check=false){
-   if(!ready||!owner||active.has(provider)||(!remove&&!catalogReady()))return;
+   if(!ready||!owner||savingPreference||active.has(provider)||(!remove&&!catalogReady()))return;
    const f=forms[provider], id=owner, turn=generation, db=client();
    const op=new AbortController();active.set(provider,op);f.msg.textContent='';render();
    const current=()=>turn===generation&&!op.signal.aborted&&user()?.id===id;
@@ -88,7 +121,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
        const {data,error}=await db.functions.invoke('verify-judge-account',{body:{provider,action:'unlink'}});
        if(!current())return;
        if(error||data?.status!=='unlinked')throw new Error('save');
-       delete rows[provider];pending.delete(provider);f.input.value='';publish();return;
+       delete rows[provider];pending.delete(provider);preferences.delete(provider);f.input.value='';publish();leaderboardChanged();return;
      }
      const challenge=pending.get(provider);
      const handle=check?challenge?.handle:f.input.value.trim();
@@ -116,7 +149,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      const {error}=await db.from(table).upsert({...row,user_id:id,updated_at:new Date().toISOString()},{onConflict:'user_id,provider'});
      if(!current())return;
      if(error)throw new Error('save');
-     rows[provider]=row;f.input.value=handle;f.msg.textContent=t('Хадгаллаа.','Synced.');publish();
+     rows[provider]=row;f.input.value=handle;f.msg.textContent=t('Хадгаллаа.','Synced.');publish();await refreshLeaderboardPreferences(id,turn);if(current())leaderboardChanged();
    }catch(e){if(current())f.msg.textContent=reason(e);}
    finally{if(turn===generation){active.delete(provider);render();}}
  }
@@ -132,7 +165,11 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    open.target='_blank';open.rel='noopener noreferrer';check.type='button';
    check.onclick=()=>void operate(provider,false,true);
    challenge.append(instructions,open,check);
-   form.append(label,actions,challenge,saved,msg);root.append(form);forms[provider]={form,input,go,clear,saved,msg,challenge,instructions,open,check};
+   const preferenceLabel=el('label'),preference=el('input'),preferenceText=el('span');
+   preferenceLabel.className='judge-leaderboard-opt-in';
+   preference.type='checkbox';preference.onchange=()=>void setLeaderboardPreference(provider,preference.checked);
+   preferenceLabel.append(preference,preferenceText);
+   form.append(label,actions,challenge,saved,msg,preferenceLabel);root.append(form);forms[provider]={form,input,go,clear,saved,msg,challenge,instructions,open,check,preferenceLabel,preference,preferenceText};
  }
  render();
  return {accountChanged,imported,render};

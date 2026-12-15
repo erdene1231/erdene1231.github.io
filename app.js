@@ -1,4 +1,4 @@
-import {setupExternalProgress} from './external-progress.js?v=4';
+import {setupExternalProgress} from './external-progress.js?v=5';
 import {combineSolved,judges} from './external-judges.js?v=1';
 import {createCsesView} from './cses.js?v=1';
 import {olympiadTree,renderOlympiads} from './olympiads.js?v=1';
@@ -448,7 +448,7 @@ async function init() {
   catalogIds=new Set(data.problems.map(p=>p.id));
   try{const cached=parseCatalog(JSON.parse(localStorage.getItem('think-cp:online-catalog')||'null'));data.problems=cached.problems;data.sources=cached.sources||[];for(const id of cached.knownIds)catalogIds.add(id);if(cached.problems.length)catalogLoading=false;}catch{}
   learningProgressStore=createLearningStore({client:()=>client,user:()=>user,message:text=>{if($('learning-save-status'))$('learning-save-status').textContent=text;if($('learning-retry-save'))$('learning-retry-save').hidden=!user;}},()=>learningUI?.storeChanged());void learningProgressStore.accountChanged();
-  externalProgress=setupExternalProgress({root:$('external-judge-progress'),client:()=>client,user:()=>user,problems:()=>data.problems,catalogReady:()=>catalogFresh&&data.problems.length>0,siteText,changed:()=>{render();if(problemPageActive())renderDetail();}});
+  externalProgress=setupExternalProgress({root:$('external-judge-progress'),client:()=>client,user:()=>user,problems:()=>data.problems,catalogReady:()=>catalogFresh&&data.problems.length>0,siteText,changed:()=>{render();if(problemPageActive())renderDetail();},leaderboardChanged:()=>{if(location.hash==='#community')social?.connected();}});
   readLocal();render();updateAccount();
   populateTags();populateSources();
   $('hint-language').value=hintLanguage;

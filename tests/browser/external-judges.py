@@ -32,7 +32,10 @@ const challengeId='00000000-0000-4000-8000-000000000009';
 const handles={{codeforces:'cf_demo',atcoder:'ac_demo'}};
 const tasks={{codeforces:'https://codeforces.com/problemset/problem/4/A',atcoder:'https://atcoder.jp/contests/abc100/tasks/abc100_a'}};
 let checks={{codeforces:0,atcoder:0}};
-window.verified={{}};
+window.verified=JSON.parse(localStorage.getItem('fixture:verified')||'{{}}');
+const prefs=()=>JSON.parse(localStorage.getItem('fixture:prefs')||'{{}}');
+const savePrefs=p=>localStorage.setItem('fixture:prefs', JSON.stringify(p));
+const saveVerified=()=>localStorage.setItem('fixture:verified', JSON.stringify(window.verified));
 window.challenges=[];
 export const createClient=()=>({{
  auth:{{getSession:async()=>({{data:{{session:{{user:{{id,email:'fixture@example.invalid'}}}}}}}}),onAuthStateChange(){{}}}},
@@ -44,12 +47,12 @@ export const createClient=()=>({{
    return {{data:{{status:'challenge',handle:body.handle,challenge:challengeId,url:tasks[p],expires:Date.now()+900000}}}};
   }}
   if(body.action==='unlink'){{
-   const rows=read();delete rows[p];put(rows);delete window.verified[p];
+   const rows=read();delete rows[p];put(rows);delete window.verified[p];saveVerified();const selections=prefs();delete selections[p];savePrefs(selections);
    return {{data:{{status:'unlinked'}}}};
   }}
   if(body.action!=='check'||body.challenge!==challengeId)throw Error('invalid challenge proof request');
   if(++checks[p]===1&&p==='codeforces')return {{data:{{status:'missing'}}}};
-  window.verified[p]=true;
+  window.verified[p]=true;saveVerified();
   return {{data:{{status:'verified'}}}};
  }}}},
  from(table){{return {{
@@ -62,7 +65,15 @@ export const createClient=()=>({{
  }};}},
  rpc:async(name,args)=>{{
    if(name==='get_catalog')return {{data:{fixture}}};
-   if(name==='get_leaderboard')return {{data:[{{...profile,solved_count:1,rank:1,total_count:2}},{{user_id:'another-fixture',full_name:'Another member',username:'other',solved_count:1,rank:1,total_count:2}}]}};
+   if(name==='external_judge_leaderboard_preferences'){{
+     const values=prefs();
+     if(args?.p_provider){{
+       if(!window.verified[args.p_provider])return {{error:{{message:'JUDGE_OWNERSHIP_REQUIRED'}}}};
+       values[args.p_provider]=args.p_enabled;savePrefs(values);
+     }}
+     return {{data:Object.keys(window.verified).map(p=>({{provider:p,enabled:values[p]===true}}))}};
+   }}
+   if(name==='get_leaderboard')return {{data:[{{...profile,solved_count:1+Object.entries(read()).filter(([p])=>prefs()[p]).flatMap(([,r])=>Object.keys(r.solves)).length,rank:1,total_count:2}},{{user_id:'another-fixture',full_name:'Another member',username:'other',solved_count:1,rank:1,total_count:2}}]}};
    if(name==='get_learning_profile')return {{data:{{profile,progress:[manual]}}}};
    if(name==='save_scored_progress'||name==='study_save_teacher_note')throw Error('unexpected write');
    return {{data:name==='is_admin'?false:[]}};
@@ -148,6 +159,14 @@ try:
             expect(owner.locator('.person-own-total')).to_be_visible()
             expect(owner.locator('.community-rank')).to_have_text('#1')
             expect(other.locator('.person-own-total')).to_be_hidden()
+            page.locator('#account').click()
+            preference=ac_form.get_by_role('checkbox',name='Include my solved count in the public Users leaderboard')
+            expect(preference).not_to_be_checked()
+            preference.check()
+            expect(preference).to_be_checked()
+            editor.locator('[data-close=auth]').click()
+            expect(owner.locator('.person-score')).to_contain_text('2')
+            expect(owner.locator('.person-own-total')).to_have_text('Your total: 3')
             page.locator('.site-nav [data-route="library"]').click()
             expect(page.locator('[data-problem-id=cf].catalog-status-select')).to_have_value('solved')
             expect(page.locator('[data-problem-id=ac].catalog-status-select')).to_have_value('solved')
