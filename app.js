@@ -15,7 +15,7 @@ import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
 import {setupLearning} from './learning.js?v=175';
 import {setupTutorials,typeset} from './tutorials.js?v=182';
-import {setupGroups} from './groups.js?v=203';
+import {setupGroups} from './groups.js?v=204';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch} from './progress.js?v=200';
 import {getSolvers} from './community.js?v=52';
@@ -23,7 +23,7 @@ import {setupAdmin} from './admin.js?v=173';
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=167';
 import {rpc} from './accounts.js?v=52';
 import {ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=52';
-import {setupSocial} from './social.js?v=175';
+import {setupSocial} from './social.js?v=176';
 import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {createCatalogFacet} from './catalog-facet.js?v=111';
 let sourceFacet,tagFacet,externalProgress;
@@ -341,10 +341,11 @@ function renderAccountBadge() {
   const profile=user&&myProfile?.user_id===user.id?myProfile:null;
   const letter=Array.from((profile?.full_name||profile?.username||'').trim())[0]?.toUpperCase()||'';
   const url=avatarUrl(client,profile),signin=siteText('Нэвтрэх','Sign in');
-  const name=siteText('Профайл ба бүртгэл','Profile and account')+(profile?.username?' (@'+profile.username+')':'');
+  const name=siteText('Миний профайл','My profile')+(profile?.username?' (@'+profile.username+')':'');
   button.classList.toggle('account-with-avatar',!!user);
   button.setAttribute('aria-label',user?name:signin);
   button.title=user?name:signin;
+  if(user)button.removeAttribute('aria-haspopup');else button.setAttribute('aria-haspopup','dialog');
   label.textContent=signin;label.hidden=!!user;
   initial.textContent=letter;initial.hidden=!letter;icon.toggleAttribute('hidden',!!letter);
   if(!url)image.removeAttribute('src');
@@ -352,6 +353,7 @@ function renderAccountBadge() {
   image.hidden=!url||image.dataset.failedUrl===url;
   fallback.hidden=!user||!image.hidden;
 }
+function openAccountDialog(){updateAccount();$('auth').showModal();}
 function updateAccount() {
   social?.accountChanged();adminProfileUI?.accountChanged();adminUI?.accountChanged();tutorialUI?.accountChanged();groupUI?.accountChanged();learningUI?.accountChanged();
   for(const id of ['full-name','first-name','last-name','school','avatar-file','remove-avatar'])$(id).disabled=profileLoading||profileSaving||!myProfile;
@@ -498,7 +500,7 @@ async function init() {
   updateProblemLabels();onSiteLanguage(updateProblemLabels);
   $('problem-retry').onclick=()=>location.reload();
   $('problem-hints-button').onclick=()=>{if(!selectedProblem||priorityLevel(selectedProblem)==='low')return;hintPanelOpen=!hintPanelOpen;renderDetail();if(hintPanelOpen){$('problem-hints-panel').scrollIntoView({block:'start'});$('problem-hints-panel').focus({preventScroll:true});}};
-  $('problem-solvers-button').onclick=()=>{$('solver-list').closest('section').scrollIntoView({block:'start'});$('refresh-solvers').focus({preventScroll:true});};
+  $('problem-solvers-button').onclick=()=>{const panel=$('solver-list').closest('section');panel.tabIndex=-1;panel.scrollIntoView({block:'start'});panel.focus({preventScroll:true});};
   $('problem-editorial-button').onclick=()=>{const details=$('problem-editorial').querySelector('details');if(details){details.open=true;details.scrollIntoView({block:'start'});details.querySelector('summary').focus({preventScroll:true});}};
   $('problem-admin-edit').onclick=()=>{if(selectedProblem)adminUI?.editProblem(selectedProblem.id);};
   window.addEventListener('erdene-admin',e=>{problemAdminAllowed=e.detail===true;$('problem-admin-edit').hidden=!problemAdminAllowed;});
@@ -514,18 +516,18 @@ async function init() {
     renderAccountBadge();
   });
   onSiteLanguage(renderAccountBadge);
-  $('account').onclick=()=>{updateAccount();$('auth').showModal();};
-  groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,progress:()=>state,openProblem,onPracticeScore:reflectPracticeScore,flushPracticeProgress,openAccount:()=>{$('account').onclick();}});
+  $('account').onclick=()=>{if(user)location.hash='#profile';else openAccountDialog();};
+  groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,progress:()=>state,openProblem,onPracticeScore:reflectPracticeScore,flushPracticeProgress,openAccount:openAccountDialog});
   problemStatementUI=setupProblemStatement($('problem-statement'),{client:()=>client,user:()=>user,active:id=>selectedProblem?.id===id&&problemPageActive()});
   problemEditorialUI=setupProblemEditorial($('problem-editorial'),{client:()=>client,user:()=>user,active:id=>selectedProblem?.id===id&&problemPageActive()});
-  social=setupSocial({client:()=>client,user:()=>user,problems:()=>data.problems,openProblem,viewProfile:id=>{if(learningUI)location.hash='#profile/'+id;else void social?.openProfile(id);},openAccount:()=>{$('account').onclick();},notice});
+  social=setupSocial({client:()=>client,user:()=>user,problems:()=>data.problems,openProblem,viewProfile:id=>{if(learningUI)location.hash='#profile/'+id;else void social?.openProfile(id);},openAccount:openAccountDialog,notice});
   adminUI=setupAdmin({progress:()=>state,client:()=>client,user:()=>user,refreshCatalog,sources:()=>getSources(data.problems,data.sources||[])});
   adminProfileUI=setupAdminProfiles($('admin-users'),{enabled:cfg.adminProfileEditorEnabled===true,client:()=>client,user:()=>user,navigation:allowed=>{$('admin-users-link').hidden=!allowed;},saved:profile=>{if(profile.user_id===user?.id)void loadProfile();social?.connected();}});
   let studyStarted=false;
   function startStudy(){if(studyStarted)return;studyStarted=true;
   tutorialUI=setupTutorials({requiresOnline:configured,problems:()=>data.problems,progress:()=>state,client:()=>client,user:()=>user,learning:()=>learningUI});
   if(client)void tutorialUI.connected();
-  void setupLearning({learningStore:learningProgressStore,isAdmin:()=>problemAdminAllowed,client:()=>client,user:()=>user,profile:()=>myProfile,problems:()=>data.problems,progress:()=>state,profileProgress:visibleProgress,openProblem,refreshCatalog,redraw:render,refreshDetail:renderDetail,refreshTutorialLibrary:()=>tutorialUI?.refreshStatus(),openAccount:()=>{$('account').onclick();},socialProfile:id=>social.openProfile(id)}).then(ui=>{learningUI=ui;learningUI.accountChanged();tutorialUI.refreshLearning();render();if(selectedProblem)renderDetail();}).catch(()=>{for(const id of ['learning-profile-body','study-plan-body','learning-admin-body'])$(id).textContent='Сургалтын хэсэг түр ачаалсангүй. Хуудсаа дахин ачаална уу.';});
+  void setupLearning({learningStore:learningProgressStore,isAdmin:()=>problemAdminAllowed,client:()=>client,user:()=>user,profile:()=>myProfile,problems:()=>data.problems,progress:()=>state,profileProgress:visibleProgress,openProblem,refreshCatalog,redraw:render,refreshDetail:renderDetail,refreshTutorialLibrary:()=>tutorialUI?.refreshStatus(),openAccount:openAccountDialog,socialProfile:id=>social.openProfile(id)}).then(ui=>{learningUI=ui;learningUI.accountChanged();tutorialUI.refreshLearning();render();if(selectedProblem)renderDetail();}).catch(()=>{for(const id of ['learning-profile-body','study-plan-body','learning-admin-body'])$(id).textContent='Сургалтын хэсэг түр ачаалсангүй. Хуудсаа дахин ачаална уу.';});
   }
   const studyRoute=()=>/^#(?:tutorial|plan|profile|learning-admin)/.test(location.hash)||location.hash==='#admin-tutorials';
   if(!configured||studyRoute())startStudy();window.addEventListener('hashchange',()=>{if(studyRoute())startStudy();});
@@ -570,6 +572,40 @@ async function init() {
     const file=event.target.files[0],turn=epoch;if(!file)return;
     try {if(loading)throw new Error('Account ачаалагдаж байна. Түр хүлээгээд дахин сонгоно уу.');if(file.size>2_000_000)throw new Error('Файл хэт том байна.');const imported=parseCurrentBackup(JSON.parse(await file.text()),catalogIds);if(turn!==epoch)throw new Error('Account солигдлоо. Файлаа дахин сонгоно уу.');if(!confirm(translateUI('Файлд байгаа бодлогуудын progress-ийг сэргээх үү? Одоогийн ижил бодлогын төлөв солигдоно.')))return;for(const [id,e] of Object.entries(imported)){state[id]=e;dirty[id]=e;delete activityPending[id];}const saved=persist();render();if(selectedProblem&&problemPageActive()){$('notes').value=entry(selectedProblem.id).notes;renderDetail();}if(saved)notice('Progress сэргээгдлээ.');void sync();}
     catch(error){notice(error.message);}finally{event.target.value='';}
+  };
+  const sectionRefresh=$('site-refresh'),refreshLabel=()=>{
+    const label=siteText('Энэ хэсгийг шинэчлэх','Refresh this section');sectionRefresh.setAttribute('aria-label',label);sectionRefresh.title=label;
+  };
+  refreshLabel();onSiteLanguage(refreshLabel);
+  document.documentElement.classList.add('has-site-refresh');sectionRefresh.hidden=false;
+  sectionRefresh.onclick=async()=>{
+    if(sectionRefresh.disabled)return;
+    sectionRefresh.disabled=true;sectionRefresh.setAttribute('aria-busy','true');
+    try{
+      switch(document.body.dataset.sitePage){
+       case 'groups':await groupUI.refresh();break;
+       case 'community':await social.connected();break;
+       case 'tutorials':await tutorialUI?.connected();break;
+       case 'detail':
+        if(selectedProblem)await loadSolvers();
+        else $('problem-retry').click();
+        break;
+       case 'profile':
+        learningUI?.profileUpdated();
+        await learningUI?.store.reload();
+        break;
+       case 'plan':await learningUI?.store.reload();break;
+       case 'admin':
+       case 'admin-section':
+       case 'admin-users':
+       case 'admin-tutorials':
+       case 'learning-admin':
+        // Refresh shared reference data, not the document being edited.
+        await refreshCatalog();break;
+       default:await refreshCatalog();
+      }
+    }catch{notice(siteText('Хэсгийг шинэчилж чадсангүй. Дахин оролдоно уу.','Could not refresh this section. Try again.'));}
+    finally{sectionRefresh.removeAttribute('aria-busy');sectionRefresh.disabled=false;}
   };
   const updateIdentifierLabel=()=>{$('sign-in-identifier-label').textContent=siteText('Имэйл эсвэл username','Email or username');};
   updateIdentifierLabel();onSiteLanguage(updateIdentifierLabel);

@@ -30,7 +30,7 @@ export function createClient() {
       const current={body:tutorial,revision:1,published:true};
       if(name==='get_catalog')return {data:{problems:catalog,knownIds:catalog.map(p=>p.id)}};
       if(name==='get_tutorials')return {data:[current]};
-      if(name==='get_leaderboard')return {data:[{...profile,solved_count:8,trying_count:0,rank:1,total_count:1}]};
+      if(name==='get_leaderboard'){window.fixture.ranks=(window.fixture.ranks||0)+1;return {data:[{...profile,solved_count:8,trying_count:0,rank:1,total_count:1}]};}
       if(name==='is_admin')return {data:true};
       if(name==='admin_tutorial_workspace')return {data:{catalog:[{id:tutorial.id,title:tutorial.title,published:true}],drafts:[]}};
       if(name==='admin_tutorial_document')return {data:{current,draft:null}};
@@ -105,7 +105,11 @@ try:
             expect_colors(page,'.home-actions .primary','#245790','#ffffff')
             expect(page.locator('#account-avatar')).to_be_visible()
             expect(page.locator('#account-label')).to_be_hidden()
-            expect(page.locator('#account')).to_have_attribute('aria-label', 'Профайл ба бүртгэл (@fixture)')
+            page.locator('#account').click()
+            expect(page.locator('#profile')).to_be_visible()
+            expect(page.locator('#auth')).not_to_be_visible()
+            page.evaluate("location.hash='#home'")
+            expect(page.locator('#account')).to_have_attribute('aria-label', 'Миний профайл (@fixture)')
             page.locator('#account-avatar').dispatch_event('error')
             expect(page.locator('#account-avatar-fallback')).to_have_text('F')
             capture(page,f'home-light-{width}')
@@ -144,6 +148,13 @@ try:
             page.locator('#site-menu summary').click()
             page.locator('.site-nav a[data-route=community]').click()
             expect_colors(page,'#community',surface)
+            expect(page.locator('#refresh-community')).to_be_hidden()
+            expect(page.locator('.top-actions > :first-child #site-language')).to_be_visible()
+            expect(page.locator('.top-actions > :nth-child(2)')).to_have_attribute('id','site-refresh')
+            expect(page.locator('#leaderboard-list .person')).to_be_visible()
+            before=page.evaluate('window.fixture.ranks')
+            page.locator('#site-refresh').click()
+            page.wait_for_function('before=>window.fixture.ranks>before',arg=before)
             expect_colors(page,'.community-tabs [aria-selected=true]',accent,on_accent)
             page.locator('#theme-toggle').click()
             expect_colors(page,'#community','#deebfa')

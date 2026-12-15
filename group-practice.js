@@ -53,7 +53,7 @@ export function setupGroupPractice(root,ctx){
  let view='sets',returnId=null,editor=null,scoreEditor=null,picker=null;
  const heading=node('h3',undefined),lead=node('p',undefined,'muted'),actions=node('div',undefined,'practice-toolbar'),
    list=node('ul',undefined,'practice-set-list'),create=button('',()=>editSet(),'primary'),edit=button('',()=>editSet(current)),
-   reload=button('',()=>void (view==='sets'?loadList():loadSet(currentId,view))),back=button('',backToSets),
+   reload=button('',()=>void refresh()),back=button('',backToSets),
    changeView=button('',()=>{if(current){const target=view==='tasks'?'ranking':'tasks';setRoute(target,current.set.link_slug||currentId);renderView(target,true);}}),
    share=button('',()=>{if(group&&current)void copyGroupLink(groupShareUrl(group.key,current.set.link_slug||current.set.id),message);}),
    previous=button('',()=>{if(!listBusy&&page>0){page--;void loadList(null,true);}}),
@@ -63,6 +63,7 @@ export function setupGroupPractice(root,ctx){
  heading.tabIndex=-1;
  message.setAttribute('role','status');message.setAttribute('aria-live','polite');
  setDialog.setAttribute('aria-labelledby','practice-edit-title');scoreDialog.setAttribute('aria-labelledby','practice-score-title');
+ reload.classList.add('group-practice-reload');
  actions.append(back,changeView,share,previous,next,reload,create,edit);root.append(heading,lead,actions,message,list,panel,setDialog,scoreDialog);
  function text(){
   heading.textContent=view==='ranking'?tr('Группийн эрэмбэ','Ranking'):view==='tasks'?tr('Сангийн бодлогууд','Assigned problems'):tr('Бодлогын сангууд','Practice sets');
@@ -318,5 +319,6 @@ export function setupGroupPractice(root,ctx){
   if(!ranks.length)panel.append(node('p',tr('Группт гишүүн алга.','This group has no members.'),'muted'));
  }
  onSiteLanguage(()=>{text();if(group){if(view==='sets')paintList();else if(current)renderView(view);}});reset();
- return {show,reset};
+ function refresh(){return view==='sets'?loadList():loadSet(currentId,view);}
+ return {show,reset,refresh};
 }
