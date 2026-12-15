@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="table-theme.css?v=1">
   <link rel="stylesheet" href="graph-artboard.css?v=151" data-graph-artboard-css>
   <link rel="stylesheet" href="studio-palette.css?v=5">
-  <link rel="stylesheet" href="graph-studio-workspace.css?v=13">
+  <link rel="stylesheet" href="graph-studio-workspace.css?v=14">
   <link rel="stylesheet" href="design-system.css?v=1">
   <script type="importmap">{"imports":{"/graph-data-shapes.js?v=157":"/graph-data-shapes.js?v=160","/graph-height.js?v=164":"/graph-height.js?v=165","/graph-vector-path.js?v=156":"/graph-vector-path.js?v=157","/graph-edge-curves.js?v=164":"/graph-edge-curves.js?v=165","/graph-studio-edge-curves.js?v=176":"/graph-studio-edge-curves.js?v=177","/graph-studio-resize.js?v=164":"/graph-studio-resize.js?v=165","/graph-object-insert.js?v=168":"/graph-object-insert.js?v=169","/graph-studio-artboard-controls.js?v=176":"/graph-studio-artboard-controls.js?v=177","/site-locale-graph.js?v=176":"/site-locale-graph.js?v=177","/tutorial-block-renderer.js?v=179":"/tutorial-block-renderer.js?v=181","/tutorial-block-editor.js?v=183":"/tutorial-block-editor.js?v=185","/tutorial-block-editor.js?v=184":"/tutorial-block-editor.js?v=185","/tutorial-blocks.js?v=168":"/tutorial-blocks.js?v=169","/tutorial-native-grid.js?v=158":"/tutorial-native-grid.js?v=159","/graph-format.js?v=168":"/graph-format.js?v=169","/graph-studio-table-presets.js?v=1":"/graph-studio-table-presets.js?v=2","/graph-table-presets.js?v=1":"/graph-table-presets.js?v=3","/graph-table-presets.js?v=2":"/graph-table-presets.js?v=3"}}</script>
 </head>
@@ -64,8 +64,20 @@
         <button id="gs-local-graph" type="button" data-site-no-translate>Хөтчийн ноорог руу</button>
       </div>
       <div id="gs-account-controls" hidden>
+        <div class="gs-library-tools">
+          <input id="gs-library-search" type="search" autocomplete="off" data-site-no-translate>
+          <select id="gs-library-order" data-site-no-translate>
+            <option value="recent">Сүүлд шинэчилсэн</option>
+            <option value="name">Нэр (А–Я)</option>
+            <option value="name-desc">Нэр (Я–А)</option>
+          </select>
+          <button id="gs-library-refresh" type="button" data-site-no-translate>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5m5 0a8 8 0 1 0-2.4 5.7"/></svg>
+          </button>
+        </div>
+        <p id="gs-library-results" role="status" data-site-no-translate></p>
         <div id="gs-library-grid" class="gs-library-grid"></div>
-        <div class="gs-library-toolbar gs-io">
+        <div class="gs-library-toolbar gs-io gs-library-legacy-pick">
           <label>Хадгалсан графууд<select id="gs-saved-graphs"></select></label>
           <button id="gs-open-graph" type="button">Нээх</button>
           <button id="gs-rename-graph" type="button" aria-haspopup="dialog" aria-controls="gs-rename-dialog">Нэр өөрчлөх</button>
@@ -214,6 +226,6 @@
       <button id="gs-edge-list-open" type="button">Граф үүсгэх</button><button id="gs-edge-list-close" type="button">Болих</button>
     </div>
   </dialog>
-  <script type="module" src="graph-studio-page.js?v=193"></script>
+  <script type="module" src="graph-studio-page.js?v=194"></script>
 </body>
 </html>

@@ -78,7 +78,12 @@ def main():
         assert board.locator('[data-node]').count() == original
 
         # A regular tap still creates a vertex, and select-mode touch drag moves it.
-        page.touchscreen.tap(x, y+23)
+        outline = board.locator('.gs-coordinate-box').bounding_box()
+        # The mobile toolbar can change the fitted canvas height. Pick an
+        # empty coordinate rather than relying on a screen pixel off center.
+        tap_x = outline['x'] + .55 * outline['width']
+        tap_y = outline['y'] + .56 * outline['height']
+        page.touchscreen.tap(tap_x, tap_y)
         expect(board.locator('[data-node]')).to_have_count(original+1)
         node = board.locator('[data-node]').last
         page.get_by_role('button', name='Сонгох', exact=True).tap()

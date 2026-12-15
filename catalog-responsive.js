@@ -8,8 +8,14 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
  const density=$('problem-density'),input=$('search');
  const preferences=document.createElement('div');preferences.className='catalog-phone-preferences';preferences.hidden=true;nav.prepend(preferences);
  const origins=new Map();
+ const detailActions=['problem-hints-button','problem-solvers-button','problem-editorial-button','problem-share','problem-share-message','problem-share-url'].map($).filter(Boolean);
+ const detailToolbar=document.createElement('div');
+ detailToolbar.className='phone-problem-actions';
+ detailToolbar.hidden=true;
+ $('problem-detail-body').prepend(detailToolbar);
+
  function bind(node){if(node&&!origins.has(node)){const marker=document.createComment('catalog responsive origin');node.before(marker);origins.set(node,marker);}}
- for(const node of [progress,rating,$('results-count'),$('site-refresh')])bind(node);
+ for(const node of [progress,rating,$('results-count'),$('site-refresh'),...detailActions])bind(node);
  function restore(node){const marker=origins.get(node);if(marker&&marker.nextSibling!==node)marker.after(node);}
  function labels(){
   const phone=document.body.classList.contains('catalog-phone');
@@ -22,24 +28,37 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
   ratingTrigger.setAttribute('aria-label',label);ratingTrigger.title=label;
  }
  function sync(){
-  const phone=media.matches&&document.body.dataset.sitePage==='library';
+  const page=document.body.dataset.sitePage;
+  const shell=!!page&&media.matches&&!document.body.matches('.ts-window,.ps-window');
+  const phone=shell&&page==='library';
+  const detailPhone=shell&&page==='detail';
+  document.body.classList.toggle('site-phone-shell',shell);
+  detailToolbar.hidden=!detailPhone;
+  for(const node of detailActions){
+   if(detailPhone){if(node.parentNode!==detailToolbar)detailToolbar.append(node);}
+   else restore(node);
+  }
   document.body.classList.toggle('catalog-phone',phone);
   const language=$('site-language')?.closest('label');
   if(language?.parentNode===top)bind(language);
-  preferences.hidden=!phone;
+  preferences.hidden=!shell;
+  for(const control of [language,$('site-refresh')]){
+   if(shell&&origins.has(control)&&(control.parentNode===top||control.parentNode===preferences)){
+    if(control.parentNode!==preferences)preferences.append(control);
+   }else if(!shell&&control?.parentNode===preferences)restore(control);
+  }
   if(phone){
    if(progress.parentNode!==stats)stats.append(progress);
    const count=$('results-count');
    if(count.nextElementSibling!==density.parentNode)density.parentNode.before(count);
    if(rating.previousElementSibling!==density.parentNode)density.parentNode.after(rating);
-   for(const control of [language,$('site-refresh')])if(origins.has(control)&&control.parentNode!==preferences)preferences.append(control);
   }else{
-   for(const node of [progress,rating,$('results-count'),...preferences.children])restore(node);
+   for(const node of [progress,rating,$('results-count')])restore(node);
   }
   labels();
  }
  // Route changes retain a single live language selector and refresh action.
- new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-site-page']});
+ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-site-page','class']});
  media.addEventListener('change',sync);onSiteLanguage(sync);
  if(!$('site-language'))document.addEventListener('DOMContentLoaded',sync,{once:true});
  sync();

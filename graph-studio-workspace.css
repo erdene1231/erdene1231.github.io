@@ -285,7 +285,7 @@ dialog.gs-lesson-dialog {
 #gs-template-form {min-width:0}
 .gs-new-controls > label {display:grid;gap:4px;min-width:0}
 .gs-new-controls input {box-sizing:border-box;width:100%;min-width:0}
-@media(max-width:550px) {
+@media(max-width:700px), (max-width:1100px) and (max-height:500px) {
  /* Anchor at the product header instead of a locale-dependent File button. */
  .gs-shell .gs-product-actions .gs-file-menu {position:static}
  .gs-shell .gs-file-actions {
@@ -294,4 +294,121 @@ dialog.gs-lesson-dialog {
    max-height:calc(100dvh - 65px);overflow:auto;
  }
  .gs-shell .gs-file-actions button {white-space:normal}
+}
+
+/* The actions stay available at short portrait and landscape heights. */
+.gs-view-menu[hidden] {display:none}
+@media(max-width:700px), (max-width:1100px) and (max-height:500px) {
+  .gs-page .gs-shell {padding:0}
+  dialog.gs-lesson-dialog[open] {
+    display:flex;flex-direction:column;
+    height:100dvh;width:100%;max-height:100dvh;max-width:100%;
+    margin:0;border:0;border-radius:0;overflow:hidden;
+  }
+  .gs-lesson-dialog > .gs-lesson-header {flex:none}
+  .gs-lesson-dialog > .gs-lesson-feedback {position:static;flex:none}
+  :is(.gs-document,.gs-lesson-dialog) .gs-workspace:not([data-fullscreen]) {
+    display:grid;position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+    flex:1 1 0;min-width:0;min-height:0;
+  }
+  :is(.gs-document,.gs-lesson-dialog) .gs-workspace .gs-main {
+    grid-area:1/1;position:relative;min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  }
+  :is(.gs-document,.gs-lesson-dialog) .gs-workspace .gs-board {display:grid;grid-area:1/1;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+  :is(.gs-document,.gs-lesson-dialog) .gs-workspace .gs-drawing {grid-row:1;height:auto;min-width:0;min-height:0}
+  :is(.gs-document,.gs-lesson-dialog) .gs-workspace .gs-toolbar {
+    grid-area:2/1;margin:0;padding:3px 4px;z-index:4;min-width:0;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:3px;
+  }
+  :is(.gs-document,.gs-lesson-dialog) .gs-toolbar .gs-toolgroup {display:flex;min-width:0}
+  :is(.gs-document,.gs-lesson-dialog) .gs-toolbar .gs-tools {display:flex;flex-direction:row;flex-wrap:nowrap;gap:3px}
+  :is(.gs-document,.gs-lesson-dialog) .gs-toolbar :is(.gs-group-label,.gs-tool-label),
+  :is(.gs-document,.gs-lesson-dialog) .gs-viewbar :is(.gs-inspector-toggle,.gs-fullscreen,.gs-view-menu) .gs-tool-label {
+    position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+  :is(.gs-document,.gs-lesson-dialog) .gs-toolbar :is(.gs-tool-action,.gs-history button),
+  :is(.gs-document,.gs-lesson-dialog) .gs-workspace .gs-viewbar :is(.gs-view-menu summary,.gs-inspector-toggle,.gs-fullscreen) {
+    width:44px;min-width:44px;height:44px;min-height:44px;padding:4px;box-sizing:border-box;
+  }
+  :is(.gs-document,.gs-lesson-dialog) .gs-toolbar .gs-tool-action .gs-tool-icon,
+  :is(.gs-document,.gs-lesson-dialog) .gs-viewbar .gs-tool-icon {display:block;width:18px;height:18px;flex:none}
+  :is(.gs-document,.gs-lesson-dialog) .gs-toolbar .gs-popover {position:static}
+  :is(.gs-document,.gs-lesson-dialog) .gs-toolbar .gs-popover-body {
+    inset:auto 8px 100%;width:auto;max-height:55dvh;overflow:auto;overscroll-behavior:contain;
+  }
+  :is(.gs-document,.gs-lesson-dialog) .gs-workspace .gs-viewbar {
+    grid-row:2;min-width:0;flex-wrap:nowrap;padding:3px 6px;gap:4px;z-index:3;
+  }
+  :is(.gs-document,.gs-lesson-dialog) .gs-viewbar .gs-contextual-options[data-active-tool] {
+    flex:1 1 0;max-width:none;min-width:0;max-height:48px;overflow:auto;flex-wrap:nowrap;margin:0;
+  }
+  :is(.gs-document,.gs-lesson-dialog) .gs-viewbar .gs-contextual-name {display:none}
+  :is(.gs-document,.gs-lesson-dialog) .gs-viewbar .gs-contextual-group:not([hidden]) {flex-wrap:nowrap}
+  :is(.gs-document,.gs-lesson-dialog) .gs-viewbar .gs-contextual-field {white-space:nowrap}
+  :is(.gs-document,.gs-lesson-dialog) .gs-workspace .gs-viewbar > .gs-view-group:first-of-type {display:none}
+  :is(.gs-document,.gs-lesson-dialog) .gs-workspace .gs-viewbar > .gs-view-group:last-child {display:flex;flex:none;flex-wrap:nowrap}
+  .gs-view-menu {position:static}
+  .gs-view-menu .gs-popover-trigger {border:1px solid var(--gs-line);border-radius:7px;background:var(--gs-control);color:var(--gs-ink)}
+  .gs-view-menu .gs-popover-trigger::after {display:none}
+  .gs-view-menu .gs-view-menu-controls {
+    display:flex;flex-wrap:wrap;inset:auto 8px 52px auto;width:min(328px,calc(100% - 16px));min-width:0;
+    max-height:calc(100% - 55px);overflow:auto;overscroll-behavior:contain;
+  }
+  .gs-view-menu-controls > button {min-width:44px;min-height:44px}
+  :is(.gs-document,.gs-lesson-dialog) .gs-workspace .gs-inspector:not([hidden]) {
+    position:absolute;inset:auto 0 52px;z-index:2;height:min(47dvh,calc(100% - 52px),380px);
+    display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 10px minmax(0,1fr);min-height:0;
+    border:1px solid var(--gs-line);border-radius:10px 10px 0 0;
+  }
+  :is(.gs-document,.gs-lesson-dialog) .gs-workspace .gs-inspector[data-layer-split]:not([hidden]) {
+    grid-template-rows:min(var(--gs-layer-height),50%) 10px minmax(0,1fr);
+  }
+  :is(.gs-document,.gs-lesson-dialog) .gs-inspector .gs-layers-window {max-height:min(27dvh,130px);min-height:0;overflow:auto}
+  :is(.gs-document,.gs-lesson-dialog) .gs-layers :is(.gs-layer-tools,.gs-layer-settings) {flex-wrap:wrap}
+  :is(.gs-document,.gs-lesson-dialog) .gs-inspector :is(.gs-layers-window,.gs-properties-window) {overscroll-behavior:contain}
+  :is(.gs-document,.gs-lesson-dialog) .gs-properties-window :is(input:not([type=color],[type=checkbox],[type=range]),select,textarea) {font-size:16px}
+  :is(.gs-document,.gs-lesson-dialog) .gs-properties-window :is(button,input:not([type=color],[type=checkbox],[type=range]),select),
+  :is(.gs-document,.gs-lesson-dialog) .gs-layers .gs-layer-tools button {min-height:40px}
+  :is(.gs-document,.gs-lesson-dialog) .gs-layer-row button {min-height:34px}
+  dialog.gs-lesson-dialog .gs-workspace[data-fullscreen] {grid-template-rows:minmax(0,1fr) auto}
+}
+@media(max-width:440px) {
+  .gs-lesson-dialog .gs-lesson-header .gs-product-brand {flex:1 1 0}
+  .gs-lesson-dialog .gs-lesson-header .gs-product-brand h2 {
+    min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;
+  }
+}
+
+/* Keep the existing desktop layout; compact card actions replace the
+   duplicated Open/Rename selection controls only on mobile. */
+.gs-library .gs-library-tools,.gs-library .gs-library-card-menu,.gs-library #gs-library-results {display:none}
+.gs-library-entry {display:contents}
+@media(max-width:700px){
+.gs-library .gs-library-tools {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,8rem) auto;gap:6px;margin-block:10px 7px}
+.gs-library-tools > * {box-sizing:border-box;font:inherit}
+.gs-library-tools button,.gs-library-card-menu summary,.gs-library-card-actions button {
+  border:1px solid var(--gs-line);border-radius:7px;background:var(--gs-control);color:var(--gs-ink);cursor:pointer;
+}
+.gs-library-tools button,.gs-library-card-menu summary {display:grid;place-items:center;min-width:36px;min-height:36px;padding:3px}
+.gs-library-tools button:hover:not(:disabled),.gs-library-card-menu summary:hover,.gs-library-card-actions button:hover:not(:disabled) {background:var(--gs-hover)}
+.gs-library #gs-library-results:not(:empty) {display:block;margin-block:6px 9px}
+.gs-library-entry {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px;min-width:0;align-self:start;
+  border:1px solid var(--gs-line);border-radius:8px;padding:4px;
+}
+.gs-library-grid .gs-library-entry > .gs-library-card {grid-area:1/1;width:100%;border:0;padding:3px;background:var(--gs-panel)}
+.gs-library-entry:focus-within,.gs-library-entry:hover {border-color:var(--gs-accent)}
+.gs-library .gs-library-card-menu {display:contents}
+.gs-library-card-menu > summary {grid-area:1/2;align-self:start;list-style:none;font-size:18px;line-height:1}
+.gs-library-card-menu > summary::-webkit-details-marker {display:none}
+.gs-library-card-actions {grid-column:1/-1;display:grid;grid-template-columns:1fr;gap:3px}
+.gs-library-card-menu:not([open]) .gs-library-card-actions {display:none}
+.gs-library-card-actions button {padding:6px 5px;min-height:36px;text-align:start;font:inherit;font-size:.8rem;overflow-wrap:anywhere}
+.gs-library-legacy-pick {display:none}
+  .gs-shell .gs-library {padding:9px}
+  .gs-library-tools :is(input,select,button),.gs-library-card-menu summary,.gs-library-card-actions button {min-height:44px}
+  .gs-library-tools input {font-size:16px}
+  .gs-library-tools select {font-size:.8rem}
+  .gs-library-tools button,.gs-library-card-menu summary {min-width:44px}
+  .gs-library-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:7px}
+  .gs-library-entry .gs-card-art {height:72px}
 }

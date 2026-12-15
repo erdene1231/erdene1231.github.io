@@ -67,13 +67,16 @@ def run(base):
 
             page.route('**/*', route)
             page.goto(base + '/index.html#tutorials', wait_until='domcontentloaded')
-            toggle = page.get_by_role('checkbox', name=expected_label)
+            toggle = page.get_by_role('checkbox', name=expected_label, include_hidden=True)
             cards = page.locator('#tutorial-grid .tutorial-card')
             total = page.locator('#tutorial-count')
             expect(cards).to_have_count(4)
             expect(toggle).not_to_be_checked()
             expect(cards.locator('h4').last).to_contain_text('Supplement' if lang == 'en' else 'Нэмэлт')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            if width <= 700:
+                page.locator('.tutorial-mobile-filter-panel>summary').click()
+                page.locator('.tutorial-mobile-help>summary').click()
             assert toggle.locator('..').evaluate('el=>el.getBoundingClientRect().height>=44')
 
             # The prerequisite graph remains independent and usable.
@@ -117,8 +120,11 @@ def run(base):
             expect(toggle).to_be_checked()
 
             page.locator('#tutorial-language').select_option('en' if lang == 'mn' else 'mn')
-            label = 'Hide supplementary lessons' if lang == 'mn' else 'Нэмэлт хичээлүүдийг нуух'
-            changed = page.get_by_role('checkbox', name=label)
+            # Lesson language does not change the language of library controls.
+            label = expected_label
+            changed = page.get_by_role('checkbox', name=label, include_hidden=True)
+            if width <= 700 and page.locator('.tutorial-mobile-filter-panel').get_attribute('open') is None:
+                page.locator('.tutorial-mobile-filter-panel>summary').click()
             expect(changed).to_be_checked()
             changed.uncheck()
             expect(cards).to_have_count(4)

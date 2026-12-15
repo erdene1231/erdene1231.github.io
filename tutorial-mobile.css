@@ -1,0 +1,118 @@
+/* Preserve lesson artwork and authoring behavior; standardize mobile chrome. */
+.tutorial-mobile-search-icon {display:none}
+@media (max-width:700px) {
+ #tutorials {padding-block-start:0}
+ #tutorials > .section-head {margin-block:0 var(--ui-space-2);gap:var(--ui-space-1)}
+ #tutorials > .section-head h2 {font-size:1.3rem;line-height:1.25;margin:0}
+ #tutorials > .section-head :is(.eyebrow,div+p) {display:none}
+ #tutorials > .tutorial-options {margin:0 0 var(--ui-space-2);gap:var(--ui-space-1)}
+ #tutorials > .tutorial-options .tutorial-language-field {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;min-inline-size:0}
+ #tutorials > .tutorial-options #tutorial-language {inline-size:auto;max-inline-size:55%;margin:0}
+ #tutorials :is(.tutorial-options select,.tutorial-mobile-filter-panel select,#tutorial-search) {
+  box-sizing:border-box;min-block-size:var(--ui-control-size);min-inline-size:0;
+  border-radius:var(--ui-radius-control);border-color:var(--ui-line);
+ }
+ #tutorials :is(.tutorial-mobile-filter-panel,.tutorial-mobile-help) {
+  border:var(--ui-border) solid var(--ui-line);border-radius:var(--ui-radius-control);
+  background:var(--ui-surface);margin:0;
+ }
+ #tutorials .tutorial-mobile-help {margin-block-start:var(--ui-space-3)}
+ #tutorials :is(.tutorial-mobile-filter-panel,.tutorial-mobile-help)>summary {
+  display:flex;align-items:center;gap:var(--ui-space-2);min-block-size:var(--ui-control-size);
+  padding-inline:10px;list-style:none;cursor:pointer;color:var(--ui-ink);font-size:var(--ui-small);
+  font-weight:var(--ui-weight-medium);
+ }
+ #tutorials :is(.tutorial-mobile-filter-panel,.tutorial-mobile-help)>summary::-webkit-details-marker {display:none}
+ #tutorials :is(.tutorial-mobile-filter-panel,.tutorial-mobile-help)>summary::after {
+  content:'';margin-inline-start:auto;inline-size:7px;block-size:7px;
+  border:solid currentColor;border-width:0 1.75px 1.75px 0;transform:rotate(45deg);
+ }
+ #tutorials :is(.tutorial-mobile-filter-panel,.tutorial-mobile-help)[open]>summary::after {transform:rotate(225deg)}
+ #tutorials :is(.tutorial-mobile-filter-panel,.tutorial-mobile-help)>summary:focus-visible {
+  outline:var(--ui-focus) solid var(--ui-action);outline-offset:-3px;border-radius:var(--ui-radius-control);
+ }
+ #tutorials :is(.tutorial-mobile-filter-panel,.tutorial-mobile-help)>summary svg {inline-size:18px;block-size:18px;flex:none}
+ .tutorial-mobile-disclosure-body {padding:0 10px 10px}
+ .tutorial-mobile-filter-panel .tutorial-mobile-disclosure-body {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ui-space-2);
+ }
+ #tutorials .tutorial-mobile-filter-panel label {margin:0;font-size:var(--ui-small);min-inline-size:0}
+ #tutorials .tutorial-mobile-filter-panel select {inline-size:100%;margin-block:4px 0}
+ #tutorials .tutorial-mobile-filter-panel .tutorial-visibility-option {grid-column:1/-1;margin:0;padding:4px 0}
+ #tutorials .tutorial-mobile-filter-panel .tutorial-visibility-option>label {min-block-size:var(--ui-control-size)}
+ #tutorials .tutorial-mobile-help :is(.tutorial-note,.tutorial-source-credit) {margin:0;padding:5px 0;background:transparent;border:0}
+ #tutorials #tutorial-browser .tutorial-filters {
+  display:block;margin:var(--ui-space-2) 0 0;padding:0;border:0;background:transparent;
+ }
+ #tutorials .tutorial-filters label:has(> #tutorial-search) {
+  position:relative;display:block;min-inline-size:0;overflow:hidden;block-size:var(--ui-control-size);font-size:0;margin:0;
+ }
+ #tutorials #tutorial-search {margin:0;padding-inline-start:34px;inline-size:100%;font-size:1rem}
+ .tutorial-mobile-search-icon {
+  display:block;position:absolute;inset-inline-start:11px;inset-block-start:50%;transform:translateY(-50%);
+  inline-size:17px;block-size:17px;color:var(--ui-muted);pointer-events:none;
+ }
+ #tutorials #tutorial-count {margin:var(--ui-space-1) 0;font-size:var(--ui-small)}
+ #tutorials .tutorial-level-heading {
+  font-size:var(--ui-small);margin:0;padding-block:4px;border-color:var(--ui-line);
+ }
+ #tutorials #tutorial-grid {grid-template-columns:minmax(0,1fr);gap:9px}
+ #tutorials #tutorial-grid .tutorial-card {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:start;
+  padding:11px;transform:none;
+ }
+ #tutorials .tutorial-card .priority-badge {grid-column:2;grid-row:1;justify-self:end}
+ #tutorials .tutorial-card .eyebrow {grid-column:1;grid-row:1;font-size:11px;overflow-wrap:anywhere}
+ #tutorials .tutorial-card-title {grid-column:1/-1;margin:0;font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+ #tutorials .tutorial-card-summary {grid-column:1/-1;font-size:var(--ui-small);line-height:1.45}
+ #tutorials .tutorial-card small,#tutorials .tutorial-card .tutorial-learning-state {
+  margin:0;font-size:var(--ui-label);line-height:1.4;overflow-wrap:anywhere;
+ }
+ #tutorials .tutorial-card small:first-of-type,#tutorials .tutorial-card small:last-of-type {grid-column:1/-1}
+ #tutorials .tutorial-card .tutorial-learning-state {grid-column:1}
+ #tutorials .tutorial-card small:nth-of-type(2) {grid-column:2;justify-self:end}
+ #tutorial-reader .tutorial-contents {padding:0 10px}
+ #tutorial-reader .tutorial-contents>summary {padding-block:0;line-height:1.4;align-content:center;min-block-size:var(--ui-control-size)}
+ #tutorial-reader .tutorial-contents>.tutorial-toc {padding-block:0 8px}
+ #tutorial-reader .tutorial-contents .tutorial-toc a {min-block-size:var(--ui-control-size);align-content:center}
+ #tutorials #tutorial-reader .tutorial-reader-actions {
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px 8px;margin-block-end:var(--ui-space-2);
+ }
+ #tutorial-reader .tutorial-reader-actions .tutorial-back {grid-row:1;grid-column:1;margin:0;justify-self:start}
+ #tutorial-reader .tutorial-reader-actions #tutorial-copy-link {grid-row:1;grid-column:3}
+ #tutorial-reader .tutorial-reader-actions .tutorial-focus-toggle {grid-row:1;grid-column:4}
+ #tutorial-reader .tutorial-reader-actions .tutorial-language-field {
+  grid-column:2;grid-row:1;flex-wrap:nowrap;justify-content:space-between;
+ }
+ #tutorial-reader .tutorial-reader-actions .tutorial-language-field select {min-block-size:var(--ui-control-size)}
+ #tutorial-reader :is(.tutorial-section-nav,.tutorial-lesson-navigation) {flex-wrap:wrap;gap:var(--ui-space-2)}
+ @media (max-width:474px) {
+  #tutorial-reader .tutorial-reader-actions #tutorial-language-label {
+   position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+  #tutorial-reader .tutorial-reader-actions .tutorial-language-field select {min-inline-size:0;max-inline-size:102px}
+ }
+ #tutorial-reader :is(.tutorial-reader-actions a,.tutorial-section-nav button) {
+  box-sizing:border-box;min-block-size:var(--ui-control-size);
+  display:inline-flex;align-items:center;overflow-wrap:anywhere;
+ }
+ #tutorial-reader .tutorial-reading-choice {margin-block:var(--ui-space-2);max-inline-size:100%}
+ #tutorial-reader .tutorial-reading-choice select {margin:0;min-block-size:var(--ui-control-size);max-inline-size:100%}
+ #tutorial-reader :is(.tutorial-reading-main,.editorial-markdown,.tutorial-content section) {min-inline-size:0}
+ #tutorial-reader :is(.tutorial-table-wrap,.tutorial-sample-panel pre,.tutorial-code pre) {max-inline-size:100%;overflow:auto}
+ #tutorial-reader .code-toolbar {flex-wrap:wrap}
+ #tutorial-reader :is(.tutorial-code,.tutorial-sample-panel) pre {padding:10px}
+ #admin-tutorials .ts-workspace-header {column-gap:var(--ui-space-2);row-gap:3px}
+ #admin-tutorials .ts-header {min-inline-size:0}
+ #admin-tutorials .ts-header>h2 {font-size:1rem;line-height:1.25}
+ #admin-tutorials .ts-layout .ts-canvas {padding:var(--ui-space-2);min-inline-size:0}
+ #admin-tutorials .ts-intro {gap:var(--ui-space-2)}
+ #admin-tutorials .ts-file-actions {
+  inline-size:min(18rem,calc(100vw - 24px));max-inline-size:none;
+  inset-inline:var(--ts-file-inline-start,0px) auto;
+  padding-block-end:max(var(--ui-space-2),env(safe-area-inset-bottom));
+ }
+ #admin-tutorials #tutorial-studio-library {
+  max-inline-size:calc(100% - 24px);max-block-size:calc(100dvh - 24px);overflow:auto;
+ }
+}

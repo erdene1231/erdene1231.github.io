@@ -52,7 +52,7 @@ def fixture(root):
             for i,title in enumerate(titles)]
     return {"problems":rows, "knownIds":[p["id"] for p in rows]}
 
-def render(browser, origin, data, theme, size, output, lang):
+def render(browser, origin, data, theme, size, output, lang, all_views=False):
     width,height=size
     ctx = browser.new_context(viewport={"width":width,"height":height},
         device_scale_factor=1, color_scheme=theme, reduced_motion="reduce", locale="en-US")
@@ -103,6 +103,12 @@ def render(browser, origin, data, theme, size, output, lang):
         page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
         page.screenshot(path=str(output/f"{width}-{theme}-{lang}-popover.png"),
                         animations="disabled",caret="hide")
+        if all_views:
+            page.keyboard.press("Escape")
+            page.locator("#catalog-filter-panel").evaluate("el=>el.open=false")
+            for density in ("comfortable","compact","minimalist"):
+                page.locator("#problem-density").select_option(density)
+                capture(density)
         assert not errors, errors
     finally:
         ctx.close()
@@ -113,6 +119,7 @@ def run():
     parser.add_argument("candidate",type=Path)
     parser.add_argument("--out",type=Path,default=Path("/tmp/design-golden-output"))
     parser.add_argument("--lang",choices=("mn","en","both"),default="mn")
+    parser.add_argument("--all-views", action="store_true", help="Also compare all three Problems density modes")
     args=parser.parse_args()
     langs=["mn","en"] if args.lang=="both" else [args.lang]
     aout=args.out/"baseline"; bout=args.out/"candidate"; dout=args.out/"diff"
@@ -124,14 +131,14 @@ def run():
         for size in VIEWS:
             for theme in ["light","dark"]:
                 for lang in langs:
-                    render(browser,ua,data,theme,size,aout,lang)
-                    render(browser,ub,data,theme,size,bout,lang)
+                    render(browser,ua,data,theme,size,aout,lang,args.all_views)
+                    render(browser,ub,data,theme,size,bout,lang,args.all_views)
         browser.close()
     mismatches=[];total=0
     for size in VIEWS:
         for theme in ["light","dark"]:
             for lang in langs:
-                for state in ("default","expanded","popover"):
+                for state in (("default","expanded","popover","comfortable","compact","minimalist") if args.all_views else ("default","expanded","popover")):
                     total+=1;name=f"{size[0]}-{theme}-{lang}-{state}.png"
                     with Image.open(aout/name) as apng, Image.open(bout/name) as bpng:
                         i,j=apng.convert("RGB"),bpng.convert("RGB")

@@ -68,10 +68,12 @@ def run():
     parser.add_argument("--out",type=Path,default=Path("/tmp/design-routes-output"))
     parser.add_argument("--only",default="",help="comma-separated route keys")
     parser.add_argument("--widths",default="390,834,1440")
+    parser.add_argument("--sizes", default="", help="Optional comma-separated WIDTHxHEIGHT viewports")
     parser.add_argument("--langs",default="mn")
     args=parser.parse_args()
     args.out.mkdir(parents=True,exist_ok=True)
-    widths=list(map(int,args.widths.split(",")));langs=args.langs.split(",")
+    sizes=[tuple(map(int,item.split("x"))) for item in args.sizes.split(",")] if args.sizes else [(w,900) for w in map(int,args.widths.split(","))]
+    langs=args.langs.split(",")
     visits={k:v for k,v in ROUTES.items() if not args.only or k in args.only.split(",")}
     lesson={"id":"fixture-lesson","title":"Fixture Lesson","summary":"Graph basics","prerequisites":"",
        "order":1,"levelKey":"beginner","category":"Algorithms","related":[],"prerequisiteIds":[],"sections":[{
@@ -86,10 +88,10 @@ def run():
     report=[]
     with sync_playwright() as playwright,golden.serve(args.checkout.resolve()) as origin:
         browser=playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH","/tmp/gs-chromium"),args=["--no-sandbox"])
-        for width in widths:
+        for width,height in sizes:
             for theme in ("light","dark"):
                 for lang in langs:
-                    ctx=browser.new_context(viewport={"width":width,"height":900},device_scale_factor=1,color_scheme=theme,reduced_motion="reduce")
+                    ctx=browser.new_context(viewport={"width":width,"height":height},device_scale_factor=1,color_scheme=theme,reduced_motion="reduce")
                     def route(r):
                         url=r.request.url
                         if "@supabase/supabase-js" in url:r.fulfill(content_type="text/javascript",body=SDK)
@@ -117,7 +119,7 @@ def run():
                               await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
                             }""")
                             overflow=p.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth")
-                            p.screenshot(path=str(args.out/f"{width}-{theme}-{lang}-{name}.png"),animations="disabled",caret="hide",timeout=8000)
+                            p.screenshot(path=str(args.out/f"{width}x{height}-{theme}-{lang}-{name}.png"),animations="disabled",caret="hide",timeout=8000)
                             if name=="auth":
                                 button=p.locator("#signup")
                                 expect(button).to_be_enabled()
@@ -136,9 +138,9 @@ def run():
                                 scoreboard=p.locator(".practice-score-scroll")
                                 expect(scoreboard).to_be_visible()
                                 expect(scoreboard).to_have_css("overflow-x","auto")
-                            report.append({"name":name,"width":width,"theme":theme,"lang":lang,"overflow":overflow,"errors":errors.copy()})
+                            report.append({"name":name,"width":width,"height":height,"theme":theme,"lang":lang,"overflow":overflow,"errors":errors.copy()})
                         except Exception as e:
-                            report.append({"name":name,"width":width,"theme":theme,"lang":lang,"failure":str(e).splitlines()[0],"errors":errors.copy()})
+                            report.append({"name":name,"width":width,"height":height,"theme":theme,"lang":lang,"failure":str(e).splitlines()[0],"errors":errors.copy()})
                     ctx.close()
         browser.close()
     (args.out/"report.json").write_text(json.dumps(report,indent=2))

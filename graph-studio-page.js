@@ -3,7 +3,7 @@ import {graphWorkspaceScope,readGraphDraft,writeGraphDraft,draftRecovery,createG
 import {validateExtendedBlock} from './tutorial-blocks.js?v=168';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=164';
 import {defaultCanvasBoard,fitGraphHeight,graphHeightUnits,validCanvasHeight} from './graph-height.js?v=164';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=191';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=192';
 import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=168';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=151';
 import {renderGraphArtboard} from './graph-artboard.js?v=176';
@@ -25,6 +25,7 @@ const blank=$('gs-blank-canvas'),saveExisting=$('gs-save-existing'),overwriteDia
 const overwriteChoice=$('gs-save-existing-choice'),overwriteStatus=$('gs-save-existing-status');
 const overwriteSubmit=$('gs-save-existing-submit'),overwriteCancel=$('gs-save-existing-cancel');
 const library=$('gs-library'),libraryToggle=$('gs-library-toggle');
+const libraryQuery=$('gs-library-search'),libraryOrder=$('gs-library-order'),libraryRefresh=$('gs-library-refresh');
 const theme=$('theme-toggle'),themeKey='erdene-club:theme';
 function placeLanguageControl(){
  const actions=document.querySelector('.gs-product-actions'),control=actions?.querySelector('[data-site-language-control]');
@@ -163,7 +164,8 @@ function updateControls(){
  const noOpenCanvas=!!activeTab?.parked;
  saveNew.disabled=noOpenCanvas||!!job;
  select.disabled=!select.options.length||listing||!!job;
- open.disabled=rename.disabled=select.disabled;refresh.disabled=listing||!!job;
+ open.disabled=rename.disabled=select.disabled;refresh.disabled=libraryRefresh.disabled=listing||!!job;
+ for(const action of library.querySelectorAll('[data-library-action],.gs-library-card[data-graph-id]'))action.disabled=listing||!!job;
  for(const input of [create,home,newSubmit,newCancel,renameSubmit,renameCancel])input.disabled=!!job;
  save.disabled=remove.disabled=!record||!!job;
  newName.readOnly=renameName.readOnly=!!job;
@@ -305,7 +307,7 @@ function createTab(doc,row=null,{base=false,activate=true,changed=false,title=''
  if(tabs.length>=12)throw Error(tr('12 таб нээлттэй байна. Нэгийг хаана уу.','12 tabs are open. Close one first.'));
  const id=++tabSequence,host=document.createElement('div');
  host.id='gs-document-'+id;host.className='gs-document';host.role='tabpanel';host.setAttribute('aria-labelledby','gs-tab-'+id);host.hidden=true;app.append(host);
- const tab={id,host,base,owner:row?actor:null,mode:base?'local':kind,record:row,title:title||row?.name||'',template,jsonSource,jsonCopy,version:changed?1:0,savedVersion:0,localState:{kind:'empty'},localUnsaved:false};
+ const tab={id,host,base,owner:kind==='account'?actor:null,mode:base?'local':kind,record:row,title:title||row?.name||'',template,jsonSource,jsonCopy,version:changed?1:0,savedVersion:0,localState:{kind:'empty'},localUnsaved:false};
  // Keep each editor mounted so switching does not reset history, selection or camera.
  if(doc){
   try{tab.studio=mountGraphStudio(host,doc,{graphLibrary:insertLibrary,onChange(){
@@ -433,7 +435,7 @@ async function loadList(preferred,quiet=false){
 function begin(kind){if(job||!actor)return null;const turn={epoch,actor,kind};job=turn;updateControls();return turn;}
 const current=turn=>job===turn&&turn.epoch===epoch&&turn.actor===actor;
 function finish(turn){if(current(turn)){job=null;updateControls();}}
-refresh.onclick=()=>void loadList();
+refresh.onclick=libraryRefresh.onclick=()=>void loadList();
 open.onclick=async()=>{
  const id=select.value;if(!id)return;
  const existing=tabs.find(t=>(t===activeTab?record:t.record)?.id===id);
@@ -568,7 +570,7 @@ rename.onclick=async()=>{
  finally{if(current(turn)){finish(turn);if(renameDialog.open){renameName.focus();renameName.select();}}}
 };
 renameName.oninput=()=>{renameStatus.textContent='';renameName.removeAttribute('aria-invalid');};
-renameCancel.onclick=()=>{if(!job){renameTarget=null;renameDialog.close();rename.focus();}};
+renameCancel.onclick=()=>{if(!job){const id=renameTarget?.id;renameTarget=null;renameDialog.close();focusLibraryRename(id);}};
 renameDialog.oncancel=event=>{if(job)event.preventDefault();else renameTarget=null;};
 $('gs-rename-form').onsubmit=async event=>{
  event.preventDefault();
@@ -600,7 +602,7 @@ $('gs-rename-form').onsubmit=async event=>{
  }}finally{if(current(turn)){
   finish(turn);
   if(badName)renameName.focus();
-  else if(!renameDialog.open)(rename.disabled?libraryToggle:rename).focus({preventScroll:true});
+  else if(!renameDialog.open)focusLibraryRename(target.id);
  }}
 };
 remove.onclick=async()=>{
@@ -618,11 +620,55 @@ remove.onclick=async()=>{
 };
 let selectedTemplate='',libraryObserver=null;
 const previews=new Map();
+function focusLibraryRename(id){
+ const summary=[...library.querySelectorAll('.gs-library-entry')].find(el=>el.dataset.graphId===id)?.querySelector('summary');
+ (summary?.getClientRects().length&&!library.hidden?summary:rename.disabled||!rename.getClientRects().length?libraryToggle:rename).focus({preventScroll:true});
+}
+function localizeLibrary(){
+ const search=tr('Граф хайх','Search graphs'),sort=tr('Граф эрэмбэлэх','Sort graphs'),refreshLabel=tr('Графын жагсаалт шинэчлэх','Refresh graphs');
+ libraryQuery.placeholder=search;libraryQuery.setAttribute('aria-label',search);
+ libraryOrder.setAttribute('aria-label',sort);libraryRefresh.setAttribute('aria-label',refreshLabel);libraryRefresh.title=refreshLabel;
+ const choices=[tr('Сүүлд шинэчилсэн','Recently updated'),tr('Нэр (А–Я)','Name (A–Z)'),tr('Нэр (Я–А)','Name (Z–A)')];
+ [...libraryOrder.options].forEach((option,i)=>option.textContent=choices[i]);
+ if(!library.hidden)paintLibrary();
+}
+function downloadGraphJson(doc,name){
+ const blob=new Blob([JSON.stringify(doc,null,2)],{type:'application/json'});
+ if(blob.size>100000)throw Error(jsonLimitText());
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=graphFileName(name);a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function useLibraryGraph(row,action){
+ const turn=begin(action);if(!turn)return;
+ msg(tr('Графыг ачаалж байна…','Loading graph…'));
+ try{
+  const saved=await getGraph(client,row.id);if(!current(turn))return;
+  if(action==='export'){
+    downloadGraphJson(saved.document,saved.name);
+    msg(tr('Графыг JSON хэлбэрээр татлаа.','Graph downloaded as JSON.'));
+  }else{
+    createTab(saved.document,null,{kind:'account',changed:true,title:saved.name+' '+tr('(хуулбар)','(copy)')});
+    msg(tr('Хуулбарыг шинэ ноорогт нээлээ.','Opened a copy as a new draft.'));
+  }
+ }catch(e){if(current(turn))msg(e.message);}
+ finally{finish(turn);}
+}
+libraryQuery.oninput=libraryOrder.onchange=paintLibrary;
+onSiteLanguage(localizeLibrary);
+localizeLibrary();
 function paintLibrary(){
  libraryObserver?.disconnect();
  const target=$('gs-library-grid');if(!target)return;
  target.replaceChildren();
+ const status=$('gs-library-results');status.textContent='';
  if(!actor)return;
+ const lang=siteLanguage(),query=libraryQuery.value.trim().normalize('NFC').toLocaleLowerCase(lang);
+ const rows=listedRows.filter(row=>row.name.normalize('NFC').toLocaleLowerCase(lang).includes(query));
+ if(libraryOrder.value!=='recent'){
+   const collator=new Intl.Collator(lang,{numeric:true,sensitivity:'base'});
+   rows.sort((a,b)=>collator.compare(a.name,b.name)*(libraryOrder.value==='name-desc'?-1:1));
+ }
+ if(query)status.textContent=rows.length?tr(rows.length+' граф олдлоо.',rows.length+' matching graphs.'):tr('Тохирох граф олдсонгүй.','No matching graphs.');
  const generation=epoch;
  const paint=async card=>{
   const id=card.dataset.graphId,row=listedRows.find(i=>i.id===id),art=card.firstElementChild;
@@ -639,12 +685,29 @@ function paintLibrary(){
  libraryObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
   for(const {target:card,isIntersecting} of entries)if(isIntersecting){libraryObserver?.unobserve(card);pending.push(card);}drain();
  },{root:library,rootMargin:'80px'}):null;
- for(const row of listedRows){
+ for(const row of rows){
+  const entry=document.createElement('article'),menu=document.createElement('details'),summary=document.createElement('summary');
   const card=document.createElement('button'),art=document.createElement('div'),title=document.createElement('strong');
+  entry.className='gs-library-entry';entry.dataset.graphId=row.id;
+  menu.className='gs-library-card-menu';menu.dataset.siteNoTranslate='';
+  summary.textContent='⋯';summary.title=tr('Графын үйлдлүүд','Graph actions')+': '+row.name;summary.setAttribute('aria-label',summary.title);
+  menu.append(summary);
+  menu.addEventListener('toggle',()=>{if(menu.open)for(const other of target.querySelectorAll('details[open]'))if(other!==menu)other.open=false;});
+  menu.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){e.stopPropagation();menu.open=false;summary.focus();}});
+  const actions=document.createElement('div');actions.className='gs-library-card-actions';
+  for(const [label,run] of [[tr('Нээх','Open'),()=>{select.value=row.id;open.click();}],
+    [tr('Нэр өөрчлөх','Rename'),()=>{select.value=row.id;rename.click();}],
+    [tr('Ноорог хуулбар үүсгэх','Duplicate to draft'),()=>void useLibraryGraph(row,'duplicate')],
+    [tr('JSON татах','Download JSON'),()=>void useLibraryGraph(row,'export')]]){
+    const control=document.createElement('button');control.type='button';control.textContent=label;control.dataset.libraryAction='';
+    control.disabled=listing||!!job;control.onclick=()=>{menu.open=false;summary.focus({preventScroll:true});run();};actions.append(control);
+  }
+  menu.append(actions);
   card.type='button';card.className='gs-library-card';card.dataset.graphId=row.id;card.dataset.siteNoTranslate='';
   art.className='gs-card-art';art.setAttribute('aria-hidden','true');title.textContent=row.name;card.append(art,title);
   card.onclick=()=>{if(job)return;select.value=row.id;open.click();};
-  target.append(card);if(libraryObserver)libraryObserver.observe(card);else pending.push(card);
+  card.disabled=listing||!!job;entry.append(card,menu);target.append(entry);
+  if(libraryObserver)libraryObserver.observe(card);else pending.push(card);
  }
  drain();
 }
@@ -799,9 +862,7 @@ file.onchange=async()=>{
 $('gs-export').onclick=()=>{
  closeFiles(true);setJsonError();
  try{
-  const doc=studio.value(),blob=new Blob([JSON.stringify(doc,null,2)],{type:'application/json'});
-  if(blob.size>100000)throw Error(jsonLimitText());
-  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=graphFileName(record?.name);a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  downloadGraphJson(studio.value(),record?.name);
   activeTab.jsonCopy='current';renderTabs();queueSession();studio.message('Графыг JSON хэлбэрээр татлаа.');
  }catch(e){setJsonError(translateUI(e.message,document.body));}
 };
@@ -816,7 +877,8 @@ function authChanged(session){
  const previousDirty=dirty();
  if(authKnown){saveSession();restoring=true;for(const tab of [...tabs])if(tab.owner)removeTab(tab);restoring=false;}
  authKnown=true;previews.clear();
- actor=uid;epoch++;job=null;listTurn++;listing=false;select.replaceChildren();listedRows=[];renameTarget=null;
+ actor=uid;epoch++;job=null;listTurn++;listing=false;select.replaceChildren();listedRows=[];renameTarget=null;libraryQuery.value='';
+ $('gs-library-grid').replaceChildren();$('gs-library-results').textContent='';
  if(renameDialog.open)renameDialog.close();renameName.value='';renameStatus.textContent='';
  if(overwriteDialog?.open)overwriteDialog.close();
  if(saveDialog.open)saveDialog.close();newName.value='';newStatus.textContent='';

@@ -69,7 +69,7 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  const optional=['summary','prerequisites'].map(id=>{
   const field=label(id),caption=el('span','ts-sr-only'),detail=el('details','ts-optional-writing');
   const text=field.firstChild.textContent;caption.append(field.firstChild);field.prepend(caption);
-  detail.open=true;detail.append(el('summary',null,text),field);return detail;
+  detail.open=!matchMedia('(max-width:700px)').matches;detail.append(el('summary',null,text),field);return detail;
  });
  intro.append(titleField,...optional);
  setFocusMode(false);
@@ -182,11 +182,19 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  const fileActions=menu.querySelector('.ts-file-actions'),transfer=[...toolbar.querySelectorAll('button')],fileInput=toolbar.querySelector('input[type=file]');
  function fitFileActions(){
   if(!menu.open)return;
-  const available=Math.max(0,Math.floor(innerHeight-menuSummary.getBoundingClientRect().bottom-13));
+  const viewport=window.visualViewport,trigger=menuSummary.getBoundingClientRect();
+  const visibleBottom=(viewport?.offsetTop||0)+(viewport?.height||innerHeight);
+  const available=Math.max(0,Math.floor(visibleBottom-trigger.bottom-13));
   fileActions.style.setProperty('--ts-file-available',available+'px');
+  if(innerWidth<=700){
+   const gutter=12,visibleLeft=viewport?.offsetLeft||0,visibleWidth=viewport?.width||innerWidth;
+   const left=Math.max(visibleLeft+gutter,Math.min(trigger.left,visibleLeft+visibleWidth-fileActions.offsetWidth-gutter));
+   fileActions.style.setProperty('--ts-file-inline-start',Math.floor(left-trigger.left)+'px');
+  }else fileActions.style.removeProperty('--ts-file-inline-start');
  }
  menu.addEventListener('toggle',fitFileActions);
  window.addEventListener('resize',fitFileActions);
+ window.visualViewport?.addEventListener('resize',fitFileActions);
 
  fileActions.append(preview,save,publish,unpublish,el('hr'),...transfer);
  if(fileInput)form.prepend(fileInput);
@@ -205,7 +213,7 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   // these controls, not the site menu or unrelated account actions.
   const destination=dedicated?utilities:siteActions;
   for(const control of [byId('site-language')?.closest('label'),byId('theme-toggle')]){
-   if(!dedicated&&document.body.classList.contains('catalog-phone')&&control?.closest('.catalog-phone-preferences'))continue;
+   if(!dedicated&&control?.closest('.catalog-phone-preferences'))continue;
    if(control&&destination&&control.parentNode!==destination)destination.append(control);
   }
   const state=dedicated?'return':dirty?'save':'open';
