@@ -12,9 +12,9 @@ test('Codeforces requires fresh exact archived task, judge verdict and handle',(
  assert.equal(findProof('codeforces',rows,claim('4:A'),tt).id,10);
  assert.equal(findProof('codeforces',rows.slice(0,-1),claim('4:A'),tt),undefined);
 });
-test('AtCoder inspects only ten most recent, resolves same-second order by id, and excludes non-CE',()=>{
+test('AtCoder inspects only fifty most recent, resolves same-second order by id, and excludes non-CE',()=>{
  const valid=ac(4,sec+1);
- const later=Array.from({length:10},(_,i)=>ac(20+i,sec+1,{result:'AC'}));
+ const later=Array.from({length:50},(_,i)=>ac(20+i,sec+1,{result:'AC'}));
  assert.equal(findProof('atcoder',[valid,...later],claim('abc100_a'),tt),undefined);
  assert.equal(findProof('atcoder',[...later.slice(1),valid],claim('abc100_a'),tt).id,4);
  assert.equal(findProof('atcoder',[ac(4,sec+1,{user_id:'other'})],claim('abc100_a'),tt),undefined);

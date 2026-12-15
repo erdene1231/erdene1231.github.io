@@ -1,9 +1,9 @@
 import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 // Inspector for native chart series and table data. Each gesture replaces the
 // complete shape in one history entry. Ranges and focus never enter the file.
-import {cellRange,rangeHighlighted,mergeRange,spanAt,sizedTable,SERIES_LIMIT,TABLE_MAX_ROWS,TABLE_MAX_COLS,CHART_TEXT_LIMIT,CELL_TEXT_LIMIT,seriesColor,validDataShape} from './graph-data-shapes.js?v=156';
+import {cellRange,rangeHighlighted,mergeRange,spanAt,sizedTable,SERIES_LIMIT,TABLE_MAX_ROWS,TABLE_MAX_COLS,CHART_TEXT_LIMIT,CELL_TEXT_LIMIT,seriesColor,tableTrackWeights,validDataShape} from './graph-data-shapes.js?v=157';
 
-import {editTableTrack,unmergeTableRange} from './graph-table-structure.js?v=156';
+import {editTableTrack,resizeTableBoundary,unmergeTableRange} from './graph-table-structure.js?v=212';
 import {gridTextColor} from './tutorial-grid.js?v=145';
 
 export const dataNames={pie:'Дугуй диаграмм',bar:'Баганан диаграмм',table:'Хүснэгт'};
@@ -216,13 +216,37 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
       btn.disabled=delta<0?size===1:size===(row?TABLE_MAX_ROWS:TABLE_MAX_COLS);
       trackActions.append(propertyIcon(btn,delta>0?'add':'trash'));
     }
+    const dimensions=tag('div','gs-data-value');
+    for(const [axis,title,index] of [['row','Мөрийн өндөр (%)',primary[0]],['column','Баганын өргөн (%)',primary[1]]]){
+      const input=tag('input');input.type='number';input.min='0.01';input.max='100';input.step='0.01';
+      input.dataset.tableTrackSize=axis;
+      const refresh=()=>{
+        const weights=tableTrackWeights(read(),axis),n=weights.length;
+        input.value=(100*weights[index]/n).toFixed(2);input.disabled=n<2;
+      };
+      refresh();
+      input.onchange=()=>{
+        const live=read(),weights=tableTrackWeights(live,axis),n=weights.length,percent=input.valueAsNumber;
+        if(Number.isFinite(percent)&&percent>0&&percent<=100&&n>1){
+          const last=index===n-1,delta=percent/100-weights[index]/n;
+          const next=resizeTableBoundary(live,axis,last?index:index+1,last?-delta:delta);
+          if(next)apply(next,input);
+        }
+        refresh();
+      };
+      field(title,input,dimensions);
+    }
+    if(s.columnWidths||s.rowHeights)trackActions.append(button('Мөр болон баганыг тэнцүүлэх',()=>{
+      const next={...read()};delete next.columnWidths;delete next.rowHeights;
+      if(apply(next))draw();
+    }));
     const status=tag('output','gs-data-range',labelCell(rr,cc)+(rh*cw>1?' : '+labelCell(rr+rh-1,cc+cw-1):''));
     status.dataset.siteNoTranslate='';status.setAttribute('aria-live','polite');
     const caption=tag('div','gs-data-heading');
     caption.append(tag('h4','','Хүснэгтийн өгөгдөл'),tag('span','gs-data-range',H+' × '+W));
     area.replaceChildren(caption,
       tag('small','gs-muted',picking?'Мужийн нөгөө захын нүдийг сонгоно уу.':'Нэг нүд сонгоно. Муж сонгох товч эсвэл Shift ашиглан нөгөө захыг тэмдэглэнэ.'),
-      scroll,status,group,fields,format,trackActions,shapeActions);
+      scroll,status,group,fields,dimensions,format,trackActions,shapeActions);
     scroll.scrollLeft=oldScroll;
     if(focusKey)area.querySelector('[data-field="'+focusKey+'"]')?.focus({preventScroll:true});
   }

@@ -48,13 +48,37 @@ export function validTable(rows,merges){
     return true;
   });
 }
+// Tracks are optional relative weights, not absolute screen pixels. Old
+// diagrams remain equal-width/equal-height, and resizing the table scales all
+// of its tracks without changing their proportions.
+export function tableTrackWeights(table,axis){
+  const row=axis==='row',count=row?table.rows.length:table.rows[0].length;
+  const weights=table[row?'rowHeights':'columnWidths']??Array(count).fill(1);
+  const total=weights.reduce((sum,value)=>sum+value,0);
+  return weights.map(value=>value*count/total);
+}
+function boundaries(weights,start,length){
+  let n=0;
+  const total=weights.reduce((sum,value)=>sum+value,0);
+  return [start,...weights.map(value=>start+(n+=value)*length/total)];
+}
+export function tableTrackLayout(table,frame){
+  const x=frame.x+table.x*frame.w/100,y=frame.y+table.y*frame.h/100;
+  const w=table.w*frame.w/100,h=table.h*frame.h/100,head=table.colLabels?1:0;
+  const cw=w/table.rows[0].length,ch=h/(table.rows.length+head);
+  return {x,y,w,h,cw,ch,head,
+    cols:table.columnWidths?boundaries(tableTrackWeights(table,'column'),x,w):Array.from({length:table.rows[0].length+1},(_,i)=>x+i*cw),
+    rows:table.rowHeights?boundaries(tableTrackWeights(table,'row'),y+head*ch,h-head*ch):Array.from({length:table.rows.length+1},(_,i)=>y+(i+head)*ch)};
+}
 export function validDataShape(s,minHeight=1,minWidth=1){
   if(!object(s)||!isDataShape(s.type)||!optional(s,'visualScale',v=>finite(v,.01,100))||!dataGeometryValid(s,minHeight,minWidth))return false;
   const common=['type','x','y','w','h','visualScale'];
   if(s.type==='table'){
-    if(!only(s,[...common,'rows','merges','cellFontSizes','cellColors','cellHighlights','colLabels','colLabelFontSizes'])||!validTable(s.rows,s.merges))return false;
+    if(!only(s,[...common,'rows','merges','cellFontSizes','cellColors','cellHighlights','colLabels','colLabelFontSizes','rowHeights','columnWidths'])||!validTable(s.rows,s.merges))return false;
     const h=s.rows.length,w=s.rows[0].length,keyOK=k=>inBounds(k,h,w);
-    return optional(s,'cellFontSizes',m=>validMap(m,keyOK,validSize))&&optional(s,'cellColors',m=>validMap(m,keyOK,rgb))&&
+    const validTrack=(a,n)=>fullArray(a,n,n,v=>finite(v,.0001,10000));
+    return optional(s,'rowHeights',a=>validTrack(a,h))&&optional(s,'columnWidths',a=>validTrack(a,w))&&
+      optional(s,'cellFontSizes',m=>validMap(m,keyOK,validSize))&&optional(s,'cellColors',m=>validMap(m,keyOK,rgb))&&
       optional(s,'cellHighlights',a=>fullArray(a,0,h*w,keyOK)&&new Set(a).size===a.length)&&
       optional(s,'colLabels',a=>fullArray(a,w,w,v=>short(v,CELL_TEXT_LIMIT)))&&
       optional(s,'colLabelFontSizes',m=>Object.hasOwn(s,'colLabels')&&validMap(m,k=>canonicalIndex(k,w),validSize));
@@ -92,6 +116,10 @@ export function sizedTable(table,h,w){
   const rows=Array.from({length:h},(_,r)=>Array.from({length:w},(_,c)=>table.rows[r]?.[c]??''));
   // A clipped merge is unmerged; every remaining underlying cell keeps its text.
   const next={...table,rows,merges:table.merges.filter(([r,c,hh,ww])=>r+hh<=h&&c+ww<=w)};
+  for(const [field,count] of [['rowHeights',h],['columnWidths',w]])if(table[field]){
+    const old=table[field],average=old.reduce((sum,value)=>sum+value,0)/old.length;
+    next[field]=Array.from({length:count},(_,i)=>old[i]??average);
+  }
   if(table.colLabels)next.colLabels=Array.from({length:w},(_,c)=>table.colLabels[c]??'');
   for(const field of ['cellFontSizes','cellColors','colLabelFontSizes'])if(table[field]){
     const keep=Object.entries(table[field]).filter(([key])=>field==='colLabelFontSizes'?canonicalIndex(key,w):inBounds(key,h,w));
@@ -132,16 +160,18 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
   }
   g.append(rect(x,y,w,h,{class:'graph-shape-body',fill:'none',stroke:'none'}));
   if(s.type==='table'){
-    const head=s.colLabels?1:0,cw=w/s.rows[0].length,ch=h/(s.rows.length+head),sz=Math.min(14*k,ch*.54,cw*.55);
+    const {head,cw,ch,cols,rows}=tableTrackLayout(s,frame),sz=Math.min(14*k,ch*.54,cw*.55);
     const high=new Set(s.cellHighlights),outlines=[];
     if(head)s.colLabels.forEach((label,c)=>{
-      if(label)g.append(text(x+(c+.5)*cw,y+ch/2,label,s.colLabelFontSizes?.[c],sz,'middle',cw*.93,ch*.88,
+      const width=s.columnWidths?cols[c+1]-cols[c]:cw;
+      if(label)g.append(text(s.columnWidths?cols[c]+width/2:x+(c+.5)*cw,y+ch/2,label,s.colLabelFontSizes?.[c],Math.min(14*k,ch*.54,width*.55),'middle',width*.93,ch*.88,
         {'data-col-label':c,'font-weight':600},true));
     });
     for(let r=0;r<s.rows.length;r++)for(let c=0;c<s.rows[r].length;c++){
       const [rr,cc,rh,cwCount]=spanAt(s,r,c);
       if(rr!==r||cc!==c)continue;
-      const width=cw*cwCount,height=ch*rh,xx=x+c*cw,yy=y+(r+head)*ch,key=r+','+c;
+      const width=s.columnWidths?cols[c+cwCount]-cols[c]:cw*cwCount,height=s.rowHeights?rows[r+rh]-rows[r]:ch*rh,xx=cols[c],yy=rows[r],key=r+','+c;
+      const cellSize=s.rowHeights||s.columnWidths?Math.min(14*k,height*.54,width*.55):sz;
       const cell=svg('g',{'data-cell':key});
       const color=s.cellColors?.[key];
       const highlighted=rangeHighlighted(high,r,c,rh,cwCount);
@@ -152,7 +182,7 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
         outlines.push(rect(xx,yy,width,height,{fill:'none',stroke:'var(--gs-art-focus, var(--green, #318264))','stroke-width':thickness*1.6,'pointer-events':'none'}));
       }
       const val=s.rows[r][c];
-      if(val)cell.append(text(xx+width/2,yy+height/2,val,s.cellFontSizes?.[key],sz,'middle',width*.93,height*.88,
+      if(val)cell.append(text(xx+width/2,yy+height/2,val,s.cellFontSizes?.[key],cellSize,'middle',width*.93,height*.88,
         {'data-cell-text':key,...(color?{fill:gridTextColor(color)}:{}),...(highlighted?{'font-weight':700}:{})},true),svg('title',{},val));
       g.append(cell);
     }

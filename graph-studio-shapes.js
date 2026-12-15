@@ -1,9 +1,9 @@
 import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 import {resizeImageNumeric} from './graph-raster-image.js?v=156';
 import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=164';
-import {dataInspector,dataNames} from './graph-studio-data.js?v=156';
-import {isDataShape} from './graph-data-shapes.js?v=156';
-import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=164';
+import {dataInspector,dataNames} from './graph-studio-data.js?v=176';
+import {isDataShape,tableTrackLayout} from './graph-data-shapes.js?v=157';
+import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=165';
 
 import {pathInspector} from './graph-studio-pen.js?v=164';
 export const shapeNames={path:'Вектор зам',ellipse:'Зууван',triangle:'Гурвалжин',line:'Шугам',brace:'Муруй хаалт',rect:'Тэгш өнцөгт',text:'Текст',image:'Зураг',...dataNames};
@@ -27,7 +27,29 @@ function hitArea(element,type,closed){
   element.prepend(hit);
 }
 
-export function studioShapeLayers(shapes,frame,selected,preview,zoom,defaultColor='#bacddf',activeAnchor=0) {
+// These hit-lines live in the editor overlay, not in the saved SVG or
+// tutorial output. Draw only the portions of a separator that the cells show.
+function tableHandles(s,frame,i,handles){
+  const {x,y,w,h,cols,rows}=tableTrackLayout(s,frame);
+  const line=(axis,index,x1,y1,x2,y2)=>{
+    const node=document.createElementNS(NS,'line');
+    for(const [key,value] of Object.entries({x1,y1,x2,y2,class:'gs-table-boundary','data-shape':i,
+      'data-table-axis':axis,'data-table-boundary':index,'vector-effect':'non-scaling-stroke','aria-hidden':'true'}))node.setAttribute(key,value);
+    handles.append(node);
+  };
+  const show=(axis,index,start,end,segments)=>{
+    const blocks=segments.sort((a,b)=>a[0]-b[0]);
+    let cursor=start;
+    const draw=(a,b)=>{if(b-a>.00001)axis==='row'?line(axis,index,a,rows[index],b,rows[index]):line(axis,index,cols[index],a,cols[index],b);};
+    for(const [a,b] of blocks){draw(cursor,a);cursor=Math.max(cursor,b);}
+    draw(cursor,end);
+  };
+  for(let i=1;i<cols.length-1;i++)show('column',i,y,y+h,
+    s.merges.filter(([,c,,cw])=>c<i&&i<c+cw).map(([r,,rh])=>[rows[r],rows[r+rh]]));
+  for(let i=1;i<rows.length-1;i++)show('row',i,x,x+w,
+    s.merges.filter(([r,,rh])=>r<i&&i<r+rh).map(([,c,,cw])=>[cols[c],cols[c+cw]]));
+}
+export function studioShapeLayers(shapes,frame,selected,preview,zoom,defaultColor='#bacddf',activeAnchor=0,allowTableTracks=true) {
   const layer=document.createDocumentFragment(),handles=document.createDocumentFragment();
   shapes.forEach((shape,i)=>{
     const item=shapeElement(shape,frame,defaultColor);
@@ -43,6 +65,7 @@ export function studioShapeLayers(shapes,frame,selected,preview,zoom,defaultColo
       item.append(outline);
     }
     if(i===selected){item.classList.add('gs-shape-active');
+      if(shape.type==='table'&&allowTableTracks)tableHandles(shape,frame,i,handles);
       if(shape.type==='text'){
         // A compact marker under the text makes its anchor visible without
         // changing the lettering or adding an editable resize handle.
