@@ -20,8 +20,8 @@ html[data-theme=dark] {
   --dark-control:var(--theme-control,#1a2737);
   --dark-control-line:var(--theme-control-line,#576e85);
   --dark-raised:var(--theme-hover,#23344a);
-  --site-action-fill:var(--theme-action,#14b8a6);
-  --site-action-hover:var(--theme-action-hover,#24cab7);
+  --site-action-fill:var(--theme-action,#abf1c8);
+  --site-action-hover:var(--theme-action-hover,#ceffde);
   --line:var(--theme-line,#354a61);
   --muted:var(--theme-muted,#b3c3cf);
   --ink:var(--theme-ink,#f0f5f8);
@@ -97,7 +97,7 @@ html:not([data-theme=dark]) :is(.primary,.community-tabs [aria-selected=true],.p
 html:not([data-theme=dark]) dialog:where(:not(.gs-dialog)) { background-color:var(--home-surface); }
 html:not([data-theme=dark]) dialog:where(:not(.gs-dialog))::backdrop { background:rgb(19 43 72 / 43%); }
 html:not([data-theme=dark]) ::selection { background:#d9e6ff; color:var(--ink); }
-/* Filled actions use teal without changing mint link text. */
+/* Filled actions match the mint headline in dark mode. */
 html[data-theme=dark] :is(.top .logo,.primary,.packs button.active,
   .community-tabs [aria-selected=true],.group-practice-tabs [aria-pressed=true]):where(:not(.gs-dialog *)) {
   background-color:var(--site-action-fill);

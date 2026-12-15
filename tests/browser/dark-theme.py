@@ -86,11 +86,11 @@ try:
             # Canonical palette: the user's reference image shows this public board.
             tokens = page.locator('.gs-page').evaluate("""e=>Object.fromEntries(
               ['bg','panel','ink','dim','accent'].map(k=>[k,getComputedStyle(e).getPropertyValue('--gs-'+k).trim()]))""")
-            assert list(tokens.values())==['#101923','#101923','#f0f5f8','#b3c3cf','#14b8a6'],tokens
+            assert list(tokens.values())==['#101923','#101923','#f0f5f8','#b3c3cf','#abf1c8'],tokens
             ink,muted,accent='#f0f5f8','#b3c3cf','#abf1c8'
             bg,surface,control,on_accent='#101923','#101923','#1a2737','#10281d'
-            expect_colors(page,'.gs-product-home','#14b8a6','#10281d')
-            expect_colors(page,'.gs-tool-action[aria-pressed=true]','#14b8a6','#10281d')
+            expect_colors(page,'.gs-product-home','#abf1c8','#10281d')
+            expect_colors(page,'.gs-tool-action[aria-pressed=true]','#abf1c8','#10281d')
             expect_colors(page,'.gs-drawing','#101923')
             expect(page.locator('.gs-artboard-paper')).to_have_css('fill','rgb(26, 32, 38)')
             page.goto(base+'/#home',wait_until='domcontentloaded')
@@ -126,11 +126,12 @@ try:
                 expect_colors(page,'#palette-ranking-fixture [data-score-state=none]',match)
                 fills=[board.locator(f'[data-score-state={state}]').evaluate('e=>getComputedStyle(e).backgroundColor') for state in ['none','full','partial','zero']]
                 assert len(set(fills))==4,(theme,fills)
-            expect_colors(page,'#palette-ranking-tabs [aria-pressed=true]','#14b8a6',on_accent)
+            expect_colors(page,'#palette-ranking-tabs [aria-pressed=true]','#abf1c8',on_accent)
             expect_colors(page,'#palette-ranking-fixture .practice-person a',foreground=accent)
             page.evaluate("document.getElementById('palette-ranking-fixture').remove();document.getElementById('palette-ranking-tabs').remove();history.replaceState(null,'','#home');scrollTo(0,0)")
-            expect_colors(page,'.home-actions .primary','#14b8a6',on_accent)
-            expect_colors(page,'.top .logo','#14b8a6',on_accent)
+            expect_colors(page,'.home-intro .home-kicker',foreground='#abf1c8')
+            expect_colors(page,'.home-actions .primary','#abf1c8',on_accent)
+            expect_colors(page,'.top .logo','#abf1c8',on_accent)
             expect_colors(page,'.home-intro .intro',foreground=muted)
             expect_colors(page,'#account',control,ink)
             capture(page,f'home-dark-{width}')
@@ -169,7 +170,7 @@ try:
             if width<=760:
                 page.locator('.mobile-problem-drawer-toggle').click()
             expect_colors(page,'.problem-progress-card',surface)
-            expect_colors(page,'#problem-link','#14b8a6',on_accent)
+            expect_colors(page,'#problem-link','#abf1c8',on_accent)
             if width<=760:
                 page.locator('.mobile-problem-drawer-close').click()
             page.locator('#site-menu summary').click()
@@ -190,7 +191,7 @@ try:
             before=page.evaluate('window.fixture.ranks')
             page.locator('#site-refresh').click()
             page.wait_for_function('before=>window.fixture.ranks>before',arg=before)
-            expect_colors(page,'.community-tabs [aria-selected=true]','#14b8a6',on_accent)
+            expect_colors(page,'.community-tabs [aria-selected=true]','#abf1c8',on_accent)
             page.locator('#theme-toggle').click()
             expect_colors(page,'#community','#ffffff')
             expect_colors(page,'#people-search','#e6e8eb')
@@ -205,7 +206,7 @@ try:
             page.goto(base+'/index.html?studio=tutorial#admin-tutorials')
             expect(page.locator('#tutorial-admin-title')).to_have_value(TUTORIAL['title'])
             expect_colors(page,'.ts-workspace-header','#101923','#f0f5f8')
-            expect_colors(page,'.ts-logo','#14b8a6','#10281d')
+            expect_colors(page,'.ts-logo','#abf1c8','#10281d')
             expect_colors(page,'.ts-canvas','#101923')
             capture(page,f'studio-dark-{width}')
             page.locator('#theme-toggle').click()
