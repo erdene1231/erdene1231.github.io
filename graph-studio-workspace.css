@@ -178,3 +178,17 @@ html[data-theme=light] .gs-page .gs-properties-window {background:var(--gs-panel
 html[data-theme=light] .gs-page .gs-layers-window {background:var(--gs-bg)}
 html[data-theme=light] .gs-page .gs-layers {background:var(--gs-panel)}
 html[data-theme=light] .gs-page .gs-document-tab button[aria-selected=true] {color:#234399}
+
+/* Keep glyphs centered independently of font metrics and toolbar padding. */
+.gs-page .gs-product-header .gs-product-home {
+  display:grid;place-items:center;padding:0;line-height:1;
+}
+.gs-page .gs-product-header .gs-product-home > span {
+  display:block;line-height:1;letter-spacing:0;transform:translateY(-.10em);
+}
+.gs-page .gs-document .gs-viewbar .gs-canvas-selection > button {
+  display:grid;place-items:center;padding:0;line-height:1;
+}
+.gs-page .gs-document .gs-viewbar .gs-canvas-selection > button > svg {
+  display:block;flex:none;margin:0;
+}

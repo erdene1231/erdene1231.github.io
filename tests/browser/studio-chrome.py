@@ -20,6 +20,19 @@ with sync_playwright() as p:
   a=page.locator('.gs-canvas-selection [data-context-select-all]')
   c=page.locator('.gs-canvas-selection [data-context-clear]')
   expect(a).to_be_visible()
+  for button in (a,c):
+   assert button.evaluate('''e=>{
+    const a=e.getBoundingClientRect(), b=e.querySelector('svg').getBoundingClientRect();
+    return Math.abs((a.left+a.right-b.left-b.right)/2)<=.5
+      && Math.abs((a.top+a.bottom-b.top-b.bottom)/2)<=.5;
+   }''')
+  assert page.locator('.gs-product-home').evaluate('''e=>{
+   const a=e.getBoundingClientRect(), mark=e.querySelector('span'), b=mark.getBoundingClientRect();
+   const y=parseFloat(getComputedStyle(mark).fontSize)*.10;
+   return Math.abs((a.left+a.right-b.left-b.right)/2)<=.5
+     && Math.abs((a.top+a.bottom-b.top-b.bottom)/2-y)<=.5;
+  }''')
+
   expect(c).to_be_disabled()
   if a.is_disabled():
    page.locator(".gs-canvas [data-node]").first.click()
