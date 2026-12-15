@@ -15,3 +15,7 @@ html[data-theme=dark] .graph-artboard-view {
   --graph-art-highlight:#545f69;
 }
 .tutorial-diagram:has(>.graph-artboard-view) {padding:0;background:none;border:0;border-radius:0;}
+
+/* The reading surface supplies the paper behind embedded Studio drawings.
+   Keep every authored fill/stroke and the standalone canvas unchanged. */
+.tutorial-artboard > .graph-artboard-view {background:transparent}
