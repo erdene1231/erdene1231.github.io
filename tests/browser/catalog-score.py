@@ -76,7 +76,7 @@ try:
         p.locator('a.open[data-problem-id=a]').click()
         expect(p.locator('#detail-title')).to_have_text('Alpine')
         expect(p.locator('.problem-page-header button')).to_have_count(0)
-        expect(p.locator('.site-nav [data-route=library]')).to_be_visible()
+        expect(p.locator('.site-nav [data-route=library]')).to_have_attribute('aria-current','page')
         p.go_back()
         expect(p.locator('#library')).to_be_visible()
         expect(p.locator('#problem-density')).to_have_value('minimalist')

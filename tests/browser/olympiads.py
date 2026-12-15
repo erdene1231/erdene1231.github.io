@@ -54,6 +54,7 @@ try:
             page.add_init_script('window.fixture=' + fixture)
             page.goto(base + '/#home')
             nav = page.locator('#olympiads-nav')
+            page.locator('#site-menu summary').click()
             nav.click()
             section = page.locator('#olympiads')
             expect(nav).to_have_attribute('aria-current', 'page')

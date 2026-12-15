@@ -34,6 +34,16 @@ try:
             page.add_init_script('window.catalogReads=0;if (!localStorage.getItem("think-cp:online-catalog"))localStorage.setItem("think-cp:online-catalog",'+json.dumps(json.dumps(cached))+');')
             page.goto(base+'/#library',wait_until='domcontentloaded')
             page.wait_for_function('catalogReads===1 && typeof finishCatalog==="function"')
+            page.evaluate("document.documentElement.dataset.theme='dark'")
+            assert page.evaluate("""()=>{
+              const ref=getComputedStyle(document.querySelector('#status-filter'));
+              return ['#source','#tag-filter'].every(sel=>{
+                const facet=document.querySelector(sel);
+                const button=getComputedStyle(facet.querySelector('.facet-trigger'));
+                return button.backgroundColor===ref.backgroundColor&&button.borderTopColor===ref.borderTopColor&&
+                       button.color===ref.color&&getComputedStyle(facet.querySelector('.facet-heading')).color===ref.color;
+              });
+            }""")
             link=page.get_by_role('link',name='Cached task',exact=False).first
             expect(link).to_be_visible()
             expect(link).to_have_attribute('href','/#problem/cache-demo')
