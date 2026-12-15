@@ -75,11 +75,12 @@ export function validDataShape(s,minHeight=1,minWidth=1){
   if(!object(s)||!isDataShape(s.type)||!optional(s,'visualScale',v=>finite(v,.01,100))||!dataGeometryValid(s,minHeight,minWidth))return false;
   const common=['type','x','y','w','h','visualScale'];
   if(s.type==='table'){
-    if(!only(s,[...common,'rows','merges','cellFontSizes','cellColors','cellHighlights','colLabels','colLabelFontSizes','rowHeights','columnWidths'])||!validTable(s.rows,s.merges))return false;
+    if(!only(s,[...common,'rows','merges','cellFontSizes','cellColors','cellAlignments','cellHighlights','colLabels','colLabelFontSizes','rowHeights','columnWidths'])||!validTable(s.rows,s.merges))return false;
     const h=s.rows.length,w=s.rows[0].length,keyOK=k=>inBounds(k,h,w);
     const validTrack=(a,n)=>fullArray(a,n,n,v=>finite(v,.0001,10000));
     return optional(s,'rowHeights',a=>validTrack(a,h))&&optional(s,'columnWidths',a=>validTrack(a,w))&&
       optional(s,'cellFontSizes',m=>validMap(m,keyOK,validSize))&&optional(s,'cellColors',m=>validMap(m,keyOK,rgb))&&
+      optional(s,'cellAlignments',m=>validMap(m,keyOK,v=>Array.isArray(v)&&v.length===2&&['left','center','right'].includes(v[0])&&['top','middle','bottom'].includes(v[1])))&&
       optional(s,'cellHighlights',a=>fullArray(a,0,h*w,keyOK)&&new Set(a).size===a.length)&&
       optional(s,'colLabels',a=>fullArray(a,w,w,v=>short(v,CELL_TEXT_LIMIT)))&&
       optional(s,'colLabelFontSizes',m=>Object.hasOwn(s,'colLabels')&&validMap(m,k=>canonicalIndex(k,w),validSize));
@@ -122,7 +123,7 @@ export function sizedTable(table,h,w){
     next[field]=Array.from({length:count},(_,i)=>old[i]??average);
   }
   if(table.colLabels)next.colLabels=Array.from({length:w},(_,c)=>table.colLabels[c]??'');
-  for(const field of ['cellFontSizes','cellColors','colLabelFontSizes'])if(table[field]){
+  for(const field of ['cellFontSizes','cellColors','cellAlignments','colLabelFontSizes'])if(table[field]){
     const keep=Object.entries(table[field]).filter(([key])=>field==='colLabelFontSizes'?canonicalIndex(key,w):inBounds(key,h,w));
     if(keep.length)next[field]=Object.fromEntries(keep);
     else delete next[field];
@@ -185,7 +186,11 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
         outlines.push(rect(xx,yy,width,height,{fill:'none',stroke:'var(--gs-art-focus, var(--green, #318264))','stroke-width':thickness*1.6,'pointer-events':'none'}));
       }
       const val=s.rows[r][c];
-      if(val)cell.append(text(xx+width/2,yy+height/2,val,s.cellFontSizes?.[key],cellSize,'middle',width*.93,height*.88,
+      const [align,vertical]=s.cellAlignments?.[key]??['center','middle'];
+      const xAnchor={left:xx+width*.035,center:xx+width/2,right:xx+width*.965}[align];
+      const yAnchor={top:yy+height*.035,middle:yy+height/2,bottom:yy+height*.965}[vertical];
+      const offsetY=vertical==='middle'?0:(vertical==='top'?1:-1)*(s.cellFontSizes?.[key]!==undefined?s.cellFontSizes[key]*k:cellSize)*.6;
+      if(val)cell.append(text(xAnchor,yAnchor+offsetY,val,s.cellFontSizes?.[key],cellSize,{left:'start',center:'middle',right:'end'}[align],width*.93,height*.88,
         {'data-cell-text':key,...(color?{fill:gridTextColor(color)}:{}),...(highlighted?{'font-weight':700}:{})},true),svg('title',{},val));
       g.append(cell);
     }

@@ -25,8 +25,8 @@ def test_flow(browser,base):
     expect(stage.locator('[data-cell="0,0"]')).to_have_count(1)
     assert stage.locator('[data-table-boundary]').count()==0
     stage.locator('[data-cell="1,0"] rect').click(position={'x':16,'y':16})
-    def drag(axis,px,py,finish=True):
-        line=stage.locator(f'[data-table-axis="{axis}"][data-table-boundary="1"]').last
+    def drag(axis,px,py,finish=True,edge=None):
+        line=stage.locator(f'[data-table-axis="{axis}"][data-table-outer-edge="{edge}"]' if edge else f'[data-table-axis="{axis}"][data-table-boundary="1"]').last
         expect(line).to_be_attached()
         x,y=line.evaluate('node=>{const p=new DOMPoint((.68*+node.getAttribute("x1") + .32*+node.getAttribute("x2")),(.68*+node.getAttribute("y1") + .32*+node.getAttribute("y2"))).matrixTransform(node.getScreenCTM()); return [p.x,p.y]}')
         p.mouse.move(x,y);p.mouse.down();p.mouse.move(x+px,y+py,steps=5)
@@ -55,6 +55,22 @@ def test_flow(browser,base):
     p.reload(wait_until='domcontentloaded')
     expect(stage.locator('[data-cell="0,0"]')).to_have_count(1)
     assert current()==saved and math.isclose(width(),after) and height()<before
+    stage.locator('[data-cell="1,0"] rect').click(position={'x':16,'y':16})
+    def measure(key,attr):return float(stage.locator(f'[data-cell="{key}"] > rect').get_attribute(attr))
+    left=measure('1,0','width'); right=measure('1,2','width'); mid=measure('1,1','x')
+    drag('column',-12,0,edge='start')
+    assert measure('1,0','width')>left and math.isclose(measure('1,1','x'),mid) and math.isclose(measure('1,2','width'),right)
+    drag('column',12,0,edge='end')
+    assert measure('1,2','width')>right and math.isclose(measure('1,1','x'),mid)
+    before=current()
+    drag('row',0,-12,edge='start')
+    assert current()['y']<before['y'] and current()['h']>before['h']
+    assert math.isclose(sum(current()[k] for k in ('y','h')),sum(before[k] for k in ('y','h')))
+    after_top=current()
+    drag('row',0,12,edge='end')
+    assert current()['y']==after_top['y'] and current()['h']>after_top['h']
+    stage.press('Control+z')
+    assert current()==after_top
     assert not errors,errors
     context.close()
 

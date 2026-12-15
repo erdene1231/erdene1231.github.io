@@ -37,6 +37,7 @@ export function editTableTrack(table,axis,index,delta){
     const next=keyFor(key);return next===null?[]:[[next,value]];
   }));
   if(table.cellFontSizes)result.cellFontSizes=remap(table.cellFontSizes,cellKey);
+  if(table.cellAlignments)result.cellAlignments=remap(table.cellAlignments,cellKey);
   if(table.cellColors)result.cellColors=remap(table.cellColors,cellKey);
   if(table.cellHighlights)result.cellHighlights=table.cellHighlights.map(cellKey).filter(k=>k!==null);
   if(!row&&table.colLabels)result.colLabels=splice(table.colLabels,'');
@@ -65,4 +66,24 @@ export function resizeTableBoundary(table,axis,i,fraction){
   // The document validator enforces box dimensions against the active board.
   // Here the box is unchanged; validate only the generated weight range.
   return weights.every(v=>v>=.0001&&v<=10000)?next:null;
+}
+
+// Move an outer edge without redistributing the distance between the
+// existing interior separators. Track weights are proportional to lengths.
+export function resizeTableOuterEdge(table,axis,edge,delta,boardMinimum=1){
+  if(!['row','column'].includes(axis)||!['start','end'].includes(edge)||!Number.isFinite(delta))return null;
+  const row=axis==='row',start=edge==='start',pos=row?'y':'x',size=row?'h':'w',field=row?'rowHeights':'columnWidths';
+  const weights=tableTrackWeights(table,axis),n=weights.length,index=start?0:n-1;
+  const header=row&&table.colLabels?1:0,ratio=n/(n+header);
+  // The legacy column-label band remains a fixed fraction of the table.
+  const oldArea=table[size]*ratio,oldLength=weights[index]*oldArea/n;
+  const minLength=Math.min(oldLength,.12*oldArea/n);
+  const minChange=Math.max(Math.min(0,boardMinimum-table[size]),(minLength-oldLength)/ratio);
+  const maxChange=Math.max(0,start?table[pos]:100-table[pos]-table[size]);
+  const change=Math.min(maxChange,Math.max(minChange,start?-delta:delta));
+  if(Math.abs(change)<1e-7)return null;
+  const newArea=oldArea+change*ratio;
+  const tracks=weights.map((v,i)=>(v*oldArea+(i===index?change*ratio*n:0))/newArea);
+  if(!tracks.every(v=>v>=.0001&&v<=10000))return null;
+  return {...table,[pos]:start?table[pos]-change:table[pos],[size]:table[size]+change,[field]:tracks};
 }

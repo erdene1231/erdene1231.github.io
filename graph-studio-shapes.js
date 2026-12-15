@@ -2,7 +2,7 @@ import {siteText} from './site-i18n.js?v=165';
 import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 import {resizeImageNumeric} from './graph-raster-image.js?v=156';
 import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=164';
-import {dataInspector,dataNames} from './graph-studio-data.js?v=182';
+import {dataInspector,dataNames} from './graph-studio-data.js?v=184';
 import {isDataShape,tableTrackLayout} from './graph-data-shapes.js?v=157';
 import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=165';
 
@@ -32,10 +32,11 @@ function hitArea(element,type,closed){
 // tutorial output. Draw only the portions of a separator that the cells show.
 function tableHandles(s,frame,i,handles){
   const {x,y,w,h,cols,rows}=tableTrackLayout(s,frame);
-  const line=(axis,index,x1,y1,x2,y2)=>{
+  const line=(axis,index,x1,y1,x2,y2,edge)=>{
     const node=document.createElementNS(NS,'line');
     for(const [key,value] of Object.entries({x1,y1,x2,y2,class:'gs-table-boundary','data-shape':i,
       'data-table-axis':axis,'data-table-boundary':index,'vector-effect':'non-scaling-stroke','aria-hidden':'true'}))node.setAttribute(key,value);
+    if(edge)node.setAttribute('data-table-outer-edge',edge);
     handles.append(node);
   };
   const show=(axis,index,start,end,segments)=>{
@@ -45,6 +46,10 @@ function tableHandles(s,frame,i,handles){
     for(const [a,b] of blocks){draw(cursor,a);cursor=Math.max(cursor,b);}
     draw(cursor,end);
   };
+  line('column',0,x,y,x,y+h,'start');
+  line('column',cols.length-1,x+w,y,x+w,y+h,'end');
+  line('row',0,x,y,x+w,y,'start');
+  line('row',rows.length-1,x,y+h,x+w,y+h,'end');
   for(let i=1;i<cols.length-1;i++)show('column',i,y,y+h,
     s.merges.filter(([,c,,cw])=>c<i&&i<c+cw).map(([r,,rh])=>[rows[r],rows[r+rh]]));
   for(let i=1;i<rows.length-1;i++)show('row',i,x,x+w,
@@ -120,7 +125,7 @@ const fields={
   text:[['x','X'],['y','Y'],['size','Бичгийн хэмжээ (px)',8,96,14]]
 };
 
-export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,canReorder,remove,more=()=>ins,anchor=0,onAnchor,replace,heightUnits,storedHeightUnits=heightUnits,pathAspect,editCellFonts,tableSelection,renderTablePresets,onTableSelection,onPlacePoint,placingPoint}){
+export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,canReorder,remove,more=()=>ins,anchor=0,onAnchor,replace,heightUnits,storedHeightUnits=heightUnits,pathAspect,tableSelection,renderTablePresets,onTableSelection,onPlacePoint,placingPoint}){
   ins.append(tag('h3','',shapeTitle(shape,i)));
   const inputs=[],yUnits=heightUnits??100,minHeight=normalizedHeightMinimum(storedHeightUnits??undefined);
   const yFields=new Set(['y','y1','y2','h']);
@@ -165,7 +170,7 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     for(const [v,name] of values)input.add(new Option(name,v));
     input.value=value;input.onchange=()=>validChange(key,input.value,input);label.append(input);parent.append(label);
   }
-  if(isDataShape(shape.type))dataInspector(ins,{tag,button,read,replace,say,minHeight,editCellFonts,tableSelection,renderTablePresets,onTableSelection});
+  if(isDataShape(shape.type))dataInspector(ins,{tag,button,read,replace,say,minHeight,tableSelection,renderTablePresets,onTableSelection});
   const numeric=tag('div','gs-coordinates');fields[shape.type].filter(([key])=>key!=='radius'&&key!=='depth').forEach(args=>num(numeric,...args));ins.append(numeric);
   if(shape.type==='image'){
     const lock=tag('label','gs-switch'),check=tag('input');check.type='checkbox';check.checked=read().lockAspect;
