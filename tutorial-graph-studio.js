@@ -1,3 +1,4 @@
+import {lessonTableArtboard} from './graph-table-presets.js?v=1';
 import {isGraphDiagram,splitGraphForLibrary} from './graph-format.js?v=168';
 import {graphMathRuns} from './graph-math-label.js?v=149';
 import {validDataShape,validTable} from './graph-data-shapes.js?v=157';
@@ -80,7 +81,7 @@ export function asSemanticTable(block){
    return markNativeLessonGrid({...document,...tutorialFields},block);
  }catch{return null;}
 }
-export function appendTutorialGraphAction(parent,block,lang){
+export function appendTutorialGraphAction(parent,block,lang,{tableDesign=null}={}){
  const source=isGraphDiagram(block)?block:block?.type==='table'?asSemanticTable(block):asTable(block);
  if(!source)return;
  const words=text[lang]||text.mn,bar=document.createElement('div'),button=document.createElement('button'),status=document.createElement('span');
@@ -91,7 +92,14 @@ export function appendTutorialGraphAction(parent,block,lang){
  status.setAttribute('role','status');status.className='muted';bar.append(button,status,popup.element);parent.append(bar);
  button.addEventListener('click',()=>{
   let doc;
-  try{doc=splitGraphForLibrary(source).document;}catch{popup.clear();status.textContent=words.invalid;return;}
+  try{
+   // Apply the reader's display defaults to the detached copy. If expanding
+   // colors would exceed the portable limit, open the unchanged valid graph.
+   if(tableDesign){
+    try{doc=splitGraphForLibrary(lessonTableArtboard(source,tableDesign)).document;}catch{}
+   }
+   doc??=splitGraphForLibrary(source).document;
+  }catch{popup.clear();status.textContent=words.invalid;return;}
   try{status.textContent=popup.launch(doc)?words.opened:words.blocked;}
   catch{popup.clear();status.textContent=words.storage;}
  });

@@ -102,3 +102,40 @@
  }
  #admin-tutorials .editor-insert button {white-space:normal;overflow-wrap:anywhere}
 }
+
+#admin-tutorials .editor-section-body {container: tutorial-blocks / inline-size}
+#admin-tutorials .editor-insert {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,1fr) minmax(0,.95fr);
+ align-items:stretch;
+}
+#admin-tutorials .editor-insert :is(select,button) {
+ width:100%;min-width:0;max-width:none;margin:0;
+ block-size:var(--ui-control-size,40px);
+}
+#admin-tutorials .editor-insert button {white-space:normal;line-height:1.15}
+@container tutorial-blocks (width < 450px) {
+ #admin-tutorials .editor-insert {grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}
+ #admin-tutorials .editor-insert :is(select,button) {block-size:44px}
+}
+@media (max-width:700px), (pointer:coarse) {
+ #admin-tutorials .editor-insert {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #admin-tutorials .editor-insert :is(select,button) {block-size:44px}
+}
+#admin-tutorials .editor-visual-content {
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+#admin-tutorials .editor-visual-preview {
+ display:grid;place-items:center;
+ width:min(100%,168px);height:96px;overflow:hidden;min-width:0;
+ border:1px solid var(--ui-border,var(--line));border-radius:8px;
+ contain:layout paint;
+}
+#admin-tutorials .editor-visual-preview > :is(figure,.tutorial-native-table,.diagram-grid-wrap,img,svg) {
+ width:100%;max-width:100%;max-height:100%;margin:0;padding:0;border:0;min-width:0;
+}
+#admin-tutorials .editor-visual-preview > :is(img,svg) {width:auto;height:auto;object-fit:contain}
+#admin-tutorials .editor-visual-preview > svg {width:22px}
+#admin-tutorials .editor-visual-preview :is(.tutorial-artboard svg,.diagram-graph) {max-height:92px}
+#admin-tutorials .editor-visual-image-settings > summary {list-style:none;cursor:pointer}
+#admin-tutorials .editor-visual-image-settings > summary::-webkit-details-marker {display:none}

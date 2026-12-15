@@ -1,3 +1,4 @@
+import {renderTablePresets} from './graph-studio-table-presets.js?v=1';
 import {resizeTableBoundary} from './graph-table-structure.js?v=212';
 import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 import {canvasHistoryDirection,panelKeyStep,physicalKey,primaryPointer,secondaryPointer,studioCommand,studioAria} from './graph-studio-keys.js?v=2';
@@ -21,7 +22,7 @@ import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.j
 import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=176';
 import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=165';
 import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=164';
-import {dataModes,dataHelp,dataTypographyTargets} from './graph-studio-data.js?v=176';
+import {dataModes,dataHelp,dataTypographyTargets,selectTableCell,tableSelectionRange} from './graph-studio-data.js?v=182';
 import {MAX_GRAPH_NODES,maxGraphNodes} from './graph-limits.js?v=130';
 import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=176';
 import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=176';
@@ -35,7 +36,7 @@ import {translateUI,siteText} from './site-i18n.js?v=165';
 import {objectBox,freePlacement} from './graph-studio-placement.js?v=177';
 import {validateExtendedBlock} from './tutorial-blocks.js?v=168';
 import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=165';
-import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=176';
+import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=183';
 
 import {nearestPathSegment,splitPathSegment,removePathPoint,togglePathHandles,MAX_PATH_POINTS} from './graph-vector-path.js?v=156';
 import {createPenDraft,drawPenDraft} from './graph-studio-pen.js?v=176';
@@ -128,7 +129,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   const selectedShapes=new Set(),selectedConnectors=new Set();
   const sets={node:selectedNodes,edge:selectedEdges,shape:selectedShapes,connector:selectedConnectors};
   const keyOf=s=>s.type==='node'?s.id:s.i;
-  let topologyEditors=[];
+  let topologyEditors=[],tableSession=null;
   const edgeDrafts=new Map();
   const total=()=>selectedNodes.size+selectedEdges.size+selectedShapes.size+selectedConnectors.size;
   let activeLayer=null,activeFolder=null;
@@ -366,7 +367,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   const isDrilled=o=>graphDrill?.object.type===o.type&&memberValue(graphDrill.object)===memberValue(o);
   const edgeCurves=createEdgeCurveTools({svg,tag,button,style:(i,create)=>create?edgeStyle(i):graph.edgeStyles?.[i],
     finishForce,snapshot,remember,inspect,commit,paint,say,focus:focusCanvasPlacement});
-  const clear=()=>{activeFolder=null;chosenLayers.clear();pathPointFocused=false;pathPlacement=false;edgeCurves.clear();graphDrill=null;resizeMode=null;resizeTopology=false;Object.values(sets).forEach(set=>set.clear());selectedShape=null;selectedConnector=null;};
+  const clear=()=>{tableSession=null;activeFolder=null;chosenLayers.clear();pathPointFocused=false;pathPlacement=false;edgeCurves.clear();graphDrill=null;resizeMode=null;resizeTopology=false;Object.values(sets).forEach(set=>set.clear());selectedShape=null;selectedConnector=null;};
   const includes=s=>sets[s.type].has(keyOf(s));
   function toggle(s){const set=sets[s.type],key=keyOf(s);if(set.has(key))set.delete(key);else set.add(key);}
   const pickValue=s=>s.type==='node'?'n'+graph.nodes.findIndex(n=>n.id===s.id):({edge:'e',shape:'s',connector:'c'})[s.type]+s.i;
@@ -2004,6 +2005,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     }
   }
   function renderInspector(topology){
+    if(graph.shapes?.[selectedShape]?.type!=='table')tableSession=null;
+    else if(tableSession?.index!==selectedShape)tableSession={index:selectedShape,start:null,end:null,picking:false,axisSelection:null};
     updateInspector();updateGraphLayerControls();layers.refresh();
     for(const el of ins.querySelectorAll('details[data-properties]')){
       if(el.open)expandedInspector.add(el.dataset.properties);else expandedInspector.delete(el.dataset.properties);
@@ -2088,6 +2091,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       readCoordinates=shapeInspector(ins,read(),i,graph.shapes.length,{
         tag,button,color,read,say,canReorder:dir=>graph.layers?adjacentLayerShape(i,dir)!==undefined:!!shiftedGraphLayers(graph,['shape',i],dir),heightUnits:heightUnits(),storedHeightUnits:graph.artboard?.heightUnits??null,pathAspect,anchor:directAnchor,onAnchor(i,refresh){directAnchor=i;pathPointFocused=true;if(refresh)paint();},onPlacePoint:setPathPlacement,placingPoint:pathPlacement,reorder:moveLayer,remove:removeShape,more:()=>more('shape'),
         editCellFonts(cells){typography.editTargets(t=>t.item===read()&&t.mapField==='cellFontSizes'&&cells.has(t.field));},
+        tableSelection:tableSession,renderTablePresets,
+        onTableSelection(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});},
         replace(next,input){record(input);graph.shapes[i]=next;commit();},
         change(key,value,input){
           const current=read();if(current[key]===value)return;
@@ -2263,6 +2268,9 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const activeResize=objectResizeMode();resizeTarget=activeResize?selectedResizeGeometry(f,activeResize==='aspect'&&resizeMode==='aspect'):null;
     const {layer,handles}=studioShapeLayers(previewShapes,designFrame,resizeTarget?null:selectedShape,shapePreview,camera.z,art?'var(--graph-art-ink)':'var(--gs-shape-stroke)',directAnchor,mode==='select'&&!multi&&selectedShape!==null&&editable('shape',selectedShape));
     for(const title of layer.querySelectorAll('[data-shape]>title'))title.textContent=translateUI(title.textContent,root);
+    if(mode==='select'&&!multi&&tableSession?.index===selectedShape&&sourceShapes[selectedShape]?.type==='table'){
+      highlightTableCells(layer,sourceShapes[selectedShape],selectedShape,tableSession);
+    }
     if(resizeTarget&&selectedShape!==null)layer.querySelector('[data-shape="'+selectedShape+'"]')?.classList.add('gs-shape-active');
     transformOverlay.replaceChildren();
     if(resizeTarget)transformOverlay.append(resizeOverlay(resizeTarget,f,camera.z,activeResize==='aspect'));
@@ -2461,7 +2469,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   }
   function beginStagePress(e){
     if((e.button!==0&&e.button!==1)||!e.isPrimary||drag)return;
-    if(textPress(e)){e.preventDefault();return;}const p=xy(e),id=found(e,'data-node'),note=found(e,'data-note'),line=found(e,'data-edge'),edgeLabel=found(e,'data-edge-label');
+    if(beginTableCellPress(e)||textPress(e)){e.preventDefault();return;}const p=xy(e),id=found(e,'data-node'),note=found(e,'data-note'),line=found(e,'data-edge'),edgeLabel=found(e,'data-edge-label');
     const priorGroupTap=groupEdgeTap;groupEdgeTap=null;
     const priorNodeTap=lastNodeTap;lastNodeTap=null;
     if(!spaceHeld)stage.focus({preventScroll:true});
@@ -2665,6 +2673,63 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const next=resizeTableBoundary(d.original,d.axis,d.index,(toGraph(p.x,p.y)[d.field]-d.origin)/d.area);
     graph.shapes[d.i]=next??d.original;d.changed=!!next;
   }
+  function highlightTableCells(layer,shape,index,state){
+    const range=tableSelectionRange(shape,state);
+    if(!range)return;
+    const [r,c,h,w]=range,target=layer.querySelector('[data-shape="'+index+'"]');
+    if(!target)return;
+    const boxes=[];
+    for(const cell of target.querySelectorAll('[data-cell]')){
+      const [row,col]=cell.getAttribute('data-cell').split(',').map(Number);
+      if(row<r||row>=r+h||col<c||col>=c+w)continue;
+      cell.setAttribute('data-table-cell-selected','');
+      const rect=cell.querySelector('rect');if(!rect)continue;
+      const x=+rect.getAttribute('x'),y=+rect.getAttribute('y');
+      boxes.push([x,y,x+Number(rect.getAttribute('width')),y+Number(rect.getAttribute('height'))]);
+    }
+    if(!boxes.length)return;
+    const x=Math.min(...boxes.map(b=>b[0])),y=Math.min(...boxes.map(b=>b[1]));
+    target.append(svg('rect',{x,y,width:Math.max(...boxes.map(b=>b[2]))-x,height:Math.max(...boxes.map(b=>b[3]))-y,
+      'data-table-cell-selection':'','pointer-events':'none','aria-hidden':'true',
+      fill:'var(--gs-accent)','fill-opacity':.11,stroke:'var(--gs-accent)','stroke-width':2,'vector-effect':'non-scaling-stroke'}));
+  }
+  function tableCellAt(target){
+    const cell=target?.closest?.('[data-cell]'),parent=cell?.closest('[data-shape]');
+    if(!parent)return null;
+    const index=+parent.getAttribute('data-shape');
+    if(graph.shapes[index]?.type!=='table')return null;
+    return {index,point:cell.getAttribute('data-cell').split(',').map(Number)};
+  }
+  function beginTableCellPress(e){
+    if(mode!=='select'||multi||spaceHeld||e.button!==0||e.ctrlKey||e.metaKey||e.altKey||
+      pathPlacement||edgeCurves.armed(edgeCurves.activeId())||e.target.closest('[data-layer-locked],[data-table-boundary],[data-shape-handle]'))return false;
+    const hit=tableCellAt(e.target);
+    if(!hit||!editable('shape',hit.index))return false;
+    const obj={type:'shape',i:hit.index},folder=folderOf(obj);
+    if(folder&&!openFolders.has(folder)||interactionGroup(obj)!==-1&&!isDrilled(obj))return false;
+    // Preserve the existing double-click/tap inline text action.
+    if(!e.shiftKey&&textPress(e))return true;
+    if(e.shiftKey)lastTextPress=null;
+    stage.focus({preventScroll:true});
+    if(selectedShape!==hit.index)selectShape(hit.index);
+    const state=tableSession;if(!state)return false;
+    const before={start:state.start,end:state.end,picking:state.picking,axisSelection:state.axisSelection};
+    selectTableCell(state,...hit.point,e.shiftKey);
+    state.refresh?.();
+    drag={kind:'tableCells',ptr:e.pointerId,index:hit.index,state,before,p:xy(e)};
+    stage.setPointerCapture(e.pointerId);
+    return true;
+  }
+  function updateTableCellDrag(d,e){
+    const p=xy(e);
+    if(Math.hypot(p.x-d.p.x,p.y-d.p.y)>=4)lastTextPress=null;
+    const hit=tableCellAt(document.elementFromPoint(e.clientX,e.clientY));
+    if(!hit||hit.index!==d.index||d.state.end?.every((v,i)=>v===hit.point[i]))return;
+    d.state.end=hit.point;
+    // Preview the moving range on canvas; rebuild the inspector only once
+    // when released, even for a 600-cell table.
+    if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});
+  }
   function moveStagePress(e){
     const d=drag;
     if(!d){
@@ -2677,6 +2742,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(d.kind==='edgeCurve'){
       edgeCurves.update(d,p,secondaryPointer(e),primaryPointer(e));if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});return;
     }
+    if(d.kind==='tableCells'){updateTableCellDrag(d,e);return;}
     if(d.kind==='tableTrack'){
       updateTableBoundary(d,p);if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});return;
     }
@@ -2753,6 +2819,11 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});
   }
   const done=e=>{if(!drag||e.pointerId!==drag.ptr)return;const d=drag;drag=null;if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);
+    if(d.kind==='tableCells'){
+      if(e.type==='pointerup')updateTableCellDrag(d,e);
+      else Object.assign(d.state,d.before);
+      d.state.refresh?.();return;
+    }
     if(d.kind==='tableTrack'){
       delete stage.dataset.tableResizing;
       if(e.type==='pointerup'){
@@ -3026,7 +3097,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     paint();
     if(initialView){initialView=false;openView();}
   });
-  const repaintForLanguage=()=>{if(!disposed){toolOptions.labelSelection();labelViewIcons();paint();}};
+  const repaintForLanguage=()=>{if(!disposed){toolOptions.labelSelection();labelViewIcons();tableSession?.refresh?.();paint();}};
   window.addEventListener('erdene:site-language',repaintForLanguage);
   observer.observe(stage);inspect();choose('select');openView();updateHistory();
   return {insertGraph,openGraphInsert,requiresTopologyReveal:()=>needsTopologyReveal(graph),closeGraphInsert(){graphInsertDialog?.close();},value({finishMotion=true}={}){if(finishMotion)finishForce();validate(graph);return clone(graph);},
@@ -3044,7 +3115,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
 export function openTutorialGraph(block, apply, opener, {onChange,restoreFocus=true}={}) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=187',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=188',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
   const dialog=tag('dialog','gs-dialog gs-lesson-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
   const head=tag('header','gs-lesson-header'),brand=tag('div','gs-product-brand'),logo=tag('span','gs-product-home','e.');

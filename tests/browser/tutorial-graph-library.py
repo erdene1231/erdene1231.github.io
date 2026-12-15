@@ -45,8 +45,8 @@ export function createClient(){return {
    if(name==='get_catalog')return {data:{problems:[],knownIds:[]}};
    if(name==='get_tutorials')return {data:[current]};
    if(name==='admin_tutorial_workspace')return {data:{catalog:[{id:window.lesson.id,title:window.lesson.title,published:true}],drafts:[]}};
-   if(name==='admin_tutorial_document')return {data:{current,draft:null}};
-   if(name==='admin_save_tutorial_draft'){window.saved=args.p_body;return {data:{body:args.p_body,base_revision:1,revision:1}};}
+   if(name==='admin_tutorial_document')return {data:{current,draft:window.reloadFixture?JSON.parse(localStorage.getItem('saved-studio-fixture')):null}};
+   if(name==='admin_save_tutorial_draft'){window.saved=args.p_body;const draft={body:args.p_body,base_revision:1,revision:args.p_draft_revision+1};localStorage.setItem('saved-studio-fixture',JSON.stringify(draft));return {data:draft};}
    if(name==='list_my_studio_graphs')return window.missingRpc?{error:{code:'PGRST202'}}:{data:rows().map(({id,name})=>({id,name}))};
    if(name==='get_my_studio_graph'){
     const found=rows().find(r=>r.id===args.p_id);
@@ -84,28 +84,40 @@ def run():
             return p
         graph=page()
         graph.goto(base+'/graph-studio.html')
+        graph.set_viewport_size({'width':1440,'height':900})
+        graph.locator('.gs-canvas [data-node="0"]').click()
+        inspector=graph.locator('.gs-inspector-toggle')
+        if inspector.get_attribute('aria-expanded')=='false': inspector.click()
+        graph.get_by_label('Оройн текст',exact=True).fill('Хувийн граф')
         graph.locator('#gs-library-toggle').click()
         name=graph.locator('#gs-graph-name')
         expect(name).to_be_visible()
-        graph.locator('.gs-canvas [data-node="0"]').click()
-        graph.get_by_label('Оройн текст',exact=True).fill('Хувийн граф')
         name.fill('Дейкстра')
         graph.locator('#gs-save-new-graph').click()
+        graph.locator('#gs-save-as-submit').click()
         expect(graph.locator('#gs-account-status')).to_contain_text('«Дейкстра» граф хадгалагдлаа')
         assert graph.evaluate('document.documentElement.scrollWidth<=innerWidth')
 
         edit=page()
         edit.goto(base+'/index.html#admin-tutorials')
         expect(edit.locator('#tutorial-admin-title')).to_have_value('Studio sample',timeout=18000)
-        # Select the second section via the Studio outline; the graph action sits
-        # above its existing paragraph, not in the block dropdown at the bottom.
-        tree=edit.locator('#tutorial-studio-outline')
-        tree.locator('summary').click()
-        tree.get_by_role('button',name='2. Graphs').click()
+        def add_slot(section):
+            controls=section.locator('.editor-insert')
+            controls.locator('select').first.select_option('graph-studio')
+            controls.locator('button').first.click()
+            return section.locator('.editor-visual-block [data-insert-graph]').last
+        def assert_insert_layout(section,rows):
+            boxes=section.locator('.editor-insert').evaluate("e=>[...e.children].map(x=>[Math.round(x.getBoundingClientRect().top),Math.round(x.getBoundingClientRect().height)])")
+            assert len(set(b[0] for b in boxes))==rows, boxes
+            assert len(set(b[1] for b in boxes))==1, boxes
+        # Select the second section in the real Studio shell.
         section=edit.locator('.editor-section').nth(1)
-        add=section.get_by_role('button',name='Graph Studio-оос оруулах',exact=True)
-        expect(add).to_be_visible()
-        assert add.evaluate("b=>b.closest('.editor-graph-entry').nextElementSibling.matches('.editor-block')")
+        section.locator('summary').click()
+        expect(section.locator('[data-insert-graph]')).to_have_count(0)
+        assert_insert_layout(section,2)
+        add=add_slot(section)
+        expect(add).to_be_focused()
+        assert add.evaluate("b=>b.closest('.editor-visual-block').previousElementSibling.matches('.editor-block')")
         assert section.locator('.editor-insert [data-insert-graph]').count()==0
         assert section.locator('.editor-insert option:is([value=diagram],[value=image],[value=table])').count()==0
         assert section.locator('.editor-insert option[value=rich], .editor-insert option[value=math], .editor-insert option[value=code]').count()==3
@@ -113,19 +125,24 @@ def run():
         original=edit.evaluate("localStorage.getItem('fixture-cloud-user-A')")
         add.click()
         expect(picker).to_contain_text('Оруулах хэсэг: 2. Graphs')
+        expect(picker.locator('[data-insert-position]')).to_have_count(0)
         expect(picker.locator('[data-saved-graph-list] option')).to_have_text('Дейкстра')
         assert picker.evaluate('d=>d.scrollWidth<=d.clientWidth')
         picker.get_by_role('button',name='Болих').click()
-        expect(add).to_be_focused();expect(section.locator('.editor-block')).to_have_count(1)
+        expect(add).to_be_focused();expect(section.locator('.editor-block')).to_have_count(2)
         add.click()
         picker.get_by_role('button',name='Хичээлд хуулж оруулах').click()
         expect(picker).to_have_count(0);expect(section.locator('.editor-block')).to_have_count(2)
-        expect(section.locator('.editor-block').last.locator('strong').first).to_be_focused()
+        expect(section.locator('.editor-visual-block .editor-visual-preview')).to_be_visible()
+        expect(section.locator('.editor-visual-block .editor-visual-preview')).to_have_css('height','96px')
+        expect(section.locator('.editor-visual-block textarea')).to_have_count(0)
+        expect(add).to_be_focused()
         expect(edit.locator('#tutorial-save-feedback')).to_contain_text('«Дейкстра» графыг ноорогт хууллаа. Нийтлэгдээгүй.')
         assert 'admin_save_tutorial_draft' not in edit.evaluate('calls')
-        edit.get_by_role('button',name='↶ Undo').click()
-        expect(section.locator('.editor-block')).to_have_count(1)
-        edit.get_by_role('button',name='↷ Redo').click()
+        edit.locator('[data-undo]').click()
+        expect(section.locator('.editor-block')).to_have_count(2)
+        expect(section.locator('.editor-visual-preview')).to_have_count(0)
+        edit.locator('[data-redo]').click()
         expect(section.locator('.editor-block')).to_have_count(2)
         click_tutorial_file_action(edit, '#tutorial-admin-save')
         edit.wait_for_function("""() => {
@@ -136,7 +153,7 @@ def run():
         assert edit.evaluate("saved.sections[0].blocks.length===1&&saved.translations.en.sections[0].blocks.length===0")
         snapshot=edit.evaluate('saved.sections[1].blocks[1]')
         source_document=json.loads(original)[0]['document']
-        assert {k:v for k,v in snapshot.items() if k!='key'}==source_document,(snapshot,source_document)
+        assert {k:v for k,v in snapshot.items() if k not in {'key','studioVisual'}}==source_document,(snapshot,source_document)
         assert edit.evaluate("localStorage.getItem('fixture-cloud-user-A')")==original
         assert not any(n.startswith('admin_publish') or n=='save_my_studio_graph' for n in edit.evaluate('calls'))
         assert edit.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -145,10 +162,11 @@ def run():
         desktop.goto(base+'/index.html#admin-tutorials')
         expect(desktop.locator('#tutorial-admin-title')).to_have_value('Studio sample',timeout=18000)
         blank=desktop.locator('.editor-section').first
-        # Create at the start of the existing section without saving to the library.
-        blank.locator('[data-insert-graph]').click()
+        # Create directly in the selected slot, without saving to the library.
+        assert_insert_layout(blank,1)
+        add_slot(blank).click()
         dialog=desktop.locator('dialog.graph-library-picker')
-        dialog.locator('[data-insert-position]').select_option('0')
+        expect(dialog.locator('[data-insert-position]')).to_have_count(0)
         dialog.get_by_role('button',name='Graph Studio-д шинэ дүрс үүсгэх').click()
         studio=desktop.locator('dialog.gs-dialog')
         expect(studio.locator('.gs-canvas')).to_be_visible()
@@ -159,16 +177,17 @@ def run():
         expect(studio.locator('.gs-canvas [data-shape-type=table]')).to_have_count(1)
         studio.get_by_role('button',name='Хэрэглэх',exact=True).click()
         expect(blank.locator('.editor-block')).to_have_count(2)
-        expect(blank.locator('.editor-block').first.locator('[data-open-graph-studio]')).to_have_count(1)
-        desktop.get_by_role('button',name='↶ Undo').click()
+        expect(blank.locator('.editor-visual-preview')).to_have_count(1)
+        desktop.locator('[data-undo]').click()
+        desktop.locator('[data-undo]').click()
         expect(blank.locator('.editor-block')).to_have_count(1)
         desktop.locator('#tutorial-admin-language').select_option('en')
         english=desktop.locator('.editor-section').first
-        en_add=english.get_by_role('button',name='Graph Studio-оос оруулах',exact=True)
+        en_add=add_slot(english)
         en_picker=desktop.get_by_role('dialog',name='Graph Studio-оос оруулах')
         en_choose=en_picker.get_by_role('button',name='Хичээлд хуулж оруулах')
         full=desktop.locator('.editor-section').nth(1);full.locator('summary').click()
-        expect(full.get_by_role('button',name='Graph Studio-оос оруулах',exact=True)).to_be_disabled()
+        expect(full.locator('.editor-insert button').first).to_be_disabled()
         assert full.locator('.editor-block').count()==100
         full.locator('summary').click()
         # Cancel a request mid-flight by changing language. It cannot append
@@ -180,7 +199,8 @@ def run():
         expect(en_picker).to_be_hidden();desktop.evaluate('finishOpen();delayOpen=false')
         expect(english.locator('.editor-block')).to_have_count(1)
         desktop.locator('#tutorial-admin-language').select_option('en')
-        expect(english.locator('.editor-block')).to_have_count(0)
+        expect(english.locator('.editor-block')).to_have_count(1)
+        expect(english.locator('.editor-visual-preview')).to_have_count(0)
         # Browser navigation dismisses the picker, with no stale copy.
         en_add.click();expect(en_choose).to_be_enabled()
         desktop.evaluate("location.hash='#library'")
@@ -200,12 +220,12 @@ def run():
         desktop.evaluate("fixtureAuth('user-B')")
         expect(en_picker).to_be_hidden();desktop.evaluate('finishOpen();delayOpen=false')
         expect(desktop.locator('#tutorial-admin-title')).to_have_value('Studio sample',timeout=18000)
-        desktop.locator('.editor-section').first.get_by_role('button',name='Graph Studio-оос оруулах',exact=True).click()
+        add_slot(desktop.locator('.editor-section').first).click()
         expect(en_picker).to_contain_text('Хадгалсан граф байхгүй байна.')
         expect(en_picker.locator('[data-saved-graph-list] option')).to_have_count(0);expect(en_choose).to_be_disabled()
         expect(en_picker.get_by_role('button',name='Graph Studio-д шинэ дүрс үүсгэх')).to_be_enabled()
         desktop.keyboard.press('Escape')
-        expect(desktop.locator('.editor-section').first.get_by_role('button',name='Graph Studio-оос оруулах',exact=True)).to_be_focused()
+        expect(desktop.locator('.editor-section').first.locator('[data-insert-graph]').last).to_be_focused()
         desktop.close()
         graph.evaluate("""() => {
          const all=JSON.parse(localStorage.getItem('fixture-cloud-user-A'));all[0].revision++;
@@ -213,6 +233,21 @@ def run():
          localStorage.setItem('fixture-cloud-user-A',JSON.stringify(all));
         }""")
         assert edit.evaluate('saved.sections[1].blocks[1].nodes[0].label')=='Хувийн граф'
+        assert edit.evaluate('saved.sections[1].blocks[1].studioVisual') is True
+        edit.add_init_script('window.reloadFixture=true')
+        # Restore this mobile document's own saved revision from the fixture.
+        edit.evaluate("localStorage.setItem('saved-studio-fixture', JSON.stringify({body:saved,base_revision:1,revision:1}))")
+        edit.reload()
+        expect(edit.locator('#tutorial-admin-title')).to_have_value('Studio sample',timeout=18000)
+        section=edit.locator('.editor-section').nth(1)
+        section.locator('summary').click()
+        expect(section.locator('.editor-visual-preview')).to_have_count(1)
+        expect(section.locator('[data-insert-graph]')).to_have_count(1)
+        section.locator('[data-insert-graph]').click()
+        picker.get_by_role('button',name='Хичээлд хуулж оруулах').click()
+        expect(picker).to_have_count(0)
+        expect(section.locator('.editor-block')).to_have_count(2)
+        expect(section.locator('.editor-visual-preview')).to_have_count(1)
         assert not errors, errors
         browser.close()
     print('PASS: private Graph Studio save to named tutorial import, mobile/desktop, target section and language, draft-only snapshot, focus/undo, full section, auth/navigation/language races, empty library')

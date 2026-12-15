@@ -5,7 +5,7 @@ import {defaultCanvasBoard,artboardDimensions,normalizedHeightMinimum} from './g
 function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e;}
 const newBoard=()=>({type:'diagram',kind:'graph',shapesOnly:true,nodes:[{id:'canvas',label:'·',x:50,y:50}],edges:[],artboard:defaultCanvasBoard()});
 export function openGraphLibraryPicker({client,opener,sectionLabel,valid,onChoose,blockLabels=[],imageBlock,uploadOriginal,
- stage={},initialPosition=blockLabels.length,onPosition,onStage,onClose}){
+ stage={},initialPosition=blockLabels.length,fixedPosition=false,onPosition,onStage,onClose}){
  const dialog=el('dialog');dialog.className='graph-library-picker';
  const caption=el('h2','Graph Studio-оос оруулах');caption.id='graph-library-picker-title';dialog.setAttribute('aria-labelledby',caption.id);
  const positionLabel=el('label','Оруулах байрлал'),position=el('select');
@@ -25,19 +25,26 @@ export function openGraphLibraryPicker({client,opener,sectionLabel,valid,onChoos
  const image=el('button','Хичээлийн зураг байршуулах');image.type='button';
  tools.append(choose,create);
  if(imageBlock)tools.append(image);
- tools.append(refresh,cancel);dialog.append(caption,destination,positionLabel);
- if(stage.file){
-  dialog.append(el('p','Зураг: '+stage.file.name));
+ tools.append(refresh,cancel);dialog.append(caption,destination);if(!fixedPosition)dialog.append(positionLabel);
+ const stagedImage=el('div');dialog.append(stagedImage);
+ function showImageMetadata(){
+  stagedImage.replaceChildren();
+  if(!stage.file)return;
+  stagedImage.append(el('p','Зураг: '+stage.file.name));
   const altLabel=el('label','Alt text — зураг юу харуулж байгааг тайлбарла'),alt=el('textarea');alt.rows=2;alt.maxLength=500;alt.value=stage.alt||'';altLabel.append(alt);
   const captionLabel=el('label','Caption'),description=el('textarea');description.rows=2;description.maxLength=2000;description.value=stage.caption||'';captionLabel.append(description);
   alt.oninput=()=>{stage.alt=alt.value;remember();};description.oninput=()=>{stage.caption=description.value;remember();};
-  dialog.append(altLabel,captionLabel);
+  stagedImage.append(altLabel,captionLabel);
  }
+ showImageMetadata();
+ const fileInput=el('input');fileInput.type='file';fileInput.accept='image/png,image/jpeg,image/webp';fileInput.hidden=true;
+ fileInput.setAttribute('aria-label','Tutorial зураг upload');
+ if(fixedPosition&&imageBlock)dialog.append(fileInput);
  dialog.append(label,info,tools);
  let closed=false,turn=0,studio=null,committing=false,busy=false,listing=false,hasRows=false;
  const lifecycle=new AbortController();
  const remember=()=>{if(stage.file||stage.document)onStage?.(stage);};
- const selectedPosition=()=>position.value===''?null:Number(position.value);
+ const selectedPosition=()=>fixedPosition?0:position.value===''?null:Number(position.value);
  const destinationCurrent=()=>!closed&&valid()&&opener.isConnected;
  const current=t=>destinationCurrent()&&t===turn;
  function controls(){
@@ -63,6 +70,10 @@ export function openGraphLibraryPicker({client,opener,sectionLabel,valid,onChoos
  }
  function targetPosition(){const index=selectedPosition();if(index===null)return false;onPosition?.(index);remember();return true;}
  position.onchange=()=>{targetPosition();controls();};
+ fileInput.onchange=()=>{
+  if(!destinationCurrent()||!fileInput.files?.[0])return;
+  stage.file=fileInput.files[0];remember();showImageMetadata();controls();stagedImage.querySelector('textarea')?.focus();
+ };
  function insert(doc,name){
   if(!destinationCurrent()||!targetPosition()){close('context');return false;}
   committing=true;
@@ -102,7 +113,7 @@ export function openGraphLibraryPicker({client,opener,sectionLabel,valid,onChoos
  };
  image.onclick=async()=>{
   if(busy||!imageBlock||!destinationCurrent()||!targetPosition())return;
-  if(!stage.file){insert(imageBlock());return;}
+  if(!stage.file){if(fixedPosition)fileInput.click();else insert(imageBlock());return;}
   if(!uploadOriginal)return;
   // No empty block is added before verified upload. The original File stays
   // staged, so failed decoding/storage or a context change is recoverable.

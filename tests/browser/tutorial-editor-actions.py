@@ -109,6 +109,10 @@ try:
             assert page.evaluate("sections[0].blocks.length") == 3
             first.get_by_role("button", name="Хасах", exact=True).click()
             assert page.evaluate("sections[0].blocks.length") == 2
+            expect(section.locator("[data-insert-graph]")).to_have_count(0)
+            picker = section.locator(".editor-insert")
+            picker.locator("select").first.select_option("graph-studio")
+            picker.locator("button").first.click()
             graph = section.get_by_role("button", name="Graph Studio-оос оруулах", exact=True)
             expect(graph.locator("svg")).to_have_count(1)
             graph.click()
