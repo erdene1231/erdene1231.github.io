@@ -109,7 +109,6 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
  }
  function reason(e){
    switch(e?.message){
-     case 'atcoder_pending':return t('AtCoder Problems-д тохирох Compilation Error хараахан харагдахгүй байна. AtCoder дээр CE болсон бол дахин илгээхгүйгээр түр хүлээгээд «Шалгах» дарна уу.','AtCoder Problems does not show the matching Compilation Error yet. If AtCoder already shows CE, wait and click Check again without resubmitting.');
      case 'missing':return t('Сүүлийн 50 илгээлтээс тохирох Compilation Error олдсонгүй. Илгээлт шүүгдсэн эсэхийг шалгаад дахин оролдоно уу.','No matching Compilation Error in the last 50 submissions. Check that judging completed and try again.');
      case 'expired':return t('Шалгах хугацаа дууслаа. Холболтоо дахин эхлүүлнэ үү.','Verification expired. Start the connection again.');
      case 'wait':return t('Түр азнаад дахин оролдоно уу.','Wait a few seconds and try again.');
@@ -124,7 +123,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
  }
  function acceptChallenge(provider,data){
    const u=new URL(data.url);
-   if(u.protocol!=='https:'||u.hostname!==(provider==='codeforces'?'codeforces.com':'atcoder.jp')
+   if(u.protocol!=='https:'||u.hostname!=='codeforces.com'
       ||!validJudgeHandle(data.handle)||typeof data.challenge!=='string'||!Number.isFinite(data.expires))throw new Error('unavailable');
    pending.set(provider,{url:u.href,challenge:data.challenge,handle:data.handle,expires:data.expires});
    forms[provider].input.value=data.handle;
@@ -169,7 +168,9 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    }catch(e){if(current())f.msg.textContent=reason(e);}
    finally{if(turn===generation){active.delete(provider);render();}}
  }
- for(const [provider,name] of Object.entries(judges)){
+ // Keep saved AtCoder solves readable, but only offer Codeforces linking.
+ for(const provider of ['codeforces']){
+   const name=judges[provider];
    const form=el('form'),label=el('label',name),input=el('input'),go=el('button'),clear=el('button'),saved=el('small'),msg=el('small');
    form.className='external-judge-form';input.type='text';input.required=true;input.maxLength=40;
    input.autocomplete='off';input.spellcheck=false;input.setAttribute('autocapitalize','none');

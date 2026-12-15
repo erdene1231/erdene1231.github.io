@@ -28,6 +28,7 @@ Deno.serve(async req=>{
    await db('rpc/unlink_external_judge','POST',{p_owner:uid,p_provider:provider});
    return send(200,{status:'unlinked'});
   }
+  if(provider!=='codeforces')return send(400,{status:'invalid'});
   const filter='user_id=eq.'+uid+'&provider=eq.'+provider;
   const query='external_judge_claims?'+filter;
   const now=Date.now();
@@ -52,18 +53,15 @@ Deno.serve(async req=>{
   const cutoff=encodeURIComponent(new Date(now-8000).toISOString());
   const locked=await db(claimQuery+'&or=(last_check_at.is.null,last_check_at.lt.'+cutoff+')','PATCH',{last_check_at:new Date(now).toISOString()});
   if(!locked.length)return send(200,{status:'wait'});
-  const cf=provider==='codeforces';
-  const upstream=cf?new URL('https://codeforces.com/api/user.status'):new URL('https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions');
-  upstream.search=cf?new URLSearchParams({handle:claim.handle,from:'1',count:String(verificationSubmissionLimit)}).toString():
-   new URLSearchParams({user:claim.handle,from_second:String(Math.floor(Date.parse(claim.issued_at)/1000))}).toString();
+  const upstream=new URL('https://codeforces.com/api/user.status');
+  upstream.search=new URLSearchParams({handle:claim.handle,from:'1',count:String(verificationSubmissionLimit)}).toString();
   const upstreamResponse=await fetch(upstream,{signal:AbortSignal.timeout(10000)});
   if(!upstreamResponse.ok)return send(200,{status:'unavailable'});
   const result=await upstreamResponse.json();
-  if(cf&&result.status!=='OK')return send(200,{status:/not found/i.test(result.comment||'')?'missing':'unavailable'});
-  if(!cf&&(!Array.isArray(result)||result.length>=500))return send(200,{status:'unavailable'});
+  if(result.status!=='OK')return send(200,{status:/not found/i.test(result.comment||'')?'missing':'unavailable'});
   if(expires(claim)<=Date.now())return send(200,{status:'expired'});
-  const proof=findProof(provider,cf?result.result:result,claim,Date.now());
-  if(!proof)return send(200,{status:cf?'missing':'atcoder_pending'});
+  const proof=findProof(provider,result.result,claim,Date.now());
+  if(!proof)return send(200,{status:'missing'});
   const linked=await db('rpc/confirm_external_judge','POST',{p_owner:uid,p_provider:provider,p_challenge:claim.challenge_id,p_submission:String(proof.id),p_submitted_at:new Date(proof.stamp).toISOString()});
   return send(200,{status:linked?'verified':'conflict'});
  }catch{return send(503,{status:'unavailable'});}
