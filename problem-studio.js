@@ -11,6 +11,10 @@ const labels={
 };
 export function mountProblemStudio(api){
  const $=id=>document.getElementById(id);
+ // Add shared Studio chrome only to the mounted editor, not to the site's
+ // hidden shell for other routes (which hosts Tutorial Studio separately).
+ for(const [source,shared] of [['ps-header','ts-workspace-header'],['ps-brand','ts-header'],['ps-logo','ts-logo'],['ps-actions','ts-library'],['ps-file-menu','ts-file-menu'],['ps-file-actions','ts-file-actions'],['ps-tabs','ts-tabs']])
+  $('admin-section').querySelector('.'+source).classList.add(shared);
  const menu=$('ps-menu'),tabsRoot=$('ps-tabs'),catalog=$('ps-catalog'),doc=$('ps-document'),panels=$('ps-panels'),dialog=$('ps-dialog'),dialogBody=$('ps-dialog-body');
  const buttons={};for(const key of ['file','save','save-as','copy','new','source','import','library'])buttons[key]=$(key==='file'?'ps-file-label':'ps-'+key);
  const form=$('admin-form'),legacy=$('ps-legacy'),listing=$('library'),archived=$('admin-show-archived');

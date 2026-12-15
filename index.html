@@ -69,14 +69,14 @@
     </section>
     <section id="admin-users" hidden></section>
 <section id="admin-section" class="admin-section" hidden>
-<header class="ts-workspace-header ps-header" hidden>
- <div class="ts-header"><a class="ts-logo" href="/#admin" aria-label="Erdene Club"><span aria-hidden="true">e.</span></a><h2>Problem Studio</h2></div>
- <div class="ts-library"><details class="ts-file-menu" id="ps-menu"><summary id="ps-file-label">Файл</summary><div class="ts-file-actions">
+<header class="ps-header" hidden>
+ <div class="ps-brand"><a class="ps-logo" href="/#admin" aria-label="Erdene Club"><span aria-hidden="true">e.</span></a><h2>Problem Studio</h2></div>
+ <div class="ps-actions"><details class="ps-file-menu" id="ps-menu"><summary id="ps-file-label">Файл</summary><div class="ps-file-actions">
   <button type="button" id="ps-save">Хадгалах</button><button type="button" id="ps-save-as">Өөр нэрээр хадгалах…</button><button type="button" id="ps-copy">Шинэ бодлого болгон хадгалах…</button><hr>
   <button type="button" id="ps-new">Шинэ бодлого үүсгэх</button><button type="button" id="ps-source">Эх сурвалж үүсгэх</button><button type="button" id="ps-import">JSON импортлох</button>
  </div></details><button type="button" id="ps-library">Бодлогын сан</button></div>
 </header>
-<nav class="ts-tabs" id="ps-tabs" aria-label="Open problems" hidden></nav>
+<nav class="ps-tabs" id="ps-tabs" aria-label="Open problems" hidden></nav>
 <div id="ps-catalog" hidden></div><p id="ps-feedback" role="status" aria-live="polite"></p>
 <div id="ps-document" hidden><nav id="ps-panels" aria-label="Problem sections"></nav></div>
 <dialog id="ps-dialog" aria-labelledby="ps-dialog-title"><div class="ps-dialog-header"><h3 id="ps-dialog-title"></h3><button type="button" id="ps-dialog-close">×</button></div><div id="ps-dialog-body"></div></dialog>
@@ -139,6 +139,6 @@
   <dialog id="public-profile" class="wide-dialog"><div class="dialog-head"><span class="eyebrow">PROFILE</span><button data-close="public-profile" aria-label="Хаах">✕</button></div><h2 id="public-profile-name">Profile</h2><div id="public-profile-body"></div><div id="public-profile-actions" class="friend-actions"></div><p id="public-profile-message" role="status" aria-live="polite" class="muted"></p><button id="refresh-public-profile" type="button" class="site-action-icon" title="Шинэчлэх"><svg class="" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10a8 8 0 1 0-2.2 8.2M20 4v6h-6"/></svg><span>Шинэчлэх</span></button><div class="profile-problems"><section><h3>Бодсон бодлогууд</h3><ul id="public-solved"></ul></section><section><h3>Бодож байгаа бодлогууд</h3><ul id="public-trying"></ul></section></div></dialog>
   <dialog id="recovery"><div class="dialog-head"><span class="eyebrow">PASSWORD СЭРГЭЭХ</span><button data-close="recovery" aria-label="Хаах">✕</button></div><h2>Account-даа буцаж оръё.</h2><p id="recovery-message" role="status" aria-live="polite" class="muted"></p><form id="recovery-email-form"><label>Email<input id="recovery-email" type="email" autocomplete="email" required></label><button id="send-recovery-link" class="primary" type="submit">Баталгаажуулах холбоос авах</button></form><div id="recovery-link-panel" hidden><p>Баталгаажуулах email: <span id="recovery-destination"></span></p><p>Email дээрх холбоос дээр дарна уу. Холбоос нээгдсэний дараа шинэ нууц үгээ оруулна.</p><div class="auth-actions"><button id="resend-recovery-link" type="button">Холбоос дахин авах</button><button id="change-recovery-email" type="button">Email солих</button></div></div><form id="recovery-password-form" hidden><label>Шинэ нууц үг<input id="recovery-password" type="password" autocomplete="new-password" minlength="8" required></label><label>Нууц үг давтах<input id="recovery-confirm" type="password" autocomplete="new-password" minlength="8" required></label><button id="save-recovery-password" class="primary" type="submit">Нууц үг шинэчлэх</button></form></dialog>
   <dialog id="tutorial-preview" class="wide-dialog"><div class="dialog-head"><strong>Урьдчилан харах</strong><button data-close="tutorial-preview" aria-label="Хаах">✕</button></div><article id="tutorial-preview-content" class="tutorial-content"></article></dialog>
-  <script src="vendor/highlight/highlight.min.js"></script><script type="module" src="navigation.js?v=177"></script><script src="config.js?v=96"></script><script type="module" src="app.js?v=235"></script>
+  <script src="vendor/highlight/highlight.min.js"></script><script type="module" src="navigation.js?v=177"></script><script src="config.js?v=96"></script><script type="module" src="app.js?v=236"></script>
 </body>
 </html>
