@@ -34,7 +34,9 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      f.challenge.hidden=!challenge;
      f.open.textContent=t('Шалгах бодлого нээх','Open verification problem');
      f.check.textContent=t('Шалгах','Check');f.check.disabled=busy||!ready;
-     f.instructions.textContent=challenge?t(challenge.handle+' account-аасаа энэ бодлогод Compilation Error илгээгээд 15 минутын дотор «Шалгах» товчийг дарна уу. Зөвхөн сүүлийн 10 илгээлтийг шалгана.','Submit a Compilation Error on this problem as '+challenge.handle+', then click Check within 15 minutes. Only the last 10 submissions are checked.'):'';
+     f.instructions.textContent=challenge?(provider==='atcoder'
+       ?t(challenge.handle+' account-аасаа 15 минутын дотор Compilation Error илгээнэ үү. AtCoder Problems-д мэдээлэл орохыг хүлээгээд нэг цагийн дотор «Шалгах» дарна уу. Зөвхөн сүүлийн 10 илгээлтийг шалгана.', 'Submit a Compilation Error as '+challenge.handle+' within 15 minutes. Allow AtCoder Problems to index it, then click Check within one hour. Only the last 10 submissions are checked.')
+       :t(challenge.handle+' account-аасаа энэ бодлогод Compilation Error илгээгээд 15 минутын дотор «Шалгах» товчийг дарна уу. Зөвхөн сүүлийн 10 илгээлтийг шалгана.','Submit a Compilation Error on this problem as '+challenge.handle+', then click Check within 15 minutes. Only the last 10 submissions are checked.')):'';
      if(challenge)f.open.href=challenge.url;
      else f.open.removeAttribute('href');
      f.input.placeholder=t('Хэрэглэгчийн нэр','Username');
@@ -63,6 +65,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
  }
  function reason(e){
    switch(e?.message){
+     case 'atcoder_pending':return t('AtCoder Problems-д тохирох Compilation Error хараахан харагдахгүй байна. AtCoder дээр CE болсон бол дахин илгээхгүйгээр түр хүлээгээд «Шалгах» дарна уу.','AtCoder Problems does not show the matching Compilation Error yet. If AtCoder already shows CE, wait and click Check again without resubmitting.');
      case 'missing':return t('Сүүлийн 10 илгээлтээс тохирох Compilation Error олдсонгүй. Илгээлт шүүгдсэн эсэхийг шалгаад дахин оролдоно уу.','No matching Compilation Error in the last 10 submissions. Check that judging completed and try again.');
      case 'expired':return t('Шалгах хугацаа дууслаа. Холболтоо дахин эхлүүлнэ үү.','Verification expired. Start the connection again.');
      case 'wait':return t('Түр азнаад дахин оролдоно уу.','Wait a few seconds and try again.');

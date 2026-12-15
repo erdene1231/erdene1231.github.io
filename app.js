@@ -1,4 +1,4 @@
-import {setupExternalProgress} from './external-progress.js?v=3';
+import {setupExternalProgress} from './external-progress.js?v=4';
 import {combineSolved,judges} from './external-judges.js?v=1';
 import {createCsesView} from './cses.js?v=1';
 import {olympiadTree,renderOlympiads} from './olympiads.js?v=1';
