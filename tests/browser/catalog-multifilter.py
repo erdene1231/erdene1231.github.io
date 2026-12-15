@@ -35,7 +35,7 @@ try:
      r.fulfill(content_type='text/javascript',body="""export const createClient=()=>({auth:{onAuthStateChange(){},getSession:async()=>({data:{session:null}})},rpc:async n=>({data:n==='get_catalog'?window.catalog:n==='is_admin'?false:[]})});""")
     elif not r.request.url.startswith(base): r.abort()
     else: r.continue_()
-   page.route('**/*',route);page.goto(base+'/#library')
+   page.add_init_script("localStorage.setItem('erdene:problem-density','comfortable')");page.route('**/*',route);page.goto(base+'/#library')
    page.wait_for_function("document.querySelectorAll('#problems .open:not(:disabled)').length===100")
    if width<700: page.locator('#catalog-filter-panel > summary').click()
    def verify(expected,offset=0):

@@ -466,6 +466,9 @@ async function init() {
   statusFacet=createCatalogFacet($('status-filter'),'status',renderCatalog,siteText);priorityFacet=createCatalogFacet($('priority-filter'),'priority',renderCatalog,siteText);
   const filterPanel=$('catalog-filter-panel'),smallScreen=matchMedia('(max-width:700px)');if(filterPanel){filterPanel.open=!smallScreen.matches;smallScreen.addEventListener('change',event=>{filterPanel.open=!event.matches;});}
 
+  const densityControl=$('problem-density');
+  try{const saved=localStorage.getItem('erdene:problem-density');if(['comfortable','compact','minimalist'].includes(saved))densityControl.value=saved;}catch{}
+  densityControl.onchange=()=>{try{localStorage.setItem('erdene:problem-density',densityControl.value);}catch{}renderCatalog();};
   data={problems:[],sources:[]};catalogLoading=configured;catalogFresh=!configured;loading=configured;
   // Configured clients use the authoritative catalog, without first downloading
   // a seed that cannot be used until that request completes.
@@ -539,7 +542,7 @@ async function init() {
     if($('problem-density').value==='minimalist'&&catalogPageSize!==columns*PROBLEMS_PER_COLUMN)renderCatalog(problemPage,catalogPageSize);
   };
   if(typeof ResizeObserver==='function')new ResizeObserver(resizeCatalog).observe($('problems'));else window.addEventListener('resize',resizeCatalog);
-  try{const density=localStorage.getItem('erdene:problem-density');$('problem-density').value=['comfortable','compact','minimalist'].includes(density)?density:'comfortable';}catch{}$('problem-density').onchange=()=>{try{localStorage.setItem('erdene:problem-density',$('problem-density').value);}catch{}renderCatalog();};render();
+  render();
   $('avatar-file').onchange=()=>{if(avatarPreviewUrl)URL.revokeObjectURL(avatarPreviewUrl);avatarPreviewUrl=null;const file=$('avatar-file').files?.[0];if(file){avatarPreviewUrl=URL.createObjectURL(file);$('remove-avatar').checked=false;}renderOwnAvatar();};
   $('remove-avatar').onchange=()=>{if($('remove-avatar').checked){$('avatar-file').value='';if(avatarPreviewUrl)URL.revokeObjectURL(avatarPreviewUrl);avatarPreviewUrl=null;$('own-avatar').hidden=true;$('own-avatar-fallback').hidden=false;}else renderOwnAvatar();};
   $('profile-form').onsubmit=event=>void saveProfile(event);

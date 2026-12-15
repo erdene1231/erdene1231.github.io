@@ -21,7 +21,7 @@ try:
     elif any('/'+f+'?'in url for f in['curriculum.json','study-plan.json','tutorial-editions.json','learning-problems.json']):held.append(r)
     elif '/problems.json?'in url:seed.append(url);r.fulfill(status=200,content_type='application/json',body=json.dumps({'problems':pool}))
     else:r.continue_()
-   page.route('**/*',route);page.goto(base+'/index.html#library',wait_until='domcontentloaded');page.wait_for_function('document.querySelector("#problems")!==null');page.wait_for_timeout(700)
+   page.add_init_script("localStorage.setItem('erdene:problem-density','comfortable')");page.route('**/*',route);page.goto(base+'/index.html#library',wait_until='domcontentloaded');page.wait_for_function('document.querySelector("#problems")!==null');page.wait_for_timeout(700)
    called=page.evaluate('catalogCalls');usable=page.locator('#problems .open:not(:disabled)').count()
    if version=='before':assert called==0 and usable==0 and len(seed)==1 and held
    else:assert called==1 and usable==100 and not seed and held;assert page.locator('#problem-next').is_enabled()
