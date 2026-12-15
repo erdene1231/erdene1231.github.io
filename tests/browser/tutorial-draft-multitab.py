@@ -72,7 +72,8 @@ try:
             ctx.route('**/*',route)
             embedded=ctx.new_page();embedded.goto(BASE+'/index.html#admin-tutorials',wait_until='domcontentloaded')
             expect(embedded.locator('#tutorial-admin-title')).not_to_have_value('',timeout=15000)
-            embedded.locator('#tutorial-admin-choose').select_option(LESSON['id'])
+            embedded.locator('#tutorial-library-toggle').click()
+            embedded.locator(f'[data-lesson-id="{LESSON["id"]}"]').click()
             expect(embedded.locator('#tutorial-admin-title')).to_have_value(LESSON['title'])
             with ctx.expect_page() as opened:embedded.locator('#tutorial-editor-window').click()
             child=opened.value
@@ -86,9 +87,11 @@ try:
                 expect(tab.locator('#tutorial-save-feedback')).to_contain_text(re.compile('Онлайн хадгалалт амжилтгүй|Online save failed'))
             # A clean stale tab navigates away, opening a different document.
             # It must never replace either unsaved local branch.
-            stale.locator('#tutorial-admin-choose').select_option('other-fixture')
+            stale.locator('#tutorial-library-toggle').click()
+            stale.locator(f'[data-lesson-id="other-fixture"]').click()
             expect(stale.locator('#tutorial-admin-title')).to_have_value('Other fixture')
-            stale.locator('#tutorial-admin-choose').select_option(LESSON['id'])
+            stale.locator('#tutorial-library-toggle').click()
+            stale.locator(f'[data-lesson-id="{LESSON["id"]}"]').click()
             compare=stale.locator('#tutorial-draft-comparison')
             expect(compare.locator('[data-version^="local"]')).to_have_count(2)
             expect(compare).to_contain_text('Left private edit');expect(compare).to_contain_text('Right private edit')

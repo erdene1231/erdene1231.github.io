@@ -73,7 +73,7 @@ def run(browser,width):
     context.route('**/*',route)
     page=context.new_page();page.goto(BASE+'/index.html#admin-tutorials',wait_until='domcontentloaded')
     title=page.locator('#tutorial-admin-title');expect(title).not_to_have_value('',timeout=15000)
-    page.locator('#tutorial-admin-choose').select_option(A['id']);expect(title).to_have_value(A['title'])
+    page.locator('#tutorial-library-toggle').click();page.locator(f'[data-lesson-id="{A["id"]}"]').click();expect(title).to_have_value(A['title'])
     form=page.locator('#tutorial-admin-form');first=form.locator('.editor-section').first
     rich_field=first.locator('.block-rich-input').first
     picker=page.locator('dialog.graph-library-picker');studio=page.locator('dialog.gs-dialog[aria-label="Graph Visualizer Studio"]')

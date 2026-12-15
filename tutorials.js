@@ -13,7 +13,7 @@ import {loadLearningContent,bodyHash} from './learning-model.js?v=146';
 import {algorithmDemo} from './algorithm-demos.js?v=52';
 import {segmentTreeDemo} from './segment-tree-demo.js?v=52';
 import {levels,levelNames,validateTutorial,view,tutorialTitle} from './tutorial-model.js?v=168';
-import {setupTutorialEditor} from './tutorial-editor.js?v=183';
+import {setupTutorialEditor} from './tutorial-editor.js?v=184';
 import {mountPrerequisiteMap} from './tutorial-prerequisite-map.js?v=168';
 const $=id=>document.getElementById(id);
 const handbookChapter=id=>Object.hasOwn(handbookChapterNumbers,id)?handbookChapterNumbers[id]:null;

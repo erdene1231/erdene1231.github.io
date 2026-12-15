@@ -3,7 +3,7 @@
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
 const byId=id=>document.getElementById(id);
 const button=(label,fn)=>{const e=el('button',null,label);e.type='button';e.onclick=fn;return e;};
-export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPractice,lifecycleActions,savebar,onWindow}){
+export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPractice,lifecycleActions,savebar,onWindow,onOpen,onClose}){
  const sections=byId('tutorial-admin-sections'),fields=form.querySelector('.admin-fields');
  const label=id=>byId('tutorial-admin-'+id).closest('label');
  const lang=label('language');lang.className='ts-language';
@@ -58,10 +58,73 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   if(event.key==='Enter'){event.preventDefault();if(!preview.disabled)preview.click();return;}
   if(event.key.toLowerCase()==='s'){event.preventDefault();const save=byId('tutorial-admin-save');if(!save.disabled)form.requestSubmit(save);}
  });
+ const utilities=document.querySelector('.ts-utilities'),siteActions=document.querySelector('body > .top .top-actions');
+ const menu=document.querySelector('.ts-file-menu'),menuSummary=menu.querySelector('summary');
+ const tabs=byId('tutorial-studio-tabs'),library=byId('tutorial-studio-library'),libraryButton=byId('tutorial-library-toggle');
+ const search=byId('tutorial-library-search'),list=byId('tutorial-library-list');
+ let documentsState,tabSignature='',librarySignature='';
+ function drawLibrary(){
+  const state=documentsState;if(!state||!library.open)return;
+  const query=search.value.trim().normalize('NFC').toLocaleLowerCase();
+  const rows=state.lessons.filter(row=>[row.title,row.id,row.category].some(value=>String(value||'').normalize('NFC').toLocaleLowerCase().includes(query)));
+  const signature=JSON.stringify([state.active,state.locked,rows.map(r=>[r.id,r.title,r.published])]);
+  if(signature===librarySignature)return;librarySignature=signature;
+  list.replaceChildren(...rows.map(row=>{
+   const li=el('li'),b=button(row.title||row.id,()=>{library.close();void onOpen(row.id);});
+   const meta=el('small',null,row.id);b.dataset.lessonId=row.id;b.append(meta);b.disabled=state.locked;
+   if(row.id===state.active)b.setAttribute('aria-current','page');
+   li.append(b);return li;
+  }));
+  if(!rows.length)list.append(el('li','ts-library-empty','Хичээл олдсонгүй.'));
+ }
+ function showLibrary(){
+  if(libraryButton.disabled||library.open)return;
+  librarySignature='';search.value='';library.showModal();drawLibrary();search.focus();
+ }
+ libraryButton.onclick=showLibrary;
+ byId('tutorial-file-open').onclick=()=>{menu.open=false;showLibrary();};
+ byId('tutorial-library-close').onclick=()=>library.close();
+ search.oninput=drawLibrary;
+ library.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&library.open){event.preventDefault();event.stopPropagation();library.close();}
+ });
+ function documents(state){
+  documentsState=state;libraryButton.disabled=byId('tutorial-file-open').disabled=state.locked;
+  const signature=JSON.stringify([state.tabs,state.active,state.dirty,state.locked,document.documentElement.lang]);
+  if(signature!==tabSignature){
+   tabSignature=signature;
+   const focus=document.activeElement?.dataset?.tutorialTab;
+   tabs.replaceChildren(...state.tabs.map(({id,title})=>{
+    const tab=el('div','ts-tab'),open=button(title,()=>void onOpen(id)),close=button('×',()=>void onClose(id));
+    tab.classList.toggle('ts-tab-active',id===state.active);
+    open.className='ts-tab-label';open.title=title;open.dataset.tutorialTab=id;open.disabled=close.disabled=state.locked;
+    if(id===state.active){open.setAttribute('aria-current','page');if(state.dirty)open.append(el('span','ts-tab-dot','●'));}
+    close.className='ts-tab-close';close.setAttribute('aria-label',document.documentElement.lang==='en'?'Close '+title:title+' хаах');
+    tab.append(open,close);return tab;
+   }));
+   if(focus&&!state.locked)[...tabs.querySelectorAll('.ts-tab-label')].find(b=>b.dataset.tutorialTab===focus)?.focus({preventScroll:true});
+  }
+  tabs.hidden=!state.tabs.length;drawLibrary();
+ }
+ const fileActions=[[byId('tutorial-file-preview'),preview],[byId('tutorial-file-save'),byId('tutorial-admin-save')]];
+ const syncFileActions=()=>{for(const [entry,action] of fileActions)entry.disabled=action.disabled||form.hidden;};
+ const actionObserver=new MutationObserver(syncFileActions);
+ actionObserver.observe(form,{attributes:true,attributeFilter:['hidden']});
+ for(const [entry,action] of fileActions){
+  actionObserver.observe(action,{attributes:true,attributeFilter:['disabled']});
+  entry.onclick=()=>{menu.open=false;menuSummary.focus({preventScroll:true});action.click();};
+ }
+ byId('tutorial-admin-new').addEventListener('click',()=>{menu.open=false;});
+ menu.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.open){event.stopPropagation();menu.open=false;menuSummary.focus();}});
+ document.addEventListener('pointerdown',event=>{if(menu.open&&!menu.contains(event.target))menu.open=false;});
+ syncFileActions();
  function windowState(dedicated,dirty,disabled){
-  if(dedicated!==document.body.classList.contains('ts-window')){
-   document.body.classList.toggle('ts-window',dedicated);
-   // Keep the same sticky form action bar in either workspace mode.
+  document.body.classList.toggle('ts-window',dedicated);
+  // Preserve the original wired language and theme controls. Move only
+  // these controls, not the site menu or unrelated account actions.
+  const destination=dedicated?utilities:siteActions;
+  for(const control of [byId('site-language')?.closest('label'),byId('theme-toggle')]){
+   if(control&&destination&&control.parentNode!==destination)destination.append(control);
   }
   const state=dedicated?'return':dirty?'save':'open';
   if(windowButton.dataset.action!==state){
@@ -70,5 +133,5 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   }
   windowButton.disabled=disabled;
  }
- return {outlineChanged,windowState,clear(){outlineChanged([]);layout.classList.remove('ts-focused');toggle.setAttribute('aria-pressed','false');toggle.textContent='Төвлөрөх';}};
+ return {outlineChanged,windowState,documents,clear(){outlineChanged([]);layout.classList.remove('ts-focused');toggle.setAttribute('aria-pressed','false');toggle.textContent='Төвлөрөх';}};
 }

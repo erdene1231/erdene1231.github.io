@@ -43,6 +43,7 @@ export function createClient(){return {
    if(name==='admin_tutorial_workspace')return {data:{catalog:[{id:lesson.id,title:lesson.title,published:true}],drafts:[]}};
    if(name==='admin_tutorial_document')return args.p_id===other.body.id?{data:{current:other,draft:null}}:{data:{current,draft}};
    if(name==='admin_save_tutorial_draft'){
+    if(window.rejectDraftSave)return {error:{message:'OFFLINE_TEST'}};
     if(args.p_base_revision!==current.revision||args.p_draft_revision!==(draft?.revision||0))
      return {error:{message:'REVISION_CONFLICT'}};
     const next={body:args.p_body,base_revision:current.revision,revision:args.p_draft_revision+1};
@@ -62,7 +63,7 @@ export function createClient(){return {
 try:
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH', '/usr/bin/chromium'), args=['--no-sandbox'])
-        for width, admin in [(1280,True),(375,True),(1280,False)]:
+        for width, admin in [(1440,True),(375,True),(1280,False)]:
             context=browser.new_context(viewport={'width':width,'height':900},has_touch=width<600,is_mobile=width<600)
             page=context.new_page()
             errors=[]
@@ -80,8 +81,43 @@ try:
                 assert 'admin_tutorial_document' not in page.evaluate('calls')
                 context.close();continue
             expect(page.locator('#tutorial-admin-title')).to_have_value('Second test lesson',timeout=15000)
-            page.locator('#tutorial-admin-choose').select_option('studio-sample')
+            page.locator('#tutorial-library-toggle').click()
+            page.locator('[data-lesson-id=studio-sample]').click()
             expect(page.locator('#tutorial-admin-title')).to_have_value('Studio sample')
+            expect(page.locator('#tutorial-studio-tabs .ts-tab')).to_have_count(2)
+            page.locator('#tutorial-library-toggle').click()
+            page.locator('#tutorial-library-search').fill('alternative-test')
+            expect(page.locator('#tutorial-library-list button')).to_have_count(1)
+            page.keyboard.press('Escape')
+            page.locator('#tutorial-admin-summary').fill('Draft retained across lessons')
+            page.evaluate('window.rejectDraftSave=true')
+            page.locator('[data-tutorial-tab=alternative-test-lesson]').click()
+            expect(page.locator('#tutorial-save-feedback')).to_contain_text('Одоогийн хичээлийг нээлттэй үлдээлээ')
+            expect(page.locator('#tutorial-admin-summary')).to_have_value('Draft retained across lessons')
+            page.evaluate('window.rejectDraftSave=false')
+            page.locator('[data-tutorial-tab=alternative-test-lesson]').click()
+            expect(page.locator('#tutorial-admin-title')).to_have_value('Second test lesson')
+            page.locator('[data-tutorial-tab=studio-sample]').click()
+            expect(page.locator('#tutorial-admin-summary')).to_have_value('Draft retained across lessons')
+            assert 'admin_publish_tutorial_draft' not in page.evaluate('calls')
+            page.locator('.ts-tab').filter(has_text='Second test lesson').locator('.ts-tab-close').click()
+            expect(page.locator('#tutorial-studio-tabs .ts-tab')).to_have_count(1)
+            if width>=1200:
+                # The reported clipping only occurs with the site rail open.
+                for compact in [False,True]:
+                    page.locator('.site-menu').evaluate('(el,value)=>{el.open=true;el.toggleAttribute("data-compact",value);}',compact)
+                    rail=page.locator('.site-nav').bounding_box()
+                    workspace=page.locator('body > main').bounding_box()
+                    assert rail and workspace and workspace['x']>=rail['x']+rail['width']-1,(rail,workspace)
+                    bar=page.locator('.tutorial-editor-savebar').bounding_box()
+                    assert bar and bar['x']>=workspace['x'],bar
+            menu=page.locator('.ts-file-menu')
+            menu.locator('summary').click()
+            expect(menu.locator('#tutorial-file-preview')).to_be_visible()
+            menu.locator('#tutorial-file-preview').click()
+            expect(page.locator('#tutorial-preview')).to_be_visible()
+            page.keyboard.press('Escape')
+            expect(menu).not_to_have_attribute('open','')
             tree=page.locator('#tutorial-studio-outline')
             if width<780: tree.locator('summary').click()
             tree.get_by_role('button',name='2. Exercises').click()
@@ -125,8 +161,11 @@ try:
             launch.click();page.evaluate('window.open=window.originalOpen')
             expect(launch).to_have_attribute('data-action','save')
             # The button explicitly saves a draft before navigating the new tab.
-            with context.expect_page() as opened:launch.click()
-            child=opened.value
+            # Match the actual editor navigation, not an unrelated
+            # transient Chromium mobile-emulation popup.
+            with context.expect_event('request', lambda req: 'tutorial-editor=studio-sample' in req.url and req.is_navigation_request()) as nav:
+                launch.click()
+            child=nav.value.frame.page
             child.on('pageerror',lambda e:errors.append(str(e)))
             child.wait_for_url(re.compile(r'tutorial-editor=studio-sample.*#admin-tutorials$'),wait_until='domcontentloaded')
             child_title=child.locator('#tutorial-admin-title')
@@ -153,6 +192,30 @@ try:
             assert page.evaluate("JSON.parse(localStorage.getItem('test-draft')).body.translations.en.title")== 'Changed in the new tab'
             child.locator('#tutorial-publish-review').click()
             child.wait_for_function("JSON.parse(localStorage.getItem('test-publication'))?.body.translations?.en?.title==='Changed in the new tab'")
+            # Admin's default entry is a native separate-tab link, not an
+            # embedded editor or an async popup. Check it before any edit.
+            hub=context.new_page()
+            hub.goto(base+'/index.html#admin')
+            expect(hub.locator('#admin-tutorial-nav')).to_be_visible()
+            with context.expect_page() as opened_studio:
+                hub.locator('#admin-tutorial-nav').click()
+            studio_tab=opened_studio.value
+            studio_tab.wait_for_url(re.compile(r'studio=tutorial.*#admin-tutorials$'))
+            expect(studio_tab.locator('#tutorial-admin-title')).to_be_visible()
+            expect(studio_tab.locator('body > .top')).to_be_hidden()
+            expect(studio_tab.locator('.ts-utilities #theme-toggle')).to_be_visible()
+            expect(studio_tab.locator('.ts-utilities #site-language')).to_be_visible()
+            assert studio_tab.evaluate('window.opener===null')
+            assert hub.url.endswith('#admin')
+            for theme in ['light','dark']:
+                studio_tab.evaluate('(t)=>document.documentElement.dataset.theme=t',theme)
+                assert studio_tab.evaluate("document.querySelector('main').scrollWidth <= innerWidth"),(theme,width)
+                header=studio_tab.locator('.ts-workspace-header').bounding_box()
+                assert header and header['x']==0 and header['y']==0,header
+                color=studio_tab.locator('.ts-workspace-header').evaluate("e=>getComputedStyle(e).backgroundColor")
+                expect(studio_tab.locator('body')).to_have_css('background-color',color)
+            studio_tab.locator('#theme-toggle').click()
+            expect(studio_tab.locator('html')).to_have_attribute('data-theme','light')
             assert not errors, errors
             context.close()
         browser.close()
