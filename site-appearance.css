@@ -20,6 +20,8 @@ html[data-theme=dark] {
   --dark-control:#1a2737;
   --dark-control-line:#576e85;
   --dark-raised:#23344a;
+  --site-action-fill:#18b77f;
+  --site-action-hover:#27c48c;
   --line:#354a61;
   --muted:#b3c3cf;
   --site-focus:var(--green);
@@ -93,6 +95,19 @@ html:not([data-theme=dark]) :is(.primary,.community-tabs [aria-selected=true],.p
 html:not([data-theme=dark]) dialog:where(:not(.gs-dialog)) { background-color:var(--home-surface); }
 html:not([data-theme=dark]) dialog:where(:not(.gs-dialog))::backdrop { background:rgb(19 43 72 / 43%); }
 html:not([data-theme=dark]) ::selection { background:#d9e6ff; color:var(--ink); }
+/* Filled actions use the reference green without changing mint link text. */
+html[data-theme=dark] :is(.top .logo,.primary,.packs button.active,
+  .community-tabs [aria-selected=true],.group-practice-tabs [aria-pressed=true]):where(:not(.gs-dialog *)) {
+  background-color:var(--site-action-fill);
+  border-color:var(--site-action-fill);
+  color:var(--on-accent);
+}
+html[data-theme=dark] :is(.primary,.packs button.active,
+  .community-tabs [aria-selected=true],.group-practice-tabs [aria-pressed=true]):hover:not(:disabled):where(:not(.gs-dialog *)) {
+  background-color:var(--site-action-hover);
+  border-color:var(--site-action-hover);
+  color:var(--on-accent);
+}
 html[data-theme=dark] .site-menu[open] .site-nav a[aria-current=page] { color:var(--green); background:var(--dark-control); }
 html[data-theme=dark] .site-menu[open] .site-nav a:hover { color:var(--ink); background:var(--dark-raised); }
 .top .top-actions #account.account-with-avatar {
