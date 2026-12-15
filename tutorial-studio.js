@@ -205,6 +205,7 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   // these controls, not the site menu or unrelated account actions.
   const destination=dedicated?utilities:siteActions;
   for(const control of [byId('site-language')?.closest('label'),byId('theme-toggle')]){
+   if(!dedicated&&document.body.classList.contains('catalog-phone')&&control?.closest('.catalog-phone-preferences'))continue;
    if(control&&destination&&control.parentNode!==destination)destination.append(control);
   }
   const state=dedicated?'return':dirty?'save':'open';
