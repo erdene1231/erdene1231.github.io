@@ -12,9 +12,9 @@ class Quiet(SimpleHTTPRequestHandler):
 server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f'http://127.0.0.1:{server.server_port}'
-white='rgb(255, 255, 255)'
-paper='rgb(245, 248, 252)'
-blue='rgb(36, 75, 197)'
+surface='rgb(217, 217, 217)'
+paper='rgb(208, 210, 214)'
+blue='rgb(36, 71, 162)'
 
 def equals(page, selector, color, prop='background-color'):
     expect(page.locator(selector).first).to_have_css(prop, color)
@@ -32,22 +32,22 @@ with sync_playwright() as p:
         page.add_init_script("if (!localStorage.getItem('erdene-club:theme')) localStorage.setItem('erdene-club:theme','light')")
         page.goto(base+'/#home')
         equals(page,'body',paper)
-        equals(page,'.top',white)
-        equals(page,'.stats',white)
+        equals(page,'.top',surface)
+        equals(page,'.stats',surface)
         equals(page,'.home-intro .primary',blue)
         was_open=page.locator('.site-menu').evaluate('(e)=>e.open')
         if not was_open: page.locator('.site-menu > summary').click()
-        expect(page.locator('.site-nav')).to_have_css('background-image','linear-gradient(165deg, rgb(255, 255, 255), rgb(255, 255, 255))')
+        expect(page.locator('.site-nav')).to_have_css('background-image','linear-gradient(165deg, rgb(217, 217, 217), rgb(217, 217, 217))')
         if not was_open: page.locator('.site-menu > summary').click()
         screenshot(page,'home',width)
         page.goto(base+'/#library')
         expect(page.locator('#problems .problem').first).to_be_visible()
-        equals(page,'#library .filters',white)
-        equals(page,'#library .filters','rgb(203, 213, 225)','border-top-color')
-        equals(page,'#search','rgb(186, 199, 214)','border-top-color')
-        equals(page,'#library .catalog-controls',white)
+        equals(page,'#library .filters',surface)
+        equals(page,'#library .filters','rgb(184, 191, 199)','border-top-color')
+        equals(page,'#search','rgb(174, 183, 194)','border-top-color')
+        equals(page,'#library .catalog-controls',surface)
         assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
-        expect(page.locator('#library .catalog-facet .facet-trigger').first).to_have_css('background-color','rgb(252, 253, 254)')
+        expect(page.locator('#library .catalog-facet .facet-trigger').first).to_have_css('background-color','rgb(222, 224, 227)')
         page.evaluate('''() => { const el=document.createElement('div');el.className='tutorial-content';el.innerHTML='<div class="tutorial-code"><pre><code><span class="hljs-keyword">int</span> n;</code></pre></div>';document.body.append(el); }''')
         equals(page,'.tutorial-code code','rgba(0, 0, 0, 0)')
         equals(page,'.tutorial-code .hljs-keyword','rgb(105, 54, 149)','color')
@@ -55,12 +55,12 @@ with sync_playwright() as p:
         screenshot(page,'library',width)
         page.goto(base+'/graph-studio.html')
         expect(page.locator('.gs-document:not([hidden]) .gs-canvas')).to_be_visible()
-        equals(page,'.gs-product-header',white)
-        equals(page,'.gs-drawing','rgb(241, 245, 250)')
-        equals(page,'.gs-artboard-paper',white,'fill')
+        equals(page,'.gs-product-header',surface)
+        equals(page,'.gs-drawing','rgb(205, 209, 215)')
+        equals(page,'.gs-artboard-paper','rgb(255, 255, 255)','fill')
         equals(page,'.gs-board-grid-major','rgba(86, 112, 150, 0.32)','stroke')
         page.locator('#gs-tab-new').click()
-        equals(page,'#gs-template-dialog',white)
+        equals(page,'#gs-template-dialog',surface)
         page.locator('#gs-template-close').click()
         assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
         screenshot(page,'studio',width)
