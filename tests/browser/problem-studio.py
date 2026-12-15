@@ -1,0 +1,155 @@
+"""Problem Studio window and draft lifecycle; all role checks and writes are fixtures."""
+import json
+import os
+from pathlib import Path
+import runpy
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+helper = runpy.run_path(str(Path(__file__).with_name('design-routes.py')))
+golden = helper['golden']
+user = {'id': '00000000-0000-4000-8000-000000000001', 'email': 'studio@example.invalid'}
+catalog = golden.fixture(ROOT)
+catalog['problems'] = [dict(p, revision=1, ratingBasis='Fixture rating', archived=False) for p in catalog['problems']]
+archived = dict(catalog['problems'][0], title='Archived fixture', id='task-88', number=88, ref='Archive', url='https://example.org/88', archived=True)
+sections = [{'title': title, 'blocks': [{'type': 'p', 'text': 'Fixture condition.'}]} for title in ['Task', 'Input', 'Output', 'Constraints', 'Examples']]
+sections[-1]['blocks'] = [{'type': 'code', 'language': 'Input', 'text': '3'}, {'type': 'code', 'language': 'Output', 'text': '4'}]
+statement = {'id': 'problem-statement-fixture', 'title': 'Fixture statement', 'levelKey': 'intermediate', 'order': 1, 'category': 'Statement',
+             'sections': sections, 'translations': {'en': {'title': 'English statement', 'sections': sections}}}
+provenance = {'sourceUrl': 'https://example.org/1', 'sourceSha256': 'a'*64, 'rightsBasis': 'original-functional-restatement',
+              'reviewedAt': '2026-12-15', 'checks': dict.fromkeys(['task', 'input', 'output', 'constraints', 'samples', 'translation', 'rights'], True)}
+editorial = {'id': 'problem-editorial-fixture', 'title': 'Fixture editorial', 'levelKey': 'intermediate', 'order': 1, 'category': 'Editorial', 'sections': sections[:1]}
+data = {'catalog': catalog, 'user': user, 'member': {'user_id': user['id'], 'username': 'fixture', 'full_name': 'Fixture Studio'},
+        'lesson': {}, 'group': {}, 'set': {}, 'statement': statement, 'provenance': provenance, 'editorial': editorial, 'archived': archived}
+
+sdk = helper['SDK'].replace('const {catalog,lesson,user,group,member,set}=window.designFixture;', '''
+const {catalog,lesson,user,group,member,set,statement,provenance,editorial,archived}=window.designFixture;
+const rows=[...catalog.problems,archived];
+rows[0]={...rows[0],statement,statementProvenance:provenance,editorial};
+''').replace("if(name==='is_admin')return {data:true};", "if(name==='is_admin')return {data:!window.designDenied};").replace(
+"if(name==='get_catalog')return {data:catalog};", """
+   if(name==='get_catalog')return {data:catalog};
+   if(name==='get_admin_catalog'){
+     window.adminReads++;
+     return {data:rows.map(({statement,statementProvenance, ...p})=>({...p,hasStatement:!!statement}))};
+   }
+   if(name==='admin_import_learning_problems')return {error:{code:'22023',message:'Priority must be low, medium or high.'}};
+   if(name==='admin_save_problem'){
+     if(args.p_body.statementProvenance?.capabilityProbe)return {error:{code:'22023',message:'NATIVE_STATEMENT_PROVENANCE_WITHOUT_BODY'}};
+     if(args.p_body.editorial?.__nativeEditorialProbe)return {error:{code:'22023',message:'NATIVE_EDITORIAL_VALIDATOR_READY'}};
+     window.saveWrites.push(args);
+     const i=rows.findIndex(p=>p.number===args.p_number);
+     if(i>=0&&rows[i].revision!==args.p_revision)return {error:{message:'REVISION_CONFLICT'}};
+     const saved={...(rows[i]||{id:'task-99',number:99,revision:0}),...args.p_body,revision:(rows[i]?.revision||0)+1};
+     if(i<0)rows.push(saved);else rows[i]=saved;
+     return {data:saved};
+   }
+   if(name==='admin_add_source'){window.sourceWrites.push(args.p_name);return {data:args.p_name};}
+""").replace("return {data:table==='profiles'?member:null}", """return {data:table==='profiles'?member:table==='problem_catalog'?{body:rows[0],revision:rows[0].revision}:null}""")
+
+
+def action(page, key):
+    page.locator('#ps-file-label').click()
+    page.locator('#ps-'+key).click()
+
+
+with sync_playwright() as pw, golden.serve(ROOT) as origin:
+    browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH', '/tmp/gs-chromium'), args=['--no-sandbox'])
+    for width,height,theme,language in [(320,568,'dark','en'),(568,320,'light','mn'),(834,1000,'light','en'),(1440,900,'dark','mn')]:
+        context = browser.new_context(viewport={'width': width,'height': height}, color_scheme=theme, has_touch=width<650)
+        context.route('**/*',lambda r:r.fulfill(content_type='text/javascript',body=sdk) if '@supabase/supabase-js' in r.request.url else r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
+        context.add_init_script('window.designFixture='+json.dumps(data)+';window.saveWrites=[];window.sourceWrites=[];window.adminReads=0; window.designDenied=location.search.includes("denied");try{localStorage.setItem("erdene:site-language",'+json.dumps(language)+');}catch{}')
+        hub=context.new_page()
+        errors=[]
+        hub.on('pageerror',lambda e:errors.append(str(e)))
+        hub.goto(origin+'/#admin',wait_until='domcontentloaded')
+        link=hub.locator('a[href="/?studio=problem#admin-section"]')
+        with hub.expect_popup() as launch:
+            link.click()
+        page=launch.value
+        page.on('pageerror',lambda e:errors.append(str(e)))
+        expect(page.locator('#ps-catalog')).to_be_visible()
+        expect(page.locator('#problems .problem')).to_have_count(len(catalog['problems']))
+        expect(page.locator('#ps-tabs')).to_be_hidden()
+        assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
+        page.locator('#ps-file-label').click()
+        menu=page.locator('#ps-menu .ts-file-actions')
+        box=menu.bounding_box()
+        assert box['x']>=0 and box['x']+box['width']<=width+1 and box['y']+box['height']<=height+1,box
+        page.locator('#ps-file-label').click()
+        page.locator('#admin-show-archived').check()
+        expect(page.locator('#problems .problem')).to_have_count(len(catalog['problems'])+1)
+        page.locator('#search').fill('Breadth')
+        expect(page.locator('#problems .problem')).to_have_count(1)
+        page.locator('#problems .open').click()
+        expect(page.locator('#admin-title')).to_have_value('Breadth First Search')
+        page.locator('#admin-title').fill('Changed BFS')
+        page.locator('[data-panel=statement]').click()
+        expect(page.locator('#admin-statement-document .editor-section')).to_have_count(5)
+        expect(page.locator('#admin-statement-document input[type=checkbox]')).to_have_count(0)
+        statement_title=page.locator('#admin-statement-document input[maxlength="200"]')
+        statement_title.fill('Adjusted fixture statement')
+        expect(page.locator('#admin-statement-document .editor-insert select').first.locator('option[value=graph-studio]')).to_have_count(1)
+        action(page, 'new')
+        page.locator('#admin-title').fill('Second draft')
+        expect(page.locator('#ps-tabs .ts-tab')).to_have_count(2)
+        page.locator('#ps-tabs .ts-tab-label').first.click()
+        expect(statement_title).to_have_value('Adjusted fixture statement')
+        assert len(page.evaluate('saveWrites'))==0
+        page.once('dialog',lambda dialog:dialog.dismiss())
+        page.locator('#ps-file-label').click()
+        page.locator('#ps-save').click()
+        assert len(page.evaluate('saveWrites'))==0
+        page.once('dialog',lambda dialog:dialog.accept())
+        action(page,'save')
+        expect(page.locator('#admin-message')).to_contain_text('#1')
+        saved=page.evaluate('saveWrites.at(-1)')
+        assert saved['p_number']==1 and saved['p_revision']==1 and saved['p_body']['statement']['title']=='Adjusted fixture statement'
+        assert 'editorial' not in saved['p_body']
+        page.locator('[data-panel=editorial]').click()
+        editorial_title=page.locator('#admin-editorial-document input[maxlength="200"]')
+        expect(editorial_title).to_have_value('Fixture editorial')
+        editorial_title.fill('New editorial title')
+        action(page,'save')
+        expect(page.locator('#admin-message')).to_contain_text('#1')
+        saved=page.evaluate('saveWrites.at(-1)')
+        assert saved['p_revision']==2 and saved['p_body']['editorial']['title']=='New editorial title'
+        assert 'statement' not in saved['p_body']
+        action(page,'save-as')
+        with page.expect_download() as dl:
+            page.locator('#ps-dialog form button[type=submit]').click()
+        saved_file=json.loads(Path(dl.value.path()).read_text())
+        assert saved_file['title']=='Changed BFS' and 'id' not in saved_file and 'revision' not in saved_file
+        action(page,'copy')
+        expect(page.locator('#ps-tabs .ts-tab')).to_have_count(3)
+        expect(page.locator('#admin-ref')).to_have_value('')
+        expect(page.locator('#admin-url')).to_have_value('')
+        action(page,'source')
+        page.locator('#admin-source-name').fill('Fixture source')
+        page.locator('#admin-source-add').click()
+        expect(page.locator('#admin-source-message')).to_contain_text('Fixture source')
+        page.locator('#ps-dialog-close').click()
+        action(page,'import')
+        imported=dict(saved_file, title='Imported fixture', ref='Unique', url='https://example.com/unique')
+        page.locator('#ps-dialog input[type=file]').set_input_files({'name':'draft.json','mimeType':'application/json','buffer':json.dumps(imported).encode()})
+        expect(page.locator('#admin-title')).to_have_value('Imported fixture')
+        assert len(page.evaluate('saveWrites'))==2
+        page.on('dialog',lambda dialog:dialog.accept())
+        while page.locator('#ps-tabs .ts-tab').count():
+            page.locator('#ps-tabs .ts-tab-close').first.click()
+        expect(page.locator('#ps-catalog')).to_be_visible()
+        expect(page.locator('#search')).to_have_value('Breadth')
+        assert 'edit=' not in page.url
+        assert not errors,errors
+        print(f'PASS {width}×{height} {language}/{theme}: native catalog, File, tabs, review, CAS saves, save-as, source, import, last tab')
+        context.close()
+    page=browser.new_page()
+    page.route('**/*',lambda r:r.fulfill(content_type='text/javascript',body=sdk) if '@supabase/supabase-js' in r.request.url else r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
+    page.add_init_script('window.designFixture='+json.dumps(data)+';window.adminReads=0;window.designDenied=true;')
+    page.goto(origin+'/?studio=problem&edit=task-1#admin-section',wait_until='networkidle')
+    expect(page.locator('#admin-section')).to_be_hidden()
+    expect(page.locator('#route-message')).to_be_visible()
+    assert page.evaluate('adminReads')==0
+    print('PASS non-admin deep link does not read the private catalog')
+    browser.close()

@@ -37,7 +37,7 @@ function inlineFromDOM(root){
  for(const n of root.childNodes)visit(n);return result.length?result:[{text:'',marks:[]}];
 }
 export function mountBlockEditor(root,sections,options={}){
- const compact=!!root.closest('#admin-tutorials'),slotMode=compact&&!!options.openGraphLibrary;
+ const compact=!!options.compact||!!root.closest('#admin-tutorials'),slotMode=compact&&!!options.openGraphLibrary;
  const t=(mn,en)=>document.documentElement.lang==='en'?en:mn;
  const isVisual=b=>b.type===visualSlot||b.studioVisual===true;
  const emptyVisual=()=>({type:visualSlot,key:crypto.randomUUID()});

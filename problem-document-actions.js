@@ -25,5 +25,5 @@ export function createProblemDocumentBases(){
   if(kind!=='metadata')documents[kind]=next;
   return metadata;
  }
- return{reset,reload,saved,metadata:()=>metadata,document:kind=>documents[kind]};
+ return{snapshot:()=>structuredClone({metadata,documents}),restore(snapshot){metadata=snapshot.metadata;documents=snapshot.documents;},reset,reload,saved,metadata:()=>metadata,document:kind=>documents[kind]};
 }

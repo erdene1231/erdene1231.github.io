@@ -1,0 +1,80 @@
+/* Scoped to the dedicated workspace. The public Problems route uses the same
+   listing and filters, but none of these Studio layout rules. */
+body.ps-window[data-site-page=admin-section]:has(.ps-workspace:not([hidden])) {
+ background:var(--studio-chrome);min-width:0;
+}
+body.ps-window[data-site-page=admin-section]:has(.ps-workspace:not([hidden])) > .top,
+body.ps-window[data-site-page=admin-section]:has(.ps-workspace:not([hidden])) > main > :is(#catalog-sync-status,#notice,.learning-save,footer){
+ display:none;
+}
+body.ps-window[data-site-page=admin-section]:has(.ps-workspace:not([hidden])) > main{
+ width:100%;max-width:none;padding:0;margin:0;min-width:0;
+}
+html:has(body.ps-window[data-site-page=admin-section] .ps-workspace:not([hidden])){scroll-padding-block:106px 14px}
+body.ps-window[data-site-page=admin-section] main > .ps-workspace{
+ margin:0;padding:0;border:0;border-radius:0;max-width:none;min-height:100dvh;
+ background:var(--studio-chrome);color:var(--ink);box-shadow:none;
+ --ts-gutter:clamp(10px,1.5vw,24px);--ts-panel:var(--studio-panel);
+}
+.ps-workspace [hidden]{display:none!important}
+.ps-workspace .ps-header{
+ height:auto;min-height:49px;padding-inline:var(--ts-gutter);gap:10px;flex-wrap:nowrap;
+}
+.ps-workspace .ts-header,.ps-workspace .ts-tab-label{min-width:0}
+.ps-workspace .ts-header h2{white-space:normal;line-height:1.05}
+.ps-workspace .ts-library{flex:none}
+.ps-workspace .ps-header :is(button,summary){
+ min-height:36px;padding:6px 10px;margin:0;border:1px solid var(--line);border-radius:7px;
+ background:var(--studio-control);color:var(--studio-ink);font-size:13px;line-height:1.2;font-weight:650;
+}
+.ps-workspace .ts-file-menu[open]>summary,.ps-workspace #ps-panels [aria-pressed=true]{
+ border-color:var(--studio-accent);color:var(--studio-accent);
+}
+.ps-workspace .ts-file-actions{
+ inset-inline:auto 0;min-width:0;width:min(14rem,calc(100vw - 22px));max-block-size:calc(100dvh - 62px);
+ box-shadow:none;
+}
+.ps-workspace .ts-file-actions button{background:transparent;border-color:transparent;min-height:40px}
+.ps-workspace :is(.ts-file-actions button,.ts-tab button):hover:not(:disabled){background:var(--studio-hover)}
+.ps-workspace .ts-tabs{min-height:40px;top:49px}
+.ps-workspace .ts-tab button{
+ margin:0;padding:5px 9px;min-height:36px;border:0;border-radius:0;background:transparent;color:var(--studio-ink);font-size:.83rem;
+}
+.ps-workspace .ts-tab-close{flex:0 0 36px}
+.ps-workspace :is(#ps-catalog,#ps-document,#ps-feedback){max-width:1280px;margin-inline:auto;padding-inline:var(--ts-gutter)}
+.ps-workspace #ps-feedback{margin-block:12px}
+.ps-workspace #ps-feedback:empty{display:none}
+.ps-workspace :is(#ps-catalog,#ps-document){padding-block:12px 28px;min-width:0}
+.ps-workspace #ps-catalog > label{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%}
+.ps-workspace #ps-catalog > label input{width:auto;min-height:0}
+.ps-workspace #library{min-width:0;margin:0;padding:0;border:0;box-shadow:none;background:transparent}
+.ps-workspace #problems .ps-archived{font-weight:700}
+.ps-workspace #problems .ps-solve-new,.ps-workspace #problems .ps-solve-trying{font-size:.72rem;color:var(--muted)}
+.ps-workspace #problems .ps-solve-solved{font-size:.72rem;color:var(--green)}
+.ps-workspace #ps-panels{display:flex;flex-wrap:wrap;gap:6px;margin-block:0 12px}
+.ps-workspace #ps-panels button{margin:0}
+.ps-workspace #admin-form{margin:0;min-width:0}
+.ps-workspace #admin-form>*{min-width:0}
+.ps-workspace #admin-form>.friend-actions{padding:10px 0}
+.ps-workspace :is(#admin-statement-document,#admin-editorial-document) > details{border:0;padding:0;margin:0;background:transparent}
+.ps-workspace :is(#admin-statement-document,#admin-editorial-document) > details > summary{font-size:1rem;font-weight:700;padding:6px 0}
+.ps-workspace #admin-form fieldset{min-width:0}
+.ps-workspace #admin-form .editor-insert{min-width:0}
+.ps-workspace #admin-form .editor-insert select{min-width:min(100%,10rem)}
+.ps-workspace #ps-dialog{
+ max-height:calc(100dvh - 20px);width:min(36rem,calc(100% - 20px));padding:14px;border:1px solid var(--line);border-radius:8px;
+ background:var(--studio-panel);color:var(--studio-ink);overflow:auto;box-sizing:border-box;
+}
+.ps-workspace #ps-dialog::backdrop{background:#0b1229a8}
+.ps-workspace .ps-dialog-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.ps-workspace .ps-dialog-header h3{margin:0}
+@media(max-width:600px){
+ .ps-workspace .ps-header{height:54px;padding-block:4px;gap:5px}
+ .ps-workspace .ts-tabs{top:54px}
+ .ps-workspace .ts-header{gap:5px}
+ .ps-workspace .ts-header h2{font-size:16px}
+ .ps-workspace .ps-header :is(button,summary){min-height:44px;padding-inline:7px;font-size:.78rem}
+ .ps-workspace .ts-tab button{min-height:44px}
+ .ps-workspace .ts-file-actions{position:fixed;inset-inline-end:10px;inset-block-start:55px;max-block-size:calc(100dvh - 65px)}
+ .ps-workspace #admin-form :is(.admin-fields,.admin-hints){grid-template-columns:minmax(0,1fr)}
+}
