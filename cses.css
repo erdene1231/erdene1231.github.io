@@ -1,0 +1,20 @@
+.cses-page { max-inline-size: min(100%, 58rem); margin-block: 24px 48px; }
+.cses-header h1 { margin: 0; }
+.cses-header p { margin: 5px 0; font-size: .9rem; }
+.cses-header .cses-jump { margin-top: 8px; }
+.cses-page select { width: auto; max-width: 100%; min-height: 32px; padding: 4px 24px 4px 8px; font-size: .84rem; }
+.cses-category { margin-top: 24px; }
+.cses-category-bar { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; margin-bottom: 5px; }
+.cses-category-bar h2 { font-size: 1.07rem; margin: 0; margin-inline-end:auto; scroll-margin-top:6rem; }
+.cses-progress, .cses-counts { color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap; font-size:.8rem; }
+.cses-tasks { display:block; list-style:none; margin:0; padding:0; border-block-start:1px solid var(--line); }
+.cses-task { display:grid; grid-template-columns:minmax(0,1fr) max-content 1.2rem; align-items:center; gap:8px; min-height:34px; padding:4px 9px; border-block-end:1px solid var(--line); }
+.cses-task:nth-child(even), .cses-task:hover { background:var(--home-soft); }
+.cses-task-link { overflow-wrap:anywhere; }
+.cses-mark { color:var(--muted); text-align:center; }
+.cses-mark.solved { color:var(--green); font-weight:700; }
+@media(max-width:480px) {
+ .cses-category-bar { gap:5px 8px; }
+ .cses-task { padding-inline:5px; gap:5px; font-size:.88rem; }
+ .cses-counts { font-size:.73rem; }
+}
