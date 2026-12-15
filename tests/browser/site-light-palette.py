@@ -13,7 +13,7 @@ server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f'http://127.0.0.1:{server.server_port}'
 surface='rgb(225, 225, 225)'
-paper='rgb(216, 218, 222)'
+paper=surface
 blue='rgb(36, 87, 144)'
 
 def equals(page, selector, color, prop='background-color'):

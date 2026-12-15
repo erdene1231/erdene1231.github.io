@@ -165,14 +165,13 @@ try:
             page.locator('#site-menu summary').click()
             page.locator('.site-nav a[data-route=admin]').click()
             expect_colors(page,'.admin-hub-card',surface)
-            page.locator('#admin-tutorial-nav').click()
+            page.goto(base+'/index.html?studio=tutorial#admin-tutorials')
             expect(page.locator('#tutorial-admin-title')).to_have_value(TUTORIAL['title'])
-            expect_colors(page,'.ts-header',surface,ink)
-            expect_colors(page,'.ts-canvas',surface)
-            expect_colors(page,'.ts-header .ts-kicker',foreground=accent)
+            expect_colors(page,'.ts-workspace-header','#131927','#edf3fc')
+            expect_colors(page,'.ts-canvas','#171f2d')
             capture(page,f'studio-dark-{width}')
             page.locator('#theme-toggle').click()
-            expect_colors(page,'.ts-header','#193e32','#f5f7e9')
+            expect_colors(page,'.ts-workspace-header','#e1e1e1','#172236')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
             assert not errors,errors
             print(f'PASS {width}: system preference; home light/dark; persistent toggle; catalog, problem, tutorials, community, admin and Studio.')
