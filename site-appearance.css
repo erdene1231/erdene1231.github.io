@@ -156,3 +156,54 @@ button.site-action-icon > span {
 #theme-toggle:has(.site-theme-icon) { display:grid; place-items:center; }
 html:not([data-theme=dark]) #theme-toggle .site-theme-sun,
 html[data-theme=dark] #theme-toggle .site-theme-moon { display:none; }
+
+.groups-section .group-day-bar,
+#group-list-view > .group-toolbar { align-items:end; }
+.group-date-controls {
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr) 44px;
+  align-items:end;
+  gap:8px;
+  width:min(100%, 304px);
+  min-width:0;
+}
+.group-date-controls > label,
+#group-list-view > .group-toolbar > label {
+  display:grid;
+  gap:6px;
+  line-height:1.35;
+  margin:0;
+  min-width:0;
+}
+.groups-section #group-day,
+.groups-section #group-filter,
+.groups-section #group-prev-day,
+.groups-section #group-next-day,
+.groups-section #group-reload {
+  box-sizing:border-box;
+  height:44px;
+  min-height:44px;
+  margin:0;
+}
+.groups-section #group-day,
+.groups-section #group-filter {
+  display:block;
+  width:100%;
+  min-width:0;
+}
+.groups-section :is(#group-prev-day,#group-next-day) {
+  display:grid;
+  place-items:center;
+  min-width:44px;
+  padding:0;
+}
+.groups-section #group-weekday {
+  display:flex;
+  align-items:center;
+  min-height:44px;
+}
+#group-list-view > .group-toolbar > label { flex:0 1 260px; }
+#group-list-view > .group-toolbar > button { flex:0 0 auto; }
+@media(max-width:600px) {
+  #group-list-view > .group-toolbar > label { flex:1 1 0; }
+}

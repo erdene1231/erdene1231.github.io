@@ -42,7 +42,7 @@ const MARKUP = `
  </div>
  <section id="group-practice-view" class="group-practice" data-site-no-translate hidden></section>
  <div id="group-notes-view">
- <div class="group-day-bar"><button id="group-prev-day" type="button" aria-label="Өмнөх өдөр">←</button><label>Тэмдэглэлийн огноо<input id="group-day" type="date" required></label><button id="group-next-day" type="button" aria-label="Дараах өдөр">→</button><span id="group-weekday"></span><button id="group-today" type="button">Өнөөдөр</button><button id="group-own-report" class="primary" type="button" hidden>Миний тэмдэглэл</button></div>
+ <div class="group-day-bar"><div class="group-date-controls"><button id="group-prev-day" type="button" aria-label="Өмнөх өдөр">←</button><label>Тэмдэглэлийн огноо<input id="group-day" type="date" required></label><button id="group-next-day" type="button" aria-label="Дараах өдөр">→</button></div><span id="group-weekday"></span><button id="group-today" type="button">Өнөөдөр</button><button id="group-own-report" class="primary" type="button" hidden>Миний тэмдэглэл</button></div>
  <div class="group-toolbar"><p id="group-day-summary" class="muted" role="status" aria-live="polite"></p><label>Сурагчийн тэмдэглэл<select id="group-report-filter"><option value="all">Бүгд</option><option value="filled">Бөглөсөн</option><option value="missing">Бөглөөгүй</option></select></label></div>
  <div id="group-reports" class="group-reports"></div>
  </div>
