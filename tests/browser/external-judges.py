@@ -188,6 +188,20 @@ try:
             page.evaluate("document.documentElement.dataset.theme='dark'")
             assert dot('rejected') == 'rgb(37, 59, 89)'
             assert dot('cf') == 'rgb(35, 122, 65)'
+            if width <= 700:
+                for narrow in [320, width]:
+                    page.set_viewport_size({'width':narrow,'height':880})
+                    marker=page.locator('.minimal-status:has([data-problem-id=rejected])')
+                    marker.scroll_into_view_if_needed()
+                    assert marker.evaluate('''label=>{
+                        const card=label.closest('.problem').getBoundingClientRect();
+                        const title=label.closest('.problem').querySelector('h3').getBoundingClientRect();
+                        const dot=label.getBoundingClientRect();
+                        const score=label.nextElementSibling.getBoundingClientRect();
+                        return dot.top-card.top<22 && card.right-dot.right<24 &&
+                            title.right<=dot.left && score.top>=dot.bottom &&
+                            document.elementFromPoint(dot.left+22,dot.top+22)===label.querySelector('select');
+                    }''')
             page.locator('#problems a[data-problem-id=ac]').click()
             expect(page.locator('#problem-judge-status')).to_contain_text('250')
             expect(page.locator('#problem-status')).to_have_value('solved')
