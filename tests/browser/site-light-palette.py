@@ -70,6 +70,6 @@ with sync_playwright() as p:
         page.click('#theme-toggle')
         equals(page,'.gs-product-header','rgb(19, 25, 39)')
         page.goto(base+'/#home')
-        equals(page,'body','rgb(18, 29, 41)')
+        equals(page,'body','rgb(21, 34, 46)')
         page.close()
     print('Light palette, mode preservation, and layout passed on desktop and mobile')

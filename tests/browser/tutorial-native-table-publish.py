@@ -16,6 +16,7 @@ from threading import Thread
 from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright,expect
+from tutorial_file_menu import click_tutorial_file_action
 from graph_workbench_controls import inspector
 
 SUPPORT=runpy.run_path(str(Path(__file__).with_name('tutorial-dual-reader-e2e.py')))
@@ -252,10 +253,10 @@ def exercise(browser,width):
             assert all('/'+asset+'.js?v=155' in resources for asset in ('tutorials','tutorial-editor','tutorial-publication','tutorial-native-table-guidance'))
         return entry[1]
     def save(page):
-        page.locator('#tutorial-admin-save').click()
+        click_tutorial_file_action(page, '#tutorial-admin-save')
         expect(page.locator('#tutorial-admin-message')).to_contain_text('Ноорог хадгалагдлаа')
     def publish(page,expected):
-        page.locator('#tutorial-publish-review').click()
+        click_tutorial_file_action(page, '#tutorial-publish-review')
         expect(page.locator('#tutorial-admin-message')).to_contain_text(expected,timeout=15000)
     try:
         migration=bridge.migrate()

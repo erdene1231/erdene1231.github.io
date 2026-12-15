@@ -7,6 +7,7 @@ from pathlib import Path
 import runpy
 
 from playwright.sync_api import expect, sync_playwright
+from tutorial_file_menu import click_tutorial_file_action
 
 F = runpy.run_path(str(Path(__file__).with_name('graph-library.py')))
 SOURCE = r'Төлөв $dp[i][j]$'
@@ -111,7 +112,7 @@ def run(browser,width):
     expect(editor.locator('#tutorial-admin-title')).to_have_value('Studio sample',timeout=18000)
     editor.locator('[data-insert-graph]').click()
     editor.locator('dialog.graph-library-picker').get_by_role('button',name='Хичээлд хуулж оруулах').click()
-    editor.locator('#tutorial-admin-save').click()
+    click_tutorial_file_action(editor, '#tutorial-admin-save')
     editor.wait_for_function("window.saved?.sections[0]?.blocks?.[0]?.kind==='graph'")
     block=editor.evaluate('saved.sections[0].blocks[0]')
     assert {k:v for k,v in block.items() if k!='key'}==state

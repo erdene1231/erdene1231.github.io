@@ -5,6 +5,7 @@ import json
 import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from tutorial_file_menu import click_tutorial_file_action
 
 ROOT = Path(__file__).resolve().parents[2]
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -150,7 +151,7 @@ try:
   page.wait_for_function("document.querySelector('#tutorial-admin-message').textContent.includes('Онлайн хадгалалт амжилтгүй')")
   assert page.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('erdene:tutorial-draft:v3:fixture-admin:'+fixture.id+':unsynced:')).some(k=>JSON.parse(localStorage.getItem(k)).body?.title==='Offline recoverable title')")
   page.evaluate('window.draftOffline=false')
-  page.locator('#tutorial-admin-save').click()
+  click_tutorial_file_action(page, '#tutorial-admin-save')
   page.wait_for_function("savedPayload.title==='Offline recoverable title'")
   assert page.evaluate("draftCalls.every(name=>name==='admin_save_tutorial_draft')")
   report['autosave_offline_retry_private_rpc']='PASS'
@@ -184,7 +185,7 @@ try:
   assert page.evaluate("JSON.parse(localStorage.getItem('erdene:tutorial-draft:v3:fixture-admin:'+fixture.id)).draftRevision")==8
   assert page.locator('#tutorial-admin-title').is_enabled()
   report['explicit_rebase_stale_conflict_and_backup']='PASS'
-  page.locator('#tutorial-publish-review').click()
+  click_tutorial_file_action(page, '#tutorial-publish-review')
   page.wait_for_selector('[data-publish-confirm]')
   assert page.evaluate('window.publishArgs') is None
   for width in [375,1440]:
@@ -198,7 +199,7 @@ try:
   assert page.locator('[data-publish-confirm]').is_disabled()
   page.locator('#tutorial-publication').get_by_role('button',name='Буцах',exact=True).click()
   page.evaluate('window.rejectPublish=false')
-  page.locator('#tutorial-publish-review').click()
+  click_tutorial_file_action(page, '#tutorial-publish-review')
   page.locator('[data-publish-confirm]').click()
   page.wait_for_function("document.querySelector('#tutorial-admin-message').textContent==='Хичээл нийтлэгдлээ.'")
   assert page.evaluate('publishArgs.p_body._draftRelationsText') is None

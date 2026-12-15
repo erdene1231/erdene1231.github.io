@@ -6,6 +6,7 @@ import os
 import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from tutorial_file_menu import click_tutorial_file_action
 
 ROOT = Path(__file__).resolve().parents[2]
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -102,7 +103,7 @@ try:
   page.wait_for_function("document.querySelector('#tutorial-admin-title').value==='Public lifecycle lesson'")
   report['unsaved_published_edits_disappear_on_reload']='PASS'
   page.locator('#tutorial-admin-title').fill('Temporary private')
-  page.locator('#tutorial-admin-save').click();page.wait_for_function('saveCalls.length===1')
+  click_tutorial_file_action(page, '#tutorial-admin-save');page.wait_for_function('saveCalls.length===1')
   assert page.evaluate('catalog.get(lesson.id).body.title')=='Public lifecycle lesson'
   page.evaluate('async()=>{await tutorialUI.connected()}')
   page.wait_for_function("document.querySelector('#tutorial-admin-title').value==='Temporary private'")
@@ -118,16 +119,16 @@ try:
   assert page.locator('#tutorial-admin-title').input_value()=='Public lifecycle lesson'
   page.locator('#tutorial-admin-language').select_option('en');assert page.locator('#tutorial-admin-summary').input_value()=='English summary'
   page.locator('#tutorial-admin-language').select_option('mn')
-  page.locator('#tutorial-publish-review').click();page.wait_for_function('publishCalls.length===1')
+  click_tutorial_file_action(page, '#tutorial-publish-review');page.wait_for_function('publishCalls.length===1')
   assert page.locator('[data-publish-confirm]').count()==0
   report['language_selector_and_immediate_published_update']='PASS'
-  page.locator('#tutorial-admin-new').click();page.locator('#tutorial-new-id').fill('Empty lesson')
+  click_tutorial_file_action(page, '#tutorial-admin-new');page.locator('#tutorial-new-id').fill('Empty lesson')
   page.locator('#tutorial-new-form').get_by_role('button',name='Ноорог үүсгэх',exact=True).click()
   page.wait_for_function("document.querySelector('#tutorial-admin-id').value==='empty-lesson'")
   assert page.locator('#tutorial-admin-sections .editor-section').count()==0
   assert page.locator('#tutorial-reset').is_hidden()
   assert page.locator('#tutorial-visibility-review').is_hidden()
-  page.locator('#tutorial-publish-review').click();page.wait_for_selector('[data-publish-confirm]');page.locator('[data-publish-confirm]').click()
+  click_tutorial_file_action(page, '#tutorial-publish-review');page.wait_for_selector('[data-publish-confirm]');page.locator('[data-publish-confirm]').click()
   page.wait_for_function("catalog.has('empty-lesson')&&catalog.get('empty-lesson').published")
   assert page.evaluate("catalog.get('empty-lesson').body.sections.length")==0
   assert page.locator('#tutorial-delete-review').is_hidden()

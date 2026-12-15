@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import threading
 from playwright.sync_api import sync_playwright, expect
+from tutorial_file_menu import click_tutorial_file_action
 
 ROOT=Path(__file__).resolve().parents[2]
 class Quiet(SimpleHTTPRequestHandler):
@@ -81,8 +82,8 @@ def run(browser,width):
     def transfer(kind,name=None,text=None,field=rich_field):
         assert field.evaluate(TRANSFER,{'kind':kind,'name':name,'text':text})
     def save():
-        form.locator('#tutorial-admin-save').click();page.wait_for_function('!!window.saved')
-        expect(form.locator('#tutorial-admin-save')).to_be_disabled()
+        click_tutorial_file_action(page, '#tutorial-admin-save');page.wait_for_function('!!window.saved')
+        expect(page.locator('#tutorial-admin-save')).to_be_disabled()
     def switch_language(lang):
         page.locator('#tutorial-admin-language').evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("change",{bubbles:true}));}',lang)
     def switch_lesson(id):
