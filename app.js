@@ -6,7 +6,7 @@ import {problemPracticePath,problemPracticeScope,bindProblemLink,siteRouteHash} 
 import {groupHash} from './group-links.js?v=4';
 import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
 import {autoColumns} from './minimalist.js?v=122';
-import {setupAdminProfiles} from './admin-profile.js?v=166';
+import {setupAdminProfiles} from './admin-profile.js?v=167';
 import {createLearningStore} from './learning-store.js?v=87';
 import {setupProblemStatement} from './problem-statement.js?v=191';
 import {setupProblemEditorial} from './problem-editorial.js?v=192';
@@ -555,7 +555,7 @@ async function init() {
   problemEditorialUI=setupProblemEditorial($('problem-editorial'),{client:()=>client,user:()=>user,active:id=>selectedProblem?.id===id&&problemPageActive()});
   social=setupSocial({client:()=>client,user:()=>user,problems:()=>data.problems,openProblem,viewProfile:id=>{if(learningUI)location.hash='#profile/'+id;else void social?.openProfile(id);},openAccount:openAccountDialog,notice});
   adminUI=setupAdmin({progress:()=>state,client:()=>client,user:()=>user,refreshCatalog,sources:()=>getSources(data.problems,data.sources||[])});
-  adminProfileUI=setupAdminProfiles($('admin-users'),{enabled:cfg.adminProfileEditorEnabled===true,client:()=>client,user:()=>user,navigation:allowed=>{$('admin-users-link').hidden=!allowed;},saved:profile=>{if(profile.user_id===user?.id)void loadProfile();social?.connected();}});
+  adminProfileUI=setupAdminProfiles($('admin-users'),{client:()=>client,user:()=>user,navigation:allowed=>{$('admin-users-link').hidden=!allowed;},saved:profile=>{if(profile.user_id===user?.id)void loadProfile();social?.connected();}});
   let studyStarted=false;
   function startStudy(){if(studyStarted)return;studyStarted=true;
   tutorialUI=setupTutorials({requiresOnline:configured,problems:()=>data.problems,progress:()=>state,client:()=>client,user:()=>user,learning:()=>learningUI});
@@ -632,7 +632,7 @@ async function init() {
        case 'admin-tutorials':
        case 'learning-admin':
         // Refresh shared reference data, not the document being edited.
-        await refreshCatalog();break;
+        if(readRouteHash()==='#admin-users')await adminProfileUI?.refresh();else await refreshCatalog();break;
        default:await refreshCatalog();
       }
     }catch{notice(siteText('Хэсгийг шинэчилж чадсангүй. Дахин оролдоно уу.','Could not refresh this section. Try again.'));}

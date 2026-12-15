@@ -72,7 +72,7 @@ def run(browser,width):
         elif r.request.url=='https://example.invalid/protected-media.webp':r.fulfill(status=200,content_type='image/png',body=bytes.fromhex('89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d4944415478da6360000000020001e221bc330000000049454e44ae426082'))
         else:r.abort()
     context.route('**/*',route)
-    page=context.new_page();page.goto(BASE+'/index.html#admin-tutorials',wait_until='domcontentloaded')
+    page=context.new_page();page.goto(BASE+f'/index.html?tutorial-editor={A["id"]}#admin-tutorials',wait_until='domcontentloaded')
     title=page.locator('#tutorial-admin-title');expect(title).not_to_have_value('',timeout=15000)
     page.locator('#tutorial-library-toggle').click();page.locator(f'[data-lesson-id="{A["id"]}"]').click();expect(title).to_have_value(A['title'])
     form=page.locator('#tutorial-admin-form');first=form.locator('.editor-section').first
