@@ -98,6 +98,13 @@ function ensureDraftRecovery(){
  panel.append(note,actions);storage.after(panel);return panel;
 }
 const recovery=ensureDraftRecovery(),recoverNote=$('gs-draft-recovery-note');
+const recoveryMenu=$('gs-recovery-menu'),recoveryDialog=$('gs-recovery-dialog');
+recoveryMenu.onclick=()=>{
+ closeFiles();refreshDraftRecovery();recoveryDialog.showModal();$('gs-recovery-dismiss').focus();
+};
+$('gs-recovery-dismiss').onclick=()=>recoveryDialog.close();
+recoveryDialog.addEventListener('close',()=>fileToggle.focus({preventScroll:true}));
+
 const recoverLegacy=$('gs-recover-legacy'),recoverCurrent=$('gs-recover-current'),recoverCopy=$('gs-recovery-copy'),recoverReload=$('gs-recovery-reload');
 const recoveryPopup=graphPopupFallback();recovery.append(recoveryPopup.element);
 function refreshDraftRecovery(){
@@ -109,6 +116,8 @@ function refreshDraftRecovery(){
  recoverReload.hidden=!(needsRecovery&&localState.kind!=='current-invalid'&&
   (typeof copies.current==='string'||localState.kind==='copy-pending'||localState.kind==='storage-error'));
  recovery.hidden=recoverLegacy.hidden&&recoverCurrent.hidden&&recoverCopy.hidden&&recoverReload.hidden;
+ recoveryMenu.hidden=recovery.hidden&&storage.dataset.state!=='pending';
+ $('gs-recovery-status').textContent=storage.textContent;
  if(!recovery.hidden)recoverNote.textContent=needsRecovery?
   'Энэ засварыг одоогийн ноорогт автоматаар хадгалах боломжгүй. JSON татах эсвэл тусдаа самбарт хадгалж болно. Хуучин ноорог хэвээр байна.':
   'Өмнөх хувилбарын ноорог тусдаа хадгалагдсан. Хүсвэл JSON татаж, Файл цэсээр оруулна уу.';
@@ -125,7 +134,7 @@ function downloadRaw(key,filename){
 recoverLegacy.onclick=()=>downloadRaw(workspace.legacyKey,'graph-studio-legacy-draft.json');
 recoverCurrent.onclick=()=>downloadRaw(workspace.key,'graph-studio-saved-draft.json');
 recoverCopy.onclick=()=>{try{recoveryPopup.launch(studio.value());}catch(e){studio.message(e.message);}};
-recoverReload.onclick=()=>{if(mayLeave())openLocal();};
+recoverReload.onclick=()=>{if(mayLeave()){recoveryDialog.close();openLocal();}};
 window.addEventListener('storage',event=>{
  if(mode!=='local')return;
  if(event.key===workspace.key||event.key===null){
@@ -254,13 +263,38 @@ function switchTab(tab,force=false){
  name.removeAttribute('aria-invalid');draftNote(tab.noticeState||'local',tab.notice||'');
  setLibraryOpen(false);updateStorage();updateControls();refreshDraftRecovery();renderTabs();queueSession();
 }
+function labelCanvasSelection(host){
+ for(const [key,mn,en] of [
+  ['contextSelectAll','Бүгдийг сонгох','Select all in layer'],
+  ['contextClear','Сонголт цуцлах','Clear selection']
+ ]){
+  const button=Array.from(host.querySelectorAll('.gs-canvas-selection > button')).find(b=>key in b.dataset);
+  if(button)button.title=siteText(mn,en),button.setAttribute('aria-label',button.title);
+ }
+}
+function placeCanvasSelection(host){
+ const all=host.querySelector('[data-context-select-all]'),clear=host.querySelector('[data-context-clear]');
+ if(!all||!clear)return;
+ all.parentElement.classList.add('gs-canvas-selection');
+ const svgNS='http://www.w3.org/2000/svg';
+ for(const [control,parts] of [
+  [all,['M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3','M8 8h8v8H8z']],
+  [clear,['M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3','m9 9 6 6m0-6-6 6']]
+ ]){
+  const icon=document.createElementNS(svgNS,'svg');
+  for(const [name,value] of Object.entries({viewBox:'0 0 24 24',width:'19',height:'19',fill:'none',stroke:'currentColor','stroke-width':'1.75','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))icon.setAttribute(name,value);
+  for(const d of parts){const path=document.createElementNS(svgNS,'path');path.setAttribute('d',d);icon.append(path);}
+  control.dataset.siteNoTranslate='';control.replaceChildren(icon);
+ }
+ labelCanvasSelection(host);
+}
 function mount(doc){
  const tab=activeTab;
  const next=mountGraphStudio(tab.host,doc,{graphLibrary:insertLibrary,onChange(){
   if(tab!==activeTab)return;
   version++;if(mode==='local')localSave();else updateStorage();renderTabs();queueSession();
  }});
- tab.studio?.destroy();tab.studio=studio=next;version=0;savedVersion=0;
+ tab.studio?.destroy();tab.studio=studio=next;placeCanvasSelection(tab.host);version=0;savedVersion=0;
 }
 function createTab(doc,row=null,{base=false,activate=true,changed=false,title='',kind=row?'account':'scratch'}={}){
  if(tabs.length>=12)throw Error(tr('12 таб нээлттэй байна. Нэгийг хаана уу.','12 tabs are open. Close one first.'));
@@ -272,7 +306,7 @@ function createTab(doc,row=null,{base=false,activate=true,changed=false,title=''
   try{tab.studio=mountGraphStudio(host,doc,{graphLibrary:insertLibrary,onChange(){
    if(tab!==activeTab)return;
    version++;if(mode==='local')localSave();else updateStorage();renderTabs();queueSession();
-  }});}catch(e){host.remove();throw e;}
+  }});placeCanvasSelection(host);}catch(e){host.remove();throw e;}
  }
  tabs.push(tab);
  if(base){activeTab=tab;host.hidden=false;}
@@ -592,6 +626,7 @@ function previewTemplate(){
 }
 function localizeTemplatePicker(){
  const labels={
+  'gs-recovery-menu':['Ноорог сэргээх…','Recover draft…'],'gs-recovery-title':['Ноорог сэргээх','Recover draft'],'gs-recovery-dismiss':['Хаах','Close'],
   'gs-library-toggle':['Графын сан','Graph Library'],'gs-library-title':['Графын сан','Graph Library'],
   'gs-blank-canvas':['Шинээр үүсгэх…','New…'],'gs-file-open':['Нээх…','Open…'],'gs-file-save':['Хадгалах','Save'],
   'gs-file-save-as':['Өөр нэрээр хадгалах…','Save As…'],'gs-template-title':['Шинэ граф үүсгэх','Create New'],
@@ -601,7 +636,7 @@ function localizeTemplatePicker(){
  };
  for(const [id,words] of Object.entries(labels))$(id).textContent=tr(...words);
  $('gs-tab-new').setAttribute('aria-label',tr('Шинэ таб','New tab'));
- tabBar.setAttribute('aria-label',tr('Нээлттэй графууд','Open graphs'));renderTabs();
+ tabBar.setAttribute('aria-label',tr('Нээлттэй графууд','Open graphs'));for(const tab of tabs)labelCanvasSelection(tab.host);renderTabs();
 
  const grid=$('gs-template-grid');grid.replaceChildren();
  for(const entry of [{id:'',mn:'Хоосон canvas',en:'Blank canvas'},...graphTemplates]){

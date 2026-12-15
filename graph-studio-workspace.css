@@ -88,3 +88,31 @@ html[data-theme=dark] .gs-product-header {background:#192735;color:#f0f5f8;borde
 html[data-theme=light] .gs-product-header {background:#f1f6fc;color:#142d48;border-color:#b8cfe8}
 html[data-theme=light] .gs-product-home {background:#245790;color:white}
 .gs-product-header .gs-product-home {display:grid;place-items:center}
+
+/* Standalone editor: flush chrome and no permanent footer below the canvas. */
+.gs-page .gs-shell > header.gs-product-header {
+  margin:0;border-width:0 0 1px;border-radius:0;box-shadow:none;
+}
+.gs-page .gs-document .gs-panel-links {display:none}
+.gs-page .gs-document .gs-contextual-options[data-active-tool="select"] {
+  flex:0 0 auto;max-width:50%;margin:0;padding:0;border:0;background:none;
+}
+.gs-page #gs-storage,
+.gs-page .gs-document .gs-foot {
+  display:block;position:absolute;width:1px;height:1px;margin:0;padding:0;
+  border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none;
+}
+.gs-page .gs-document .gs-workspace:not([data-fullscreen]) {grid-template-rows:auto minmax(0,1fr)}
+@media(min-width:1101px){
+  .gs-page .gs-document .gs-workspace:not([data-fullscreen]) {grid-template-rows:minmax(0,1fr)}
+}
+@media(max-width:700px){
+  .gs-page .gs-document .gs-workspace:not([data-fullscreen]) {grid-template-rows:minmax(0,1fr) auto}
+}
+.gs-canvas-selection {gap:4px;flex-wrap:nowrap}
+.gs-canvas-selection button {
+  display:grid;place-items:center;width:34px;height:34px;padding:0;
+}
+@media(pointer:coarse) {
+  .gs-canvas-selection button {width:44px;height:44px}
+}
