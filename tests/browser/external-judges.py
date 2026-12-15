@@ -207,7 +207,9 @@ try:
                 const t=document.querySelector('#theme-toggle');
                 const a=r.getBoundingClientRect();
                 const b=t.getBoundingClientRect();
-                return a.width>0 && a.width===b.width && a.height===b.height;
+                const l=document.querySelector('#site-language').getBoundingClientRect();
+                return a.width>0 && a.width===b.width && a.height===b.height && b.height===l.height &&
+                    a.top===b.top && b.top===l.top;
             }''')
             page.locator('#catalog-filter-panel').evaluate('el=>el.open=false')
             search=page.locator('#search')
