@@ -1,6 +1,6 @@
 import {translateUI} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-tutorials')));
-import {mountTutorialStudio} from './tutorial-studio.js?v=159';
+import {mountTutorialStudio} from './tutorial-studio.js?v=160';
 import {priorityLevel} from './priority.js?v=52';
 import {mountTutorialReset} from './tutorial-reset.js?v=52';
 import {sameEditorBody} from './tutorial-workflow.js?v=146';
@@ -8,7 +8,7 @@ import {mountBackupImport} from './tutorial-backup.js?v=168';
 import {normalizeProblemReferences} from './learning-model.js?v=146';
 import {openProblemSelection} from './problem-selection-dialog.js?v=176';
 import {tutorialSlug} from './tutorial-slug.js?v=52';
-import {mountTutorialLifecycle} from './tutorial-lifecycle.js?v=52';
+import {mountTutorialLifecycle} from './tutorial-lifecycle.js?v=53';
 import {createBlock} from './tutorial-blocks.js?v=168';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=168';
 import {mountPublication} from './tutorial-publication.js?v=168';
@@ -131,8 +131,8 @@ export function setupTutorialEditor(ctx){
   }
  });
  const lifecycleActions=node('div');lifecycleActions.className='tutorial-lifecycle-actions';
- const visibility=node('button','Түр устгах'),permanentDelete=node('button','Ноорог устгах');visibility.type=permanentDelete.type='button';
- visibility.id='tutorial-visibility-review';visibility.onclick=()=>void lifecycle.open(catalogCurrent?.published===false?'restore':'hide');
+ const visibility=node('button','Нийтэлснийг болиулах'),permanentDelete=node('button','Ноорог устгах');visibility.type=permanentDelete.type='button';
+ visibility.id='tutorial-visibility-review';visibility.hidden=true;visibility.onclick=()=>void lifecycle.open('hide');
  permanentDelete.id='tutorial-delete-review';permanentDelete.className='tutorial-danger';permanentDelete.onclick=()=>void lifecycle.open('delete');
  const lifecycleState=node('p');lifecycleState.id='tutorial-lifecycle-state';lifecycleActions.append(lifecycleState,visibility,permanentDelete);publish.after(lifecycleActions);
  const toolbar=node('div');toolbar.className='tutorial-editor-toolbar';toolbar.append(backup);form.prepend(toolbar);
@@ -264,9 +264,8 @@ export function setupTutorialEditor(ctx){
   backup.disabled=busy||!allowed||!(recovery||session.snapshot());
   publish.disabled=!editable;
   const existing=!!draft&&catalogCurrent?.body?.id===draft.id;
-  visibility.hidden=!existing||catalogCurrent?.published!==true;visibility.disabled=!editable;visibility.textContent='Түр устгах';
   permanentDelete.hidden=!draft||catalogCurrent?.published===true;permanentDelete.disabled=!editable;
-  lifecycleState.textContent=!existing?'Шинэ хувийн ноорог — хараахан нийтлэгдээгүй.':catalogCurrent.published===false?'Ноорог төлөв. Нийтлэх эсвэл нооргийг бүрмөсөн устгах боломжтой.':'Нийтлэгдсэн хичээл. Үүрд устгахын өмнө түр устгана.';
+  lifecycleState.textContent=!existing?'Шинэ хувийн ноорог — хараахан нийтлэгдээгүй.':catalogCurrent.published===false?'Ноорог төлөв. Нийтлэх эсвэл нооргийг бүрмөсөн устгах боломжтой.':'Нийтлэгдсэн хичээл. Үүрд устгахын өмнө нийтэлснийг болиулна.';
   updateSave();
   blockEditor?.refreshControls();
   $('tutorial-admin-choose').disabled=busy||!allowed;$('tutorial-admin-reload').disabled=busy||!allowed;$('tutorial-admin-new').disabled=busy||!allowed;for(const el of $('tutorial-new-form').querySelectorAll('input,button'))el.disabled=busy||!allowed;
@@ -284,6 +283,7 @@ export function setupTutorialEditor(ctx){
   for(const id of ['tutorial-admin-choose','tutorial-admin-reload','tutorial-admin-new'])$(id).disabled=busy||!allowed||saving;reset.hidden=!published;reset.disabled=busy||!allowed||!published||saving||(!differsFromPublished()&&!(snapshot?.draftRevision&&!sameEditorBody(session.savedBody(),catalogCurrent.body,availableProblems())));
   $('tutorial-admin-preview').disabled=busy||!allowed||!draft;
   publish.disabled=busy||!allowed||!draft||saving||(published&&!differsFromPublished());
+  visibility.hidden=!allowed||!draft||!published;visibility.disabled=visibility.hidden||busy||!!saving;
   lifecycleState.textContent=published?(session.dirty()?'Нийтлэл · Хадгалаагүй өөрчлөлттэй':differsFromPublished()?'Нийтлэл · Түр хадгалсан засвар байна — нийтлэлд ороогүй':'Нийтлэл · Хадгалагдсан'):'Ноорог · Зөвхөн танд харагдана';
  }
 

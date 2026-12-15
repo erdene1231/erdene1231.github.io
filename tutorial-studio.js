@@ -80,7 +80,7 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  // writing/preview/save actions. They're still inside the original form.
  byId('tutorial-admin-save').setAttribute('aria-keyshortcuts','Control+S Meta+S');byId('tutorial-admin-save').title='Ctrl/⌘ + S';
  const docActions=el('div','ts-document-actions');
- docActions.append(byId('tutorial-reset'),byId('tutorial-visibility-review'),byId('tutorial-delete-review'));
+ docActions.append(byId('tutorial-reset'),byId('tutorial-delete-review'));
  inspectorBody.append(docActions);
  form.append(layout,lifecycleActions);
  const panes=mountTutorialStudioPanes({layout,outline,inspector,canvasHead,settingsJump});
@@ -176,7 +176,7 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   }
   tabs.hidden=!state.tabs.length;drawLibrary();
  }
- const save=byId('tutorial-admin-save'),publish=byId('tutorial-publish-review'),oldActions=preview.parentElement;
+ const save=byId('tutorial-admin-save'),publish=byId('tutorial-publish-review'),unpublish=byId('tutorial-visibility-review'),oldActions=preview.parentElement;
  // Keep each original control and its workflow; there is no duplicate footer.
  save.setAttribute('form',form.id);
  const fileActions=menu.querySelector('.ts-file-actions'),transfer=[...toolbar.querySelectorAll('button')],fileInput=toolbar.querySelector('input[type=file]');
@@ -188,11 +188,11 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  menu.addEventListener('toggle',fitFileActions);
  window.addEventListener('resize',fitFileActions);
 
- fileActions.append(preview,save,publish,el('hr'),...transfer);
+ fileActions.append(preview,save,publish,unpublish,el('hr'),...transfer);
  if(fileInput)form.prepend(fileInput);
  toolbar.remove();oldActions.remove();
  for(const entry of transfer)entry.addEventListener('click',()=>{menu.open=false;});
- for(const action of [preview,save,publish])action.addEventListener('click',event=>{
+ for(const action of [preview,save,publish,unpublish])action.addEventListener('click',event=>{
   menu.open=false;menuSummary.focus({preventScroll:true});
   if(action===save){event.preventDefault();form.requestSubmit(save);}
  },true);
