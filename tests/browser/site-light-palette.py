@@ -12,8 +12,8 @@ class Quiet(SimpleHTTPRequestHandler):
 server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f'http://127.0.0.1:{server.server_port}'
-surface='rgb(217, 217, 217)'
-paper='rgb(208, 210, 214)'
+surface='rgb(225, 225, 225)'
+paper='rgb(216, 218, 222)'
 blue='rgb(36, 71, 162)'
 
 def equals(page, selector, color, prop='background-color'):
@@ -37,7 +37,7 @@ with sync_playwright() as p:
         equals(page,'.home-intro .primary',blue)
         was_open=page.locator('.site-menu').evaluate('(e)=>e.open')
         if not was_open: page.locator('.site-menu > summary').click()
-        expect(page.locator('.site-nav')).to_have_css('background-image','linear-gradient(165deg, rgb(217, 217, 217), rgb(217, 217, 217))')
+        expect(page.locator('.site-nav')).to_have_css('background-image','linear-gradient(165deg, rgb(225, 225, 225), rgb(225, 225, 225))')
         if not was_open: page.locator('.site-menu > summary').click()
         screenshot(page,'home',width)
         page.goto(base+'/#library')
@@ -47,7 +47,7 @@ with sync_playwright() as p:
         equals(page,'#search','rgb(174, 183, 194)','border-top-color')
         equals(page,'#library .catalog-controls',surface)
         assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
-        expect(page.locator('#library .catalog-facet .facet-trigger').first).to_have_css('background-color','rgb(222, 224, 227)')
+        expect(page.locator('#library .catalog-facet .facet-trigger').first).to_have_css('background-color','rgb(230, 232, 235)')
         page.evaluate('''() => { const el=document.createElement('div');el.className='tutorial-content';el.innerHTML='<div class="tutorial-code"><pre><code><span class="hljs-keyword">int</span> n;</code></pre></div>';document.body.append(el); }''')
         equals(page,'.tutorial-code code','rgba(0, 0, 0, 0)')
         equals(page,'.tutorial-code .hljs-keyword','rgb(105, 54, 149)','color')
@@ -56,7 +56,7 @@ with sync_playwright() as p:
         page.goto(base+'/graph-studio.html')
         expect(page.locator('.gs-document:not([hidden]) .gs-canvas')).to_be_visible()
         equals(page,'.gs-product-header',surface)
-        equals(page,'.gs-drawing','rgb(205, 209, 215)')
+        equals(page,'.gs-drawing','rgb(213, 217, 223)')
         equals(page,'.gs-artboard-paper','rgb(255, 255, 255)','fill')
         equals(page,'.gs-board-grid-major','rgba(86, 112, 150, 0.32)','stroke')
         page.locator('#gs-tab-new').click()
