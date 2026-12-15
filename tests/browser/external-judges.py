@@ -1,0 +1,113 @@
+"""Verify external imports against the actual profile/catalog UI with isolated fixtures."""
+import functools
+import http.server
+import json
+import os
+from pathlib import Path
+import threading
+from urllib.parse import parse_qs, urlparse
+from playwright.sync_api import expect, sync_playwright
+
+root = Path(__file__).resolve().parents[2]
+seed = json.loads((root / 'problems.json').read_text())['problems'][0]
+user = '00000000-0000-0000-0000-000000000001'
+problems = [
+    {**seed, 'id': k, 'source': source, 'url': url, 'ref': k, 'number': n,
+     'ratingKind': 'estimated', 'rating': 1400, 'title': title}
+    for n, k, title, source, url in [
+        (1,'cf','CF Alpha','Codeforces','https://codeforces.com/contest/123/problem/A'),
+        (2,'ac','AC Alpha','AtCoder','https://atcoder.jp/contests/abc100/tasks/abc100_a'),
+        (3,'manual','Manual','CSES','https://cses.fi/problemset/task/1068'),
+        (4,'rejected','CF Rejected','Codeforces','https://codeforces.com/contest/123/problem/B'),
+    ]
+]
+fixture = json.dumps({'problems': problems, 'knownIds': [p['id'] for p in problems]})
+sdk = f'''
+const id={json.dumps(user)};
+const profile={{user_id:id,username:'fixture',full_name:'Fixture profile'}};
+const manual={{problem_id:'manual',status:'solved',notes:'Keep',score:100,max_score:100,first_solved_at:new Date().toISOString()}};
+const read=()=>JSON.parse(localStorage.getItem('fixture:judge')||'{{}}');
+const put=rows=>localStorage.setItem('fixture:judge',JSON.stringify(rows));
+export const createClient=()=>({{
+ auth:{{getSession:async()=>({{data:{{session:{{user:{{id,email:'fixture@example.invalid'}}}}}}}}),onAuthStateChange(){{}}}},
+ from(table){{return {{
+  select(){{const q={{eq(){{return q;}},order(){{return q;}},maybeSingle:async()=>({{data:profile}}),
+   range:async()=>({{data:table==='progress'?[manual]:[]}}),
+   then(cb){{return Promise.resolve({{data:table==='external_judge_progress'?Object.values(read()):[]}}).then(cb);}}
+  }};return q;}},
+  upsert:async row=>{{if(table!=='external_judge_progress')throw Error('unexpected write');put({{...read(),[row.provider]:row}});return {{error:null}};}},
+  delete(){{return {{eq(){{return {{eq(_,p){{const rows=read();delete rows[p];put(rows);return {{error:null}};}}}};}}}};}}
+ }};}},
+ rpc:async(name,args)=>{{
+   if(name==='get_catalog')return {{data:{fixture}}};
+   if(name==='get_learning_profile')return {{data:{{profile,progress:[manual]}}}};
+   if(name==='save_scored_progress'||name==='study_save_teacher_note')throw Error('unexpected write');
+   return {{data:name==='is_admin'?false:[]}};
+ }}
+}});'''
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*args): pass
+
+server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=str(root)))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+base=f'http://127.0.0.1:{server.server_port}'
+cors={'access-control-allow-origin':'*'}
+try:
+    with sync_playwright() as play:
+        browser=play.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
+        for width in [375,1300]:
+            page=browser.new_page(viewport={'width':width,'height':880})
+            def route(r):
+                url=r.request.url
+                if '@supabase/supabase-js' in url: r.fulfill(content_type='text/javascript',body=sdk)
+                elif url.startswith(base): r.continue_()
+                elif url.startswith('https://codeforces.com/api/user.status'):
+                    handle=parse_qs(urlparse(url).query)['handle'][0]
+                    assert handle=='cf_demo'
+                    r.fulfill(headers=cors,json={'status':'OK','result':[
+                        {'id':1,'verdict':'OK','problem':{'contestId':123,'index':'A'}},
+                        {'id':2,'verdict':'PARTIAL','points':50,'problem':{'contestId':123,'index':'B'}},
+                    ]})
+                elif url.startswith('https://kenkoooo.com/atcoder/atcoder-api/'):
+                    assert parse_qs(urlparse(url).query)['user']==['ac_demo']
+                    r.fulfill(headers=cors,json=[{'id':1,'epoch_second':1,'result':'AC','point':250,'problem_id':'abc100_a'}])
+                else: r.abort()
+            page.route('**/*',route)
+            page.goto(base+'/#profile')
+            page.locator('#site-language').select_option('en')
+            pane=page.locator('#external-judge-progress')
+            cf=pane.get_by_role('textbox',name='Codeforces username')
+            ac=pane.get_by_role('textbox',name='AtCoder username')
+            expect(cf).to_be_enabled()
+            activity=page.locator('.profile-activity')
+            expect(activity.locator('.activity-total')).to_be_visible(timeout=15000)
+            previous=activity.inner_text()
+            cf.fill('cf_demo');pane.get_by_role('button',name='Sync').nth(0).click()
+            expect(pane.get_by_text('Synced.',exact=True)).to_have_count(1)
+            ac.fill('ac_demo');pane.get_by_role('button',name='Sync').nth(1).click()
+            expect(pane.get_by_text('Synced.',exact=True)).to_have_count(2)
+            expect(page.locator('#solved')).to_have_text('3')
+            assert activity.inner_text()==previous
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            page.reload()
+            expect(cf).to_have_value('cf_demo')
+            expect(ac).to_have_value('ac_demo')
+            expect(page.locator('#solved')).to_have_text('3')
+            page.locator('.site-nav [data-route="library"]').click()
+            expect(page.locator('[data-problem-id=cf].catalog-status-select')).to_have_value('solved')
+            expect(page.locator('[data-problem-id=ac].catalog-status-select')).to_have_value('solved')
+            expect(page.locator('[data-problem-id=rejected].catalog-status-select')).to_have_value('new')
+            page.locator('#problems a[data-problem-id=ac]').click()
+            expect(page.locator('#problem-judge-status')).to_contain_text('250')
+            expect(page.locator('#problem-status')).to_have_value('solved')
+            page.locator('.site-nav [data-route="profile"]').click()
+            pane.get_by_role('button',name='Disconnect').first.click()
+            expect(page.locator('#solved')).to_have_text('2')
+            expect(ac).to_have_value('ac_demo')
+            assert activity.inner_text()==previous
+            page.close()
+        browser.close()
+finally:
+    server.shutdown()
+print('Both import forms, source scores, exact matching, persistence, disconnection and unchanged daily profile passed on mobile and desktop.')
