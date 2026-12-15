@@ -1,6 +1,6 @@
 /* Keep the same canvas / panel / nested-control hierarchy in both modes. */
 html:not([data-theme=dark]) {
-  --paper:#d8dade;
+  --paper:var(--home-surface); /* Match the light site header. */
   --ink:#172234;
   --muted:#526075;
   --line:#b8bfc7;
@@ -266,7 +266,7 @@ html:not([data-theme=dark]) .home-intro .hero-actions a:not(.primary) {backgroun
 
 /* A single surface for the lesson outline and for each I/O example. */
 html:not([data-theme=dark]) .tutorial-contents {background:var(--home-surface)}
-html:not([data-theme=dark]) .tutorial-contents > .tutorial-toc {background:transparent}
+html .tutorial-contents > .tutorial-toc {background:transparent}
 html:not([data-theme=dark]) :is(.tutorial-sample-panel,.tutorial-code) {
   --sample-surface:var(--home-surface);
   --sample-header:var(--home-soft);
