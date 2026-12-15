@@ -1,0 +1,64 @@
+/* Shared public phone layout; Problems is the reference, not a restyle target. */
+@media (max-width:700px) {
+ body.site-phone-shell:not(.catalog-phone) {
+  --phone-gap:var(--ui-space-2);
+  --phone-section:var(--ui-space-3);
+  --phone-pad:12px;
+ }
+ body.site-phone-shell:not(.catalog-phone) > .top .top-note {display:none}
+ body.site-phone-shell:not(.catalog-phone) > .top .brand {min-inline-size:0;white-space:nowrap}
+ body.site-phone-shell:not(.catalog-phone) > .top :is(#theme-toggle,#account) {min-block-size:var(--ui-control-size)}
+ body.site-phone-shell:not(.catalog-phone) .site-nav .catalog-phone-preferences {flex:none;flex-wrap:wrap}
+ body.site-phone-shell:not(.catalog-phone) :is(#auth,#recovery,#public-profile) {
+  box-sizing:border-box;inline-size:min(32rem,calc(100% - 16px));max-block-size:calc(100dvh - 16px - env(safe-area-inset-bottom,0px));
+  padding:var(--phone-pad);overflow:auto;overscroll-behavior:contain;
+ }
+ body.site-phone-shell:not(.catalog-phone) :is(#auth,#recovery,#public-profile) .dialog-head {
+  position:sticky;inset-block-start:calc(-1 * var(--phone-pad));z-index:1;background:var(--ui-surface);padding-block:4px;
+ }
+ body.site-phone-shell:not(.catalog-phone) :is(#auth,#recovery,#public-profile) .auth-actions {flex-wrap:wrap;gap:var(--phone-gap)}
+ body.site-phone-shell:not(.catalog-phone) :is(#auth,#recovery,#public-profile) :is(input,button) {max-inline-size:100%}
+ body.site-phone-shell:not(.catalog-phone) :is(#auth,#recovery,#public-profile) .dialog-head button {
+  display:grid;place-items:center;inline-size:var(--ui-control-size);min-block-size:var(--ui-control-size);margin:0;padding:0;
+ }
+ body[data-site-page=home] .hero.home-intro {padding-block:14px;gap:var(--phone-section)}
+ body[data-site-page=home] #home-title {font-size:clamp(1.55rem,6vw,2rem);letter-spacing:-.035em;margin-block-end:var(--phone-gap)}
+ body[data-site-page=home] .home-lead :is(.home-kicker,.intro) {margin-block-end:var(--phone-gap)}
+ body[data-site-page=home] .home-sources {margin-block:var(--phone-gap) 0}
+ body[data-site-page=home] .home-actions {gap:var(--phone-gap)}
+ body[data-site-page=home] .home-actions > a {min-block-size:var(--ui-control-size);padding:8px 11px;gap:var(--phone-gap)}
+ body[data-site-page=home] main > .stats {
+  grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 6px;text-align:center;gap:4px;
+ }
+ body[data-site-page=home] .stats > div {padding:2px;min-inline-size:0;border:0;justify-content:start}
+ body[data-site-page=home] .stats :is(.catalog-wide-label,#storage-label) {display:none}
+ body[data-site-page=home] .stats .catalog-phone-label {display:inline}
+ body[data-site-page=home] .stats strong {font-size:1.12rem}
+ body[data-site-page=home] .stats span {font-size:.6875rem;line-height:1.25}
+ body[data-site-page=home] .home-continue h2 {margin-block:6px 8px}
+ body[data-site-page=home] .home-empty {min-height:0;padding-block:var(--phone-gap)}
+ body[data-site-page=home] .method.home-sections {margin-block:var(--phone-section) 24px}
+ body[data-site-page=home] .home-sections .home-links {gap:var(--phone-gap)}
+ body[data-site-page=home] .home-section-card {padding:var(--phone-pad)}
+ body[data-site-page=home] .home-card-top {margin-block-end:var(--phone-gap)}
+ body[data-site-page=detail] #detail {padding-block-start:0}
+ body[data-site-page=detail] .problem-page-header {margin-block-end:var(--phone-gap);padding-block-end:var(--phone-gap)}
+ body[data-site-page=detail] #detail-title {font-size:clamp(1.4rem,6vw,1.9rem);line-height:1.2;overflow-wrap:anywhere}
+ body[data-site-page=detail] :is(#detail-source,#detail-note) {margin-block:4px;overflow-wrap:anywhere}
+ body[data-site-page=detail] .phone-problem-actions {display:flex;flex-wrap:wrap;align-items:center;gap:var(--phone-gap);margin-block:0 var(--phone-section)}
+ body[data-site-page=detail] .phone-problem-actions > :is(input,p) {flex:1 0 100%;margin:0;min-inline-size:0}
+ body[data-site-page=detail] .phone-problem-actions .problem-action-icon {color:var(--ui-ink);border:1px solid var(--ui-control-line);background:var(--ui-control)}
+ body[data-site-page=detail] .phone-problem-actions .problem-action-icon[aria-expanded=true] {background:var(--ui-selected);border-color:var(--ui-action)}
+ body[data-site-page=detail] .problem-page-content {gap:var(--phone-section)}
+ body[data-site-page=detail] #detail :is(.problem-card,#problem-editorial) {padding:var(--phone-pad)}
+ body[data-site-page=detail] #detail .problem-more:not(:has(#problem-admin-edit:not([hidden]))) {display:none}
+ body[data-site-page=detail] #detail .code-toolbar {padding:4px 8px}
+ body[data-site-page=detail] #detail .code-toolbar button {min-height:var(--ui-control-size);min-width:var(--ui-control-size)}
+ body.site-phone-shell :is(.cses-header,.olympiad-header) h1 {font-size:1.55rem;line-height:1.2;margin-block:0 4px}
+ body.site-phone-shell .olympiad-crumbs {margin-block-end:var(--phone-gap);gap:4px 8px;overflow-wrap:anywhere}
+ body.site-phone-shell :is(.cses-category,.olympiad-tasks,.olympiad-grid) {margin-block-start:var(--phone-section)}
+ body.site-phone-shell :is(.cses-task,.olympiad-tasks > li,.olympiad-card) {min-block-size:var(--ui-control-size);align-items:center}
+ body.site-phone-shell :is(.cses-task-link,.olympiad-tasks a) {display:flex;align-items:center;min-block-size:36px}
+ body.site-phone-shell .olympiad-tasks > li {padding-block:3px}
+ body.site-phone-shell :is(.cses-counts,.olympiad-tasks .muted) {font-size:.75rem}
+}

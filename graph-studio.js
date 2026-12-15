@@ -83,6 +83,7 @@ const glyphs={
   multi:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
   pan:'M12 2v20M2 12h20M9 5l3-3 3 3m-6 14 3 3 3-3M5 9l-3 3 3 3m14-6 3 3-3 3',
   shapes:'M3 3h8v8H3zm11 15a4 4 0 1 1 8 0 4 4 0 0 1-8 0zm-11 3 8-8',
+  viewOptions:'M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-6 1v4',
   inspector:'M3 5h18v14H3zm11 0v14m2-10h2m-2 4h2',
   fullscreen:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
   fitCanvas:'M9 3H3v6m12-6h6v6m0 6v6h-6m-6 0H3v-6',
@@ -529,7 +530,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   const popovers=[];
   function disclosure(label,cls){
     const node=tag('details','gs-popover '+cls),summary=tag('summary','gs-popover-trigger',label),items=tag('div','gs-popover-body');
-    actionIcon(summary,'shapes',label);summary.setAttribute('aria-label',label);node.append(summary,items);popovers.push(node);
+    actionIcon(summary,cls==='gs-view-menu'?'viewOptions':'shapes',label);summary.setAttribute('aria-label',label);node.append(summary,items);popovers.push(node);
     summary.title=label;
     node.addEventListener('toggle',()=>{if(node.open)for(const other of popovers)if(node!==other)other.open=false;});
     node.addEventListener('keydown',e=>{if(e.key==='Escape'&&node.open){e.preventDefault();e.stopPropagation();node.open=false;summary.focus();}});
@@ -553,14 +554,15 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   aside.setAttribute('aria-labelledby',inspectorTitle.id);
   const boardOptions=button('Самбар',()=>{inspectorOverride=true;select(null);picker.focus({preventScroll:true});},'gs-board-options');
   inspectorHeader.append(inspectorTitle,boardOptions);rail.append(inspectorHeader,picker,selection,graphLayerControls,list);
-  const smallInspector=window.matchMedia('(max-width: 700px)');
+  const managedWorkspace=!!host.closest('.gs-document,.gs-lesson-dialog');
+  const smallInspector=window.matchMedia(managedWorkspace?'(max-width: 700px), (max-width: 1100px) and (max-height: 500px)':'(max-width: 700px)');
   let inspectorOverride=null;
   const inspectorToggle=button('Тохиргоо',()=>{inspectorOverride=aside.hidden;updateInspector();},'gs-inspector-toggle');
   actionIcon(inspectorToggle,'inspector','Тохиргоо');
   inspectorToggle.setAttribute('aria-controls',aside.id);
   inspectorToggle.title='Тохиргооны самбар';inspectorToggle.setAttribute('aria-label',inspectorToggle.title);
   function updateInspector(){
-    const autoOpen=!smallInspector.matches||(!host.closest('.gs-document')&&(total()>0||selectedShape!==null||selectedConnector!==null||mode==='connector'||multi));
+    const autoOpen=!smallInspector.matches||(!managedWorkspace&&(total()>0||selectedShape!==null||selectedConnector!==null||mode==='connector'||multi));
     const show=inspectorOverride??autoOpen;
     aside.hidden=!show;root.toggleAttribute('data-inspector-closed',!show);
     inspectorToggle.setAttribute('aria-expanded',String(show));
@@ -711,6 +713,32 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   fullscreen.setAttribute('aria-label','Бүтэн дэлгэц');
   fullscreen.setAttribute('aria-pressed','false');
   gridTools.append(inspectorToggle,fullscreen);
+  // Keep the real canvas controls (state, handlers and shortcuts) instead of
+  // hiding them on phones or adding an independent set of mobile toggles.
+  const mobileView=managedWorkspace?disclosure('Харагдац','gs-view-menu'):null;
+  if(mobileView){
+    mobileView.node.hidden=true;gridTools.prepend(mobileView.node);
+    mobileView.items.classList.add('gs-view-menu-controls');
+    mobileView.summary.dataset.siteNoTranslate='';
+    function labelMenu(){
+      const label=siteText('Самбарын харагдац','Canvas view');
+      mobileView.summary.setAttribute('aria-label',label);mobileView.summary.title=label;
+    }
+    labelMenu();window.addEventListener('erdene:site-language',labelMenu);
+    mobileView.cleanup=()=>window.removeEventListener('erdene:site-language',labelMenu);
+  }
+  function placeViewControls(){
+    if(!mobileView)return;
+    if(smallInspector.matches){
+      mobileView.node.hidden=false;
+      mobileView.items.append(minus,scale,plus,fitButton,widthButton,gridButton,snapButton);
+    }else{
+      mobileView.node.hidden=true;mobileView.node.open=false;
+      zoomTools.append(minus,scale,plus,fitButton,widthButton);
+      gridTools.prepend(gridButton,snapButton);
+    }
+  }
+  placeViewControls();smallInspector.addEventListener('change',placeViewControls);
   const background=[];
   function setFullscreen(value,focus=true){
     if(value===root.hasAttribute('data-fullscreen'))return;
@@ -3181,6 +3209,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     message:say,destroy(){disposed=true;gallery.destroy();graphInsertDialog?.close();cancelAnimationFrame(penFrame);cancelAnimationFrame(forceFrame);forceRuns.clear();setFullscreen(false,false);releaseSpace();
       smallInspector.removeEventListener('change',onInspectorMedia);window.removeEventListener('erdene:site-language',repaintForLanguage);
       document.removeEventListener('pointerdown',dismissPopovers,true);
+      smallInspector.removeEventListener('change',placeViewControls);mobileView?.cleanup();
       document.removeEventListener('keydown',historyKeys);
       document.removeEventListener('pointerdown',interruptNodeTap,true);document.removeEventListener('keydown',interruptNodeTap,true);
       document.removeEventListener('keydown',spaceDown);document.removeEventListener('keyup',spaceUp);

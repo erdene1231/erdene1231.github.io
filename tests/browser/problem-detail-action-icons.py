@@ -16,15 +16,22 @@ with sync_playwright() as pw, serve(ROOT) as origin:
         page.route('**/*',lambda r:r.fulfill(content_type='text/javascript',body=FIXTURE_SDK) if '@supabase/supabase-js' in r.request.url else r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
         page.add_init_script('window.fixtureCatalog='+json.dumps(data)+''';window.clipFail=false;Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{if(clipFail)throw Error('denied');window.copied=value}}})''')
         page.goto(origin+'/#library',wait_until='domcontentloaded')
-        if lang=='en':page.locator('#site-language').select_option('en')
+        if lang=='en':
+            if width<=700:page.locator('#site-menu > summary').click()
+            page.locator('#site-language').select_option('en')
+            if width<=700:page.locator('#site-menu > summary').click()
         page.locator('a.open[data-problem-id=task-1]').click()
         expect(page.locator('body')).to_have_attribute('data-site-page','detail')
         def tools_open():
             toggle=page.locator('.mobile-problem-drawer-toggle')
-            if toggle.is_visible() and toggle.get_attribute('aria-expanded')=='false':
+            if width>700 and toggle.is_visible() and toggle.get_attribute('aria-expanded')=='false':
                 toggle.click()
-        tools_open()
-        page.locator('#problem-more-label').click()
+        if width<=700:
+            expect(page.locator('.phone-problem-actions #problem-share')).to_be_visible()
+            expect(page.locator('.mobile-problem-drawer-toggle')).to_have_attribute('aria-expanded','false')
+        else:
+            tools_open()
+            page.locator('#problem-more-label').click()
         names=['Show hints','View solvers','Read editorial','Copy link'] if lang=='en' else ['Hint харах','Бодсон хүмүүс','Editorial харах','Холбоос хуулах']
         hints,solvers,editorial,share=[page.locator('#problem-'+key) for key in ('hints-button','solvers-button','editorial-button','share')]
         for button,name in zip((hints,solvers,editorial,share),names):

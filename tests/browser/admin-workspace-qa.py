@@ -37,7 +37,13 @@ with sync_playwright() as pw, golden.serve(ROOT) as origin:
         assert cols == (1 if width<600 else 2),cols
         for href in ('#learning-admin','#admin-section'):
             assert page.locator('main').evaluate("m=>m.lastElementChild.id==='site-footer'")
-            hub.locator(f'a[href="{href}"]').click()
+            if href=='#admin-section':
+                # The admin hub now opens Problem Studio in a new tab (separately
+                # verified in problem-studio.py). Exercise the legacy editor URL here.
+                expect(hub.locator('a[href="/?studio=problem#admin-section"]')).to_have_attribute('target','_blank')
+                page.goto(origin+'/'+href,wait_until='domcontentloaded')
+            else:
+                hub.locator(f'a[href="{href}"]').click()
             target_route = page.locator(href)
             expect(target_route).to_be_visible()
             assert page.locator('#site-footer').bounding_box()['y']>=target_route.bounding_box()['y']+target_route.bounding_box()['height']-1

@@ -1,0 +1,101 @@
+/* Profile, Users and Groups use the catalog's compact surface and spacing.
+   Keep desktop and Problems untouched; wide data scrolls in its own pane. */
+@media (max-width:700px) {
+  body[data-site-page=profile] #profile .profile-page-head {
+    display:grid;grid-template-columns:auto minmax(0,1fr);
+    align-items:start;gap:var(--ui-space-2);
+    margin-block-end:var(--ui-space-3);
+  }
+  #profile .profile-page-head>div {grid-column:2;min-inline-size:0;overflow-wrap:anywhere}
+  #profile .profile-page-head:not(:has(.profile-page-avatar))>div {grid-column:1/-1}
+  #profile .profile-page-head>button {grid-column:1/-1;justify-self:start}
+  #profile .profile-page-head :is(h2,p) {margin:0 0 var(--ui-space-1)}
+  #profile .profile-page-head h2 {font-size:clamp(1.25rem,5.5vw,1.65rem);line-height:1.25}
+  #profile .profile-page-avatar {inline-size:48px;block-size:48px}
+  #profile .learning-stats {
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ui-space-1);
+    margin:0 0 var(--ui-space-3);padding:8px 5px;text-align:center;
+    border:var(--ui-border) solid var(--ui-line);border-radius:var(--ui-radius-control);
+    background:var(--ui-surface);
+  }
+  #profile .learning-stats:has(.learning-stat:nth-child(3)) {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #profile .learning-stats:has(.learning-stat:nth-child(4)) {grid-template-columns:repeat(4,minmax(0,1fr))}
+  #profile .learning-stat {padding:0 2px;border:0;background:transparent;min-inline-size:0;overflow-wrap:anywhere}
+  #profile .learning-stat strong {font-size:1.125rem;line-height:1.15}
+  #profile .learning-stat span {margin-block-start:3px;line-height:1.2}
+  body[data-site-page=profile] #profile .profile-panel {padding:11px;margin-block:var(--ui-space-3)}
+  body[data-site-page=profile] #profile .profile-charts>.profile-panel {margin:0}
+  #profile .profile-bio-form {gap:var(--ui-space-2);padding-block-end:var(--ui-space-3)}
+  #profile .profile-bio-form p:empty {display:none}
+  #profile .activity-header {gap:var(--ui-space-2);margin-block-end:var(--ui-space-2)}
+  #profile .activity-header h3 {flex-basis:auto;font-size:1.05rem;margin:0}
+  #profile :is(.activity-grid,.rating-chart-scroll) {max-inline-size:100%;overscroll-behavior-inline:contain}
+  #profile .rating-column {grid-template-rows:22px min(28dvh,140px) 24px}
+  #profile .weekly-metrics>div {grid-template-columns:minmax(0,1fr) auto;gap:var(--ui-space-2);padding-block:7px}
+  #profile .weekly-metrics dd {max-inline-size:min(38vw,16rem);text-align:end}
+
+  body[data-site-page=community] main>#community {
+    margin-block:var(--ui-space-3);padding:11px;
+  }
+  #community .section-head {margin-block-end:var(--ui-space-2)}
+  #community .section-head>div {min-inline-size:0;overflow-wrap:anywhere}
+  #community .section-head h2 {margin:0;font-size:1.25rem}
+  #community .community-tabs {
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ui-space-1);
+    margin-block-end:var(--ui-space-2);
+  }
+  #community .community-tabs button {min-inline-size:0;padding-inline:4px;overflow-wrap:anywhere;font-size:var(--ui-label)}
+  #community :is(#community-message,#people-count,#friends-count,#following-count):empty {display:none}
+  #community [role=tabpanel]>label {display:block;margin:0;min-inline-size:0}
+  #community [role=tabpanel]>p {margin-block:var(--ui-space-2);font-size:var(--ui-small);line-height:1.4}
+  #community .people-list {margin-block:var(--ui-space-2)}
+  #community .people-list>li {padding-block:var(--ui-space-1)}
+  body[data-site-page=community] #community .person {gap:6px;padding:5px}
+  #community .person .avatar {inline-size:36px;block-size:36px;font-size:1rem}
+  #community .person-info strong {font-size:var(--ui-small);line-height:1.25}
+  #community .person-info small {font-size:var(--ui-label)}
+  #community .person-score {max-inline-size:29%;white-space:normal;overflow-wrap:anywhere;text-align:end}
+  #community .friend-actions {margin-block-start:var(--ui-space-1)}
+  #community .friend-actions button {min-inline-size:0;overflow-wrap:anywhere}
+  #public-profile .profile-heading {gap:var(--ui-space-2);margin-block-end:var(--ui-space-2)}
+  #public-profile .profile-heading .avatar {inline-size:48px;block-size:48px;font-size:1.125rem}
+  #public-profile .profile-heading>div {min-inline-size:0;overflow-wrap:anywhere}
+  #public-profile .profile-stats {gap:var(--ui-space-1)}
+
+  body[data-site-page=groups] main>#groups {margin-block:var(--ui-space-3)}
+  #groups .section-head {margin-block-end:var(--ui-space-2)}
+  #groups :is(#group-message,#group-access-note,#group-description):empty {display:none}
+  #groups .group-grid {margin-block-start:var(--ui-space-2);gap:9px}
+  #groups :is(.group-card,.group-report-card,.group-practice) {padding:11px}
+  #groups .group-card h3 {margin:0 0 var(--ui-space-1);font-size:1rem}
+  #groups .group-card p {margin-block:var(--ui-space-1)}
+  #groups .group-toolbar {margin-block:var(--ui-space-2);gap:var(--ui-space-2)}
+  #groups .group-toolbar>label {min-inline-size:0;flex:1 1 145px}
+  #groups .group-header-actions {gap:var(--ui-space-1)}
+  #groups .group-practice-tabs {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ui-space-1);
+    margin-block:var(--ui-space-2);
+  }
+  #groups .group-practice-tabs button {min-width:0;padding-inline:6px;overflow-wrap:anywhere}
+  #groups .group-day-bar {padding:9px;gap:var(--ui-space-2)}
+  #groups .group-date-controls {width:100%}
+  #groups .group-reports {gap:9px}
+  #groups .group-report-head {gap:var(--ui-space-2)}
+  #groups .group-report-field {margin-block-start:var(--ui-space-2)}
+  #groups .practice-toolbar>label {min-inline-size:0;max-inline-size:100%}
+  #groups :is(.practice-set-list,.practice-assignment-list) {margin-block-start:var(--ui-space-2)}
+  #groups :is(.practice-set-row,.practice-assignment-row) {min-inline-size:0;gap:4px 8px;padding:7px 8px}
+  #groups .practice-assignment-row {grid-template-columns:1.4rem minmax(0,1fr) auto}
+  #groups .practice-score-scroll {max-inline-size:100%;max-block-size:64dvh;overscroll-behavior-inline:contain}
+  #groups .practice-standing :is(th,td) {padding-inline:6px}
+  #groups .practice-standing .practice-person {min-inline-size:88px;max-inline-size:115px}
+  #groups .practice-standing .practice-cell-button {min-block-size:var(--ui-control-size)}
+}
+@media (max-width:400px) {
+  #profile .tag-chart {flex-wrap:wrap;gap:var(--ui-space-2)}
+  #profile .tag-chart ul {flex:1 1 100%}
+  .practice-dialog .practice-edit-tasks li {grid-template-columns:repeat(3,max-content) minmax(0,1fr);gap:5px}
+  .practice-dialog .practice-edit-tasks li>div {grid-column:1/-2;min-inline-size:0;overflow-wrap:anywhere}
+  .practice-dialog .practice-edit-tasks li>span {justify-self:end}
+  .practice-dialog .practice-edit-tasks li>button {min-inline-size:var(--ui-control-size);min-block-size:var(--ui-control-size)}
+}

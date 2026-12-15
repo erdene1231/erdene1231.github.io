@@ -78,3 +78,28 @@ body.ps-window[data-site-page=admin-section] main > .ps-workspace{
  .ps-workspace .ts-file-actions{position:fixed;inset-inline-end:10px;inset-block-start:55px;max-block-size:calc(100dvh - 65px)}
  .ps-workspace #admin-form :is(.admin-fields,.admin-hints){grid-template-columns:minmax(0,1fr)}
 }
+@media(max-width:700px){
+ .ps-workspace .ps-header{height:54px;padding:4px var(--ts-gutter);gap:6px}
+ .ps-workspace .ps-brand{min-inline-size:0}
+ .ps-workspace .ps-brand h2{font-size:.95rem}
+ .ps-workspace .ps-header :is(button,summary){min-height:44px;margin:0;padding:5px 7px;font-size:.8rem}
+ .ps-workspace .ts-tabs{top:54px;overscroll-behavior-inline:contain}
+ .ps-workspace .ts-tab button{min-height:44px;min-width:0}
+ .ps-workspace .ts-tab-close{flex-basis:44px}
+ .ps-workspace .ps-file-actions{
+  position:fixed;inset:54px var(--ts-gutter) auto auto;
+  inline-size:min(17rem,calc(100vw - 2 * var(--ts-gutter)));
+  max-block-size:calc(100dvh - 64px - env(safe-area-inset-bottom,0px));
+  overflow:auto;overscroll-behavior:contain
+ }
+ .ps-workspace .ps-file-actions button{min-height:44px;white-space:normal;overflow-wrap:anywhere}
+ .ps-workspace #ps-panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr));gap:6px}
+ .ps-workspace #ps-panels button{min-height:44px;white-space:normal}
+ .ps-workspace #admin-form :is(.admin-fields,.admin-hints){grid-template-columns:minmax(0,1fr)}
+ .ps-workspace #ps-dialog{max-block-size:calc(100dvh - 20px - env(safe-area-inset-bottom,0px))}
+ .ps-workspace #ps-dialog[open]{display:flex;flex-direction:column;overflow:hidden}
+ .ps-workspace .ps-dialog-header{flex:none}
+ .ps-workspace #ps-dialog-close{min-inline-size:44px;min-block-size:44px;margin:0}
+ .ps-workspace #ps-dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+ .ps-workspace #ps-dialog-body :is(input,button){max-inline-size:100%}
+}

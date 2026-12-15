@@ -42,3 +42,16 @@
 .owner-user-dialog form {display:grid;gap:10px;min-width:0}
 .owner-user-dialog .auth-actions {flex-wrap:wrap}
 .owner-user-dialog img {object-fit:cover;border-radius:50%}
+@media(max-width:700px){
+ #admin .admin-hub-grid{gap:8px;margin-block:12px}
+ #admin .admin-hub-card{min-inline-size:0;padding:12px;overflow-wrap:anywhere}
+ #admin-section:not(.ps-workspace){padding:12px}
+ #admin-section :is(.admin-picker,.admin-fields,.admin-hints,.admin-tools){grid-template-columns:minmax(0,1fr);gap:10px}
+ #admin-section .admin-fields{margin-block:12px}
+ #admin-section :is(.admin-hints fieldset,.admin-rating-provenance){min-inline-size:0;padding:10px}
+ #admin-section .admin-submit-feedback{margin-block:8px}
+ #admin-section :is(#admin-save,#admin-rating-fix){min-block-size:44px}
+ #admin-section :is(.friend-actions,.auth-actions){flex-wrap:wrap}
+ .owner-user-dialog{max-block-size:calc(100dvh - 20px - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain}
+ .owner-user-dialog input{min-inline-size:0;max-inline-size:100%}
+}
