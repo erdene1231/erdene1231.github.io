@@ -11,6 +11,7 @@ import {renderGraphArtboard} from './graph-artboard.js?v=176';
 
 const $=id=>document.getElementById(id);
 const workspace=graphWorkspaceScope(window.location.href);
+const explicitCanvas=workspace.separate||new URLSearchParams(location.search).get('studio')==='graph';
 const storage=$('gs-storage'),status=$('gs-account-status'),select=$('gs-saved-graphs'),name=$('gs-graph-name');
 const open=$('gs-open-graph'),refresh=$('gs-refresh-graphs'),create=$('gs-new-graph'),home=$('gs-local-graph');
 const save=$('gs-save-graph'),saveNew=$('gs-save-new-graph'),remove=$('gs-delete-graph');
@@ -58,6 +59,8 @@ fileMenu.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&fileMenu.open){event.preventDefault();event.stopPropagation();closeFiles(true);}
 });
 function setLibraryOpen(value,focus=false){
+ // With no open document the library is the workspace, not a dismissible overlay.
+ if(!value&&!tabs.some(tab=>!tab.parked))return;
  library.hidden=!value;document.body.toggleAttribute('data-library-open',value);if(value)paintLibrary();libraryToggle.setAttribute('aria-expanded',String(value));
  if(!value)libraryObserver?.disconnect();
  if(focus)libraryToggle.focus({preventScroll:true});
@@ -156,21 +159,23 @@ function updateStorage(){
 }
 function updateControls(){
  $('gs-account-controls').hidden=!actor;$('gs-login').hidden=!!actor;
- home.hidden=mode==='local';save.hidden=remove.hidden=!record;
+ save.hidden=remove.hidden=!record;
+ const noOpenCanvas=!!activeTab?.parked;
+ saveNew.disabled=noOpenCanvas||!!job;
  select.disabled=!select.options.length||listing||!!job;
  open.disabled=rename.disabled=select.disabled;refresh.disabled=listing||!!job;
- for(const input of [create,home,saveNew,newSubmit,newCancel,renameSubmit,renameCancel])input.disabled=!!job;
+ for(const input of [create,home,newSubmit,newCancel,renameSubmit,renameCancel])input.disabled=!!job;
  save.disabled=remove.disabled=!record||!!job;
  newName.readOnly=renameName.readOnly=!!job;
  $('gs-app').inert=job?.kind==='delete';
  if(blank)blank.disabled=!!job;
  if(saveExisting&&overwriteDialog){
-  saveExisting.hidden=!actor;saveExisting.disabled=!!job;
+  saveExisting.hidden=!actor;saveExisting.disabled=noOpenCanvas||!!job;
   overwriteChoice.disabled=!!job;overwriteCancel.disabled=!!job;
   overwriteSubmit.disabled=!!job||!overwriteChoice.value;
  }
  $('gs-import').disabled=$('gs-edge-list').disabled=$('gs-file-open').disabled=!!job;
- $('gs-file-save').disabled=$('gs-file-save-as').disabled=!!job;
+ $('gs-file-save').disabled=$('gs-file-save-as').disabled=$('gs-export').disabled=noOpenCanvas||!!job;
 }
 function localSave(){
  try{
@@ -208,7 +213,11 @@ const insertLibrary={
 const app=$('gs-app'),tabBar=$('gs-tabs'),tabs=[];
 const closeDialog=$('gs-tab-close-dialog');
 let activeTab=null,closeIntent=null,closeAfterSave=null,closeSaveReturn=null,tabSequence=0,sessionTimer=0,restoring=false;
-const workspaceSession=owner=>'erdene:studio-tabs:1:'+location.pathname+location.search+':'+(owner??'guest');
+const workspaceSession=owner=>{
+ const url=new URL(location.href);
+ if(url.searchParams.get('studio')==='graph')url.searchParams.delete('studio');
+ return 'erdene:studio-tabs:1:'+url.pathname+url.search+':'+(owner??'guest');
+};
 const tr=(mn,en)=>siteText(mn,en);
 function stash(){
  if(activeTab)Object.assign(activeTab,{mode,record,version,savedVersion,localState,localUnsaved,title:name.value,notice:storage.textContent,noticeState:storage.dataset.state});
@@ -243,7 +252,8 @@ function tabSource(tab){
 function renderTabs(){
  stash();
  const focusId=document.activeElement?.id,frag=document.createDocumentFragment();
- for(const tab of tabs){
+ const visibleTabs=tabs.filter(tab=>!tab.parked);
+ for(const tab of visibleTabs){
   const item=document.createElement('div'),label=document.createElement('button'),x=document.createElement('button');
   item.className='gs-document-tab';item.role='presentation';label.type=x.type='button';label.role='tab';label.id='gs-tab-'+tab.id;
   const title=tabTitle(tab),source=tabSource(tab);
@@ -259,14 +269,14 @@ function renderTabs(){
   label.setAttribute('aria-controls',tab.host.id);
   label.setAttribute('aria-selected',String(tab===activeTab));label.tabIndex=tab===activeTab?0:-1;
   label.onclick=()=>switchTab(tab);label.onkeydown=e=>{
-   const i=tabs.indexOf(tab),direction=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
+   const i=visibleTabs.indexOf(tab),direction=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
    if(direction||e.key==='Home'||e.key==='End'){
-    const next=e.key==='Home'?tabs[0]:e.key==='End'?tabs.at(-1):tabs[(i+direction+tabs.length)%tabs.length];
+    const next=e.key==='Home'?visibleTabs[0]:e.key==='End'?visibleTabs.at(-1):visibleTabs[(i+direction+visibleTabs.length)%visibleTabs.length];
     if(job)return;e.preventDefault();switchTab(next);$('gs-tab-'+next.id)?.focus();
    }
   };
   item.append(label);
-  if(!tab.base){x.id='gs-tab-x-'+tab.id;x.textContent='×';x.title=tr('Таб хаах','Close tab');x.setAttribute('aria-label',x.title+': '+title);x.onclick=()=>requestClose(tab);item.append(x);}
+  {x.id='gs-tab-x-'+tab.id;x.textContent='×';x.title=tr('Таб хаах','Close tab');x.setAttribute('aria-label',x.title+': '+title);x.onclick=()=>requestClose(tab);item.append(x);}
   frag.append(item);
  }
  tabBar.replaceChildren(frag);
@@ -277,7 +287,7 @@ function switchTab(tab,force=false){
  if(activeTab&&activeTab!==tab){
   studio.finishMotion();studio.closeGraphInsert();stash();activeTab.host.hidden=true;
  }
- activeTab=tab;tab.host.hidden=false;studio=tab.studio;mode=tab.mode;record=tab.record;
+ activeTab=tab;tab.parked=false;tab.host.hidden=false;studio=tab.studio;mode=tab.mode;record=tab.record;
  version=tab.version;savedVersion=tab.savedVersion;localState=tab.localState;localUnsaved=tab.localUnsaved;
  name.value=tab.title||'';
  name.removeAttribute('aria-invalid');draftNote(tab.noticeState||'local',tab.notice||'');
@@ -309,10 +319,21 @@ function createTab(doc,row=null,{base=false,activate=true,changed=false,title=''
  return tab;
 }
 function removeTab(tab){
- if(!tab||tab.base)return;
+ if(!tab||tab.parked)return;
  const i=tabs.indexOf(tab);if(i<0)return;
- if(activeTab===tab)switchTab(tabs[i-1]||tabs[0],true);
- tabs.splice(i,1);tab.studio.destroy();tab.host.remove();renderTabs();saveSession();
+ const wasActive=activeTab===tab;
+ const next=wasActive?[...tabs.slice(0,i).reverse(),...tabs.slice(i+1)].find(other=>!other.parked):null;
+ if(tab.base)tab.parked=true;
+ if(next)switchTab(next,true);
+ else if(wasActive){
+  // The local draft remains mounted and can be reopened without losing its camera
+  // or undo history, but it is no longer an open tab.
+  const base=tabs[0];
+  if(base!==tab){switchTab(base,true);base.parked=true;}
+  setLibraryOpen(true,!restoring);updateControls();
+ }
+ if(!tab.base){tabs.splice(i,1);tab.studio.destroy();tab.host.remove();}
+ renderTabs();saveSession();
 }
 function requestClose(tab){
  if(job||closeDialog.open||saveDialog.open)return;
@@ -336,7 +357,9 @@ function cancelClose(){
 closeDialog.oncancel=e=>{e.preventDefault();cancelClose();};
 $('gs-tab-close-cancel').onclick=cancelClose;
 $('gs-tab-close-discard').onclick=()=>{
- const tab=closeIntent;closeIntent=null;closeDialog.close();removeTab(tab);
+ const tab=closeIntent;closeIntent=null;closeDialog.close();
+ if(tab?.base&&tab===activeTab&&localUnsaved)openLocal();
+ removeTab(tab);
  $('gs-tab-'+activeTab.id)?.focus({preventScroll:true});
 };
 $('gs-tab-close-save').onclick=()=>{
@@ -349,7 +372,7 @@ $('gs-tab-close-save').onclick=()=>{
 saveDialog.addEventListener('close',()=>{
  const previous=closeAfterSave?closeSaveReturn:null;
  closeAfterSave=null;closeSaveReturn=null;
- if(previous&&tabs.includes(previous)){switchTab(previous,true);$('gs-tab-'+previous.id)?.focus({preventScroll:true});}
+ if(previous&&!previous.parked&&tabs.includes(previous)){switchTab(previous,true);$('gs-tab-'+previous.id)?.focus({preventScroll:true});}
 });
 function restoreSession(owner){
  let raw;
@@ -424,7 +447,7 @@ open.onclick=async()=>{
 };
 function showNew(){
  if(job||templateDialog.open)return;
- closeFiles();setLibraryOpen(false);templateStatus.textContent='';
+ closeFiles();templateStatus.textContent='';
  $('gs-new-height').value='100';selectedTemplate='';localizeTemplatePicker();
  templateDialog.showModal();$('gs-new-height').focus();
 }
@@ -446,21 +469,23 @@ async function store(kind,fromDialog=false){
    providedName=graphName(input.value);
    if(kind==='new'&&record&&comparableName(providedName)===comparableName(record.name))throw Error('Одоогийн графаас өөр нэр оруулна уу.');
   }catch(e){nameError=true;throw e;}
-  const document=studio.value(),edited=version,ref=kind==='update'?record:null;
+  const source=activeTab,document=studio.value(),edited=version,ref=kind==='update'?record:null;
   msg('Графыг санд хадгалж байна…');
   if(fromDialog)newStatus.textContent='Шинэ графыг хадгалж байна…';
   const row=await saveGraph(client,{id:ref?.id,name:providedName,document,revision:ref?.revision,graphWriterProtocol:152},()=>current(turn));
   if(!current(turn))return;
   // Edits made while the RPC was pending are still unsaved; never rewind the canvas.
-  if(activeTab.base){
-   createTab(document,row);
+  const toClose=closeAfterSave===source&&source===activeTab&&edited===version?source:null,returnTo=closeSaveReturn;
+  closeAfterSave=null;closeSaveReturn=null;
+  if(source.base){
+   if(toClose)openLocal();
+   else createTab(document,row);
   }else{mode='account';record=row;savedVersion=edited;activeTab.owner=actor;}
-  if(fromDialog||name.value.trim()===providedName)name.value=row.name;
-  const toClose=closeAfterSave===activeTab&&edited===version?activeTab:null,returnTo=closeSaveReturn;closeAfterSave=null;closeSaveReturn=null;
+  if((fromDialog||name.value.trim()===providedName)&&!(toClose&&source.base))name.value=row.name;
   if(fromDialog)saveDialog.close();
   renderList([{id:row.id,name:row.name},...listedRows.filter(r=>r.id!==row.id)],row.id);
   updateStorage();renderTabs();saveSession();msg('«'+row.name+'» граф хадгалагдлаа.');
-  if(toClose){finish(turn);removeTab(toClose);if(returnTo&&tabs.includes(returnTo))switchTab(returnTo,true);}
+  if(toClose){finish(turn);removeTab(toClose);if(returnTo&&!returnTo.parked&&tabs.includes(returnTo))switchTab(returnTo,true);}
   void loadList(row.id,true);
  }catch(e){if(current(turn)){
   msg(e.message);
@@ -642,6 +667,7 @@ function localizeTemplatePicker(){
  const labels={
   'gs-recovery-menu':['Ноорог сэргээх…','Recover draft…'],'gs-recovery-title':['Ноорог сэргээх','Recover draft'],'gs-recovery-dismiss':['Хаах','Close'],
   'gs-library-toggle':['Графын сан','Graph Library'],'gs-library-title':['Графын сан','Graph Library'],
+  'gs-new-graph':['+ Шинэ граф','+ New Graph'],'gs-local-graph':['Хөтчийн ноорог руу','Open browser draft'],
   'gs-blank-canvas':['Шинээр үүсгэх…','New…'],'gs-file-open':['Нээх…','Open…'],'gs-file-save':['Хадгалах','Save'],
   'gs-file-save-as':['Өөр нэрээр хадгалах…','Save As…'],'gs-template-title':['Шинэ граф үүсгэх','Create New'],
   'gs-template-intro':['Хоосон самбар эсвэл загвар сонгоно уу.','Start with a blank canvas or choose a template.'],
@@ -736,6 +762,7 @@ edgeSubmit.onclick=()=>{
   }else{
    if(edgeStudio!==studio||edgeEpoch!==epoch)throw Error('Самбар өөрчлөгдсөн байна. Оролтыг дахин нээнэ үү.');
    studio.insertGraph(doc,{revealExisting:edgeReveal.checked});
+   if(activeTab.parked)switchTab(activeTab,true);
    edgeDialog.close();
   }
  }catch(e){
@@ -794,7 +821,7 @@ function authChanged(session){
  if(overwriteDialog?.open)overwriteDialog.close();
  if(saveDialog.open)saveDialog.close();newName.value='';newStatus.textContent='';
  if(mode==='account'&&!activeTab.base)openLocal();
- if(uid)restoreSession(uid);
+ if(uid){const inLibrary=!library.hidden;restoreSession(uid);if(inLibrary)setLibraryOpen(true);}
  updateControls();
  if(uid){void loadList(undefined,previousDirty);if(previousDirty)msg('Бүртгэл солигдсон тул өмнөх графын хадгалаагүй засварыг хаалаа.');}
  else msg(previousDirty?'Бүртгэлээс гарсан тул онлайн графын хадгалаагүй засварыг хаалаа.':'Санд хадгалахын тулд нэвтэрнэ үү. Зурах, JSON болон хөтчийн ноорог нэвтрэхгүйгээр ажиллана.');
@@ -811,4 +838,8 @@ async function connect(){
   if(seq!==authEvents)return;if(error)throw error;authChanged(data.session);
  }catch{authChanged(null);msg('Нэвтрэлтийг шалгаж чадсангүй. Хөтчийн ноорог болон JSON ашиглаж болно.');}
 }
-createTab(null,null,{base:true});openLocal();restoreSession(null);$('gs-login').hidden=true;void connect();
+createTab(null,null,{base:true});openLocal();
+if(!explicitCanvas)activeTab.parked=true;
+restoreSession(null);
+if(!explicitCanvas)setLibraryOpen(true);
+updateControls();renderTabs();$('gs-login').hidden=true;void connect();

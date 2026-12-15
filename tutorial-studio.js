@@ -135,7 +135,10 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   const signature=JSON.stringify([state.active,state.locked,rows.map(r=>[r.id,r.title,r.published])]);
   if(signature===librarySignature)return;librarySignature=signature;
   list.replaceChildren(...rows.map(row=>{
-   const li=el('li'),b=button(row.title||row.id,()=>{library.close();void onOpen(row.id);});
+   const li=el('li'),b=button(row.title||row.id,async()=>{
+    library.close();
+    if(!await onOpen(row.id)&&!documentsState?.active&&!document.querySelector('dialog[open]'))showLibrary();
+   });
    const meta=el('small',null,row.id);b.dataset.lessonId=row.id;b.append(meta);b.disabled=state.locked;
    if(row.id===state.active)b.setAttribute('aria-current','page');
    li.append(b);return li;
@@ -143,18 +146,20 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   if(!rows.length)list.append(el('li','ts-library-empty','Хичээл олдсонгүй.'));
  }
  function showLibrary(){
-  if(libraryButton.disabled||library.open)return;
+  if(libraryButton.disabled||library.open||location.hash!=='#admin-tutorials')return;
   librarySignature='';search.value='';library.showModal();drawLibrary();search.focus();
  }
  libraryButton.onclick=showLibrary;
  byId('tutorial-file-open').onclick=()=>{menu.open=false;showLibrary();};
  byId('tutorial-library-close').onclick=()=>library.close();
+ const libraryNew=byId('tutorial-library-new');
+ if(libraryNew)libraryNew.onclick=()=>{library.close();byId('tutorial-admin-new').click();};
  search.oninput=drawLibrary;
  library.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&library.open){event.preventDefault();event.stopPropagation();library.close();}
  });
  function documents(state){
-  documentsState=state;libraryButton.disabled=byId('tutorial-file-open').disabled=state.locked;
+  documentsState=state;libraryButton.disabled=byId('tutorial-file-open').disabled=state.locked;if(libraryNew)libraryNew.disabled=state.locked;
   const signature=JSON.stringify([state.tabs,state.active,state.dirty,state.locked,document.documentElement.lang]);
   if(signature!==tabSignature){
    tabSignature=signature;
@@ -209,5 +214,5 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   }
   windowButton.disabled=disabled;panes.measure();
  }
- return {outlineChanged,windowState,documents,saveState:drawSaveState,clear(){editing=null;outlineChanged([]);setFocusMode(false);drawSaveState('idle');}};
+ return {outlineChanged,windowState,documents,showLibrary,closeLibrary(){if(library.open)library.close();},saveState:drawSaveState,clear(){editing=null;outlineChanged([]);setFocusMode(false);drawSaveState('idle');}};
 }

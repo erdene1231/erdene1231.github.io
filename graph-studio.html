@@ -58,6 +58,10 @@
       <h2 id="gs-library-title" data-site-no-translate>Графын сан</h2>
       <p id="gs-account-status" role="status">Нэвтрэлтийг шалгаж байна…</p>
       <a href="index.html#home" class="gs-library-login" id="gs-login" hidden>Erdene Club-д нэвтрэх ↗</a>
+      <div class="gs-library-toolbar gs-io">
+        <button id="gs-new-graph" type="button" data-site-no-translate>+ Шинэ граф</button>
+        <button id="gs-local-graph" type="button" data-site-no-translate>Хөтчийн ноорог руу</button>
+      </div>
       <div id="gs-account-controls" hidden>
         <div id="gs-library-grid" class="gs-library-grid"></div>
         <div class="gs-library-toolbar gs-io">
@@ -65,8 +69,6 @@
           <button id="gs-open-graph" type="button">Нээх</button>
           <button id="gs-rename-graph" type="button" aria-haspopup="dialog" aria-controls="gs-rename-dialog">Нэр өөрчлөх</button>
           <button id="gs-refresh-graphs" type="button">Жагсаалт шинэчлэх</button>
-          <button id="gs-new-graph" type="button">+ Шинэ граф</button>
-          <button id="gs-local-graph" type="button" hidden>Хөтчийн ноорог руу</button>
         </div>
         <div class="gs-library-toolbar gs-io">
           <label>Графын нэр<input id="gs-graph-name" type="text" maxlength="100" autocomplete="off" placeholder="Жишээ: Dijkstra-ийн жишээ" aria-describedby="gs-account-status"></label>
@@ -211,6 +213,6 @@
       <button id="gs-edge-list-open" type="button">Граф үүсгэх</button><button id="gs-edge-list-close" type="button">Болих</button>
     </div>
   </dialog>
-  <script type="module" src="graph-studio-page.js?v=190"></script>
+  <script type="module" src="graph-studio-page.js?v=191"></script>
 </body>
 </html>

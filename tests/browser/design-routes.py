@@ -24,8 +24,9 @@ ROUTES={
     "admin-problems":("/#admin-section","admin-section","#admin-section"),
     "admin-users":("/#admin-users","admin-users","#admin-users"),
     "admin-learning":("/#learning-admin","learning-admin","#learning-admin"),
-    "tutorial-studio":("/index.html?studio=tutorial#admin-tutorials","admin-tutorials","#tutorial-admin-title"),
-    "graph-studio":("/graph-studio.html",None,".gs-drawing"),
+    "tutorial-studio":("/index.html?studio=tutorial&tutorial-editor=fixture-lesson#admin-tutorials","admin-tutorials","#tutorial-admin-title"),
+    "tutorial-studio-library":("/index.html?studio=tutorial#admin-tutorials","admin-tutorials","#tutorial-studio-library"),
+    "graph-studio":("/graph-studio.html",None,"#gs-library"),
     "auth":("/","home","#auth-form"), "settings":("/#profile","profile","#profile-form"),
 }
 SDK = """const {catalog,lesson,user,group,member,set}=window.designFixture;

@@ -25,7 +25,7 @@ with serve(ROOT) as origin,sync_playwright() as pw:
             page=context.new_page()
             errors=[]
             page.on('pageerror',lambda e:errors.append(str(e)))
-            page.goto(origin+'/graph-studio.html',wait_until='domcontentloaded')
+            page.goto(origin+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
             expect(page.locator('html')).to_have_attribute('lang',language)
             drawing=page.locator('.gs-document:not([hidden]) .gs-drawing')
             expect(drawing).to_be_visible()

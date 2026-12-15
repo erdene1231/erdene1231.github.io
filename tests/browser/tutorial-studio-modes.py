@@ -127,9 +127,10 @@ def compact_controls(browser,origin):
         print(f'PASS {width}x{height} English: short File menu or readable insert pickers',flush=True)
         page.close()
 
-with sync_playwright() as playwright,golden.serve(ROOT) as origin:
-    b=playwright.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/tmp/gs-chromium'),args=['--no-sandbox'])
-    for width,theme,lang in [(1440,'light','mn'),(1440,'dark','en'),(390,'light','en'),(390,'dark','mn')]:
-        exercise(b,origin,width,theme,lang)
-    compact_controls(b,origin)
-    b.close()
+if __name__=='__main__':
+    with sync_playwright() as playwright,golden.serve(ROOT) as origin:
+        b=playwright.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/tmp/gs-chromium'),args=['--no-sandbox'])
+        for width,theme,lang in [(1440,'light','mn'),(1440,'dark','en'),(390,'light','en'),(390,'dark','mn')]:
+            exercise(b,origin,width,theme,lang)
+        compact_controls(b,origin)
+        b.close()
