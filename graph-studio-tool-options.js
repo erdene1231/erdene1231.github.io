@@ -1,3 +1,4 @@
+import {siteText} from './site-i18n.js?v=165';
 import {studioAria} from './graph-studio-keys.js?v=2';
 import {edgeModes} from './graph-edge-routes.js?v=164';
 
@@ -35,6 +36,25 @@ export function mountToolOptions(parent,{tag,button,modes,penControls,selectAll,
   all.setAttribute('aria-label','Давхаргын объектыг сонгох');
   all.setAttribute('aria-keyshortcuts',studioAria('A'));all.title='Давхаргын бүх объектыг сонгох (Ctrl+A / ⌥A)';
   const clear=button('Сонголт цуцлах',clearSelection);clear.dataset.contextClear='';selection.append(all,clear);
+  selection.classList.add('gs-canvas-selection');
+ const svgNS='http://www.w3.org/2000/svg';
+ for(const [control,parts] of [
+  [all,['M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3','M8 8h8v8H8z']],
+  [clear,['M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3','m9 9 6 6m0-6-6 6']]
+ ]){
+  const icon=document.createElementNS(svgNS,'svg');
+  for(const [name,value] of Object.entries({viewBox:'0 0 24 24',width:'19',height:'19',fill:'none',stroke:'currentColor','stroke-width':'1.75','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))icon.setAttribute(name,value);
+  for(const d of parts){const path=document.createElementNS(svgNS,'path');path.setAttribute('d',d);icon.append(path);}
+  control.dataset.siteNoTranslate='';control.replaceChildren(icon);
+ }
+
+  function labelSelection(){
+    all.title=siteText('Бүгдийг сонгох','Select all in layer');
+    clear.title=siteText('Сонголт цуцлах','Clear selection');
+    for(const item of [all,clear])item.setAttribute('aria-label',item.title);
+  }
+  labelSelection();
+
 
   const node=group('node');
   const form=choice(node,'Шинэ оройн дүрс','node-form',[
@@ -59,7 +79,7 @@ export function mountToolOptions(parent,{tag,button,modes,penControls,selectAll,
 
   let mode;
   return {
-    bar,
+    bar,labelSelection,
     update(next,artboard){
       const frame=form.querySelector('option[value=frame]');frame.disabled=!artboard;
       if(!artboard&&form.value==='frame')form.value='';

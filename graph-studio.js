@@ -7,7 +7,7 @@ import {installLayerDock} from './graph-studio-pane-dock.js?v=167';
 import {installPaneSplitter} from './graph-studio-pane-splitter.js?v=166';
 import {installStudioSizeSliders} from './graph-studio-size-sliders.js?v=167';
 import {createTypographyControls,setTypographySize,setTypographyText} from './graph-studio-typography.js?v=176';
-import {mountToolOptions} from './graph-studio-tool-options.js?v=176';
+import {mountToolOptions} from './graph-studio-tool-options.js?v=177';
 import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,layerFolderIndices,layerFolderName,renameLayerFolder,moveGraphLayerRows,groupGraphLayers,ungroupGraphLayers,mergeTopologyLayers,pruneVacantGraphLayers,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=165';
 import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=160';
 import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay,scaleLimits} from './graph-studio-resize.js?v=164';
@@ -1433,7 +1433,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       if(run){if(g===-1)makeGroup();else ungroup(g);}
       return g===-1?'group':'ungroup';
     },
-    visibleGroup:i=>visibleMembers(i).length>0,groupTitle,compactRows:!!host.closest('.gs-page'),
+    visibleGroup:i=>visibleMembers(i).length>0,groupTitle,compactRows:!!host.closest('.gs-page,.gs-lesson-dialog'),
     activeFolder:()=>activeFolder,openFolders,chosenLayers,discloseFolder,editFolder,
     selected(o){
       if(o.type==='folder')return activeFolder===o.i;
@@ -2939,7 +2939,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     paint();
     if(initialView){initialView=false;openView();}
   });
-  const repaintForLanguage=()=>{if(!disposed)paint();};
+  const repaintForLanguage=()=>{if(!disposed){toolOptions.labelSelection();paint();}};
   window.addEventListener('erdene:site-language',repaintForLanguage);
   observer.observe(stage);inspect();choose('select');openView();updateHistory();
   return {insertGraph,openGraphInsert,requiresTopologyReveal:()=>needsTopologyReveal(graph),closeGraphInsert(){graphInsertDialog?.close();},value({finishMotion=true}={}){if(finishMotion)finishForce();validate(graph);return clone(graph);},
@@ -2957,20 +2957,22 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
 export function openTutorialGraph(block, apply, opener, {onChange,restoreFocus=true}={}) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=180',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=185',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
-  const dialog=tag('dialog','gs-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
-  const head=tag('header','gs-heading'),title=tag('div');
-  title.append(tag('small','gs-kicker','ERDENE CLUB / TUTORIAL EDITOR'),tag('h2','','Graph Visualizer Studio'));
-  head.append(title);dialog.append(head);document.body.append(dialog);dialog.showModal();
-  const footer=tag('div','gs-tools');let studio;
+  const dialog=tag('dialog','gs-dialog gs-lesson-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
+  const head=tag('header','gs-lesson-header'),brand=tag('div','gs-product-brand'),logo=tag('span','gs-product-home','e.');
+  logo.setAttribute('aria-hidden','true');brand.append(logo,tag('h2','','Graph Studio'));
+  const actions=tag('div','gs-io gs-lesson-actions'),feedback=tag('p','gs-lesson-feedback');feedback.setAttribute('role','alert');feedback.hidden=true;
+  let studio;
   function close(){dialog.close();}
+  function fail(message){feedback.textContent=message;feedback.hidden=false;}
   const cancel=button('Болих',close),save=button('Хэрэглэх',()=>{
-    try{const result=studio.value();if(!opener.isConnected||opener.disabled||!apply(result)){studio.message('Засвар түгжигдсэн эсвэл хичээл өөрчлөгдсөн байна. Графыг хичээлд оруулаагүй.');return;}close();}
-    catch(err){studio.message(err.message);}
+    feedback.hidden=true;
+    try{const result=studio.value();if(!opener.isConnected||opener.disabled||!apply(result)){fail('Засвар түгжигдсэн эсвэл хичээл өөрчлөгдсөн байна. Графыг хичээлд оруулаагүй.');return;}close();}
+    catch(err){fail(err.message);}
   },'gs-primary');
-  footer.append(cancel,save);
-  studio=mountGraphStudio(dialog,block,{footer,onChange});
+  actions.append(cancel,save);head.append(brand,actions);dialog.append(head,feedback);document.body.append(dialog);dialog.showModal();
+  studio=mountGraphStudio(dialog,block,{onChange});
   dialog.onclose=()=>{studio.destroy();dialog.remove();if(restoreFocus){if(opener.isConnected)opener.focus();else document.querySelector('[data-open-graph-studio]')?.focus();}};
   return dialog;
 }

@@ -3,7 +3,7 @@ import {graphWorkspaceScope,readGraphDraft,writeGraphDraft,draftRecovery,createG
 import {validateExtendedBlock} from './tutorial-blocks.js?v=168';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=164';
 import {defaultCanvasBoard,fitGraphHeight,graphHeightUnits} from './graph-height.js?v=164';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=182';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=183';
 import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=168';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=151';
 import {renderGraphArtboard} from './graph-artboard.js?v=176';
@@ -263,38 +263,13 @@ function switchTab(tab,force=false){
  name.removeAttribute('aria-invalid');draftNote(tab.noticeState||'local',tab.notice||'');
  setLibraryOpen(false);updateStorage();updateControls();refreshDraftRecovery();renderTabs();queueSession();
 }
-function labelCanvasSelection(host){
- for(const [key,mn,en] of [
-  ['contextSelectAll','Бүгдийг сонгох','Select all in layer'],
-  ['contextClear','Сонголт цуцлах','Clear selection']
- ]){
-  const button=Array.from(host.querySelectorAll('.gs-canvas-selection > button')).find(b=>key in b.dataset);
-  if(button)button.title=siteText(mn,en),button.setAttribute('aria-label',button.title);
- }
-}
-function placeCanvasSelection(host){
- const all=host.querySelector('[data-context-select-all]'),clear=host.querySelector('[data-context-clear]');
- if(!all||!clear)return;
- all.parentElement.classList.add('gs-canvas-selection');
- const svgNS='http://www.w3.org/2000/svg';
- for(const [control,parts] of [
-  [all,['M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3','M8 8h8v8H8z']],
-  [clear,['M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3','m9 9 6 6m0-6-6 6']]
- ]){
-  const icon=document.createElementNS(svgNS,'svg');
-  for(const [name,value] of Object.entries({viewBox:'0 0 24 24',width:'19',height:'19',fill:'none',stroke:'currentColor','stroke-width':'1.75','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))icon.setAttribute(name,value);
-  for(const d of parts){const path=document.createElementNS(svgNS,'path');path.setAttribute('d',d);icon.append(path);}
-  control.dataset.siteNoTranslate='';control.replaceChildren(icon);
- }
- labelCanvasSelection(host);
-}
 function mount(doc){
  const tab=activeTab;
  const next=mountGraphStudio(tab.host,doc,{graphLibrary:insertLibrary,onChange(){
   if(tab!==activeTab)return;
   version++;if(mode==='local')localSave();else updateStorage();renderTabs();queueSession();
  }});
- tab.studio?.destroy();tab.studio=studio=next;placeCanvasSelection(tab.host);version=0;savedVersion=0;
+ tab.studio?.destroy();tab.studio=studio=next;version=0;savedVersion=0;
 }
 function createTab(doc,row=null,{base=false,activate=true,changed=false,title='',kind=row?'account':'scratch'}={}){
  if(tabs.length>=12)throw Error(tr('12 таб нээлттэй байна. Нэгийг хаана уу.','12 tabs are open. Close one first.'));
@@ -306,7 +281,7 @@ function createTab(doc,row=null,{base=false,activate=true,changed=false,title=''
   try{tab.studio=mountGraphStudio(host,doc,{graphLibrary:insertLibrary,onChange(){
    if(tab!==activeTab)return;
    version++;if(mode==='local')localSave();else updateStorage();renderTabs();queueSession();
-  }});placeCanvasSelection(host);}catch(e){host.remove();throw e;}
+  }});}catch(e){host.remove();throw e;}
  }
  tabs.push(tab);
  if(base){activeTab=tab;host.hidden=false;}
@@ -636,7 +611,7 @@ function localizeTemplatePicker(){
  };
  for(const [id,words] of Object.entries(labels))$(id).textContent=tr(...words);
  $('gs-tab-new').setAttribute('aria-label',tr('Шинэ таб','New tab'));
- tabBar.setAttribute('aria-label',tr('Нээлттэй графууд','Open graphs'));for(const tab of tabs)labelCanvasSelection(tab.host);renderTabs();
+ tabBar.setAttribute('aria-label',tr('Нээлттэй графууд','Open graphs'));renderTabs();
 
  const grid=$('gs-template-grid');grid.replaceChildren();
  for(const entry of [{id:'',mn:'Хоосон canvas',en:'Blank canvas'},...graphTemplates]){
