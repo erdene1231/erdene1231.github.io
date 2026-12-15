@@ -1,11 +1,15 @@
+import {siteText} from './site-i18n.js?v=165';
 import {bindProblemLink} from './problem-links.js?v=1';
 import {avatarUrl,rpc,accountError,requestRecovery,setRecoveredPassword} from './accounts.js?v=52';
 export function setupSocial(ctx) {
  const $=id=>document.getElementById(id),node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
  let tab='leaderboard',page=0,friendPage=0,followPage=0,leaderToken=0,friendToken=0,followToken=0,profileToken=0,viewedId=null,relation='guest',accountId=null,searchTimer;
+ let ownTotal=null;const ownTotalNodes=new WeakMap();
+ function paintOwnTotal(label){const row=ownTotalNodes.get(label);const show=row?.userId===ctx.user()?.id&&Number.isFinite(ownTotal)&&ownTotal>row.publicCount;label.hidden=!show;if(show)label.textContent=siteText('Таны нийт: ','Your total: ')+ownTotal;}
+ function refreshOwnTotal(total=ownTotal){ownTotal=total;for(const label of $('leaderboard-list').querySelectorAll('.person-own-total'))paintOwnTotal(label);}
  let recoveryEmail='',verifiedId=null,sentAt=0,recoveryBusy=false,recoveryTurn=0;
  function avatar(profile){const n=node('span','avatar',((profile.full_name||profile.username||'?').trim()[0]||'?').toUpperCase()),url=avatarUrl(ctx.client(),profile);if(url){const img=node('img');img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();n.append(img);}return n;}
- function person(profile,rank){const b=node('button','person');b.type='button';b.append(avatar(profile));const info=node('span','person-info');info.append(node('strong','',profile.full_name||profile.username||'Нэрээ тохируулаагүй'),node('small','',profile.username?'@'+profile.username:'Username тохируулаагүй'),node('small','',profile.school||'Сургууль оруулаагүй'));b.append(info);if(rank)b.append(node('span','community-rank','#'+rank));b.append(node('span','person-score',profile.solved_count+' бодсон'));b.onclick=()=>ctx.viewProfile?ctx.viewProfile(profile.user_id):void openProfile(profile.user_id);return b;}
+ function person(profile,rank){const b=node('button','person');b.type='button';b.append(avatar(profile));const info=node('span','person-info');info.append(node('strong','',profile.full_name||profile.username||'Нэрээ тохируулаагүй'),node('small','',profile.username?'@'+profile.username:'Username тохируулаагүй'),node('small','',profile.school||'Сургууль оруулаагүй'));b.append(info);if(rank)b.append(node('span','community-rank','#'+rank));const scores=node('span','person-score');scores.append(node('span','',profile.solved_count+' бодсон'));if(rank){const own=node('small','person-own-total');own.dataset.siteNoTranslate='';own.title=siteText('Хувийн импорт орсон нийт. Нийтийн байр өөрчлөгдөхгүй.','Private total including imports. It does not affect your public rank.');ownTotalNodes.set(own,{userId:profile.user_id,publicCount:Number(profile.solved_count)});scores.append(own);paintOwnTotal(own);}b.append(scores);b.onclick=()=>ctx.viewProfile?ctx.viewProfile(profile.user_id):void openProfile(profile.user_id);return b;}
  function online(){if(ctx.client())return true;$('community-message').textContent='Онлайн account холболт шаардлагатай.';return false;}
  async function loadLeaderboard(){
   if(tab!=='leaderboard'||!online())return;const token=++leaderToken;$('community-message').textContent='Хэрэглэгчдийг ачаалж байна…';$('leaderboard-list').replaceChildren();$('leader-next').disabled=true;$('leader-prev').disabled=true;
@@ -95,6 +99,6 @@ export function setupSocial(ctx) {
   connected(){if(tab==='leaderboard')void loadLeaderboard();else if(tab==='friends')void loadFriends();else void loadFollowing();},
   accountChanged(){const id=ctx.user()?.id||null;$('my-profile').hidden=!id;$('forgot-password').hidden=!ctx.client();if(id===accountId)return;accountId=id;friendToken++;followToken++;profileToken++;$('friends-list').replaceChildren();$('following-list').replaceChildren();if($('public-profile').open)void openProfile(viewedId);if(tab==='friends')void loadFriends();else if(tab==='following')void loadFollowing();},
   authEvent(event,session){if(event==='PASSWORD_RECOVERY'&&session?.user){recoveryTurn++;verifiedId=session.user.id;$('recovery-password').value='';$('recovery-confirm').value='';recoveryStage('recovery-password-form');$('recovery-message').textContent='Email баталгаажлаа. Шинэ нууц үгээ оруулна уу.';$('auth').close();if(!$('recovery').open)$('recovery').showModal();}},
-  byUsername,openProfile,
+  byUsername,openProfile,refreshOwnTotal,
  };
 }

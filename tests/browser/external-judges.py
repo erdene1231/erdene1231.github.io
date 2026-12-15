@@ -62,6 +62,7 @@ export const createClient=()=>({{
  }};}},
  rpc:async(name,args)=>{{
    if(name==='get_catalog')return {{data:{fixture}}};
+   if(name==='get_leaderboard')return {{data:[{{...profile,solved_count:1,rank:1,total_count:2}},{{user_id:'another-fixture',full_name:'Another member',username:'other',solved_count:1,rank:1,total_count:2}}]}};
    if(name==='get_learning_profile')return {{data:{{profile,progress:[manual]}}}};
    if(name==='save_scored_progress'||name==='study_save_teacher_note')throw Error('unexpected write');
    return {{data:name==='is_admin'?false:[]}};
@@ -140,6 +141,13 @@ try:
             expect(ac).to_have_value('ac_demo')
             expect(page.locator('#solved')).to_have_text('3')
             editor.locator('[data-close=auth]').click()
+            page.locator('.site-nav [data-route="community"]').click()
+            owner=page.locator('#leaderboard-list li').filter(has_text='Fixture profile')
+            other=page.locator('#leaderboard-list li').filter(has_text='Another member')
+            expect(owner.locator('.person-own-total')).to_have_text('Your total: 3')
+            expect(owner.locator('.person-own-total')).to_be_visible()
+            expect(owner.locator('.community-rank')).to_have_text('#1')
+            expect(other.locator('.person-own-total')).to_be_hidden()
             page.locator('.site-nav [data-route="library"]').click()
             expect(page.locator('[data-problem-id=cf].catalog-status-select')).to_have_value('solved')
             expect(page.locator('[data-problem-id=ac].catalog-status-select')).to_have_value('solved')

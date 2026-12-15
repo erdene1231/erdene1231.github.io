@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="site-language.css?v=115">
   <link rel="stylesheet" href="olympiads.css?v=2">
   <link rel="stylesheet" href="cses.css?v=1">
-  <link rel="stylesheet" href="external-progress.css?v=3">
+  <link rel="stylesheet" href="external-progress.css?v=4">
   <script type="module" src="site-i18n.js?v=165"></script>
   <link rel="stylesheet" href="graph-artboard.css?v=151" data-graph-artboard-css>
 </head>
@@ -30,7 +30,7 @@
     </section>
     <section class="stats" aria-label="Миний ахиц"><div><strong id="total">—</strong><span>Сан дахь бодлого</span></div><div><strong id="solved">0</strong><span>Бодсон</span></div><div><strong id="trying">0</strong><span>Оролдож байгаа</span></div><div class="progress-stat"><strong id="percent">0%</strong><progress id="progress" max="100" value="0" aria-label="Бодсон хувь"></progress><span id="storage-label">Энэ төхөөрөмжид хадгална</span></div></section>
     <p id="route-message" class="notice" role="status" hidden>Энэ хэсэгт нэвтэрсэн админ хандах боломжтой.</p>
-    <p id="notice" class="notice" role="status" aria-live="polite"></p><div class="learning-save"><p id="learning-save-status" role="status" aria-live="polite"></p><button id="learning-retry-save" type="button" hidden>Сургалтын ахицыг хадгалах</button></div>
+    <p id="catalog-sync-status" class="notice" data-site-no-translate role="status" hidden></p><p id="notice" class="notice" role="status" aria-live="polite"></p><div class="learning-save"><p id="learning-save-status" role="status" aria-live="polite"></p><button id="learning-retry-save" type="button" hidden>Сургалтын ахицыг хадгалах</button></div>
     <section id="profile" class="learning-page" hidden aria-label="Profile"><div id="learning-profile-body"></div></section>
 <section id="plan" class="learning-page" hidden><div class="section-head" id="plan-course-header" hidden><div><p class="eyebrow">СИСТЕМТЭЙ БЭЛТГЭЛ</p><h2>100 хоног</h2></div></div><p class="muted" id="plan-course-intro" hidden>1300–1400 түвшнээс эхлэх хөтөлбөр. Өөрийн хурдаар суралцаж, дутагдсан prerequisite-ээ нөхөж үзээрэй.</p><div id="study-plan-body"></div></section>
 <section id="learning-admin" class="learning-page" hidden><a class="admin-back" href="#admin">← Admin</a><div id="learning-admin-body"></div></section>
@@ -97,6 +97,6 @@
   <dialog id="public-profile" class="wide-dialog"><div class="dialog-head"><span class="eyebrow">PROFILE</span><button data-close="public-profile" aria-label="Хаах">✕</button></div><h2 id="public-profile-name">Profile</h2><div id="public-profile-body"></div><div id="public-profile-actions" class="friend-actions"></div><p id="public-profile-message" role="status" aria-live="polite" class="muted"></p><button id="refresh-public-profile" type="button">Шинэчлэх</button><div class="profile-problems"><section><h3>Бодсон бодлогууд</h3><ul id="public-solved"></ul></section><section><h3>Бодож байгаа бодлогууд</h3><ul id="public-trying"></ul></section></div></dialog>
   <dialog id="recovery"><div class="dialog-head"><span class="eyebrow">PASSWORD СЭРГЭЭХ</span><button data-close="recovery" aria-label="Хаах">✕</button></div><h2>Account-даа буцаж оръё.</h2><p id="recovery-message" role="status" aria-live="polite" class="muted"></p><form id="recovery-email-form"><label>Email<input id="recovery-email" type="email" autocomplete="email" required></label><button id="send-recovery-link" class="primary" type="submit">Баталгаажуулах холбоос авах</button></form><div id="recovery-link-panel" hidden><p>Баталгаажуулах email: <span id="recovery-destination"></span></p><p>Email дээрх холбоос дээр дарна уу. Холбоос нээгдсэний дараа шинэ нууц үгээ оруулна.</p><div class="auth-actions"><button id="resend-recovery-link" type="button">Холбоос дахин авах</button><button id="change-recovery-email" type="button">Email солих</button></div></div><form id="recovery-password-form" hidden><label>Шинэ нууц үг<input id="recovery-password" type="password" autocomplete="new-password" minlength="8" required></label><label>Нууц үг давтах<input id="recovery-confirm" type="password" autocomplete="new-password" minlength="8" required></label><button id="save-recovery-password" class="primary" type="submit">Нууц үг шинэчлэх</button></form></dialog>
   <dialog id="tutorial-preview" class="wide-dialog"><div class="dialog-head"><strong>Урьдчилан харах</strong><button data-close="tutorial-preview" aria-label="Хаах">✕</button></div><article id="tutorial-preview-content" class="tutorial-content"></article></dialog>
-  <script src="vendor/highlight/highlight.min.js"></script><script type="module" src="navigation.js?v=176"></script><script src="config.js?v=96"></script><script type="module" src="app.js?v=206"></script>
+  <script src="vendor/highlight/highlight.min.js"></script><script type="module" src="navigation.js?v=176"></script><script src="config.js?v=96"></script><script type="module" src="app.js?v=207"></script>
 </body>
 </html>
