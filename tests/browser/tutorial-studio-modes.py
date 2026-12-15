@@ -89,8 +89,37 @@ def exercise(browser,origin,width,theme,lang):
     print(f'PASS {width}px {theme} {lang}: Full/Focus, pane controls, caret, drafts and file actions',flush=True)
     page.close()
 
+def compact_controls(browser,origin):
+    for width,height in [(568,320),(390,568)]:
+        page=browser.new_page(viewport={'width':width,'height':height},has_touch=True)
+        page.route('**/*',lambda r:r.fulfill(content_type='text/javascript',body=sdk) if '@supabase/supabase-js' in r.request.url else r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
+        page.add_init_script('window.designFixture='+json.dumps(data())+';window.draftRevision=0;localStorage.setItem("erdene:site-language","en");')
+        page.goto(origin+'/index.html?studio=tutorial&tutorial-editor=fixture-lesson#admin-tutorials',wait_until='domcontentloaded')
+        expect(page.locator('#tutorial-admin-title')).to_have_value('Fixture Lesson',timeout=14000)
+        if width==568:
+            page.locator('.ts-file-menu>summary').click()
+            popup=page.locator('.ts-file-actions')
+            expect(popup).to_be_visible()
+            assert popup.evaluate('e=>e.scrollHeight>e.clientHeight && e.getBoundingClientRect().bottom<=innerHeight'),popup.bounding_box()
+            popup.hover()
+            page.mouse.wheel(0,800)
+            for name in ['tutorial-backup-import','tutorial-backup-export']:
+                expect(popup.locator('#'+name)).to_be_in_viewport()
+            page.keyboard.press('Escape')
+            expect(popup).to_be_hidden()
+        else:
+            insert=page.locator('.editor-section[open] .editor-insert').first
+            for select in insert.locator('select').all():
+                select.scroll_into_view_if_needed()
+                assert select.bounding_box()['width']>=110,select.bounding_box()
+            assert insert.locator('select').count()==2
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        print(f'PASS {width}x{height} English: short File menu or readable insert pickers',flush=True)
+        page.close()
+
 with sync_playwright() as playwright,golden.serve(ROOT) as origin:
     b=playwright.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/tmp/gs-chromium'),args=['--no-sandbox'])
     for width,theme,lang in [(1440,'light','mn'),(1440,'dark','en'),(390,'light','en'),(390,'dark','mn')]:
         exercise(b,origin,width,theme,lang)
+    compact_controls(b,origin)
     b.close()

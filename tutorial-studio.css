@@ -84,7 +84,8 @@ html[data-theme=dark] .ts-logo {background:var(--studio-accent);color:var(--stud
 #admin-tutorials .ts-workspace-header :focus-visible {outline:2px solid var(--green);outline-offset:2px}
 .ts-file-actions {
  position:absolute;z-index:2;top:calc(100% + 5px);inset-inline-end:0;
- display:grid;gap:3px;min-width:11rem;padding:6px;border:1px solid var(--line);
+ display:grid;align-content:start;grid-auto-rows:max-content;gap:3px;min-width:11rem;padding:6px;border:1px solid var(--line);
+ box-sizing:border-box;max-block-size:var(--ts-file-available,calc(100dvh - 112px));overflow-y:auto;overscroll-behavior:contain;
  border-radius:9px;background:var(--studio-chrome);box-shadow:0 10px 32px #0005;
 }
 .ts-file-actions button {width:100%;text-align:start;min-height:40px}

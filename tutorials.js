@@ -13,7 +13,7 @@ import {loadLearningContent,bodyHash} from './learning-model.js?v=146';
 import {algorithmDemo} from './algorithm-demos.js?v=52';
 import {segmentTreeDemo} from './segment-tree-demo.js?v=52';
 import {levels,levelNames,validateTutorial,view,tutorialTitle} from './tutorial-model.js?v=168';
-import {setupTutorialEditor} from './tutorial-editor.js?v=186';
+import {setupTutorialEditor} from './tutorial-editor.js?v=187';
 import {mountPrerequisiteMap} from './tutorial-prerequisite-map.js?v=168';
 import {lessonCopyControl,decorateLessonVisualizations} from './tutorial-reader-media.js?v=1';
 import {mountTutorialReader} from './tutorial-reader.js?v=2';
@@ -108,6 +108,20 @@ export function setupTutorials(ctx){
  const tr=(mn,en)=>siteLanguage()==='en'?en:mn;
  const readerNav=mountTutorialReader({reader:$('tutorial-reader'),content:$('tutorial-content'),toc:$('tutorial-toc'),tr,onSection:part=>reading(part),onAnchor:goPart});
  const tocPanel=readerNav.panel;
+ const languageField=$('tutorial-language').closest('label'),languageOptions=languageField.parentElement;
+ const readerToolbar=$('tutorial-reader').querySelector('.tutorial-reader-actions');
+ const readerBack=readerToolbar.querySelector('.tutorial-back');
+ const levelField=$('tutorial-level').closest('label');
+ languageField.classList.add('tutorial-language-field');
+ function placeReadingOptions(inLesson){
+  const target=inLesson?readerToolbar:languageOptions;
+  const label=$('tutorial-language-label');label.textContent=inLesson?tr('Унших хэл','Reading language'):'Унших хэл / Reading language';
+  if(languageField.parentElement!==target){
+   if(inLesson)readerBack.after(languageField);
+   else languageOptions.prepend(languageField);
+  }
+  levelField.hidden=inLesson;
+ }
  const categories={'Суурь':'Fundamentals','Array ба search':'Arrays & searching'};
  const categoryMN={'Array ба search':'Дараалал ба хайлт','DP':'Динамик програмчлал'};
  const categoryName=c=>lang==='en'?(categories[c]||c):(categoryMN[c]||c);
@@ -131,7 +145,7 @@ export function setupTutorials(ctx){
  viewedButton.onclick=()=>{if(current)ctx.learning()?.markViewed(current);readingActivity();};
  completeButton.onclick=()=>{if(current)ctx.learning()?.markCompleted(current);readingActivity();};
  activityRetry.onclick=()=>void ctx.learning()?.store.reload();
- activityBar.append(viewedButton,completeButton,activityStatus,activityRetry);$('tutorial-reader').querySelector('.tutorial-reader-actions').after(activityBar);
+ activityBar.append(viewedButton,completeButton,activityStatus,activityRetry);$('tutorial-summary').after(activityBar);
  function readingActivity(){
   const learning=ctx.learning();activityBar.hidden=!current||!learning?.activityEnabled?.();if(activityBar.hidden)return;
   const record=learning.lessonRecord(current.id),state=learning.readingState(current),ready=learning.activityReady(),pending=!!record._activityEvent;
@@ -196,7 +210,7 @@ export function setupTutorials(ctx){
  function relatedLinks(t,selectedLang){$('tutorial-related').replaceChildren(node('h3',selectedLang==='en'?'Related topics':'Холбоотой сэдвүүд'));$('tutorial-related').hidden=!(t.related||[]).length;for(const id of t.related||[]){const o=topics.find(x=>x.id===id);if(o){const a=node('a',tutorialTitle(o,selectedLang));a.href='#tutorial/'+id;$('tutorial-related').append(a);}}}
  const readerMathRoots=()=>['tutorial-title','tutorial-summary','tutorial-prerequisites','tutorial-prerequisite-links','tutorial-lesson-navigation','tutorial-content','tutorial-learning-extras','tutorial-toc','tutorial-related'].map($);
  function renderTopic(t,part,{preservePosition=false}={}){
-  current=t;requestedPart=part;readerClient=ctx.client();const turn=++renderTurn,selectedLang=lang,missingEnglish=lang==='en'&&!t.translations?.en,v=missingEnglish?{title:tutorialTitle(t,lang),sections:[]}:view(t,selectedLang);labels();$('tutorial-browser').hidden=true;$('tutorial-reader').hidden=false;readerNav.route(true);$('tutorial-level').closest('label').hidden=true;
+  current=t;requestedPart=part;readerClient=ctx.client();const turn=++renderTurn,selectedLang=lang,missingEnglish=lang==='en'&&!t.translations?.en,v=missingEnglish?{title:tutorialTitle(t,lang),sections:[]}:view(t,selectedLang);labels();$('tutorial-browser').hidden=true;$('tutorial-reader').hidden=false;readerNav.route(true);placeReadingOptions(true);
   document.title=v.title+' — Erdene Club';$('tutorial-message').textContent='';$('tutorial-content').setAttribute('aria-busy','true');$('tutorial-math-message').textContent=tr('Томьёог дүрсэлж байна…','Rendering mathematics…');$('tutorial-math-retry').hidden=true;
   const elements=readerMathRoots();
   // Build readable lesson content independently of the MathJax work queue.
@@ -204,7 +218,8 @@ export function setupTutorials(ctx){
    read.type='button';read.onclick=()=>{$('tutorial-language').value='mn';$('tutorial-language').onchange();};
    available.append(read);$('tutorial-content').replaceChildren(available);
   }else{drawArticle(t,$('tutorial-content'),selectedLang,{client:ctx.client(),viewerId:ctx.user()?.id||'public',learning:ctx.learning(),readerUi:siteLanguage()});decorateLessonVisualizations($('tutorial-content'),siteLanguage());}$('tutorial-learning-extras').replaceChildren();ctx.learning()?.renderTutorial(t,selectedLang,$('tutorial-learning-extras'));$('tutorial-content').lang=selectedLang;$('tutorial-toc').replaceChildren();v.sections.forEach((s,i)=>{const a=node('a',s.title||((selectedLang==='en'?'Section ':'Хэсэг ')+(i+1)));a.href='#tutorial/'+t.id+'/part/'+i;$('tutorial-toc').append(a);});relatedLinks(t,selectedLang);reading(requestedPart);return typeset(elements,undefined,()=>turn===renderTurn);})
-  .then(()=>{if(turn!==renderTurn)return false;$('tutorial-math-message').textContent='';if(preservePosition)return;const target=Number.isInteger(requestedPart)?$('tutorial-'+t.id+'-'+requestedPart):$('tutorial-title');readerNav.jump(target||$('tutorial-title'));})
+  .then(()=>{if(turn!==renderTurn)return false;$('tutorial-math-message').textContent='';if(preservePosition)return;const target=Number.isInteger(requestedPart)?$('tutorial-'+t.id+'-'+requestedPart):null;if(target)readerNav.jump(target);
+  else{readerNav.jump(readerToolbar,{focus:false});$('tutorial-title').focus({preventScroll:true});}})
   .catch(e=>{if(turn===renderTurn){$('tutorial-math-message').textContent=e.message+tr(' Томьёог түр LaTeX хэлбэрээр харуулж байна.',' Showing raw LaTeX temporarily.');$('tutorial-math-retry').hidden=false;}}).finally(()=>{if(turn===renderTurn)$('tutorial-content').setAttribute('aria-busy','false');});
  }
  const tutorialRoute=/^#tutorial\/([a-z0-9-]+)(?:\/part\/(\d+))?$/;
@@ -245,7 +260,7 @@ export function setupTutorials(ctx){
    }
   }
   ++renderTurn;current=null;readerNav.route(false);
-  if(!topics.length||location.hash==='#tutorials'||m){$('tutorial-browser').hidden=false;$('tutorial-reader').hidden=true;$('tutorial-level').closest('label').hidden=false;results();}
+  if(!topics.length||location.hash==='#tutorials'||m){$('tutorial-browser').hidden=false;$('tutorial-reader').hidden=true;placeReadingOptions(false);results();}
  }
  async function connected(){
   if(!ctx.client())return;const turn=++loadTurn;

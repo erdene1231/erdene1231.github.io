@@ -175,6 +175,14 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  // Keep each original control and its workflow; there is no duplicate footer.
  save.setAttribute('form',form.id);
  const fileActions=menu.querySelector('.ts-file-actions'),transfer=[...toolbar.querySelectorAll('button')],fileInput=toolbar.querySelector('input[type=file]');
+ function fitFileActions(){
+  if(!menu.open)return;
+  const available=Math.max(0,Math.floor(innerHeight-menuSummary.getBoundingClientRect().bottom-13));
+  fileActions.style.setProperty('--ts-file-available',available+'px');
+ }
+ menu.addEventListener('toggle',fitFileActions);
+ window.addEventListener('resize',fitFileActions);
+
  fileActions.append(preview,save,publish,el('hr'),...transfer);
  if(fileInput)form.prepend(fileInput);
  toolbar.remove();oldActions.remove();

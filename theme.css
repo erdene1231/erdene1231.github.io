@@ -322,3 +322,15 @@ html[data-theme=dark] #problems.minimalist .minimal-status[data-status=new]::bef
 
 /* The date strip has a more specific light background in styles.css. */
 html[data-theme=dark] .groups-section .group-day-bar input[type=date] {background:var(--dark-control);}
+
+/* A short viewport should scroll the score fields, not its action buttons. */
+@media (max-height: 500px) {
+ #progress-score-dialog[open] {
+  display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;
+  max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:12px 16px;
+ }
+ #progress-score-editor {display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;overflow:visible}
+ #progress-score-editor .progress-score-scroll {overflow:auto;min-height:0;overscroll-behavior:contain;padding:0 4px}
+ #progress-score-editor .auth-actions {padding-top:8px;margin:0}
+ #progress-score-editor .auth-actions button {min-height:44px}
+}

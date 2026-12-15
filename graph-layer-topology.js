@@ -47,21 +47,32 @@ export function readGraphLayerWeights(scope,value,kind){
  return result;
 }
 
-export function readGraphLayerEdgeEdits(scope,raw,limit){
- if(!scope)return null;
- const lines=String(raw).split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
- if(lines.length<scope.edges.length)return null;
- const weights=readGraphLayerWeights(scope,lines.slice(0,scope.edges.length).join('\n'),'edges');
- if(!weights)return null;
- const additions=[];
- for(const s of lines.slice(scope.edges.length)){
-   const m=/^(\d+)\s+(\d+)(?:\s+(.+))?$/u.exec(s);if(!m)return null;
+export function inspectGraphLayerEdgeEdits(scope,raw,limit){
+ if(!scope)return {error:{code:'unavailable'}};
+ const lines=String(raw).split(/\r?\n/).map((s,i)=>({text:s.trim(),row:i+1})).filter(x=>x.text);
+ const weights=[],additions=[];
+ for(const [i,{text,row}] of lines.entries()){
+   const tokens=text.split(/\s+/u);
+   const digits=tokens.slice(0,2).length===2&&tokens.slice(0,2).every(token=>/^\d+$/u.test(token));
+   if(!digits)return {error:{code:'indices',row}};
+   const m=/^(\d+)\s+(\d+)(?:\s+(.+))?$/u.exec(text);
+   if(!m)return {error:{code:'indices',row}};
    const u=Number(m[1]),v=Number(m[2]),label=m[3]??'';
    if(!Number.isSafeInteger(u)||!Number.isSafeInteger(v)||u<scope.base||v<scope.base||
-      u>=scope.base+limit||v>=scope.base+limit||label.length>100)return null;
-   additions.push({u,v,label});
+      u>=scope.base+limit||v>=scope.base+limit)return {error:{code:'range',row}};
+   if(label.length>100)return {error:{code:'weight',row}};
+   const old=scope.edges[i];
+   if(old){
+     if(m[1]!==scope.numbers.get(old.u)||m[2]!==scope.numbers.get(old.v))return {error:{code:'changed',row}};
+     weights.push(label);
+   }else additions.push({u,v,label});
  }
+ if(lines.length<scope.edges.length)return {error:{code:'missing',row:lines.length?lines.at(-1).row+1:1}};
  return {weights,additions};
+}
+export function readGraphLayerEdgeEdits(scope,raw,limit){
+ const parsed=inspectGraphLayerEdgeEdits(scope,raw,limit);
+ return parsed.error?null:parsed;
 }
 
 // Direction is already an edge property in every saved and published format.

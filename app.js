@@ -14,7 +14,7 @@ import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
 import {setupLearning} from './learning.js?v=177';
-import {setupTutorials,typeset} from './tutorials.js?v=189';
+import {setupTutorials,typeset} from './tutorials.js?v=190';
 import {setupGroups} from './groups.js?v=205';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch} from './progress.js?v=200';
@@ -235,7 +235,8 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
       const control=el('label','minimal-status');control.dataset.status=value;control.title=STATUS[value];
       control.append(select);signals.append(control,score);row.append(n,b,signals);
     }else{
-      const arrow=bindProblemLink(el('a','arrow','↗'),p,openProblem,catalogLoading);arrow.setAttribute('aria-label',siteText(p.title+' нээх','Open '+p.title));
+      const arrow=bindProblemLink(el('a','arrow'),p,openProblem,catalogLoading);
+      arrow.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12 12 4M6 4h6v6"/></svg>';arrow.setAttribute('aria-label',siteText(p.title+' нээх','Open '+p.title));
       signals.append(select,score);row.append(n,b,signals,arrow);
     }
     const learningLinks=el('div','problem-learning-links');for(const t of (!minimalist&&($('show-tags').checked||ownStatus(p.id)==='solved')?learningUI?.linksForProblem(p)||[]:[])){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}const days=minimalist?[]:learningUI?.planDaysFor(p)||[];if(days.length){const a=el('a','','Өдөр '+days.slice(0,3).join(', ')+(days.length>3?'…':''));a.href='#plan/'+days[0];learningLinks.append(a);}if(learningLinks.children.length)row.append(learningLinks);rows.append(row);
@@ -492,6 +493,7 @@ async function init() {
   $('show-tags').addEventListener('change',()=>{detailTagsShown=false;savePreferences();renderCatalog();if(selectedProblem)renderDetail();});
   $('reveal-detail-tags').onclick=()=>{detailTagsShown=!detailTagsShown;renderDetail();};
   const updateCatalogActions=()=>{
+    document.querySelector('#catalog-filter-panel > summary').textContent=siteText('Шүүлтүүр','Filters');
     for(const [id,mn,en] of [['shuffle-catalog','Санамсаргүй эрэмбэлэх','Shuffle results'],['reset-filters','Шүүлтүүр арилгах','Clear filters']]){
       const button=$(id);button.title=siteText(mn,en);button.setAttribute('aria-label',button.title);
     }
