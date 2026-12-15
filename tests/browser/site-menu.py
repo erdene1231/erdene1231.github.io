@@ -11,7 +11,7 @@ base=f'http://127.0.0.1:{server.server_port}'
 try:
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
-        for width in (320,390,1500):
+        for width in (320,390,900,1200,1500):
             page=browser.new_page(viewport={'width':width,'height':740},has_touch=width<700)
             def route(r):
                 url=r.request.url
@@ -28,7 +28,15 @@ try:
             expect(nav.locator('[data-route=home]')).to_have_attribute('aria-current','page')
             expect(nav.locator('[data-route=admin]')).to_be_hidden()
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            box=nav.bounding_box()
+            assert abs(box['x'])<1 and box['height']>650 and box['width']>=230
+            assert nav.locator('a:visible .site-nav-icon').count()==10
+            if width>=1200:
+                assert page.locator('main').bounding_box()['x']>=box['width']-1
             nav.locator('[data-route=cses]').click()
+            if width>=1200:
+                expect(nav).to_be_visible()
+                trigger.click()
             expect(nav).to_be_hidden()
             expect(nav.locator('[data-route=cses]')).to_have_attribute('aria-current','page')
             trigger.press('Enter');expect(nav).to_be_visible()
@@ -38,6 +46,9 @@ try:
             expect(trigger).to_be_focused()
             trigger.click();expect(nav).to_be_visible()
             page.locator('.brand').click()
+            if width>=1200:
+                expect(nav).to_be_visible()
+                trigger.click()
             expect(nav).to_be_hidden()
             if width<700:
                 def swipe(x1,x2,y1=280,y2=280,target='main'):

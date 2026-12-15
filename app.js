@@ -8,18 +8,18 @@ import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v
 import {columnPreference,effectiveColumns} from './minimalist.js?v=121';
 import {setupAdminProfiles} from './admin-profile.js?v=165';
 import {createLearningStore} from './learning-store.js?v=87';
-import {setupProblemStatement} from './problem-statement.js?v=189';
-import {setupProblemEditorial} from './problem-editorial.js?v=190';
+import {setupProblemStatement} from './problem-statement.js?v=190';
+import {setupProblemEditorial} from './problem-editorial.js?v=191';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
-import {setupLearning} from './learning.js?v=174';
-import {setupTutorials,typeset} from './tutorials.js?v=181';
+import {setupLearning} from './learning.js?v=175';
+import {setupTutorials,typeset} from './tutorials.js?v=182';
 import {setupGroups} from './groups.js?v=202';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch} from './progress.js?v=200';
 import {getSolvers} from './community.js?v=52';
-import {setupAdmin} from './admin.js?v=172';
+import {setupAdmin} from './admin.js?v=173';
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=167';
 import {rpc} from './accounts.js?v=52';
 import {ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=52';
@@ -501,6 +501,7 @@ async function init() {
   let studyStarted=false;
   function startStudy(){if(studyStarted)return;studyStarted=true;
   tutorialUI=setupTutorials({requiresOnline:configured,problems:()=>data.problems,progress:()=>state,client:()=>client,user:()=>user,learning:()=>learningUI});
+  if(client)void tutorialUI.connected();
   void setupLearning({learningStore:learningProgressStore,isAdmin:()=>problemAdminAllowed,client:()=>client,user:()=>user,profile:()=>myProfile,problems:()=>data.problems,progress:()=>state,profileProgress:visibleProgress,openProblem,refreshCatalog,redraw:render,refreshDetail:renderDetail,refreshTutorialLibrary:()=>tutorialUI?.refreshStatus(),openAccount:()=>{$('account').onclick();},socialProfile:id=>social.openProfile(id)}).then(ui=>{learningUI=ui;learningUI.accountChanged();tutorialUI.refreshLearning();render();if(selectedProblem)renderDetail();}).catch(()=>{for(const id of ['learning-profile-body','study-plan-body','learning-admin-body'])$(id).textContent='Сургалтын хэсэг түр ачаалсангүй. Хуудсаа дахин ачаална уу.';});
   }
   const studyRoute=()=>/^#(?:tutorial|plan|profile|learning-admin)/.test(location.hash)||location.hash==='#admin-tutorials';
@@ -559,13 +560,14 @@ async function init() {
       const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');client=createClient(cfg.supabaseUrl,cfg.supabaseKey);
       client.auth.onAuthStateChange((event,session)=>{social.authEvent(event,session);setTimeout(()=>void switchUser(session?.user || null),0);});
       const refreshing=refreshCatalog();
+      if(tutorialUI)void tutorialUI.connected();
       if(!catalogLoading)startStudy();else void refreshing.then(startStudy);
       const {data:sessionData,error}=await client.auth.getSession();
       if(error)throw error;
       await switchUser(sessionData.session?.user || null);
       if(!user){loading=false;render();if(problemPageActive())renderDetail();}
       updateAccount();social.connected();adminUI.connected();groupUI.connected();
-      await refreshing;startStudy();tutorialUI.connected();
+      await refreshing;startStudy();
     } catch(error){client=null;loading=false;catalogLoading=false;catalogRefreshing=false;$('refresh-catalog').disabled=false;render();updateAccount();notice('Account холболт ажилласангүй: '+error.message);}
   }
   startStudy();syncProblemRoute();

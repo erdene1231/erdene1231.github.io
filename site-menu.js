@@ -1,5 +1,6 @@
 export function setupSiteMenu(menu, {
   doc = document,
+  docked = () => false,
   siteText = (mn) => mn,
 } = {}) {
   const trigger = menu?.querySelector('summary');
@@ -36,6 +37,7 @@ export function setupSiteMenu(menu, {
   });
   doc.addEventListener('click', event => {
     if (!menu.open || event.button !== 0) return;
+    if (docked()) return; // A docked rail stays open while navigating or reading.
     if (!menu.contains(event.target)) {
       close(menu.contains(doc.activeElement));
       return;
