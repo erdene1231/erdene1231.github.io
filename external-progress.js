@@ -6,6 +6,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
  const active=new Map(), forms={};
  const el=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
  const title=el('h3'),note=el('p'),availability=el('p'),retry=el('button');
+ title.id='external-account-title';
  note.className='muted';availability.className='muted';
  retry.type='button';retry.onclick=()=>void accountChanged(true);
  root.append(title,note,availability,retry);
@@ -16,15 +17,11 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    return overlay;
  }
  function publish(){resetOverlay();render();changed();}
- function selfProfile(){
-   const hash=location.hash.replace(/\/$/,'');
-   return hash==='#profile'||(owner&&hash==='#profile/'+owner);
- }
  function render(){
-   root.hidden=!selfProfile();
-   title.textContent=t('Шүүгчийн ахиц холбох','Import judge progress');
+   root.hidden=!owner;
+   title.textContent=t('Account холбох','Connect accounts');
    note.textContent=t('Татсан бодлого нийт бодсон тоонд нэмэгдэнэ. Өдрийн ахиц болон группийн оноо өөрчлөгдөхгүй.','Imported solves count toward your total, but not daily activity or group standings.');
-   availability.textContent=!owner?t('Импортлохын тулд Erdene Club-д нэвтэрнэ үү.','Sign in to Erdene Club to import your solves.'):loadFailed?t('Хадгалсан холбоос ачаалагдсангүй.','Saved judge links could not be loaded.'):!ready?t('Хадгалсан холбоосыг ачаалж байна…','Loading saved judge links…'):'';
+   availability.textContent=loadFailed?t('Хадгалсан холбоос ачаалагдсангүй.','Saved judge links could not be loaded.'):!ready?t('Хадгалсан холбоосыг ачаалж байна…','Loading saved judge links…'):'';
    retry.textContent=t('Дахин ачаалах','Retry');retry.hidden=!loadFailed;
    for(const [provider,f] of Object.entries(forms)){
      const busy=active.has(provider);
