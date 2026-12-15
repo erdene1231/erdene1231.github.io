@@ -271,7 +271,7 @@ export const graphLocale = {
   "Самбарт 64 хүртэл орой нэмж болно.": "An artboard can have up to 64 vertices.",
   "Эхний мөрөнд n эсвэл n m бичнэ. n: 1–64, m: 0–100.": "Enter n or n m on the first line. n: 1–64, m: 0–100.",
   "Самбарын өндөр (нэгж)": "Canvas height (units)",
-  "Өргөн 100 нэгж хэвээр. Өндөр 30–1000 нэгж.": "Width stays at 100 units. Set height from 30 to 1000 units.",
+  "Өргөн 100 нэгж хэвээр. Өндөр 10–1000 нэгж.": "Width stays at 100 units. Set height from 10 to 1000 units.",
   "Самбарын бичгийн тохиргоо": "Canvas typography",
   "Хуучин уян зураглал хэвээр байна. Өндөр оруулбал нэгжтэй шинэ самбарт шилжинэ; харагдах байдлыг шалгана уу.": "The legacy responsive layout is preserved. Enter a height to convert to the new unit canvas; check the visual result.",
   "Хуучин самбарын харьцааг хадгалсан. Өндөр сонговол дүрсийг таслахгүйгээр шинэ хязгаарт шилжүүлнэ.": "The legacy aspect ratio is preserved. Choose a height to convert without clipping the artwork.",

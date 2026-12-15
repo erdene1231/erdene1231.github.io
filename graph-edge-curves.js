@@ -69,6 +69,7 @@ export function edgeCurveGeometry(base,curve,frame){
    return {anchor,in:plus(anchor,screen(pair(p,'i'),frame)),out:plus(anchor,screen(pair(p,'o'),frame))};
  });
  let start={tip:a,handle:plus(a,screen(pair(curve,'s'),frame))},end={tip:d,handle:plus(d,screen(pair(curve,'e'),frame))};
+ const handlePoints=points.map(p=>({...p}));
  const before=points[0],after=points.at(-1);
  if(base.nodePorts&&(hooked(a,before.anchor,before.in)||hooked(d,after.anchor,after.out))){
    start=finishJoin(base.nodePorts[0],before.anchor,before.in,a,start.handle);
@@ -76,16 +77,16 @@ export function edgeCurveGeometry(base,curve,frame){
    before.in=start.inner;after.out=end.inner;
  }
  const joins=[{anchor:start.tip,out:start.handle},...points,{anchor:end.tip,in:end.handle}];
- return {points,times:[0,...curve.points.map(p=>p.t),1],segments:joins.slice(1).map((v,i)=>[joins[i].anchor,joins[i].out,v.in,v.anchor])};
+ return {points,handlePoints,times:[0,...curve.points.map(p=>p.t),1],segments:joins.slice(1).map((v,i)=>[joins[i].anchor,joins[i].out,v.in,v.anchor])};
 }
 export function withEdgeCurve(base,curve,frame){
  if(!curve||!frame)return base;
- const {segments,times,points}=edgeCurveGeometry(base,curve,frame);
+ const {segments,times,points,handlePoints}=edgeCurveGeometry(base,curve,frame);
  const a=segments[0][0],z=segments.at(-1)[3],seg=Math.max(0,times.findIndex(t=>t>=.5)-1);
  const mid=at(segments[seg],(.5-times[seg])/(times[seg+1]-times[seg]));
  const angle=(p,points,fallback)=>{const q=points.find(q=>dist(q,p)>1e-8);return q?Math.atan2(p.y-q.y,p.x-q.x):fallback;};
  return {...base,...mid,startTip:a,tip:z,curveOrigin:base.curveOrigin??{startTip:base.startTip,tip:base.tip},d:'M '+a.x+' '+a.y+segments.map(s=>' C '+s.slice(1).map(v=>v.x+' '+v.y).join(' ')).join(''),
-   startAngle:angle(a,segments[0].slice(1),base.startAngle),angle:angle(z,segments.at(-1).slice(0,3).reverse(),base.angle),curvePoints:points};
+   startAngle:angle(a,segments[0].slice(1),base.startAngle),angle:angle(z,segments.at(-1).slice(0,3).reverse(),base.angle),curvePoints:points,curveHandlePoints:handlePoints};
 }
 function closest(segments,q){
  let winner=null;

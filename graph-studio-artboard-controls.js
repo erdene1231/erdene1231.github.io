@@ -36,7 +36,7 @@ export function artboardControls(parent,board,apply){
     });
   height.dataset.canvasHeightInput='';
   height.setAttribute('aria-describedby',parent.closest('aside').id+'-canvas-height-hint');
-  const note=text('small','gs-muted','Өргөн 100 нэгж хэвээр. Өндөр 30–1000 нэгж.');
+  const note=text('small','gs-muted','Өргөн 100 нэгж хэвээр. Өндөр 10–1000 нэгж.');
   note.id=parent.closest('aside').id+'-canvas-height-hint';height.after(note);
   if(!current){
     height.placeholder='100';

@@ -100,16 +100,28 @@ def run():
 
                 handle.focus()
                 page.keyboard.press('Home')
-                expect(canvas).to_have_attribute('data-canvas-height', '30')
+                expect(canvas).to_have_attribute('data-canvas-height', '10')
                 smaller = storage(page)
-                assert math.isclose(smaller['artboard']['contentScale'], .3)
-                assert math.isclose(smaller['nodes'][0]['x'], 12)
+                assert math.isclose(smaller['artboard']['contentScale'], .1)
+                assert math.isclose(smaller['nodes'][0]['x'], 4)
                 page.keyboard.press('ArrowDown')
-                assert height(canvas) == 30
+                assert height(canvas) == 10
                 page.keyboard.press('End')
                 expect(canvas).to_have_attribute('data-canvas-height', '1000')
                 page.keyboard.press('ArrowUp')
                 assert height(canvas) == 1000
+                page.locator('#gs-tab-new').click()
+                dialog = page.locator('#gs-template-dialog')
+                expect(dialog).to_be_visible()
+                value = dialog.locator('#gs-new-height')
+                expect(value).to_have_attribute('min', '10')
+                value.fill('9.99')
+                assert not value.evaluate("input => input.validity.valid")
+                value.fill('10')
+                expect(dialog.locator('#gs-template-preview [data-canvas-height]')).to_have_attribute('data-canvas-height', '10')
+                dialog.locator('#gs-template-apply').click()
+                expect(dialog).to_be_hidden()
+                expect(canvas.and_(page.locator(':visible'))).to_have_attribute('data-canvas-height', '10')
                 assert not errors, errors
                 print(f'PASS {width}px: {"touch" if touch else "mouse/Escape"}, one undo/redo, keyboard bounds, saved fixed width, proportional fitting')
                 ctx.close()

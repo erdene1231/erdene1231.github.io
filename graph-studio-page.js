@@ -2,8 +2,8 @@ import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v
 import {graphWorkspaceScope,readGraphDraft,writeGraphDraft,draftRecovery,createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=153';
 import {validateExtendedBlock} from './tutorial-blocks.js?v=168';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=164';
-import {defaultCanvasBoard,fitGraphHeight,graphHeightUnits} from './graph-height.js?v=164';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=190';
+import {defaultCanvasBoard,fitGraphHeight,graphHeightUnits,validCanvasHeight} from './graph-height.js?v=164';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=191';
 import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=168';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=151';
 import {renderGraphArtboard} from './graph-artboard.js?v=176';
@@ -650,7 +650,7 @@ function paintLibrary(){
 }
 function newDocument(){
  const height=$('gs-new-height').valueAsNumber;
- if(!(height>=30&&height<=1000))return null;
+ if(!validCanvasHeight(height))return null;
  if(!selectedTemplate)return blankWorkspace(height);
  const doc=makeGraphTemplate(selectedTemplate,siteLanguage()),board={...defaultCanvasBoard(),...doc.artboard,heightUnits:height};
  if(graphHeightUnits(doc)===height)return doc;

@@ -10,11 +10,12 @@
   <link rel="stylesheet" href="graph-library.css?v=165">
   <link rel="stylesheet" href="site-language.css?v=115">
   <script type="module" src="site-i18n.js?v=165"></script>
+  <link rel="stylesheet" href="table-theme.css?v=1">
   <link rel="stylesheet" href="graph-artboard.css?v=151" data-graph-artboard-css>
   <link rel="stylesheet" href="studio-palette.css?v=5">
   <link rel="stylesheet" href="graph-studio-workspace.css?v=13">
   <link rel="stylesheet" href="design-system.css?v=1">
-  <script type="importmap">{"imports":{"/graph-data-shapes.js?v=157":"/graph-data-shapes.js?v=159"}}</script>
+  <script type="importmap">{"imports":{"/graph-data-shapes.js?v=157":"/graph-data-shapes.js?v=160","/graph-height.js?v=164":"/graph-height.js?v=165","/graph-vector-path.js?v=156":"/graph-vector-path.js?v=157","/graph-edge-curves.js?v=164":"/graph-edge-curves.js?v=165","/graph-studio-edge-curves.js?v=176":"/graph-studio-edge-curves.js?v=177","/graph-studio-resize.js?v=164":"/graph-studio-resize.js?v=165","/graph-object-insert.js?v=168":"/graph-object-insert.js?v=169","/graph-studio-artboard-controls.js?v=176":"/graph-studio-artboard-controls.js?v=177","/site-locale-graph.js?v=176":"/site-locale-graph.js?v=177","/tutorial-block-renderer.js?v=179":"/tutorial-block-renderer.js?v=180","/graph-studio-table-presets.js?v=1":"/graph-studio-table-presets.js?v=2","/graph-table-presets.js?v=1":"/graph-table-presets.js?v=2"}}</script>
 </head>
 <body class="gs-page">
   <main class="gs-shell">
@@ -105,7 +106,7 @@
     <form id="gs-template-form">
       <div class="gs-new-controls">
         <label><span id="gs-new-width-label">Өргөн</span><input value="100" readonly aria-labelledby="gs-new-width-label"></label>
-        <label><span id="gs-new-height-label">Өндөр</span><input id="gs-new-height" type="number" min="30" max="1000" step="any" value="100" required aria-labelledby="gs-new-height-label"></label>
+        <label><span id="gs-new-height-label">Өндөр</span><input id="gs-new-height" type="number" min="10" max="1000" step="any" value="100" required aria-labelledby="gs-new-height-label"></label>
       </div>
       <fieldset id="gs-template-options"><legend id="gs-template-label">Үүсгэх төрөл</legend><div id="gs-template-grid" class="gs-library-grid"></div></fieldset>
       <div id="gs-template-preview" class="gs-new-preview"></div>
@@ -213,6 +214,6 @@
       <button id="gs-edge-list-open" type="button">Граф үүсгэх</button><button id="gs-edge-list-close" type="button">Болих</button>
     </div>
   </dialog>
-  <script type="module" src="graph-studio-page.js?v=192"></script>
+  <script type="module" src="graph-studio-page.js?v=193"></script>
 </body>
 </html>

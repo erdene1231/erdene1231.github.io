@@ -77,11 +77,58 @@ export function tableDesignHeader(table){
  }
  if(!tied&&count/entries.length>=.7)return tableDesignFill(picked,-1,true);
 }
+const lessonPaintDesign=Symbol('table-theme');
+export function displayTableDesign(shape){return shape[lessonPaintDesign]||matchingTableDesign(shape);}
 export function lessonTableShape(shape,design=LESSON_GRID_DESIGN){
  if(shape.type!=='table')return shape;
- return applyTableDesign(shape,design,{preserve:true});
+ const id=matchingTableDesign(shape)||design;
+ const painted=applyTableDesign(shape,id,{preserve:true});
+ // Render-only hint for sparse/merged tables with overrides; JSON transfer
+ // keeps exactly the legacy fields and independent literal cell styles.
+ painted[lessonPaintDesign]=id;
+ return painted;
 }
 export function lessonTableArtboard(graph,design=LESSON_GRID_DESIGN){
  if(!graph.shapes?.some(s=>s.type==='table'))return graph;
  return {...graph,shapes:graph.shapes.map(s=>lessonTableShape(s,design))};
+}
+
+// Theme applies only at paint time: existing graphs and lesson drafts keep
+// their original palette RGB values and never become dirty on a theme switch.
+export const TABLE_THEME_PAIRS=Object.freeze(Object.fromEntries(TABLE_DESIGNS.map(design=>{
+ const hue=design.id.slice(design.group.length+1),base=hues.find(([key])=>key===hue)[1];
+ const light=design.group==='dark'?[mix(base,'#ffffff',.12),mix(base,'#ffffff',.88),mix(base,'#ffffff',.73)]:design.colors;
+ const dark=design.group==='dark'?design.colors:design.group==='medium'?
+  [mix(base,'#0a1020',.22),mix(base,'#0a1020',.76),mix(base,'#0a1020',.62)]:
+  [mix(base,'#0a1020',.52),mix(base,'#0a1020',.91),mix(base,'#0a1020',.83)];
+ return [design.id,Object.freeze({light:Object.freeze(light),dark:Object.freeze(dark)})];
+})));
+
+export function tableThemePair(id,row,hasHeader=false) {
+ const palette=TABLE_THEME_PAIRS[id];if(!palette)return null;
+ const band=row<0||(!hasHeader&&row===0)?0:1+((row+(hasHeader?0:1))%2);
+ return [palette.light[band],palette.dark[band]];
+}
+
+// Recognize historical stored fills, including presets with a few custom-cell
+// overrides. A sparse or ambiguous decoration must not recolor a custom table.
+export function matchingTableDesign(table) {
+ const exact=recognisableTableDesign(table);
+ if(exact!=='custom')return exact;
+ const entries=Object.entries(table.cellColors??{}).map(([key,color])=>[Number(key.split(',')[0]),color?.toLowerCase()]);
+ const covering=(table.rows?.length??0)*(table.rows?.[0]?.length??0);
+ if(entries.length<4||entries.length<covering*.6)return null;
+ let picked=null,count=0,tied=false;
+ for(const {id} of TABLE_DESIGNS){
+  const n=entries.reduce((hits,[r,color])=>hits+Number(tableDesignFill(id,r,!!table.colLabels)===color),0);
+  if(n>count){picked=id;count=n;tied=false;}else if(n===count)tied=true;
+ }
+ return !tied&&count/entries.length>=.7?picked:null;
+}
+export function pairedTablePaint(element,property,pair){
+ if(!element||!pair)return;
+ element.dataset.tableThemePair='';
+ element.style.setProperty('--tt-'+property+'-light',pair[0]);
+ element.style.setProperty('--tt-'+property+'-dark',pair[1]);
+ element.style.setProperty(property,'var(--tt-'+property+', '+pair[0]+')');
 }

@@ -1,6 +1,6 @@
 // Native editable chart/table objects. Only bounded numbers, six-digit colors,
 // strings and cell ranges are accepted; an imported document cannot supply SVG.
-import {tableDesignHeader} from './graph-table-presets.js?v=1';
+import {tableDesignHeader,displayTableDesign,tableDesignFill,tableThemePair,pairedTablePaint} from './graph-table-presets.js?v=2';
 import {gridTextColor} from './tutorial-grid.js?v=145';
 export const DATA_TYPES=['pie','bar','table'];
 export const isDataShape=type=>DATA_TYPES.includes(type);
@@ -163,13 +163,29 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
   g.append(rect(x,y,w,h,{class:'graph-shape-body',fill:'none',stroke:'none'}));
   if(s.type==='table'){
     const {head,cw,ch,cols,rows}=tableTrackLayout(s,frame),sz=Math.min(14*k,ch*.54,cw*.55);
-    const high=new Set(s.cellHighlights),outlines=[],headerColor=head?tableDesignHeader(s):undefined;
+    const high=new Set(s.cellHighlights),outlines=[],design=displayTableDesign(s),headerColor=head?(design?tableDesignFill(design,-1,true):tableDesignHeader(s)):undefined;
+    const labelPaint=(label,pair)=>{
+      if(!pair)return label;
+      const inks=pair.map(gridTextColor);
+      pairedTablePaint(label,'color',inks);
+      pairedTablePaint(label,'fill',inks);
+      pairedTablePaint(label.querySelector('text'),'fill',inks);
+      return label;
+    };
+    const surface=(element,pair)=>{
+      if(pair){
+        pairedTablePaint(element,'fill',pair);
+        pairedTablePaint(element,'stroke',['#64768b','#8295ab']);
+      }
+      return element;
+    };
     if(head)s.colLabels.forEach((label,c)=>{
       const width=s.columnWidths?cols[c+1]-cols[c]:cw;
-      if(headerColor)g.append(rect(cols[c],y,width,ch,{fill:headerColor,
-        stroke:gridTextColor(headerColor)==='#ffffff'?'#718399':ink,'stroke-width':thickness,'data-table-header-fill':c}));
-      if(label)g.append(text(s.columnWidths?cols[c]+width/2:x+(c+.5)*cw,y+ch/2,label,s.colLabelFontSizes?.[c],Math.min(14*k,ch*.54,width*.55),'middle',width*.93,ch*.88,
-        {'data-col-label':c,'font-weight':600,...(headerColor?{fill:gridTextColor(headerColor)}:{})},true));
+      const pair=tableThemePair(design,-1,true);
+      if(headerColor)g.append(surface(rect(cols[c],y,width,ch,{fill:headerColor,
+        stroke:gridTextColor(headerColor)==='#ffffff'?'#718399':ink,'stroke-width':thickness,'data-table-header-fill':c}),pair));
+      if(label)g.append(labelPaint(text(s.columnWidths?cols[c]+width/2:x+(c+.5)*cw,y+ch/2,label,s.colLabelFontSizes?.[c],Math.min(14*k,ch*.54,width*.55),'middle',width*.93,ch*.88,
+        {'data-col-label':c,'font-weight':600,...(headerColor?{fill:gridTextColor(headerColor)}:{})},true),pair));
     });
     for(let r=0;r<s.rows.length;r++)for(let c=0;c<s.rows[r].length;c++){
       const [rr,cc,rh,cwCount]=spanAt(s,r,c);
@@ -179,7 +195,8 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
       const cell=svg('g',{'data-cell':key});
       const color=s.cellColors?.[key];
       const highlighted=rangeHighlighted(high,r,c,rh,cwCount);
-      cell.append(rect(xx,yy,width,height,{stroke:color&&gridTextColor(color)==='#ffffff'?'#718399':ink,'stroke-width':thickness,fill:color||(highlighted?'var(--gs-art-highlight, var(--block-highlight, #dfecd8))':'none')}));
+      const pair=!highlighted&&color?.toLowerCase()===tableDesignFill(design,r,!!head)?tableThemePair(design,r,!!head):null;
+      cell.append(surface(rect(xx,yy,width,height,{stroke:color&&gridTextColor(color)==='#ffffff'?'#718399':ink,'stroke-width':thickness,fill:color||(highlighted?'var(--gs-art-highlight, var(--block-highlight, #dfecd8))':'none')}),pair));
       if(highlighted){
         cell.setAttribute('data-highlight','');
         // A separate final border pass keeps neighboring ordinary grid lines from overpainting highlights.
@@ -190,8 +207,8 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
       const xAnchor={left:xx+width*.035,center:xx+width/2,right:xx+width*.965}[align];
       const yAnchor={top:yy+height*.035,middle:yy+height/2,bottom:yy+height*.965}[vertical];
       const offsetY=vertical==='middle'?0:(vertical==='top'?1:-1)*(s.cellFontSizes?.[key]!==undefined?s.cellFontSizes[key]*k:cellSize)*.6;
-      if(val)cell.append(text(xAnchor,yAnchor+offsetY,val,s.cellFontSizes?.[key],cellSize,{left:'start',center:'middle',right:'end'}[align],width*.93,height*.88,
-        {'data-cell-text':key,...(color?{fill:gridTextColor(color)}:{}),...(highlighted?{'font-weight':700}:{})},true),svg('title',{},val));
+      if(val)cell.append(labelPaint(text(xAnchor,yAnchor+offsetY,val,s.cellFontSizes?.[key],cellSize,{left:'start',center:'middle',right:'end'}[align],width*.93,height*.88,
+        {'data-cell-text':key,...(color?{fill:gridTextColor(color)}:{}),...(highlighted?{'font-weight':700}:{})},true),pair),svg('title',{},val));
       g.append(cell);
     }
     g.append(...outlines);

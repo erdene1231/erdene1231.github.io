@@ -28,8 +28,11 @@ export function createEdgeCurveTools({svg,tag,button,style,finishForce,snapshot,
    const index=selected?.i===i?selected.index:undefined;
    // Only draw handles for the active anchor. Adjacent anchors on dense curves
    // remain reachable and are not buried under overlapping control lines.
-   if(route.curvePoints[index]){
-     const p=route.curvePoints[index];
+   const controls=route.curveHandlePoints??route.curvePoints;
+   if(controls[index]){
+     // Respect the exact saved drag destination even if endpoint joining
+     // shortens a control for the visible stroke.
+     const p=controls[index];
      for(const key of ['in','out'])if(p[key].x!==p.anchor.x||p[key].y!==p.anchor.y){
        line(p.anchor,p[key]);mark(p[key],key,index,false);
      }

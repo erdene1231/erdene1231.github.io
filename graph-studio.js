@@ -570,6 +570,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   const board=tag('div','gs-board'),viewBar=tag('div','gs-viewbar'),world=svg('g',{class:'gs-world'});
   const bounds=svg('g',{class:'gs-coordinate-bounds','aria-hidden':'true'}),figure=svg('g',{class:'gs-figure'});
   const scene=svg('g',{class:'gs-scene'}),defs=svg('defs',{}),gridTiles=[];
+  const pathClip=svg('clipPath',{id:'gs-path-board-'+serial}),pathClipRect=svg('rect',{});
+  pathClip.append(pathClipRect);defs.append(pathClip);
   for(const [kind,interval] of [['minor',5],['major',25]]){
     const id='gs-board-grid-'+serial+'-'+kind;
     const pattern=svg('pattern',{id,patternUnits:'userSpaceOnUse'});
@@ -1126,9 +1128,10 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const nodes=new Map(patch.nodes);
     graph.nodes=graph.nodes.map(n=>nodes.get(n.id)??n);
   }
-  function shapePoint(p){
+  function shapePoint(p,control=false){
     const q=toGraph(p.x,p.y);
-    return {x:bounded(snapTo(q.x*100)),y:boundAxis('y',snapTo(q.y*100,'y'))};
+    const x=snapTo(q.x*100),y=snapTo(q.y*100,'y');
+    return control?{x,y}:{x:bounded(x),y:boundAxis('y',y)};
   }
   function addShape(shape){
     if(!canInsertOnLayer())return;
@@ -2305,7 +2308,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       viewBar.title=units===undefined?
         'Координатын хүрээ: 0–100 · Зай + чирэх: самбар зөөх · Хулганы дугуй: заагч дээр томруулах / жижигрүүлэх':
         'Координат: X 0–100, Y 0–'+units+'.';
-      for(const [name,value] of Object.entries({x:f.x,y:f.y,width:f.w,height:f.h}))outline.setAttribute(name,value);
+      for(const [name,value] of Object.entries({x:f.x,y:f.y,width:f.w,height:f.h})){outline.setAttribute(name,value);pathClipRect.setAttribute(name,value);}
       axes.forEach((text,i)=>{text.setAttribute('x',f.x+(i%2)*f.w);text.setAttribute('y',i<2?f.y-23:f.y+f.h+31);});
       heightTicks.replaceChildren();
       if(units!==undefined)for(let value=50;value<units;value+=50){
@@ -2317,6 +2320,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const sourceShapes=graph.shapes||[],previewShapes=art?sourceShapes.map(artboardShapePresentation):sourceShapes;
     const activeResize=objectResizeMode();resizeTarget=activeResize?selectedResizeGeometry(f,activeResize==='aspect'&&resizeMode==='aspect'):null;
     const {layer,handles}=studioShapeLayers(previewShapes,designFrame,resizeTarget?null:selectedShape,shapePreview,camera.z,art?'var(--graph-art-ink)':'var(--gs-shape-stroke)',directAnchor,mode==='select'&&!multi&&selectedShape!==null&&editable('shape',selectedShape));
+    for(const item of layer.querySelectorAll('g[data-shape]'))if(sourceShapes[+item.dataset.shape]?.type==='path')item.setAttribute('clip-path','url(#gs-path-board-'+serial+')');
     for(const title of layer.querySelectorAll('[data-shape]>title'))title.textContent=translateUI(title.textContent,root);
     if(mode==='select'&&!multi&&tableSession?.index===selectedShape&&sourceShapes[selectedShape]?.type==='table'){
       highlightTableCells(layer,sourceShapes[selectedShape],selectedShape,tableSession);
@@ -2850,7 +2854,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       d.moved=true;
       const paired=primaryPointer(e),independent=secondaryPointer(e);
       if(d.independent!==independent||d.paired!==paired){d.baseline=graph.shapes[d.i];d.independent=independent;d.paired=paired;}
-      const now=shapePoint(p);
+      const now=shapePoint(p,/^(in|out):/.test(d.handle));
       graph.shapes[d.i]=resizeShape(d.baseline,d.handle,now.x,now.y,minShapeHeight(),pathAspect(),{independent:d.independent,pairedLength:d.paired});
       if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});
       return;
