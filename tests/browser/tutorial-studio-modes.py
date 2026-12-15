@@ -1,0 +1,94 @@
+"""Full/Focus chrome, native editing state, resizers, drawers and save status."""
+import json
+import os
+import runpy
+from pathlib import Path
+from playwright.sync_api import sync_playwright, expect
+
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[1]
+fixtures=runpy.run_path(str(HERE/'design-routes.py'))
+golden=fixtures['golden']
+sdk=fixtures['SDK'].replace("   if(name==='get_catalog')","""   if(name==='admin_save_tutorial_draft'){
+     await new Promise(r=>setTimeout(r,90));
+     if(window.failDraft)return {error:{message:'Fixture offline'}};
+     return {data:{revision:++window.draftRevision}};
+   }
+   if(name==='get_catalog')""")
+def data():
+    user={'id':'00000000-0000-4000-8000-000000000001','email':'fixture@example.invalid'}
+    sections=[]
+    for i in range(3):
+        sections.append({'key':f'00000000-0000-4000-8000-00000000001{i}','title':f'Section {i+1}',
+                         'blocks':[{'type':'rich','key':f'00000000-0000-4000-8000-00000000002{i}',
+                                    'content':[{'text':f'Example content for section {i+1}.','marks':[]}]}]})
+    lesson={'id':'fixture-lesson','title':'Fixture Lesson','summary':'Graph basics','prerequisites':'Sets',
+            'order':1,'levelKey':'beginner','category':'Algorithms','related':[], 'prerequisiteIds':[],'sections':sections}
+    return {'catalog':golden.fixture(ROOT),'lesson':lesson,'user':user,'group':{},'member':{'user_id':user['id'],'username':'fixture'},'set':{}}
+
+def exercise(browser,origin,width,theme,lang):
+    page=browser.new_page(viewport={'width':width,'height':850},color_scheme=theme,has_touch=width<600)
+    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+    page.route('**/*',lambda r:r.fulfill(content_type='text/javascript',body=sdk) if '@supabase/supabase-js' in r.request.url else r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
+    page.add_init_script('window.designFixture='+json.dumps(data())+';window.draftRevision=0;localStorage.setItem("erdene:site-language",'+json.dumps(lang)+');')
+    page.goto(origin+'/index.html?studio=tutorial&tutorial-editor=fixture-lesson#admin-tutorials',wait_until='domcontentloaded')
+    form=page.locator('#tutorial-admin-form');field=form.locator('#tutorial-admin-title')
+    expect(field).to_have_value('Fixture Lesson',timeout=14000)
+    layout=form.locator('.ts-layout');outline=form.locator('#tutorial-studio-outline');settings=form.locator('#tutorial-studio-inspector')
+    toggle=page.locator('#tutorial-focus-toggle');status=page.locator('.ts-save-indicator')
+    expect(toggle).to_be_visible();expect(status).to_have_attribute('data-state','saved')
+    if width>=850:
+        expect(layout).to_have_attribute('data-ts-pane-mode','desktop')
+        expect(outline).to_be_visible();expect(settings).to_be_visible()
+        handle=form.locator('[data-ts-pane-resize=outline]')
+        before=int(handle.get_attribute('aria-valuenow'))
+        handle.press('ArrowRight')
+        expect(handle).to_have_attribute('aria-valuenow',str(before+8))
+        box=handle.bounding_box();x=box['x']+box['width']/2;y=box['y']+20
+        page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+24,y,steps=4);page.mouse.up()
+        expect(handle).to_have_attribute('aria-valuenow',str(before+32))
+        outline_toggle=form.locator('[data-ts-pane-toggle=outline]')
+        outline_toggle.click();expect(outline).to_be_hidden()
+        outline_toggle.click();expect(outline).to_be_visible()
+    else:
+        expect(layout).to_have_attribute('data-ts-pane-mode','drawer')
+        expect(outline).to_be_hidden();expect(settings).to_be_hidden()
+        outline_toggle=form.locator('[data-ts-pane-toggle=outline]')
+        settings_toggle=form.locator('[data-ts-pane-toggle=inspector]')
+        settings_toggle.click();expect(settings).to_be_visible()
+        page.keyboard.press('Escape');expect(settings).to_be_hidden();expect(settings_toggle).to_be_focused()
+        outline_toggle.click();expect(outline).to_be_visible()
+        outline.locator('.ts-outline-list button').first.click();expect(outline).to_be_hidden()
+    field.fill('Edited title preserved');field.evaluate("e=>e.setSelectionRange(2,8,'forward')")
+    expect(status).to_have_attribute('data-state','dirty')
+    toggle.click()
+    expect(layout).to_have_class('ts-layout ts-focused');expect(outline).to_be_hidden();expect(settings).to_be_hidden()
+    expect(form.locator('.ts-canvas-head')).to_be_hidden()
+    assert form.locator('.ts-optional-writing[open]').count()==0
+    expect(field).to_be_focused()
+    assert field.evaluate('e=>[e.selectionStart,e.selectionEnd]')==[2,8]
+    toggle.click();expect(layout).to_have_class('ts-layout');expect(field).to_have_value('Edited title preserved')
+    assert field.evaluate('e=>[e.selectionStart,e.selectionEnd]')==[2,8]
+    if width>=850:
+        expect(outline).to_be_visible();expect(settings).to_be_visible()
+    page.locator('.ts-file-menu summary').click()
+    expect(page.locator('.ts-file-actions #tutorial-backup-export')).to_be_visible()
+    expect(page.locator('.ts-file-actions #tutorial-backup-import')).to_be_visible()
+    page.keyboard.press('Escape')
+    page.evaluate('window.failDraft=true')
+    field.focus();page.keyboard.press('Control+s')
+    expect(status).to_have_attribute('data-state','error',timeout=8000)
+    expect(page.locator('#tutorial-admin-message')).to_be_visible()
+    page.evaluate('window.failDraft=false')
+    field.focus();page.keyboard.press('Control+s')
+    expect(status).to_have_attribute('data-state','saved',timeout=8000)
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    assert not errors,errors
+    print(f'PASS {width}px {theme} {lang}: Full/Focus, pane controls, caret, drafts and file actions',flush=True)
+    page.close()
+
+with sync_playwright() as playwright,golden.serve(ROOT) as origin:
+    b=playwright.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/tmp/gs-chromium'),args=['--no-sandbox'])
+    for width,theme,lang in [(1440,'light','mn'),(1440,'dark','en'),(390,'light','en'),(390,'dark','mn')]:
+        exercise(b,origin,width,theme,lang)
+    b.close()

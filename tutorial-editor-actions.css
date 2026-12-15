@@ -1,0 +1,92 @@
+/* Compact, tutorial-only authoring controls. Older editor mounts keep their own toolbar. */
+#admin-tutorials :is(.tutorial-editor-rich-tools,.tutorial-editor-section-actions,.tutorial-editor-block-actions) {
+  gap:var(--ui-space-1,4px);
+}
+#admin-tutorials .tutorial-editor-rich-tools {
+  position:relative;
+  margin-block:var(--ui-space-2,8px) 4px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+#admin-tutorials .tutorial-editor-action {
+  --tutorial-icon-target:var(--ui-control-dense,34px);
+  display:inline-grid;
+  place-items:center;
+  flex:0 0 auto;
+  inline-size:var(--tutorial-icon-target);
+  block-size:var(--tutorial-icon-target);
+  min-width:var(--tutorial-icon-target);
+  min-height:var(--tutorial-icon-target);
+  margin:0;
+  padding:0;
+  border:var(--ui-border,1px) solid transparent;
+  border-radius:var(--ui-radius-small,6px);
+  background:transparent;
+  color:var(--ui-ink,var(--ink));
+  box-shadow:none;
+  touch-action:manipulation;
+}
+#admin-tutorials .tutorial-editor-action:is(:hover,[aria-pressed=true],[aria-expanded=true]):not(:disabled) {
+  border-color:var(--ui-line,var(--line));
+  background:var(--ui-control,var(--studio-control));
+  color:var(--ui-ink,var(--ink));
+}
+#admin-tutorials .tutorial-editor-action:is([aria-pressed=true],[aria-expanded=true]):not(:disabled) {
+  border-color:var(--ui-action,var(--green));
+  background:var(--ui-selected,var(--accent-soft));
+  color:var(--ui-action,var(--green));
+}
+#admin-tutorials :is(.tutorial-editor-action,.tutorial-editor-graph-action) svg {
+  display:block;
+  width:var(--ui-icon,20px);
+  height:var(--ui-icon,20px);
+  flex:none;
+  stroke-width:var(--ui-icon-stroke,1.8);
+  pointer-events:none;
+}
+#admin-tutorials .tutorial-editor-action:focus-visible {
+  outline:var(--ui-focus,2px) solid var(--ui-action,var(--green));
+  outline-offset:2px;
+}
+#admin-tutorials .tutorial-editor-link-popover:not([hidden]) {
+  position:absolute;
+  inset-block-start:calc(100% + 4px);
+  inset-inline-start:0;
+  z-index:4;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:4px var(--ui-space-2,8px);
+  inline-size:min(100%,26rem);
+  padding:var(--ui-space-2,8px);
+  border:var(--ui-border,1px) solid var(--ui-control-line,var(--line));
+  border-radius:var(--ui-radius-control,8px);
+  background:var(--ui-surface,var(--block-surface));
+  color:var(--ui-ink,var(--ink));
+}
+#admin-tutorials .tutorial-editor-link-popover input {
+  min-width:0;
+  margin:0;
+  background:var(--ui-control,var(--studio-control));
+}
+#admin-tutorials .tutorial-editor-link-popover button {min-height:var(--ui-control-size,44px);margin:0}
+#admin-tutorials .tutorial-editor-link-feedback {grid-column:1 / -1;overflow-wrap:anywhere}
+#admin-tutorials .tutorial-editor-link-feedback:empty {display:none}
+#admin-tutorials .tutorial-editor-graph-action {
+  display:inline-flex;
+  align-items:center;
+  gap:var(--ui-space-2,8px);
+  min-height:var(--ui-control-dense,34px);
+  margin:0;
+  padding:4px 10px;
+}
+#admin-tutorials .tutorial-editor-graph-action svg {
+  width:var(--ui-icon-dense,16px);
+  height:var(--ui-icon-dense,16px);
+}
+@media (max-width:700px), (pointer:coarse) {
+  #admin-tutorials .tutorial-editor-action {--tutorial-icon-target:var(--ui-control-size,44px)}
+  #admin-tutorials .tutorial-editor-graph-action {min-height:var(--ui-control-size,44px)}
+}

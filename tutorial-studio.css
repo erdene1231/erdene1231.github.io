@@ -228,3 +228,75 @@ html[data-theme=dark] .ts-outline-list button[aria-current] {background:var(--da
 html body:has(>main>#admin-tutorials:not([hidden])) :is(#tutorial-preview,.problem-selection-dialog) {
  background:var(--studio-panel);color:var(--studio-ink);border-color:var(--studio-line);
 }
+
+/* The two writing modes share Studio chrome, with no nested editor shell. */
+#admin-tutorials :is(.ts-outline,.ts-canvas,.ts-inspector) {
+ border:0;border-radius:0;background:var(--ui-surface,var(--studio-panel));
+}
+#admin-tutorials .ts-outline,#admin-tutorials .ts-inspector {scrollbar-color:var(--ui-control-line) transparent}
+#admin-tutorials .ts-layout {margin-block:var(--ui-space-2) 0}
+#admin-tutorials .ts-layout :is(.ts-outline,.ts-inspector)>summary {
+ padding:8px 10px;font-size:var(--ui-small);font-weight:650;border-bottom:1px solid var(--ui-line);
+}
+#admin-tutorials :is(.ts-outline>nav,.ts-inspector-body) {padding:7px 6px}
+#admin-tutorials .ts-outline-list button {
+ min-block-size:34px;padding:5px 8px;border:1px solid transparent;border-radius:5px;
+ background:transparent;color:var(--ui-ink);font-weight:550;line-height:1.35;
+}
+#admin-tutorials .ts-outline-list button:hover:not([aria-current]) {background:var(--ui-control);border-color:transparent}
+#admin-tutorials .ts-outline-list button[aria-current] {
+ color:var(--ui-action);background:var(--ui-selected);box-shadow:inset 3px 0 var(--ui-action);font-weight:700;border-color:transparent;
+}
+#admin-tutorials .ts-inspector-body details {
+ padding:7px 4px;border:0;border-bottom:1px solid var(--ui-line);border-radius:0;background:transparent;font-size:var(--ui-small);
+}
+#admin-tutorials .ts-inspector-body details>summary {padding:6px 0;font-weight:650;line-height:1.35}
+#admin-tutorials .ts-inspector-body {gap:var(--ui-space-2)}
+#admin-tutorials .ts-canvas {padding:clamp(10px,1.5vw,18px)}
+#admin-tutorials .ts-canvas-head {padding-bottom:var(--ui-space-2);gap:var(--ui-space-2)}
+#admin-tutorials .ts-canvas-head h3 {font-size:1.05rem;font-weight:650}
+#admin-tutorials .ts-intro {padding-block:var(--ui-space-3);gap:var(--ui-space-2)}
+#admin-tutorials .ts-content-head {padding-block:var(--ui-space-2);gap:var(--ui-space-2)}
+#admin-tutorials .ts-language {flex-wrap:wrap}
+#admin-tutorials .ts-optional-writing {border:0;padding:0;background:transparent}
+#admin-tutorials .ts-optional-writing>summary {padding-block:5px;color:var(--ui-muted);font-size:var(--ui-small);font-weight:600}
+#admin-tutorials .ts-optional-writing textarea {margin-top:5px}
+#admin-tutorials .ts-sr-only,.ts-quiet-feedback,
+#admin-tutorials .ts-focused .ts-field-caption {
+ position:absolute!important;inline-size:1px!important;block-size:1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+ padding:0!important;margin:0!important;border:0!important;
+}
+
+#admin-tutorials .ts-layout.ts-focused {display:block;max-inline-size:1020px;margin:0 auto}
+#admin-tutorials .ts-focused .ts-canvas-head {display:none}
+#admin-tutorials .ts-focused .ts-canvas {padding-block-start:var(--ui-space-3)}
+#admin-tutorials .ts-focused .ts-intro {padding-block-start:0}
+#admin-tutorials .ts-focused #tutorial-admin-title {
+ border:1px solid transparent;background:transparent;color:var(--ui-ink);
+ font-size:clamp(1.55rem,3vw,2.35rem);font-weight:700;line-height:1.18;
+ padding:5px 2px;border-radius:var(--ui-radius-control);box-shadow:none;
+}
+#admin-tutorials .ts-focused #tutorial-admin-title:focus-visible {border-color:var(--ui-action);outline:var(--ui-focus) solid var(--ui-action);outline-offset:2px}
+#admin-tutorials .ts-focused :is(.ts-content-head,.ts-intro) {border-color:var(--ui-line)}
+#admin-tutorials .ts-focused .ts-writing-help:not([open]) {font-size:var(--ui-label)}
+
+#admin-tutorials .ts-workspace-header .ts-icon-button {
+ inline-size:var(--ui-control-dense);min-inline-size:var(--ui-control-dense);min-block-size:var(--ui-control-dense);
+ padding:0;display:inline-grid;place-items:center;
+}
+#admin-tutorials .ts-icon-button svg {inline-size:var(--ui-icon-dense);block-size:var(--ui-icon-dense)}
+#admin-tutorials .ts-icon-button[aria-pressed=true] {background:var(--ui-selected);border-color:var(--ui-action);color:var(--ui-action)}
+.ts-save-indicator {
+ display:inline-flex;align-items:center;gap:5px;flex:none;white-space:nowrap;color:var(--ui-muted);
+ font-size:var(--ui-label);line-height:1.25;padding:3px 5px;
+}
+.ts-save-indicator::before {content:"";inline-size:6px;block-size:6px;border-radius:var(--ui-radius-pill);background:currentColor}
+.ts-save-indicator[data-state=saved]{color:var(--ui-action)}
+.ts-save-indicator[data-state=error]{color:#a72c37}
+html[data-theme=dark] .ts-save-indicator[data-state=error]{color:#ffc8c5}
+#admin-tutorials .ts-pane-actions button{min-block-size:34px;padding:5px 8px;font-size:var(--ui-small)}
+@container tutorial-studio (width<780px){
+ #admin-tutorials .ts-outline-list button,#admin-tutorials .ts-pane-actions button,#admin-tutorials .ts-workspace-header .ts-icon-button{min-block-size:44px}
+ #admin-tutorials .ts-workspace-header .ts-icon-button{inline-size:44px;min-inline-size:44px}
+ #admin-tutorials .ts-header h2{font-size:1.02rem}
+}

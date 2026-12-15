@@ -1,0 +1,44 @@
+/* Docked on wide screens; native details are used as scrollable drawers when narrow. */
+.ts-layout[data-ts-panes] {position:relative}
+#admin-tutorials [data-ts-panes] > [hidden] {display:none!important}
+.ts-pane-actions {display:flex;align-items:center;gap:var(--ui-space-1);flex-wrap:wrap}
+#admin-tutorials .ts-pane-toggle[aria-expanded=true] {border-color:var(--ui-action);color:var(--ui-action);background:var(--ui-selected)}
+.ts-layout[data-ts-pane-mode=desktop]:not(.ts-focused) {
+ grid-template-columns:var(--ts-outline-width,0px) var(--ts-outline-handle,0px) minmax(0,1fr) var(--ts-inspector-handle,0px) var(--ts-inspector-width,0px);
+ gap:0;align-items:start;
+}
+.ts-layout[data-ts-pane-mode=desktop]:not(.ts-focused)>:is(.ts-outline,.ts-inspector,.ts-canvas,.ts-pane-splitter){grid-row:1}
+.ts-layout[data-ts-pane-mode=desktop]:not(.ts-focused)>.ts-outline{grid-column:1}
+.ts-layout[data-ts-pane-mode=desktop]:not(.ts-focused)>[data-ts-pane-resize=outline]{grid-column:2}
+.ts-layout[data-ts-pane-mode=desktop]:not(.ts-focused)>.ts-canvas{grid-column:3}
+.ts-layout[data-ts-pane-mode=desktop]:not(.ts-focused)>[data-ts-pane-resize=inspector]{grid-column:4}
+.ts-layout[data-ts-pane-mode=desktop]:not(.ts-focused)>.ts-inspector{grid-column:5}
+.ts-layout[data-ts-pane-mode=desktop]:not(.ts-focused)>:is(.ts-outline,.ts-inspector){
+ position:static;min-inline-size:0;min-block-size:var(--ts-panes-height,68vh);max-block-size:var(--ts-panes-height,68vh);overflow:hidden;
+}
+.ts-layout[data-ts-pane-mode=desktop]:not(.ts-focused)>.ts-canvas{
+ max-block-size:var(--ts-panes-height,68vh);overflow:auto;overscroll-behavior:contain;scroll-padding-block:var(--ui-space-3);
+}
+.ts-layout[data-ts-pane-mode=desktop]>.ts-outline>nav,.ts-layout[data-ts-pane-mode=desktop]>.ts-inspector>.ts-inspector-body{
+ min-block-size:0;max-block-size:calc(var(--ts-panes-height,68vh) - 54px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;
+}
+.ts-layout[data-ts-panes]>.ts-inspector .admin-fields{grid-template-columns:minmax(0,1fr)}
+.ts-pane-splitter{cursor:col-resize;align-self:stretch;min-block-size:44px;position:relative;touch-action:none;outline-offset:-2px}
+.ts-pane-splitter::before{content:"";position:absolute;inline-size:1px;inset-block:0;inset-inline-start:4px;background:var(--ui-line)}
+.ts-pane-splitter:is(:hover,:focus-visible)::before,[data-ts-pane-dragging] .ts-pane-splitter:focus::before{inline-size:2px;background:var(--ui-action)}
+[data-ts-pane-dragging]{cursor:col-resize;user-select:none}
+.ts-focused :is(.ts-pane-splitter,.ts-pane-actions,.ts-pane-scrim){display:none}
+.ts-layout[data-ts-pane-mode=drawer]{grid-template-columns:minmax(0,1fr)}
+.ts-layout[data-ts-pane-mode=drawer]>.ts-canvas{grid-column:1;grid-row:1}
+.ts-layout[data-ts-pane-mode=drawer]:not(.ts-focused)>:is(.ts-outline,.ts-inspector):not([hidden]){
+ position:fixed;z-index:41;inset-block:0;inline-size:min(360px,calc(100% - 24px));max-inline-size:100%;
+ max-block-size:100dvh;overflow:hidden;display:flex;flex-direction:column;
+ padding-block-end:env(safe-area-inset-bottom);border-radius:0;background:var(--ui-surface);
+}
+.ts-layout[data-ts-pane-mode=drawer]>.ts-outline{inset-inline:0 auto;border-inline-end:1px solid var(--ui-line)}
+.ts-layout[data-ts-pane-mode=drawer]>.ts-inspector{inset-inline:auto 0;border-inline-start:1px solid var(--ui-line)}
+.ts-layout[data-ts-pane-mode=drawer]>:is(.ts-outline,.ts-inspector)>summary{flex:none;min-block-size:44px}
+.ts-layout[data-ts-pane-mode=drawer]>.ts-outline>nav,.ts-layout[data-ts-pane-mode=drawer]>.ts-inspector>.ts-inspector-body{
+ min-block-size:0;max-block-size:calc(100dvh - 58px);overflow:auto;overscroll-behavior:contain;
+}
+#admin-tutorials .ts-pane-scrim{position:fixed;z-index:40;inset:0;background:var(--ui-backdrop)}

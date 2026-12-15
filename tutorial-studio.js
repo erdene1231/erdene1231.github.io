@@ -1,3 +1,6 @@
+import {siteText,onSiteLanguage} from './site-i18n.js?v=165';
+import {mountTutorialStudioPanes} from './tutorial-studio-panes.js?v=1';
+
 // The studio arranges the existing form controls; the editor remains the only
 // owner of document data, auth, draft recovery, saving and publication.
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
@@ -18,12 +21,58 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  inspector.append(inspectorHeader,inspectorBody);
  const canvasTitle=el('h3',null,'Хичээл бичих'),canvasHead=el('div','ts-canvas-head');
  canvasTitle.id='tutorial-studio-canvas-title';canvas.setAttribute('role','region');canvas.setAttribute('aria-labelledby',canvasTitle.id);
- const toggle=button('Төвлөрөх',()=>{const active=!layout.classList.contains('ts-focused');layout.classList.toggle('ts-focused',active);toggle.setAttribute('aria-pressed',String(active));toggle.textContent=active?'Бүтэн студи рүү':'Төвлөрөх';});toggle.setAttribute('aria-pressed','false');
+ let editing=null,previousOptional=[];
+ const readingField=target=>target?.matches?.('input:not([type=button]),textarea,[contenteditable=true]')&&canvas.contains(target);
+ canvas.addEventListener('focusin',e=>{if(readingField(e.target))editing=e.target;});
+ const toggle=button('',()=>setFocusMode(!layout.classList.contains('ts-focused'),true));
+ toggle.id='tutorial-focus-toggle';toggle.className='ts-icon-button';toggle.dataset.siteNoTranslate='';
+ toggle.setAttribute('aria-controls','tutorial-studio-canvas');
+ toggle.addEventListener('pointerdown',e=>{if(e.button===0&&readingField(document.activeElement))e.preventDefault();});
+ canvas.id='tutorial-studio-canvas';
+ function setFocusMode(active,restore=false){
+  const changing=active!==layout.classList.contains('ts-focused');
+  const input=restore&&editing?.isConnected?editing:null;
+  const scrollRoot=()=>!layout.classList.contains('ts-focused')&&layout.dataset.tsPaneMode==='desktop'?canvas:form.closest('main');
+  const scrollTop=scrollRoot()?.scrollTop||0,anchor=input?.getClientRects().length?input.getBoundingClientRect().top:NaN;
+  const numeric=input&&typeof input.selectionStart==='number'?[input.selectionStart,input.selectionEnd,input.selectionDirection]:null;
+  const selection=window.getSelection(),range=input?.isContentEditable&&selection?.rangeCount&&input.contains(selection.anchorNode)&&input.contains(selection.focusNode)?selection.getRangeAt(0).cloneRange():null;
+  if(changing){
+   if(active){previousOptional=optional.map(p=>p.open);optional.forEach(p=>{p.open=false;});}
+   else optional.forEach((p,i)=>{p.open=previousOptional[i]??true;});
+   layout.classList.toggle('ts-focused',active);
+  }
+  toggle.setAttribute('aria-pressed',String(active));
+  refreshFocusLabel();
+  if(input&&!input.closest('[hidden],details:not([open])')){
+   input.focus({preventScroll:true});
+   if(numeric)input.setSelectionRange(...numeric);
+   if(range){selection.removeAllRanges();selection.addRange(range);}
+  }
+  if(restore){
+   const scroller=scrollRoot();
+   if(scroller)scroller.scrollTop=Number.isFinite(anchor)&&input.getClientRects().length?scroller.scrollTop+input.getBoundingClientRect().top-anchor:scrollTop;
+  }
+ }
+ function refreshFocusLabel(){
+  const focused=layout.classList.contains('ts-focused');
+  const name=focused?siteText('Бүтэн студи рүү','Return to full Studio'):siteText('Төвлөрөх','Focus mode');
+  toggle.title=name;toggle.setAttribute('aria-label',name);
+  toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+(focused?'M9 3v6H3m12-6v6h6M3 15h6v6m12-6h-6v6':'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6')+'"/></svg>';
+ }
+ onSiteLanguage(()=>{refreshFocusLabel();if(saveState)drawSaveState(saveState);});
  const settingsJump=button('Тохиргоо',()=>{inspector.open=true;inspectorHeader.focus();});
  settingsJump.className='ts-settings-jump';settingsJump.setAttribute('aria-controls',inspector.id);
  const windowButton=button('Тусдаа табд нээх',onWindow);windowButton.id='tutorial-editor-window';
- canvasHead.append(canvasTitle,settingsJump,toggle,windowButton);
- const intro=el('div','ts-intro');intro.append(label('title'),label('summary'),label('prerequisites'));
+ canvasHead.append(canvasTitle,settingsJump,windowButton);
+ const intro=el('div','ts-intro'),titleField=label('title');titleField.classList.add('ts-title-field');
+ const titleCaption=el('span','ts-field-caption');titleCaption.append(titleField.firstChild);titleField.prepend(titleCaption);
+ const optional=['summary','prerequisites'].map(id=>{
+  const field=label(id),caption=el('span','ts-sr-only'),detail=el('details','ts-optional-writing');
+  const text=field.firstChild.textContent;caption.append(field.firstChild);field.prepend(caption);
+  detail.open=true;detail.append(el('summary',null,text),field);return detail;
+ });
+ intro.append(titleField,...optional);
+ setFocusMode(false);
  const writingHelp=el('details','ts-writing-help');writingHelp.append(el('summary',null,'Томьёо ба код бичих'),el('p',null,'Өгүүлбэр доторх томьёог $…$, тусдаа мөрийн томьёог $$…$$ дотор бичнэ. C++ кодоо кодын блокт оруулаарай.'));intro.append(writingHelp);
  const contentHead=el('div','ts-content-head');contentHead.append(el('h4',null,'Хичээлийн агуулга'),lang);
  canvas.append(canvasHead,intro,contentHead,sections);layout.append(outline,canvas,inspector);
@@ -34,9 +83,10 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  docActions.append(byId('tutorial-reset'),byId('tutorial-visibility-review'),byId('tutorial-delete-review'));
  inspectorBody.append(docActions);
  form.append(layout,lifecycleActions);
+ const panes=mountTutorialStudioPanes({layout,outline,inspector,canvasHead,settingsJump});
  function jump(index){
   const target=sections.querySelectorAll(':scope > .editor-section')[index];if(!target)return;
-  target.open=true;target.querySelector('summary').focus({preventScroll:true});
+  panes.closeDrawer('outline',{restoreFocus:false});target.open=true;target.querySelector('summary').focus({preventScroll:true});
   target.scrollIntoView({block:'start'});mark(index);
  }
  let current=-1;
@@ -59,6 +109,21 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   if(event.key.toLowerCase()==='s'){event.preventDefault();const save=byId('tutorial-admin-save');if(!save.disabled)form.requestSubmit(save);}
  });
  const utilities=document.querySelector('.ts-utilities'),siteActions=document.querySelector('body > .top .top-actions');
+ const header=document.querySelector('.ts-workspace-header'),headerActions=header.querySelector('.ts-library');
+ const saveIndicator=el('span','ts-save-indicator');saveIndicator.setAttribute('role','status');saveIndicator.dataset.siteNoTranslate='';
+ headerActions.insertBefore(toggle,utilities);
+ header.querySelector('.ts-header').append(saveIndicator);
+ let saveState='idle';
+ const statuses={idle:['',''],saving:['Хадгалж байна…','Saving…'],saved:['Хадгалагдсан','Saved'],dirty:['Хадгалаагүй','Unsaved'],error:['Хадгалалт амжилтгүй','Sync failed']};
+ function drawSaveState(next){
+  const value=statuses[next]||statuses.idle;
+  const label=siteText(...value);
+  saveState=next;
+  if(saveIndicator.dataset.state!==next||saveIndicator.textContent!==label){
+   saveIndicator.dataset.state=next;saveIndicator.textContent=label;saveIndicator.title=label;saveIndicator.hidden=!label;
+  }
+  toggle.hidden=form.hidden;
+ }
  const menu=document.querySelector('.ts-file-menu'),menuSummary=menu.querySelector('summary');
  const tabs=byId('tutorial-studio-tabs'),library=byId('tutorial-studio-library'),libraryButton=byId('tutorial-library-toggle');
  const search=byId('tutorial-library-search'),list=byId('tutorial-library-list');
@@ -109,8 +174,11 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  const save=byId('tutorial-admin-save'),publish=byId('tutorial-publish-review'),oldActions=preview.parentElement;
  // Keep each original control and its workflow; there is no duplicate footer.
  save.setAttribute('form',form.id);
- menu.querySelector('.ts-file-actions').append(preview,save,publish);
- oldActions.remove();
+ const fileActions=menu.querySelector('.ts-file-actions'),transfer=[...toolbar.querySelectorAll('button')],fileInput=toolbar.querySelector('input[type=file]');
+ fileActions.append(preview,save,publish,el('hr'),...transfer);
+ if(fileInput)form.prepend(fileInput);
+ toolbar.remove();oldActions.remove();
+ for(const entry of transfer)entry.addEventListener('click',()=>{menu.open=false;});
  for(const action of [preview,save,publish])action.addEventListener('click',event=>{
   menu.open=false;menuSummary.focus({preventScroll:true});
   if(action===save){event.preventDefault();form.requestSubmit(save);}
@@ -131,7 +199,7 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
    windowButton.dataset.action=state;
    windowButton.textContent=dedicated?'Сайтын засварлагч руу':dirty?'Нооргийг хадгалаад тусдаа табд нээх':'Тусдаа табд нээх';
   }
-  windowButton.disabled=disabled;
+  windowButton.disabled=disabled;panes.measure();
  }
- return {outlineChanged,windowState,documents,clear(){outlineChanged([]);layout.classList.remove('ts-focused');toggle.setAttribute('aria-pressed','false');toggle.textContent='Төвлөрөх';}};
+ return {outlineChanged,windowState,documents,saveState:drawSaveState,clear(){editing=null;outlineChanged([]);setFocusMode(false);drawSaveState('idle');}};
 }
