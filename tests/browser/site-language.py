@@ -56,6 +56,7 @@ try:
    expect(p.locator('#auth-info')).to_contain_text('Sign up with email')
    secret.fill('unchanged fixture')
    p.keyboard.press('Escape');expect(auth).to_be_hidden()
+   p.locator('#site-menu summary').click()
    p.locator('.site-nav [data-route=library]').click()
    expect(p.locator('#problems .problem')).to_have_count(3)
    expect(p.locator('#problems .problem h3').filter(has_text='Хадгалах')).to_have_count(1)

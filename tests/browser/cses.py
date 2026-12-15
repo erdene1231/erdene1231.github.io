@@ -44,6 +44,7 @@ try:
             page.add_init_script('window.fixture=' + fixture)
             page.goto(base + '/#home')
             nav = page.locator('.site-nav [data-route="cses"]')
+            page.locator('#site-menu summary').click()
             nav.click()
             page.locator('#site-language').select_option('en')
             archive = page.locator('#cses')

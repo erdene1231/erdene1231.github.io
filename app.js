@@ -23,7 +23,7 @@ import {setupAdmin} from './admin.js?v=171';
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=167';
 import {rpc} from './accounts.js?v=52';
 import {ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=52';
-import {setupSocial} from './social.js?v=173';
+import {setupSocial} from './social.js?v=174';
 import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {createCatalogFacet} from './catalog-facet.js?v=111';
 let sourceFacet,tagFacet,externalProgress;
