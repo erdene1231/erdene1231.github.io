@@ -295,8 +295,8 @@ html:not([data-theme=dark]) .method.home-sections{background:#fff}
 html[data-theme=dark] #problems.minimalist .minimal-status::before{border-color:#d1dfd5}
 #problems.minimalist .problem-learning-links,#problems.minimalist .hint-meter{display:none}
 
-#problems.minimalist .catalog-tag-strip {min-width:0;max-width:100%;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;}
-#problems.minimalist .catalog-tag-strip .tag-chip {flex:0 0 auto;max-width:none;white-space:nowrap;}
+#problems.minimalist .catalog-tag-strip {min-width:0;max-width:100%;height:auto;min-height:0;max-height:none;flex-wrap:wrap;align-content:start;overflow:visible;white-space:normal;}
+#problems.minimalist .catalog-tag-strip .tag-chip {flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
 
 /* A compact personal score entry next to each status, including narrow lists. */
 .catalog-score {padding:3px 9px;min-height:28px;border-color:var(--line);font-size:11px;font-variant-numeric:tabular-nums;background:var(--paper);white-space:nowrap;}
