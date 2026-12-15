@@ -6,7 +6,7 @@ html:not([data-theme=dark]) {
   --line:#b8bfc7;
   --green:#245790; /* Historical token name: primary action, not solve status. */
   --lime:#cdd5e4;
-  --home-surface:#e1e1e1;
+  --home-surface:#ffffff;
   --home-soft:#dbdee3;
   --accent-soft:#c9ced9;
   --site-field:#e6e8eb;
@@ -56,7 +56,10 @@ html:not([data-theme=dark]) :is(
 ) { background-color:var(--home-surface); }
 html:not([data-theme=dark]) :is(
   .community-section,.tutorial-note,.tutorial-math,.tutorial-sample,
-  .group-day-bar,.group-teacher-block,.admin-section,.problem-page #reflection,
+  .group-day-bar,.group-teacher-block,.admin-section,.problem-page #reflection
+) { background-color:var(--paper); }
+/* Keep input, table-header and selected state contrast on white panels. */
+html:not([data-theme=dark]) :is(
   .tutorial-content th,.tutorial-content code:not(pre code),
   .tutorial-sample .code-toolbar,.profile-stats strong
 ) { background-color:var(--home-soft); }
@@ -254,7 +257,8 @@ html:not([data-theme=dark]) .top .brand .logo {background:#245790;color:white}
 html:not([data-theme=dark]) :is(.top .site-menu > summary,.top .top-actions button,.top .top-actions select) {border-color:var(--site-field-line);background-color:var(--home-surface)}
 html:not([data-theme=dark]) :is(.top .site-menu > summary,.top .top-actions button,.top .top-actions select):hover {background-color:var(--home-soft)}
 html:not([data-theme=dark]) body .gs-dialog {
-  --gs-bg:#d8dade;--gs-panel:#e1e1e1;--gs-chrome:#e1e1e1;--gs-line:#b8bfc7;
+  background-color:var(--studio-panel);
+  --gs-bg:#d8dade;--gs-panel:var(--studio-panel);--gs-chrome:var(--studio-chrome);--gs-line:#b8bfc7;
   --gs-ink:#172236;--gs-dim:#526075;--gs-accent:#245790;--gs-accent-ink:#fff;
   --gs-control:#e7e9ed;--gs-hover:#c9ced9;--gs-border-strong:#9aacc2;--gs-shadow:#18334924;
   --gs-canvas-bg:#d5d9df;--gs-grid-major:#56709652;--gs-grid-minor:#6985ac32;

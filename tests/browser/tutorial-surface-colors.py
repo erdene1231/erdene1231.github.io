@@ -22,11 +22,11 @@ with sync_playwright() as p:
         page.evaluate("()=>document.documentElement.dataset.theme='light'")
         header=page.locator('header.top')
         body=page.locator('body')
-        expect(header).to_have_css('background-color','rgb(225, 225, 225)')
-        expect(body).to_have_css('background-color','rgb(225, 225, 225)')
+        expect(header).to_have_css('background-color','rgb(255, 255, 255)')
+        expect(body).to_have_css('background-color','rgb(255, 255, 255)')
         outline=page.locator('.tutorial-contents').first
         expect(outline).to_be_visible()
-        expect(outline).to_have_css('background-color','rgb(225, 225, 225)')
+        expect(outline).to_have_css('background-color','rgb(255, 255, 255)')
         expect(outline.locator('.tutorial-toc')).to_have_css('background-color','rgba(0, 0, 0, 0)')
         if not page.locator('.sample-output').count():
             page.evaluate('''async()=>{const {renderBlock}=await import('/tutorials.js');
@@ -35,7 +35,7 @@ with sync_playwright() as p:
         for kind in ['input','output']:
             sample=page.locator('.sample-'+kind).first
             expect(sample).to_be_visible()
-            expect(sample).to_have_css('background-color','rgb(225, 225, 225)')
+            expect(sample).to_have_css('background-color','rgb(255, 255, 255)')
             expect(sample.locator('.sample-toolbar')).to_have_css('background-color','rgb(219, 222, 227)')
             expect(sample.locator('pre code')).to_have_css('background-color','rgba(0, 0, 0, 0)')
             assert sample.locator('pre code').text_content()

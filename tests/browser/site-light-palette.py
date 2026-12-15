@@ -12,7 +12,7 @@ class Quiet(SimpleHTTPRequestHandler):
 server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root)))
 threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f'http://127.0.0.1:{server.server_port}'
-surface='rgb(225, 225, 225)'
+surface='rgb(255, 255, 255)'
 paper=surface
 blue='rgb(36, 87, 144)'
 
@@ -38,7 +38,7 @@ with sync_playwright() as p:
         equals(page,'.top .brand .logo',blue)
         was_open=page.locator('.site-menu').evaluate('(e)=>e.open')
         if not was_open: page.locator('.site-menu > summary').click()
-        expect(page.locator('.site-nav')).to_have_css('background-image','linear-gradient(165deg, rgb(225, 225, 225), rgb(225, 225, 225))')
+        expect(page.locator('.site-nav')).to_have_css('background-image','linear-gradient(165deg, rgb(255, 255, 255), rgb(255, 255, 255))')
         if not was_open: page.locator('.site-menu > summary').click()
         screenshot(page,'home',width)
         page.goto(base+'/#library')
