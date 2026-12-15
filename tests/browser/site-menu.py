@@ -23,7 +23,16 @@ try:
             menu=page.locator('#site-menu');trigger=menu.locator('summary');nav=menu.locator('.site-nav')
             expect(trigger).to_be_visible()
             assert trigger.bounding_box()['x']<35
-            expect(nav).to_be_hidden()
+            def expect_closed():
+                if width>=1200:
+                    expect(nav).to_be_visible()
+                    expect(trigger).to_have_attribute('aria-expanded','false')
+                    assert nav.bounding_box()['width']==68
+                    expect(nav.get_by_role('link',name='Олимпиадууд').locator('.site-nav-icon')).to_be_visible()
+                    expect(nav.locator('.site-nav-chevron').first).to_be_hidden()
+                else:
+                    expect(nav).to_be_hidden()
+            expect_closed()
             trigger.click();expect(nav).to_be_visible()
             expect(nav.locator('[data-route=home]')).to_have_attribute('aria-current','page')
             expect(nav.locator('[data-route=admin]')).to_be_hidden()
@@ -37,19 +46,19 @@ try:
             if width>=1200:
                 expect(nav).to_be_visible()
                 trigger.click()
-            expect(nav).to_be_hidden()
+            expect_closed()
             expect(nav.locator('[data-route=cses]')).to_have_attribute('aria-current','page')
             trigger.press('Enter');expect(nav).to_be_visible()
             nav.locator('[data-route=cses]').focus()
             page.keyboard.press('Escape')
-            expect(nav).to_be_hidden()
+            expect_closed()
             expect(trigger).to_be_focused()
             trigger.click();expect(nav).to_be_visible()
             page.locator('.brand').click()
             if width>=1200:
                 expect(nav).to_be_visible()
                 trigger.click()
-            expect(nav).to_be_hidden()
+            expect_closed()
             if width<700:
                 def swipe(x1,x2,y1=280,y2=280,target='main'):
                     page.evaluate('''args=>{

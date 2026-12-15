@@ -1,21 +1,45 @@
 export function setupSiteMenu(menu, {
   doc = document,
-  docked = () => false,
+  rail,
   siteText = (mn) => mn,
 } = {}) {
   const trigger = menu?.querySelector('summary');
   const nav = menu?.querySelector('nav');
   if (!trigger || !nav) return;
 
+  let expanded=false, savedMobileOpen=menu.open;
+  const docked=()=>rail?.matches===true;
   const updateLabel = () => {
-    const label = siteText('Сайтын цэс', 'Site menu');
+    const label = !docked()?siteText('Сайтын цэс', 'Site menu'):
+      expanded?siteText('Сайтын цэсийг хураах','Collapse site menu'):siteText('Сайтын цэсийг дэлгэх','Expand site menu');
     trigger.setAttribute('aria-label', label);
     trigger.title = label;
+    if(docked())trigger.setAttribute('aria-expanded',String(expanded));
+    else trigger.removeAttribute?.('aria-expanded');
   };
+  const renderRail = () => {
+    if(!rail)return;
+    menu.toggleAttribute('data-compact',docked()&&!expanded);
+    updateLabel();
+  };
+  if(rail){
+    if(docked())menu.open=true;
+    rail.addEventListener('change',()=>{
+      if(docked()){savedMobileOpen=menu.open;menu.open=true;}
+      else menu.open=savedMobileOpen;
+      renderRail();
+    });
+    trigger.addEventListener('click',event=>{
+      if(!docked())return;
+      event.preventDefault();expanded=!expanded;renderRail();
+    });
+    renderRail();
+  }
   const close = (restore = false) => {
-    if (!menu.open) return;
+    if (!menu.open || (docked()&&!expanded)) return;
     if (restore) trigger.focus({preventScroll: true});
-    menu.open = false;
+    if(docked()){expanded=false;renderRail();}
+    else menu.open = false;
   };
 
   menu.addEventListener('toggle', () => {
@@ -29,7 +53,7 @@ export function setupSiteMenu(menu, {
     else if (item.bottom > panel.bottom) nav.scrollTop += item.bottom - panel.bottom;
   });
   doc.addEventListener('keydown', event => {
-    if (event.defaultPrevented || event.key !== 'Escape' || !menu.open) return;
+    if (event.defaultPrevented || event.key !== 'Escape' || !menu.open || (docked()&&!expanded)) return;
     // Do not consume Escape from another widget or a modal elsewhere.
     if (!menu.contains(doc.activeElement)) return;
     event.preventDefault();

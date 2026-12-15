@@ -21,13 +21,16 @@ SDK = """
 export function createClient() {
   const { catalog, tutorial } = window.fixture;
   const user = {id:'00000000-0000-0000-0000-000000000001',email:'test@example.invalid'};
+  const profile={user_id:user.id,username:'fixture',full_name:'Fixture',avatar_path:user.id+'/avatar.png'};
   return {
     auth:{getSession:async()=>({data:{session:{user}}}),onAuthStateChange:()=>{}},
-    from(){const empty={data:[]};return {select:()=>({eq:()=>Object.assign(Promise.resolve(empty),{maybeSingle:async()=>({data:null})})})}},
+    storage:{from:()=>({getPublicUrl:()=>({data:{publicUrl:'/favicon.svg'}})})},
+    from(table){const empty={data:[]};return {select:()=>({eq:()=>Object.assign(Promise.resolve(empty),{order(){return this;},range:async()=>empty,maybeSingle:async()=>({data:table==='profiles'?profile:null})})})}},
     async rpc(name){
       const current={body:tutorial,revision:1,published:true};
       if(name==='get_catalog')return {data:{problems:catalog,knownIds:catalog.map(p=>p.id)}};
       if(name==='get_tutorials')return {data:[current]};
+      if(name==='get_leaderboard')return {data:[{...profile,solved_count:8,trying_count:0,rank:1,total_count:1}]};
       if(name==='is_admin')return {data:true};
       if(name==='admin_tutorial_workspace')return {data:{catalog:[{id:tutorial.id,title:tutorial.title,published:true}],drafts:[]}};
       if(name==='admin_tutorial_document')return {data:{current,draft:null}};
@@ -84,20 +87,27 @@ try:
             tokens = page.locator('.gs-page').evaluate("""e=>Object.fromEntries(
               ['bg','panel','ink','dim','accent'].map(k=>[k,getComputedStyle(e).getPropertyValue('--gs-'+k).trim()]))""")
             assert list(tokens.values())==['#10161d','#17222e','#f0f5f8','#b3c3cf','#abf1c8'],tokens
-            bg,surface,ink,muted,accent=tokens.values()
-            control,on_accent='#21303e','#10281d'
-            page.goto(base+'/index.html#home',wait_until='domcontentloaded')
+            _,_,ink,muted,accent=tokens.values()
+            bg,surface,control,on_accent='#121d29','#192735','#233549','#10281d'
+            page.goto(base+'/#home',wait_until='domcontentloaded')
             expect(page.locator('html')).to_have_attribute('data-theme','dark')
             expect_colors(page,'body',bg,ink)
             expect_colors(page,'.home-continue',surface)
+            expect_colors(page,'header.top',surface)
+            assert page.locator('body').evaluate("e=>getComputedStyle(e).getPropertyValue('--site-nav-bg-start').trim()")==surface
             expect_colors(page,'.home-actions .primary',accent,on_accent)
             expect_colors(page,'.home-intro .intro',foreground=muted)
             expect_colors(page,'#account',control,ink)
             capture(page,f'home-dark-{width}')
             page.locator('#theme-toggle').click()
-            expect_colors(page,'body','#ffffff','#111827')
-            expect_colors(page,'.home-continue','#ffffff')
-            expect_colors(page,'.home-actions .primary','#194d38','#ffffff')
+            expect_colors(page,'body','#eaf3fc','#192d46')
+            expect_colors(page,'.home-continue','#f7fbff')
+            expect_colors(page,'.home-actions .primary','#245790','#ffffff')
+            expect(page.locator('#account-avatar')).to_be_visible()
+            expect(page.locator('#account-label')).to_be_hidden()
+            expect(page.locator('#account')).to_have_attribute('aria-label', 'Профайл ба бүртгэл (@fixture)')
+            page.locator('#account-avatar').dispatch_event('error')
+            expect(page.locator('#account-avatar-fallback')).to_have_text('F')
             capture(page,f'home-light-{width}')
             page.reload(wait_until='domcontentloaded')
             expect(page.locator('html')).to_have_attribute('data-theme','light')
@@ -107,20 +117,40 @@ try:
             if not page.locator('#catalog-filter-panel').evaluate('e=>e.open'):
                 page.locator('#catalog-filter-panel > summary').click()
             expect_colors(page,'#library .filters',surface)
+            page.locator('#theme-toggle').click()
+            expect_colors(page,'#library .filters','#deebfa')
+            expect_colors(page,'#search','#fcfdff','#192d46')
+            capture(page,f'catalog-light-{width}')
+            page.locator('#theme-toggle').click()
             expect_colors(page,'#search',control,ink)
             expect(page.locator('#search')).to_have_css('color',rgb(ink))
             assert page.locator('#search').evaluate("e=>getComputedStyle(e,'::placeholder').color")==rgb('#91a8be')
             capture(page,f'catalog-dark-{width}')
             page.locator('#problems .open').first.click()
+            if width<=760:
+                page.locator('.mobile-problem-drawer-toggle').click()
             expect_colors(page,'.problem-progress-card',surface)
             expect_colors(page,'#problem-link',accent,on_accent)
+            if width<=760:
+                page.locator('.mobile-problem-drawer-close').click()
             page.locator('#site-menu summary').click()
             page.locator('.site-nav a[data-route=tutorials]').click()
             expect_colors(page,'.tutorial-card',surface)
+            expect(page.locator('#olympiads-nav svg.site-nav-icon')).to_have_count(1)
+            page.locator('#theme-toggle').click()
+            expect_colors(page,'.tutorial-card','#f7fbff')
+            capture(page,f'tutorial-light-{width}')
+            page.locator('#theme-toggle').click()
             page.locator('#site-menu summary').click()
             page.locator('.site-nav a[data-route=community]').click()
             expect_colors(page,'#community',surface)
             expect_colors(page,'.community-tabs [aria-selected=true]',accent,on_accent)
+            page.locator('#theme-toggle').click()
+            expect_colors(page,'#community','#deebfa')
+            expect_colors(page,'#leaderboard-list .person','#f7fbff')
+            expect_colors(page,'.community-tabs [aria-selected=true]','#245790','#ffffff')
+            capture(page,f'community-light-{width}')
+            page.locator('#theme-toggle').click()
             page.locator('#site-menu summary').click()
             page.locator('.site-nav a[data-route=admin]').click()
             expect_colors(page,'.admin-hub-card',surface)

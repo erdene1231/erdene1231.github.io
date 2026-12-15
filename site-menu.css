@@ -97,6 +97,23 @@ body > .top:has(.site-menu) {
 .site-nav-chevron { width:14px; height:14px; opacity:.65; }
 @media (min-width:1200px) {
   .site-menu[open] > .site-nav { box-shadow:none; }
+  body:has(.site-menu[data-compact]) { --site-nav-width:68px; }
+  .site-menu[data-compact] > .site-nav { padding-inline:7px; }
+  .site-menu[data-compact] .site-nav > a {
+    display:grid;
+    grid-template-columns:1fr;
+    place-items:center;
+    padding-inline:0;
+  }
+  .site-menu[data-compact] .site-nav > a > span {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
+  }
+  .site-menu[data-compact] .site-nav-chevron { display:none; }
   body:has(.site-menu[open]) > main {
     width:calc(100% - var(--site-nav-width));
     margin-inline:max(var(--site-nav-width), calc((100% + var(--site-nav-width) - 1200px) / 2)) auto;
