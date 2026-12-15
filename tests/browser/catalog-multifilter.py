@@ -41,7 +41,8 @@ try:
    def verify(expected,offset=0):
     assert page.locator('#results-count').inner_text()==f'{len(expected)} / 240 бодлого'
     got=page.locator('#problems .open').evaluate_all('els=>els.map(el=>el.dataset.problemId)')
-    assert got==expected[offset:offset+100],(got,expected)
+    columns=page.locator('#problems').evaluate("el=>el.classList.contains('minimalist')?(Number(el.style.getPropertyValue('--problem-columns'))||1):1")
+    assert got==expected[offset:offset+100*columns],(got,expected)
    page.select_option('#sort','number-asc')
    source=page.locator('#source');tag=page.locator('#tag-filter')
    def geometry():
