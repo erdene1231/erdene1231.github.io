@@ -1,7 +1,8 @@
+import {siteText} from './site-i18n.js?v=165';
 import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 import {resizeImageNumeric} from './graph-raster-image.js?v=156';
 import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=164';
-import {dataInspector,dataNames} from './graph-studio-data.js?v=176';
+import {dataInspector,dataNames} from './graph-studio-data.js?v=182';
 import {isDataShape,tableTrackLayout} from './graph-data-shapes.js?v=157';
 import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=165';
 
@@ -55,6 +56,8 @@ export function studioShapeLayers(shapes,frame,selected,preview,zoom,defaultColo
     const item=shapeElement(shape,frame,defaultColor);
     item.setAttribute('data-shape',i);
     hitArea(item,shape.type,shape.closed);
+    // Unfilled cells need a hit target only on the editing canvas.
+    if(shape.type==='table')for(const rect of item.querySelectorAll('[data-cell]>rect:first-child'))rect.setAttribute('pointer-events','all');
     // An unpainted path is still editable. This editor-only guide uses the
     // rendered path geometry, never changes its saved stroke or reader output.
     if(shape.type==='path'&&shape.stroke==='none'&&(shape.fill===undefined||shape.fill==='none')){
@@ -65,7 +68,16 @@ export function studioShapeLayers(shapes,frame,selected,preview,zoom,defaultColo
       item.append(outline);
     }
     if(i===selected){item.classList.add('gs-shape-active');
-      if(shape.type==='table'&&allowTableTracks)tableHandles(shape,frame,i,handles);
+      if(shape.type==='table'&&allowTableTracks){
+        tableHandles(shape,frame,i,handles);
+        const x=frame.x+(shape.x+shape.w/2)*frame.w/100,y=frame.y+shape.y*frame.h/100;
+        const move=document.createElementNS(NS,'g'),bg=document.createElementNS(NS,'rect'),icon=document.createElementNS(NS,'path'),label=document.createElementNS(NS,'title');
+        move.setAttribute('transform','translate('+x+' '+y+') scale('+(1/zoom)+')');
+        move.setAttribute('data-shape',i);move.setAttribute('data-table-move','');move.style.cursor='move';
+        for(const [attr,val] of Object.entries({x:-13,y:-24,width:26,height:19,rx:4,fill:'var(--gs-panel)',stroke:'var(--gs-accent)'}))bg.setAttribute(attr,val);
+        for(const [attr,val] of Object.entries({d:'M-8 -14h16m-13-3-3 3 3 3m10-6 3 3-3 3M0 -20v12m-3-9 3-3 3 3m-6 7 3 3 3-3',fill:'none',stroke:'var(--gs-accent)','stroke-linecap':'round','stroke-linejoin':'round','pointer-events':'none'}))icon.setAttribute(attr,val);
+        label.textContent=siteText('Хүснэгтийг зөөх','Move table');move.append(bg,icon,label);handles.append(move);
+      }
       if(shape.type==='text'){
         // A compact marker under the text makes its anchor visible without
         // changing the lettering or adding an editable resize handle.
@@ -108,7 +120,7 @@ const fields={
   text:[['x','X'],['y','Y'],['size','Бичгийн хэмжээ (px)',8,96,14]]
 };
 
-export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,canReorder,remove,more=()=>ins,anchor=0,onAnchor,replace,heightUnits,storedHeightUnits=heightUnits,pathAspect,editCellFonts,onPlacePoint,placingPoint}){
+export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,canReorder,remove,more=()=>ins,anchor=0,onAnchor,replace,heightUnits,storedHeightUnits=heightUnits,pathAspect,editCellFonts,tableSelection,renderTablePresets,onTableSelection,onPlacePoint,placingPoint}){
   ins.append(tag('h3','',shapeTitle(shape,i)));
   const inputs=[],yUnits=heightUnits??100,minHeight=normalizedHeightMinimum(storedHeightUnits??undefined);
   const yFields=new Set(['y','y1','y2','h']);
@@ -153,7 +165,7 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     for(const [v,name] of values)input.add(new Option(name,v));
     input.value=value;input.onchange=()=>validChange(key,input.value,input);label.append(input);parent.append(label);
   }
-  if(isDataShape(shape.type))dataInspector(ins,{tag,button,read,replace,say,minHeight,editCellFonts});
+  if(isDataShape(shape.type))dataInspector(ins,{tag,button,read,replace,say,minHeight,editCellFonts,tableSelection,renderTablePresets,onTableSelection});
   const numeric=tag('div','gs-coordinates');fields[shape.type].filter(([key])=>key!=='radius'&&key!=='depth').forEach(args=>num(numeric,...args));ins.append(numeric);
   if(shape.type==='image'){
     const lock=tag('label','gs-switch'),check=tag('input');check.type='checkbox';check.checked=read().lockAspect;

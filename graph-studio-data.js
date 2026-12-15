@@ -5,12 +5,29 @@ import {cellRange,rangeHighlighted,mergeRange,spanAt,sizedTable,SERIES_LIMIT,TAB
 
 import {editTableTrack,resizeTableBoundary,unmergeTableRange} from './graph-table-structure.js?v=212';
 import {gridTextColor} from './tutorial-grid.js?v=145';
+import {siteText} from './site-i18n.js?v=165';
 
 export const dataNames={pie:'Дугуй диаграмм',bar:'Баганан диаграмм',table:'Хүснэгт'};
 export const dataModes={pie:'+ Дугуй диаграмм',bar:'+ Баганан диаграмм',table:'+ Хүснэгт'};
 export const dataHelp='Диаграмм эсвэл хүснэгтийн хүрээг чирж зурна. Өгөгдлийг Тохиргоонд засна.';
 const columnName=c=>(c<26?'':'A')+String.fromCharCode(65+c%26);
 const labelCell=(r,c)=>columnName(c)+(r+1);
+
+// One transient selection is shared by the canvas and its Properties editor.
+export function selectTableCell(state,r,c,extend=false){
+  if(state.start&&(extend||state.picking))state.end=[r,c];
+  else state.start=state.end=[r,c];
+  state.axisSelection=null;state.picking=false;
+}
+export function tableSelectionRange(shape,state){
+  if(!state?.start)return null;
+  const H=shape.rows.length,W=shape.rows[0].length;
+  const clamp=([r,c])=>[Math.max(0,Math.min(H-1,r)),Math.max(0,Math.min(W-1,c))];
+  const start=clamp(state.start),end=clamp(state.end??state.start);
+  if(state.axisSelection==='row')return cellRange(shape,[start[0],0],[start[0],W-1]);
+  if(state.axisSelection==='column')return cellRange(shape,[0,start[1]],[H-1,start[1]]);
+  return cellRange(shape,start,end);
+}
 
 // Objects are addressed by their current shape index. Preferences belong to
 // the actual series entry / cell rather than to the displayed label string.
@@ -35,7 +52,7 @@ export function dataTypographyTargets(shape,shapeIndex){
   return result;
 }
 
-export function dataInspector(container,{tag,button,read,replace,say,minHeight=1,editCellFonts}){
+export function dataInspector(container,{tag,button,read,replace,say,minHeight=1,editCellFonts,tableSelection,renderTablePresets,onTableSelection}){
   const area=tag('div','gs-data-editor');container.append(area);
   const apply=(s,input)=>{
     if(!s||!validDataShape(s,minHeight)){say('Өгөгдөл буруу байна.');return false;}
@@ -108,18 +125,20 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
     };
     draw();return;
   }
-  let start=[0,0],end=[0,0],picking=false,axisSelection=null;
+  const state=tableSelection??{start:null,end:null,picking:false,axisSelection:null};
   function draw(focusKey=null){
     const oldScroll=area.querySelector('.gs-data-scroll')?.scrollLeft??0;
     const s=read(),H=s.rows.length,W=s.rows[0].length,highlighted=new Set(s.cellHighlights);
-    for(const p of [start,end]){p[0]=Math.min(p[0],H-1);p[1]=Math.min(p[1],W-1);}
-    const primary=spanAt(s,...start);
-    const range=axisSelection==='row'?cellRange(s,[start[0],0],[start[0],W-1]):
-      axisSelection==='column'?cellRange(s,[0,start[1]],[H-1,start[1]]):cellRange(s,start,end);
-    const [rr,cc,rh,cw]=range;
-    const group=tag('div','gs-data-actions'),rangeButton=button('Муж сонгох',()=>{axisSelection=null;picking=!picking;end=[...start];draw('range');});
-    rangeButton.dataset.field='range';rangeButton.setAttribute('aria-pressed',String(picking));group.append(rangeButton);
-    const place=(r,c,extend)=>{axisSelection=null;if(extend||picking){end=[r,c];picking=false;}else{start=[r,c];end=[r,c];}draw(labelCell(r,c));};
+    const start=state.start??[0,0],primary=spanAt(s,Math.min(start[0],H-1),Math.min(start[1],W-1));
+    const activeRange=tableSelectionRange(s,state),range=activeRange??primary;
+    const [rr,cc,rh,cw]=range,hasRange=!!activeRange;
+    const single=hasRange&&rr===primary[0]&&cc===primary[1]&&rh===primary[2]&&cw===primary[3];
+    const group=tag('div','gs-data-actions'),rangeButton=button('Муж сонгох',()=>{
+      state.axisSelection=null;state.picking=!state.picking;state.end=state.start;draw('range');
+    });
+    rangeButton.dataset.field='range';rangeButton.disabled=!hasRange;
+    rangeButton.setAttribute('aria-pressed',String(state.picking));group.append(rangeButton);
+    const place=(r,c,extend)=>{selectTableCell(state,r,c,extend);draw(labelCell(r,c));};
     const grid=tag('div','gs-data-grid'),scroll=tag('div','gs-data-scroll');scroll.append(grid);
     grid.style.setProperty('--gs-table-cols',W);
     grid.setAttribute('role','group');grid.setAttribute('aria-label','Хүснэгтийн нүд');
@@ -131,25 +150,25 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
       if(color){b.style.backgroundColor=color;b.style.color=gridTextColor(color);}
       if(rangeHighlighted(highlighted,r,c,h,w))b.dataset.cellHighlight='';
       b.dataset.siteNoTranslate='';b.setAttribute('aria-label',name+(text?': '+text:''));b.title=b.getAttribute('aria-label');
-      b.setAttribute('aria-pressed',String(r>=rr&&r<rr+rh&&c>=cc&&c<cc+cw));
+      b.setAttribute('aria-pressed',String(hasRange&&r>=rr&&r<rr+rh&&c>=cc&&c<cc+cw));
       b.style.gridArea=`${r+1} / ${c+1} / span ${h} / span ${w}`;grid.append(b);
     }
-    const merge=button('Нүд нэгтгэх',()=>{const next=mergeRange(read(),range);if(apply(next)){axisSelection=null;start=[rr,cc];end=[rr,cc];draw(labelCell(rr,cc));}});
+    const merge=button('Нүд нэгтгэх',()=>{const next=mergeRange(read(),range);if(apply(next)){selectTableCell(state,rr,cc);draw(labelCell(rr,cc));}});
     const split=button('Нүд салгах',()=>{
       const next=unmergeTableRange(read(),range);
-      if(next&&apply(next))draw(labelCell(...start));
+      if(next&&apply(next))draw(labelCell(primary[0],primary[1]));
     });
-    merge.disabled=!mergeRange(s,range);split.disabled=!unmergeTableRange(s,range);
+    merge.disabled=!hasRange||!mergeRange(s,range);split.disabled=!hasRange||!unmergeTableRange(s,range);
     for(const [axis,label] of [['row','Мөр сонгох'],['column','Багана сонгох']]){
       const select=button(label,()=>{
-        axisSelection=axisSelection===axis?null:axis;
-        end=[...start];picking=false;draw(axis);
+        state.axisSelection=state.axisSelection===axis?null:axis;
+        state.end=state.start;state.picking=false;draw(axis);
       });
-      select.setAttribute('aria-pressed',String(axisSelection===axis));
-      select.dataset.field=axis;group.append(select);
+      select.setAttribute('aria-pressed',String(state.axisSelection===axis));
+      select.disabled=!hasRange;select.dataset.field=axis;group.append(select);
     }
     group.append(propertyIcon(merge,'group'),propertyIcon(split,'unlink'));
-    if(editCellFonts)group.append(button('Сонгосон нүдний үсгийн хэмжээ',()=>{
+    if(editCellFonts&&hasRange)group.append(button('Сонгосон нүдний үсгийн хэмжээ',()=>{
       const live=read(),cells=new Set();
       for(let r=rr;r<rr+rh;r++)for(let c=cc;c<cc+cw;c++){const [y,x]=spanAt(live,r,c);cells.add(y+','+x);}
       editCellFonts(cells);
@@ -163,7 +182,7 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
         const name=labelCell(r,c),b=grid.querySelector('[data-field="'+name+'"]');
         if(b){b.textContent=input.value||name;b.setAttribute('aria-label',name+(input.value?': '+input.value:''));b.title=b.getAttribute('aria-label');}
       }else input.value=now.rows[r][c];};
-    const fields=tag('div','gs-data-value');field('Нүдний утга',input,fields);
+    const fields=tag('div','gs-data-value');if(single)field('Нүдний утга',input,fields);
     // Recolor/toggle the complete selected range, including cells under merges.
     const keys=new Set(),seen=new Set();let allHigh=true;
     for(let r=rr;r<rr+rh;r++)for(let c=cc;c<cc+cw;c++){
@@ -173,7 +192,7 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
       for(let i=y;i<y+h;i++)for(let j=x;j<x+w;j++)keys.add(i+','+j);
     }
     const format=tag('div','gs-data-actions'),swatch=tag('input');swatch.type='color';
-    swatch.value=s.cellColors?.[primary.slice(0,2).join(',')]??'#b9e7de';field('Нүдний өнгө',swatch,fields);
+    swatch.value=s.cellColors?.[primary.slice(0,2).join(',')]??'#b9e7de';if(hasRange)field('Нүдний өнгө',swatch,fields);
     const paint=color=>{
       const next={...read()},colors={...next.cellColors};
       for(const k of keys){if(color)colors[k]=color;else delete colors[k];}
@@ -188,17 +207,7 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
       if(hi.size)next.cellHighlights=[...hi];else delete next.cellHighlights;
       if(apply(next))draw();
     });highButton.setAttribute('aria-pressed',String(allHigh));format.append(highButton);
-    const header=tag('input');header.type='text';header.maxLength=2*CELL_TEXT_LIMIT;
-    header.value=s.colLabels?.[primary[1]]??'';field('Баганын гарчиг',header,fields);
-    header.onchange=()=>{
-      const now=read(),c=primary[1];
-      if([...header.value].length>CELL_TEXT_LIMIT){header.value=now.colLabels?.[c]??'';say('Нүдний бичвэр 160 тэмдэгтээс урт байж болохгүй.');return;}
-      const labels=now.colLabels?.slice()??Array(W).fill('');labels[c]=header.value;
-      const next={...now,colLabels:labels};
-      if(!labels.some(Boolean)){delete next.colLabels;delete next.colLabelFontSizes;}
-      apply(next,header);
-    };
-    const shapeActions=tag('div','gs-data-actions gs-data-size'),resize=(h,w)=>{const next=sizedTable(read(),h,w);if(apply(next)){picking=false;draw();}};
+    const shapeActions=tag('div','gs-data-actions gs-data-size'),resize=(h,w)=>{const next=sizedTable(read(),h,w);if(apply(next)){state.picking=false;draw();}};
     for(const [label,h,w,disabled] of [['Мөр нэмэх',H+1,W,H===TABLE_MAX_ROWS],['Багана нэмэх',H,W+1,W===TABLE_MAX_COLS],['Сүүлийн мөр хасах',H-1,W,H===1],['Сүүлийн багана хасах',H,W-1,W===1]]){
       const btn=button(label,()=>resize(h,w));btn.disabled=disabled;shapeActions.append(propertyIcon(btn,h>H||w>W?'add':'trash'));
     }
@@ -211,9 +220,9 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
         if(!apply(next))return;
         const [r,c]=primary;
         const active=spanAt(next,Math.min(r,next.rows.length-1),Math.min(c,next.rows[0].length-1));
-        start=active.slice(0,2);end=[...start];picking=false;axisSelection=null;draw(labelCell(...start));
+        selectTableCell(state,active[0],active[1]);draw(labelCell(active[0],active[1]));
       });
-      btn.disabled=delta<0?size===1:size===(row?TABLE_MAX_ROWS:TABLE_MAX_COLS);
+      btn.disabled=!hasRange||(delta<0?size===1:size===(row?TABLE_MAX_ROWS:TABLE_MAX_COLS));
       trackActions.append(propertyIcon(btn,delta>0?'add':'trash'));
     }
     const dimensions=tag('div','gs-data-value');
@@ -240,15 +249,43 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
       const next={...read()};delete next.columnWidths;delete next.rowHeights;
       if(apply(next))draw();
     }));
-    const status=tag('output','gs-data-range',labelCell(rr,cc)+(rh*cw>1?' : '+labelCell(rr+rh-1,cc+cw-1):''));
-    status.dataset.siteNoTranslate='';status.setAttribute('aria-live','polite');
+    const status=tag('output','gs-data-range',hasRange?
+      labelCell(rr,cc)+(single?'':' : '+labelCell(rr+rh-1,cc+cw-1)):
+      siteText('Нүд сонгоно уу.','Select a cell.'));
+    status.dataset.tableSelection='';status.dataset.siteNoTranslate='';status.setAttribute('aria-live','polite');
+    const counts=tag('div','gs-data-value');
+    for(const [axis,words,current,limit] of [
+      ['rows',['Мөрийн тоо','Rows'],H,TABLE_MAX_ROWS],['columns',['Баганын тоо','Columns'],W,TABLE_MAX_COLS]
+    ]){
+      const input=tag('input');input.type='number';input.min='1';input.max=String(limit);input.step='1';
+      input.inputMode='numeric';input.value=current;input.dataset.tableCount=axis;input.dataset.field=axis;
+      input.onchange=()=>{
+        const count=input.valueAsNumber,live=read();
+        if(!Number.isInteger(count)||count<1||count>limit){
+          input.value=axis==='rows'?live.rows.length:live.rows[0].length;
+          say(siteText('Тоо 1–'+limit+' хооронд бүхэл байх ёстой.','Enter a whole number from 1 to '+limit+'.'));return;
+        }
+        const h=axis==='rows'?count:live.rows.length,w=axis==='columns'?count:live.rows[0].length;
+        if(h===live.rows.length&&w===live.rows[0].length)return;
+        const next=sizedTable(live,h,w);
+        if(apply(next,input)){
+          for(const key of ['start','end'])if(state[key])state[key]=[Math.min(state[key][0],h-1),Math.min(state[key][1],w-1)];
+          state.picking=false;draw(document.activeElement===input?axis:null);
+        }
+      };
+      field(siteText(...words),input,counts);
+    }
     const caption=tag('div','gs-data-heading');
     caption.append(tag('h4','','Хүснэгтийн өгөгдөл'),tag('span','gs-data-range',H+' × '+W));
-    area.replaceChildren(caption,
-      tag('small','gs-muted',picking?'Мужийн нөгөө захын нүдийг сонгоно уу.':'Нэг нүд сонгоно. Муж сонгох товч эсвэл Shift ашиглан нөгөө захыг тэмдэглэнэ.'),
-      scroll,status,group,fields,dimensions,format,trackActions,shapeActions);
+    const presets=renderTablePresets?tag('div','gs-table-presets'):null;
+    if(presets)renderTablePresets({container:presets,shape:s,apply,refresh:draw});
+    area.replaceChildren(caption,counts,...(presets?[presets]:[]),status,
+      tag('small','gs-muted',state.picking?siteText('Мужийн нөгөө захын нүдийг сонгоно уу.','Select the other corner of the range.'):
+        siteText('Самбар дээр нүд сонгоно. Муж сонгохдоо чирэх эсвэл Shift ашиглана. Хүснэгтийг дээрх бариулаар зөөнө.','Select a cell on the canvas. Drag or Shift-click to select a range. Move the table with its top handle.')),
+      scroll,group,...(hasRange?[fields,dimensions,format,trackActions]:[]),shapeActions);
+    onTableSelection?.();
     scroll.scrollLeft=oldScroll;
     if(focusKey)area.querySelector('[data-field="'+focusKey+'"]')?.focus({preventScroll:true});
   }
-  draw();
+  state.refresh=draw;draw();
 }

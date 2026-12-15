@@ -668,3 +668,24 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
 @media(pointer:coarse) {
   .gs-workspace .gs-viewbar > .gs-view-group > [data-view-icon] {min-width:44px;min-height:44px}
 }
+
+/* Compact previews of preset table fills; choose a swatch without leaving Properties. */
+.gs-table-designs {min-inline-size:0;border:1px solid var(--line);border-radius:8px;padding:6px}
+.gs-table-designs summary {cursor:pointer;overflow-wrap:anywhere;padding:4px}
+.gs-table-designs summary small {display:block;margin-inline-start:16px}
+.gs-table-design-caption {font-size:.78rem;font-weight:650;margin-block:8px 4px}
+.gs-table-design-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(32px,1fr));gap:4px}
+.gs-table-designs .gs-table-design-tile {
+ display:grid;place-items:center;min-inline-size:0;min-block-size:36px;padding:3px;margin:0;
+}
+.gs-table-design-tile[aria-pressed=true] {outline:2px solid var(--green);outline-offset:-2px}
+.gs-table-design-preview {
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,1fr);
+ inline-size:100%;max-inline-size:38px;block-size:19px;overflow:hidden;
+ background:var(--line);border:1px solid var(--line);gap:1px;border-radius:2px;pointer-events:none;
+}
+.gs-table-design-preview span {background:var(--paper);min-width:0}
+@media (pointer:coarse) {
+ .gs-table-design-grid {grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}
+ .gs-table-designs .gs-table-design-tile {min-block-size:44px}
+}

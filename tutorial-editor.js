@@ -12,14 +12,14 @@ import {mountTutorialLifecycle} from './tutorial-lifecycle.js?v=52';
 import {createBlock} from './tutorial-blocks.js?v=168';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=168';
 import {mountPublication} from './tutorial-publication.js?v=168';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=182';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=183';
 import {mountDraftRecovery} from './tutorial-draft-recovery.js?v=156';
 import {createDraftSession} from './tutorial-drafts.js?v=156';
 import {editableVersion} from './tutorial-editor-compat.js?v=52';
 import {validateRelations} from './learning-model.js?v=146';
 import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=168';
 import {node,drawArticle,typeset} from './tutorials.js?v=184';
-import {openGraphLibraryPicker} from './graph-library-picker.js?v=179';
+import {openGraphLibraryPicker} from './graph-library-picker.js?v=180';
 const $=id=>document.getElementById(id);
 export function setupTutorialEditor(ctx){
  let allowed=false,token=0,draft=null,revision=0,lang='mn',busy=false,accountId,blockEditor,workspace=[],catalogCurrent=null;
@@ -235,6 +235,8 @@ export function setupTutorialEditor(ctx){
   const graph=new Map(published.map(t=>[t.id,t.id===draft.id?draft.prerequisiteIds:t.prerequisiteIds||[]])),visiting=new Set(),done=new Set();
   function walk(id){if(visiting.has(id))throw new Error('Prerequisite cycle үүсэж байна.');if(done.has(id))return;visiting.add(id);for(const next of graph.get(id)||[])walk(next);visiting.delete(id);done.add(id);}walk(draft.id);
   if(ctx.learning()&&relationsInput.value.trim()){let rel;try{rel=JSON.parse(relationsInput.value);}catch{throw new Error('Сургалтын холбоосын JSON буруу байна.');}if(draft.learningRelations||rel.practice?.length||rel.variants?.length||rel.next)draft.learningRelations=validateRelations(rel,draft.id,published,ctx.learning().problemsForRelations());}
+  if([draft,draft.translations?.en].some(v=>v?.sections.some(s=>s.blocks.some(b=>b.type==='graph-studio'))))
+   throw Error('Graph Studio-ийн хоосон блок бүрт дүрс оруулах эсвэл блокийг хасна уу.');
   return validateTutorial(draft);
  }
  function clearDocument(){blockEditor?.destroy();blockEditor=null;draft=null;catalogCurrent=null;studio.clear();

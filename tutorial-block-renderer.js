@@ -1,5 +1,6 @@
+import {LESSON_TABLE_DESIGN,LESSON_GRID_DESIGN,tableDesignFill,lessonTableArtboard,lessonTableShape} from './graph-table-presets.js?v=1';
 import {edgeWeightMetrics,vertexNoteMetrics} from './graph-text-metrics.js?v=1';
-import {appendTutorialGraphAction} from './tutorial-graph-studio.js?v=178';
+import {appendTutorialGraphAction} from './tutorial-graph-studio.js?v=179';
 import {usesLayerPaint} from './graph-layer-order.js?v=165';
 import {imageDescription} from './graph-raster-image.js?v=156';
 import {renderConnectors,isVertexEndpoint,connectorVisible,describeConnector} from './graph-connectors.js?v=164';
@@ -12,7 +13,7 @@ import {shapeElement} from './graph-shapes.js?v=165';
 import {edgeMode} from './graph-edge-routes.js?v=164';
 import {renderQuiz} from './tutorial-quiz.js?v=95';
 import {compactNativeLessonGrid} from './tutorial-native-grid.js?v=158';
-import {renderGridRows,renderGridHeaders,prepareGridTable} from './tutorial-grid.js?v=145';
+import {renderGridRows,renderGridHeaders,prepareGridTable,gridTextColor} from './tutorial-grid.js?v=145';
 import {positionGraphLabels,positionGraphArrows} from './tutorial-graph.js?v=179';
 import {safeLink,validateExtendedBlock} from './tutorial-blocks.js?v=168';
 import {tutorialImageUrl} from './tutorial-media.js?v=168';
@@ -22,7 +23,21 @@ export function appendInline(parent,content){
   const href=run.href&&safeLink(run.href);if(href){const a=node('a');a.href=href;if(!href.startsWith('#')){a.target='_blank';a.rel='noopener noreferrer';}a.append(e);e=a;}parent.append(e);
  }
 }
-function renderSemanticTable(block,parent,serif=false){
+// Older tutorial tables use the same fills as Studio designs, at lowest
+// precedence. Work on reader DOM only so authored drafts and rows are intact.
+function styleLessonTable(table,design){
+ table.dataset.lessonTableDesign=design;
+ const hasHead=!!table.tHead;
+ for(const row of table.rows){
+  const header=row.parentElement===table.tHead;
+  const r=header?-1:row.rowIndex-(table.tHead?.rows.length??0);
+  const fill=tableDesignFill(design,r,hasHead);
+  for(const cell of row.cells)if(!cell.style.backgroundColor&&!cell.classList.contains('highlight')){
+   cell.style.backgroundColor=fill;cell.style.color=gridTextColor(fill);
+  }
+ }
+}
+function renderSemanticTable(block,parent,serif=false,readerUi=false){
  const wrap=node('div',undefined,'tutorial-table-wrap'),table=node('table');
  if(serif) table.style.fontFamily='"Times New Roman", Georgia, serif';
  renderGridHeaders(table.createTHead(),block);
@@ -36,14 +51,15 @@ function renderSemanticTable(block,parent,serif=false){
    for(const cell of cells)row.insertCell().textContent=cell;
   }
  }
+ if(readerUi)styleLessonTable(table,LESSON_TABLE_DESIGN);
  wrap.append(table);parent.append(wrap);
 }
 
 export function renderExtendedBlock(b,parent,lang='mn',options={}){
  if(!b||typeof b!=='object'){parent.append(node('aside',lang==='en'?'This content needs a review.':'Энэ агуулгын хэсгийг шалгах шаардлагатай.','tutorial-note'));return true;}
  if(b.type==='table'){
-  renderSemanticTable(b,parent);
-  if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang);
+  renderSemanticTable(b,parent,false,options.readerUi);
+  if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang,{tableDesign:options.readerUi?(b.type==='table'||b.lessonGrid?.kind==='table'?LESSON_TABLE_DESIGN:LESSON_GRID_DESIGN):null});
   return true;
  }
  if(!['rich','heading','quote','callout','checklist','divider','image','diagram','problem','tutorial','quiz'].includes(b.type))return false;
@@ -69,8 +85,8 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
   if(b.artboard?.font==='serif')figure.style.fontFamily='"Times New Roman", Georgia, serif';
   const compact=compactNativeLessonGrid(b);
   if(compact?.type==='table'){
-   renderSemanticTable(compact,parent,b.artboard?.font==='serif');
-   if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang);
+   renderSemanticTable(compact,parent,b.artboard?.font==='serif',options.readerUi);
+   if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang,{tableDesign:options.readerUi?(b.type==='table'||b.lessonGrid?.kind==='table'?LESSON_TABLE_DESIGN:LESSON_GRID_DESIGN):null});
    return true;
   }
   if(compact){
@@ -83,7 +99,7 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
       compact.colLabels.forEach((label,i)=>{const th=node('th',label);th.scope='col';
         if(compact.colLabelFontSizes?.[i]!==undefined)th.style.fontSize=compact.colLabelFontSizes[i]+'px';row.append(th);});
     }
-    renderGridRows(compact.colLabels?table.createTBody():table,compact);wrap.append(table);figure.append(wrap);
+    renderGridRows(compact.colLabels?table.createTBody():table,compact);if(options.readerUi)styleLessonTable(table,LESSON_GRID_DESIGN);wrap.append(table);figure.append(wrap);
   }
   else if(b.segmentTree){figure.classList.add('segment-tree-figure');figure.append(renderSegmentTree(b,lang));}
   else if(b.artboard||usesLayerPaint(b)){
@@ -91,9 +107,9 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
     // An authored paint stack needs one drawing surface; legacy unlayered
     // blocks continue to use the fluid HTML + SVG renderer below.
     const doc=b.artboard?b:{...b,artboard:{width:600,height:320}};
-    figure.append(renderGraphArtboard(doc,{lang,label:b.caption}));
+    figure.append(renderGraphArtboard(options.readerUi?lessonTableArtboard(doc):doc,{lang,label:b.caption}));
   }
-  else if(['array','dp'].includes(b.kind)){const wrap=node('div',undefined,'diagram-grid-wrap'),table=node('table',undefined,'diagram-grid');prepareGridTable(table,b);renderGridRows(table,b);wrap.append(table);figure.append(wrap);}
+  else if(['array','dp'].includes(b.kind)){const wrap=node('div',undefined,'diagram-grid-wrap'),table=node('table',undefined,'diagram-grid');prepareGridTable(table,b);renderGridRows(table,b);if(options.readerUi)styleLessonTable(table,LESSON_GRID_DESIGN);wrap.append(table);figure.append(wrap);}
   else {const labels=[],arrows=[],canvas=node('div',undefined,'diagram-graph'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 600 320');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');const positions=new Map(),vertexElements=new Map(),nodesById=new Map(b.nodes.map(n=>[n.id,n])),fullDomain=!!b.shapes?.length||b.nodes.some(n=>[n.x,n.y].some(v=>v<5||v>95)),display=v=>fullDomain?10+v*.8:v;
     if(!b.shapesOnly){b.nodes.forEach((n,i)=>{const angle=2*Math.PI*i/b.nodes.length-Math.PI/2;positions.set(n.id,{x:display(n.x??50+38*Math.cos(angle)),y:display(n.y??50+35*Math.sin(angle))});});for(const[index,[a,z]]of b.edges.entries()){const p=positions.get(a),q=positions.get(z),line=document.createElementNS('http://www.w3.org/2000/svg','line');line.dataset.graphEdge='';line.setAttribute('x1',p.x*6);line.setAttribute('y1',p.y*3.2);line.setAttribute('x2',q.x*6);line.setAttribute('y2',q.y*3.2);const style=b.edgeStyles?.[index]||{};if(style.color)line.style.stroke=style.color;if(style.width!==undefined)line.style.strokeWidth=style.width+'px';const {start,end}=edgeMode(b,index),makeArrow=(side)=>{const open=style.arrowhead==='open',arrow=document.createElementNS(svg.namespaceURI,open?'polyline':'polygon');arrow.classList.add('graph-arrow');arrow.dataset.arrowEnd=side;arrow.style.fill=open?'none':style.color||'var(--muted)';if(open){arrow.style.stroke=style.color||'var(--muted)';arrow.style.strokeWidth=(style.width??1.5)+'px';arrow.style.strokeLinejoin='round';arrow.setAttribute('vector-effect','non-scaling-stroke');}svg.append(arrow);return arrow;};arrows.push({line,startArrow:start?makeArrow('start'):null,arrow:end?makeArrow('end'):null,from:a,to:z,arrowSize:style.arrowSize});svg.append(line);if(style.label){const text=node('span',style.label,'graph-edge-label');const {size,dy}=edgeWeightMetrics(style,nodesById.get(a),nodesById.get(z));text.style.fontSize=size+'px';enhanceGraphHtmlMath(text,style.label);text.style.color=style.color||'var(--ink)';canvas.append(text);labels.push({element:text,x:(p.x+q.x)/2,y:(p.y+q.y)/2,dx:style.labelDx||0,dy});}}canvas.append(svg);for(const n of b.nodes){const p=positions.get(n.id),item=node('span',n.label,'diagram-node'+(high.has(n.id)?' highlight':''));if(n.color)item.style.background=n.color;if(n.textColor)item.style.color=n.textColor;item.dataset.nodeId=n.id;styleResponsiveReaderNode(item,n);enhanceGraphHtmlMath(item,n.label);vertexElements.set(n.id,item);item.style.left=p.x+'%';item.style.top=p.y+'%';canvas.append(item);if(n.annotation){const annotation=node('span',n.annotation,'graph-annotation');const {size,dy}=vertexNoteMetrics(n);annotation.style.fontSize=size+'px';enhanceGraphHtmlMath(annotation,n.annotation);annotation.style.left=p.x+'%';annotation.style.top=p.y+'%';annotation.style.transform='translate(calc(-50% + '+(n.annotationDx||0)+'px),calc(-50% + '+dy+'px))';if(n.annotationColor)annotation.style.color=n.annotationColor;canvas.append(annotation);labels.push({element:annotation,x:p.x,y:p.y,dx:n.annotationDx||0,dy});}}}else canvas.append(svg);figure.append(canvas);const description=node('ul',undefined,'graph-accessible-summary');if(!b.shapesOnly)for(const[i,[a,z]]of b.edges.entries()){const from=b.nodes.find(n=>n.id===a),to=b.nodes.find(n=>n.id===z),label=b.edgeStyles?.[i]?.label;description.append(node('li',from.label+(' '+edgeMode(b,i).symbol+' ')+to.label+(label?' : '+label:'')));}for(const shape of b.shapes||[]){const value=isDataShape(shape.type)?dataDescription(shape):shape.type==='image'?imageDescription(shape,document.documentElement?.lang==='en'):shape.text;if(value)description.append(node('li',value));}
     const shown=(b.connectors??[]).filter(c=>connectorVisible(b,c));
@@ -113,7 +129,7 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
         previousW=w;previousH=h;
         // Preserve native stroke weights/circular corners in non-uniform viewports.
         shapeLayer.setAttribute('transform',`scale(${600/w} ${320/h})`);
-        shapeLayer.replaceChildren(...b.shapes.map(shape=>shapeElement(shape,frame,'var(--ink)')));
+        shapeLayer.replaceChildren(...b.shapes.map(shape=>shapeElement(options.readerUi?lessonTableShape(shape):shape,frame,'var(--ink)')));
         if(connectorLayer)shapeLayer.append(connectorLayer);
       }
       if(!connectorLayer)return;
@@ -132,7 +148,7 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
       previousPorts=ports;
     });}
   if(b.caption)figure.append(node('figcaption',b.caption));parent.append(figure);
-  if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang);
+  if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang,{tableDesign:options.readerUi?(b.type==='table'||b.lessonGrid?.kind==='table'?LESSON_TABLE_DESIGN:LESSON_GRID_DESIGN):null});
  }
  return true;
 }

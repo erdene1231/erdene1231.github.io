@@ -1,5 +1,6 @@
 // Native editable chart/table objects. Only bounded numbers, six-digit colors,
 // strings and cell ranges are accepted; an imported document cannot supply SVG.
+import {tableDesignHeader} from './graph-table-presets.js?v=1';
 import {gridTextColor} from './tutorial-grid.js?v=145';
 export const DATA_TYPES=['pie','bar','table'];
 export const isDataShape=type=>DATA_TYPES.includes(type);
@@ -161,11 +162,13 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
   g.append(rect(x,y,w,h,{class:'graph-shape-body',fill:'none',stroke:'none'}));
   if(s.type==='table'){
     const {head,cw,ch,cols,rows}=tableTrackLayout(s,frame),sz=Math.min(14*k,ch*.54,cw*.55);
-    const high=new Set(s.cellHighlights),outlines=[];
+    const high=new Set(s.cellHighlights),outlines=[],headerColor=head?tableDesignHeader(s):undefined;
     if(head)s.colLabels.forEach((label,c)=>{
       const width=s.columnWidths?cols[c+1]-cols[c]:cw;
+      if(headerColor)g.append(rect(cols[c],y,width,ch,{fill:headerColor,
+        stroke:gridTextColor(headerColor)==='#ffffff'?'#718399':ink,'stroke-width':thickness,'data-table-header-fill':c}));
       if(label)g.append(text(s.columnWidths?cols[c]+width/2:x+(c+.5)*cw,y+ch/2,label,s.colLabelFontSizes?.[c],Math.min(14*k,ch*.54,width*.55),'middle',width*.93,ch*.88,
-        {'data-col-label':c,'font-weight':600},true));
+        {'data-col-label':c,'font-weight':600,...(headerColor?{fill:gridTextColor(headerColor)}:{})},true));
     });
     for(let r=0;r<s.rows.length;r++)for(let c=0;c<s.rows[r].length;c++){
       const [rr,cc,rh,cwCount]=spanAt(s,r,c);
@@ -175,7 +178,7 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
       const cell=svg('g',{'data-cell':key});
       const color=s.cellColors?.[key];
       const highlighted=rangeHighlighted(high,r,c,rh,cwCount);
-      cell.append(rect(xx,yy,width,height,{stroke:ink,'stroke-width':thickness,fill:color||(highlighted?'var(--gs-art-highlight, var(--block-highlight, #dfecd8))':'none')}));
+      cell.append(rect(xx,yy,width,height,{stroke:color&&gridTextColor(color)==='#ffffff'?'#718399':ink,'stroke-width':thickness,fill:color||(highlighted?'var(--gs-art-highlight, var(--block-highlight, #dfecd8))':'none')}));
       if(highlighted){
         cell.setAttribute('data-highlight','');
         // A separate final border pass keeps neighboring ordinary grid lines from overpainting highlights.

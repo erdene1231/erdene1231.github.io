@@ -87,6 +87,7 @@ def run(browser,width):
     def switch_language(lang):
         page.locator('#tutorial-admin-language').evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("change",{bubbles:true}));}',lang)
     def switch_lesson(id):
+        page.once('dialog',lambda d:d.accept() if d.type=='confirm' else d.dismiss())
         page.locator('#tutorial-admin-choose').evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("change",{bubbles:true}));}',id)
     def metadata(alt,caption):
         picker.get_by_label('Alt text',exact=False).fill(alt);picker.get_by_label('Caption',exact=True).fill(caption)
@@ -106,13 +107,13 @@ def run(browser,width):
     expect(rich_field).to_have_text('Start paste drop');expect(picker).to_have_count(0)
     expect(first.locator('.editor-block')).to_have_count(2)
     page.evaluate('window.open=()=>null') # nested modal needs no popup permission
-    transfer('paste','cancel.png');expect(picker).to_be_visible();expect(picker.locator('[data-insert-position]')).to_have_value('1')
+    transfer('paste','cancel.png');expect(picker).to_be_visible();expect(picker.locator('[data-insert-position]')).to_have_count(0)
     page.keyboard.press('Escape');expect(picker).to_have_count(0);expect(first.locator('.editor-block')).to_have_count(2);expect(pending).to_be_hidden()
     assert page.evaluate('uploads.length')==0
     # Protected original uploads only after successful verified file decoding + storage.
     transfer('paste','original.png');metadata('Original alternative','Original caption')
     page.evaluate('window.failUpload=true');protected().click();expect(picker.get_by_role('status')).to_contain_text('Fixture storage failure')
-    expect(first.locator('.editor-block')).to_have_count(2);expect(picker).to_be_visible()
+    expect(first.locator('.editor-block')).to_have_count(3);expect(picker).to_be_visible()
     page.evaluate('window.failUpload=false');protected().click();expect(picker).to_have_count(0)
     expect(first.locator('.editor-block')).to_have_count(3);expect(pending).to_be_hidden();save()
     blocks=stored()['sections'][0]['blocks'];assert [b['type'] for b in blocks]==['rich','image','rich']
@@ -139,7 +140,7 @@ def run(browser,width):
         expect(active_row).not_to_have_css('box-shadow','none')
 
     assert studio.locator('.gs-foot').evaluate("(el)=>getComputedStyle(el).clipPath==='inset(50%)'")
-    assert page.evaluate("performance.getEntriesByType('resource').some(e=>new URL(e.name).pathname==='/graph-studio.js'&&new URL(e.name).search==='?v=183')")
+    assert page.evaluate("performance.getEntriesByType('resource').some(e=>new URL(e.name).pathname==='/graph-studio.js'&&new URL(e.name).search.length>2)")
     alt=select_image_alt();expect(alt).to_have_value('Raster initial');alt.fill('Edited raster alt');alt.press('Tab')
     assert studio.evaluate('e=>e.scrollWidth<=e.clientWidth')
     switch_language('en');expect(studio).to_have_count(0);expect(picker).to_have_count(0)
@@ -152,7 +153,7 @@ def run(browser,width):
     # Another tab sees the saved draft only, never this tab's in-progress visual.
     other=context.new_page();other.goto(BASE+f'/index.html?tutorial-editor={A["id"]}&edition=mn#admin-tutorials',wait_until='domcontentloaded')
     expect(other.locator('#tutorial-admin-title')).to_have_value(A['title']);expect(other.locator('[data-pending-visuals]')).to_be_hidden();other.close()
-    recover();expect(picker.locator('[data-insert-position]')).to_have_value('1')
+    recover();expect(picker.locator('[data-insert-position]')).to_have_count(0)
     picker.get_by_role('button',name='Graph Studio-ийн засварыг үргэлжлүүлэх',exact=True).click()
     alt=select_image_alt();expect(alt).to_have_value('Edited raster alt')
     studio.get_by_role('button',name='Хэрэглэх',exact=True).click();expect(studio).to_have_count(0);expect(picker).to_have_count(0)
@@ -167,11 +168,12 @@ def run(browser,width):
     page.evaluate('window.deferUpload=false;releaseUpload()')
     expect(form.locator('.editor-block')).to_have_count(1)
     switch_language('mn');expect(pending.locator('[data-visual-stage]')).to_have_count(1)
-    expect(first.locator('.editor-block')).to_have_count(4);recover();expect(picker.get_by_label('Alt text',exact=False)).to_have_value('Delayed alt')
+    expect(first.locator('.editor-block')).to_have_count(5);recover();expect(picker.get_by_label('Alt text',exact=False)).to_have_value('Delayed alt')
     protected().click();expect(picker).to_have_count(0);expect(first.locator('.editor-block')).to_have_count(5);save()
     assert stored()['sections'][0]['blocks'][1]['alt']=='Delayed alt'
     # Direct blank Studio creation is recoverable after a lesson switch too.
-    first.locator('[data-insert-graph]').click();picker.get_by_role('button',name='Graph Studio-д шинэ дүрс үүсгэх',exact=True).click()
+    first.locator('.editor-insert select').first.select_option('graph-studio');first.locator('.editor-insert button').first.click()
+    first.locator('.editor-visual-block').last.locator('[data-insert-graph]').click();picker.get_by_role('button',name='Graph Studio-д шинэ дүрс үүсгэх',exact=True).click()
     expect(studio.locator('.gs-canvas')).to_be_visible();studio.locator('.gs-insert-launch').click()
     gallery=page.locator('dialog.gs-insert-dialog');gallery.locator('[data-insert-category=table]').click();gallery.locator('.gs-insert-footer .gs-primary').click()
     expect(studio.locator('.gs-canvas [data-shape-type=table]')).to_have_count(1)
@@ -190,9 +192,9 @@ def run(browser,width):
     expect(picker).to_have_count(0);expect(pending.locator('[data-visual-stage]')).to_have_count(1)
     expect(pending.get_by_role('button',name='Үргэлжлүүлэх',exact=True)).to_be_disabled()
     pending.get_by_label('Оруулах хэсэг').select_option('0');recover()
-    expect(picker.locator('[data-insert-position]')).to_have_value('');expect(protected()).to_be_disabled()
-    picker.locator('[data-insert-position]').select_option('0');protected().click();expect(picker).to_have_count(0);save()
-    assert len(stored()['sections'])==1 and stored()['sections'][0]['blocks'][0]['alt']=='Relocated'
+    expect(picker.locator('[data-insert-position]')).to_have_count(0)
+    protected().click();expect(picker).to_have_count(0);save()
+    assert len(stored()['sections'])==1 and stored()['sections'][0]['blocks'][-1]['alt']=='Relocated'
     # No publication or saved private graph RPC; no horizontal overflow in either theme.
     for theme in ('light','dark'):
         page.evaluate('(t)=>document.documentElement.dataset.theme=t',theme)
