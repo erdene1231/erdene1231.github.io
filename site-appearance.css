@@ -207,3 +207,21 @@ html[data-theme=dark] #theme-toggle .site-theme-moon { display:none; }
 @media(max-width:600px) {
   #group-list-view > .group-toolbar > label { flex:1 1 0; }
 }
+
+/* The page refresh lives in the header; editor recovery and dialog-local
+   actions remain available without discarding drafts or closing dialogs. */
+html.has-site-refresh :is(#refresh-catalog,#refresh-community,#refresh-solvers,#group-reload,.group-practice-reload) {
+  display:none !important;
+}
+#site-refresh { flex:0 0 44px; }
+#site-refresh[aria-busy=true] svg { animation:site-refresh-spin .8s linear infinite; }
+@keyframes site-refresh-spin { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) {
+  #site-refresh[aria-busy=true] svg { animation:none; }
+}
+@media(max-width:410px) {
+  .has-site-refresh .top .brand { font-size:0; gap:0; }
+  .has-site-refresh .top .brand .logo { display:inline-block; font-size:23px; margin:0; padding-inline:7px; }
+  .has-site-refresh .top .brand > span:last-child { margin-left:0; }
+  .has-site-refresh .top .top-actions { gap:3px; }
+}

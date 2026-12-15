@@ -1,6 +1,6 @@
 import {createGroupSummaryCache} from './group-summary-cache.js?v=1';
 import {readGroupRoute,isGroupRouteUuid,groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=3';
-import {setupGroupPractice} from './group-practice.js?v=15';
+import {setupGroupPractice} from './group-practice.js?v=16';
 import {groupProfileLink} from './group-profile-link.js?v=1';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {translateUI,siteText,onSiteLanguage} from './site-i18n.js?v=165';
@@ -662,6 +662,11 @@ export function setupGroups(ctx) {
             $('group-list-view').hidden = true; $('group-detail-view').hidden = true; $('group-join-view').hidden=true; joinState='';
             $('group-message').textContent = online() ? 'Группүүд ачаалж байна…' : 'Групп болон өдрийн тэмдэглэлээ харахын тулд нэвтэрнэ үү.';
             if (online()) {void loadList(); route();}
+        },
+        refresh() {
+            if(!online())return;
+            if(showingPractice)return practice.refresh();
+            return currentId&&detail?loadDay():readGroupRoute(location.hash)?route():loadList();
         },
         connected() {api.accountChanged(); if (online()) {void loadList(); route();}}
     };
