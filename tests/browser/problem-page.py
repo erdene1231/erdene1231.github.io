@@ -20,7 +20,7 @@ try:
    elif '/config.js'in r.request.url:r.fulfill(status=200,content_type='text/javascript',body='window.THINK_CP_CONFIG={supabaseUrl:"https://fixture.invalid",supabaseKey:"public-test-fixture"};')
    elif '/problems.json'in r.request.url:r.fulfill(status=200,content_type='application/json',body=json.dumps({'problems':pool}))
    else:r.continue_()
-  page.route('**/*',route);page.goto(base+'/index.html#library',wait_until='networkidle');page.wait_for_function("document.querySelector('#problems .open')&&!document.querySelector('#problems .open').disabled")
+  page.add_init_script("localStorage.setItem('erdene:problem-density','comfortable')");page.route('**/*',route);page.goto(base+'/index.html#library',wait_until='networkidle');page.wait_for_function("document.querySelector('#problems .open')&&!document.querySelector('#problems .open').disabled")
   page.locator('#search').fill('Route');page.locator('#priority-filter .facet-trigger').click();page.locator('#priority-filter input[value=high]').check();page.keyboard.press('Escape');page.locator('#sort').select_option('number-asc');page.locator('#problem-next').click();assert page.locator('#problems .problem').count()==24
   target=page.locator('#problems .open').first;pid=target.get_attribute('data-problem-id');target.click();page.wait_for_url('**#problem/'+pid)
   assert page.locator('dialog#detail').count()==0;assert page.locator('main > #detail').is_visible();assert page.locator('#library').is_hidden();assert page.locator('.site-nav [data-route=library]').get_attribute('aria-current')=='page'
