@@ -2,14 +2,14 @@ import {edgeWeightMetrics,vertexNoteMetrics} from './graph-text-metrics.js?v=1';
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
 import {graphLayerPlan,usesLayerPaint,paintGraphLayers} from './graph-layer-order.js?v=165';
 import {imageDescription} from './graph-raster-image.js?v=156';
-import {isDataShape,dataDescription} from './graph-data-shapes.js?v=156';
+import {isDataShape,dataDescription} from './graph-data-shapes.js?v=157';
 // Opt-in, resolution-independent drawing surface for ordinary graph documents.
 // Coordinates stay normalized in storage; all geometry, strokes and lettering
 // share one design-pixel space in the Studio and in the reader.
 import {renderConnectors,connectorVisible,describeConnector} from './graph-connectors.js?v=164';
 import {withEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=164';
 import {edgeMode, edgeRoutes} from './graph-edge-routes.js?v=164';
-import {shapeElement} from './graph-shapes.js?v=164';
+import {shapeElement} from './graph-shapes.js?v=165';
 import {graphPoint} from './graph-studio-layout.js?v=165';
 
 import {artboardDimensions,canvasGeometrySpan,validCanvasHeight,MIN_CONTENT_SCALE} from './graph-height.js?v=164';

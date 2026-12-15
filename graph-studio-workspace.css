@@ -1,0 +1,90 @@
+/* Standalone Studio shell. Tutorial embeds keep the shared editor defaults. */
+.gs-page {overflow:hidden}
+.gs-shell {display:flex;flex-direction:column;width:100%;height:100dvh;max-width:none;padding:0;margin:0;min-width:0}
+.gs-product-header {flex:none;position:relative;z-index:6;margin:0;border:0;border-bottom:1px solid var(--gs-line);border-radius:0;padding:9px clamp(10px,2vw,28px);min-height:60px;box-shadow:none;background:var(--gs-chrome);justify-content:space-between}
+.gs-product-brand h1 {font-size:clamp(1rem,2vw,1.28rem);line-height:1.15}
+.gs-product-home {border-radius:11px}
+.gs-file-actions {min-width:min(245px,calc(100vw - 20px));z-index:8}
+.gs-file-actions hr {width:100%;margin:3px 0;border:0;border-top:1px solid var(--gs-line)}
+.gs-document-bar {min-height:38px;flex:none;flex-wrap:nowrap;background:var(--gs-chrome);border-bottom:1px solid var(--gs-line);padding-inline:8px;gap:4px}
+#gs-tabs {display:flex;min-width:0;align-self:stretch;overflow:auto;scrollbar-width:thin}
+.gs-document-tab {display:flex;flex:none;align-items:stretch;border-inline-end:1px solid var(--gs-line)}
+.gs-document-tab button {border:0!important;border-radius:0!important;background:transparent!important}
+.gs-document-tab button[aria-selected=true] {box-shadow:inset 0 -2px var(--gs-accent)!important;background:var(--gs-panel)!important}
+.gs-document-tab button[role=tab] {max-width:18rem;overflow:hidden;text-overflow:ellipsis}
+.gs-document-tab button:not([role=tab]) {padding-inline:9px}
+.gs-shell #gs-app,.gs-document {flex:1 1 0;min-height:0;min-width:0}
+.gs-shell #gs-app {display:flex}
+.gs-document:not([hidden]) {display:flex}
+.gs-document[hidden],.gs-library[hidden],.gs-page[data-library-open] #gs-app {display:none}
+.gs-document .gs-workspace:not([data-fullscreen]) {flex:1 1 0;min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;border:0;border-radius:0;box-shadow:none}
+.gs-document .gs-main {min-height:0}
+.gs-document .gs-board {height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.gs-document .gs-drawing {height:auto;min-height:0}
+.gs-document .gs-inspector {min-height:0;max-height:none;height:auto}
+.gs-document .gs-fullscreen {display:none}
+.gs-workspace .gs-foot {min-width:0}
+.gs-shell .gs-storage {flex:none;margin:0;padding:3px 12px;font-size:.76rem}
+.gs-shell .gs-draft-recovery {flex:none;max-height:26dvh;overflow:auto;margin:0}
+.gs-shell .gs-library {flex:auto;overflow:auto;min-height:0;margin:0;padding:clamp(12px,2.5vw,32px);border:0;border-radius:0}
+.gs-library-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:9px}
+.gs-library-grid .gs-library-card {min-width:0;white-space:normal;background:var(--gs-panel);color:var(--gs-ink);border:1px solid var(--gs-line);padding:7px;border-radius:8px;text-align:start;cursor:pointer;font:inherit;display:grid;gap:5px}
+.gs-library-card:hover,.gs-library-card[aria-pressed=true] {border-color:var(--gs-accent)}
+.gs-library-card strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gs-card-art {height:96px;min-width:0;border-radius:5px;display:grid;place-items:center;background:var(--gs-canvas-bg);overflow:hidden}
+.gs-card-art svg,.gs-new-preview svg {width:100%;height:100%;max-height:100%}
+.gs-card-art *, .gs-new-preview * {pointer-events:none}
+#gs-template-dialog {width:min(820px,calc(100vw - 24px));max-height:90dvh;overflow:auto}
+.gs-new-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#gs-template-options {min-width:0;margin:0;padding:8px;border:1px solid var(--gs-line);border-radius:7px}
+#gs-template-options .gs-library-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,135px),1fr))}
+.gs-new-preview {height:clamp(110px,20dvh,240px);background:var(--gs-canvas-bg);border-radius:8px;overflow:hidden}
+@media(min-width:1101px) {
+ .gs-document .gs-workspace:not([data-fullscreen]) {grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ .gs-document .gs-workspace .gs-board {grid-template-rows:auto minmax(0,1fr)}
+}
+@media(max-width:700px) {
+ .gs-product-header {min-height:49px;padding:4px 8px;gap:4px;flex-wrap:nowrap}
+ .gs-product-actions {flex-wrap:nowrap;gap:4px}
+ .gs-product-brand {gap:5px;min-width:0}
+ .gs-product-home {min-width:28px;width:32px;min-height:32px;height:32px}
+ .gs-product-brand h1 {font-size:.85rem}
+ .gs-product-header :is(button,summary,select) {min-height:40px;padding-inline:6px;font-size:.76rem}
+ .gs-document-bar button {min-height:40px}
+ .gs-document .gs-workspace:not([data-fullscreen]) {grid-template-rows:minmax(0,1fr) auto}
+ .gs-document .gs-main {position:relative;grid-row:1;grid-column:1;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .gs-document .gs-workspace .gs-board {grid-area:1/1;grid-template-rows:minmax(0,1fr) auto}
+ .gs-document .gs-workspace .gs-drawing {grid-row:1}
+ .gs-document .gs-viewbar {grid-row:2;padding:3px 7px;gap:2px;z-index:2}
+ .gs-document .gs-toolbar {grid-area:2/1;margin:0;padding:3px 5px;gap:2px;justify-content:center;z-index:4}
+ .gs-document .gs-group-label,.gs-document .gs-foot {display:none}
+ .gs-document .gs-toolbar :is(button,summary),.gs-document .gs-viewbar button {min-height:44px;min-width:42px;padding:4px}
+ .gs-document .gs-toolbar .gs-popover-body {inset-block-start:auto;inset-block-end:100%;max-height:55dvh;overflow:auto}
+ .gs-document .gs-workspace .gs-inspector:not([hidden]) {position:absolute;inset:auto 0 45px;height:min(41dvh,360px);min-height:0;z-index:3;display:grid;border:1px solid var(--gs-line);border-radius:14px 14px 0 0;box-shadow:0 -6px 25px var(--gs-shadow)}
+ .gs-page .gs-storage {display:none}
+}
+@media(max-width:370px) { .gs-product-brand h1 {display:none} }
+@media(max-width:700px) {
+ .gs-document .gs-viewbar {flex-wrap:nowrap}
+ .gs-document .gs-contextual-options {overflow-x:auto;flex:1 1 0;min-width:0;align-items:center;flex-wrap:nowrap;max-height:48px}
+ .gs-document .gs-contextual-name {display:none}
+ .gs-document .gs-contextual-group:not([hidden]) {flex-wrap:nowrap}
+ .gs-document .gs-contextual-options .gs-contextual-field {white-space:nowrap}
+ .gs-document .gs-viewbar > .gs-view-group {flex:none;flex-wrap:nowrap}
+ .gs-document .gs-viewbar > .gs-view-group:first-of-type {display:none}
+ .gs-document .gs-viewbar > .gs-view-group:last-of-type > button:not(.gs-inspector-toggle) {display:none}
+ .gs-document .gs-inspector-toggle .gs-tool-label,.gs-document .gs-toolbar .gs-tool-label {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+ .gs-document .gs-toolbar {display:flex;flex-wrap:wrap;justify-content:center}
+ .gs-document .gs-toolbar .gs-toolgroup {display:flex;flex:none}
+ .gs-document .gs-toolbar .gs-tools {flex-wrap:nowrap}
+ .gs-document .gs-toolbar .gs-tool-action {width:42px;height:44px;padding:4px}
+ .gs-document .gs-toolbar .gs-tool-icon {width:18px;height:18px}
+ .gs-document .gs-toolbar .gs-popover-trigger {padding:4px}
+ .gs-document .gs-toolbar .gs-popover {position:static}
+ .gs-document .gs-toolbar .gs-popover-body {inset-inline:8px;width:auto}
+ .gs-document .gs-inspector {bottom:52px}
+}
+html[data-theme=dark] .gs-product-header {background:#192735;color:#f0f5f8;border-color:#304151}
+html[data-theme=light] .gs-product-header {background:#f1f6fc;color:#142d48;border-color:#b8cfe8}
+html[data-theme=light] .gs-product-home {background:#245790;color:white}
+.gs-product-header .gs-product-home {display:grid;place-items:center}

@@ -644,3 +644,12 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
 .gs-typography-row .gs-typography-kind {overflow-wrap:anywhere}
 .gs-typography-actions {display:inline-flex;vertical-align:middle}
 .gs-typography-actions + small {margin-inline-start:6px}
+
+/* Internal table separators edit track proportions, never the whole object. */
+.gs-table-boundary {stroke:transparent;stroke-width:9;pointer-events:stroke}
+.gs-table-boundary:hover {stroke:var(--gs-accent);stroke-opacity:.22}
+.gs-table-boundary[data-table-axis="column"],.gs-canvas[data-table-resizing="column"] {cursor:col-resize}
+.gs-table-boundary[data-table-axis="row"],.gs-canvas[data-table-resizing="row"] {cursor:row-resize}
+@media(pointer:coarse) {
+  .gs-table-boundary {stroke-width:14}
+}

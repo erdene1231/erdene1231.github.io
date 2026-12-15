@@ -61,7 +61,7 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  function windowState(dedicated,dirty,disabled){
   if(dedicated!==document.body.classList.contains('ts-window')){
    document.body.classList.toggle('ts-window',dedicated);
-   if(dedicated)form.prepend(savebar);else form.append(savebar);
+   // Keep the same sticky form action bar in either workspace mode.
   }
   const state=dedicated?'return':dirty?'save':'open';
   if(windowButton.dataset.action!==state){

@@ -35,10 +35,12 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      const challenge=pending.get(provider);
      f.challenge.hidden=!challenge;
      f.open.textContent=t('Шалгах бодлого нээх','Open verification problem');
-     f.check.textContent=t('Шалгах','Check');f.check.disabled=busy||!ready||savingPreference;
-     f.instructions.textContent=challenge?(provider==='atcoder'
-       ?t(challenge.handle+' account-аасаа 15 минутын дотор Compilation Error илгээнэ үү. AtCoder Problems-д мэдээлэл орохыг хүлээгээд нэг цагийн дотор «Шалгах» дарна уу. Зөвхөн сүүлийн 10 илгээлтийг шалгана.', 'Submit a Compilation Error as '+challenge.handle+' within 15 minutes. Allow AtCoder Problems to index it, then click Check within one hour. Only the last 10 submissions are checked.')
-       :t(challenge.handle+' account-аасаа энэ бодлогод Compilation Error илгээгээд 15 минутын дотор «Шалгах» товчийг дарна уу. Зөвхөн сүүлийн 10 илгээлтийг шалгана.','Submit a Compilation Error on this problem as '+challenge.handle+', then click Check within 15 minutes. Only the last 10 submissions are checked.')):'';
+     f.check.textContent=t('Шалгах','Check');f.check.disabled=busy||!ready||savingPreference||!catalogReady();
+     const deadline=challenge?new Date(challenge.expires).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
+     f.instructions.textContent=challenge?t(
+       challenge.handle+' бүртгэлээс энэ бодлогод Compilation Error илгээгээд '+deadline+'-аас өмнө «Шалгах» дарна уу. Сүүлийн 50 илгээлтийг шалгана.',
+       'Submit a Compilation Error on this problem as '+challenge.handle+' and click Check before '+deadline+'. Only the last 50 submissions are checked.'
+     ):'';
      if(challenge)f.open.href=challenge.url;
      else f.open.removeAttribute('href');
      f.input.placeholder=t('Хэрэглэгчийн нэр','Username');
@@ -93,13 +95,22 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      if(turn!==generation)return;
      if(error||!Array.isArray(data))throw new Error('load');
      for(const row of data)if(Object.hasOwn(judges,row.provider)&&validJudgeHandle(row.handle)&&row.solves&&typeof row.solves==='object'&&!Array.isArray(row.solves))rows[row.provider]=row;
-     ready=true;setInputs();publish();void refreshLeaderboardPreferences(next,turn);
+     setInputs();publish();
+     await Promise.all(Object.keys(forms).map(async provider=>{
+       try{
+         const {data,error}=await client().functions.invoke('verify-judge-account',{body:{provider,action:'status'}});
+         if(turn!==generation||user()?.id!==next)return;
+         if(!error&&data?.status==='challenge')acceptChallenge(provider,data);
+       }catch { /* Start is still available and reuses any server-side challenge. */ }
+     }));
+     if(turn!==generation||user()?.id!==next)return;
+     ready=true;render();void refreshLeaderboardPreferences(next,turn);
    } catch {if(turn===generation){loadFailed=true;render();}}
  }
  function reason(e){
    switch(e?.message){
      case 'atcoder_pending':return t('AtCoder Problems-д тохирох Compilation Error хараахан харагдахгүй байна. AtCoder дээр CE болсон бол дахин илгээхгүйгээр түр хүлээгээд «Шалгах» дарна уу.','AtCoder Problems does not show the matching Compilation Error yet. If AtCoder already shows CE, wait and click Check again without resubmitting.');
-     case 'missing':return t('Сүүлийн 10 илгээлтээс тохирох Compilation Error олдсонгүй. Илгээлт шүүгдсэн эсэхийг шалгаад дахин оролдоно уу.','No matching Compilation Error in the last 10 submissions. Check that judging completed and try again.');
+     case 'missing':return t('Сүүлийн 50 илгээлтээс тохирох Compilation Error олдсонгүй. Илгээлт шүүгдсэн эсэхийг шалгаад дахин оролдоно уу.','No matching Compilation Error in the last 50 submissions. Check that judging completed and try again.');
      case 'expired':return t('Шалгах хугацаа дууслаа. Холболтоо дахин эхлүүлнэ үү.','Verification expired. Start the connection again.');
      case 'wait':return t('Түр азнаад дахин оролдоно уу.','Wait a few seconds and try again.');
      case 'conflict':return t('Энэ username-ийг холбох боломжгүй байна.','This username cannot be linked.');
@@ -110,6 +121,13 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      case 'save':return t('Хадгалж чадсангүй. Өмнөх мэдээлэл хэвээр.','Could not save. Previous data was kept.');
      default:return t('Шүүгчтэй одоогоор холбогдож чадсангүй.','The judge is temporarily unavailable.');
    }
+ }
+ function acceptChallenge(provider,data){
+   const u=new URL(data.url);
+   if(u.protocol!=='https:'||u.hostname!==(provider==='codeforces'?'codeforces.com':'atcoder.jp')
+      ||!validJudgeHandle(data.handle)||typeof data.challenge!=='string'||!Number.isFinite(data.expires))throw new Error('unavailable');
+   pending.set(provider,{url:u.href,challenge:data.challenge,handle:data.handle,expires:data.expires});
+   forms[provider].input.value=data.handle;
  }
  async function operate(provider,remove=false,check=false){
    if(!ready||!owner||savingPreference||active.has(provider)||(!remove&&!catalogReady()))return;
@@ -132,9 +150,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      if(!current())return;
      if(verificationError||!verification)throw new Error('unavailable');
      if(verification.status==='challenge'&&!check){
-       const u=new URL(verification.url);
-       if(u.protocol!=='https:'||u.hostname!==(provider==='codeforces'?'codeforces.com':'atcoder.jp'))throw new Error('unavailable');
-       pending.set(provider,{url:u.href,challenge:verification.challenge,handle:verification.handle});
+       acceptChallenge(provider,verification);
        render();return;
      }
      if(verification.status==='expired')pending.delete(provider);
