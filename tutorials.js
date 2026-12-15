@@ -1,4 +1,5 @@
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
+import {loadOpenedTutorial,forgetOpenedTutorial} from './tutorial-opened-cache.js?v=1';
 import {onSiteLanguage,defaultReadingLanguage,rememberReadingLanguage} from './site-i18n.js?v=165';
 import {graphIndependentReadingSize} from './graph-format.js?v=167';
 import {siteMathJaxLoader as loader} from './mathjax-loader.js?v=149';
@@ -11,7 +12,7 @@ import {loadLearningContent,bodyHash} from './learning-model.js?v=146';
 import {algorithmDemo} from './algorithm-demos.js?v=52';
 import {segmentTreeDemo} from './segment-tree-demo.js?v=52';
 import {levels,levelNames,validateTutorial,view,tutorialTitle} from './tutorial-model.js?v=167';
-import {setupTutorialEditor} from './tutorial-editor.js?v=179';
+import {setupTutorialEditor} from './tutorial-editor.js?v=180';
 import {mountPrerequisiteMap} from './tutorial-prerequisite-map.js?v=167';
 const $=id=>document.getElementById(id);
 const handbookChapter=id=>Object.hasOwn(handbookChapterNumbers,id)?handbookChapterNumbers[id]:null;
@@ -90,6 +91,7 @@ export function setupTutorials(ctx){
  const lessonSeed=requiresOnline?Promise.resolve([]):fetch('./tutorials.json?v=24').then(r=>{if(!r.ok)throw new Error('Tutorials ачаалсангүй.');return r.json();}).then(d=>d.tutorials);
  const contentReady=requiresOnline?Promise.resolve([fallbackContent,[]]):Promise.all([loadLearningContent().catch(()=>fallbackContent),lessonSeed]);let acceptTurn=0;
 
+ let openedRead=null,publishedCatalogIds=null,readerClient=null;
  let topics=[],publicPrerequisiteTopics=[],current=null,renderTurn=0,resultTurn=0,loadTurn=0,lang=defaultReadingLanguage('erdene:tutorial-language'),readingMode='full',activePart=0,requestedPart,onlineReady=false,hasLive=false,editor,mediaAccountId=ctx.user()?.id||null;
  $('tutorial-language').value=lang;
  const hideSupplements=$('tutorial-hide-supplements');
@@ -148,7 +150,7 @@ export function setupTutorials(ctx){
   const index=topics.findIndex(x=>x.id===t.id);
   for(const [offset,label] of [[-1,isEn?'← Previous lesson: ':'← Өмнөх хичээл: '],[1,isEn?'Next lesson: ':'Дараагийн хичээл: ']]){const next=offset===1&&ctx.learning()?.relationsFor(t.id)?.next?topics.find(x=>x.id===ctx.learning().relationsFor(t.id).next):topics[index+offset];if(next){const a=node('a',label+tutorialTitle(next,selectedLang));a.href='#tutorial/'+next.id;nav.append(a);}}
  }
- async function accept(list,authoritative=false){const turn=++acceptTurn,[content,seed]=await contentReady;
+ async function accept(list,authoritative=false,verifiedCatalog=false){const turn=++acceptTurn,[content,seed]=await contentReady;
   const rows=list.map(x=>x.body?x:{body:x,revision:0}),ids=new Set(rows.map(x=>x.body.id));for(const body of seed)if(!authoritative&&!ids.has(body.id))rows.push({body,revision:0});
   const valid=await Promise.all(rows.map(async row=>{let body=row.body;const editions=content.editions.editions,edition=Object.hasOwn(editions,body.id)?editions[body.id]:null;if(edition&&body.contentEdition!==edition.body.contentEdition){try{if(edition.baseHashes.includes(await bodyHash(body)))body=edition.body;}catch{}}
    try{const t=validateTutorial(body);return {...t,revision:row.revision||0,searchText:JSON.stringify(t).toLowerCase()};}catch{return null;}
@@ -156,6 +158,12 @@ export function setupTutorials(ctx){
   topics=orderTutorials(input,content.curriculum.order);
   const publishedIds=authoritative?new Set(rows.filter(row=>row.published!==false).map(row=>row.body.id)):null;
   publicPrerequisiteTopics=publishedIds?topics.filter(t=>publishedIds.has(t.id)&&t.published!==false):[];
+  if(verifiedCatalog){
+   publishedCatalogIds=publishedIds;
+   if(openedRead&&!publishedIds.has(openedRead.id)){
+    void forgetOpenedTutorial(openedRead.id);openedRead.lesson=null;openedRead.cached=false;openedRead.unavailable=true;
+   }
+  }
   ctx.learning()?.setTopics(topics);
   const old=$('tutorial-category').value,all=node('option',tr('Бүх бүлэг','All categories'));all.value='';$('tutorial-category').replaceChildren(all);for(const c of new Set(topics.map(t=>t.category).filter(Boolean))){const option=node('option',categoryName(c));option.value=c;$('tutorial-category').append(option);}$('tutorial-category').value=[...$('tutorial-category').options].some(o=>o.value===old)?old:'';editor?.refresh();route();
  }
@@ -175,28 +183,64 @@ export function setupTutorials(ctx){
   // older empty-state DOM after the current filter/count has already changed.
   void typeset([grid],undefined,()=>turn===resultTurn&&listActive()&&grid.isConnected).catch(()=>{});
  }
+ function relatedLinks(t,selectedLang){$('tutorial-related').replaceChildren(node('h3',selectedLang==='en'?'Related topics':'Холбоотой сэдвүүд'));$('tutorial-related').hidden=!(t.related||[]).length;for(const id of t.related||[]){const o=topics.find(x=>x.id===id);if(o){const a=node('a',tutorialTitle(o,selectedLang));a.href='#tutorial/'+id;$('tutorial-related').append(a);}}}
  const readerMathRoots=()=>['tutorial-title','tutorial-summary','tutorial-prerequisites','tutorial-prerequisite-links','tutorial-lesson-navigation','tutorial-content','tutorial-learning-extras','tutorial-toc','tutorial-related'].map($);
- function renderTopic(t,part){
-  current=t;requestedPart=part;const turn=++renderTurn,selectedLang=lang,missingEnglish=lang==='en'&&!t.translations?.en,v=missingEnglish?{title:tutorialTitle(t,lang),sections:[]}:view(t,selectedLang);labels();$('tutorial-browser').hidden=true;$('tutorial-reader').hidden=false;$('tutorial-level').closest('label').hidden=true;
+ function renderTopic(t,part,{preservePosition=false}={}){
+  current=t;requestedPart=part;readerClient=ctx.client();const turn=++renderTurn,selectedLang=lang,missingEnglish=lang==='en'&&!t.translations?.en,v=missingEnglish?{title:tutorialTitle(t,lang),sections:[]}:view(t,selectedLang);labels();$('tutorial-browser').hidden=true;$('tutorial-reader').hidden=false;$('tutorial-level').closest('label').hidden=true;
   document.title=v.title+' — Erdene Club';$('tutorial-message').textContent='';$('tutorial-content').setAttribute('aria-busy','true');$('tutorial-math-message').textContent=tr('Томьёог дүрсэлж байна…','Rendering mathematics…');$('tutorial-math-retry').hidden=true;
   const elements=readerMathRoots();
   // Build readable lesson content independently of the MathJax work queue.
   void Promise.resolve().then(()=>{if(turn!==renderTurn)return false;clearMath(elements);$('tutorial-title').textContent=v.title;$('tutorial-summary').textContent=v.summary||'';$('tutorial-summary').hidden=!v.summary?.trim();$('tutorial-prerequisites').textContent=v.prerequisites?(selectedLang==='en'?'Prerequisites: ':'Урьдчилан мэдэх: ')+v.prerequisites:'';$('tutorial-prerequisites').hidden=!v.prerequisites?.trim();$('tutorial-meta').textContent=(t.category?categoryName(t.category)+' · ':'')+levelNames[selectedLang][levels.indexOf(t.levelKey)]+' · '+priorityName(t,selectedLang)+(v.sections.length?' · ≈ '+readingMinutes(v.sections)+(selectedLang==='en'?' min reading':' минут унших'):'');learningLinks(t,selectedLang);if(missingEnglish){const available=node('p','An English version has not been published yet. ', 'tutorial-note'),read=node('button','Read in Mongolian');
    read.type='button';read.onclick=()=>{$('tutorial-language').value='mn';$('tutorial-language').onchange();};
    available.append(read);$('tutorial-content').replaceChildren(available);
-  }else drawArticle(t,$('tutorial-content'),selectedLang,{client:ctx.client(),viewerId:ctx.user()?.id||'public',learning:ctx.learning()});$('tutorial-learning-extras').replaceChildren();ctx.learning()?.renderTutorial(t,selectedLang,$('tutorial-learning-extras'));$('tutorial-content').lang=selectedLang;$('tutorial-toc').replaceChildren(node('strong',selectedLang==='en'?'In this tutorial':'Энэ хичээлд'));v.sections.forEach((s,i)=>{const a=node('a',s.title||((selectedLang==='en'?'Section ':'Хэсэг ')+(i+1)));a.href='#tutorial/'+t.id+'/part/'+i;$('tutorial-toc').append(a);});$('tutorial-related').replaceChildren(node('h3',selectedLang==='en'?'Related topics':'Холбоотой сэдвүүд'));$('tutorial-related').hidden=!(t.related||[]).length;for(const id of t.related||[]){const o=topics.find(x=>x.id===id);if(o){const a=node('a',tutorialTitle(o,selectedLang));a.href='#tutorial/'+id;$('tutorial-related').append(a);}}reading(requestedPart);return typeset(elements,undefined,()=>turn===renderTurn);})
-  .then(()=>{if(turn!==renderTurn)return false;$('tutorial-math-message').textContent='';reading(requestedPart);const target=Number.isInteger(requestedPart)?$('tutorial-'+t.id+'-'+activePart):$('tutorial-title');target?.scrollIntoView({block:'start',behavior:'instant'});$('tutorial-title').focus({preventScroll:true});})
+  }else drawArticle(t,$('tutorial-content'),selectedLang,{client:ctx.client(),viewerId:ctx.user()?.id||'public',learning:ctx.learning()});$('tutorial-learning-extras').replaceChildren();ctx.learning()?.renderTutorial(t,selectedLang,$('tutorial-learning-extras'));$('tutorial-content').lang=selectedLang;$('tutorial-toc').replaceChildren(node('strong',selectedLang==='en'?'In this tutorial':'Энэ хичээлд'));v.sections.forEach((s,i)=>{const a=node('a',s.title||((selectedLang==='en'?'Section ':'Хэсэг ')+(i+1)));a.href='#tutorial/'+t.id+'/part/'+i;$('tutorial-toc').append(a);});relatedLinks(t,selectedLang);reading(requestedPart);return typeset(elements,undefined,()=>turn===renderTurn);})
+  .then(()=>{if(turn!==renderTurn)return false;$('tutorial-math-message').textContent='';reading(requestedPart);if(preservePosition)return;const target=Number.isInteger(requestedPart)?$('tutorial-'+t.id+'-'+activePart):$('tutorial-title');target?.scrollIntoView({block:'start',behavior:'instant'});$('tutorial-title').focus({preventScroll:true});})
   .catch(e=>{if(turn===renderTurn){$('tutorial-math-message').textContent=e.message+tr(' Томьёог түр LaTeX хэлбэрээр харуулж байна.',' Showing raw LaTeX temporarily.');$('tutorial-math-retry').hidden=false;}}).finally(()=>{if(turn===renderTurn)$('tutorial-content').setAttribute('aria-busy','false');});
  }
+ const tutorialRoute=/^#tutorial\/([a-z0-9-]+)(?:\/part\/(\d+))?$/;
+ function readOpenTutorial(id){
+  const session={id,lesson:null,cached:false,unavailable:false};
+  openedRead=session;
+  const valid=()=>openedRead===session&&location.hash.match(tutorialRoute)?.[1]===id;
+  void loadOpenedTutorial({
+   id,valid,
+   validate:row=>({...validateTutorial(row.body),revision:row.revision}),
+   show(lesson,cached){
+    if(cached&&publishedCatalogIds&&!publishedCatalogIds.has(id)){void forgetOpenedTutorial(id);return;}
+    session.lesson=lesson;session.cached=cached;session.unavailable=false;route();
+   },
+   unavailable(){
+    session.lesson=null;session.cached=false;session.unavailable=true;route();
+   },
+  });
+ }
  function route(){
-  labels();if(!topics.length){++renderTurn;current=null;$('tutorial-reader').hidden=true;$('tutorial-browser').hidden=false;results();return;}const m=location.hash.match(/^#tutorial\/([a-z0-9-]+)(?:\/part\/(\d+))?$/);
-  if(m){const t=topics.find(x=>x.id===m[1]);if(t){const part=m[2]===undefined?undefined:Number(m[2]);if(current?.id===t.id&&part!==undefined){requestedPart=part;reading(part,true);}else renderTopic(t,part);return;}$('tutorial-message').textContent=tr('Хичээл олдсонгүй. Жагсаалтаас сонгоно уу.','Tutorial not found. Choose from the list.');}
-  ++renderTurn;current=null;if(location.hash==='#tutorials'||m){$('tutorial-browser').hidden=false;$('tutorial-reader').hidden=true;$('tutorial-level').closest('label').hidden=false;results();}
+  labels();
+  const m=location.hash.match(tutorialRoute);
+  if(!m)openedRead=null;
+  if(m){
+   const id=m[1],part=m[2]===undefined?undefined:Number(m[2]);
+   if(requiresOnline&&openedRead?.id!==id)readOpenTutorial(id);
+   const listed=topics.find(x=>x.id===id),opened=openedRead?.lesson;
+   const t=openedRead?.unavailable?null:listed&&(!opened||listed.revision>=opened.revision)?listed:opened;
+   if(t){
+    if(current?.id===t.id&&current.revision===t.revision&&readerClient===ctx.client()){
+     current=t;learningLinks(t,lang);relatedLinks(t,lang);
+     if(part!==requestedPart){requestedPart=part;reading(part,part!==undefined);}
+    }else renderTopic(t,part,{preservePosition:current?.id===t.id&&requestedPart===part});
+    return;
+   }
+   if(openedRead?.unavailable||publishedCatalogIds||(!requiresOnline&&topics.length)){
+    $('tutorial-message').textContent=tr('Хичээл олдсонгүй. Жагсаалтаас сонгоно уу.','Tutorial not found. Choose from the list.');
+   }
+  }
+  ++renderTurn;current=null;
+  if(!topics.length||location.hash==='#tutorials'||m){$('tutorial-browser').hidden=false;$('tutorial-reader').hidden=true;$('tutorial-level').closest('label').hidden=false;results();}
  }
  async function connected(){
   if(!ctx.client())return;const turn=++loadTurn;
-  try{const {data,error}=await getPublicTutorials(ctx.client());if(error)throw error;if(turn!==loadTurn)return;if(!Array.isArray(data))throw new Error('Tutorial data missing');$('tutorial-message').textContent='';await accept(data,true);if(turn!==loadTurn)return;onlineReady=true;hasLive=true;editor?.refresh();}
-  catch{if(turn===loadTurn){onlineReady=false;editor?.refresh();if(!hasLive){await accept([],true);$('tutorial-message').textContent=tr('Хичээлийн санг баталгаажуулж чадсангүй. Холболтоо шалгаад хуудсаа дахин ачаална уу.','Could not verify the tutorial library. Check your connection and reload.');}}}
+  try{const {data,error}=await getPublicTutorials(ctx.client());if(error)throw error;if(turn!==loadTurn)return;if(!Array.isArray(data))throw new Error('Tutorial data missing');$('tutorial-message').textContent='';await accept(data,true,true);if(turn!==loadTurn)return;onlineReady=true;hasLive=true;editor?.refresh();}
+  catch{if(turn===loadTurn){onlineReady=false;editor?.refresh();if(!hasLive){await accept([],true);if(!current)$('tutorial-message').textContent=tr('Хичээлийн санг баталгаажуулж чадсангүй. Холболтоо шалгаад хуудсаа дахин ачаална уу.','Could not verify the tutorial library. Check your connection and reload.');}}}
   editor?.accountChanged(true);
  }
  $('tutorial-language').onchange=()=>{lang=$('tutorial-language').value;rememberReadingLanguage('erdene:tutorial-language',lang);current=null;route();};$('tutorial-search').addEventListener('input',results);$('tutorial-category').onchange=results;$('tutorial-level').onchange=results;$('tutorial-priority-filter').onchange=results;$('tutorial-priority-sort').onchange=results;
@@ -207,8 +251,22 @@ export function setupTutorials(ctx){
   if(location.hash.startsWith('#tutorial')){const topic=current;labels();if(topic)renderTopic(topic,activePart);else results();}
  });
  window.addEventListener('erdene-mathjax-ready',()=>{if(!current||$('tutorial-math-retry').hidden)return;const turn=renderTurn;void typeset(readerMathRoots(),undefined,()=>turn===renderTurn).then(()=>{if(turn!==renderTurn)return;$('tutorial-math-message').textContent='';$('tutorial-math-retry').hidden=true;$('tutorial-content').setAttribute('aria-busy','false');}).catch(()=>{});});window.addEventListener('hashchange',route);
- editor=setupTutorialEditor({...ctx,topics:()=>topics,ready:()=>onlineReady,reload:connected,saved(row){accept([...topics.filter(t=>t.id!==row.body.id).map(t=>({body:t,revision:t.revision})),...(row.published===false?[]:[row])],true);},deleted(id){accept(topics.filter(t=>t.id!==id).map(t=>({body:t,revision:t.revision})),true);}});
- if(requiresOnline)$('tutorial-message').textContent=tr('Хичээлийн санг ачаалж байна…','Loading the tutorial library…');
+ function forgetUnpublishedTutorial(id){
+  void forgetOpenedTutorial(id);publishedCatalogIds?.delete(id);
+  if(openedRead?.id===id)openedRead={id,lesson:null,unavailable:true};
+ }
+ editor=setupTutorialEditor({...ctx,topics:()=>topics,ready:()=>onlineReady,reload:connected,
+  saved(row){
+   if(row.published===false)forgetUnpublishedTutorial(row.body.id);
+   else {
+    publishedCatalogIds?.add(row.body.id);
+    if(openedRead?.id===row.body.id)openedRead.unavailable=false;
+   }
+   accept([...topics.filter(t=>t.id!==row.body.id).map(t=>({body:t,revision:t.revision})),...(row.published===false?[]:[row])],true);
+  },
+  deleted(id){forgetUnpublishedTutorial(id);accept(topics.filter(t=>t.id!==id).map(t=>({body:t,revision:t.revision})),true);}
+ });
+ if(requiresOnline){$('tutorial-message').textContent=tr('Хичээлийн санг ачаалж байна…','Loading the tutorial library…');if(tutorialRoute.test(location.hash))route();}
  void lessonSeed.then(list=>{if(!requiresOnline&&!hasLive&&!ctx.client())return accept(list);}).catch(()=>{$('tutorial-grid').textContent='Tutorials ачаалсангүй / Could not load tutorials.';});
  return {connected,refreshStatus(){if(!current)results();},refreshLearning(){ctx.learning()?.setTopics(topics);if(current)renderTopic(current,activePart);else results();},accountChanged(){editor.accountChanged();const id=ctx.user()?.id||null;if(id!==mediaAccountId){mediaAccountId=id;clearMediaCache();if(current)renderTopic(current,activePart);}}};
 }

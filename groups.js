@@ -1,3 +1,4 @@
+import {createGroupSummaryCache} from './group-summary-cache.js?v=1';
 import {readGroupRoute,isGroupRouteUuid,groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=3';
 import {setupGroupPractice} from './group-practice.js?v=15';
 import {groupProfileLink} from './group-profile-link.js?v=1';
@@ -30,6 +31,7 @@ const MARKUP = `
  <p id="group-join-status" class="muted" role="status"></p>
  <button id="group-join-send" class="primary" type="button" hidden></button>
 </div>
+<div id="group-preview" hidden><div class="section-head group-detail-heading"><h2 id="group-preview-title" data-site-no-translate></h2></div><p id="group-preview-description" class="group-text" data-site-no-translate></p></div>
 <div id="group-detail-view" hidden>
  <div class="section-head group-detail-heading"><h2 id="group-title" data-site-no-translate></h2><div class="group-actions group-header-actions"><a id="group-back" class="group-header-icon group-back-link" href="#groups" aria-label="Группүүд" title="Группүүд" data-site-no-translate><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg></a>${groupHeaderIcons}</div></div>
  <div id="group-public-join" hidden data-site-no-translate><button id="group-public-join-send" class="primary" type="button"></button><span id="group-public-join-status" role="status"></span></div>
@@ -66,6 +68,12 @@ export function setupGroups(ctx) {
     const root = document.getElementById('groups');
     root.innerHTML = MARKUP; // Static template only. User content always uses textContent.
     const $ = id => root.querySelector('#' + id);
+    const summaryCache=createGroupSummaryCache();
+    function hidePreview(){
+        $('group-preview').hidden=true;
+        $('group-preview-title').textContent='';
+        $('group-preview-description').textContent='';
+    }
     let accountId, version = 0, detailToken = 0, dayToken = 0, listToken = 0;
     let currentId = null, detail = null, rows = [], groups = [], editing = null, editingGroup = false;
     const practice=setupGroupPractice($('group-practice-view'),ctx);
@@ -231,6 +239,14 @@ export function setupGroups(ctx) {
         const keepPractice=!!target?.sets;practice.reset();
         currentId = null; detail = null; joinState=''; rows = []; loadedDay = null; dayToken++;
         $('group-list-view').hidden = true; $('group-detail-view').hidden = true; $('group-join-view').hidden=true; $('group-reports').replaceChildren();
+        summaryCache.scope(ctx.user()?.id || null);
+        hidePreview();
+        const preview=summaryCache.get(key);
+        if(preview){
+            $('group-preview-title').textContent=preview.name;
+            $('group-preview-description').textContent=preview.description;
+            $('group-preview').hidden=false;
+        }
         $('group-message').textContent = 'Групп ачаалж байна…';
         if (!keepDialogs) closeDialogs();
         try {
@@ -240,7 +256,7 @@ export function setupGroups(ctx) {
                 const resolved=await rpc(ctx.client(),'study_resolve_link',{p_group_key:key,p_set_key:setId});
                 if(!live())return;
                 if(!resolved?.group_id){
-                    joinState='unavailable';$('group-message').textContent='';$('group-join-view').hidden=false;joinText();return;
+                    summaryCache.drop(key);hidePreview();joinState='unavailable';$('group-message').textContent='';$('group-join-view').hidden=false;joinText();return;
                 }
                 id=resolved.group_id;setId=resolved.set_id;
             }
@@ -249,6 +265,9 @@ export function setupGroups(ctx) {
             try {result=await rpc(ctx.client(),'study_group_detail',{p_group_id:id});}
             catch(error){if(error?.code!=='42501')throw error;}
             if(!live())return;
+            summaryCache.drop(key);
+            summaryCache.drop(id);
+            hidePreview();
             if(!result?.is_member){
                 const state=await rpc(ctx.client(),'study_join_state',{p_group_id:id});
                 if(!live())return;
@@ -257,6 +276,7 @@ export function setupGroups(ctx) {
             if(!result||(keepPractice&&!result.is_member&&!result.can_manage)){
                 $('group-join-view').hidden=false;$('group-message').textContent='';joinText();return;
             }
+            summaryCache.remember(result.group,result.is_member);
             detail = result;joinText();
             $('group-title').textContent = detail.group.name;
             $('group-description').textContent = detail.group.description;
@@ -272,7 +292,7 @@ export function setupGroups(ctx) {
             if(target?.setId&&!setId)$('group-message').textContent=siteText('Энэ сан олдсонгүй.','This set was not found.');
             renderMembers();setPracticeTab(keepPractice,target?{...target,setId}:null);if(!showingPractice)await loadDay();
         } catch (error) {
-            if (current(token) && request === detailToken) {$('group-message').textContent = errorText(error); closeDialogs();}
+            if (current(token) && request === detailToken) {summaryCache.drop(key);summaryCache.drop(currentId);hidePreview();$('group-message').textContent = errorText(error); closeDialogs();}
         }
     }
     function renderReports() {
@@ -504,7 +524,7 @@ export function setupGroups(ctx) {
     }
     function dateAction(action) {try {action();} catch (error) {$('group-export-message').textContent = errorText(error);}}
     function route() {
-        if (!/^#groups(?:\/|$)/.test(location.hash)) {detailToken++;dayToken++;closeDialogs();practice.reset();showingPractice=false;return;}
+        if (!/^#groups(?:\/|$)/.test(location.hash)) {hidePreview();detailToken++;dayToken++;closeDialogs();practice.reset();showingPractice=false;return;}
         const target=readGroupRoute(location.hash);
         $('group-list-heading').hidden=Boolean(target);
         if(target?.setId){
@@ -513,7 +533,7 @@ export function setupGroups(ctx) {
         }
         if (!online()) return;
         if (target) {void openGroup(target.groupId); return;}
-        currentId = null; detail = null; rows = []; loadedDay = null; detailToken++; dayToken++;
+        hidePreview();currentId = null; detail = null; rows = []; loadedDay = null; detailToken++; dayToken++;
         closeDialogs();practice.reset();showingPractice=false; $('group-join-view').hidden=true; $('group-list-view').hidden = false; $('group-detail-view').hidden = true; void loadList();
     }
     // Async mutation handlers are below; all writes go through authorized server RPCs.
@@ -552,6 +572,7 @@ export function setupGroups(ctx) {
             if (!args.p_name) throw new Error('Группын нэрээ бичнэ үү.');
             const result = await rpc(ctx.client(), update ? 'study_update_group' : 'study_create_group', update ? {...args, p_group_id: id} : args);
             if (!current(token)) return;
+            if(update)summaryCache.drop(id);
             $('group-editor').close(); void loadList();
             if (update) await openGroup(id); else location.hash = '#groups/' + result;
         } catch (error) {if (current(token)) $('group-editor-message').textContent = errorText(error);}
@@ -633,7 +654,7 @@ export function setupGroups(ctx) {
             $('group-list-heading').hidden=Boolean(readGroupRoute(location.hash));
             $('group-create').hidden = !online(); $('group-login').hidden = online();
             if (id === accountId) return;
-            accountId = id; todayRequest++; todayBusy=false; version++; detailToken++; dayToken++; listToken++;
+            summaryCache.scope(id);hidePreview();accountId = id; todayRequest++; todayBusy=false; version++; detailToken++; dayToken++; listToken++;
             closeDialogs();practice.reset();showingPractice=false; clearDownload(); resetExportStudents(); detail = null; rows = []; groups = []; currentId = null; editing = null; loadedDay = null; selectedDates.clear();
             for (const form of root.querySelectorAll('form')) form.reset();
             for (const id of ['group-title','group-description','group-access-note','group-report-person','group-report-date','group-day-summary']) $(id).textContent = '';
