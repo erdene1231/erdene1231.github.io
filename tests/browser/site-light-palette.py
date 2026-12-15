@@ -1,0 +1,69 @@
+"""Reference light theme across main pages and the standalone editor."""
+import os
+from functools import partial
+from pathlib import Path
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import threading
+from playwright.sync_api import sync_playwright, expect
+
+root = Path(__file__).resolve().parents[2]
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *_): pass
+server = ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root)))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+base = f'http://127.0.0.1:{server.server_port}'
+white='rgb(255, 255, 255)'
+paper='rgb(245, 248, 252)'
+blue='rgb(36, 75, 197)'
+
+def equals(page, selector, color, prop='background-color'):
+    expect(page.locator(selector).first).to_have_css(prop, color)
+
+def screenshot(page, name, width):
+    if os.environ.get('SHOT_DIR'):
+        page.screenshot(path=str(Path(os.environ['SHOT_DIR']) / f'{name}-{width}.png'))
+
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'), args=['--no-sandbox'])
+    for width,height in [(1440,900),(390,844)]:
+        page=b.new_page(viewport={'width':width,'height':height})
+        page.route('https://**/*',lambda r:r.abort())
+        page.route('**/config.js?*',lambda r:r.fulfill(body='window.THINK_CP_CONFIG={};',content_type='text/javascript'))
+        page.add_init_script("if (!localStorage.getItem('erdene-club:theme')) localStorage.setItem('erdene-club:theme','light')")
+        page.goto(base+'/#home')
+        equals(page,'body',paper)
+        equals(page,'.top',white)
+        equals(page,'.stats',white)
+        equals(page,'.home-intro .primary',blue)
+        was_open=page.locator('.site-menu').evaluate('(e)=>e.open')
+        if not was_open: page.locator('.site-menu > summary').click()
+        expect(page.locator('.site-nav')).to_have_css('background-image','linear-gradient(165deg, rgb(255, 255, 255), rgb(255, 255, 255))')
+        if not was_open: page.locator('.site-menu > summary').click()
+        screenshot(page,'home',width)
+        page.goto(base+'/#library')
+        expect(page.locator('#problems .problem').first).to_be_visible()
+        equals(page,'#library .filters',white)
+        equals(page,'#library .catalog-controls',white)
+        assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
+        expect(page.locator('#library .catalog-facet .facet-trigger').first).to_have_css('background-color','rgb(252, 253, 254)')
+        page.evaluate('''() => { const el=document.createElement('div');el.className='tutorial-content';el.innerHTML='<div class="tutorial-code"><pre><code><span class="hljs-keyword">int</span> n;</code></pre></div>';document.body.append(el); }''')
+        equals(page,'.tutorial-code code','rgba(0, 0, 0, 0)')
+        equals(page,'.tutorial-code .hljs-keyword','rgb(105, 54, 149)','color')
+        page.locator('body > .tutorial-content').evaluate('(el)=>el.remove()')
+        screenshot(page,'library',width)
+        page.goto(base+'/graph-studio.html')
+        expect(page.locator('.gs-document:not([hidden]) .gs-canvas')).to_be_visible()
+        equals(page,'.gs-product-header',white)
+        equals(page,'.gs-drawing','rgb(241, 245, 250)')
+        equals(page,'.gs-artboard-paper',white,'fill')
+        page.locator('#gs-tab-new').click()
+        equals(page,'#gs-template-dialog',white)
+        page.locator('#gs-template-close').click()
+        assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
+        screenshot(page,'studio',width)
+        page.click('#theme-toggle')
+        equals(page,'.gs-product-header','rgb(19, 25, 39)')
+        page.goto(base+'/#home')
+        equals(page,'body','rgb(18, 29, 41)')
+        page.close()
+    print('Light palette, mode preservation, and layout passed on desktop and mobile')

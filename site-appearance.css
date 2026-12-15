@@ -1,16 +1,17 @@
 /* Keep the same canvas / panel / nested-control hierarchy in both modes. */
 html:not([data-theme=dark]) {
-  --paper:#eaf3fc;
-  --ink:#192d46;
-  --muted:#4a627d;
-  --line:#c1d3e7;
-  --green:#245790; /* Historical token name: primary action, not solve status. */
-  --lime:#e4efff;
-  --home-surface:#f7fbff;
-  --home-soft:#deebfa;
-  --accent-soft:#d9e9fc;
-  --site-field:#fcfdff;
-  --site-focus:#245790;
+  --paper:#f5f8fc;
+  --ink:#172236;
+  --muted:#526075;
+  --line:#dce3ec;
+  --green:#244bc5; /* Historical token name: primary action, not solve status. */
+  --lime:#edf3ff;
+  --home-surface:#fff;
+  --home-soft:#f1f5fa;
+  --accent-soft:#edf4ff;
+  --site-field:#fcfdfe;
+  --site-field-line:#cdd6e1;
+  --site-focus:#2349b8;
 }
 html[data-theme=dark] {
   --paper:#121d29;
@@ -31,12 +32,16 @@ html[data-theme=dark] body:has(.site-menu) {
   --site-nav-ink:var(--muted);
 }
 html:not([data-theme=dark]) body:has(.site-menu) {
-  --site-nav-bg-start:#e0edfb;
-  --site-nav-bg-end:#d2e3f7;
+  --site-nav-bg-start:#fff;
+  --site-nav-bg-end:#fff;
+  --site-nav-active:#eef4ff;
+  --site-nav-hover:#f5f8fc;
+  --site-nav-ink:#233249;
+  --site-nav-accent:#24479d;
   --site-nav-divider:var(--line);
 }
 html:not([data-theme=dark]) .top {
-  background-color:#f3f8fe;
+  background-color:#fff;
 }
 html:not([data-theme=dark]) .group-practice { background-color:var(--home-surface); }
 html[data-theme=dark] .group-practice { background-color:var(--dark-surface); }
@@ -46,12 +51,12 @@ html:not([data-theme=dark]) :is(
   .stats,.home-continue,.home-section-card,.home-cms,.tutorial-card,.group-card,.group-report-card,
   .profile-panel,.problem-card,.admin-tools > section,.admin-hints fieldset,.admin-hub-card,
   .tutorial-content table,.tutorial-related a,.tutorial-prerequisite-links a,.tutorial-lesson-navigation a,
-  #library .catalog-facet-menu
+  #library .catalog-facet-menu,#library .filters,#library .catalog-controls
 ) { background-color:var(--home-surface); }
 html:not([data-theme=dark]) :is(
   .community-section,.tutorial-toc,.tutorial-note,.tutorial-math,.tutorial-sample,
   .group-day-bar,.group-teacher-block,.admin-section,.problem-page #reflection,
-  #library .filters,#library .catalog-controls,.tutorial-content th,.tutorial-content code:not(.tutorial-code code),
+  .tutorial-content th,.tutorial-content code:not(.tutorial-code code),
   .tutorial-sample .code-toolbar,.profile-stats strong
 ) { background-color:var(--home-soft); }
 html:not([data-theme=dark]) .tutorial-note { border-color:var(--line); }
@@ -67,14 +72,14 @@ html:not([data-theme=dark]) .community-section .person {
   background-color:var(--home-surface);
   border-radius:8px;
 }
-html:not([data-theme=dark]) .community-section .person:hover { background-color:#d2e4f9; }
+html:not([data-theme=dark]) .community-section .person:hover { background-color:var(--accent-soft); }
 html:not([data-theme=dark]) :is(.community-section .avatar,.tag-chip) {
-  background-color:#d6e7f9;
-  color:#284b73;
+  background-color:#edf2f8;
+  color:#2d425b;
 }
 html:not([data-theme=dark]) :is(input,select,textarea):where(:not([type=checkbox],[type=radio],[type=range],.gs-dialog *)) {
   background-color:var(--site-field);
-  border-color:var(--line);
+  border-color:var(--site-field-line);
 }
 html:not([data-theme=dark]) :is(input[type=checkbox],input[type=radio],input[type=range]) { accent-color:var(--green); }
 html:not([data-theme=dark]) :is(.primary,.community-tabs [aria-selected=true],.packs button.active) {
@@ -83,12 +88,12 @@ html:not([data-theme=dark]) :is(.primary,.community-tabs [aria-selected=true],.p
   border-color:var(--green);
 }
 html:not([data-theme=dark]) :is(.primary,.community-tabs [aria-selected=true],.packs button.active):hover {
-  background:#194578;
-  border-color:#194578;
+  background:#193aa5;
+  border-color:#193aa5;
 }
 html:not([data-theme=dark]) dialog:where(:not(.gs-dialog)) { background-color:var(--home-surface); }
 html:not([data-theme=dark]) dialog:where(:not(.gs-dialog))::backdrop { background:rgb(19 43 72 / 43%); }
-html:not([data-theme=dark]) ::selection { background:#bedbfd; color:var(--ink); }
+html:not([data-theme=dark]) ::selection { background:#d9e6ff; color:var(--ink); }
 html[data-theme=dark] .site-menu[open] .site-nav a[aria-current=page] { color:var(--green); background:var(--dark-control); }
 html[data-theme=dark] .site-menu[open] .site-nav a:hover { color:var(--ink); background:var(--dark-raised); }
 .top .top-actions #account.account-with-avatar {
@@ -258,3 +263,23 @@ html:not([data-theme=dark]) .tutorial-code :is(.hljs-string,.hljs-char) {color:#
 html:not([data-theme=dark]) .tutorial-code .hljs-comment {color:#4a627d;}
 html:not([data-theme=dark]) .tutorial-code :is(.hljs-title,.hljs-built_in,.hljs-meta) {color:#22558b;}
 html:not([data-theme=dark]) .tutorial-code :is(.hljs-params,.hljs-subst) {color:#192d46;}
+
+/* Keep the color changes theme-scoped: no sizing, state, or dark-mode changes. */
+html:not([data-theme=dark]) .method.home-sections {background:transparent}
+html:not([data-theme=dark]) .home-cms {border-inline-start:3px solid var(--green)}
+html:not([data-theme=dark]) :is(.home-cms,.home-continue,.stats,#library .filters,#library .catalog-controls) {
+  box-shadow:0 1px 2px #1123420a;
+}
+html:not([data-theme=dark]) #library .catalog-facet .facet-trigger:not([aria-expanded=true]) {
+  background:var(--site-field);
+  border-color:var(--site-field-line);
+}
+html:not([data-theme=dark]) .top .brand .logo {background:#245790;color:white}
+html:not([data-theme=dark]) :is(.top .site-menu > summary,.top .top-actions button,.top .top-actions select) {border-color:var(--site-field-line)}
+html:not([data-theme=dark]) body .gs-dialog {
+  --gs-bg:#f5f8fc;--gs-panel:#fff;--gs-chrome:#fcfdfe;--gs-line:#dce3ec;
+  --gs-ink:#172236;--gs-dim:#526075;--gs-accent:#244bc5;--gs-accent-ink:#fff;
+  --gs-control:#f5f8fc;--gs-hover:#edf4ff;--gs-border-strong:#9aacc2;--gs-shadow:#18334924;
+  --gs-canvas-bg:#f1f5fa;--gs-grid-major:#56709638;--gs-grid-minor:#6985ac23;
+  --gs-art-focus:#244bc5;
+}
