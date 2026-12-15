@@ -161,13 +161,13 @@ try:
             launch.click();page.evaluate('window.open=window.originalOpen')
             expect(launch).to_have_attribute('data-action','save')
             # The button explicitly saves a draft before navigating the new tab.
-            with context.expect_page() as opened:launch.click()
-            child=opened.value
+            # Match the actual editor navigation, not an unrelated
+            # transient Chromium mobile-emulation popup.
+            with context.expect_event('request', lambda req: 'tutorial-editor=studio-sample' in req.url and req.is_navigation_request()) as nav:
+                launch.click()
+            child=nav.value.frame.page
             child.on('pageerror',lambda e:errors.append(str(e)))
-            try: child.wait_for_url(re.compile(r'tutorial-editor=studio-sample.*#admin-tutorials$'),wait_until='domcontentloaded',timeout=15000)
-            except Exception:
-                print('DETAIL',width,child.url,child.is_closed(),page.url,errors,page.locator('#tutorial-save-feedback').text_content(),page.evaluate('calls.slice(-15)'),flush=True)
-                raise
+            child.wait_for_url(re.compile(r'tutorial-editor=studio-sample.*#admin-tutorials$'),wait_until='domcontentloaded')
             child_title=child.locator('#tutorial-admin-title')
             expect(child_title).to_have_value('Unsaved English title')
             expect(child.locator('#tutorial-admin-language')).to_have_value('en')

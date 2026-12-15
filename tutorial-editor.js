@@ -42,7 +42,7 @@ export function setupTutorialEditor(ctx){
   if(dedicated){setWindowLayout(false);return;}
   const href=editorURL(draft.id,lang).href,turn=token,actor=ctx.user()?.id,dirty=session.dirty();
   let tab;
-  try{tab=window.open('','_blank');if(tab)tab.opener=null;}catch{tab?.close();tab=null;}
+  try{tab=window.open('about:blank','_blank');if(tab)tab.opener=null;}catch{tab?.close();tab=null;}
   if(!tab||tab.closed){setWindowLayout(true);message('Шинэ таб нээгдээгүй тул энэ цонхонд засварлагчаа нээлээ.');return;}
   let navigated=false;
   try{
@@ -52,7 +52,7 @@ export function setupTutorialEditor(ctx){
     if(session.dirty())return;
    }
    if(turn!==token||actor!==ctx.user()?.id||location.hash!=='#admin-tutorials'||tab.closed)return;
-   tab.location.href=href;navigated=true;
+   tab.location.replace(href);navigated=true;
   }catch{if(turn===token&&allowed){setWindowLayout(true);message('Шинэ таб нээгдээгүй тул энэ цонхонд засварлагчаа нээлээ.');}}
   finally{if(!navigated)tab.close();if(dirty&&turn===token)setBusy(false);}
  }
