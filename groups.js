@@ -24,12 +24,14 @@ const MARKUP = `
 <div id="group-list-heading" class="section-head"><div><p class="eyebrow">ХАМТДАА СУРЪЯ</p><h2>Групп ба өдрийн тэмдэглэл</h2></div><button id="group-create" class="primary" type="button" hidden>+ Групп үүсгэх</button></div>
 <p id="group-message" class="muted" role="status" aria-live="polite"></p>
 <button id="group-login" type="button" hidden>Account-аар нэвтрэх</button>
-<div id="group-list-view" hidden><div class="group-toolbar"><label>Харуулах<select id="group-filter"><option value="all">Хандах боломжтой бүх групп</option><option value="mine">Миний группүүд</option></select></label><button id="group-reload" type="button">Шинэчлэх</button></div><div id="group-list" class="group-grid"></div></div>
+<div id="group-list-view" hidden><div class="group-toolbar"><label id="group-filter-label">Харуулах<select id="group-filter"><option value="all" data-site-no-translate>Бүх групп</option><option value="mine">Миний группүүд</option></select></label><button id="group-reload" type="button">Шинэчлэх</button></div><div id="group-list" class="group-grid"></div></div>
 <div id="group-join-view" hidden data-site-no-translate>
  <a id="group-join-back" href="#groups"></a>
  <div class="section-head"><h3 id="group-join-title"></h3></div>
+ <p id="group-join-name" class="group-text" hidden></p>
  <p id="group-join-status" class="muted" role="status"></p>
  <button id="group-join-send" class="primary" type="button" hidden></button>
+ <button id="group-join-login" class="primary" type="button" hidden></button>
 </div>
 <div id="group-preview" hidden><div class="section-head group-detail-heading"><h2 id="group-preview-title" data-site-no-translate></h2></div><p id="group-preview-description" class="group-text" data-site-no-translate></p></div>
 <div id="group-detail-view" hidden>
@@ -110,7 +112,7 @@ export function setupGroups(ctx) {
     $('group-day').value = todayInMongolia();
     const current = token => token === version;
     const online = () => Boolean(ctx.client() && ctx.user());
-    let joinState = '', joinBusy = false, queueVersion = 0;
+    let joinState = '', joinName = '', joinBusy = false, queueVersion = 0;
     const groupAdmin = () => detail?.members.some(m => m.user_id === ctx.user()?.id && m.role === 'admin');
     function joinText() {
         const t = siteText;
@@ -123,10 +125,16 @@ export function setupGroups(ctx) {
         $('group-join-close').setAttribute('aria-label', t('Хаах','Close'));
         $('group-join-back').textContent = t('← Группүүд','← Groups');
         $('group-join-title').textContent = t('Группт нэгдэх','Join a group');
+        $('group-join-name').textContent=joinName;
+        $('group-join-name').hidden=!joinName;
+        $('group-join-login').textContent=t('Нэвтрэх','Sign in');
+        $('group-join-login').hidden=joinState!=='signin';
+        $('group-filter').options[0].textContent=t('Бүх групп','All groups');
         for(const key of ['group-join-send','group-public-join-send']) $(key).textContent = t('Нэгдэх хүсэлт илгээх','Request to join');
         for(const key of ['group-join-send','group-public-join-send']) $(key).hidden = joinState !== 'available';
         $('group-public-join').hidden = !detail || !joinState || ['member','unavailable'].includes(joinState);
         const status = {
+            signin:t('Группт нэгдэх хүсэлт илгээхийн тулд нэвтэрнэ үү.','Sign in to request to join this group.'),
             available:t('Группийн админ зөвшөөрсний дараа гишүүн болно.','A group admin needs to approve your request.'),
             pending:t('Хүсэлт илгээгдсэн. Админы шийдвэрийг хүлээж байна.','Request sent. Awaiting admin approval.'),
             declined:t('Нэгдэх хүсэлтийг зөвшөөрөөгүй.','Your request was declined.'),
@@ -134,7 +142,7 @@ export function setupGroups(ctx) {
         }[joinState]||'';
         for(const key of ['group-join-status','group-public-join-status']) $(key).textContent = status;
     }
-    joinText(); onSiteLanguage(()=>{joinText();if($('group-join-dialog').open)void loadJoinQueue();});
+    joinText(); onSiteLanguage(()=>{joinText();renderList();if($('group-join-dialog').open)void loadJoinQueue();});
     async function sendJoin(){
         if(joinBusy||!online()||!currentId||joinState!=='available')return;
         const id=currentId, token=version, request=detailToken;
@@ -191,28 +199,63 @@ export function setupGroups(ctx) {
     $('group-join-send').onclick=$('group-public-join-send').onclick=()=>void sendJoin();
     $('group-share').onclick=()=>{if(currentId&&detail)void copyGroupLink(groupShareUrl(detail.group.link_slug||currentId),$('group-message'));};
     $('group-join-open').onclick=()=>{if(groupAdmin()){$('group-join-dialog').showModal();void loadJoinQueue();}};
+    function clearDetailText() {
+        for(const id of ['group-title','group-description','group-access-note','group-report-person','group-report-date','group-day-summary'])$(id).textContent='';
+        for(const id of ['group-members-list','group-join-queue','group-reports'])$(id).replaceChildren();
+    }
     function closeDialogs() {root.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());}
+    const listingKey=group=>group.link_slug||group.id;
+    function directoryRow(group) {
+        if(typeof group?.name!=='string'||typeof group.link_slug!=='string'||!['public','private'].includes(group.visibility))return null;
+        const route=readGroupRoute(groupHash(group.link_slug));
+        if(!route||route.groupId!==group.link_slug)return null;
+        return {name:group.name, link_slug:group.link_slug, visibility:group.visibility};
+    }
+    function groupName(key) {return groups.find(group=>listingKey(group)===key||group.id===key)?.name||'';}
+    function openGate(state,key) {
+        joinState=state;joinName=state==='unavailable'?'':groupName(key);
+        $('group-list-view').hidden=true;$('group-detail-view').hidden=true;
+        $('group-join-view').hidden=false;$('group-message').textContent='';joinText();
+    }
     function renderList() {
         $('group-list').replaceChildren();
         const visible = groups.filter(group => $('group-filter').value !== 'mine' || group.my_role);
         for (const group of visible) {
-            const card = node('a', 'group-card'); card.href = groupShareUrl(group.link_slug||group.id);
-            card.append(node('span', 'muted', group.visibility === 'private' ? 'PRIVATE' : 'PUBLIC'), node('h3', '', group.name),
-                node('p', 'muted', `${group.member_count} гишүүн${group.my_role === 'admin' ? ' · Админ' : group.my_role ? ' · Гишүүн' : ''}`));
-            if (group.description) card.append(node('p', 'group-text', group.description));
+            const card = node('a', 'group-card'); card.href = groupShareUrl(listingKey(group));
+            const badge=node('span','muted',group.visibility==='private'?siteText('Хувийн','Private'):siteText('Нийтийн','Public'));
+            badge.setAttribute('data-site-no-translate','');const name=node('h3','',group.name);name.setAttribute('data-site-no-translate','');
+            card.append(badge,name);
+            // Only authorized responses from study_list_groups include metadata.
+            if(Number.isInteger(group.member_count))card.append(node('p','muted',`${group.member_count} гишүүн${group.my_role==='admin'?' · Админ':group.my_role?' · Гишүүн':''}`));
+            if(group.description)card.append(node('p','group-text',group.description));
             $('group-list').append(card);
         }
-        if (!visible.length) $('group-list').append(node('p', 'muted', 'Одоогоор групп байхгүй. Шинэ групп үүсгэх эсвэл багшаараа username-аараа нэмүүлээрэй.'));
+        if(!visible.length)$('group-list').append(node('p','muted',siteText('Харуулах групп алга.','No groups to display.')));
     }
     async function loadList() {
-        if (!online()) return;
-        const token = version, request = ++listToken;
-        try {
-            const result = await rpc(ctx.client(), 'study_list_groups');
-            if (!current(token) || request !== listToken) return;
-            groups = result.groups || []; renderList();
-            if (location.hash==='#groups') $('group-message').textContent = 'Өдрийн ажлаа тэмдэглэж, хамтдаа ахиц гаргая.';
-        } catch (error) {if (current(token) && request === listToken) $('group-message').textContent = errorText(error);}
+        const client=ctx.client();if(!client)return;
+        const token=version,request=++listToken,authenticated=online();
+        const results=await Promise.allSettled([
+            rpc(client,'study_group_directory'),
+            authenticated?rpc(client,'study_list_groups'):Promise.resolve(null)
+        ]);
+        if(!current(token)||request!==listToken||client!==ctx.client())return;
+        const [directory,authorized]=results;
+        if(directory.status==='rejected'&&(!authenticated||authorized.status==='rejected')){
+            if(location.hash==='#groups')$('group-message').textContent=errorText(directory.reason);
+            return;
+        }
+        const legacy=authorized.status==='fulfilled'&&Array.isArray(authorized.value?.groups)?authorized.value.groups:[];
+        const publicRows=directory.status==='fulfilled'&&Array.isArray(directory.value)?directory.value.map(directoryRow).filter(Boolean):[];
+        // Keep the authenticated API's existing own-groups ordering. The
+        // directory only fills in entries the current viewer cannot read.
+        const visible=new Map(legacy.map(group=>[listingKey(group),group]));
+        for(const group of publicRows)if(!visible.has(group.link_slug))visible.set(group.link_slug,group);
+        groups=[...visible.values()];renderList();
+        if(location.hash==='#groups')$('group-message').textContent='';
+        else if(!detail&&!$('group-join-view').hidden&&joinState!=='unavailable'){
+            joinName=groupName(readGroupRoute(location.hash)?.groupId);joinText();
+        }
     }
     function renderMembers() {
         $('group-members-list').replaceChildren();
@@ -237,8 +280,8 @@ export function setupGroups(ctx) {
         const token = version, request = ++detailToken;
         const openingHash=location.hash,target=readGroupRoute(openingHash);
         const keepPractice=!!target?.sets;practice.reset();
-        currentId = null; detail = null; joinState=''; rows = []; loadedDay = null; dayToken++;
-        $('group-list-view').hidden = true; $('group-detail-view').hidden = true; $('group-join-view').hidden=true; $('group-reports').replaceChildren();
+        currentId = null; detail = null; joinState=''; joinName=''; rows = []; loadedDay = null; dayToken++;
+        $('group-list-view').hidden = true; $('group-detail-view').hidden = true; $('group-join-view').hidden=true; clearDetailText();
         summaryCache.scope(ctx.user()?.id || null);
         hidePreview();
         const preview=summaryCache.get(key);
@@ -256,7 +299,7 @@ export function setupGroups(ctx) {
                 const resolved=await rpc(ctx.client(),'study_resolve_link',{p_group_key:key,p_set_key:setId});
                 if(!live())return;
                 if(!resolved?.group_id){
-                    summaryCache.drop(key);hidePreview();joinState='unavailable';$('group-message').textContent='';$('group-join-view').hidden=false;joinText();return;
+                    summaryCache.drop(key);hidePreview();openGate('unavailable',key);return;
                 }
                 id=resolved.group_id;setId=resolved.set_id;
             }
@@ -268,15 +311,17 @@ export function setupGroups(ctx) {
             summaryCache.drop(key);
             summaryCache.drop(id);
             hidePreview();
-            if(!result?.is_member){
+            if(!result?.is_member&&!result?.can_manage){
                 const state=await rpc(ctx.client(),'study_join_state',{p_group_id:id});
                 if(!live())return;
                 joinState=state;
             }
-            if(!result||(keepPractice&&!result.is_member&&!result.can_manage)){
-                $('group-join-view').hidden=false;$('group-message').textContent='';joinText();return;
+            if(!result||((keepPractice||result.group.visibility==='private')&&!result.is_member&&!result.can_manage)){
+                openGate(joinState,key);return;
             }
-            summaryCache.remember(result.group,result.is_member);
+            // Do not show private descriptions from a formerly authorized
+            // client-side cache while awaiting the next authorization check.
+            summaryCache.remember(result.group.visibility==='private'?{...result.group,description:''}:result.group,result.is_member);
             detail = result;joinText();
             $('group-title').textContent = detail.group.name;
             $('group-description').textContent = detail.group.description;
@@ -532,10 +577,16 @@ export function setupGroups(ctx) {
             const canonical=groupHash(target.groupId,target.view,target.setId);
             if(canonical!==location.hash)history.replaceState(history.state,'',canonical);
         }
-        if (!online()) return;
-        if (target) {void openGroup(target.groupId); return;}
-        hidePreview();currentId = null; detail = null; rows = []; loadedDay = null; detailToken++; dayToken++;
-        closeDialogs();practice.reset();showingPractice=false; $('group-join-view').hidden=true; $('group-list-view').hidden = false; $('group-detail-view').hidden = true; void loadList();
+        $('group-login').hidden=online()||Boolean(target);
+        if(target&&online()){void openGroup(target.groupId);return;}
+        hidePreview();currentId=null;detail=null;rows=[];loadedDay=null;detailToken++;dayToken++;
+        closeDialogs();clearDetailText();practice.reset();showingPractice=false;
+        if(target)openGate('signin',target.groupId);
+        else{
+            $('group-join-view').hidden=true;$('group-list-view').hidden=false;$('group-detail-view').hidden=true;
+            $('group-message').textContent=ctx.client()?'':siteText('Группүүд ачаалж байна…','Loading groups…');
+        }
+        void loadList();
     }
     // Async mutation handlers are below; all writes go through authorized server RPCs.
     $('group-report-form').onsubmit = async event => {
@@ -604,7 +655,7 @@ export function setupGroups(ctx) {
     };
     for (const button of root.querySelectorAll('[data-group-close]')) button.onclick = () => {if (!mutating && !exporting) $(button.dataset.groupClose).close();};
     for (const dialog of root.querySelectorAll('dialog')) dialog.addEventListener('cancel', event => {if (mutating || exporting) event.preventDefault();});
-    $('group-login').onclick = () => ctx.openAccount();
+    $('group-login').onclick=$('group-join-login').onclick=()=>ctx.openAccount();
     $('group-create').onclick = () => showGroupEditor(false); $('group-settings').onclick = () => showGroupEditor(true);
     $('group-filter').onchange = renderList; $('group-reload').onclick = () => void loadList();
     $('group-day').onchange = () => void loadDay(); $('group-report-filter').onchange = renderReports;
@@ -654,23 +705,22 @@ export function setupGroups(ctx) {
         accountChanged() {
             const id = ctx.user()?.id || null;
             $('group-list-heading').hidden=Boolean(readGroupRoute(location.hash));
-            $('group-create').hidden = !online(); $('group-login').hidden = online();
+            $('group-create').hidden=!online();$('group-login').hidden=online()||Boolean(readGroupRoute(location.hash));
+            $('group-filter-label').hidden=!online();if(!online())$('group-filter').value='all';
             if (id === accountId) return;
             summaryCache.scope(id);hidePreview();accountId = id; todayRequest++; todayBusy=false; version++; detailToken++; dayToken++; listToken++;
             closeDialogs();practice.reset();showingPractice=false; clearDownload(); resetExportStudents(); detail = null; rows = []; groups = []; currentId = null; editing = null; loadedDay = null; selectedDates.clear();
             for (const form of root.querySelectorAll('form')) form.reset();
-            for (const id of ['group-title','group-description','group-access-note','group-report-person','group-report-date','group-day-summary']) $(id).textContent = '';
-            $('group-list').replaceChildren(); $('group-members-list').replaceChildren(); $('group-reports').replaceChildren();
-            $('group-list-view').hidden = true; $('group-detail-view').hidden = true; $('group-join-view').hidden=true; joinState='';
-            $('group-message').textContent = online() ? 'Группүүд ачаалж байна…' : 'Групп болон өдрийн тэмдэглэлээ харахын тулд нэвтэрнэ үү.';
-            if (online()) {void loadList(); route();}
+            clearDetailText();$('group-list').replaceChildren();
+            $('group-list-view').hidden = true; $('group-detail-view').hidden = true; $('group-join-view').hidden=true;joinState='';joinName='';
+            $('group-message').textContent='';route();
         },
         refresh() {
-            if(!online())return;
+            if(!online())return route();
             if(showingPractice)return practice.refresh();
             return currentId&&detail?loadDay():readGroupRoute(location.hash)?route():loadList();
         },
-        connected() {api.accountChanged(); if (online()) {void loadList(); route();}}
+        connected() {api.accountChanged(); if(/^#groups(?:\/|$)/.test(location.hash))route();}
     };
     api.accountChanged();
     return api;

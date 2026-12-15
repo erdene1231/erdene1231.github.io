@@ -50,7 +50,7 @@ with sync_playwright() as pw:
     page.evaluate("fixture.hold=true;location.hash='#groups/my-group'")
     expect(page.locator("#group-preview-title")).to_have_text("Private group")
     expect(page.locator("#group-preview-title")).to_be_visible()
-    expect(page.locator("#group-preview-description")).to_have_text("Private overview")
+    expect(page.locator("#group-preview-description")).to_have_text("")
     expect(page.locator("#group-settings")).not_to_be_visible()
     expect(page.locator("#group-reports")).not_to_be_visible()
     page.wait_for_function("fixture.calls===2 && !!fixture.release")

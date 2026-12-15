@@ -32,3 +32,13 @@
 }
 #admin-section #admin-rating-fix {margin-block:6px 0}
 #admin-section #admin-rating-basis[aria-invalid=true] {border-color:var(--ui-action)}
+
+/* Owner user management never moves profile controls outside their dialog. */
+.owner-directory {display:grid;gap:12px;max-width:820px}
+.owner-users-list {list-style:none;display:grid;gap:6px;margin:0;padding:0}
+.owner-users-list .owner-user-row {width:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;text-align:start;min-width:0;min-height:44px;border-radius:8px}
+.owner-user-row :is(strong,span) {overflow-wrap:anywhere}
+.owner-user-row small {margin-inline-start:auto;padding:2px 8px;border:1px solid var(--line);border-radius:6px;color:var(--green)}
+.owner-user-dialog form {display:grid;gap:10px;min-width:0}
+.owner-user-dialog .auth-actions {flex-wrap:wrap}
+.owner-user-dialog img {object-fit:cover;border-radius:50%}

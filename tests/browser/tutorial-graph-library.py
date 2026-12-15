@@ -99,7 +99,7 @@ def run():
         assert graph.evaluate('document.documentElement.scrollWidth<=innerWidth')
 
         edit=page()
-        edit.goto(base+'/index.html#admin-tutorials')
+        edit.goto(base+'/index.html?tutorial-editor=studio-sample#admin-tutorials')
         expect(edit.locator('#tutorial-admin-title')).to_have_value('Studio sample',timeout=18000)
         def add_slot(section):
             controls=section.locator('.editor-insert')
@@ -159,7 +159,7 @@ def run():
         assert edit.evaluate('document.documentElement.scrollWidth<=innerWidth')
         # On desktop, join a Graph Studio graph only to the English section.
         desktop=page();desktop.set_viewport_size({'width':1440,'height':900})
-        desktop.goto(base+'/index.html#admin-tutorials')
+        desktop.goto(base+'/index.html?tutorial-editor=studio-sample#admin-tutorials')
         expect(desktop.locator('#tutorial-admin-title')).to_have_value('Studio sample',timeout=18000)
         blank=desktop.locator('.editor-section').first
         # Create directly in the selected slot, without saving to the library.
@@ -219,7 +219,7 @@ def run():
         desktop.wait_for_function('typeof finishOpen==="function"')
         desktop.evaluate("fixtureAuth('user-B')")
         expect(en_picker).to_be_hidden();desktop.evaluate('finishOpen();delayOpen=false')
-        expect(desktop.locator('#tutorial-admin-title')).to_have_value('Studio sample',timeout=18000)
+        expect(desktop.locator('#tutorial-admin-title')).to_have_value('English Studio sample',timeout=18000)
         add_slot(desktop.locator('.editor-section').first).click()
         expect(en_picker).to_contain_text('Хадгалсан граф байхгүй байна.')
         expect(en_picker.locator('[data-saved-graph-list] option')).to_have_count(0);expect(en_choose).to_be_disabled()

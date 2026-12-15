@@ -1,5 +1,4 @@
-import {translateUI} from './site-i18n.js?v=165';
-const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-users')));
+import {siteText} from './site-i18n.js?v=165';
 import {normalizeUsername}from'./community.js?v=52';
 import {AVATAR_BUCKET,resizeAvatar,validateAvatar,avatarUrl,rpc}from'./accounts.js?v=52';
 const reserved=new Set(['admin','administrator','root','system','support','moderator','erdeneclub','api','auth','null','undefined','constructor','prototype']);
@@ -24,20 +23,165 @@ export async function saveAdminProfile(client,profile,values,file,current=()=>tr
  }catch(error){if(uploaded&&!committed)await client.storage.from(AVATAR_BUCKET).remove([uploaded]).catch(()=>{});throw error;}
 }
 export function setupAdminProfiles(root,ctx){
- let allowed=false,busy=false,request=0,profile=null,dirty=false,preview=null,accountId=ctx.user()?.id||null;
+ let allowed=false,accountId=null,authTurn=0,listTurn=0,docTurn=0,searchTimer,offset=0,total=0;
+ let entry=null,profile=null,dirty=false,busy=false,rows=[];
  const node=(tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e;};
- root.classList.add('admin-profile-editor');const title=node('h1','Хэрэглэгчийн мэдээлэл засах'),intro=node('p','Овог, нэр, username болон profile picture-ийг засна.'),status=node('p'),search=node('form'),searchLabel=node('label','Username эсвэл user ID'),query=node('input'),find=node('button','Хэрэглэгч хайх'),form=node('form'),heading=node('h2'),photo=node('img'),reload=node('button','Дахин ачаалах'),save=node('button','Өөрчлөлт хадгалах');search.setAttribute('aria-label','Хэрэглэгч хайх');form.setAttribute('aria-label','Хэрэглэгчийн засвар');status.setAttribute('role','status');status.setAttribute('aria-live','polite');searchLabel.append(query);query.required=true;query.minLength=3;query.maxLength=36;query.autocomplete='off';find.type='submit';search.append(searchLabel,find);form.append(heading);const fields={};
- for(const[key,label]of[['last_name','Овог'],['first_name','Нэр'],['username','Username']]){const l=node('label',label),input=node('input');input.name=key;input.maxLength=key==='username'?24:100;input.required=key==='username';input.autocomplete='off';l.append(input);form.append(l);fields[key]=input;input.oninput=()=>{dirty=true;};}
- const fileLabel=node('label','Шинэ profile picture'),file=node('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';fileLabel.append(file);const imageHelp=node('small','PNG, JPG эсвэл WebP · 2 MB хүртэл.');imageHelp.id='admin-profile-image-help';file.setAttribute('aria-describedby',imageHelp.id);fileLabel.append(imageHelp);photo.alt='Одоогийн profile picture';photo.width=photo.height=96;photo.hidden=true;form.append(photo,fileLabel);const actions=node('div');actions.className='auth-actions';reload.type='button';save.type='submit';actions.append(reload,save);form.append(actions);root.replaceChildren(title,intro,search,status,form);const enabled=ctx.enabled===true;
- function permitted(){return enabled&&allowed&&!!ctx.user()?.id;}
- function lock(){search.hidden=!permitted();form.hidden=!permitted()||!profile;for(const control of root.querySelectorAll('input,button'))control.disabled=busy||!permitted();}
- function clearPreview(){if(preview){URL.revokeObjectURL(preview);preview=null;}photo.removeAttribute('src');photo.hidden=true;}
- function fill(value){profile=value;dirty=false;file.value='';clearPreview();for(const key of Object.keys(fields))fields[key].value=profile[key]||'';heading.textContent='@'+profile.username;const url=avatarUrl(ctx.client(),profile);if(url){photo.src=url;photo.hidden=false;}lock();}
- function errorMessage(e){return e?.code==='40001'?'Мэдээлэл өөрчлөгдсөн байна. Дахин ачаалаад засна уу.':e?.code==='23505'?'Энэ username ашиглагдаж байна.':e?.code==='PGRST202'?'Админ profile backend хараахан идэвхжээгүй байна.':e?.code==='42501'?'Админ эрх хүрэлцэхгүй байна.':'Хадгалж чадсангүй. Дахин ачаалаад оролдоно уу.';}
- function handleError(e){const text=errorMessage(e);if(e?.code==='42501'){allowed=false;invalidate();ctx.navigation?.(false);}status.textContent=text;}
- async function load(args){if(!permitted()||busy)return;if(dirty&&!confirmUI('Хадгалаагүй өөрчлөлтийг орхих уу?'))return;const turn=++request,actor=ctx.user()?.id;busy=true;lock();status.textContent='Ачаалж байна…';try{const result=await rpc(ctx.client(),'admin_profile_for_edit',args);if(turn!==request||actor!==ctx.user()?.id||!permitted())return;fill(result);status.textContent='Засвар хадгалах хүртэл мэдээлэл өөрчлөгдөхгүй.';}catch(e){if(turn===request)handleError(e);}finally{if(turn===request){busy=false;lock();}}}
- search.onsubmit=e=>{e.preventDefault();if(!search.reportValidity())return;const value=query.value.trim();if(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value))void load({p_target:value});else{try{void load({p_username:normalizeUsername(value)});}catch{status.textContent='Username эсвэл user ID буруу байна.';}}};reload.onclick=()=>{if(profile)void load({p_target:profile.user_id});};file.onchange=()=>{dirty=true;};
- form.onsubmit=async e=>{e.preventDefault();if(!permitted()||busy||!profile||!form.reportValidity())return;const values=Object.fromEntries(Object.entries(fields).map(([k,input])=>[k,input.value]));try{validateAdminProfileChanges(values,profile);if(file.files[0])validateAvatar(file.files[0]);}catch(e){status.textContent=e.message;return;}const turn=++request,actor=ctx.user()?.id,target=profile.user_id;busy=true;lock();status.textContent='Хадгалж байна…';try{const saved=await saveAdminProfile(ctx.client(),profile,values,file.files[0],()=>turn===request&&permitted()&&actor===ctx.user()?.id&&profile?.user_id===target);if(turn!==request||actor!==ctx.user()?.id)return;fill(saved);ctx.saved?.(saved);query.value=saved.username;status.textContent='Хадгалагдлаа.';}catch(e){if(turn===request)handleError(e);}finally{if(turn===request){busy=false;lock();}}};
- function invalidate(){request++;busy=false;profile=null;dirty=false;query.value='';form.reset();clearPreview();status.textContent=!enabled?'Энэ боломж backend-ийн зөвшөөрөгдсөн шинэчлэлийн дараа идэвхжинэ.':'';lock();}
- window.addEventListener('erdene-admin',e=>{allowed=e.detail===true;invalidate();ctx.navigation?.(permitted());});window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});invalidate();return{accountChanged(){const id=ctx.user()?.id||null;if(id===accountId)return;accountId=id;allowed=false;invalidate();ctx.navigation?.(false);}};
+ const t=(mn,en)=>siteText(mn,en),btn=(mn,en,fn)=>{const b=node('button',t(mn,en));b.type='button';b.onclick=fn;return b;};
+ const langLabels=[];
+ function localized(n,mn,en){langLabels.push([n,mn,en]);return n;}
+ const heading=localized(node('h1'),'Хэрэглэгчийн мэдээлэл','User management'),access=node('p');
+ const panel=node('section'), search=node('input'), list=node('ul'), paging=node('div'), range=node('span');
+ const listStatus=node('p');listStatus.role='status';listStatus.setAttribute('aria-live','polite');
+ panel.className='owner-directory';list.className='owner-users-list';paging.className='auth-actions';
+ search.type='search';search.maxLength=80;search.autocomplete='off';
+ const previous=localized(btn('Өмнөх','Previous',()=>{offset=Math.max(0,offset-50);void loadList();}),'Өмнөх','Previous');
+ const next=localized(btn('Дараах','Next',()=>{offset+=50;void loadList();}),'Дараах','Next');
+ paging.append(previous,range,next);panel.append(search,listStatus,list,paging);
+ const editor=node('dialog'), head=node('div'), title=node('h2'), status=node('p'), photo=node('img'), form=node('form'), controls=node('div');
+ editor.classList.add('wide-dialog','owner-user-dialog');editor.setAttribute('aria-labelledby','owner-user-title');
+ title.id='owner-user-title';head.className='dialog-head';
+ const close=btn('Хаах','Close',()=>requestClose());close.setAttribute('data-owner-close','');head.append(title,close);
+ status.role='status';status.setAttribute('aria-live','polite');controls.className='auth-actions';
+ const fields={};
+ for(const [key,mn,en] of [['last_name','Овог','Family name'],['first_name','Нэр','Given name'],['username','Username','Username']]){
+  const label=node('label'),word=localized(node('span'),mn,en),input=node('input');
+  input.name=key;input.maxLength=key==='username'?24:100;input.required=key==='username';input.autocomplete='off';
+  input.oninput=()=>{dirty=true;};label.append(word,input);form.append(label);fields[key]=input;
+ }
+ const picture=node('label'),file=node('input');file.type='file';file.accept='image/png,image/jpeg,image/webp';
+ picture.append(localized(node('span'),'Шинэ профайл зураг','New profile picture'),file);file.onchange=()=>{dirty=true;};
+ photo.width=photo.height=96;photo.hidden=true;
+ const save=localized(node('button'),'Өөрчлөлт хадгалах','Save changes');save.type='submit';save.className='primary';
+ const reload=localized(btn('Дахин ачаалах','Reload',()=>{if(!dirty||window.confirm(t('Хадгалаагүй өөрчлөлтийг орхих уу?','Discard unsaved changes?')))void edit(entry);}),
+  'Дахин ачаалах','Reload');
+ const role=btn('Админ болгох','Grant admin access',()=>void changeRole());role.dataset.ownerRole='';
+ controls.append(save,reload,role);form.prepend(photo);form.append(picture,controls);
+ editor.append(head,status,form);
+ root.classList.add('admin-profile-editor');root.replaceChildren(heading,access,panel,editor);
+ const permitted=()=>allowed&&!!ctx.user()?.id;
+ const route=()=>location.hash==='#admin-users';
+ function labels(){
+  for(const [n,mn,en] of langLabels)n.textContent=t(mn,en);
+  const name=t('Хэрэглэгч хайх','Search users');search.placeholder=name;search.setAttribute('aria-label',name);
+  close.textContent=t('Хаах','Close');photo.alt=t('Одоогийн профайл зураг','Current profile picture');
+ }
+ function lock(){
+  panel.hidden=!permitted();
+  access.hidden=permitted();access.textContent=t('Зөвхөн платформын эзэмшигч нээнэ.','Only the platform owner can open this page.');
+  previous.disabled=offset===0;next.disabled=offset+50>=total;
+  form.hidden=!profile;
+  for(const c of form.elements)c.disabled=busy||!permitted()||!profile;
+  close.disabled=busy;
+  role.hidden=!entry||entry.is_owner;
+  role.textContent=entry?.is_admin?t('Админ эрх цуцлах','Revoke admin access'):t('Админ болгох','Grant admin access');
+  role.classList.toggle('danger',!!entry?.is_admin);
+ }
+ function clearEditor(){
+  docTurn++;busy=false;dirty=false;profile=null;entry=null;form.reset();photo.removeAttribute('src');photo.hidden=true;status.textContent='';
+  if(editor.open)editor.close();lock();
+ }
+ function requestClose(){
+  if(busy||dirty&&!window.confirm(t('Хадгалаагүй өөрчлөлтийг орхих уу?','Discard unsaved changes?')))return;
+  clearEditor();
+ }
+ editor.addEventListener('cancel',e=>{e.preventDefault();requestClose();});
+ function paint(){
+  list.replaceChildren();
+  for(const item of rows){
+   const li=node('li'),b=btn('Засах','Edit',()=>void edit(item));
+   b.className='owner-user-row';b.dataset.ownerUser=item.username;b.replaceChildren(node('strong',item.full_name||'@'+item.username));
+   if(item.full_name)b.append(node('span','@'+item.username));
+   if(item.is_admin)b.append(node('small',item.is_owner?'Owner':'Admin'));
+   li.append(b);list.append(li);
+  }
+  range.textContent=total?(offset+1)+'–'+Math.min(total,offset+50)+' / '+total:'0';
+  lock();
+ }
+ async function loadList(){
+  if(!permitted()||!route())return;
+  const turn=++listTurn,uid=ctx.user()?.id;listStatus.textContent=t('Ачаалж байна…','Loading…');
+  try{
+   const result=await rpc(ctx.client(),'owner_list_users',{p_query:search.value,p_offset:offset});
+   if(turn!==listTurn||!permitted()||uid!==ctx.user()?.id||!route())return;
+   if(!result||!Array.isArray(result.users)||!Number.isFinite(result.total))throw Error('Invalid directory');
+   rows=result.users;total=result.total;offset=result.offset;
+   listStatus.textContent=rows.length?'':t('Хэрэглэгч олдсонгүй.','No matching users.');
+   paint();
+  }catch(e){if(turn===listTurn){if(e?.code==='42501'){allowed=false;ctx.navigation?.(false);clearEditor();rows=[];paint();}
+   listStatus.textContent=t('Жагсаалтыг ачаалж чадсангүй.','Could not load users.');}}
+ }
+ search.oninput=()=>{offset=0;listTurn++;clearTimeout(searchTimer);searchTimer=setTimeout(()=>void loadList(),200);};
+ function fill(value){
+  profile=value;dirty=false;file.value='';
+  for(const [key,input] of Object.entries(fields))input.value=profile[key]??'';
+  title.textContent='@'+profile.username;
+  const src=avatarUrl(ctx.client(),profile);photo.hidden=!src;if(src)photo.src=src;else photo.removeAttribute('src');
+ }
+ function failure(e){
+  return e?.code==='40001'?t('Мэдээлэл өөрчлөгдсөн байна. Дахин ачаална уу.','This profile changed. Reload before editing.'):
+   e?.code==='23505'?t('Энэ username ашиглагдаж байна.','That username is taken.'):
+   e?.code==='42501'?t('Эзэмшигчийн эрх шаардлагатай.','Platform owner access required.'):
+   t('Үйлдлийг хийж чадсангүй. Дахин оролдоно уу.','The action failed. Try again.');
+ }
+ async function edit(item){
+  if(!permitted()||busy||!item)return;
+  const turn=++docTurn,uid=ctx.user()?.id;entry=item;profile=null;dirty=false;busy=true;
+  title.textContent='@'+item.username;status.textContent=t('Ачаалж байна…','Loading…');lock();
+  if(!editor.open)editor.showModal();
+  try{
+   const result=await rpc(ctx.client(),'admin_profile_for_edit',{p_target:item.user_id});
+   if(turn!==docTurn||!permitted()||uid!==ctx.user()?.id)return;
+   fill(result);status.textContent='';
+  }catch(e){if(turn===docTurn)status.textContent=failure(e);}
+  finally{if(turn===docTurn){busy=false;lock();}}
+ }
+ async function changeRole(){
+  if(!permitted()||!profile||!entry||entry.is_owner||busy)return;
+  const target=entry,turn=++docTurn,uid=ctx.user()?.id,grant=!target.is_admin;
+  const name='@'+target.username;
+  if(!window.confirm(grant?t(name+' хэрэглэгчид админ эрх өгөх үү?','Grant admin access to '+name+'?'):
+    t(name+' хэрэглэгчийн админ эрхийг цуцлах уу?','Revoke admin access for '+name+'?')))return;
+  busy=true;lock();
+  try{
+   await rpc(ctx.client(),grant?'admin_grant':'admin_revoke',{p_user_id:target.user_id});
+   if(turn!==docTurn||uid!==ctx.user()?.id||!permitted())return;
+   entry={...target,is_admin:grant};offset=0;void loadList();
+   status.textContent=grant?t('Админ эрх олголоо.','Admin access granted.'):t('Админ эрх цуцаллаа.','Admin access revoked.');
+  }catch(e){if(turn===docTurn)status.textContent=failure(e);}
+  finally{if(turn===docTurn){busy=false;lock();}}
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault();if(!permitted()||busy||!profile||!form.reportValidity())return;
+  const values=Object.fromEntries(Object.entries(fields).map(([k,input])=>[k,input.value]));
+  try{validateAdminProfileChanges(values,profile);if(file.files[0])validateAvatar(file.files[0]);}
+  catch(error){status.textContent=error.message;return;}
+  const turn=++docTurn,uid=ctx.user()?.id,target=profile.user_id;busy=true;lock();status.textContent=t('Хадгалж байна…','Saving…');
+  try{
+   const saved=await saveAdminProfile(ctx.client(),profile,values,file.files[0],()=>turn===docTurn&&permitted()&&uid===ctx.user()?.id&&profile?.user_id===target);
+   if(turn!==docTurn||uid!==ctx.user()?.id)return;
+   fill(saved);entry={...entry,username:saved.username};void loadList();ctx.saved?.(saved);
+   status.textContent=t('Хадгалагдлаа.','Saved.');
+  }catch(error){if(turn===docTurn)status.textContent=failure(error);}
+  finally{if(turn===docTurn){busy=false;lock();}}
+ };
+ function invalidate(){
+  listTurn++;authTurn++;allowed=false;rows=[];total=offset=0;search.value='';listStatus.textContent='';
+  clearTimeout(searchTimer);clearEditor();paint();ctx.navigation?.(false);
+ }
+ async function recheck(){
+  const uid=ctx.user()?.id;if(!uid||!ctx.client())return;
+  const turn=++authTurn;
+  try{
+   const isOwner=await rpc(ctx.client(),'is_platform_owner');
+   if(turn!==authTurn||uid!==ctx.user()?.id)return;
+   allowed=isOwner===true;ctx.navigation?.(allowed);lock();
+   if(allowed&&route())void loadList();
+  }catch{/* Fail closed when the latest owner RPC is unavailable. */}
+ }
+ window.addEventListener('erdene-admin',e=>{if(e.detail!==true)invalidate();else void recheck();});
+ window.addEventListener('hashchange',()=>{if(route()&&permitted())void loadList();else if(editor.open)clearEditor();});
+ window.addEventListener('erdene:site-language',()=>{labels();lock();});
+ window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+ labels();invalidate();
+ return {refresh:loadList,accountChanged(){const id=ctx.user()?.id||null;if(id!==accountId){accountId=id;invalidate();void recheck();}}};
 }

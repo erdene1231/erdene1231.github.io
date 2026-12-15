@@ -271,6 +271,8 @@ export const tutorialLocale = {
   "Үндсэн мэдээлэл хадгалах": "Save basic details",
   "Админууд": "Admins",
   "Админ эрх олгох": "Grant admin access",
+  "Админы эрх": "Administrator roles",
+  "Зөвхөн платформын эзэмшигч админ эрх олгож, цуцална.": "Only the platform owner can grant or revoke admin access.",
   "Админ болгох": "Make admin",
   "Хэрэглэгч олох": "Find user",
   "Username-аар хэрэглэгчийг олж, мэдээллийг нь шалгаад админ болгоно. Шинэ админ мөн бусдыг админ болгож чадна.": "Find a user by username and review their details before granting admin access. Admins can grant the same access to others.",
