@@ -54,9 +54,9 @@ html:not([data-theme=dark]) :is(
   #library .catalog-facet-menu,#library .filters,#library .catalog-controls
 ) { background-color:var(--home-surface); }
 html:not([data-theme=dark]) :is(
-  .community-section,.tutorial-toc,.tutorial-note,.tutorial-math,.tutorial-sample,
+  .community-section,.tutorial-note,.tutorial-math,.tutorial-sample,
   .group-day-bar,.group-teacher-block,.admin-section,.problem-page #reflection,
-  .tutorial-content th,.tutorial-content code:not(.tutorial-code code),
+  .tutorial-content th,.tutorial-content code:not(pre code),
   .tutorial-sample .code-toolbar,.profile-stats strong
 ) { background-color:var(--home-soft); }
 html:not([data-theme=dark]) .tutorial-note { border-color:var(--line); }
@@ -288,3 +288,14 @@ html:not([data-theme=dark]) body .gs-dialog {
 html:not([data-theme=dark]) :is(#library,.home-intro,.stats) .catalog-status-select,
 html:not([data-theme=dark]) #library .catalog-toggles button {background-color:var(--site-field)}
 html:not([data-theme=dark]) .home-intro .hero-actions a:not(.primary) {background-color:var(--home-surface)}
+
+/* A single surface for the lesson outline and for each I/O example. */
+html:not([data-theme=dark]) .tutorial-contents {background:var(--home-surface)}
+html:not([data-theme=dark]) .tutorial-contents > .tutorial-toc {background:transparent}
+html:not([data-theme=dark]) .tutorial-sample-panel {
+  --sample-surface:var(--home-surface);
+  --sample-header:var(--home-soft);
+  --sample-border:var(--line);
+  --sample-ink:var(--ink);
+  --sample-muted:var(--muted);
+}

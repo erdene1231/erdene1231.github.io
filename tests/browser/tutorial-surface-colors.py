@@ -1,0 +1,44 @@
+"""Light lesson outline and sample panels do not paint a second background."""
+import os
+import threading
+from functools import partial
+from pathlib import Path
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from playwright.sync_api import sync_playwright, expect
+
+root=Path(__file__).resolve().parents[2]
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self,*_): pass
+s=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(root)))
+threading.Thread(target=s.serve_forever,daemon=True).start()
+base=f'http://127.0.0.1:{s.server_port}'
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
+    for width in (1440,390):
+        page=b.new_page(viewport={'width':width,'height':880})
+        page.route('https://**/*',lambda r:r.abort())
+        page.route('**/config.js?*',lambda r:r.fulfill(body='window.THINK_CP_CONFIG={};',content_type='text/javascript'))
+        page.goto(base+'/#tutorial/introduction')
+        page.evaluate("()=>document.documentElement.dataset.theme='light'")
+        outline=page.locator('.tutorial-contents').first
+        expect(outline).to_be_visible()
+        expect(outline).to_have_css('background-color','rgb(225, 225, 225)')
+        expect(outline.locator('.tutorial-toc')).to_have_css('background-color','rgba(0, 0, 0, 0)')
+        if not page.locator('.sample-output').count():
+            page.evaluate('''async()=>{const {renderBlock}=await import('/tutorials.js');
+                renderBlock({type:'code',language:'Output',text:'123  456\\n'},document.getElementById('tutorial-content'),'mn');
+            }''')
+        for kind in ['input','output']:
+            sample=page.locator('.sample-'+kind).first
+            expect(sample).to_be_visible()
+            expect(sample).to_have_css('background-color','rgb(225, 225, 225)')
+            expect(sample.locator('.sample-toolbar')).to_have_css('background-color','rgb(219, 222, 227)')
+            expect(sample.locator('pre code')).to_have_css('background-color','rgba(0, 0, 0, 0)')
+            assert sample.locator('pre code').text_content()
+        normal=page.locator('.tutorial-code pre code').first
+        expect(normal).to_have_css('background-color','rgba(0, 0, 0, 0)')
+        page.evaluate("()=>document.documentElement.dataset.theme='dark'")
+        expect(page.locator('.sample-input').first).to_have_css('background-color','rgb(25, 39, 53)')
+        page.close()
+print('Lesson outline, input/output, and unchanged dark mode passed at desktop and mobile widths')
+s.shutdown()
