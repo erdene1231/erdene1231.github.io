@@ -29,7 +29,7 @@ try:
      r.fulfill(status=200, content_type='text/javascript', body=''); return
     r.continue_()
    page.route('**/*', route)
-   page.goto(base+'/index.html', wait_until='networkidle')
+   page.goto(base+'/index.html?tutorial-editor=complexity#admin-tutorials', wait_until='networkidle')
    page.evaluate('''async()=>{
     window.MathJax={startup:{promise:Promise.resolve()},typesetPromise:async()=>{},typesetClear:()=>{}};
     const {setupTutorials}=await import('/tutorials.js?v=40');
@@ -87,10 +87,9 @@ try:
      throw Error('Unexpected RPC '+name);
     }};
     window.tutorialUI=setupTutorials({client:()=>client,user:()=>actor?{id:actor}:null,learning:()=>null});await tutorialUI.connected();
-    document.querySelector('#admin-tutorials').hidden=false;location.hash='#tutorial/complexity';
+    document.querySelector('#admin-tutorials').hidden=false;
    }''')
    page.wait_for_function("document.querySelector('#tutorial-admin-id').value==='complexity'&&!document.querySelector('#tutorial-admin-title').disabled")
-   page.wait_for_function("document.querySelector('#tutorial-title').textContent==='Public lifecycle lesson'")
    return page, errors
   page,errors=fresh()
   assert page.locator('#tutorial-admin-add-en').count()==0
@@ -122,17 +121,51 @@ try:
   click_tutorial_file_action(page, '#tutorial-publish-review');page.wait_for_function('publishCalls.length===1')
   assert page.locator('[data-publish-confirm]').count()==0
   report['language_selector_and_immediate_published_update']='PASS'
+  # Visibility is an action in File, not a deletion control in Settings.
+  page.set_viewport_size({'width':390,'height':568})
+  page.evaluate("location.hash='#admin-tutorials'")
+  page.locator('#tutorial-admin-title').fill('Edits to keep as a draft')
+  menu=page.locator('.ts-file-menu')
+  menu.locator('summary').click()
+  unpublish=menu.locator('#tutorial-visibility-review')
+  assert unpublish.is_visible()
+  assert unpublish.inner_text()=='Нийтэлснийг болиулах'
+  page.evaluate("async()=>{(await import('/site-i18n.js?v=165')).setSiteLanguage('en')}")
+  page.wait_for_function("document.querySelector('#tutorial-visibility-review').textContent==='Unpublish'")
+  page.evaluate("async()=>{(await import('/site-i18n.js?v=165')).setSiteLanguage('mn')}")
+  unpublish.click()
+  confirm=page.locator('[data-lifecycle-confirm=hide]')
+  confirm.wait_for()
+  assert not menu.evaluate('e => e.open')
+  assert page.evaluate('catalog.get(lesson.id).published && visibilityCalls.length===0')
+  page.locator('[data-lifecycle-cancel]').click()
+  assert page.evaluate('catalog.get(lesson.id).published && visibilityCalls.length===0')
+  click_tutorial_file_action(page, '#tutorial-visibility-review')
+  confirm.click()
+  page.wait_for_function('visibilityCalls.length===1 && !catalog.get(lesson.id).published')
+  assert page.locator('#tutorial-admin-title').input_value()=='Edits to keep as a draft'
+  assert page.evaluate("drafts.get(lesson.id).body.title")=='Edits to keep as a draft'
+  assert page.evaluate("visibilityCalls[0].p_published===false && localStorage.getItem(progressKey)===originalProgress")
+  menu.locator('summary').click()
+  assert unpublish.is_hidden()
+  menu.locator('#tutorial-publish-review').click()
+  page.wait_for_function("publishCalls.length===2 && catalog.get(lesson.id).published")
+  assert page.evaluate('catalog.get(lesson.id).body.title')=='Edits to keep as a draft'
+  report['file_unpublish_on_mobile_cancels_or_hides_without_deleting_and_can_republish']='PASS'
+  page.set_viewport_size({'width':1200,'height':950})
   click_tutorial_file_action(page, '#tutorial-admin-new');page.locator('#tutorial-new-id').fill('Empty lesson')
   page.locator('#tutorial-new-form').get_by_role('button',name='Ноорог үүсгэх',exact=True).click()
   page.wait_for_function("document.querySelector('#tutorial-admin-id').value==='empty-lesson'")
   assert page.locator('#tutorial-admin-sections .editor-section').count()==0
   assert page.locator('#tutorial-reset').is_hidden()
   assert page.locator('#tutorial-visibility-review').is_hidden()
-  click_tutorial_file_action(page, '#tutorial-publish-review');page.wait_for_selector('[data-publish-confirm]');page.locator('[data-publish-confirm]').click()
+  click_tutorial_file_action(page, '#tutorial-publish-review')
   page.wait_for_function("catalog.has('empty-lesson')&&catalog.get('empty-lesson').published")
   assert page.evaluate("catalog.get('empty-lesson').body.sections.length")==0
   assert page.locator('#tutorial-delete-review').is_hidden()
-  assert page.locator('#tutorial-visibility-review').is_visible()
+  menu.locator('summary').click()
+  assert unpublish.is_visible()
+  menu.locator('summary').click()
   page.evaluate("location.hash='#tutorial/empty-lesson'");page.wait_for_function("document.querySelector('#tutorial-title').textContent==='Empty lesson'")
   assert page.locator('#tutorial-summary').is_hidden();assert page.locator('#tutorial-prerequisites').is_hidden();assert page.locator('#tutorial-content > section').count()==0
   report['named_empty_tutorial_publishes_and_switches_footer']='PASS'
