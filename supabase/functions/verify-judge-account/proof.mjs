@@ -15,3 +15,9 @@ export function findProof(provider,rows,claim,now=Date.now()){
    return {id:r.id,stamp:(cf?r.creationTimeSeconds:r.epoch_second)*1000,match};
  }).find(r=>r.match&&Number.isSafeInteger(r.id)&&r.id>0&&Number.isSafeInteger(r.stamp)&&r.stamp>at&&r.stamp<=now);
 }
+
+// AtCoder Problems is a mirror: verification can arrive later than the valid proof.
+export const submissionWindowMs=15*60_000;
+export const verificationWindowMs=provider=>provider==='atcoder'?60*60_000:submissionWindowMs;
+export const submissionDeadline=claim=>Date.parse(claim.issued_at)+submissionWindowMs;
+export const verificationDeadline=(provider,claim)=>Date.parse(claim.issued_at)+verificationWindowMs(provider);
