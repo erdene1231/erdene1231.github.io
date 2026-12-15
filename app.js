@@ -1,3 +1,4 @@
+import {createCsesView} from './cses.js?v=1';
 import {olympiadTree,renderOlympiads} from './olympiads.js?v=1';
 import {problemPracticePath,problemPracticeScope,bindProblemLink,siteRouteHash} from './problem-links.js?v=5';
 import {groupHash} from './group-links.js?v=3';
@@ -16,7 +17,7 @@ import {setupGroups} from './groups.js?v=200';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch} from './progress.js?v=200';
 import {getSolvers} from './community.js?v=52';
-import {setupAdmin} from './admin.js?v=170';
+import {setupAdmin} from './admin.js?v=171';
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=167';
 import {rpc} from './accounts.js?v=52';
 import {ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=52';
@@ -162,12 +163,18 @@ function renderOlympiadRoute(){
   if(olympiadCatalog!==data.problems){olympiadCatalog=data.problems;olympiadIndex=olympiadTree(olympiadCatalog);}
   renderOlympiads({root:$('olympiads'),tree:olympiadIndex,hash,loading:catalogLoading,siteText,openProblem,getStatus:id=>entry(id).status,ratingLabel});
 }
+let csesView;
+function renderCsesRoute(){
+  if(readRouteHash()!=='#cses'||!data?.problems)return;
+  csesView??=createCsesView($('cses'),{siteText,openProblem,getStatus:id=>entry(id).status});
+  csesView(data.problems,catalogLoading);
+}
 function render() {
   const solved=data.problems.filter(p=>entry(p.id).status==='solved').length;
   const trying=data.problems.filter(p=>entry(p.id).status==='trying').length;
   const percent=(data.problems.length?Math.round(solved/data.problems.length*100):0);
   $('total').textContent=data.problems.length;$('solved').textContent=solved;$('trying').textContent=trying;$('percent').textContent=percent+'%';$('progress').value=percent;
-  renderHome();learningUI?.render();renderCatalog();renderOlympiadRoute();
+  renderHome();learningUI?.render();renderCatalog();renderOlympiadRoute();renderCsesRoute();
 }
 function scrollCatalogTags(strip,delta){
   if(!delta||strip.scrollWidth<=strip.clientWidth)return false;
@@ -416,7 +423,7 @@ async function init() {
   populateTags();populateSources();
   $('hint-language').value=hintLanguage;
   $('hint-language').onchange=()=>{hintLanguage=$('hint-language').value;renderDetail();};
-  onSiteLanguage(next=>{hintLanguage=next;$('hint-language').value=next;renderCatalog();renderOlympiadRoute();if(selectedProblem&&problemPageActive())renderDetail();});
+  onSiteLanguage(next=>{hintLanguage=next;$('hint-language').value=next;renderCatalog();renderOlympiadRoute();renderCsesRoute();if(selectedProblem&&problemPageActive())renderDetail();});
   $('refresh-catalog').onclick=()=>void refreshCatalog();
   try {const prefs=JSON.parse(localStorage.getItem('think-cp:catalog-preferences')||'{}');$('show-tags').checked=prefs.showTags===true;if(['rating-asc','rating-desc','priority','title','number-asc'].includes(prefs.sort))$('sort').value=prefs.sort;}catch{}
   const savePreferences=()=>{try{localStorage.setItem('think-cp:catalog-preferences',JSON.stringify({showTags:$('show-tags').checked,sort:$('sort').value}));}catch{}};
@@ -452,6 +459,8 @@ async function init() {
   window.addEventListener('popstate',syncProblemRoute);
   window.addEventListener('hashchange',syncProblemRoute);
   window.addEventListener('hashchange',renderOlympiadRoute);
+  window.addEventListener('hashchange',renderCsesRoute);
+  window.addEventListener('popstate',renderCsesRoute);
   $('account').onclick=()=>{updateAccount();$('auth').showModal();};
   groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,progress:()=>state,openProblem,onPracticeScore:reflectPracticeScore,flushPracticeProgress,openAccount:()=>{$('account').onclick();}});
   problemStatementUI=setupProblemStatement($('problem-statement'),{client:()=>client,user:()=>user,active:id=>selectedProblem?.id===id&&problemPageActive()});
