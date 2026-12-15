@@ -51,7 +51,7 @@ html:not([data-theme=dark]) :is(
 html:not([data-theme=dark]) :is(
   .community-section,.tutorial-toc,.tutorial-note,.tutorial-math,.tutorial-sample,
   .group-day-bar,.group-teacher-block,.admin-section,.problem-page #reflection,
-  #library .filters,#library .catalog-controls,.tutorial-content th,.tutorial-content code,
+  #library .filters,#library .catalog-controls,.tutorial-content th,.tutorial-content code:not(.tutorial-code code),
   .tutorial-sample .code-toolbar,.profile-stats strong
 ) { background-color:var(--home-soft); }
 html:not([data-theme=dark]) .tutorial-note { border-color:var(--line); }
@@ -225,3 +225,36 @@ html.has-site-refresh :is(#refresh-catalog,#refresh-community,#refresh-solvers,#
   .has-site-refresh .top .brand > span:last-child { margin-left:0; }
   .has-site-refresh .top .top-actions { gap:3px; }
 }
+
+/* Scope reading colors to full code blocks; inline chips and dark mode stay unchanged. */
+html:not([data-theme=dark]) .tutorial-code {
+  background:#f7fbff;
+  color:#192d46;
+  border:1px solid var(--line);
+}
+html:not([data-theme=dark]) .tutorial-code pre,
+html:not([data-theme=dark]) .tutorial-code pre > code {
+  background:transparent;
+  color:inherit;
+}
+html:not([data-theme=dark]) .tutorial-code pre > code {display:block;}
+html:not([data-theme=dark]) .tutorial-code .code-toolbar {
+  background:#deebfa;
+  color:#233e5e;
+  border-bottom:1px solid var(--line);
+}
+html:not([data-theme=dark]) .tutorial-code .code-toolbar button {
+  background:transparent;
+  color:#245790;
+  border-color:var(--line);
+}
+html:not([data-theme=dark]) .tutorial-code .code-toolbar button:hover {
+  background:var(--site-field);
+  border-color:#245790;
+}
+html:not([data-theme=dark]) .tutorial-code :is(.hljs-keyword,.hljs-type) {color:#693695;}
+html:not([data-theme=dark]) .tutorial-code :is(.hljs-number,.hljs-literal,.hljs-symbol) {color:#943c1c;}
+html:not([data-theme=dark]) .tutorial-code :is(.hljs-string,.hljs-char) {color:#22623f;}
+html:not([data-theme=dark]) .tutorial-code .hljs-comment {color:#4a627d;}
+html:not([data-theme=dark]) .tutorial-code :is(.hljs-title,.hljs-built_in,.hljs-meta) {color:#22558b;}
+html:not([data-theme=dark]) .tutorial-code :is(.hljs-params,.hljs-subst) {color:#192d46;}
