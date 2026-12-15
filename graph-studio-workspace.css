@@ -93,12 +93,12 @@ html[data-theme=light] .gs-product-home {background:var(--gs-accent);color:var(-
 .gs-page .gs-shell > header.gs-product-header {
   margin:0;border-width:0 0 1px;border-radius:0;box-shadow:none;
 }
-.gs-page .gs-document .gs-panel-links {display:none}
-.gs-page .gs-document .gs-contextual-options[data-active-tool="select"] {
+:is(.gs-page,.gs-lesson-dialog) .gs-workspace .gs-panel-links {display:none}
+:is(.gs-page,.gs-lesson-dialog) .gs-workspace .gs-contextual-options[data-active-tool="select"] {
   flex:0 0 auto;max-width:50%;margin:0;padding:0;border:0;background:none;
 }
 .gs-page #gs-storage,
-.gs-page .gs-document .gs-foot {
+:is(.gs-page,.gs-lesson-dialog) .gs-workspace .gs-foot {
   display:block;position:absolute;width:1px;height:1px;margin:0;padding:0;
   border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none;
 }
@@ -132,23 +132,23 @@ html[data-theme=dark] .gs-page .gs-shell > header.gs-product-header {background:
 html[data-theme=dark] .gs-page .gs-product-home {background:var(--gs-accent);color:var(--gs-accent-ink);border-color:var(--gs-accent)}
 .gs-page .gs-drawing {background-color:var(--studio-chrome)}
 html[data-theme=dark] .gs-page .gs-document-bar {background:var(--studio-tabs)}
-.gs-page :is(.gs-properties-window,.gs-layers-window) {background:var(--studio-panel)}
+:is(.gs-page,.gs-lesson-dialog) :is(.gs-properties-window,.gs-layers-window) {background:var(--studio-panel)}
 /* Layers is a full-width inspector pane, not an inset card. */
-.gs-page .gs-layers-window {padding:0}
-.gs-page .gs-layers-window > .gs-layers {margin:0;border:0;border-radius:0;background:transparent}
-.gs-page .gs-layers-window > .gs-layers > summary {padding:9px 10px;font-size:15px;line-height:1.25}
-.gs-page .gs-layers-window > .gs-layers[open] > summary {border-bottom:1px solid var(--gs-line)}
-.gs-page .gs-layers-window > .gs-layers > :is(.gs-layer-tools,.gs-layer-settings,.gs-layer-list) {padding-inline:10px}
-.gs-page .gs-layer-title-icon {display:inline-grid;place-items:center;margin-inline-end:5px;vertical-align:middle}
-.gs-page :is(.gs-layer-title-icon,.gs-layer-drag-grip) svg {width:15px;height:15px;display:block;pointer-events:none}
-.gs-page .gs-layers summary {display:flex;align-items:center;min-height:28px;list-style:none}
-.gs-page .gs-layers summary::-webkit-details-marker {display:none}
-.gs-page .gs-layer-drag-grip {display:grid;place-items:center;width:18px;min-height:27px;flex:none;cursor:grab;color:inherit}
-.gs-page .gs-layer-row {border-radius:5px;border:1px solid transparent;gap:1px;padding-inline:2px}
-.gs-page .gs-layer-row:has(.gs-layer-select:is([aria-pressed=true],[aria-current=true])) {color:var(--gs-accent-ink);background:var(--gs-accent)}
-.gs-page .gs-layer-row button:is(.gs-layer-select,[data-row-action]) {color:inherit;background:transparent;border:0;box-shadow:none}
-.gs-page .gs-layer-row button:is(.gs-layer-select,[data-row-action]):hover:not(:disabled) {background:color-mix(in srgb,currentColor 12%,transparent)}
-.gs-page .gs-layer-row .gs-layer-state {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+:is(.gs-page,.gs-lesson-dialog) .gs-layers-window {padding:0}
+:is(.gs-page,.gs-lesson-dialog) .gs-layers-window > .gs-layers {margin:0;border:0;border-radius:0;background:transparent}
+:is(.gs-page,.gs-lesson-dialog) .gs-layers-window > .gs-layers > summary {padding:9px 10px;font-size:15px;line-height:1.25}
+:is(.gs-page,.gs-lesson-dialog) .gs-layers-window > .gs-layers[open] > summary {border-bottom:1px solid var(--gs-line)}
+:is(.gs-page,.gs-lesson-dialog) .gs-layers-window > .gs-layers > :is(.gs-layer-tools,.gs-layer-settings,.gs-layer-list) {padding-inline:10px}
+:is(.gs-page,.gs-lesson-dialog) .gs-layer-title-icon {display:inline-grid;place-items:center;margin-inline-end:5px;vertical-align:middle}
+:is(.gs-page,.gs-lesson-dialog) :is(.gs-layer-title-icon,.gs-layer-drag-grip) svg {width:15px;height:15px;display:block;pointer-events:none}
+:is(.gs-page,.gs-lesson-dialog) .gs-layers summary {display:flex;align-items:center;min-height:28px;list-style:none}
+:is(.gs-page,.gs-lesson-dialog) .gs-layers summary::-webkit-details-marker {display:none}
+:is(.gs-page,.gs-lesson-dialog) .gs-layer-drag-grip {display:grid;place-items:center;width:18px;min-height:27px;flex:none;cursor:grab;color:inherit}
+:is(.gs-page,.gs-lesson-dialog) .gs-layer-row {border-radius:5px;border:1px solid transparent;gap:1px;padding-inline:2px}
+:is(.gs-page,.gs-lesson-dialog) .gs-layer-row:has(.gs-layer-select:is([aria-pressed=true],[aria-current=true])) {color:var(--gs-accent-ink);background:var(--gs-accent)}
+:is(.gs-page,.gs-lesson-dialog) .gs-layer-row button:is(.gs-layer-select,[data-row-action]) {color:inherit;background:transparent;border:0;box-shadow:none}
+:is(.gs-page,.gs-lesson-dialog) .gs-layer-row button:is(.gs-layer-select,[data-row-action]):hover:not(:disabled) {background:color-mix(in srgb,currentColor 12%,transparent)}
+:is(.gs-page,.gs-lesson-dialog) .gs-layer-row .gs-layer-state {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 @media(min-width:1101px){
   .gs-page .gs-document .gs-workspace {grid-template-columns:38px minmax(0,1fr)}
   .gs-page .gs-document .gs-toolbar {padding:4px;gap:4px}
@@ -173,13 +173,13 @@ html[data-theme=dark] .gs-page .gs-document-bar {background:var(--studio-tabs)}
   .gs-page .gs-document .gs-inspector[data-layer-dock=left]:not([hidden]) {
     grid-template-columns:minmax(174px,var(--gs-layer-width,1.85fr)) 6px minmax(212px,3fr);
   }
-  .gs-page .gs-layers .gs-layer-icon-button {min-width:24px;width:24px;min-height:24px;height:24px}
-  .gs-page .gs-layers .gs-layer-tools {flex-wrap:wrap}
-  .gs-page .gs-layers .gs-layer-row [data-row-action] {width:18px;min-width:18px}
-  .gs-page .gs-layers .gs-layer-row [data-row-action] svg {width:12px;height:12px}
-  .gs-page .gs-layer-row .gs-layer-select {font-size:11px;padding-inline:3px}
-  .gs-page .gs-layers .gs-layer-settings {flex-wrap:nowrap}
-  .gs-page .gs-layers .gs-layer-settings .gs-layer-name {width:0;min-width:38px;flex:1 1 0;min-height:25px;padding:3px 5px;font-size:11px}
+  :is(.gs-page,.gs-lesson-dialog) .gs-layers .gs-layer-icon-button {min-width:24px;width:24px;min-height:24px;height:24px}
+  :is(.gs-page,.gs-lesson-dialog) .gs-layers .gs-layer-tools {flex-wrap:wrap}
+  :is(.gs-page,.gs-lesson-dialog) .gs-layers .gs-layer-row [data-row-action] {width:18px;min-width:18px}
+  :is(.gs-page,.gs-lesson-dialog) .gs-layers .gs-layer-row [data-row-action] svg {width:12px;height:12px}
+  :is(.gs-page,.gs-lesson-dialog) .gs-layer-row .gs-layer-select {font-size:11px;padding-inline:3px}
+  :is(.gs-page,.gs-lesson-dialog) .gs-layers .gs-layer-settings {flex-wrap:nowrap}
+  :is(.gs-page,.gs-lesson-dialog) .gs-layers .gs-layer-settings .gs-layer-name {width:0;min-width:38px;flex:1 1 0;min-height:25px;padding:3px 5px;font-size:11px}
 }
 
 html[data-theme=light] .gs-page .gs-document-bar {background:var(--studio-tabs)}
@@ -192,9 +192,49 @@ html[data-theme=light] .gs-page .gs-document-tab button[aria-selected=true] {col
 .gs-page .gs-product-header .gs-product-home > span {
   display:block;line-height:1;letter-spacing:0;transform:translateY(-.10em);
 }
-.gs-page .gs-document .gs-viewbar .gs-canvas-selection > button {
+:is(.gs-page,.gs-lesson-dialog) .gs-workspace .gs-viewbar .gs-canvas-selection > button {
   display:grid;place-items:center;padding:0;line-height:1;
 }
-.gs-page .gs-document .gs-viewbar .gs-canvas-selection > button > svg {
+:is(.gs-page,.gs-lesson-dialog) .gs-workspace .gs-viewbar .gs-canvas-selection > button > svg {
   display:block;flex:none;margin:0;
+}
+
+
+/* The tutorial edits one draft figure at a time. Keep Apply/Cancel, while
+   using the same compact chrome as the standalone document workspace. */
+dialog.gs-lesson-dialog {
+ width:min(1660px,calc(100vw - 16px));max-width:calc(100vw - 16px);
+ max-height:calc(100dvh - 16px);padding:0;border-radius:10px;
+}
+.gs-lesson-dialog > .gs-lesson-header {
+ position:sticky;top:0;z-index:8;display:flex;align-items:center;justify-content:space-between;
+ gap:8px;min-height:43px;padding:4px 8px;
+ color:var(--gs-ink);background:var(--gs-chrome);border-bottom:1px solid var(--gs-line);
+}
+.gs-lesson-header .gs-product-home {
+ width:27px;height:27px;padding:0;line-height:1;letter-spacing:0;
+ background:var(--gs-accent);color:var(--gs-accent-ink);border-color:var(--gs-accent);
+}
+.gs-lesson-header .gs-product-brand h2 {margin:0;font-size:20px;line-height:1.15;font-weight:650;letter-spacing:-.035em}
+.gs-lesson-header .gs-lesson-actions {flex:none;gap:5px}
+.gs-lesson-header .gs-lesson-actions .gs-primary {
+ background:var(--gs-accent);border-color:var(--gs-accent);color:var(--gs-accent-ink);
+}
+.gs-lesson-header .gs-lesson-actions .gs-primary:hover {filter:brightness(.94)}
+.gs-lesson-feedback {position:sticky;top:48px;z-index:7;margin:0;padding:6px 10px;color:var(--gs-danger);background:var(--gs-danger-bg)}
+.gs-lesson-feedback[hidden] {display:none}
+.gs-lesson-dialog > .gs-workspace {border:0;border-radius:0}
+@media(min-width:1101px) {
+ .gs-lesson-dialog .gs-workspace:not([data-fullscreen]) {grid-template-columns:38px minmax(0,1fr)}
+ .gs-lesson-dialog .gs-workspace .gs-toolbar {padding:4px;gap:4px}
+ .gs-lesson-dialog .gs-workspace .gs-toolbar :is(.gs-tool-action,.gs-history button) {width:29px;height:29px;min-height:29px;padding:4px}
+ .gs-lesson-dialog .gs-workspace .gs-toolbar .gs-tool-icon {width:15px;height:15px}
+ .gs-lesson-dialog .gs-workspace .gs-viewbar {padding:5px 8px;min-height:37px}
+ .gs-lesson-dialog .gs-workspace .gs-viewbar :is(button,input) {min-height:26px;font-size:11px;padding:3px 6px}
+ .gs-lesson-dialog .gs-workspace .gs-viewbar .gs-canvas-selection button {width:26px;height:26px}
+}
+@media(max-width:700px) {
+ .gs-lesson-header .gs-product-brand {gap:5px}
+ .gs-lesson-header .gs-product-brand h2 {font-size:17px}
+ .gs-lesson-header .gs-lesson-actions button {min-height:40px;padding:5px 7px}
 }
