@@ -1,3 +1,4 @@
+import {setupCatalogResponsive} from './catalog-responsive.js?v=1';
 import {setupExternalProgress} from './external-progress.js?v=7';
 import {combineSolved,judges} from './external-judges.js?v=1';
 import {createCsesView} from './cses.js?v=1';
@@ -220,8 +221,11 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
     const heading=el('h3','',p.title);
     if(isHighPriority(p)){const star=el('span','priority-star','★');star.title='Priority бодлого';star.setAttribute('aria-label','Priority');heading.prepend(star);}
     const meta=el('div','problem-meta');const rating=el('span','rating '+ratingClass(p),ratingLabel(p));rating.title=p.ratingKind==='unrated'?'Түвшин тогтоогоогүй':p.ratingKind==='official'?'Codeforces-ийн албан rating':(($('show-tags').checked||(!minimalist&&ownStatus(p.id)==='solved'))&&p.ratingBasis&&(siteLanguage()!=='en'||!/\p{Script=Cyrillic}/u.test(p.ratingBasis))?p.ratingBasis:'Зохиогчийн CF difficulty-ийн estimate; official биш');
-    meta.append(rating,el('span','priority-badge priority-'+priorityLevel(p),priorityLabel(p)),el('small','',p.source+' · '+p.ref+' · '+difficultyLabel(p,siteLanguage())+(p.level==='Interactive'?' · Interactive':'')));
+    const priority=el('span','priority-badge priority-'+priorityLevel(p));
+    priority.append(el('span','catalog-wide-label',priorityLabel(p)),el('span','catalog-phone-label',priorityLabel(p).split(' ')[0]));
+    meta.append(rating,priority,el('small','',p.source+' · '+p.ref+' · '+difficultyLabel(p,siteLanguage())+(p.level==='Interactive'?' · Interactive':'')));
     if(problemStudioWindow){b.href=problemStudioUrl(p.id);b.onclick=e=>{if(e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.shiftKey){e.preventDefault();adminUI?.open(p.id);}};if(p.archived)meta.append(el('small','ps-archived',siteText('Хассан','Archived')));}
+    if(!problemStudioWindow){const id=el('small','catalog-phone-label',n.textContent+' · '+p.source);meta.append(id);meta.querySelector('small').classList.add('catalog-wide-label');}
     b.dataset.problemId=p.id;b.append(heading,meta);
     if(p.tags.length&&($('show-tags').checked||(!minimalist&&ownStatus(p.id)==='solved'))){const tags=el('div','tag-chips');if(minimalist)tags.classList.add('catalog-tag-strip');for(const tag of p.tags)tags.append(el('span','tag-chip',tag));tags.title=p.tags.join(' · ');b.append(tags);}
     if(problemStudioWindow){
@@ -489,6 +493,7 @@ async function init() {
   statusFacet=createCatalogFacet($('status-filter'),'status',renderCatalog,siteText);priorityFacet=createCatalogFacet($('priority-filter'),'priority',renderCatalog,siteText);
   const filterPanel=$('catalog-filter-panel'),smallScreen=matchMedia('(max-width:700px)');if(filterPanel){filterPanel.open=!smallScreen.matches;smallScreen.addEventListener('change',event=>{filterPanel.open=!event.matches;});}
 
+  if(!problemStudioWindow)setupCatalogResponsive({siteText,onSiteLanguage});
   const densityControl=$('problem-density');
   try{const saved=localStorage.getItem('erdene:problem-density');if(['comfortable','compact','minimalist'].includes(saved))densityControl.value=saved;}catch{}
   densityControl.onchange=()=>{try{if(!problemStudioWindow)localStorage.setItem('erdene:problem-density',densityControl.value);}catch{}renderCatalogKeepingAnchor();};
@@ -515,7 +520,7 @@ async function init() {
   $('show-tags').addEventListener('change',()=>{detailTagsShown=false;savePreferences();renderCatalog();if(selectedProblem)renderDetail();});
   $('reveal-detail-tags').onclick=()=>{detailTagsShown=!detailTagsShown;renderDetail();};
   const updateCatalogActions=()=>{
-    document.querySelector('#catalog-filter-panel > summary').textContent=siteText('Шүүлтүүр','Filters');
+    document.querySelector('#catalog-filter-panel > summary > span').textContent=siteText('Шүүлтүүр','Filters');
     for(const [id,mn,en] of [['shuffle-catalog','Санамсаргүй эрэмбэлэх','Shuffle results'],['reset-filters','Шүүлтүүр арилгах','Clear filters']]){
       const button=$(id);button.title=siteText(mn,en);button.setAttribute('aria-label',button.title);
     }
