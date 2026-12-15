@@ -1,8 +1,9 @@
 /* Shared Graph Studio and Tutorial Studio chrome. This does not style artwork. */
 html[data-theme=dark] {
-  --studio-chrome:#131927;
-  --studio-panel:#171f2d;
-  --studio-tabs:#1a2432;
+  --theme-surface:#101923;
+  --studio-chrome:var(--theme-surface);
+  --studio-panel:var(--theme-surface);
+  --studio-tabs:var(--theme-surface);
   --studio-line:#283446;
   --studio-control:#202c3b;
   --studio-hover:#2b3a4c;
@@ -13,9 +14,10 @@ html[data-theme=dark] {
   --studio-strong-line:#455b70;
 }
 html:not([data-theme=dark]) {
-  --studio-chrome:#ffffff;
-  --studio-panel:#ffffff;
-  --studio-tabs:#ffffff;
+  --theme-surface:#ffffff;
+  --studio-chrome:var(--theme-surface);
+  --studio-panel:var(--theme-surface);
+  --studio-tabs:var(--theme-surface);
   --studio-line:#b8bfc7;
   --studio-control:#e7e9ed;
   --studio-hover:#c9ced9;

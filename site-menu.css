@@ -3,8 +3,6 @@ html:has(.site-menu) { scroll-padding-top:64px; }
 body:has(.site-menu) {
   --site-header-height:60px;
   --site-nav-width:256px;
-  --site-nav-bg-start:#e1e9f8;
-  --site-nav-bg-end:#cbdcf0;
   --site-nav-ink:#23354f;
   --site-nav-accent:#164b93;
   --site-nav-active:#f5f8fe;
@@ -12,8 +10,6 @@ body:has(.site-menu) {
   --site-nav-divider:#a9bad5;
 }
 html[data-theme=dark] body:has(.site-menu) {
-  --site-nav-bg-start:#222e41;
-  --site-nav-bg-end:#182232;
   --site-nav-ink:#d9e4f4;
   --site-nav-accent:#bdd8ff;
   --site-nav-active:#30496b;
@@ -66,7 +62,7 @@ body > .top:has(.site-menu) {
   border:0;
   border-inline-end:1px solid var(--site-nav-divider);
   border-radius:0;
-  background:linear-gradient(165deg,var(--site-nav-bg-start),var(--site-nav-bg-end));
+  background:var(--home-surface,var(--paper));
   box-shadow:10px 0 24px rgb(0 0 0 / 13%);
 }
 .site-menu .site-nav > a {

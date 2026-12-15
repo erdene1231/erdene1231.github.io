@@ -6,7 +6,7 @@ html:not([data-theme=dark]) {
   --line:#b8bfc7;
   --green:#245790; /* Historical token name: primary action, not solve status. */
   --lime:#cdd5e4;
-  --home-surface:#ffffff;
+  --home-surface:var(--theme-surface,#ffffff);
   --home-soft:#dbdee3;
   --accent-soft:#c9ced9;
   --site-field:#e6e8eb;
@@ -14,12 +14,12 @@ html:not([data-theme=dark]) {
   --site-focus:#245790;
 }
 html[data-theme=dark] {
-  --paper:#101a24;
-  --dark-surface:#15222e;
-  --dark-soft:#1b2a3a;
-  --dark-control:#1e2e40;
+  --paper:var(--home-surface);
+  --dark-surface:var(--theme-surface,#101923);
+  --dark-soft:#172332;
+  --dark-control:#1a2737;
   --dark-control-line:#576e85;
-  --dark-raised:#24384d;
+  --dark-raised:#23344a;
   --line:#354a61;
   --muted:#b3c3cf;
   --site-focus:var(--green);
@@ -27,14 +27,10 @@ html[data-theme=dark] {
 /* The header and the dock share the exact same slate surface. */
 html[data-theme=dark] body:has(.site-menu) {
   background-color:var(--home-surface);
-  --site-nav-bg-start:var(--dark-surface);
-  --site-nav-bg-end:#121d28;
   --site-nav-divider:var(--line);
   --site-nav-ink:var(--muted);
 }
 html:not([data-theme=dark]) body:has(.site-menu) {
-  --site-nav-bg-start:var(--home-surface);
-  --site-nav-bg-end:var(--home-surface);
   --site-nav-active:var(--accent-soft);
   --site-nav-hover:#d0d5de;
   --site-nav-ink:#233249;
@@ -44,17 +40,16 @@ html:not([data-theme=dark]) body:has(.site-menu) {
 html:not([data-theme=dark]) .top {
   background-color:var(--home-surface);
 }
-html:not([data-theme=dark]) .group-practice { background-color:var(--home-surface); }
-html[data-theme=dark] .group-practice { background-color:var(--dark-surface); }
-html:not([data-theme=dark]) .practice-standing thead th { background-color:var(--home-soft); }
-html[data-theme=dark] .practice-standing thead th { background-color:var(--dark-soft); }
-html:not([data-theme=dark]) :is(
+html:root .group-practice { background-color:var(--home-surface); }
+html:root .practice-standing thead th { background-color:var(--home-soft); }
+/* Surfaces that match in light mode share a token in dark mode as well. */
+html:root :is(
   .stats,.home-continue,.home-section-card,.home-cms,.tutorial-card,.group-card,.group-report-card,
   .profile-panel,.problem-card,.admin-tools > section,.admin-hints fieldset,.admin-hub-card,
   .tutorial-content table,.tutorial-related a,.tutorial-prerequisite-links a,.tutorial-lesson-navigation a,
   #library .catalog-facet-menu,#library .filters,#library .catalog-controls
 ) { background-color:var(--home-surface); }
-html:not([data-theme=dark]) :is(
+html:root :is(
   .community-section,.tutorial-note,.tutorial-math,.tutorial-sample,
   .group-day-bar,.group-teacher-block,.admin-section,.problem-page #reflection
 ) { background-color:var(--paper); }
