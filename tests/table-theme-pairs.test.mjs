@@ -41,3 +41,20 @@ test('inverse monochrome paints all bands solid while leaving literal custom bla
  const literal={...inverse,cellColors:Object.fromEntries(Object.keys(inverse.cellColors).map(key=>[key,'#000000']))};
  assert.equal(matchingTableDesign(literal),null);
 });
+
+test('tutorial visual tables keep unpainted cells unpainted and derive dark fills without editing saved colors',async()=>{
+ const {tutorialReaderTableShape,hasTutorialAuthoredCells,authoredTableColorPair}=await import('../graph-table-presets.js');
+ const saved={type:'table', rows:[['a','b']],cellColors:{'0,1':'#ef7a3c'}};
+ const view=tutorialReaderTableShape(saved);
+ assert.equal(hasTutorialAuthoredCells(saved),false);
+ assert.equal(hasTutorialAuthoredCells(view),true);
+ assert.deepEqual(JSON.parse(JSON.stringify(view)),saved);
+ assert.equal(Object.hasOwn(view.cellColors,'0,0'),false);
+ assert.equal(authoredTableColorPair(undefined),null);
+ for(const color of ['#ef7a3c','#aa3344','#000000','#ffffff','#888888']) {
+  const [light,dark]=authoredTableColorPair(color);
+  assert.equal(light,color);
+  assert.notEqual(light,dark);
+  assert.match(dark,/^#[0-9a-f]{6}$/);
+ }
+});
