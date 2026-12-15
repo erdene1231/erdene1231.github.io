@@ -14,7 +14,7 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 base = f'http://127.0.0.1:{server.server_port}'
 surface='rgb(225, 225, 225)'
 paper='rgb(216, 218, 222)'
-blue='rgb(36, 71, 162)'
+blue='rgb(36, 87, 144)'
 
 def equals(page, selector, color, prop='background-color'):
     expect(page.locator(selector).first).to_have_css(prop, color)
@@ -35,6 +35,7 @@ with sync_playwright() as p:
         equals(page,'.top',surface)
         equals(page,'.stats',surface)
         equals(page,'.home-intro .primary',blue)
+        equals(page,'.top .brand .logo',blue)
         was_open=page.locator('.site-menu').evaluate('(e)=>e.open')
         if not was_open: page.locator('.site-menu > summary').click()
         expect(page.locator('.site-nav')).to_have_css('background-image','linear-gradient(165deg, rgb(225, 225, 225), rgb(225, 225, 225))')
@@ -56,6 +57,8 @@ with sync_playwright() as p:
         page.goto(base+'/graph-studio.html')
         expect(page.locator('.gs-document:not([hidden]) .gs-canvas')).to_be_visible()
         equals(page,'.gs-product-header',surface)
+        equals(page,'.gs-product-home',blue)
+        equals(page,'.gs-tool-action[aria-pressed=true]',blue)
         equals(page,'.gs-drawing','rgb(213, 217, 223)')
         equals(page,'.gs-artboard-paper','rgb(255, 255, 255)','fill')
         equals(page,'.gs-board-grid-major','rgba(86, 112, 150, 0.32)','stroke')
