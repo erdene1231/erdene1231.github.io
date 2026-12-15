@@ -3,7 +3,7 @@ import test from 'node:test';
 import {TABLE_DESIGNS,TABLE_THEME_PAIRS,applyTableDesign,matchingTableDesign,tableDesignFill,tableThemePair,lessonTableShape} from '../graph-table-presets.js';
 import {gridTextColor} from '../tutorial-grid.js';
 
-test('21 existing presets pair visibly distinct light and dark fills with readable foregrounds',()=>{
+test('22 presets pair visibly distinct light and dark fills with readable foregrounds',()=>{
  for(const {id} of TABLE_DESIGNS)for(const row of [-1,0,1,2]){
   const pair=tableThemePair(id,row,true);
   assert.notEqual(...pair);
@@ -13,7 +13,7 @@ test('21 existing presets pair visibly distinct light and dark fills with readab
    assert.ok(Math.max(a,b)/Math.min(a,b)>=4.5);
   }
  }
- assert.equal(Object.keys(TABLE_THEME_PAIRS).length,21);
+ assert.equal(Object.keys(TABLE_THEME_PAIRS).length,22);
 });
 test('matches stored presets without treating sparse colors or custom overrides as a theme',()=>{
  const plain={type:'table',rows:[['a','b'],['c','d'],['e','f']],colLabels:['x','y'],merges:[]};
@@ -28,4 +28,16 @@ test('matches stored presets without treating sparse colors or custom overrides 
   assert.equal(matchingTableDesign({...plain,cellColors:{'0,0':saved.cellColors['0,0']}}),null);
  }
  assert.equal(matchingTableDesign(plain),null);
+});
+
+test('inverse monochrome paints all bands solid while leaving literal custom black unthemed',()=>{
+ const plain={type:'table',rows:[['a','b'],['c','d'],['e','f']],colLabels:['x','y'],merges:[]};
+ const inverse=applyTableDesign(plain,'inverse-mono');
+ assert.equal(matchingTableDesign(inverse),'inverse-mono');
+ for(const row of [-1,0,1,2])assert.deepEqual(tableThemePair('inverse-mono',row,true),['#000000','#ffffff']);
+ const custom={...inverse,cellColors:{...inverse.cellColors,'0,0':'#000000'}};
+ assert.equal(matchingTableDesign(custom),'inverse-mono');
+ assert.equal(lessonTableShape(custom).cellColors['0,0'],'#000000');
+ const literal={...inverse,cellColors:Object.fromEntries(Object.keys(inverse.cellColors).map(key=>[key,'#000000']))};
+ assert.equal(matchingTableDesign(literal),null);
 });

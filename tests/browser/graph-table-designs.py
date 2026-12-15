@@ -1,4 +1,4 @@
-"""21 Studio presets, focus, undo and persisted colors via the real editor."""
+"""22 Studio presets, focus, undo and persisted colors via the real editor."""
 import json,os,runpy
 from pathlib import Path
 from playwright.sync_api import expect,sync_playwright
@@ -22,7 +22,7 @@ with sync_playwright() as p,serve(ROOT) as origin:
         gallery=view.locator('[data-table-design-gallery]')
         expect(gallery).to_be_visible()
         gallery.locator('summary').click()
-        expect(gallery.locator('button[data-table-design]')).to_have_count(22)
+        expect(gallery.locator('button[data-table-design]')).to_have_count(23)
         swatch=gallery.locator('[data-table-design="dark-green"]')
         expect(swatch).to_have_attribute('aria-label','Dark · Green' if lang=='en' else 'Бараан · Ногоон')
         swatch.click();expect(swatch).to_have_attribute('aria-pressed','true');expect(swatch).to_be_focused()
@@ -53,5 +53,26 @@ with sync_playwright() as p,serve(ROOT) as origin:
         page.reload(wait_until='domcontentloaded')
         expect(view.locator('[data-table-header-fill="0"]')).to_have_count(1)
         assert page.evaluate("k=>JSON.parse(localStorage[k]).shapes[0]",key)==stored
+        view.locator('.gs-canvas [data-cell="0,0"] rect').click(position={'x':7,'y':7})
+        if width<500: view.get_by_role('button',name='Тохиргооны самбар',exact=True).click()
+        expect(gallery).to_be_visible()
+        if not gallery.evaluate('e=>e.open'): gallery.locator('summary').click()
+        inverse=gallery.locator('[data-table-design="inverse-mono"]')
+        expect(inverse).to_have_attribute('aria-label','Black ↔ White' if lang=='en' else 'Хар ↔ Цагаан')
+        inverse.click()
+        expect(inverse).to_have_attribute('aria-pressed','true')
+        cell_rects=view.locator('.gs-canvas g[data-cell] > rect, .gs-canvas [data-table-header-fill]')
+        cell_labels=view.locator('.gs-canvas [data-cell-text], .gs-canvas [data-col-label]')
+        contents=page.evaluate("k=>localStorage[k]",key)
+        for mode in ('light','dark'):
+            if page.locator('html').get_attribute('data-theme')!=mode: page.locator('#theme-toggle').evaluate('e=>e.click()')
+            fill='rgb(0, 0, 0)' if mode=='light' else 'rgb(255, 255, 255)'
+            ink='rgb(255, 255, 255)' if mode=='light' else 'rgb(0, 0, 0)'
+            assert cell_rects.count()==12 and set(cell_rects.evaluate_all('ns=>ns.map(e=>getComputedStyle(e).fill)'))=={fill}
+            assert cell_labels.count()==11 and set(cell_labels.evaluate_all('ns=>ns.map(e=>getComputedStyle(e).fill)'))=={ink}
+            assert page.evaluate("k=>localStorage[k]",key)==contents
+        page.reload(wait_until='domcontentloaded')
+        expect(view.locator('[data-table-header-fill="0"]')).to_have_count(1)
+        assert page.evaluate("k=>localStorage[k]",key)==contents
         page.close();print(f'{width}px {theme}/{lang}: designs, canvas/header fill, undo and reload passed',flush=True)
     b.close()
