@@ -5,7 +5,7 @@ import {olympiadTree,renderOlympiads} from './olympiads.js?v=1';
 import {problemPracticePath,problemPracticeScope,bindProblemLink,siteRouteHash} from './problem-links.js?v=5';
 import {groupHash} from './group-links.js?v=3';
 import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
-import {columnPreference,effectiveColumns} from './minimalist.js?v=121';
+import {autoColumns} from './minimalist.js?v=122';
 import {setupAdminProfiles} from './admin-profile.js?v=165';
 import {createLearningStore} from './learning-store.js?v=87';
 import {setupProblemStatement} from './problem-statement.js?v=190';
@@ -13,7 +13,7 @@ import {setupProblemEditorial} from './problem-editorial.js?v=191';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
-import {setupLearning} from './learning.js?v=175';
+import {setupLearning} from './learning.js?v=176';
 import {setupTutorials,typeset} from './tutorials.js?v=182';
 import {setupGroups} from './groups.js?v=204';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
@@ -39,13 +39,12 @@ let progressSyncDone=Promise.resolve();
 let username=null, profileLoading=false, profileSaving=false, solverRequest=0, solverNames=[], solverTotal=0;
 let detailTagsShown=false,hintPanelOpen=false,revealedHintCount=0,problemPage=0,lastFilterKey='',activityPending={},problemAdminAllowed=false,previousProblemHash=readRouteHash();
 const PROBLEMS_PER_COLUMN=100;
-let preferredColumns=1,catalogPageSize=PROBLEMS_PER_COLUMN;
+let catalogPageSize=PROBLEMS_PER_COLUMN;
 function updateMinimalColumns(){
   const root=$('problems'),width=root.getBoundingClientRect().width;
   // The catalog keeps its last layout while a different route hides it.
-  const effective=width>0?effectiveColumns(preferredColumns,width):Math.min(preferredColumns,Number(root.dataset.columns)||1);
+  const effective=width>0?autoColumns(width):(Number(root.dataset.columns)||1);
   root.style.setProperty('--problem-columns',effective);root.dataset.columns=String(effective);
-  if($('minimalist-columns-note'))$('minimalist-columns-note').textContent=width>0&&effective<preferredColumns?siteText(effective+' багана · дэлгэцэд тааруулсан (сонголт '+preferredColumns+')',effective+' '+(effective===1?'column':'columns')+' · fitted to screen (preference: '+preferredColumns+')'):'';
   return effective;
 }
 
@@ -190,7 +189,7 @@ function scrollCatalogTags(strip,delta){
 function renderCatalog(restorePage,restorePageSize,restoreId) {
   const filters={query:$('search').value,sources:sourceFacet.values(),status:$('status-filter').value,tags:tagFacet.values(),requireAllTags:tagFacet.requireAll,minRating:$('min-rating').value,maxRating:$('max-rating').value,priorityLevel:$('priority-filter').value,sort:$('sort').value};
   const filterKey=JSON.stringify(filters);if(filterKey!==lastFilterKey){problemPage=0;lastFilterKey=filterKey;}
-  const minimalist=$('problem-density').value==='minimalist';$('minimalist-columns-label').hidden=!minimalist;$('minimalist-columns-note').hidden=!minimalist;
+  const minimalist=$('problem-density').value==='minimalist';
   $('problems').classList.toggle('compact',$('problem-density').value==='compact');$('problems').classList.toggle('minimalist',minimalist);const rows=document.createDocumentFragment();
   const invalidRange=!$('min-rating').checkValidity()||!$('max-rating').checkValidity()||($('min-rating').value!==''&&$('max-rating').value!==''&&Number($('min-rating').value)>Number($('max-rating').value));
   const filtered=invalidRange?[]:filterProblems(data.problems,visibleProgress(),filters);
@@ -531,12 +530,10 @@ async function init() {
   }
   const studyRoute=()=>/^#(?:tutorial|plan|profile|learning-admin)/.test(location.hash)||location.hash==='#admin-tutorials';
   if(!configured||studyRoute())startStudy();window.addEventListener('hashchange',()=>{if(studyRoute())startStudy();});
-  try{preferredColumns=columnPreference(localStorage.getItem('erdene:minimalist-columns'));}catch{}$('minimalist-columns').value=String(preferredColumns);
-  $('minimalist-columns').onchange=()=>{preferredColumns=columnPreference($('minimalist-columns').value);try{localStorage.setItem('erdene:minimalist-columns',String(preferredColumns));}catch{}renderCatalog();};
   const resizeCatalog=()=>{
     if($('problems').getBoundingClientRect().width<=0)return;
     const columns=updateMinimalColumns();
-    if($('problem-density').value==='minimalist'&&catalogPageSize!==columns*PROBLEMS_PER_COLUMN)renderCatalog();
+    if($('problem-density').value==='minimalist'&&catalogPageSize!==columns*PROBLEMS_PER_COLUMN)renderCatalog(problemPage,catalogPageSize);
   };
   if(typeof ResizeObserver==='function')new ResizeObserver(resizeCatalog).observe($('problems'));else window.addEventListener('resize',resizeCatalog);
   try{const density=localStorage.getItem('erdene:problem-density');$('problem-density').value=['comfortable','compact','minimalist'].includes(density)?density:'comfortable';}catch{}$('problem-density').onchange=()=>{try{localStorage.setItem('erdene:problem-density',$('problem-density').value);}catch{}renderCatalog();};render();
