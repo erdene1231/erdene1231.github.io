@@ -41,6 +41,20 @@ with sync_playwright() as p:
             assert sample.locator('pre code').text_content()
         normal=page.locator('.tutorial-code pre code').first
         expect(normal).to_have_css('background-color','rgba(0, 0, 0, 0)')
+        page.evaluate('''async()=>{const {renderBlock}=await import('/tutorials.js');
+            renderBlock({type:'diagram',kind:'graph',caption:'Studio figure background fixture',
+                artboard:{width:800,height:600,heightUnits:58,font:'serif'},
+                nodes:[{id:'a',x:20,y:50,label:'A',fill:'#c07136'},{id:'b',x:80,y:50,label:'B'}],
+                edges:[['a','b']]},document.getElementById('tutorial-content'),'mn');
+        }''')
+        figure=page.locator('figure[aria-label="Studio figure background fixture"]')
+        artboard=figure.locator('svg.graph-artboard-view')
+        def seamless_figure():
+            expect(figure).to_have_css('background-color','rgba(0, 0, 0, 0)')
+            expect(artboard).to_have_css('background-color','rgba(0, 0, 0, 0)')
+            expect(artboard.locator('[data-node-id="a"] .artboard-node-body')).to_have_css('fill','rgb(192, 113, 54)')
+            expect(artboard.locator('[data-graph-edge]')).to_have_count(1)
+        seamless_figure()
         def shared_geometry():
             specs=[
                 ('.tutorial-code','.sample-input',['background-color','border-top-color','border-radius']),
@@ -59,6 +73,7 @@ with sync_playwright() as p:
         expect(outline).to_have_css('background-color','rgb(16, 26, 36)')
         expect(outline.locator('.tutorial-toc')).to_have_css('background-color','rgba(0, 0, 0, 0)')
         expect(page.locator('.sample-input').first).to_have_css('background-color','rgb(21, 34, 46)')
+        seamless_figure()
         shared_geometry()
         page.close()
 print('Light and dark page/header match, single-surface lesson outline, and code/sample panels passed at desktop and mobile widths')
