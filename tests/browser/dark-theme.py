@@ -104,6 +104,9 @@ try:
               const {setupGroupPractice}=await import('/group-practice.js');
               const root=document.createElement('section');
               root.id='palette-ranking-fixture';root.className='group-practice';document.querySelector('main').append(root);
+              const tabs=document.querySelector('.group-practice-tabs').cloneNode(true);
+              tabs.querySelectorAll('button').forEach(button=>{const active=button.id==='group-practice-tab';button.removeAttribute('id');button.hidden=false;button.setAttribute('aria-pressed',String(active));});
+              root.before(tabs);tabs.id='palette-ranking-tabs';
               const tasks=['task-1','task-2','task-3','task-4'].map((id,i)=>({id,title:'Fixture '+i,max_score:100}));
               const ctx={user:()=>({id:'example'}),problems:()=>[],client:()=>({rpc:async()=>({data:{
                 set:{id:'practice',title:'Fixture ranking',practice_date:'2026-12-11'},tasks,
@@ -119,8 +122,11 @@ try:
                 expect_colors(page,'#palette-ranking-fixture [data-score-state=none]',match)
                 fills=[board.locator(f'[data-score-state={state}]').evaluate('e=>getComputedStyle(e).backgroundColor') for state in ['none','full','partial','zero']]
                 assert len(set(fills))==4,(theme,fills)
-            page.evaluate("document.getElementById('palette-ranking-fixture').remove();history.replaceState(null,'','#home');scrollTo(0,0)")
-            expect_colors(page,'.home-actions .primary',accent,on_accent)
+            expect_colors(page,'#palette-ranking-tabs [aria-pressed=true]','#18b77f',on_accent)
+            expect_colors(page,'#palette-ranking-fixture .practice-person a',foreground=accent)
+            page.evaluate("document.getElementById('palette-ranking-fixture').remove();document.getElementById('palette-ranking-tabs').remove();history.replaceState(null,'','#home');scrollTo(0,0)")
+            expect_colors(page,'.home-actions .primary','#18b77f',on_accent)
+            expect_colors(page,'.top .logo','#18b77f',on_accent)
             expect_colors(page,'.home-intro .intro',foreground=muted)
             expect_colors(page,'#account',control,ink)
             capture(page,f'home-dark-{width}')
@@ -159,7 +165,7 @@ try:
             if width<=760:
                 page.locator('.mobile-problem-drawer-toggle').click()
             expect_colors(page,'.problem-progress-card',surface)
-            expect_colors(page,'#problem-link',accent,on_accent)
+            expect_colors(page,'#problem-link','#18b77f',on_accent)
             if width<=760:
                 page.locator('.mobile-problem-drawer-close').click()
             page.locator('#site-menu summary').click()
@@ -180,7 +186,7 @@ try:
             before=page.evaluate('window.fixture.ranks')
             page.locator('#site-refresh').click()
             page.wait_for_function('before=>window.fixture.ranks>before',arg=before)
-            expect_colors(page,'.community-tabs [aria-selected=true]',accent,on_accent)
+            expect_colors(page,'.community-tabs [aria-selected=true]','#18b77f',on_accent)
             page.locator('#theme-toggle').click()
             expect_colors(page,'#community','#ffffff')
             expect_colors(page,'#people-search','#e6e8eb')
