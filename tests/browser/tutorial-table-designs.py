@@ -9,7 +9,8 @@ row,_=f['fixture']()
 small={'type':'table','headers':['Cell','Meaning'],'rows':[['A','$x$'],['B','Beta']],
  'gridPresentation':{'colors':[{'row':1,'col':1,'color':'#ef7a3c'}]}}
 large={'type':'table','headers':['Index','Value'],'rows':[[str(x),f'Value {x}'] for x in range(1,22)]}
-dp={'type':'diagram','kind':'dp','rows':[['A','B'],['C','D']], 'highlights':['0:1']}
+dp={'type':'diagram','kind':'dp','rows':[['A','B'],['C','D']], 'highlights':['0:1'],
+ 'gridPresentation':{'colors':[{'row':1,'col':0,'color':'#12abca'}]}}
 shape={'type':'table','x':8,'y':12,'w':82,'h':75,'rows':[['a','b'],['c','d']],'merges':[], 'cellHighlights':['0,1'],'cellColors':{'1,1':'#aa3344'}}
 native={'type':'diagram','kind':'graph','shapesOnly':True,'nodes':[{'id':'1','label':'1','x':50,'y':50}],'edges':[],
  'shapes':[shape],'artboard':{'width':400,'height':400,'font':'serif'}}
@@ -35,16 +36,20 @@ with sync_playwright() as p,serve(ROOT) as origin:
         svg=section.locator('.tutorial-artboard svg').first
         expect(svg.locator('[data-cell="0,1"]')).to_have_attribute('data-highlight','')
         expect(svg.locator('[data-cell="1,1"] rect').first).to_have_attribute('fill','#aa3344')
-        expect(svg.locator('[data-cell="1,0"] rect').first).not_to_have_attribute('fill','none')
-        themed=[semantic.first.locator('th').first,grids.first.locator('td').first,svg.locator('[data-cell="1,0"] rect').first]
-        props=['backgroundColor','backgroundColor','fill']
-        paint=lambda:[node.evaluate('(e,p)=>getComputedStyle(e)[p]',prop) for node,prop in zip(themed,props)]
-        before=paint()
+        expect(svg.locator('[data-cell="1,0"] rect').first).to_have_css('fill','none')
+        plain=grids.first.locator('[data-grid-row="0"][data-grid-col="0"]')
+        empty=svg.locator('[data-cell="1,0"] rect').first
+        colored=[grids.first.locator('[data-grid-row="1"][data-grid-col="0"]'),svg.locator('[data-cell="1,1"] rect').first]
+        paint=lambda:[node.evaluate('(e,p)=>getComputedStyle(e)[p]',prop) for node,prop in zip(colored,['backgroundColor','fill'])]
+        expect(plain).to_have_css('background-color','rgba(0, 0, 0, 0)')
+        before=paint(); assert before[0]!='rgba(0, 0, 0, 0)' and before[1]!='none'
         page.locator('#theme-toggle').click()
         expect(page.locator('html')).to_have_attribute('data-theme','dark' if theme=='light' else 'light')
         assert all(a!=b for a,b in zip(paint(),before)),(before,paint())
+        expect(plain).to_have_css('background-color','rgba(0, 0, 0, 0)')
+        expect(empty).to_have_css('fill','none')
         expect(semantic.first.locator('td').last).to_have_css('background-color','rgb(239, 122, 60)')
-        expect(svg.locator('[data-cell="1,1"] rect').first).to_have_css('fill','rgb(170, 51, 68)')
+        expect(semantic.first.locator('th').first).not_to_have_css('background-color','rgba(0, 0, 0, 0)')
         assert grids.first.locator('.highlight').evaluate("el=>!el.style.backgroundColor")
         page.locator('#theme-toggle').click()
         assert paint()==before
