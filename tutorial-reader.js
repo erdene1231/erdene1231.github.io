@@ -4,7 +4,7 @@ const editTarget='input,select,textarea,[contenteditable]:not([contenteditable="
 
 export function mountTutorialReader({reader,content,toc,tr,onSection,onAnchor}){
  const button=document.createElement('button');
- button.type='button';button.className='tutorial-focus-toggle';button.id='tutorial-focus-toggle';
+ button.type='button';button.className='tutorial-focus-toggle';button.id='tutorial-reader-focus-toggle';
  button.setAttribute('aria-controls',reader.id);
  button.setAttribute('data-site-no-translate','');
  button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6v14M3 5c4-1 6 0 9 2 3-2 5-3 9-2v13c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>';
