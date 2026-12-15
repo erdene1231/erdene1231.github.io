@@ -41,7 +41,8 @@ try:
    def verify(expected,offset=0):
     assert page.locator('#results-count').inner_text()==f'{len(expected)} / 240 бодлого'
     got=page.locator('#problems .open').evaluate_all('els=>els.map(el=>el.dataset.problemId)')
-    assert got==expected[offset:offset+100],(got,expected)
+    columns=page.locator('#problems').evaluate("el=>el.classList.contains('minimalist')?(Number(el.style.getPropertyValue('--problem-columns'))||1):1")
+    assert got==expected[offset:offset+100*columns],(got,expected)
    page.select_option('#sort','number-asc')
    source=page.locator('#source');tag=page.locator('#tag-filter')
    def geometry():
@@ -64,7 +65,7 @@ try:
        && r.height>0 && r.width<=352 && (flip?above:(below||above)) && p.contains(stack[0])
        && stack.some(el=>!p.contains(el)&&el!==document.documentElement&&el!==document.body) && v.scrollWidth<=v.clientWidth;
     }""",flips),panel.evaluate("""p=>{let r=p.getBoundingClientRect(),a=p.previousElementSibling.getBoundingClientRect();return {popup:r.toJSON(),anchor:a.toJSON(),v:[innerWidth,innerHeight,document.documentElement.scrollWidth],stack:document.elementsFromPoint(r.x+r.width/2,r.y+r.height/2).map(e=>e.tagName+"#"+e.id+"."+e.className)}}""")
-    assert panel.evaluate("p=>getComputedStyle(p).backgroundColor===getComputedStyle(document.querySelector('#library .filters')).backgroundColor")
+    assert panel.evaluate("p=>getComputedStyle(p).backgroundColor===getComputedStyle(document.querySelector('#library #catalog-filter-panel')).backgroundColor")
    def dismiss():
     if width<700:page.touchscreen.tap(3,425)
     else:page.mouse.click(3,425)
@@ -103,7 +104,7 @@ try:
    verify(matching(sources[:2],['dp','graphs'],True))
    if not page.locator('#catalog-filter-panel').evaluate('e=>e.open'):page.locator('#catalog-filter-panel > summary').click()
    assert len(source.locator('.facet-chip').all())==len(tag.locator('.facet-chip').all())==2
-   page.locator('#refresh-catalog').click()
+   page.locator('#site-refresh').click()
    verify(matching(sources[:2],['dp','graphs'],True))
    source.get_by_role('button',name='Эх сурвалж: Codeforces сонголтыг арилгах').click()
    verify(matching(['CSES'],['dp','graphs'],True))
