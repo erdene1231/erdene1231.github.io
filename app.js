@@ -1,4 +1,4 @@
-import {setupExternalProgress} from './external-progress.js?v=1';
+import {setupExternalProgress} from './external-progress.js?v=2';
 import {combineSolved,judges} from './external-judges.js?v=1';
 import {createCsesView} from './cses.js?v=1';
 import {olympiadTree,renderOlympiads} from './olympiads.js?v=1';
@@ -467,8 +467,6 @@ async function init() {
   window.addEventListener('hashchange',renderOlympiadRoute);
   window.addEventListener('hashchange',renderCsesRoute);
   window.addEventListener('popstate',renderCsesRoute);
-  window.addEventListener('hashchange',()=>externalProgress?.render());
-  window.addEventListener('popstate',()=>externalProgress?.render());
   $('account').onclick=()=>{updateAccount();$('auth').showModal();};
   groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,progress:()=>state,openProblem,onPracticeScore:reflectPracticeScore,flushPracticeProgress,openAccount:()=>{$('account').onclick();}});
   problemStatementUI=setupProblemStatement($('problem-statement'),{client:()=>client,user:()=>user,active:id=>selectedProblem?.id===id&&problemPageActive()});
