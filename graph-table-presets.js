@@ -9,17 +9,21 @@ const hues=[
  ['indigo','#515ab3','Хөх ягаан','Indigo'],
  ['green','#3a762a','Ногоон','Green'],
 ];
-export const TABLE_DESIGN_GROUPS=[
+const hueGroups=[
  ['light','Цайвар','Light'],['medium','Дунд','Medium'],['dark','Бараан','Dark'],
 ];
 const rgb=(hex,at)=>parseInt(hex.slice(at,at+2),16);
 const mix=(a,b,ratio)=>'#'+[1,3,5].map(at=>Math.round(rgb(a,at)*(1-ratio)+rgb(b,at)*ratio).toString(16).padStart(2,'0')).join('');
-export const TABLE_DESIGNS=TABLE_DESIGN_GROUPS.flatMap(([group,mn,en])=>hues.map(([key,base,mnHue,enHue])=>{
+// Near-black band values identify this palette in the existing color map
+// without converting hand-painted pure black (or white) cells.
+const inverseMono={id:'inverse-mono',group:'contrast',mn:'Хар ↔ Цагаан',en:'Black ↔ White',colors:['#000001','#000100','#010000']};
+export const TABLE_DESIGNS=[...hueGroups.flatMap(([group,mn,en])=>hues.map(([key,base,mnHue,enHue])=>{
  const colors=group==='light'?[mix(base,'#ffffff',.72),mix(base,'#ffffff',.97),mix(base,'#ffffff',.90)]:
   group==='medium'?[base,mix(base,'#ffffff',.96),mix(base,'#ffffff',.82)]:
   [mix(base,'#0a1020',.68),mix(base,'#0a1020',.33),mix(base,'#0a1020',.50)];
  return {id:group+'-'+key,group,mn:mn+' · '+mnHue,en:en+' · '+enHue,colors};
-}));
+})),inverseMono];
+export const TABLE_DESIGN_GROUPS=[...hueGroups,['contrast','Эсрэг өнгө','Inverted contrast']];
 const byId=new Map(TABLE_DESIGNS.map(p=>[p.id,p]));
 export const LESSON_TABLE_DESIGN='medium-slate';
 export const LESSON_GRID_DESIGN='light-blue';
@@ -96,6 +100,9 @@ export function lessonTableArtboard(graph,design=LESSON_GRID_DESIGN){
 // Theme applies only at paint time: existing graphs and lesson drafts keep
 // their original palette RGB values and never become dirty on a theme switch.
 export const TABLE_THEME_PAIRS=Object.freeze(Object.fromEntries(TABLE_DESIGNS.map(design=>{
+ if(design===inverseMono)return [design.id,Object.freeze({
+  light:Object.freeze(Array(3).fill('#000000')),dark:Object.freeze(Array(3).fill('#ffffff')),
+ })];
  const hue=design.id.slice(design.group.length+1),base=hues.find(([key])=>key===hue)[1];
  const light=design.group==='dark'?[mix(base,'#ffffff',.12),mix(base,'#ffffff',.88),mix(base,'#ffffff',.73)]:design.colors;
  const dark=design.group==='dark'?design.colors:design.group==='medium'?

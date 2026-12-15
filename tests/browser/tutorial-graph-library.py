@@ -40,13 +40,20 @@ export function createClient(){return {
     args={...args,[field]:{...args[field]}};delete args[field].__erdeneGraphWriter;
    }
    window.calls.push(name);
-   const current={body:window.lesson,revision:1,published:true};
+   const current={body:window.lesson,revision:1,published:!window.unpublishedFixture};
    if(name==='is_admin')return {data:!!user};
    if(name==='get_catalog')return {data:{problems:[],knownIds:[]}};
    if(name==='get_tutorials')return {data:[current]};
-   if(name==='admin_tutorial_workspace')return {data:{catalog:[{id:window.lesson.id,title:window.lesson.title,published:true}],drafts:[]}};
+   if(name==='admin_tutorial_workspace')return {data:{catalog:[{id:window.lesson.id,title:window.lesson.title,published:!window.unpublishedFixture}],drafts:[]}};
    if(name==='admin_tutorial_document')return {data:{current,draft:window.reloadFixture?JSON.parse(localStorage.getItem('saved-studio-fixture')):null}};
    if(name==='admin_save_tutorial_draft'){window.saved=args.p_body;const draft={body:args.p_body,base_revision:1,revision:args.p_draft_revision+1};localStorage.setItem('saved-studio-fixture',JSON.stringify(draft));return {data:draft};}
+   if(name==='admin_publish_tutorial_draft'){
+    const draft=JSON.parse(localStorage.getItem('saved-studio-fixture'));
+    if(!window.unpublishedFixture||args.p_base_revision!==1||args.p_draft_revision!==draft?.revision||args.p_body.__erdeneGraphWriter!==152)return {error:{message:'Bad publish fixture / CAS'}};
+    if(window.rejectPublication)return {error:{message:'REVISION_CONFLICT: fixture'}};
+    window.firstPublished=args;const body={...args.p_body};delete body.__erdeneGraphWriter;
+    return {data:{body,revision:2,published:true,draft:null}};
+   }
    if(name==='list_my_studio_graphs')return window.missingRpc?{error:{code:'PGRST202'}}:{data:rows().map(({id,name})=>({id,name}))};
    if(name==='get_my_studio_graph'){
     const found=rows().find(r=>r.id===args.p_id);
@@ -264,6 +271,22 @@ def run():
         expect(section.locator('.editor-visual-preview')).to_have_count(1)
         expect(above).to_have_value('Дүрсний дээр бичсэн тайлбар')
         expect(below).to_have_value('Дүрсний доор бичсэн тайлбар')
+        direct=page()
+        direct.add_init_script("window.unpublishedFixture=true;window.rejectPublication=true;")
+        direct.goto(base+'/index.html?tutorial-editor=studio-sample#admin-tutorials')
+        expect(direct.locator('#tutorial-admin-title')).to_have_value('Studio sample')
+        direct.locator('#tutorial-admin-title').fill('First publication fixture')
+        click_tutorial_file_action(direct,'#tutorial-publish-review')
+        expect(direct.locator('#tutorial-admin-message')).to_contain_text('REVISION_CONFLICT')
+        expect(direct.locator('[data-publish-confirm]')).to_have_count(0)
+        expect(direct.locator('#tutorial-admin-title')).to_have_value('First publication fixture')
+        assert direct.evaluate("JSON.parse(localStorage.getItem('saved-studio-fixture')).body.title")=='First publication fixture'
+        direct.evaluate('window.rejectPublication=false')
+        click_tutorial_file_action(direct,'#tutorial-publish-review')
+        direct.wait_for_function('window.firstPublished?.p_body.title==="First publication fixture"')
+        expect(direct.locator('#tutorial-admin-message')).to_contain_text('Хичээл нийтлэгдлээ')
+        expect(direct.locator('[data-publish-confirm]')).to_have_count(0)
+        assert direct.evaluate("calls.filter(n=>n==='admin_publish_tutorial_draft').length")==2
         assert not errors, errors
         browser.close()
     print('PASS: private Graph Studio save to named tutorial import, mobile/desktop, target section and language, draft-only snapshot, focus/undo, full section, auth/navigation/language races, empty library')

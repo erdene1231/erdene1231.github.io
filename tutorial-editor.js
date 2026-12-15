@@ -113,7 +113,7 @@ export function setupTutorialEditor(ctx){
   accept(result,actor,id){draft=structuredClone(result.draft?.body||result.body);recovery=null;revision=result.revision;catalogCurrent={...result,published:true};
    session.open({actor,id,body:draft,baseRevision:result.revision,draftRevision:result.draft?.revision||0});session.checkpoint();paint();}
  });
- const publish=node('button','Нийтлэх');publish.type='button';publish.id='tutorial-publish-review';publish.onclick=()=>void publication.open({immediate:isPublished()});backup.after(publish);
+ const publish=node('button','Нийтлэх');publish.type='button';publish.id='tutorial-publish-review';publish.onclick=()=>void publication.open({immediate:true});backup.after(publish);
  const lifecycleRoot=node('section');lifecycleRoot.id='tutorial-lifecycle';lifecycleRoot.className='tutorial-lifecycle';form.before(lifecycleRoot);
  const lifecycle=mountTutorialLifecycle(lifecycleRoot,{client:ctx.client,user:ctx.user,allowed:()=>allowed,session,lock:setBusy,message,
   capture(){session.changed(collect(false));},updated:ctx.saved,
