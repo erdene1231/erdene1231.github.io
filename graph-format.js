@@ -67,7 +67,7 @@ export function graphIndependentReadingSize(sections){
    // so old/default and canonical readers keep the same reading estimate.
    if(block.lessonGrid?.kind==='table'){
     const table=compactNativeLessonGrid(block);
-    if(table?.type==='table')return table;
+    if(table?.type==='table')return {...table,...(block.captionAbove===undefined?{}:{captionAbove:block.captionAbove}),...(block.caption===undefined?{}:{caption:block.caption})};
    }
    const {directed,edgeStyles,...copy}=block;
    if(Array.isArray(edgeStyles)){

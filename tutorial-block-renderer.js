@@ -18,6 +18,10 @@ import {positionGraphLabels,positionGraphArrows} from './tutorial-graph.js?v=179
 import {safeLink,validateExtendedBlock} from './tutorial-blocks.js?v=168';
 import {tutorialImageUrl} from './tutorial-media.js?v=168';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+function visualCaption(b,side){
+ const above=side==='above',value=above?b.captionAbove:b.caption;
+ return value?.trim()?node(above?'p':'figcaption',value,'lesson-visual-caption lesson-visual-caption-'+side):null;
+}
 export function appendInline(parent,content){
  for(const run of content||[]){let e=document.createTextNode(run.text);for(const mark of run.marks||[]){const tag={bold:'strong',italic:'em',underline:'u',strike:'s',code:'code'}[mark];if(tag){const wrap=node(tag);wrap.append(e);e=wrap;}}
   const href=run.href&&safeLink(run.href);if(href){const a=node('a');a.href=href;if(!href.startsWith('#')){a.target='_blank';a.rel='noopener noreferrer';}a.append(e);e=a;}parent.append(e);
@@ -81,7 +85,7 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
  else if(b.type==='divider')parent.append(node('hr'));
  else if(b.type==='checklist'){const list=node('ul',undefined,'content-checklist');for(const item of b.items){const li=node('li'),input=node('input');input.type='checkbox';input.disabled=true;input.checked=item.checked;li.append(input,node('span',item.text));list.append(li);}parent.append(list);}
  else if(b.type==='image'){
-  const figure=node('figure',undefined,'tutorial-image align-'+b.align);figure.style.width=b.width+'%';const img=node('img');img.alt=b.alt;img.loading='lazy';img.decoding='async';const status=node('p',lang==='en'?'Loading image…':'Зургийг ачаалж байна…','muted');figure.append(img,status);if(b.caption)figure.append(node('figcaption',b.caption));parent.append(figure);
+  const figure=node('figure',undefined,'tutorial-image align-'+b.align);figure.style.width=b.width+'%';const img=node('img');img.alt=b.alt;img.loading='lazy';img.decoding='async';const status=node('p',lang==='en'?'Loading image…':'Зургийг ачаалж байна…','muted');figure.append(img,status);const above=visualCaption(b,'above'),below=visualCaption(b,'below');if(above)figure.prepend(above);if(below)figure.append(below);parent.append(figure);
   function showFailure(){status.replaceChildren(node('span',lang==='en'?'Image unavailable. ':'Зураг одоогоор боломжгүй. '));if(!status.isConnected)figure.append(status);const retry=node('button',lang==='en'?'Retry':'Дахин оролдох');retry.type='button';retry.onclick=load;status.append(retry);}
   function load(){if(b.assetPath){img.onload=()=>status.remove();img.onerror=showFailure;img.src=new URL('./'+b.assetPath,import.meta.url).href;return;}status.textContent=lang==='en'?'Loading image…':'Зургийг ачаалж байна…';void tutorialImageUrl(options.client,b.path,options.viewerId,options.adminPreview).then(url=>{if(!figure.isConnected)return;img.onload=()=>status.remove();img.onerror=showFailure;img.src=url;}).catch(showFailure);}load();
  }
@@ -92,7 +96,11 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
   if(b.artboard?.font==='serif')figure.style.fontFamily='"Times New Roman", Georgia, serif';
   const compact=compactNativeLessonGrid(b);
   if(compact?.type==='table'){
-   renderSemanticTable(compact,parent,b.artboard?.font==='serif');
+   const above=visualCaption(b,'above'),below=visualCaption(b,'below'),framed=!!(above||below),target=framed?figure:parent;
+   if(above)target.append(above);
+   renderSemanticTable(compact,target,b.artboard?.font==='serif');
+   if(below)target.append(below);
+   if(framed)parent.append(target);
    if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang,{tableDesign:(b.type==='table'||b.lessonGrid?.kind==='table'?LESSON_TABLE_DESIGN:LESSON_GRID_DESIGN)});
    return true;
   }
@@ -154,7 +162,7 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
       if(changed||ports!==previousPorts)connectorLayer.replaceChildren(renderConnectors(b,frame,{ink:'var(--ink)',nodeBounds}));
       previousPorts=ports;
     });}
-  if(b.caption)figure.append(node('figcaption',b.caption));parent.append(figure);
+  const above=visualCaption(b,'above'),below=visualCaption(b,'below');if(above)figure.prepend(above);if(below)figure.append(below);parent.append(figure);
   if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang,{tableDesign:(b.type==='table'||b.lessonGrid?.kind==='table'?LESSON_TABLE_DESIGN:LESSON_GRID_DESIGN)});
  }
  return true;

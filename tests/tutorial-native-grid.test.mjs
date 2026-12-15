@@ -33,6 +33,14 @@ test('semantic table round-trip keeps headers, authored style order and every op
     assert.deepEqual(compactNativeLessonGrid(g),edited);
   }
 });
+test('lesson explanations do not force a semantic table back to SVG',()=>{
+ const g={...asSemanticTable(semantic),captionAbove:'Before',caption:'After'};
+ assert.deepEqual(compactNativeLessonGrid(g),semantic);
+ const {document,tutorialFields}=splitGraphForLibrary(g);
+ assert.equal(document.captionAbove,undefined);
+ assert.equal(tutorialFields.captionAbove,'Before');
+ assert.deepEqual(restoreTutorialGraph(document,tutorialFields),g);
+});
 test('semantic table eligibility rejects oversized, special and otherwise lossy source data',()=>{
   const plain={type:'table',headers:['H'],rows:[['value']]};
   for(const b of [{...plain,rows:Array.from({length:21},()=>['a'])},{...plain,headers:['a'.repeat(161)]},
@@ -42,7 +50,7 @@ test('semantic table eligibility rejects oversized, special and otherwise lossy 
     {type:'table',headers:Array(8).fill('H'),rows:Array.from({length:20},()=>Array(8).fill('😀'.repeat(160)))}]){
     assert.equal(asSemanticTable(b),null);
   }
-  for(const edit of [g=>g.shapes[0].x++,g=>g.shapes[0].cellHighlights=['1,1'],g=>g.caption='New label',
+  for(const edit of [g=>g.shapes[0].x++,g=>g.shapes[0].cellHighlights=['1,1'],
     g=>g.shapes[0].rows[0][1]='Covered text now differs',g=>g.shapes[0].rows[1][0]='Unmatched $',
     g=>g.lessonGrid.presentation.fontSizes=['broken']]){
     const g=asSemanticTable(semantic);edit(g);assert.equal(compactNativeLessonGrid(g),null);
