@@ -231,7 +231,8 @@ try:
                 const dot=document.querySelector('.minimal-status');
                 const mark=getComputedStyle(dot,'::before');
                 const gap=row.getBoundingClientRect().top-panel.getBoundingClientRect().bottom;
-                return panel.nextElementSibling===row && gap>=20 && gap<=24 &&
+                const topGap=panel.getBoundingClientRect().top-stat.getBoundingClientRect().bottom;
+                return topGap>=12 && topGap<=16 && panel.nextElementSibling===row && gap>=20 && gap<=24 &&
                     parseFloat(getComputedStyle(stat).paddingTop)<=16 &&
                     bar.getBoundingClientRect().height>=8 && getComputedStyle(bar).borderRadius==='999px' &&
                     getComputedStyle(label).whiteSpace==='nowrap' && label.getClientRects().length===1 &&
