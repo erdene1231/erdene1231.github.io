@@ -1,29 +1,38 @@
-/* Shared Graph Studio and Tutorial Studio chrome. This does not style artwork. */
+/* Site and Studio interface colors, separate from graph artwork colors. */
 html[data-theme=dark] {
   --theme-surface:#101923;
-  --studio-chrome:var(--theme-surface);
-  --studio-panel:var(--theme-surface);
-  --studio-tabs:var(--theme-surface);
-  --studio-line:#283446;
-  --studio-control:#202c3b;
-  --studio-hover:#2b3a4c;
-  --studio-ink:#edf3fc;
-  --studio-dim:#a1afc2;
-  --studio-accent:#67dfb8;
-  --studio-on-accent:#102c28;
-  --studio-strong-line:#455b70;
+  --theme-ink:#f0f5f8;
+  --theme-muted:#b3c3cf;
+  --theme-line:#354a61;
+  --theme-control:#1a2737;
+  --theme-hover:#23344a;
+  --theme-control-line:#576e85;
+  --theme-action:#14b8a6;
+  --theme-action-hover:#24cab7;
+  --theme-on-action:#10281d;
 }
 html:not([data-theme=dark]) {
   --theme-surface:#ffffff;
+  --theme-ink:#172234;
+  --theme-muted:#526075;
+  --theme-line:#b8bfc7;
+  --theme-control:#e6e8eb;
+  --theme-hover:#c9ced9;
+  --theme-control-line:#aeb7c2;
+  --theme-action:#245790;
+  --theme-action-hover:#1b4779;
+  --theme-on-action:#ffffff;
+}
+:root {
   --studio-chrome:var(--theme-surface);
   --studio-panel:var(--theme-surface);
   --studio-tabs:var(--theme-surface);
-  --studio-line:#b8bfc7;
-  --studio-control:#e7e9ed;
-  --studio-hover:#c9ced9;
-  --studio-ink:#172236;
-  --studio-dim:#526075;
-  --studio-accent:#245790;
-  --studio-on-accent:#fff;
-  --studio-strong-line:#9aacc2;
+  --studio-line:var(--theme-line);
+  --studio-control:var(--theme-control);
+  --studio-hover:var(--theme-hover);
+  --studio-ink:var(--theme-ink);
+  --studio-dim:var(--theme-muted);
+  --studio-accent:var(--theme-action);
+  --studio-accent-ink:var(--theme-on-action);
+  --studio-strong-line:var(--theme-control-line);
 }

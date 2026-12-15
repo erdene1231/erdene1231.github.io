@@ -86,9 +86,13 @@ try:
             # Canonical palette: the user's reference image shows this public board.
             tokens = page.locator('.gs-page').evaluate("""e=>Object.fromEntries(
               ['bg','panel','ink','dim','accent'].map(k=>[k,getComputedStyle(e).getPropertyValue('--gs-'+k).trim()]))""")
-            assert list(tokens.values())==['#111725','#101923','#edf3fc','#a1afc2','#67dfb8'],tokens
+            assert list(tokens.values())==['#101923','#101923','#f0f5f8','#b3c3cf','#14b8a6'],tokens
             ink,muted,accent='#f0f5f8','#b3c3cf','#abf1c8'
             bg,surface,control,on_accent='#101923','#101923','#1a2737','#10281d'
+            expect_colors(page,'.gs-product-home','#14b8a6','#10281d')
+            expect_colors(page,'.gs-tool-action[aria-pressed=true]','#14b8a6','#10281d')
+            expect_colors(page,'.gs-drawing','#101923')
+            expect(page.locator('.gs-artboard-paper')).to_have_css('fill','rgb(26, 32, 38)')
             page.goto(base+'/#home',wait_until='domcontentloaded')
             expect(page.locator('html')).to_have_attribute('data-theme','dark')
             expect_colors(page,'body',bg,ink)
@@ -200,11 +204,13 @@ try:
             expect_colors(page,'.admin-hub-card',surface)
             page.goto(base+'/index.html?studio=tutorial#admin-tutorials')
             expect(page.locator('#tutorial-admin-title')).to_have_value(TUTORIAL['title'])
-            expect_colors(page,'.ts-workspace-header','#101923','#edf3fc')
+            expect_colors(page,'.ts-workspace-header','#101923','#f0f5f8')
+            expect_colors(page,'.ts-logo','#14b8a6','#10281d')
             expect_colors(page,'.ts-canvas','#101923')
             capture(page,f'studio-dark-{width}')
             page.locator('#theme-toggle').click()
-            expect_colors(page,'.ts-workspace-header','#ffffff','#172236')
+            expect_colors(page,'.ts-workspace-header','#ffffff','#172234')
+            expect_colors(page,'.ts-logo','#245790','#ffffff')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
             assert not errors,errors
             print(f'PASS {width}: system preference; home light/dark; persistent toggle; catalog, problem, tutorials, community, admin and Studio.')

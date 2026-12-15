@@ -29,6 +29,7 @@ body:has(>main>#admin-tutorials:not([hidden]))>footer {display:none}
  --muted:var(--studio-dim);
  --line:var(--studio-line);
  --green:var(--studio-accent);
+ --on-accent:var(--studio-accent-ink);
  --accent-soft:var(--studio-tabs);
  --dark-control:var(--studio-control);
  --dark-control-line:var(--studio-line);
@@ -58,7 +59,7 @@ html body.ts-window:has(>main>#admin-tutorials:not([hidden])) {background:var(--
  border-radius:11px;border:1px solid var(--line);background:var(--green);color:white;
  font-size:20px;font-weight:750;letter-spacing:-.12em;line-height:1;text-decoration:none;
 }
-html[data-theme=dark] .ts-logo {background:#173d44;color:#6ee2be;border:1px solid #255359}
+html[data-theme=dark] .ts-logo {background:var(--studio-accent);color:var(--studio-accent-ink);border-color:var(--studio-accent)}
 .ts-library label {display:flex;align-items:center;gap:8px}
 .ts-library label span {white-space:nowrap}
 .ts-lesson-picker {flex:1 1 clamp(200px,28vw,470px)}

@@ -1,29 +1,31 @@
 /* Keep the same canvas / panel / nested-control hierarchy in both modes. */
 html:not([data-theme=dark]) {
   --paper:var(--home-surface); /* Match the light site header. */
-  --ink:#172234;
-  --muted:#526075;
-  --line:#b8bfc7;
-  --green:#245790; /* Historical token name: primary action, not solve status. */
+  --ink:var(--theme-ink,#172234);
+  --muted:var(--theme-muted,#526075);
+  --line:var(--theme-line,#b8bfc7);
+  --green:var(--theme-action,#245790); /* Historical token name: primary action, not solve status. */
   --lime:#cdd5e4;
   --home-surface:var(--theme-surface,#ffffff);
   --home-soft:#dbdee3;
-  --accent-soft:#c9ced9;
-  --site-field:#e6e8eb;
-  --site-field-line:#aeb7c2;
+  --accent-soft:var(--theme-hover,#c9ced9);
+  --site-field:var(--theme-control,#e6e8eb);
+  --site-field-line:var(--theme-control-line,#aeb7c2);
   --site-focus:#245790;
 }
 html[data-theme=dark] {
   --paper:var(--home-surface);
   --dark-surface:var(--theme-surface,#101923);
   --dark-soft:#172332;
-  --dark-control:#1a2737;
-  --dark-control-line:#576e85;
-  --dark-raised:#23344a;
-  --site-action-fill:#14b8a6;
-  --site-action-hover:#24cab7;
-  --line:#354a61;
-  --muted:#b3c3cf;
+  --dark-control:var(--theme-control,#1a2737);
+  --dark-control-line:var(--theme-control-line,#576e85);
+  --dark-raised:var(--theme-hover,#23344a);
+  --site-action-fill:var(--theme-action,#14b8a6);
+  --site-action-hover:var(--theme-action-hover,#24cab7);
+  --line:var(--theme-line,#354a61);
+  --muted:var(--theme-muted,#b3c3cf);
+  --ink:var(--theme-ink,#f0f5f8);
+  --on-accent:var(--theme-on-action,#10281d);
   --site-focus:var(--green);
 }
 /* The header and the dock share the exact same slate surface. */
@@ -266,14 +268,13 @@ html:not([data-theme=dark]) #library .catalog-facet .facet-trigger:not([aria-exp
 html:not([data-theme=dark]) .top .brand .logo {background:#245790;color:white}
 html:not([data-theme=dark]) :is(.top .site-menu > summary,.top .top-actions button,.top .top-actions select) {border-color:var(--site-field-line);background-color:var(--home-surface)}
 html:not([data-theme=dark]) :is(.top .site-menu > summary,.top .top-actions button,.top .top-actions select):hover {background-color:var(--home-soft)}
-html:not([data-theme=dark]) body .gs-dialog {
+html:root body .gs-dialog {
   background-color:var(--studio-panel);
-  --gs-bg:#d8dade;--gs-panel:var(--studio-panel);--gs-chrome:var(--studio-chrome);--gs-line:#b8bfc7;
-  --gs-ink:#172236;--gs-dim:#526075;--gs-accent:#245790;--gs-accent-ink:#fff;
-  --gs-control:#e7e9ed;--gs-hover:#c9ced9;--gs-border-strong:#9aacc2;--gs-shadow:#18334924;
-  --gs-canvas-bg:#d5d9df;--gs-grid-major:#56709652;--gs-grid-minor:#6985ac32;
-  --gs-art-focus:#244bc5;
+  --gs-bg:var(--studio-chrome);--gs-panel:var(--studio-panel);--gs-chrome:var(--studio-chrome);--gs-line:var(--studio-line);
+  --gs-ink:var(--studio-ink);--gs-dim:var(--studio-dim);--gs-accent:var(--studio-accent);--gs-accent-ink:var(--studio-accent-ink);
+  --gs-control:var(--studio-control);--gs-hover:var(--studio-hover);--gs-border-strong:var(--studio-strong-line);
 }
+html:root body .gs-dialog .gs-drawing {background-color:var(--studio-chrome)}
 
 html:not([data-theme=dark]) :is(#library,.home-intro,.stats) .catalog-status-select,
 html:not([data-theme=dark]) #library .catalog-toggles button {background-color:var(--site-field)}

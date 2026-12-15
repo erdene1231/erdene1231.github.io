@@ -86,7 +86,7 @@
 }
 html[data-theme=dark] .gs-product-header {background:#192735;color:#f0f5f8;border-color:#304151}
 html[data-theme=light] .gs-product-header {background:var(--gs-chrome);color:var(--gs-ink);border-color:var(--gs-line)}
-html[data-theme=light] .gs-product-home {background:#245790;color:white}
+html[data-theme=light] .gs-product-home {background:var(--gs-accent);color:var(--gs-accent-ink)}
 .gs-product-header .gs-product-home {display:grid;place-items:center}
 
 /* Standalone editor: flush chrome and no permanent footer below the canvas. */
@@ -119,17 +119,18 @@ html[data-theme=light] .gs-product-home {background:#245790;color:white}
 
 /* Dense dark chrome from the reference, without changing the artwork or light palette. */
 html:is([data-theme=light],[data-theme=dark]) .gs-page {
-  --gs-chrome:var(--studio-chrome);--gs-panel:var(--studio-panel);
+  --gs-bg:var(--studio-chrome);--gs-chrome:var(--studio-chrome);--gs-panel:var(--studio-panel);
   --gs-line:var(--studio-line);--gs-control:var(--studio-control);--gs-hover:var(--studio-hover);
   --gs-ink:var(--studio-ink);--gs-dim:var(--studio-dim);--gs-accent:var(--studio-accent);
-  --gs-accent-ink:var(--studio-on-accent);--gs-border-strong:var(--studio-strong-line);
+  --gs-accent-ink:var(--studio-accent-ink);--gs-border-strong:var(--studio-strong-line);
 }
 html[data-theme=dark] .gs-page {
-  --gs-bg:#111725;--gs-canvas-bg:#0f151d;
+  --gs-canvas-bg:#0f151d;
   --gs-grid-major:#7199b43d;--gs-grid-minor:#6a90a02b;
 }
 html[data-theme=dark] .gs-page .gs-shell > header.gs-product-header {background:var(--gs-chrome);border-color:var(--gs-line)}
-html[data-theme=dark] .gs-page .gs-product-home {background:#173d44;color:#6ee2be;border-color:#255359}
+html[data-theme=dark] .gs-page .gs-product-home {background:var(--gs-accent);color:var(--gs-accent-ink);border-color:var(--gs-accent)}
+.gs-page .gs-drawing {background-color:var(--studio-chrome)}
 html[data-theme=dark] .gs-page .gs-document-bar {background:var(--studio-tabs)}
 html[data-theme=dark] .gs-page .gs-properties-window {background:var(--studio-panel)}
 html[data-theme=dark] .gs-page .gs-layers-window {background:var(--studio-panel)}

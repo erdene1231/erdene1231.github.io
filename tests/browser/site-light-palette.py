@@ -60,7 +60,7 @@ with sync_playwright() as p:
         equals(page,'.gs-product-header',surface)
         equals(page,'.gs-product-home',blue)
         equals(page,'.gs-tool-action[aria-pressed=true]',blue)
-        equals(page,'.gs-drawing','rgb(213, 217, 223)')
+        equals(page,'.gs-drawing',surface)
         equals(page,'.gs-artboard-paper','rgb(255, 255, 255)','fill')
         equals(page,'.gs-board-grid-major','rgba(86, 112, 150, 0.32)','stroke')
         page.locator('#gs-tab-new').click()
