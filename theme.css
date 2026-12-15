@@ -99,7 +99,8 @@ html:not([data-theme=dark]) #library .catalog-controls { background:#fff; }
 }
 .top-actions { --top-icon-width:41px;--top-icon-height:41px;display:flex; align-items:center; gap:10px; margin-left:auto; min-width:0; }
 .top .top-actions button { margin-left:0; }
-.top-actions :is(#theme-toggle,#site-refresh) {flex:none;width:var(--top-icon-width);min-width:var(--top-icon-width);height:var(--top-icon-height);min-height:var(--top-icon-height);padding:0;font-size:22px;line-height:1;}
+.top-actions :is(#site-language,#theme-toggle,#site-refresh) {box-sizing:border-box;height:var(--top-icon-height);min-height:var(--top-icon-height);margin-block:0;}
+.top-actions :is(#theme-toggle,#site-refresh) {flex:none;width:var(--top-icon-width);min-width:var(--top-icon-width);padding:0;font-size:22px;line-height:1;}
 .group-teacher-block { margin-top:20px; padding:15px; border:1px solid var(--line); border-left:3px solid var(--green); border-radius:8px; background:#edf3e9; }
 .group-teacher-block .group-report-head { justify-content:space-between; }
 .group-teacher-block .group-report-head button { font-size:12px; }
