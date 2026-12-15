@@ -40,7 +40,7 @@ window.challenges=[];
 export const createClient=()=>({{
  auth:{{getSession:async()=>({{data:{{session:{{user:{{id,email:'fixture@example.invalid'}}}}}}}}),onAuthStateChange(){{}}}},
  functions:{{async invoke(name,{{body}}){{
-  if(name!=='verify-judge-account'||!handles[body.provider])throw Error('unexpected challenge call');
+  if(name!=='verify-judge-account'||body.provider!=='codeforces')throw Error('unexpected challenge call');
   const p=body.provider;window.challenges.push(body);
   if(body.action==='start'){{
    if(body.handle!==handles[p])throw Error('wrong linking handle');
@@ -104,10 +104,15 @@ try:
                         {'id':2,'verdict':'PARTIAL','points':50,'problem':{'contestId':123,'index':'B'}},
                     ]})
                 elif url.startswith('https://kenkoooo.com/atcoder/atcoder-api/'):
-                    assert parse_qs(urlparse(url).query)['user']==['ac_demo']
-                    r.fulfill(headers=cors,json=[{'id':1,'epoch_second':1,'result':'AC','point':250,'problem_id':'abc100_a'}])
+                    raise AssertionError('AtCoder must not be queried')
                 else: r.abort()
             page.route('**/*',route)
+            page.add_init_script('''
+                if(!localStorage.getItem('fixture:judge')){
+                  localStorage.setItem('fixture:judge',JSON.stringify({atcoder:{provider:'atcoder',handle:'ac_demo',solves:{ac:250}}}));
+                  localStorage.setItem('fixture:verified',JSON.stringify({atcoder:true}));
+                }
+            ''')
             page.goto(base+'/#profile')
             page.locator('#site-language').select_option('en')
             editor=page.locator('#auth')
@@ -122,26 +127,23 @@ try:
             cf=pane.get_by_role('textbox',name='Codeforces username')
             ac=pane.get_by_role('textbox',name='AtCoder username')
             expect(cf).to_be_enabled()
+            expect(ac).to_have_count(0)
+            expect(pane.locator("form")).to_have_count(1)
             activity=page.locator('.profile-activity')
             expect(activity.locator('.activity-total')).to_be_visible(timeout=15000)
             previous=activity.inner_text()
             cf_form=cf.locator('xpath=ancestor::form')
-            ac_form=ac.locator('xpath=ancestor::form')
             cf.fill('cf_demo');cf_form.locator('button[type=submit]').click()
             expect(cf_form.locator('.judge-challenge')).to_contain_text('cf_demo')
-            expect(cf_form.locator('.judge-challenge')).to_contain_text('last 10')
+            expect(cf_form.locator('.judge-challenge')).to_contain_text('last 50')
             expect(cf_form.get_by_role('link',name='Open verification problem')).to_have_attribute('href','https://codeforces.com/problemset/problem/4/A')
-            expect(page.locator('#solved')).to_have_text('1')
+            expect(page.locator('#solved')).to_have_text('2')
             cf_form.get_by_role('button',name='Check',exact=True).click()
             expect(cf_form.get_by_role('status')).to_contain_text('No matching Compilation Error')
-            expect(page.locator('#solved')).to_have_text('1')
+            expect(page.locator('#solved')).to_have_text('2')
             cf_form.get_by_role('button',name='Check',exact=True).click()
             expect(pane.get_by_text('Synced.',exact=True)).to_have_count(1)
             expect(cf_form.locator('.judge-challenge')).to_be_hidden()
-            ac.fill('ac_demo');ac_form.locator('button[type=submit]').click()
-            expect(ac_form.get_by_role('link',name='Open verification problem')).to_have_attribute('href','https://atcoder.jp/contests/abc100/tasks/abc100_a')
-            ac_form.get_by_role('button',name='Check',exact=True).click()
-            expect(pane.get_by_text('Synced.',exact=True)).to_have_count(2)
             expect(page.locator('#solved')).to_have_text('3')
             assert activity.inner_text()==previous
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -149,7 +151,7 @@ try:
             expect(pane).to_be_hidden()
             open_editor.click()
             expect(cf).to_have_value('cf_demo')
-            expect(ac).to_have_value('ac_demo')
+            expect(ac).to_have_count(0)
             expect(page.locator('#solved')).to_have_text('3')
             editor.locator('[data-close=auth]').click()
             page.locator('#site-menu summary').click()
@@ -163,22 +165,29 @@ try:
             expect(note).to_be_visible()
             note.get_by_role('button',name='Connect accounts').click()
             expect(editor).to_be_visible()
-            preference=ac_form.get_by_role('checkbox',name='Include my solved count in the public Users leaderboard')
+            preference=cf_form.get_by_role('checkbox',name='Include my solved count in the public Users leaderboard')
             expect(preference).not_to_be_checked()
             preference.check()
             expect(preference).to_be_checked()
+            assert page.evaluate("window.challenges.every(r=>r.provider==='codeforces')")
             editor.locator('[data-close=auth]').click()
             expect(owner.locator('.person-score')).to_have_attribute('title','Your total. Public rank uses 2 solves.')
             expect(owner.locator('.person-score')).to_have_text('3 problems')
-            note.get_by_role('button',name='Connect accounts').click()
-            cf_form.get_by_role('checkbox',name='Include my solved count in the public Users leaderboard').check()
-            editor.locator('[data-close=auth]').click()
-            expect(note).to_be_hidden()
             page.locator('#site-menu summary').click()
             page.locator('.site-nav [data-route="library"]').click()
             expect(page.locator('[data-problem-id=cf].catalog-status-select')).to_have_value('solved')
             expect(page.locator('[data-problem-id=ac].catalog-status-select')).to_have_value('solved')
             expect(page.locator('[data-problem-id=rejected].catalog-status-select')).to_have_value('new')
+            page.locator('#problem-density').select_option('minimalist')
+            def dot(problem):
+                return page.locator(f'.minimal-status:has([data-problem-id={problem}])').evaluate(
+                    "el => getComputedStyle(el, '::before').backgroundColor")
+            page.evaluate("document.documentElement.dataset.theme='light'")
+            assert dot('rejected') == 'rgb(227, 231, 236)'
+            assert dot('cf') == 'rgb(35, 122, 65)'
+            page.evaluate("document.documentElement.dataset.theme='dark'")
+            assert dot('rejected') == 'rgb(37, 59, 89)'
+            assert dot('cf') == 'rgb(35, 122, 65)'
             page.locator('#problems a[data-problem-id=ac]').click()
             expect(page.locator('#problem-judge-status')).to_contain_text('250')
             expect(page.locator('#problem-status')).to_have_value('solved')
@@ -187,7 +196,7 @@ try:
             open_editor.click()
             pane.get_by_role('button',name='Disconnect').first.click()
             expect(page.locator('#solved')).to_have_text('2')
-            expect(ac).to_have_value('ac_demo')
+            expect(ac).to_have_count(0)
             assert activity.inner_text()==previous
             editor.locator('[data-close=auth]').click()
             page.locator('#site-language').select_option('mn')
@@ -197,4 +206,4 @@ try:
         browser.close()
 finally:
     server.shutdown()
-print('Both ownership challenges and failed-then-successful check, source scores, persistence, disconnection and unchanged daily profile passed on mobile and desktop.')
+print('Codeforces ownership, sync, privacy preference and disconnect, retained AtCoder scores, and unchanged daily activity passed on mobile and desktop.')

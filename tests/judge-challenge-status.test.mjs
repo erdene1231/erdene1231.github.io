@@ -16,20 +16,26 @@ test('authenticated status restores only the caller’s active challenge without
    assert.equal(uri.pathname,'/rest/v1/external_judge_claims');
    assert.equal(options.method,'GET');
    assert.equal(options.headers.authorization,'Bearer service-test');
-   assert.equal(uri.searchParams.get('provider'),'eq.atcoder');
+   assert.equal(uri.searchParams.get('provider'),'eq.codeforces');
    return Response.json(uri.searchParams.get('user_id')==='eq.'+a?
-     [{handle:'test',task_key:'abc100_a',challenge_id:c,issued_at:new Date(issued).toISOString(),last_check_at:null}]:[]);
+     [{handle:'test',task_key:'4:A',challenge_id:c,issued_at:new Date(issued).toISOString(),last_check_at:null}]:[]);
  });
  globalThis.Deno={env:{get:key=>({SUPABASE_URL:'https://db.invalid',SUPABASE_ANON_KEY:'anon-test',SUPABASE_SERVICE_ROLE_KEY:'service-test'})[key]},
    serve:cb=>{bind=cb;}};
  t.after(()=>{delete globalThis.Deno;});
  await import('../supabase/functions/verify-judge-account/index.ts');
- const status=(token)=>bind(new Request('https://example.invalid',{method:'POST',
-   headers:{authorization:'Bearer '+token}, body:JSON.stringify({provider:'atcoder',action:'status',user_id:a})}));
+ const status=(token,provider='codeforces',action='status')=>bind(new Request('https://example.invalid',{method:'POST',
+   headers:{authorization:'Bearer '+token}, body:JSON.stringify({provider,action,user_id:a})}));
  const own=await status('a');
  assert.equal(own.headers.get('cache-control'),'no-store');
  assert.deepEqual(await own.json(),{status:'challenge',handle:'test',challenge:c,
-   url:'https://atcoder.jp/contests/abc100/tasks/abc100_a',expires:issued+3_600_000,submitBy:issued+3_600_000});
+   url:'https://codeforces.com/problemset/problem/4/A',expires:issued+3_600_000,submitBy:issued+3_600_000});
  assert.deepEqual(await (await status('b')).json(),{status:'idle'});
  assert.equal((await status('invalid')).status,401);
+ for(const action of ['start','check','status']){
+   const disabled=await status('a','atcoder',action);
+   assert.equal(disabled.status,400);
+   assert.deepEqual(await disabled.json(),{status:'invalid'});
+ }
+
 });
