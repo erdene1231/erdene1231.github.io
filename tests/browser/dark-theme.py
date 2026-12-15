@@ -156,9 +156,9 @@ try:
             page.locator('.site-nav a[data-route=library]').click()
             if not page.locator('#catalog-filter-panel').evaluate('e=>e.open'):
                 page.locator('#catalog-filter-panel > summary').click()
-            expect_colors(page,'#library .filters',surface)
+            expect_colors(page,'#catalog-filter-panel',surface)
             page.locator('#theme-toggle').click()
-            expect_colors(page,'#library .filters','#ffffff')
+            expect_colors(page,'#catalog-filter-panel','#ffffff')
             expect_colors(page,'#search','#e6e8eb','#172234')
             capture(page,f'catalog-light-{width}')
             page.locator('#theme-toggle').click()
