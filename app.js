@@ -23,7 +23,7 @@ import {setupAdmin} from './admin.js?v=173';
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=167';
 import {rpc} from './accounts.js?v=52';
 import {ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=52';
-import {setupSocial} from './social.js?v=174';
+import {setupSocial} from './social.js?v=175';
 import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {createCatalogFacet} from './catalog-facet.js?v=111';
 let sourceFacet,tagFacet,externalProgress;
@@ -162,7 +162,7 @@ function renderHome() {
 }
 let olympiadCatalog, olympiadIndex;
 function renderOlympiadRoute(){
-  $('olympiads-nav').textContent=siteText('Олимпиадууд','Olympiads');
+  $('olympiads-nav').querySelector('span').textContent=siteText('Олимпиадууд','Olympiads');
   const hash=readRouteHash();
   if(!/^#olympiads(?:\/|$)/.test(hash)||!data?.problems)return;
   if(olympiadCatalog!==data.problems){olympiadCatalog=data.problems;olympiadIndex=olympiadTree(olympiadCatalog);}
@@ -335,11 +335,28 @@ async function flushPracticeProgress(){
 function renderOwnAvatar() {
   const url=avatarPreviewUrl||avatarUrl(client,myProfile);$('own-avatar').hidden=!url;if(url)$('own-avatar').src=url;else $('own-avatar').removeAttribute('src');$('own-avatar-fallback').hidden=!!url;$('own-avatar-fallback').textContent=((myProfile?.full_name||myProfile?.username||'?')[0]||'?').toUpperCase();
 }
+function renderAccountBadge() {
+  const button=$('account'),image=$('account-avatar'),fallback=$('account-avatar-fallback'),
+   initial=$('account-avatar-initial'),icon=$('account-avatar-icon'),label=$('account-label');
+  const profile=user&&myProfile?.user_id===user.id?myProfile:null;
+  const letter=Array.from((profile?.full_name||profile?.username||'').trim())[0]?.toUpperCase()||'';
+  const url=avatarUrl(client,profile),signin=siteText('Нэвтрэх','Sign in');
+  const name=siteText('Профайл ба бүртгэл','Profile and account')+(profile?.username?' (@'+profile.username+')':'');
+  button.classList.toggle('account-with-avatar',!!user);
+  button.setAttribute('aria-label',user?name:signin);
+  button.title=user?name:signin;
+  label.textContent=signin;label.hidden=!!user;
+  initial.textContent=letter;initial.hidden=!letter;icon.toggleAttribute('hidden',!!letter);
+  if(!url)image.removeAttribute('src');
+  else if(image.getAttribute('src')!==url){image.removeAttribute('data-failed-url');image.setAttribute('src',url);}
+  image.hidden=!url||image.dataset.failedUrl===url;
+  fallback.hidden=!user||!image.hidden;
+}
 function updateAccount() {
   social?.accountChanged();adminProfileUI?.accountChanged();adminUI?.accountChanged();tutorialUI?.accountChanged();groupUI?.accountChanged();learningUI?.accountChanged();
   for(const id of ['full-name','first-name','last-name','school','avatar-file','remove-avatar'])$(id).disabled=profileLoading||profileSaving||!myProfile;
   $('reload-profile').hidden=!user||!!myProfile;$('reload-profile').disabled=profileLoading;
-  $('account').textContent=user?(username?'@'+username:'Миний account'):'Нэвтрэх';$('storage-label').textContent=user?'Account-д хадгална':'Энэ төхөөрөмжид хадгална';
+  renderAccountBadge();$('storage-label').textContent=user?'Account-д хадгална':'Энэ төхөөрөмжид хадгална';
   $('auth-form').hidden=!client||!!user;$('signout').hidden=!user;$('retry-sync').hidden=!user||!Object.keys(dirty).length;
   $('profile-form').hidden=!client||!user;$('save-username').disabled=profileLoading||profileSaving||!myProfile;$('username').disabled=profileLoading||profileSaving||!myProfile;
   $('current-username').textContent=username?'Одоогийн нэр: @'+username:'Username-ээ тохируулсны дараа бодсон хүмүүсийн жагсаалтад гарна.';
@@ -491,6 +508,12 @@ async function init() {
   window.addEventListener('hashchange',renderOlympiadRoute);
   window.addEventListener('hashchange',renderCsesRoute);
   window.addEventListener('popstate',renderCsesRoute);
+  $('account-avatar').addEventListener('error',event=>{
+    const img=event.currentTarget;
+    if(img.getAttribute('src'))img.dataset.failedUrl=img.getAttribute('src');
+    renderAccountBadge();
+  });
+  onSiteLanguage(renderAccountBadge);
   $('account').onclick=()=>{updateAccount();$('auth').showModal();};
   groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,progress:()=>state,openProblem,onPracticeScore:reflectPracticeScore,flushPracticeProgress,openAccount:()=>{$('account').onclick();}});
   problemStatementUI=setupProblemStatement($('problem-statement'),{client:()=>client,user:()=>user,active:id=>selectedProblem?.id===id&&problemPageActive()});

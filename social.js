@@ -13,15 +13,32 @@ export function setupSocial(ctx) {
   if(label.textContent!==text)label.textContent=text;
   label.title=personal&&ownTotal!==row.publicCount?siteText('Таны бодсон нийт. Нийтийн байрлалд '+row.publicCount+' бодлого тооцсон.','Your total. Public rank uses '+row.publicCount+' solves.'):'';
  }
- function refreshOwnTotal(total=ownTotal){ownTotal=total;for(const label of $('leaderboard-list').querySelectorAll('.person-score'))paintOwnTotal(label);}
+ function refreshOwnTotal(total=ownTotal){
+  ownTotal=total;
+  let mismatch=false;
+  for(const label of $('leaderboard-list').querySelectorAll('.person-score')){
+   paintOwnTotal(label);
+   const row=ownTotalNodes.get(label);
+   mismatch ||= row?.userId===ctx.user()?.id&&Number.isFinite(total)&&total>row.publicCount;
+  }
+  $('leaderboard-import-note').hidden=!mismatch;
+  $('leaderboard-import-note-text').textContent=siteText('Импортолсон бүх бодлого нийтийн эрэмбэд хараахан ороогүй байна. Холбосон бүртгэлээ баталгаажуулж, тоогоо нийтэд оруулахыг асаана уу.','Some imported solves are not in the public ranking yet. Verify the linked accounts and enable sharing of your solved count.');
+  $('leaderboard-import-action').textContent=siteText('Account холбох','Connect accounts');
+ }
+ $('leaderboard-import-action').onclick=()=>{
+  ctx.openAccount?.();
+  const section=$('external-judge-progress');
+  requestAnimationFrame(()=>{section?.scrollIntoView({block:'start'});section?.querySelector('input')?.focus({preventScroll:true});});
+ };
  let recoveryEmail='',verifiedId=null,sentAt=0,recoveryBusy=false,recoveryTurn=0;
  function avatar(profile){const n=node('span','avatar',((profile.full_name||profile.username||'?').trim()[0]||'?').toUpperCase()),url=avatarUrl(ctx.client(),profile);if(url){const img=node('img');img.src=url;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();n.append(img);}return n;}
  function person(profile,rank){const b=node('button','person');b.type='button';b.append(avatar(profile));const info=node('span','person-info');info.append(node('strong','',profile.full_name||profile.username||'Нэрээ тохируулаагүй'),node('small','',profile.username?'@'+profile.username:'Username тохируулаагүй'),node('small','',profile.school||'Сургууль оруулаагүй'));b.append(info);if(rank)b.append(node('span','community-rank','#'+rank));const scores=node('span','person-score',profile.solved_count+' бодсон');if(rank){scores.dataset.siteNoTranslate='';ownTotalNodes.set(scores,{userId:profile.user_id,publicCount:Number(profile.solved_count)});paintOwnTotal(scores);}b.append(scores);b.onclick=()=>ctx.viewProfile?ctx.viewProfile(profile.user_id):void openProfile(profile.user_id);return b;}
  function online(){if(ctx.client())return true;$('community-message').textContent='Онлайн account холболт шаардлагатай.';return false;}
  async function loadLeaderboard(){
-  if(tab!=='leaderboard'||!online())return;const token=++leaderToken;$('community-message').textContent='Хэрэглэгчдийг ачаалж байна…';$('leaderboard-list').replaceChildren();$('leader-next').disabled=true;$('leader-prev').disabled=true;
+  if(tab!=='leaderboard'||!online())return;const token=++leaderToken;$('community-message').textContent='Хэрэглэгчдийг ачаалж байна…';$('leaderboard-list').replaceChildren();$('leaderboard-import-note').hidden=true;$('leader-next').disabled=true;$('leader-prev').disabled=true;
   try{const rows=await rpc(ctx.client(),'get_leaderboard',{p_offset:page*50,p_limit:50,p_search:$('people-search').value.trim()});if(token!==leaderToken)return;
    for(const p of rows||[]){const li=node('li');li.append(person(p,p.rank));$('leaderboard-list').append(li);}
+   refreshOwnTotal();
    const total=Number(rows?.[0]?.total_count||0);$('people-count').textContent=total+' хэрэглэгч';$('leader-page').textContent=(page+1)+'-р хуудас';$('leader-prev').disabled=page===0;$('leader-next').disabled=(page+1)*50>=total;
    $('community-message').textContent=rows?.length?'':'Тохирох хэрэглэгч олдсонгүй.';
   }catch(e){if(token===leaderToken)$('community-message').textContent=accountError(e);}
