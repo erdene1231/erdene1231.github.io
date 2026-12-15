@@ -1,0 +1,65 @@
+#tutorial-reader {
+  --tutorial-anchor-offset: calc(var(--top-height, 64px) + 18px);
+}
+#tutorial-reader :is(#tutorial-title,#tutorial-content > section) {
+  scroll-margin-block-start:var(--tutorial-anchor-offset);
+}
+#tutorial-reader .tutorial-focus-toggle {
+  display:inline-grid;
+  place-items:center;
+  flex:none;
+  padding:0;
+  inline-size:var(--ui-control-dense,34px);
+  block-size:var(--ui-control-dense,34px);
+  border:var(--ui-border,1px) solid var(--ui-line,var(--line));
+  border-radius:var(--ui-radius-control,8px);
+  background:transparent;
+  color:var(--ui-ink,var(--ink));
+}
+#tutorial-reader .tutorial-focus-toggle:is(:hover,[aria-pressed="true"]) {
+  background:var(--ui-hover,var(--paper));
+  color:var(--ui-action,var(--green));
+  border-color:currentColor;
+}
+#tutorial-reader .tutorial-focus-toggle svg {width:18px;height:18px}
+#tutorial-reader .tutorial-contents .tutorial-toc a {
+  border-radius:var(--ui-radius-small,6px);padding:6px 9px;line-height:1.45;overflow-wrap:anywhere;
+}
+#tutorial-reader .tutorial-contents .tutorial-toc a:hover:not([aria-current]) {
+  color:var(--ui-ink,var(--ink));background:var(--ui-control,var(--paper));text-decoration:none;
+}
+#tutorial-reader .tutorial-contents .tutorial-toc a[aria-current="step"] {
+  color:var(--ui-action,var(--green));font-weight:700;text-decoration:none;
+  background:var(--ui-selected,var(--paper));box-shadow:inset 3px 0 var(--ui-action,var(--green));
+}
+#tutorial-reader .tutorial-contents .tutorial-toc a:focus-visible {
+  outline:2px solid var(--ui-action,var(--green));outline-offset:-2px;
+}
+body.tutorial-focused-reader>main,body.tutorial-focused-reader:has(.site-menu[open])>main {
+  width:100%;max-inline-size:1140px;margin-inline:auto;
+}
+body.tutorial-focused-reader > .top #site-menu,
+body.tutorial-focused-reader #tutorial-contents-panel {
+  display:none;
+}
+body.tutorial-focused-reader #tutorial-reader .tutorial-reading-layout {
+  display:block;
+}
+body.tutorial-focused-reader #tutorial-reader {
+  inline-size:min(100%,var(--tutorial-reader-max,1050px));
+  margin-inline:auto;
+}
+@media (min-width:901px) and (hover:hover) {
+  #tutorial-reader .tutorial-contents {top:var(--tutorial-anchor-offset)}
+  #tutorial-reader .tutorial-contents > .tutorial-toc {max-block-size:calc(100dvh - var(--tutorial-anchor-offset) - 72px)}
+}
+@media (max-width:900px), (hover:none) and (pointer:coarse) {
+  #tutorial-reader .tutorial-focus-toggle {inline-size:44px;block-size:44px}
+  body.tutorial-focused-reader #tutorial-reader .tutorial-focus-toggle {
+    position:fixed;
+    inset-inline-end:max(12px,env(safe-area-inset-right,0px));
+    inset-block-end:max(12px,env(safe-area-inset-bottom,0px));
+    z-index:3;
+    background:var(--ui-surface,var(--paper));
+  }
+}

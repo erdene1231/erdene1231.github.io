@@ -30,7 +30,7 @@ with sync_playwright() as p:
         expect(outline.locator('.tutorial-toc')).to_have_css('background-color','rgba(0, 0, 0, 0)')
         if not page.locator('.sample-output').count():
             page.evaluate('''async()=>{const {renderBlock}=await import('/tutorials.js');
-                renderBlock({type:'code',language:'Output',text:'123  456\\n'},document.getElementById('tutorial-content'),'mn');
+                renderBlock({type:'code',language:'Output',text:'123  456\\n'},document.getElementById('tutorial-content'),'mn',{readerUi:'mn'});
             }''')
         for kind in ['input','output']:
             sample=page.locator('.sample-'+kind).first
