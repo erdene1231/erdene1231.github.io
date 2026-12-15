@@ -44,7 +44,8 @@ def setup(browser,base,lang,width):
     buttons=page.locator('#tutorial-content').get_by_role('button',name=expected,exact=True)
     expect(buttons).to_have_count(5)
     article=page.locator('#tutorial-content')
-    expect(article.locator('.tutorial-diagram').get_by_role('button',name=expected,exact=True)).to_have_count(0)
+    expect(article.locator('.lesson-visual-frame').get_by_role('button',name=expected,exact=True)).to_have_count(5)
+    expect(article.locator('.diagram-graph').get_by_role('button',name=expected,exact=True)).to_have_count(0)
     page.evaluate('(args)=>localStorage.setItem(args[0],JSON.stringify(args[1]))',[KEY,DEF])
     assert page.evaluate('Object.keys(localStorage).filter(k=>k.startsWith("erdene.graph-studio.v2.workspace.")).length')==0
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -76,7 +77,16 @@ def setup(browser,base,lang,width):
                 expect(child.locator('.gs-canvas [data-shape-type=image]')).to_have_count(1)
             else:
                 if lang=='mn':
-                    child.locator('.gs-canvas [data-node="a"] rect').click()
+                    point=child.locator('.gs-canvas [data-node="a"] rect').evaluate('''el=>{
+                        const r=el.getBoundingClientRect();
+                        for(const [a,b] of [[.5,.25],[.25,.5],[.75,.5],[.5,.75]]) {
+                            const x=r.left+a*r.width,y=r.top+b*r.height;
+                            if(document.elementFromPoint(x,y)===el)return {x,y};
+                        }
+                        return null;
+                    }''')
+                    assert point
+                    child.mouse.click(point['x'],point['y'])
                     child.get_by_label('Оройн текст',exact=True).fill('Copy only')
                     assert child.evaluate('(k)=>JSON.parse(localStorage[k]).nodes[0].label',key)=='Copy only'
         elif i==3:

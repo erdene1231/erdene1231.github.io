@@ -1,0 +1,72 @@
+/* Lesson reader only. The same renderers also serve Problems and Studio previews. */
+#tutorial-reader {
+ --lesson-measure:80ch;
+ --lesson-body-size:1.0625rem;
+ --lesson-body-line:1.75;
+ --lesson-media-gap:var(--ui-space-4);
+}
+#tutorial-reader #tutorial-content {min-inline-size:0;font:var(--lesson-body-size)/var(--lesson-body-line) var(--ui-font)}
+#tutorial-reader #tutorial-content>section {min-inline-size:0;margin-block:var(--ui-space-4) clamp(20px,3vw,36px)}
+#tutorial-reader #tutorial-content>section>:is(p,ul,ol,blockquote,.tutorial-callout,.tutorial-note) {
+ max-inline-size:var(--lesson-measure);overflow-wrap:anywhere;
+}
+#tutorial-reader #tutorial-content :is(p,li) {font-size:var(--lesson-body-size);line-height:var(--lesson-body-line)}
+#tutorial-reader #tutorial-content>section>p {margin-block:0 var(--ui-space-3)}
+#tutorial-reader #tutorial-content>section>:is(h2,h3,h4,h5) {
+ max-inline-size:var(--lesson-measure);margin-block:1.25em .45em;line-height:1.25;
+ font-weight:680;overflow-wrap:anywhere;
+}
+#tutorial-reader #tutorial-content>section>h3 {font-size:clamp(1.24rem,2.1vw,1.55rem)}
+#tutorial-reader #tutorial-content>section>.block-heading.level-1 {font-size:clamp(1.45rem,2.6vw,1.8rem)}
+#tutorial-reader #tutorial-content>section>.block-heading.level-2 {font-size:clamp(1.24rem,2.1vw,1.55rem)}
+#tutorial-reader :is(.tutorial-summary,#tutorial-prerequisites) {max-inline-size:var(--lesson-measure)}
+#tutorial-reader :is(.tutorial-math,.tutorial-code,.tutorial-table-wrap,.tutorial-sample-panel,.lesson-visual-frame,.diagram-grid-wrap) {min-inline-size:0;max-inline-size:100%}
+#tutorial-reader .tutorial-math {
+ margin-block:var(--ui-space-3);padding:8px 12px;overflow-x:auto;overscroll-behavior-inline:contain;
+ border-inline-start:3px solid var(--ui-action);
+}
+#tutorial-reader .tutorial-content mjx-container[display=true] {max-inline-size:100%;overflow-x:auto;overflow-y:hidden;margin-block:.45em;padding-block:2px}
+#tutorial-reader .tutorial-content mjx-container.inline-math-scroll:not([display=true]) {overflow-x:auto;max-inline-size:100%;vertical-align:middle}
+#tutorial-reader :is(.tutorial-code,.tutorial-sample-panel) {border-radius:var(--ui-radius-panel);margin-block:var(--lesson-media-gap);border-color:var(--ui-line)}
+#tutorial-reader .tutorial-samples>.tutorial-sample-panel {margin-block:0}
+#tutorial-reader :is(.tutorial-code>.code-toolbar,.tutorial-sample-panel>.sample-toolbar) {
+ min-block-size:42px;padding:4px 10px;gap:var(--ui-space-2);border-color:var(--ui-line);
+}
+#tutorial-reader :is(.tutorial-code,.tutorial-sample-panel) pre {
+ max-inline-size:100%;padding:14px;overflow:auto;overscroll-behavior-inline:contain;
+}
+#tutorial-reader .tutorial-content .lesson-icon-button {
+ box-sizing:border-box;display:inline-grid;place-items:center;flex:none;
+ min-inline-size:34px;inline-size:34px;min-block-size:34px;block-size:34px;margin:0;padding:0;
+ color:var(--ui-ink);background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--ui-radius-control);
+}
+#tutorial-reader .tutorial-content .lesson-icon-button svg {inline-size:var(--ui-icon-dense);block-size:var(--ui-icon-dense);pointer-events:none}
+#tutorial-reader .tutorial-content .lesson-icon-button:hover:not(:disabled) {background:var(--ui-selected);border-color:var(--ui-action)}
+#tutorial-reader .tutorial-content .lesson-icon-button[data-copied] {color:var(--ui-action);border-color:var(--ui-action)}
+#tutorial-reader .tutorial-content .lesson-icon-button:focus-visible {outline:2px solid var(--ui-action);outline-offset:-3px}
+#tutorial-reader .tutorial-content .lesson-icon-button:disabled {opacity:var(--ui-disabled);cursor:not-allowed}
+#tutorial-reader .lesson-copy-status:not([data-error]) {
+ position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+#tutorial-reader .lesson-copy-status[data-error] {display:block;color:var(--ui-muted);padding:4px 10px 8px}
+#tutorial-reader .lesson-visual-frame {
+ box-sizing:border-box;margin:var(--lesson-media-gap) 0;padding:8px 10px;
+ border:1px solid var(--ui-line);border-radius:var(--ui-radius-panel);background:var(--ui-surface);
+}
+#tutorial-reader .lesson-visual-frame>.tutorial-table-wrap {margin:0;overflow:auto;overscroll-behavior-inline:contain}
+#tutorial-reader .lesson-visual-frame>.tutorial-graph-action {
+ margin:0;padding:var(--ui-space-1) 0 0;min-block-size:38px;align-items:center;justify-content:flex-end;
+}
+#tutorial-reader .lesson-visual-frame>.tutorial-graph-action .tutorial-graph-play {
+ order:1;margin-inline-start:auto;
+}
+#tutorial-reader .lesson-visual-frame figcaption {margin-block:4px 0}
+#tutorial-reader .algorithm-demo>.learning-nav {justify-content:flex-end;gap:var(--ui-space-2)}
+@media(hover:none),(pointer:coarse){
+ #tutorial-reader .tutorial-content .lesson-icon-button {inline-size:44px;block-size:44px}
+ #tutorial-reader :is(.tutorial-code>.code-toolbar,.tutorial-sample-panel>.sample-toolbar) {min-block-size:48px;padding-block:2px}
+}
+@media(max-width:700px){
+ #tutorial-reader {--lesson-body-size:1rem;--lesson-body-line:1.7;--lesson-media-gap:14px}
+ #tutorial-reader .lesson-visual-frame {padding:6px}
+}
