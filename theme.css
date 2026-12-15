@@ -97,9 +97,9 @@ html:not([data-theme=dark]) #library .catalog-controls { background:#fff; }
  #problems .problem .arrow { display:none; }
  #problems .problem-signals .catalog-status-select { max-width:110px;min-height:44px;font-size:11px;padding-inline:6px; }
 }
-.top-actions { display:flex; align-items:center; gap:10px; margin-left:auto; min-width:0; }
+.top-actions { --top-icon-width:41px;--top-icon-height:41px;display:flex; align-items:center; gap:10px; margin-left:auto; min-width:0; }
 .top .top-actions button { margin-left:0; }
-#theme-toggle { width:41px; min-width:41px; height:41px; padding:0; font-size:22px; line-height:1; }
+.top-actions :is(#theme-toggle,#site-refresh) {flex:none;width:var(--top-icon-width);min-width:var(--top-icon-width);height:var(--top-icon-height);min-height:var(--top-icon-height);padding:0;font-size:22px;line-height:1;}
 .group-teacher-block { margin-top:20px; padding:15px; border:1px solid var(--line); border-left:3px solid var(--green); border-radius:8px; background:#edf3e9; }
 .group-teacher-block .group-report-head { justify-content:space-between; }
 .group-teacher-block .group-report-head button { font-size:12px; }
@@ -211,7 +211,7 @@ html[data-theme=dark] .tutorial-sample pre code { color:var(--ink); }
     .top .brand { font-size:20px; }
     .top .logo { font-size:26px; padding-left:9px; padding-right:9px; margin-right:7px; }
     .top .top-actions #account { max-width:112px; padding:8px; font-size:12px; }
-    #theme-toggle { width:34px; min-width:34px; height:37px; font-size:20px; }
+    .top-actions {--top-icon-width:34px;--top-icon-height:37px;}
 }
 
 html[data-theme=dark] :is(.home-secondary,.facet-chip) { background:var(--dark-control); }
