@@ -13,7 +13,7 @@ Thread(target=server.serve_forever, daemon=True).start()
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH", "/usr/bin/chromium"), args=["--no-sandbox"])
     page = browser.new_page()
-    page.route("**/group-cache-fixture", lambda route: route.fulfill(content_type="text/html", body='<main id="groups"></main>'))
+    page.route("**/group-cache-fixture", lambda route: route.fulfill(content_type="text/html", body='<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/site-appearance.css"><main id="groups" class="groups-section"></main>'))
     page.goto(f"http://127.0.0.1:{server.server_port}/group-cache-fixture#groups")
     page.evaluate("""async id=>{
         const {setupGroups}=await import('/groups.js');
@@ -31,10 +31,22 @@ with sync_playwright() as pw:
         }};
         state.api=setupGroups({user:()=>state.user,client:()=>client});
     }""", sid)
+    def aligned(*selectors):
+        for width in (320,390,1280):
+            page.set_viewport_size({'width':width,'height':850})
+            for theme in ('light','dark'):
+                page.evaluate("(theme)=>document.documentElement.dataset.theme=theme",theme)
+                boxes=[page.locator(css).bounding_box() for css in selectors]
+                assert all(box and box['height']==44 for box in boxes),boxes
+                assert max(box['y'] for box in boxes)-min(box['y'] for box in boxes)<1,boxes
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        page.set_viewport_size({'width':1280,'height':850})
     page.evaluate("location.hash='#groups/my-group'")
     expect(page.locator("#group-title")).to_be_visible()
+    aligned("#group-prev-day","#group-day","#group-next-day")
     page.evaluate("location.hash='#groups'")
     expect(page.locator("#group-list-view")).to_be_visible()
+    aligned("#group-filter","#group-reload")
     page.evaluate("fixture.hold=true;location.hash='#groups/my-group'")
     expect(page.locator("#group-preview-title")).to_have_text("Private group")
     expect(page.locator("#group-preview-title")).to_be_visible()
