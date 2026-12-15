@@ -131,6 +131,8 @@ def run(browser,width):
     expect(studio.locator('.gs-canvas-selection [data-context-select-all] svg')).to_be_visible()
     expect(studio.locator('.gs-canvas-selection [data-context-clear] svg')).to_be_visible()
     expect(studio.locator('.gs-layers-window .gs-layers')).to_have_css('border-radius','0px')
+    toggle=studio.locator(".gs-inspector-toggle")
+    if toggle.get_attribute("aria-expanded")=="false":toggle.click()
     studio.locator(".gs-layer-row .gs-layer-select").first.click()
     active_row=studio.locator('.gs-layer-row:has(.gs-layer-select:is([aria-current=true],[aria-pressed=true]))').first
     expect(active_row).not_to_have_css('box-shadow','none')
