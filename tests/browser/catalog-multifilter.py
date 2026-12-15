@@ -104,7 +104,9 @@ try:
    verify(matching(sources[:2],['dp','graphs'],True))
    if not page.locator('#catalog-filter-panel').evaluate('e=>e.open'):page.locator('#catalog-filter-panel > summary').click()
    assert len(source.locator('.facet-chip').all())==len(tag.locator('.facet-chip').all())==2
+   if width<700 and not page.locator('#site-menu').evaluate('e=>e.open'):page.locator('#site-menu > summary').click()
    page.locator('#site-refresh').click()
+   if width<700 and page.locator('#site-menu').evaluate('e=>e.open'):page.locator('#site-menu > summary').click()
    verify(matching(sources[:2],['dp','graphs'],True))
    source.get_by_role('button',name='Эх сурвалж: Codeforces сонголтыг арилгах').click()
    verify(matching(['CSES'],['dp','graphs'],True))
