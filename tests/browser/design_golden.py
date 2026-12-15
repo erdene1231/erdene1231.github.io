@@ -76,7 +76,12 @@ def render(browser, origin, data, theme, size, output, lang):
         expect(page.locator("html")).to_have_attribute("data-theme",theme)
         expect(page.locator("#catalog-sync-status")).to_be_hidden()
         if lang != "mn":
+            mobile_menu = page.locator("#site-navigation #site-language").count() > 0
+            if mobile_menu:
+                page.locator("#site-menu > summary").click()
             page.locator("#site-language").select_option(lang)
+            if mobile_menu:
+                page.locator("#site-menu > summary").click()
             expect(page.locator("html")).to_have_attribute("lang",lang)
         page.mouse.move(1,1)
         def capture(state):

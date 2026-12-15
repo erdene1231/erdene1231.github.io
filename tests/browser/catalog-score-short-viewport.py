@@ -19,7 +19,9 @@ with sync_playwright() as playwright, serve(ROOT) as origin:
         trigger=p.locator('.catalog-score[data-problem-id=task-1]')
         if lang=='en':
             p.locator('#catalog-filter-panel').evaluate('e=>e.open=true')
+            p.locator('#site-menu > summary').click()
             p.locator('#site-language').select_option('en')
+            p.locator('#site-menu > summary').click()
         trigger.click()
         score=p.locator('#progress-score-input')
         save=p.locator('#progress-score-editor-save')
