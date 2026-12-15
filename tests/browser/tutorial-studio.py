@@ -150,19 +150,10 @@ try:
             for theme in ['light','dark']:
                 page.evaluate('(t)=>document.documentElement.dataset.theme=t',theme)
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,theme)
-            # Blocked popups stay in the original editor, with dirty input and
-            # no extra RPC. Moving back to the embedded layout is also local.
             launch=page.locator('#tutorial-editor-window')
             title=page.locator('#tutorial-admin-title')
             page.locator('#tutorial-admin-language').select_option('en')
             title.fill('Unsaved English title')
-            page.evaluate('window.originalOpen=window.open;window.open=()=>null')
-            saves=page.evaluate("calls.filter(x=>x==='admin_save_tutorial_draft').length")
-            launch.click()
-            expect(page.locator('body')).to_have_class(re.compile('ts-window'))
-            expect(title).to_have_value('Unsaved English title')
-            assert page.evaluate("calls.filter(x=>x==='admin_save_tutorial_draft').length")==saves
-            launch.click();page.evaluate('window.open=window.originalOpen')
             expect(launch).to_have_attribute('data-action','save')
             # The button explicitly saves a draft before navigating the new tab.
             # Match the actual editor navigation, not an unrelated
@@ -179,7 +170,7 @@ try:
             assert child.evaluate('window.opener===null')
             assert child.evaluate("localStorage.getItem('test-publication')===null")
             child.locator('#site-language').select_option('en')
-            expect(child.locator('#tutorial-editor-window')).to_have_text('Return to site editor')
+            expect(child.locator('#tutorial-editor-window')).to_be_hidden()
             check_width=child.evaluate('document.documentElement.scrollWidth <= innerWidth')
             assert check_width,width
             child_title.fill('Changed in the new tab')
@@ -196,6 +187,15 @@ try:
             assert page.evaluate("JSON.parse(localStorage.getItem('test-draft')).body.translations.en.title")== 'Changed in the new tab'
             click_tutorial_file_action(child, '#tutorial-publish-review')
             child.wait_for_function("JSON.parse(localStorage.getItem('test-publication'))?.body.translations?.en?.title==='Changed in the new tab'")
+            # A blocked popup keeps the original tab and its edits; the
+            # dedicated fallback also omits the return action.
+            page.evaluate('window.open=()=>null')
+            saves=page.evaluate("calls.filter(x=>x==='admin_save_tutorial_draft').length")
+            launch.click()
+            expect(page.locator('body')).to_have_class(re.compile('ts-window'))
+            expect(launch).to_be_hidden()
+            expect(title).to_have_value('Unsaved stale version')
+            assert page.evaluate("calls.filter(x=>x==='admin_save_tutorial_draft').length")==saves
             # Admin's default entry is a native separate-tab link, not an
             # embedded editor or an async popup. Check it before any edit.
             hub=context.new_page()
@@ -207,6 +207,7 @@ try:
             studio_tab.wait_for_url(re.compile(r'studio=tutorial.*#admin-tutorials$'))
             expect(studio_tab.locator('#tutorial-admin-title')).to_be_visible()
             expect(studio_tab.locator('body > .top')).to_be_hidden()
+            expect(studio_tab.locator('#tutorial-editor-window')).to_be_hidden()
             expect(studio_tab.locator('.ts-utilities #theme-toggle')).to_be_visible()
             expect(studio_tab.locator('.ts-utilities #site-language')).to_be_visible()
             assert studio_tab.evaluate('window.opener===null')
