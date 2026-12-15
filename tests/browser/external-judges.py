@@ -28,14 +28,36 @@ const profile={{user_id:id,username:'fixture',full_name:'Fixture profile'}};
 const manual={{problem_id:'manual',status:'solved',notes:'Keep',score:100,max_score:100,first_solved_at:new Date().toISOString()}};
 const read=()=>JSON.parse(localStorage.getItem('fixture:judge')||'{{}}');
 const put=rows=>localStorage.setItem('fixture:judge',JSON.stringify(rows));
+const challengeId='00000000-0000-4000-8000-000000000009';
+const handles={{codeforces:'cf_demo',atcoder:'ac_demo'}};
+const tasks={{codeforces:'https://codeforces.com/problemset/problem/4/A',atcoder:'https://atcoder.jp/contests/abc100/tasks/abc100_a'}};
+let checks={{codeforces:0,atcoder:0}};
+window.verified={{}};
+window.challenges=[];
 export const createClient=()=>({{
  auth:{{getSession:async()=>({{data:{{session:{{user:{{id,email:'fixture@example.invalid'}}}}}}}}),onAuthStateChange(){{}}}},
+ functions:{{async invoke(name,{{body}}){{
+  if(name!=='verify-judge-account'||!handles[body.provider])throw Error('unexpected challenge call');
+  const p=body.provider;window.challenges.push(body);
+  if(body.action==='start'){{
+   if(body.handle!==handles[p])throw Error('wrong linking handle');
+   return {{data:{{status:'challenge',handle:body.handle,challenge:challengeId,url:tasks[p],expires:Date.now()+900000}}}};
+  }}
+  if(body.action==='unlink'){{
+   const rows=read();delete rows[p];put(rows);delete window.verified[p];
+   return {{data:{{status:'unlinked'}}}};
+  }}
+  if(body.action!=='check'||body.challenge!==challengeId)throw Error('invalid challenge proof request');
+  if(++checks[p]===1&&p==='codeforces')return {{data:{{status:'missing'}}}};
+  window.verified[p]=true;
+  return {{data:{{status:'verified'}}}};
+ }}}},
  from(table){{return {{
   select(){{const q={{eq(){{return q;}},order(){{return q;}},maybeSingle:async()=>({{data:profile}}),
    range:async()=>({{data:table==='progress'?[manual]:[]}}),
    then(cb){{return Promise.resolve({{data:table==='external_judge_progress'?Object.values(read()):[]}}).then(cb);}}
   }};return q;}},
-  upsert:async row=>{{if(table!=='external_judge_progress')throw Error('unexpected write');put({{...read(),[row.provider]:row}});return {{error:null}};}},
+  upsert:async row=>{{if(table!=='external_judge_progress'||!window.verified[row.provider])throw Error('unverified or unexpected write');put({{...read(),[row.provider]:row}});return {{error:null}};}},
   delete(){{return {{eq(){{return {{eq(_,p){{const rows=read();delete rows[p];put(rows);return {{error:null}};}}}};}}}};}}
  }};}},
  rpc:async(name,args)=>{{
@@ -91,9 +113,22 @@ try:
             activity=page.locator('.profile-activity')
             expect(activity.locator('.activity-total')).to_be_visible(timeout=15000)
             previous=activity.inner_text()
-            cf.fill('cf_demo');pane.get_by_role('button',name='Sync').nth(0).click()
+            cf_form=cf.locator('xpath=ancestor::form')
+            ac_form=ac.locator('xpath=ancestor::form')
+            cf.fill('cf_demo');cf_form.locator('button[type=submit]').click()
+            expect(cf_form.locator('.judge-challenge')).to_contain_text('cf_demo')
+            expect(cf_form.locator('.judge-challenge')).to_contain_text('last 10')
+            expect(cf_form.get_by_role('link',name='Open verification problem')).to_have_attribute('href','https://codeforces.com/problemset/problem/4/A')
+            expect(page.locator('#solved')).to_have_text('1')
+            cf_form.get_by_role('button',name='Check',exact=True).click()
+            expect(cf_form.get_by_role('status')).to_contain_text('No matching Compilation Error')
+            expect(page.locator('#solved')).to_have_text('1')
+            cf_form.get_by_role('button',name='Check',exact=True).click()
             expect(pane.get_by_text('Synced.',exact=True)).to_have_count(1)
-            ac.fill('ac_demo');pane.get_by_role('button',name='Sync').nth(1).click()
+            expect(cf_form.locator('.judge-challenge')).to_be_hidden()
+            ac.fill('ac_demo');ac_form.locator('button[type=submit]').click()
+            expect(ac_form.get_by_role('link',name='Open verification problem')).to_have_attribute('href','https://atcoder.jp/contests/abc100/tasks/abc100_a')
+            ac_form.get_by_role('button',name='Check',exact=True).click()
             expect(pane.get_by_text('Synced.',exact=True)).to_have_count(2)
             expect(page.locator('#solved')).to_have_text('3')
             assert activity.inner_text()==previous
@@ -126,4 +161,4 @@ try:
         browser.close()
 finally:
     server.shutdown()
-print('Both import forms, source scores, exact matching, persistence, disconnection and unchanged daily profile passed on mobile and desktop.')
+print('Both ownership challenges and failed-then-successful check, source scores, persistence, disconnection and unchanged daily profile passed on mobile and desktop.')

@@ -3,7 +3,7 @@ import {fetchAccepted,judges,judgeOverlay,matchJudgeSolves,validJudgeHandle} fro
 const table='external_judge_progress';
 export function setupExternalProgress({root,client,user,problems,catalogReady,siteText:t,changed}){
  let owner=null,generation=0,rows={},overlay=new Map(),lastCatalog=null,ready=false,loadFailed=false;
- const active=new Map(), forms={};
+ const active=new Map(), pending=new Map(), forms={};
  const el=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
  const title=el('h3'),note=el('p'),availability=el('p'),retry=el('button');
  title.id='external-account-title';
@@ -27,9 +27,16 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      const busy=active.has(provider);
      f.form.hidden=!owner;
      f.input.disabled=f.go.disabled=!ready||busy||!catalogReady();
-     f.clear.disabled=!ready||busy;f.clear.hidden=!rows[provider];
-     f.go.textContent=busy?t('Уншиж байна…','Fetching…'):t('Шинэчлэх','Sync');
+     f.clear.disabled=!ready||busy;f.clear.hidden=false;
+     f.go.textContent=busy?t('Уншиж байна…','Fetching…'):rows[provider]?t('Шинэчлэх','Sync'):t('Холбох','Link');
      f.clear.textContent=t('Салгах','Disconnect');
+     const challenge=pending.get(provider);
+     f.challenge.hidden=!challenge;
+     f.open.textContent=t('Шалгах бодлого нээх','Open verification problem');
+     f.check.textContent=t('Шалгах','Check');f.check.disabled=busy||!ready;
+     f.instructions.textContent=challenge?t(challenge.handle+' account-аасаа энэ бодлогод Compilation Error илгээгээд 15 минутын дотор «Шалгах» товчийг дарна уу. Зөвхөн сүүлийн 10 илгээлтийг шалгана.','Submit a Compilation Error on this problem as '+challenge.handle+', then click Check within 15 minutes. Only the last 10 submissions are checked.'):'';
+     if(challenge)f.open.href=challenge.url;
+     else f.open.removeAttribute('href');
      f.input.placeholder=t('Хэрэглэгчийн нэр','Username');
      const count=Object.keys(rows[provider]?.solves||{}).length;
      f.saved.textContent=rows[provider]?t(`${count} бодлого холбогдсон.`,`${count} matched solves.`):'';
@@ -42,7 +49,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    const next=user()?.id||null;
    if(!force&&next===owner)return;
    for(const op of active.values())op.abort();
-   active.clear();
+   active.clear();pending.clear();
    owner=next;const turn=++generation;
    rows={};ready=false;loadFailed=false;setInputs();publish();
    if(!next||!client())return;
@@ -56,6 +63,10 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
  }
  function reason(e){
    switch(e?.message){
+     case 'missing':return t('Сүүлийн 10 илгээлтээс тохирох Compilation Error олдсонгүй. Илгээлт шүүгдсэн эсэхийг шалгаад дахин оролдоно уу.','No matching Compilation Error in the last 10 submissions. Check that judging completed and try again.');
+     case 'expired':return t('Шалгах хугацаа дууслаа. Холболтоо дахин эхлүүлнэ үү.','Verification expired. Start the connection again.');
+     case 'wait':return t('Түр азнаад дахин оролдоно уу.','Wait a few seconds and try again.');
+     case 'conflict':return t('Энэ username-ийг холбох боломжгүй байна.','This username cannot be linked.');
      case 'invalid-handle':return t('Username-аа шалгана уу.','Check the username.');
      case 'no-history':return t('Нийтийн илгээлт олдсонгүй. Username-аа шалгана уу.','No public submissions found. Check the username.');
      case 'incomplete':return t('Бүх түүхийг уншиж чадсангүй. Өмнөх мэдээлэл хэвээр.','Could not read the full history. Previous data was kept.');
@@ -64,19 +75,35 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      default:return t('Шүүгчтэй одоогоор холбогдож чадсангүй.','The judge is temporarily unavailable.');
    }
  }
- async function operate(provider,remove=false){
+ async function operate(provider,remove=false,check=false){
    if(!ready||!owner||active.has(provider)||(!remove&&!catalogReady()))return;
    const f=forms[provider], id=owner, turn=generation, db=client();
    const op=new AbortController();active.set(provider,op);f.msg.textContent='';render();
    const current=()=>turn===generation&&!op.signal.aborted&&user()?.id===id;
    try{
      if(remove){
-       const {error}=await db.from(table).delete().eq('user_id',id).eq('provider',provider);
+       const {data,error}=await db.functions.invoke('verify-judge-account',{body:{provider,action:'unlink'}});
        if(!current())return;
-       if(error)throw new Error('save');
-       delete rows[provider];f.input.value='';publish();return;
+       if(error||data?.status!=='unlinked')throw new Error('save');
+       delete rows[provider];pending.delete(provider);f.input.value='';publish();return;
      }
-     const handle=f.input.value.trim();
+     const challenge=pending.get(provider);
+     const handle=check?challenge?.handle:f.input.value.trim();
+     if(!validJudgeHandle(handle))throw new Error('invalid-handle');
+     const {data:verification,error:verificationError}=await db.functions.invoke('verify-judge-account',{
+       body:check?{provider,action:'check',challenge:challenge.challenge}:{provider,action:'start',handle}
+     });
+     if(!current())return;
+     if(verificationError||!verification)throw new Error('unavailable');
+     if(verification.status==='challenge'&&!check){
+       const u=new URL(verification.url);
+       if(u.protocol!=='https:'||u.hostname!==(provider==='codeforces'?'codeforces.com':'atcoder.jp'))throw new Error('unavailable');
+       pending.set(provider,{url:u.href,challenge:verification.challenge,handle:verification.handle});
+       render();return;
+     }
+     if(verification.status==='expired')pending.delete(provider);
+     if(verification.status!=='verified')throw new Error(verification.status);
+     pending.delete(provider);render();
      const accepted=await fetchAccepted(provider,handle,{signal:op.signal,onPage:n=>{
        if(current())f.msg.textContent=t(`${n} илгээлт шалгасан…`,`Checked ${n} submissions…`);
      }});
@@ -97,7 +124,12 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    input.setAttribute('aria-label',name+' username');label.append(input);go.type='submit';clear.type='button';
    const actions=el('div');actions.append(go,clear);msg.setAttribute('role','status');
    form.onsubmit=e=>{e.preventDefault();void operate(provider);};clear.onclick=()=>void operate(provider,true);
-   form.append(label,actions,saved,msg);root.append(form);forms[provider]={form,input,go,clear,saved,msg};
+   const challenge=el('div'),instructions=el('p'),open=el('a'),check=el('button');
+   challenge.className='judge-challenge';instructions.className='muted';
+   open.target='_blank';open.rel='noopener noreferrer';check.type='button';
+   check.onclick=()=>void operate(provider,false,true);
+   challenge.append(instructions,open,check);
+   form.append(label,actions,challenge,saved,msg);root.append(form);forms[provider]={form,input,go,clear,saved,msg,challenge,instructions,open,check};
  }
  render();
  return {accountChanged,imported,render};
