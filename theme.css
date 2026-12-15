@@ -334,3 +334,11 @@ html[data-theme=dark] .groups-section .group-day-bar input[type=date] {backgroun
  #progress-score-editor .auth-actions {padding-top:8px;margin:0}
  #progress-score-editor .auth-actions button {min-height:44px}
 }
+
+/* Icon-only problem actions retain the same 44px touch targets. */
+.problem-page .problem-action-icon {
+ display:inline-grid;place-items:center;flex:0 0 44px;justify-self:start;
+ width:44px;min-width:44px;height:44px;min-height:44px;padding:0;
+}
+.problem-page .problem-action-icon[hidden] {display:none}
+.problem-page .problem-action-icon svg {width:20px;height:20px;pointer-events:none}

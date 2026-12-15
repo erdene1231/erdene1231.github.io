@@ -1,6 +1,6 @@
 import {translateUI} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-tutorials')));
-import {mountTutorialStudio} from './tutorial-studio.js?v=156';
+import {mountTutorialStudio} from './tutorial-studio.js?v=157';
 import {priorityLevel} from './priority.js?v=52';
 import {mountTutorialReset} from './tutorial-reset.js?v=52';
 import {sameEditorBody} from './tutorial-workflow.js?v=146';
@@ -12,7 +12,7 @@ import {mountTutorialLifecycle} from './tutorial-lifecycle.js?v=52';
 import {createBlock} from './tutorial-blocks.js?v=168';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=168';
 import {mountPublication} from './tutorial-publication.js?v=168';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=181';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=182';
 import {mountDraftRecovery} from './tutorial-draft-recovery.js?v=156';
 import {createDraftSession} from './tutorial-drafts.js?v=156';
 import {editableVersion} from './tutorial-editor-compat.js?v=52';

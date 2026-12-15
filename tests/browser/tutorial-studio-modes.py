@@ -108,6 +108,16 @@ def compact_controls(browser,origin):
             page.keyboard.press('Escape')
             expect(popup).to_be_hidden()
         else:
+            outline=page.locator('[data-ts-pane-toggle=outline]')
+            inspector=page.locator('[data-ts-pane-toggle=inspector]')
+            expect(outline.locator('svg')).to_be_visible()
+            expect(inspector.locator('svg')).to_be_visible()
+            inspector.click()
+            close=page.locator('#tutorial-studio-inspector .ts-pane-close')
+            expect(close).to_be_visible();close.click();expect(inspector).to_be_focused()
+            undo=page.locator('button[data-undo]');redo=page.locator('button[data-redo]')
+            for button,label in [(undo,'Undo'),(redo,'Redo')]:
+                expect(button.locator('svg')).to_be_visible();expect(button).to_have_attribute('aria-label',label)
             insert=page.locator('.editor-section[open] .editor-insert').first
             for select in insert.locator('select').all():
                 select.scroll_into_view_if_needed()

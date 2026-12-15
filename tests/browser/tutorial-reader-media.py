@@ -29,6 +29,11 @@ with sync_playwright() as p,golden['serve'](ROOT) as origin:
         page.route('**/*',lambda r:r.fulfill(content_type='text/javascript',body=g['SDK']) if '@supabase/supabase-js' in r.request.url else r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
         page.add_init_script('window.testTutorials='+json.dumps([row])+';localStorage.setItem("erdene:site-language",'+json.dumps(lang)+');Object.defineProperty(navigator,"clipboard",{value:{writeText:async s=>{if(window.failCopy)throw Error("fixture refused");window.exactCopy=s;}}});')
         page.goto(origin+'/#tutorial/'+row['body']['id'],wait_until='domcontentloaded')
+        copy_link=page.locator('#tutorial-copy-link')
+        expect(copy_link.locator('svg')).to_be_visible()
+        expect(copy_link).to_have_attribute('aria-label','Copy link' if lang=='en' else 'Холбоос хуулах')
+        copy_link.click();expect(copy_link).to_have_attribute('data-copied','')
+        assert page.evaluate('window.exactCopy')==page.url
         article=page.locator('#tutorial-content')
         helper=article.locator('.tutorial-code .lesson-icon-button')
         expect(helper).to_be_visible()

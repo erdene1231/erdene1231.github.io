@@ -1,5 +1,5 @@
 import {siteText,onSiteLanguage} from './site-i18n.js?v=165';
-import {mountTutorialStudioPanes} from './tutorial-studio-panes.js?v=1';
+import {mountTutorialStudioPanes} from './tutorial-studio-panes.js?v=2';
 
 // The studio arranges the existing form controls; the editor remains the only
 // owner of document data, auth, draft recovery, saving and publication.
