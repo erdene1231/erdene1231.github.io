@@ -202,6 +202,41 @@ try:
                             title.right<=dot.left && score.top>=dot.bottom &&
                             document.elementFromPoint(dot.left+22,dot.top+22)===label.querySelector('select');
                     }''')
+            assert page.evaluate('''()=>{
+                const r=document.querySelector('#site-refresh');
+                const t=document.querySelector('#theme-toggle');
+                const a=r.getBoundingClientRect();
+                const b=t.getBoundingClientRect();
+                return a.width>0 && a.width===b.width && a.height===b.height;
+            }''')
+            page.locator('#catalog-filter-panel').evaluate('el=>el.open=false')
+            search=page.locator('#search')
+            expect(search).to_be_visible()
+            expect(page.locator('#problems .tag-chips')).to_have_count(0)
+            ids=lambda: page.locator('#problems a[data-problem-id]').evaluate_all(
+                'els=>els.map(a=>a.dataset.problemId)')
+            search.fill('CF')
+            assert set(ids())=={'cf','rejected'}
+            shuffle=page.get_by_role('button',name='Shuffle results',exact=True)
+            clear=page.get_by_role('button',name='Clear filters',exact=True)
+            for button in [shuffle,clear]:
+                expect(button.locator('svg')).to_be_visible()
+                assert not button.inner_text().strip()
+            expected=ids()
+            # Inject a deterministic seed whose first two-item draw swaps the list.
+            page.evaluate('()=>{crypto.getRandomValues=a=>{a[0]=1;return a}}')
+            shuffle.click()
+            assert ids()==list(reversed(expected))
+            expect(search).to_have_value('CF')
+            page.locator('#problems a[data-problem-id=rejected]').click()
+            expect(page.locator('#reveal-detail-tags')).to_be_visible()
+            expect(page.locator('#problem-topics-hidden')).to_have_count(0)
+            page.go_back()
+            expect(search).to_have_value('CF')
+            expect(page.locator('#problems a[data-problem-id]').first).to_have_attribute('data-problem-id',expected[-1])
+            clear.click()
+            expect(search).to_have_value('')
+            assert set(ids())=={'cf','ac','manual','rejected'}
             page.locator('#problems a[data-problem-id=ac]').click()
             expect(page.locator('#problem-judge-status')).to_contain_text('250')
             expect(page.locator('#problem-status')).to_have_value('solved')
