@@ -117,6 +117,10 @@ def run():
         assert_insert_layout(section,2)
         add=add_slot(section)
         expect(add).to_be_focused()
+        above=section.locator('[data-visual-caption=captionAbove]')
+        below=section.locator('[data-visual-caption=caption]')
+        above.fill('Дүрсний дээр бичсэн тайлбар')
+        below.fill('Дүрсний доор бичсэн тайлбар')
         assert add.evaluate("b=>b.closest('.editor-visual-block').previousElementSibling.matches('.editor-block')")
         assert section.locator('.editor-insert [data-insert-graph]').count()==0
         assert section.locator('.editor-insert option:is([value=diagram],[value=image],[value=table])').count()==0
@@ -135,7 +139,8 @@ def run():
         expect(picker).to_have_count(0);expect(section.locator('.editor-block')).to_have_count(2)
         expect(section.locator('.editor-visual-block .editor-visual-preview')).to_be_visible()
         expect(section.locator('.editor-visual-block .editor-visual-preview')).to_have_css('height','96px')
-        expect(section.locator('.editor-visual-block textarea')).to_have_count(0)
+        expect(above).to_have_value('Дүрсний дээр бичсэн тайлбар')
+        expect(below).to_have_value('Дүрсний доор бичсэн тайлбар')
         expect(add).to_be_focused()
         expect(edit.locator('#tutorial-save-feedback')).to_contain_text('«Дейкстра» графыг ноорогт хууллаа. Нийтлэгдээгүй.')
         assert 'admin_save_tutorial_draft' not in edit.evaluate('calls')
@@ -152,8 +157,17 @@ def run():
         }""")
         assert edit.evaluate("saved.sections[0].blocks.length===1&&saved.translations.en.sections[0].blocks.length===0")
         snapshot=edit.evaluate('saved.sections[1].blocks[1]')
+        assert snapshot['captionAbove']=='Дүрсний дээр бичсэн тайлбар' and snapshot['caption']=='Дүрсний доор бичсэн тайлбар'
+        reader=page()
+        reader.add_init_script("window.lesson=JSON.parse(localStorage.getItem('saved-studio-fixture')).body;")
+        reader.goto(base+'/#tutorial/studio-sample')
+        frame=reader.locator('#tutorial-content .lesson-visual-frame').last
+        expect(frame.locator(':scope > .lesson-visual-caption-above')).to_have_text(snapshot['captionAbove'])
+        expect(frame.locator(':scope > .lesson-visual-caption-below')).to_have_text(snapshot['caption'])
+        assert frame.evaluate("f=>f.firstElementChild.matches('.lesson-visual-caption-above')&&f.lastElementChild.matches('.lesson-visual-caption-below')")
+        reader.close()
         source_document=json.loads(original)[0]['document']
-        assert {k:v for k,v in snapshot.items() if k not in {'key','studioVisual'}}==source_document,(snapshot,source_document)
+        assert {k:v for k,v in snapshot.items() if k not in {'key','studioVisual','captionAbove','caption'}}==source_document,(snapshot,source_document)
         assert edit.evaluate("localStorage.getItem('fixture-cloud-user-A')")==original
         assert not any(n.startswith('admin_publish') or n=='save_my_studio_graph' for n in edit.evaluate('calls'))
         assert edit.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -248,6 +262,8 @@ def run():
         expect(picker).to_have_count(0)
         expect(section.locator('.editor-block')).to_have_count(2)
         expect(section.locator('.editor-visual-preview')).to_have_count(1)
+        expect(above).to_have_value('Дүрсний дээр бичсэн тайлбар')
+        expect(below).to_have_value('Дүрсний доор бичсэн тайлбар')
         assert not errors, errors
         browser.close()
     print('PASS: private Graph Studio save to named tutorial import, mobile/desktop, target section and language, draft-only snapshot, focus/undo, full section, auth/navigation/language races, empty library')

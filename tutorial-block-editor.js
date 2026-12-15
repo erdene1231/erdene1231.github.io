@@ -39,7 +39,7 @@ function inlineFromDOM(root){
 export function mountBlockEditor(root,sections,options={}){
  const compact=!!options.compact||!!root.closest('#admin-tutorials'),slotMode=compact&&!!options.openGraphLibrary;
  const t=(mn,en)=>document.documentElement.lang==='en'?en:mn;
- const isVisual=b=>b.type===visualSlot||b.studioVisual===true;
+ const isVisual=b=>b.type===visualSlot||b.studioVisual===true||!!(b.type==='diagram'&&b.lessonGrid&&b.key);
  const emptyVisual=()=>({type:visualSlot,key:crypto.randomUUID()});
  let destroyed=false,lastUndo=0,lastField=null;const undo=[],redo=[],opened=new Set(sections.slice(0,1).map((s,i)=>s.key||String(i)));let selectedRange=null,closeGraphLibrary=null,activeVisualSection=null;const uploads=new WeakMap(),stagedVisuals=options.visualStages||new Map();let richCaptures=[];
  const selectionChanged=()=>richCaptures.forEach(fn=>fn());document.addEventListener('selectionchange',selectionChanged);
@@ -240,6 +240,8 @@ export function mountBlockEditor(root,sections,options={}){
   closeGraphLibrary=options.openGraphLibrary(opener,(sections.indexOf(s)+1)+'. '+(s.title?.trim()||t('Шинэ хэсэг','New section')),(snapshot,name)=>{
    if(!valid()||!['diagram','image'].includes(snapshot?.type))return false;
    const replacement={...snapshot,key:b.key,studioVisual:true};
+   // Captions belong to the lesson slot, not the private source document.
+   for(const key of ['captionAbove','caption'])if(Object.hasOwn(b,key))replacement[key]=b[key];
    change(()=>s.blocks.splice(s.blocks.indexOf(b),1,replacement),b,true);
    requestAnimationFrame(()=>{if(!document.querySelector('dialog[open]'))visualControl(b.key)?.focus({preventScroll:true});});
    if(name)note(t('«'+name+'» графыг ноорогт хууллаа. Нийтлэгдээгүй.','Copied “'+name+'” into the draft. Not published.'));
@@ -264,7 +266,12 @@ export function mountBlockEditor(root,sections,options={}){
  function visualFields(card,s,b){
   card.classList.add('editor-visual-block');card.dataset.visualKey=b.key;
   const empty=b.type===visualSlot,host=make('div',undefined,'editor-visual-content');
-  card.append(host);
+  const caption=(key,mn,en)=>{
+   const input=field(card,t(mn,en),b[key],value=>{b[key]=value;},{rows:2});
+   input.maxLength=2000;input.dataset.visualCaption=key;input.parentElement.classList.add('editor-visual-caption');input.parentElement.dataset.siteNoTranslate='';
+  };
+  caption('captionAbove','Дүрсний дээрх тайлбар','Explanation above visual');card.append(host);
+  caption('caption','Дүрсний доорх тайлбар','Explanation below visual');
   const label=empty?t('Graph Studio-оос оруулах','Insert from Graph Studio'):t('Дүрс солих','Replace visual');
   const control=button(empty?label:'',()=>openVisualSlot(s,b,control),empty?'tutorial-editor-graph-action primary':'tutorial-editor-action');
   control.dataset.insertGraph='';control.title=label;control.setAttribute('aria-label',label);
@@ -278,7 +285,7 @@ export function mountBlockEditor(root,sections,options={}){
    else preview.replaceChildren(editorIcon('graph'));
   }else{
    try{
-    renderExtendedBlock({...b,caption:''},preview,document.documentElement.lang==='en'?'en':'mn',{draftPreview:true});
+    renderExtendedBlock({...b,caption:'',captionAbove:''},preview,document.documentElement.lang==='en'?'en':'mn',{draftPreview:true});
     if(options.typeset)queueMicrotask(()=>{if(preview.isConnected)void options.typeset([preview],undefined,()=>preview.isConnected).catch(()=>{});});
    }catch{preview.replaceChildren(editorIcon('graph'));}
   }
@@ -295,7 +302,7 @@ export function mountBlockEditor(root,sections,options={}){
    summary.title=settingsLabel;summary.setAttribute('aria-label',settingsLabel);summary.dataset.siteNoTranslate='';
    summary.append(editorIcon('settings'));settings.append(summary);
    field(settings,t('Зургийн тайлбар (alt)','Image alt text'),b.alt,v=>b.alt=v,{rows:2});
-   field(settings,t('Тайлбар','Caption'),b.caption,v=>b.caption=v,{rows:2});host.append(settings);
+   host.append(settings);
   }
  }
  function stageRichImage(b,si,file,editable){

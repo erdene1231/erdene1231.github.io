@@ -25,6 +25,7 @@ export function plainInline(content){return (content||[]).map(x=>x.text).join(''
 export function validateExtendedBlock(b){
  if(!b||typeof b!=='object'||Array.isArray(b))throw new Error('Block бүтэц буруу.');
  if(b.caption!==undefined&&(typeof b.caption!=='string'||b.caption.length>2000))throw new Error('Caption буруу.');
+ if(b.captionAbove!==undefined&&(!['diagram','image'].includes(b.type)||typeof b.captionAbove!=='string'||b.captionAbove.length>2000))throw new Error('Дүрсний дээрх тайлбар буруу.');
  const text=(value,max=40000)=>{if(typeof value!=='string'||!value.trim()||value.length>max)throw new Error('Агуулга хоосон эсвэл хэт урт байна.');};
  if(b.type==='quiz')return validateQuiz(b);
  if(b.type==='rich'){validateInline(b.content);return true;}

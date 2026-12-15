@@ -69,7 +69,7 @@ function validStyleOrder(keys,header){
 function semanticProjection(graph,meta){
   const s=graph.shapes[0],fields=meta.presentation;
   if(!isOnly(meta,['version','kind','frame','presentation'])||!s.colLabels||
-    graph.caption!==undefined||s.cellHighlights?.length)return null;
+    s.cellHighlights?.length)return null;
   if(fields!==undefined&&(!isOnly(fields,['colors','merges','fontSizes'])||Array.isArray(fields)||
     (own(fields,'merges')&&fields.merges!==true)||
     ['colors','fontSizes'].some(k=>own(fields,k)&&!validStyleOrder(fields[k],k==='fontSizes'))))return null;
