@@ -145,7 +145,13 @@ html[data-theme=dark] .gs-page .gs-document-bar {background:var(--studio-tabs)}
 :is(.gs-page,.gs-lesson-dialog) .gs-layers summary::-webkit-details-marker {display:none}
 :is(.gs-page,.gs-lesson-dialog) .gs-layer-drag-grip {display:grid;place-items:center;width:18px;min-height:27px;flex:none;cursor:grab;color:inherit}
 :is(.gs-page,.gs-lesson-dialog) .gs-layer-row {border-radius:5px;border:1px solid transparent;gap:1px;padding-inline:2px}
-:is(.gs-page,.gs-lesson-dialog) .gs-layer-row:has(.gs-layer-select:is([aria-pressed=true],[aria-current=true])) {color:var(--gs-accent-ink);background:var(--gs-accent)}
+:is(.gs-page,.gs-lesson-dialog) .gs-layer-row:has(.gs-layer-select:is([aria-pressed=true],[aria-current=true])) {
+  color:var(--gs-ink);background:color-mix(in srgb,var(--gs-accent) 14%,var(--gs-panel));
+  box-shadow:inset 3px 0 0 var(--gs-accent);
+}
+:is(.gs-page,.gs-lesson-dialog) .gs-layer-row button.gs-layer-select:is([aria-pressed=true],[aria-current=true]) {
+  color:var(--gs-accent);font-weight:700;
+}
 :is(.gs-page,.gs-lesson-dialog) .gs-layer-row button:is(.gs-layer-select,[data-row-action]) {color:inherit;background:transparent;border:0;box-shadow:none}
 :is(.gs-page,.gs-lesson-dialog) .gs-layer-row button:is(.gs-layer-select,[data-row-action]):hover:not(:disabled) {background:color-mix(in srgb,currentColor 12%,transparent)}
 :is(.gs-page,.gs-lesson-dialog) .gs-layer-row .gs-layer-state {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}

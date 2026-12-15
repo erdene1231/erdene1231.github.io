@@ -40,6 +40,17 @@ with sync_playwright() as p:
         expect(tools.locator(f'[data-layer-action="{action}"]')).to_be_visible()
     row = page.locator('.gs-layer-row').first
     row.locator('.gs-layer-select').click()
+    def selected_style(selected):
+        return selected.evaluate("""e=>{
+            const style=getComputedStyle(e),title=getComputedStyle(e.querySelector('.gs-layer-select')),
+                  icon=getComputedStyle(e.querySelector('[data-row-action]'));
+            return style.boxShadow.includes('inset') && style.backgroundColor!=='rgba(0, 0, 0, 0)' &&
+                   Number(title.fontWeight)>=700 && title.color!==icon.color;
+        }""")
+    for mode in ['light','dark']:
+        page.evaluate('(mode)=>document.documentElement.dataset.theme=mode',mode)
+        assert selected_style(row)
+
     for action in ['hide','lock','delete']:
         expect(page.locator(f'.gs-layer-settings [data-layer-action="{action}"]')).to_be_visible()
     row.locator('[data-row-action="lock"]').click()
@@ -51,6 +62,12 @@ with sync_playwright() as p:
     expect(page.locator('.gs-canvas [data-node]')).to_have_count(0)
     row.locator('[data-row-action="visibility"]').click()
     expect(page.locator('.gs-canvas [data-node]').first).to_be_visible()
+    tools.locator('[data-layer-action="new"]').click()
+    active=layers.locator('.gs-layer-row:has(.gs-layer-select:is([aria-current=true],[aria-pressed=true]))')
+    inactive=layers.locator('.gs-layer-row:not(:has(.gs-layer-select:is([aria-current=true],[aria-pressed=true])))')
+    expect(active).to_have_count(1)
+    expect(inactive.first).to_have_css('box-shadow','none')
+    assert selected_style(active)
     assert not errors, errors
     if os.environ.get('SCREENSHOT_PATH'):
         page.mouse.click(360, 23)
