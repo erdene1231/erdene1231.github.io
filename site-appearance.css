@@ -231,32 +231,7 @@ html.has-site-refresh :is(#refresh-catalog,#refresh-community,#refresh-solvers,#
   .has-site-refresh .top .top-actions { gap:3px; }
 }
 
-/* Scope reading colors to full code blocks; inline chips and dark mode stay unchanged. */
-html:not([data-theme=dark]) .tutorial-code {
-  background:#f7fbff;
-  color:#192d46;
-  border:1px solid var(--line);
-}
-html:not([data-theme=dark]) .tutorial-code pre,
-html:not([data-theme=dark]) .tutorial-code pre > code {
-  background:transparent;
-  color:inherit;
-}
-html:not([data-theme=dark]) .tutorial-code pre > code {display:block;}
-html:not([data-theme=dark]) .tutorial-code .code-toolbar {
-  background:#deebfa;
-  color:#233e5e;
-  border-bottom:1px solid var(--line);
-}
-html:not([data-theme=dark]) .tutorial-code .code-toolbar button {
-  background:transparent;
-  color:#245790;
-  border-color:var(--line);
-}
-html:not([data-theme=dark]) .tutorial-code .code-toolbar button:hover {
-  background:var(--site-field);
-  border-color:#245790;
-}
+/* Light syntax token colors; panel chrome follows the I/O sample below. */
 html:not([data-theme=dark]) .tutorial-code :is(.hljs-keyword,.hljs-type) {color:#693695;}
 html:not([data-theme=dark]) .tutorial-code :is(.hljs-number,.hljs-literal,.hljs-symbol) {color:#943c1c;}
 html:not([data-theme=dark]) .tutorial-code :is(.hljs-string,.hljs-char) {color:#22623f;}
@@ -292,10 +267,49 @@ html:not([data-theme=dark]) .home-intro .hero-actions a:not(.primary) {backgroun
 /* A single surface for the lesson outline and for each I/O example. */
 html:not([data-theme=dark]) .tutorial-contents {background:var(--home-surface)}
 html:not([data-theme=dark]) .tutorial-contents > .tutorial-toc {background:transparent}
-html:not([data-theme=dark]) .tutorial-sample-panel {
+html:not([data-theme=dark]) :is(.tutorial-sample-panel,.tutorial-code) {
   --sample-surface:var(--home-surface);
   --sample-header:var(--home-soft);
   --sample-border:var(--line);
   --sample-ink:var(--ink);
   --sample-muted:var(--muted);
+}
+
+/* All tutorial code uses the same framing as the Input/Output sample panels. */
+html .tutorial-code.tutorial-code {
+  min-width:0;margin:22px 0;border:1px solid var(--sample-border);border-radius:12px;
+  overflow:hidden;background:var(--sample-surface);color:var(--sample-ink);
+}
+html .tutorial-code.tutorial-code > .code-toolbar {
+  display:flex;align-items:center;justify-content:space-between;min-height:52px;gap:12px;
+  padding:9px 16px;border-bottom:1px solid var(--sample-border);
+  background:var(--sample-header);color:var(--sample-ink);font:13px/1.4 system-ui,sans-serif;
+}
+html .tutorial-code.tutorial-code > .code-toolbar > span {
+  display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0;
+  font-weight:700;letter-spacing:.02em;overflow-wrap:anywhere;
+}
+html .tutorial-code.tutorial-code > .code-toolbar > span::before {
+  content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--sample-input);
+}
+html .tutorial-code.tutorial-code > .code-toolbar > button {
+  position:static;flex:none;min-height:32px;padding:5px 10px;
+  border:1px solid var(--sample-border);border-radius:7px;
+  background:var(--sample-surface);color:var(--sample-ink);
+  font:500 12px/1.4 system-ui,sans-serif;
+}
+html .tutorial-code.tutorial-code > .code-toolbar > button:hover {border-color:var(--sample-input);background:var(--sample-header)}
+html .tutorial-code.tutorial-code > pre {
+  margin:0;padding:18px 20px;max-height:26rem;overflow:auto;tab-size:4;
+  background:transparent;color:inherit;font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,'Liberation Mono',monospace;
+}
+html .tutorial-content .tutorial-code.tutorial-code > pre > code {
+  display:block;margin:0;padding:0;border:0;border-radius:0;background:transparent;color:inherit;
+  font:inherit;white-space:pre;overflow-wrap:normal;word-break:normal;
+}
+html .tutorial-code.tutorial-code :is(pre,button):focus-visible {outline:2px solid var(--sample-input);outline-offset:-3px}
+@media(max-width:700px) {
+  html .tutorial-code.tutorial-code {margin:18px 0}
+  html .tutorial-code.tutorial-code > .code-toolbar {padding:9px 13px}
+  html .tutorial-code.tutorial-code > pre {padding:15px;font-size:13px}
 }

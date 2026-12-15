@@ -37,8 +37,21 @@ with sync_playwright() as p:
             assert sample.locator('pre code').text_content()
         normal=page.locator('.tutorial-code pre code').first
         expect(normal).to_have_css('background-color','rgba(0, 0, 0, 0)')
+        def shared_geometry():
+            specs=[
+                ('.tutorial-code','.sample-input',['background-color','border-top-color','border-radius']),
+                ('.tutorial-code .code-toolbar','.sample-input .sample-toolbar',['background-color','min-height','padding']),
+                ('.tutorial-code button','.sample-input button',['background-color','min-height','padding','border-top-color']),
+                ('.tutorial-code pre','.sample-input pre',['padding','font-size','line-height']),
+            ]
+            for code,sample,properties in specs:
+                for name in properties:
+                    wanted=page.locator(sample).first.evaluate('(e,p)=>getComputedStyle(e).getPropertyValue(p)',name)
+                    expect(page.locator(code).first).to_have_css(name,wanted)
+        shared_geometry()
         page.evaluate("()=>document.documentElement.dataset.theme='dark'")
         expect(page.locator('.sample-input').first).to_have_css('background-color','rgb(25, 39, 53)')
+        shared_geometry()
         page.close()
 print('Lesson outline, input/output, and unchanged dark mode passed at desktop and mobile widths')
 s.shutdown()
