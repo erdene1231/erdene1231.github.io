@@ -36,6 +36,8 @@ def exercise(browser,origin,width,theme,lang):
     expect(field).to_have_value('Fixture Lesson',timeout=14000)
     layout=form.locator('.ts-layout');outline=form.locator('#tutorial-studio-outline');settings=form.locator('#tutorial-studio-inspector')
     toggle=page.locator('#tutorial-focus-toggle');status=page.locator('.ts-save-indicator')
+    expect(toggle).to_have_count(1)
+    expect(page.locator('#tutorial-reader-focus-toggle')).to_have_count(1)
     expect(toggle).to_be_visible();expect(status).to_have_attribute('data-state','saved')
     if width>=850:
         expect(layout).to_have_attribute('data-ts-pane-mode','desktop')

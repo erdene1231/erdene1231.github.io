@@ -16,7 +16,7 @@ import {levels,levelNames,validateTutorial,view,tutorialTitle} from './tutorial-
 import {setupTutorialEditor} from './tutorial-editor.js?v=186';
 import {mountPrerequisiteMap} from './tutorial-prerequisite-map.js?v=168';
 import {lessonCopyControl,decorateLessonVisualizations} from './tutorial-reader-media.js?v=1';
-import {mountTutorialReader} from './tutorial-reader.js?v=1';
+import {mountTutorialReader} from './tutorial-reader.js?v=2';
 const $=id=>document.getElementById(id);
 const handbookChapter=id=>Object.hasOwn(handbookChapterNumbers,id)?handbookChapterNumbers[id]:null;
 const hideSupplementsKey='erdene:tutorial-hide-supplements',contentLanguageKey='erdene:tutorial-content-language';
