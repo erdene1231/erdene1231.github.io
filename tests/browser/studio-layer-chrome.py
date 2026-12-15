@@ -20,6 +20,21 @@ with sync_playwright() as p:
     expect(page.locator('.gs-inspector')).to_have_attribute('data-layer-dock', 'right')
     assert page.locator('.gs-properties-window').bounding_box()['x'] < page.locator('.gs-layers-window').bounding_box()['x']
     assert page.locator('.gs-drawing').bounding_box()['width'] >= 0.63 * 1435
+    layers = page.locator('.gs-layers-window')
+    properties = page.locator('.gs-properties-window')
+    inner = layers.locator(':scope > .gs-layers')
+    def flat_pane():
+        theme_color = properties.evaluate("e=>getComputedStyle(e).backgroundColor")
+        expect(layers).to_have_css('background-color',theme_color)
+        expect(layers).to_have_css('padding-inline-start','0px')
+        expect(inner).to_have_css('background-color','rgba(0, 0, 0, 0)')
+        expect(inner).to_have_css('border-top-width','0px')
+        expect(inner).to_have_css('border-radius','0px')
+        a, b = layers.bounding_box(), inner.bounding_box()
+        assert abs(a['x'] - b['x']) < 1 and abs(a['width'] - b['width']) <= 16,(a,b)
+    for mode in ['light','dark']:
+        page.evaluate('(mode)=>document.documentElement.dataset.theme=mode',mode)
+        flat_pane()
     tools = page.locator('.gs-layer-tools')
     for action in ['new','all','group','clear']:
         expect(tools.locator(f'[data-layer-action="{action}"]')).to_be_visible()
@@ -45,5 +60,9 @@ with sync_playwright() as p:
     expect(page.locator('.gs-inspector')).to_have_attribute('data-layer-dock', 'left')
     page.set_viewport_size({'width': 390, 'height': 844})
     expect(page.locator('.gs-inspector')).to_have_attribute('data-layer-dock', 'top')
+    if not layers.is_visible():
+        page.locator('.gs-inspector-toggle').click()
+    expect(layers).to_be_visible()
+    flat_pane()
     assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
     print('Right-hand default, existing tools, inline visibility/lock, saved dock, and mobile layout passed')

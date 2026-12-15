@@ -132,8 +132,13 @@ html[data-theme=dark] .gs-page .gs-shell > header.gs-product-header {background:
 html[data-theme=dark] .gs-page .gs-product-home {background:var(--gs-accent);color:var(--gs-accent-ink);border-color:var(--gs-accent)}
 .gs-page .gs-drawing {background-color:var(--studio-chrome)}
 html[data-theme=dark] .gs-page .gs-document-bar {background:var(--studio-tabs)}
-html[data-theme=dark] .gs-page .gs-properties-window {background:var(--studio-panel)}
-html[data-theme=dark] .gs-page .gs-layers-window {background:var(--studio-panel)}
+.gs-page :is(.gs-properties-window,.gs-layers-window) {background:var(--studio-panel)}
+/* Layers is a full-width inspector pane, not an inset card. */
+.gs-page .gs-layers-window {padding:0}
+.gs-page .gs-layers-window > .gs-layers {margin:0;border:0;border-radius:0;background:transparent}
+.gs-page .gs-layers-window > .gs-layers > summary {padding:9px 10px;font-size:15px;line-height:1.25}
+.gs-page .gs-layers-window > .gs-layers[open] > summary {border-bottom:1px solid var(--gs-line)}
+.gs-page .gs-layers-window > .gs-layers > :is(.gs-layer-tools,.gs-layer-settings,.gs-layer-list) {padding-inline:10px}
 .gs-page .gs-layer-title-icon {display:inline-grid;place-items:center;margin-inline-end:5px;vertical-align:middle}
 .gs-page :is(.gs-layer-title-icon,.gs-layer-drag-grip) svg {width:15px;height:15px;display:block;pointer-events:none}
 .gs-page .gs-layers summary {display:flex;align-items:center;min-height:28px;list-style:none}
@@ -168,7 +173,6 @@ html[data-theme=dark] .gs-page .gs-layers-window {background:var(--studio-panel)
   .gs-page .gs-document .gs-inspector[data-layer-dock=left]:not([hidden]) {
     grid-template-columns:minmax(174px,var(--gs-layer-width,1.85fr)) 6px minmax(212px,3fr);
   }
-  .gs-page .gs-layers-window {padding:6px}
   .gs-page .gs-layers .gs-layer-icon-button {min-width:24px;width:24px;min-height:24px;height:24px}
   .gs-page .gs-layers .gs-layer-tools {flex-wrap:wrap}
   .gs-page .gs-layers .gs-layer-row [data-row-action] {width:18px;min-width:18px}
@@ -179,9 +183,6 @@ html[data-theme=dark] .gs-page .gs-layers-window {background:var(--studio-panel)
 }
 
 html[data-theme=light] .gs-page .gs-document-bar {background:var(--studio-tabs)}
-html[data-theme=light] .gs-page .gs-properties-window {background:var(--gs-panel)}
-html[data-theme=light] .gs-page .gs-layers-window {background:var(--gs-bg)}
-html[data-theme=light] .gs-page .gs-layers {background:var(--gs-panel)}
 html[data-theme=light] .gs-page .gs-document-tab button[aria-selected=true] {color:#234399}
 
 /* Keep glyphs centered independently of font metrics and toolbar padding. */
