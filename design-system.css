@@ -1,0 +1,205 @@
+/*
+ * Erdene Club UI primitives, sampled from the approved Problems page.
+ * The library route keeps its existing presentation. Canvas/artwork, chart
+ * marks, code syntax and verdict colors are data, not interface chrome.
+ */
+:root {
+  --ui-surface:var(--theme-surface);
+  --ui-ink:var(--theme-ink);
+  --ui-muted:var(--theme-muted);
+  --ui-control:var(--theme-control);
+  --ui-control-line:var(--theme-control-line);
+  --ui-line:var(--theme-line);
+  --ui-hover:var(--theme-hover);
+  --ui-action:var(--theme-action);
+  --ui-action-hover:var(--theme-action-hover);
+  --ui-on-action:var(--theme-on-action);
+  --ui-selected:color-mix(in srgb,var(--ui-action) 14%,var(--ui-surface));
+  --ui-backdrop:rgb(19 43 72 / 43%);
+  --ui-font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --ui-text:1rem;
+  --ui-small:.8125rem;
+  --ui-label:.75rem;
+  --ui-line-text:1.6;
+  --ui-line-control:1.3;
+  --ui-weight-medium:600;
+  --ui-space-1:4px;
+  --ui-space-2:8px;
+  --ui-space-3:14px;
+  --ui-space-4:20px;
+  --ui-panel-pad:clamp(12px,2vw,20px);
+  --ui-border:1px;
+  --ui-radius-small:6px;
+  --ui-radius-control:8px;
+  --ui-radius-panel:12px;
+  --ui-radius-pill:999px;
+  --ui-control-size:44px;
+  --ui-control-dense:34px;
+  --ui-control-studio-touch:40px;
+  --ui-icon:20px;
+  --ui-icon-dense:15px;
+  --ui-icon-stroke:1.8;
+  --ui-focus:2px;
+  --ui-disabled:.55;
+}
+
+html[data-theme=dark] {--ui-backdrop:rgb(8 16 23 / 72%)}
+
+/* Public and admin page shells. Keep the common header, sidebar and gutters
+   in their existing styles so their layout is identical to Problems. */
+body[data-site-page]:not([data-site-page=library],.ts-window) main > :is(#profile,#detail,#plan,#tutorials,#community,#groups,#olympiads,#cses,#admin,#admin-users,#admin-section,#admin-tutorials,#learning-admin) {
+  margin-block-start:var(--ui-space-3);
+  min-inline-size:0;
+}
+body[data-site-page]:not([data-site-page=library]) main > section {
+  --ui-page-surface:var(--ui-surface);
+  font-family:var(--ui-font);
+}
+body[data-site-page]:not([data-site-page=library],.ts-window) main :is(.home-continue,.home-section-card,.home-cms,.tutorial-card,.group-card,.group-report-card,.group-practice,.profile-panel,.problem-card,.admin-hub-card,.admin-section,.plan-phase,.plan-detail,.learning-checklist,.tutorial-contents,.community-section):where(:not(.gs-dialog *)) {
+  min-inline-size:0;
+  background-color:var(--ui-page-surface);
+  border:var(--ui-border) solid var(--ui-line);
+  border-radius:var(--ui-radius-panel);
+  box-shadow:none;
+}
+body[data-site-page]:not([data-site-page=library],.ts-window) main :is(.home-continue,.home-cms,.profile-panel,.group-practice,.group-report-card,.problem-card,.admin-hub-card,.plan-phase,.plan-detail,.learning-checklist,.community-section):where(:not(.gs-dialog *)) {
+  padding:var(--ui-panel-pad);
+}
+body[data-site-page=profile] .profile-panel {margin-block:var(--ui-space-4)}
+body[data-site-page=profile] .profile-charts {gap:var(--ui-space-3)}
+body[data-site-page=profile] .profile-charts>.profile-panel {margin:0}
+body[data-site-page=home] main > .stats {margin-block:var(--ui-space-3)}
+body[data-site-page=groups] #groups .group-day-bar {background:var(--ui-surface);border-color:var(--ui-line);gap:var(--ui-space-2)}
+body[data-site-page=groups] #groups .group-teacher-block {background:var(--ui-surface);border-radius:var(--ui-radius-control);border-color:var(--ui-line);border-inline-start-color:var(--ui-action)}
+
+/* Ordinary controls and dialogs; explicitly exclude editor/graph internals
+   and compact status, chart, text and table controls. */
+:is(body[data-site-page]:not([data-site-page=library],.ts-window) main > section,dialog#auth,dialog#recovery,dialog#public-profile,dialog.practice-dialog) :is(button,select,input:not([type]),input[type=text],input[type=search],input[type=email],input[type=password],input[type=number],input[type=date],input[type=url],textarea):where(:not(.gs-dialog *,.gs-workspace *,.gs-io *,.ts-layout *,.ts-workspace-header *,.ts-tabs *,.practice-cell-button,.profile-heatmap *,.profile-activity-grid *,.calendar-cell,.badge,.tag-chip,.facet-chip,.rating,.progress-status,.code-toolbar *,.tutorial-native-grid *,.native-grid *,[data-row-action],[data-logout])) {
+  min-inline-size:0;
+  max-inline-size:100%;
+  min-block-size:var(--ui-control-size);
+  border-width:var(--ui-border);
+  border-radius:var(--ui-radius-control);
+  font-family:var(--ui-font);
+  line-height:var(--ui-line-control);
+  box-shadow:none;
+}
+:is(body[data-site-page]:not([data-site-page=library],.ts-window) main > section,dialog#auth,dialog#recovery,dialog#public-profile,dialog.practice-dialog) :is(select,input:not([type]),input[type=text],input[type=search],input[type=email],input[type=password],input[type=number],input[type=date],input[type=url],textarea):where(:not(.gs-dialog *,.gs-workspace *,.gs-io *,.ts-layout *,.ts-workspace-header *,.ts-tabs *)) {
+  color:var(--ui-ink);
+  background-color:var(--ui-control);
+  border-color:var(--ui-control-line);
+}
+:is(#auth,#recovery) :is(input[type=email],input[type=password],input[type=text])::placeholder {color:var(--ui-muted);opacity:1}
+:is(body[data-site-page]:not([data-site-page=library],.ts-window) main > section,dialog#auth,dialog#recovery,dialog#public-profile,dialog.practice-dialog) button:where(:not(.primary,.danger,.practice-cell-button,.practice-set-open,.facet-chip,.badge,.code-toolbar *,.tutorial-native-grid *,.native-grid *,.gs-dialog *,.gs-workspace *,.gs-io *,.ts-layout *,.ts-workspace-header *,.ts-tabs *,[aria-pressed=true],[aria-selected=true],[data-logout])) {
+  color:var(--ui-ink);
+  background-color:var(--ui-control);
+  border-color:var(--ui-control-line);
+}
+:is(body[data-site-page]:not([data-site-page=library],.ts-window) main > section,dialog#auth,dialog#recovery,dialog#public-profile,dialog.practice-dialog) button:where(:not(.primary,.danger,.practice-cell-button,.practice-set-open,.facet-chip,.badge,.code-toolbar *,.tutorial-native-grid *,.native-grid *,.gs-dialog *,.gs-workspace *,.gs-io *,.ts-layout *,.ts-workspace-header *,.ts-tabs *,[aria-pressed=true],[aria-selected=true],[data-logout])):hover:not(:disabled) {
+  background-color:var(--ui-hover);
+  border-color:var(--ui-action);
+}
+:is(body[data-site-page]:not([data-site-page=library]) main > section,dialog#auth,dialog#recovery,dialog#public-profile,dialog.practice-dialog) :is(button.primary,a.primary,.group-practice-tabs [aria-pressed=true],.community-tabs [aria-selected=true]):where(:not(.gs-dialog *,.gs-workspace *,.ts-layout *,.ts-workspace-header *)) {
+  background-color:var(--ui-action);
+  border-color:var(--ui-action);
+  color:var(--ui-on-action);
+}
+:is(body[data-site-page]:not([data-site-page=library]) main > section,dialog#auth,dialog#recovery,dialog#public-profile,dialog.practice-dialog) :is(button.primary,a.primary,.group-practice-tabs [aria-pressed=true],.community-tabs [aria-selected=true]):hover:not(:disabled):where(:not(.gs-dialog *,.gs-workspace *,.ts-layout *,.ts-workspace-header *)) {
+  background-color:var(--ui-action-hover);
+  border-color:var(--ui-action-hover);
+}
+:is(body[data-site-page]:not([data-site-page=library]) main > section,dialog#auth,dialog#recovery,dialog#public-profile,dialog.practice-dialog) :is(button,input,select,textarea,summary,a):focus-visible:where(:not(.gs-dialog *,.gs-workspace *,.gs-io *,.ts-layout *,.profile-heatmap *)) {
+  outline:var(--ui-focus) solid var(--ui-action);
+  outline-offset:var(--ui-focus);
+}
+:is(body[data-site-page]:not([data-site-page=library],.ts-window) main > section,dialog#auth,dialog#recovery,dialog#public-profile,dialog.practice-dialog) :is(button,select,input,textarea):disabled:where(:not(.gs-dialog *,.gs-workspace *,.ts-layout *)) {opacity:var(--ui-disabled);cursor:not-allowed}
+:is(body[data-site-page]:not([data-site-page=library]) main > section,dialog#auth,dialog#recovery,dialog#public-profile,dialog.practice-dialog) input:is([type=checkbox],[type=radio],[type=range]):where(:not(.gs-dialog *,.gs-workspace *,.ts-layout *)) {accent-color:var(--ui-action)}
+:is(body[data-site-page]:not([data-site-page=library]) main, #auth,#public-profile,#recovery) :is(.site-action-icon,.group-header-icon,.practice-action-icon)>svg {inline-size:var(--ui-icon);block-size:var(--ui-icon);stroke-width:var(--ui-icon-stroke)}
+
+/* Data-density variants: compact lists, score cells, popup items. */
+body[data-site-page=groups] :is(.practice-set-row,.practice-assignment-row,.practice-score-scroll) {border-radius:var(--ui-radius-control);border-color:var(--ui-line)}
+body[data-site-page=groups] .practice-standing .practice-cell-button {border-radius:var(--ui-radius-small)}
+body[data-site-page=groups] .practice-standing thead th {background:var(--ui-control)}
+body[data-site-page=groups] .practice-task-tip {background:var(--ui-surface);color:var(--ui-ink);border-color:var(--ui-line);border-radius:var(--ui-radius-small);box-shadow:none}
+body[data-site-page=community] #community .person {
+  background-color:var(--ui-surface);border-color:var(--ui-line);border-radius:var(--ui-radius-control);
+}
+body[data-site-page=community] #community .person:hover {background-color:var(--ui-selected)}
+body[data-site-page]:not([data-site-page=library]) main :is(.tag-chip,.cses-mark,.olympiad-status) {border-radius:var(--ui-radius-pill)}
+body[data-site-page]:not([data-site-page=library]) main :is(.pagination,.community-tabs,.group-practice-tabs) {gap:var(--ui-space-2)}
+body[data-site-page]:not([data-site-page=library]) main :is(.notice,.learning-save,.leaderboard-import-note):not(:empty) {border-radius:var(--ui-radius-control);border-color:var(--ui-line)}
+body[data-site-page]:not([data-site-page=library]) .practice-set-progress progress {
+  appearance:none;block-size:8px;border:0;border-radius:var(--ui-radius-pill);overflow:hidden;background:var(--ui-line);
+}
+body[data-site-page]:not([data-site-page=library]) .practice-set-progress progress::-webkit-progress-bar {background:var(--ui-line)}
+body[data-site-page]:not([data-site-page=library]) .practice-set-progress progress::-webkit-progress-value {background:var(--ui-action);border-radius:var(--ui-radius-pill)}
+body[data-site-page]:not([data-site-page=library]) .practice-set-progress progress::-moz-progress-bar {background:var(--ui-action);border-radius:var(--ui-radius-pill)}
+
+/* Auth/settings and other non-catalog dialogs; catalog score editor keeps its
+   existing styles and labels. Allow individual content regions to scroll. */
+dialog:is(#auth,#recovery,#public-profile,#tutorial-preview,#tutorial-studio-library,.practice-dialog) {
+  color:var(--ui-ink);background-color:var(--ui-surface);
+  border:var(--ui-border) solid var(--ui-line);border-radius:var(--ui-radius-panel);
+  box-shadow:none;max-inline-size:calc(100vw - 24px);max-block-size:calc(100dvh - 24px);
+}
+dialog:is(#auth,#recovery,#public-profile,#tutorial-preview,#tutorial-studio-library,.practice-dialog)::backdrop {background:var(--ui-backdrop)}
+#auth :is(.external-judge-form,.judge-challenge) {border-color:var(--ui-line);border-radius:var(--ui-radius-control);background:var(--ui-surface)}
+#auth :is(form,fieldset)>* {min-inline-size:0}
+
+/* Studio bridges use the same chrome and focus tokens with compact sizing.
+   Do not move tools, resize panels or override SVG or canvas styling. */
+:is(.gs-page,.gs-dialog,.gs-workspace,.gs-io) {
+  --gs-bg:var(--ui-surface);--gs-panel:var(--ui-surface);--gs-chrome:var(--ui-surface);
+  --gs-line:var(--ui-line);--gs-control:var(--ui-control);--gs-hover:var(--ui-hover);
+  --gs-ink:var(--ui-ink);--gs-dim:var(--ui-muted);--gs-accent:var(--ui-action);
+  --gs-accent-ink:var(--ui-on-action);--gs-border-strong:var(--ui-control-line);
+}
+:is(.gs-page,.gs-dialog,.gs-workspace,.gs-io) :is(.gs-file-menu button,.gs-library-actions button,.gs-file-actions button,.gs-product-actions button) {border-radius:var(--ui-radius-control)}
+.gs-dialog:not(.gs-lesson-dialog) {border-width:var(--ui-border);border-radius:var(--ui-radius-panel);box-shadow:none}
+.gs-dialog::backdrop {background:var(--ui-backdrop)}
+:is(.gs-page,.gs-dialog,.gs-workspace,.gs-io) :is(button,select,input,summary):focus-visible {outline:var(--ui-focus) solid var(--ui-action);outline-offset:var(--ui-focus)}
+#admin-tutorials .ts-workspace-header :is(button,summary,select):not(.ts-tab-close) {border-radius:var(--ui-radius-control)}
+#admin-tutorials .ts-file-actions {background-color:var(--ui-surface);border-color:var(--ui-line);border-radius:var(--ui-radius-panel);box-shadow:none}
+#admin-tutorials .ts-tab.ts-tab-active {background-color:var(--ui-selected);border-bottom-color:var(--ui-action)}
+#tutorial-library-list button:is(:hover,[aria-current]) {background-color:var(--ui-selected)}
+
+@media(max-width:700px){
+  body[data-site-page]:not([data-site-page=library]) main > section {min-inline-size:0}
+  body[data-site-page=groups] .practice-standing .practice-cell-button {min-block-size:var(--ui-control-studio-touch)}
+  :is(#auth,#recovery,#public-profile) :is(.form-actions,.external-judge-form > div,.button-row) {flex-wrap:wrap}
+}
+
+/* Surface variants use shared spacing but keep their route-owned layouts. */
+body[data-site-page]:not([data-site-page=library],.ts-window) main :is(.section-head h2,.problem-card h2,.profile-panel h2,.group-report-head h3):where(:not(.gs-dialog *)) {
+  line-height:var(--ui-line-control);
+  text-wrap:balance;
+}
+body[data-site-page]:not([data-site-page=library],.ts-window) main :is(.section-head,.profile-page-head,.group-detail-heading):where(:not(.gs-dialog *)) {gap:var(--ui-space-3)}
+body[data-site-page]:not([data-site-page=library],.ts-window) main :is(.profile-panel p.muted,.practice-set-progress,.group-profile-username,.tutorial-index-meta):where(:not(.gs-dialog *)) {color:var(--ui-muted);font-size:var(--ui-small)}
+body[data-site-page]:not([data-site-page=library]) main :is(.section-head .eyebrow,.group-report-head .eyebrow,.profile-page-head .eyebrow) {font-size:var(--ui-label);font-weight:var(--ui-weight-medium)}
+body[data-site-page]:not([data-site-page=library]) main :is(.profile-charts,.practice-board,.community-list,.olympiad-list,.cses-categories,.admin-hub-grid) {min-inline-size:0}
+body[data-site-page]:not([data-site-page=library]) main :is(#catalog-sync-status,#group-message,#community-message,#problem-route-state,.auth-message):not(:empty) {color:var(--ui-muted);line-height:var(--ui-line-text)}
+body[data-site-page]:not([data-site-page=library]) :is(.tutorial-contents,.group-report-card,.problem-card) :is(ul,ol,dl):where(:not(.gs-dialog *)) {max-inline-size:100%}
+body[data-site-page]:not([data-site-page=library]) :is(.tutorial-content,.problem-statement,.problem-editorial) :is(pre,table) {max-inline-size:100%}
+body[data-site-page]:not([data-site-page=library]) :is(.tutorial-content,.problem-statement,.problem-editorial) pre {overflow-x:auto}
+
+/* Route-owned popup shells and plain loading/empty messages. Existing
+   native dialog behavior, body scroll and export/layout affordances stay. */
+body[data-site-page]:not([data-site-page=library]) dialog:is(#group-editor,#group-members-dialog,#group-join-dialog,#group-report-editor,#group-export-dialog,.problem-selection-dialog),
+.gs-page dialog.graph-library-picker {
+  color:var(--ui-ink);background:var(--ui-surface);border:var(--ui-border) solid var(--ui-line);
+  border-radius:var(--ui-radius-panel);box-shadow:none;max-inline-size:calc(100vw - 24px);
+}
+body[data-site-page]:not([data-site-page=library]) dialog:is(#group-editor,#group-members-dialog,#group-join-dialog,#group-report-editor,#group-export-dialog,.problem-selection-dialog)::backdrop,
+.gs-page dialog.graph-library-picker::backdrop {background:var(--ui-backdrop)}
+body[data-site-page]:not([data-site-page=library]) .dialog-head :is(h2,h3),
+.gs-page .gs-library-dialog h2 {margin-block:0;line-height:var(--ui-line-control)}
+:is(#auth,#recovery,#public-profile,.practice-dialog,#tutorial-studio-library) .dialog-head :is(button,[data-close]) {min-inline-size:var(--ui-control-size);min-block-size:var(--ui-control-size)}
+.gs-page .gs-library-card:is(:hover,[aria-pressed=true]) {background-color:var(--ui-selected);border-color:var(--ui-action)}
+.gs-page .gs-file-actions {background:var(--ui-surface);border-color:var(--ui-line);border-radius:var(--ui-radius-panel);box-shadow:none}
+.gs-page .gs-file-actions button {min-block-size:var(--ui-control-dense)}
+#admin-tutorials .ts-workspace-header .ts-file-actions button {min-block-size:var(--ui-control-studio-touch)}
+body[data-site-page=home] .home-section-card .ui-inline-icon {
+  display:block;inline-size:var(--ui-icon-dense);block-size:var(--ui-icon-dense);stroke-width:var(--ui-icon-stroke);
+}
+#auth #own-avatar-fallback {background-color:var(--ui-selected);color:var(--ui-action)}
