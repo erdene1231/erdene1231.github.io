@@ -5,7 +5,8 @@ const confirmUI=message=>window.confirm(translateUI(message,document.getElementB
 import {priorityLevel} from './priority.js?v=52';
 import {validateTutorial} from './tutorial-model.js?v=167';
 import {drawArticle,typeset} from './tutorials.js?v=182';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=179';
+import {openGraphLibraryPicker} from './graph-library-picker.js?v=180';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=184';
 import {readProblemEditorial,problemBackend} from './problem-backend.js?v=86';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=167';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -59,17 +60,23 @@ export function setupProblemEditorial(root,ctx){
 // The document and block editor are the tutorial editor's actual schema and
 // component, including bilingual blocks, formatting, math, code and safe media.
 export function setupProblemEditorialEditor(root,ctx){
- let turn=0,doc=null,editor=null,loading=false,failed=false,lang='mn',target=null,touched=false;
+ let turn=0,doc=null,editor=null,loading=false,failed=false,lang='mn',target=null,touched=false,stages=new Map();
  const details=node('details'),summary=node('summary','Tutorial бүтэцтэй editorial'),message=node('p','', 'muted'),controls=node('div',undefined,'auth-actions'),create=node('button','Editorial үүсгэх'),remove=node('button','Editorial салгах'),language=node('select'),label=node('label','Хэл'),title=node('input'),titleLabel=node('label','Editorial гарчиг'),body=node('div');
  create.type=remove.type='button';for(const [value,text]of[['mn','Монгол'],['en','English']]){const o=node('option',text);o.value=value;language.append(o);}label.append(language);title.maxLength=200;titleLabel.append(title);controls.append(create,remove,label);details.append(summary,message,controls,titleLabel,body);root.append(details);
  const locked=()=>loading||ctx.locked();
  function version(){if(lang==='mn')return doc;doc.translations??={};return doc.translations.en??={title:'',sections:[]};}
  function paint(){editor?.destroy();editor=null;body.replaceChildren();titleLabel.hidden=remove.hidden=label.hidden=!doc;create.hidden=!!doc;create.disabled=locked();remove.disabled=locked();language.disabled=locked();title.disabled=locked();if(!doc)return;const v=version();title.value=v.title||'';const generation=turn,actor=ctx.user()?.id,id=doc.id;
-  editor=mountBlockEditor(body,v.sections,{typeset,locked,changed:()=>{touched=true;},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,
+  editor=mountBlockEditor(body,v.sections,{typeset,locked,compact:!!ctx.studio,visualStages:stages,
+   ...(ctx.studio?{openGraphLibrary:(opener,sectionLabel,onChoose,actions)=>{
+    const client=ctx.client(),activeEditor=editor;
+    const valid=()=>generation===turn&&actor===ctx.user()?.id&&activeEditor===editor&&!locked()&&root.getClientRects().length>0&&actions.destinationValid?.()!==false;
+    if(!client||!actor||!valid())return;
+    return openGraphLibraryPicker({client,opener,sectionLabel,onChoose,...actions,valid});
+   }}:{}),changed:()=>{touched=true;},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,
    uploadImage:async(file,current)=>{if(problemBackend().inlineEditorial)throw Error('Энэ editorial хадгалалтад зураг дэмжигдээгүй.');await ctx.requireBackend?.();return uploadTutorialImage(ctx.client(),id,file,actor,()=>generation===turn&&!locked()&&ctx.user()?.id===actor&&doc?.id===id&&current());},
    imageUrl:path=>tutorialImageUrl(ctx.client(),path,ctx.user()?.id,true)});
  }
- async function edit(problem){const generation=++turn;editor?.destroy();doc=null;target=problem;lang='mn';language.value=lang;touched=false;failed=false;loading=!!problem?.hasEditorial&&!problem.editorial;message.textContent=loading?'Editorial ачаалж байна…':'Tutorial бүтэцтэй Монгол/English бодолт, баталгаа, complexity болон код.';details.open=false;paint();
+ async function edit(problem){const generation=++turn;editor?.destroy();doc=null;target=problem;stages=new Map();lang='mn';language.value=lang;touched=false;failed=false;loading=!!problem?.hasEditorial&&!problem.editorial;message.textContent=loading?'Editorial ачаалж байна…':'Tutorial бүтэцтэй Монгол/English бодолт, баталгаа, complexity болон код.';details.open=false;paint();
   if(problem?.editorial){doc=structuredClone(problem.editorial);paint();return;}
   if(!loading)return;
   const actor=ctx.user()?.id;
@@ -81,6 +88,8 @@ export function setupProblemEditorialEditor(root,ctx){
  create.onclick=()=>{if(locked()||failed)return;doc={id:'problem-editorial-'+crypto.randomUUID(),title:(target?.title||'Бодлого')+' — Editorial',levelKey:'intermediate',order:1,category:'Problem editorial',sections:[{title:'Тайлбар',blocks:[]}]};touched=true;details.open=true;paint();};
  remove.onclick=()=>{if(locked()||!doc||!confirmUI('Editorial холбоосыг салгах уу? Хадгалах хүртэл серверийн хувилбар өөрчлөгдөхгүй.'))return;doc=null;touched=true;paint();};
  language.onchange=()=>{if(locked()||!doc)return;lang=language.value;paint();};title.oninput=()=>{if(locked()||!doc)return;version().title=title.value;touched=true;};
- window.addEventListener('beforeunload',e=>{if(touched){e.preventDefault();e.returnValue='';}});
- return{edit,markSaved(){touched=false;},collect(){if(loading||failed)throw Error('Editorial бүрэн ачаалагдаагүй байна. Дахин ачаална уу.');if(doc){validateTutorial(doc);return structuredClone(doc);}return touched?null:undefined;},invalidate(){turn++;editor?.destroy();doc=null;target=null;loading=false;failed=false;touched=false;paint();},dirty:()=>touched,refresh:paint,refreshControls(){for(const input of controls.querySelectorAll('input,select,button'))input.disabled=locked();title.disabled=locked();editor?.refreshControls();}};
+ window.addEventListener('beforeunload',e=>{if(touched||stages.size){e.preventDefault();e.returnValue='';}});
+ return{edit,snapshot(){return {doc:structuredClone(doc),target,lang,touched,loading,failed,open:details.open,stages};},
+  restore(snapshot){if(!snapshot||snapshot.loading)return edit(snapshot?.target||null);turn++;doc=structuredClone(snapshot.doc);target=snapshot.target;lang=snapshot.lang;language.value=lang;touched=snapshot.touched;failed=snapshot.failed;loading=false;details.open=snapshot.open;stages=snapshot.stages||new Map();message.textContent=failed?'Editorial ачаалсангүй. Дахин ачаална уу.':'';paint();},
+  open(value=true){details.open=value;},markSaved(){touched=false;},collect(){if(loading||failed)throw Error('Editorial бүрэн ачаалагдаагүй байна. Дахин ачаална уу.');if(doc){if(stages.size)throw Error(siteLanguage()==='en'?'Insert or discard the pending Graph Studio visual before saving.':'Graph Studio-ийн хүлээгдэж буй дүрсийг оруулах эсвэл цуцална уу.');validateTutorial(doc);return structuredClone(doc);}return touched?null:undefined;},invalidate(){turn++;editor?.destroy();stages=new Map();doc=null;target=null;loading=false;failed=false;touched=false;paint();},dirty:()=>touched||stages.size>0,refresh:paint,refreshControls(){for(const input of controls.querySelectorAll('input,select,button'))input.disabled=locked();title.disabled=locked();editor?.refreshControls();}};
 }

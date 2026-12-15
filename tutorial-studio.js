@@ -109,7 +109,7 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   if(event.key.toLowerCase()==='s'){event.preventDefault();const save=byId('tutorial-admin-save');if(!save.disabled)form.requestSubmit(save);}
  });
  const utilities=document.querySelector('.ts-utilities'),siteActions=document.querySelector('body > .top .top-actions');
- const header=document.querySelector('.ts-workspace-header'),headerActions=header.querySelector('.ts-library');
+ const header=document.querySelector('#admin-tutorials .ts-workspace-header'),headerActions=header.querySelector('.ts-library');
  const saveIndicator=el('span','ts-save-indicator');saveIndicator.setAttribute('role','status');saveIndicator.dataset.siteNoTranslate='';
  headerActions.insertBefore(toggle,utilities);
  header.querySelector('.ts-header').append(saveIndicator);
@@ -124,7 +124,7 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   }
   toggle.hidden=form.hidden;
  }
- const menu=document.querySelector('.ts-file-menu'),menuSummary=menu.querySelector('summary');
+ const menu=header.querySelector('.ts-file-menu'),menuSummary=menu.querySelector('summary');
  const tabs=byId('tutorial-studio-tabs'),library=byId('tutorial-studio-library'),libraryButton=byId('tutorial-library-toggle');
  const search=byId('tutorial-library-search'),list=byId('tutorial-library-list');
  let documentsState,tabSignature='',librarySignature='';

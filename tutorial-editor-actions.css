@@ -1,8 +1,8 @@
 /* Compact, tutorial-only authoring controls. Older editor mounts keep their own toolbar. */
-#admin-tutorials :is(.tutorial-editor-rich-tools,.tutorial-editor-section-actions,.tutorial-editor-block-actions) {
+:is(#admin-tutorials,#ps-document) :is(.tutorial-editor-rich-tools,.tutorial-editor-section-actions,.tutorial-editor-block-actions) {
   gap:var(--ui-space-1,4px);
 }
-#admin-tutorials .tutorial-editor-rich-tools {
+:is(#admin-tutorials,#ps-document) .tutorial-editor-rich-tools {
   position:relative;
   margin-block:var(--ui-space-2,8px) 4px;
   padding:0;
@@ -10,7 +10,7 @@
   border-radius:0;
   background:transparent;
 }
-#admin-tutorials .tutorial-editor-action {
+:is(#admin-tutorials,#ps-document) .tutorial-editor-action {
   --tutorial-icon-target:var(--ui-control-dense,34px);
   display:inline-grid;
   place-items:center;
@@ -28,17 +28,17 @@
   box-shadow:none;
   touch-action:manipulation;
 }
-#admin-tutorials .tutorial-editor-action:is(:hover,[aria-pressed=true],[aria-expanded=true]):not(:disabled) {
+:is(#admin-tutorials,#ps-document) .tutorial-editor-action:is(:hover,[aria-pressed=true],[aria-expanded=true]):not(:disabled) {
   border-color:var(--ui-line,var(--line));
   background:var(--ui-control,var(--studio-control));
   color:var(--ui-ink,var(--ink));
 }
-#admin-tutorials .tutorial-editor-action:is([aria-pressed=true],[aria-expanded=true]):not(:disabled) {
+:is(#admin-tutorials,#ps-document) .tutorial-editor-action:is([aria-pressed=true],[aria-expanded=true]):not(:disabled) {
   border-color:var(--ui-action,var(--green));
   background:var(--ui-selected,var(--accent-soft));
   color:var(--ui-action,var(--green));
 }
-#admin-tutorials :is(.tutorial-editor-action,.tutorial-editor-graph-action) svg {
+:is(#admin-tutorials,#ps-document) :is(.tutorial-editor-action,.tutorial-editor-graph-action) svg {
   display:block;
   width:var(--ui-icon,20px);
   height:var(--ui-icon,20px);
@@ -46,11 +46,11 @@
   stroke-width:var(--ui-icon-stroke,1.8);
   pointer-events:none;
 }
-#admin-tutorials .tutorial-editor-action:focus-visible {
+:is(#admin-tutorials,#ps-document) .tutorial-editor-action:focus-visible {
   outline:var(--ui-focus,2px) solid var(--ui-action,var(--green));
   outline-offset:2px;
 }
-#admin-tutorials .tutorial-editor-link-popover:not([hidden]) {
+:is(#admin-tutorials,#ps-document) .tutorial-editor-link-popover:not([hidden]) {
   position:absolute;
   inset-block-start:calc(100% + 4px);
   inset-inline-start:0;
@@ -66,15 +66,15 @@
   background:var(--ui-surface,var(--block-surface));
   color:var(--ui-ink,var(--ink));
 }
-#admin-tutorials .tutorial-editor-link-popover input {
+:is(#admin-tutorials,#ps-document) .tutorial-editor-link-popover input {
   min-width:0;
   margin:0;
   background:var(--ui-control,var(--studio-control));
 }
-#admin-tutorials .tutorial-editor-link-popover button {min-height:var(--ui-control-size,44px);margin:0}
-#admin-tutorials .tutorial-editor-link-feedback {grid-column:1 / -1;overflow-wrap:anywhere}
-#admin-tutorials .tutorial-editor-link-feedback:empty {display:none}
-#admin-tutorials .tutorial-editor-graph-action {
+:is(#admin-tutorials,#ps-document) .tutorial-editor-link-popover button {min-height:var(--ui-control-size,44px);margin:0}
+:is(#admin-tutorials,#ps-document) .tutorial-editor-link-feedback {grid-column:1 / -1;overflow-wrap:anywhere}
+:is(#admin-tutorials,#ps-document) .tutorial-editor-link-feedback:empty {display:none}
+:is(#admin-tutorials,#ps-document) .tutorial-editor-graph-action {
   display:inline-flex;
   align-items:center;
   gap:var(--ui-space-2,8px);
@@ -82,60 +82,60 @@
   margin:0;
   padding:4px 10px;
 }
-#admin-tutorials .tutorial-editor-graph-action svg {
+:is(#admin-tutorials,#ps-document) .tutorial-editor-graph-action svg {
   width:var(--ui-icon-dense,16px);
   height:var(--ui-icon-dense,16px);
 }
 @media (max-width:700px), (pointer:coarse) {
-  #admin-tutorials .tutorial-editor-action {--tutorial-icon-target:var(--ui-control-size,44px)}
-  #admin-tutorials .tutorial-editor-graph-action {min-height:var(--ui-control-size,44px)}
+  :is(#admin-tutorials,#ps-document) .tutorial-editor-action {--tutorial-icon-target:var(--ui-control-size,44px)}
+  :is(#admin-tutorials,#ps-document) .tutorial-editor-graph-action {min-height:var(--ui-control-size,44px)}
 }
 
 
 /* Each picker and its own action get a row on compact editor widths. */
 @container tutorial-studio (width < 640px) {
- #admin-tutorials .editor-insert {
+ :is(#admin-tutorials,#ps-document) .editor-insert {
   display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px;
  }
- #admin-tutorials .editor-insert :is(select,button) {
+ :is(#admin-tutorials,#ps-document) .editor-insert :is(select,button) {
   width:100%;min-width:0;max-width:none;min-height:44px;margin:0;
  }
- #admin-tutorials .editor-insert button {white-space:normal;overflow-wrap:anywhere}
+ :is(#admin-tutorials,#ps-document) .editor-insert button {white-space:normal;overflow-wrap:anywhere}
 }
 
-#admin-tutorials .editor-section-body {container: tutorial-blocks / inline-size}
-#admin-tutorials .editor-insert {
+:is(#admin-tutorials,#ps-document) .editor-section-body {container: tutorial-blocks / inline-size}
+:is(#admin-tutorials,#ps-document) .editor-insert {
  display:grid;
  grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,1fr) minmax(0,.95fr);
  align-items:stretch;
 }
-#admin-tutorials .editor-insert :is(select,button) {
+:is(#admin-tutorials,#ps-document) .editor-insert :is(select,button) {
  width:100%;min-width:0;max-width:none;margin:0;
  block-size:var(--ui-control-size,40px);
 }
-#admin-tutorials .editor-insert button {white-space:normal;line-height:1.15}
+:is(#admin-tutorials,#ps-document) .editor-insert button {white-space:normal;line-height:1.15}
 @container tutorial-blocks (width < 450px) {
- #admin-tutorials .editor-insert {grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}
- #admin-tutorials .editor-insert :is(select,button) {block-size:44px}
+ :is(#admin-tutorials,#ps-document) .editor-insert {grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}
+ :is(#admin-tutorials,#ps-document) .editor-insert :is(select,button) {block-size:44px}
 }
 @media (max-width:700px), (pointer:coarse) {
- #admin-tutorials .editor-insert {grid-template-columns:repeat(2,minmax(0,1fr))}
- #admin-tutorials .editor-insert :is(select,button) {block-size:44px}
+ :is(#admin-tutorials,#ps-document) .editor-insert {grid-template-columns:repeat(2,minmax(0,1fr))}
+ :is(#admin-tutorials,#ps-document) .editor-insert :is(select,button) {block-size:44px}
 }
-#admin-tutorials .editor-visual-content {
+:is(#admin-tutorials,#ps-document) .editor-visual-content {
  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
 }
-#admin-tutorials .editor-visual-preview {
+:is(#admin-tutorials,#ps-document) .editor-visual-preview {
  display:grid;place-items:center;
  width:min(100%,168px);height:96px;overflow:hidden;min-width:0;
  border:1px solid var(--ui-border,var(--line));border-radius:8px;
  contain:layout paint;
 }
-#admin-tutorials .editor-visual-preview > :is(figure,.tutorial-native-table,.diagram-grid-wrap,img,svg) {
+:is(#admin-tutorials,#ps-document) .editor-visual-preview > :is(figure,.tutorial-native-table,.diagram-grid-wrap,img,svg) {
  width:100%;max-width:100%;max-height:100%;margin:0;padding:0;border:0;min-width:0;
 }
-#admin-tutorials .editor-visual-preview > :is(img,svg) {width:auto;height:auto;object-fit:contain}
-#admin-tutorials .editor-visual-preview > svg {width:22px}
-#admin-tutorials .editor-visual-preview :is(.tutorial-artboard svg,.diagram-graph) {max-height:92px}
-#admin-tutorials .editor-visual-image-settings > summary {list-style:none;cursor:pointer}
-#admin-tutorials .editor-visual-image-settings > summary::-webkit-details-marker {display:none}
+:is(#admin-tutorials,#ps-document) .editor-visual-preview > :is(img,svg) {width:auto;height:auto;object-fit:contain}
+:is(#admin-tutorials,#ps-document) .editor-visual-preview > svg {width:22px}
+:is(#admin-tutorials,#ps-document) .editor-visual-preview :is(.tutorial-artboard svg,.diagram-graph) {max-height:92px}
+:is(#admin-tutorials,#ps-document) .editor-visual-image-settings > summary {list-style:none;cursor:pointer}
+:is(#admin-tutorials,#ps-document) .editor-visual-image-settings > summary::-webkit-details-marker {display:none}
