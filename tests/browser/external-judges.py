@@ -222,6 +222,22 @@ try:
                     a.top===b.top && b.top===l.top;
             }''')
             page.locator('#catalog-filter-panel').evaluate('el=>el.open=true')
+            assert page.evaluate("""()=>{
+                const panel=document.querySelector('#catalog-filter-panel');
+                const row=document.querySelector('.catalog-search-row');
+                const stat=document.querySelector('.stats');
+                const bar=document.querySelector('#progress');
+                const label=document.querySelector('.catalog-density-label span');
+                const dot=document.querySelector('.minimal-status');
+                const mark=getComputedStyle(dot,'::before');
+                const gap=row.getBoundingClientRect().top-panel.getBoundingClientRect().bottom;
+                return panel.nextElementSibling===row && gap>=20 && gap<=24 &&
+                    parseFloat(getComputedStyle(stat).paddingTop)<=16 &&
+                    bar.getBoundingClientRect().height>=8 && getComputedStyle(bar).borderRadius==='999px' &&
+                    getComputedStyle(label).whiteSpace==='nowrap' && label.getClientRects().length===1 &&
+                    parseFloat(mark.width)===28 && dot.getBoundingClientRect().width>=44;
+            }""")
+
             if width>700:
                 assert page.evaluate('''()=>{
                     const top=['#source','#status-filter','#tag-filter'].map(s=>document.querySelector(s).offsetTop);
