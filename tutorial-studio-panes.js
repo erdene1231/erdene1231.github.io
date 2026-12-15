@@ -3,12 +3,14 @@ const policy={outline:[158,320,214],inspector:[190,400,266]};
 const words={outline:['Агуулгын бүтэц','Outline'],inspector:['Хичээлийн тохиргоо','Lesson settings']};
 const sides=Object.keys(policy),english=()=>document.documentElement.lang==='en';
 const title=side=>words[side][english()?1:0];
+const iconPath={outline:'M3 5h18v14H3zM9 5v14',inspector:'M3 5h18v14H3zM15 5v14',close:'m6 6 12 12M18 6 6 18'};
+const paneIcon=kind=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+iconPath[kind]+'"/></svg>';
 const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
 export function mountTutorialStudioPanes({layout,outline,inspector,canvasHead,settingsJump}){
  const panes={outline,inspector},want=Object.fromEntries(sides.map(s=>[s,policy[s][2]])),open={outline:true,inspector:true};
  const controls=document.createElement('div');controls.className='ts-pane-actions';canvasHead.append(controls);
  if(settingsJump)settingsJump.hidden=true;
- const buttons={},handles={};let mode='desktop',drawer=null,frame=0,drag=null;
+ const buttons={},handles={},closeButtons={};let mode='desktop',drawer=null,frame=0,drag=null;
  const canvas=canvasHead.closest('.ts-canvas');
  layout.dataset.tsPanes='';
  const scrim=document.createElement('div');scrim.className='ts-pane-scrim';scrim.setAttribute('aria-hidden','true');scrim.addEventListener('click',()=>closeDrawer());layout.append(scrim);
@@ -26,7 +28,8 @@ export function mountTutorialStudioPanes({layout,outline,inspector,canvasHead,se
  }
  for(const side of sides){
   const pane=panes[side],summary=pane.querySelector(':scope > summary');
-  const btn=document.createElement('button');btn.type='button';btn.className='ts-pane-toggle';btn.dataset.tsPaneToggle=side;btn.dataset.siteNoTranslate='';btn.setAttribute('aria-controls',pane.id);controls.append(btn);buttons[side]=btn;
+  const btn=document.createElement('button');btn.type='button';btn.className='ts-pane-toggle';btn.dataset.tsPaneToggle=side;btn.dataset.siteNoTranslate='';btn.setAttribute('aria-controls',pane.id);btn.innerHTML=paneIcon(side);controls.append(btn);buttons[side]=btn;
+  const close=document.createElement('button');close.type='button';close.className='ts-pane-close';close.dataset.siteNoTranslate='';close.innerHTML=paneIcon('close');close.onclick=()=>closeDrawer(side);summary.after(close);closeButtons[side]=close;
   btn.addEventListener('click',()=>{
    if(mode==='drawer'){
     if(drawer===side){closeDrawer(side);return;}
@@ -71,7 +74,8 @@ export function mountTutorialStudioPanes({layout,outline,inspector,canvasHead,se
   for(const side of sides){
    const active=mobile?drawer===side:open[side],value=side==='outline'?left:right,others=side==='outline'?right:left;
    panes[side].open=active;panes[side].hidden=!active;
-   if(buttons[side].textContent!==title(side))buttons[side].textContent=title(side);
+   buttons[side].title=title(side);buttons[side].setAttribute('aria-label',title(side));
+   const close=closeButtons[side];close.hidden=!mobile;close.title=english()?'Close '+title(side):title(side)+' хаах';close.setAttribute('aria-label',close.title);
    buttons[side].setAttribute('aria-expanded',String(active));
    const handle=handles[side];handle.hidden=mobile||!active;
    handle.setAttribute('aria-label',english()?'Resize '+title(side):title(side)+' самбарын өргөнийг өөрчлөх');

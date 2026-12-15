@@ -328,3 +328,12 @@ html .tutorial-code.tutorial-code :is(pre,button):focus-visible {outline:2px sol
   html .tutorial-code.tutorial-code > .code-toolbar {padding:9px 13px}
   html .tutorial-code.tutorial-code > pre {padding:15px;font-size:13px}
 }
+
+/* On tablet and phone widths let the wordmark yield space before the
+   account action does. The logo and the account label keep their hit areas. */
+@media (max-width:768px) {
+  body>.top:has(.site-menu)>.top-note {display:none}
+  body>.top:has(.site-menu)>.brand {flex:0 1 auto;min-inline-size:0;overflow:hidden}
+  .top:has(.site-menu) .top-actions {flex:0 0 auto}
+  .top:has(.site-menu) .top-actions #account {flex:none;white-space:nowrap}
+}

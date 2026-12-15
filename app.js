@@ -14,7 +14,7 @@ import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
 import {setupLearning} from './learning.js?v=177';
-import {setupTutorials,typeset} from './tutorials.js?v=190';
+import {setupTutorials,typeset} from './tutorials.js?v=191';
 import {setupGroups} from './groups.js?v=205';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch} from './progress.js?v=200';
@@ -244,6 +244,19 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
   if(!filtered.length)rows.append(el('p','muted','Тохирох бодлого олдсонгүй. Шүүлтүүрээ өөрчлөөрэй.'));
   $('problems').replaceChildren(rows);
 }
+function renderCatalogKeepingAnchor(){
+  const root=$('problems'),headerBottom=document.querySelector('body > .top')?.getBoundingClientRect().bottom??0;
+  const currentPage=problemPage,previousPageSize=catalogPageSize;
+  const first=[...root.querySelectorAll('a.open[data-problem-id]')].find(link=>{
+    const y=link.getBoundingClientRect();return y.height>0&&y.bottom>headerBottom&&y.top<innerHeight;
+  });
+  const top=first?.getBoundingClientRect().top,id=first?.dataset.problemId;
+  renderCatalog(currentPage,previousPageSize,id);
+  if(id){
+    const next=root.querySelector('a.open[data-problem-id="'+CSS.escape(id)+'"]');
+    if(next&&top!=null)window.scrollBy({top:next.getBoundingClientRect().top-top,behavior:'instant'});
+  }
+}
 const problemFilterIds=['search','min-rating','max-rating','sort','problem-density'];
 function currentProblemId(){try{const m=/^#problem\/([^/]+)\/?$/.exec(readRouteHash());return m?decodeURIComponent(m[1]):null;}catch{return null;}}
 function problemPageActive(){return !!selectedProblem&&currentProblemId()===selectedProblem.id&&!$('detail').hidden;}
@@ -469,7 +482,7 @@ async function init() {
 
   const densityControl=$('problem-density');
   try{const saved=localStorage.getItem('erdene:problem-density');if(['comfortable','compact','minimalist'].includes(saved))densityControl.value=saved;}catch{}
-  densityControl.onchange=()=>{try{localStorage.setItem('erdene:problem-density',densityControl.value);}catch{}renderCatalog();};
+  densityControl.onchange=()=>{try{localStorage.setItem('erdene:problem-density',densityControl.value);}catch{}renderCatalogKeepingAnchor();};
   data={problems:[],sources:[]};catalogLoading=configured;catalogFresh=!configured;loading=configured;
   // Configured clients use the authoritative catalog, without first downloading
   // a seed that cannot be used until that request completes.
@@ -503,6 +516,19 @@ async function init() {
   $('reset-filters').onclick=()=>{shuffleSeed=null;sourceFacet.reset();tagFacet.reset();statusFacet.reset();priorityFacet.reset();for(const id of ['search','min-rating','max-rating'])$(id).value='';$('sort').value='rating-asc';savePreferences();renderCatalog();};
   render();
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+  const updateProblemIconLabels=()=>{
+    for(const [id,mn,en] of [
+      ['problem-hints-button','Hint харах','Show hints'],
+      ['problem-solvers-button','Бодсон хүмүүс','View solvers'],
+      ['problem-editorial-button','Editorial харах','Read editorial'],
+      ['problem-share','Холбоос хуулах','Copy link']
+    ]) {
+      const button=$(id);
+      button.title=siteText(mn,en);
+      button.setAttribute('aria-label',button.title);
+    }
+  };
+  updateProblemIconLabels();onSiteLanguage(updateProblemIconLabels);
   const updateProblemLabels=()=>{$('problem-more-label').textContent=siteText('Бусад үйлдэл','More actions');$('problem-score-label').textContent=siteText('Оноо (partial score)','Score (partial credit)');$('problem-score-save').textContent=siteText('Оноо хадгалах','Save score');$('problem-score-clear').textContent=siteText('Арилгах','Clear score');$('problem-score-feedback').textContent='';$('problem-score').setCustomValidity('');};
   updateProblemLabels();onSiteLanguage(updateProblemLabels);
   $('problem-retry').onclick=()=>location.reload();
@@ -541,7 +567,7 @@ async function init() {
   const resizeCatalog=()=>{
     if($('problems').getBoundingClientRect().width<=0)return;
     const columns=updateMinimalColumns();
-    if($('problem-density').value==='minimalist'&&catalogPageSize!==columns*PROBLEMS_PER_COLUMN)renderCatalog(problemPage,catalogPageSize);
+    if($('problem-density').value==='minimalist'&&catalogPageSize!==columns*PROBLEMS_PER_COLUMN)renderCatalogKeepingAnchor();
   };
   if(typeof ResizeObserver==='function')new ResizeObserver(resizeCatalog).observe($('problems'));else window.addEventListener('resize',resizeCatalog);
   render();

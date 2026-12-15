@@ -82,6 +82,16 @@ export function graphLayerDirection(graph,scope){
  const directed=scope.edges.filter(({i})=>edgeDirection(graph,i)!=='none').length;
  return directed===0?'undirected':directed===scope.edges.length?'directed':'mixed';
 }
+// Uniform layer direction is authoritative for newly created edges. The
+// existing document-wide default remains the fallback for a mixed or empty
+// layer, where no earlier uniform layer preference is encoded in the schema.
+export function graphLayerEdgeDefault(graph,scope){
+ if(!scope?.edges.length)return undefined;
+ const mode=graphLayerDirection(graph,scope);
+ if(mode==='mixed')return undefined;
+ const desired=mode==='directed'?'forward':'none';
+ return desired===(graph.directed?'forward':'none')?undefined:desired;
+}
 export function setGraphLayerDirection(graph,scope,desired){
  if(!['directed','undirected'].includes(desired))return false;
  let changed=false;

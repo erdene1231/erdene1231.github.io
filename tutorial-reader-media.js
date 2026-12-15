@@ -1,6 +1,7 @@
 // The lesson reader's presentation-only utilities. Editor/Problem renderers
 // keep their own controls and still use the original text and graph payloads.
 const paths={
+ link:'M10 13a4 4 0 0 0 6 .5l4-4a4 4 0 0 0-5.7-5.7l-2 2m1.7 5.2a4 4 0 0 0-6-.5l-4 4a4 4 0 0 0 5.7 5.7l2-2',
  copy:'M9 9h11v11H9zM15 9V4H4v11h5',
  check:'m5 12 4 4L19 6',
  play:'m9 5 11 7-11 7z',
@@ -17,20 +18,20 @@ function decorate(button,key,label){
  button.classList.add('lesson-icon-button');button.replaceChildren(icon(key));
  button.dataset.siteNoTranslate='';button.setAttribute('aria-label',label);button.title=label;
 }
-export function lessonCopyControl(button,text,label,lang,status=document.createElement('span')){
- const en=lang==='en',success=en?'Copied.':'Хуулагдлаа.',failure=en?'Copy unavailable. Select the text to copy it.':'Хуулах боломжгүй байна. Текстээ сонгон хуулна уу.';
+export function lessonCopyControl(button,text,label,lang,status=document.createElement('span'),key='copy'){
+ const en=lang==='en',success=en?'Copied.':'Хуулагдлаа.',failure=key==='link'?(en?'Copy unavailable. Copy the link from the address bar.':'Хуулах боломжгүй байна. Хаягийн мөрөөс холбоосоо хуулна уу.'):(en?'Copy unavailable. Select the text to copy it.':'Хуулах боломжгүй байна. Текстээ сонгон хуулна уу.');
  let timer,attempt=0;status.classList.add('lesson-copy-status');status.setAttribute('role','status');status.dataset.siteNoTranslate='';
- decorate(button,'copy',label);
+ decorate(button,key,label);
  button.onclick=async()=>{
   const turn=++attempt;clearTimeout(timer);
   try{
-   await navigator.clipboard.writeText(text);
+   await navigator.clipboard.writeText(typeof text==='function'?text():text);
    if(turn!==attempt||!button.isConnected)return;
    button.dataset.copied='';decorate(button,'check',label);button.title=success;status.textContent=success;
-   timer=setTimeout(()=>{delete button.dataset.copied;decorate(button,'copy',label);status.textContent='';},1800);
+   timer=setTimeout(()=>{delete button.dataset.copied;decorate(button,key,label);status.textContent='';},1800);
   }catch{
    if(turn!==attempt||!button.isConnected)return;
-   delete button.dataset.copied;decorate(button,'copy',label);status.textContent=failure;status.dataset.error='';
+   delete button.dataset.copied;decorate(button,key,label);status.textContent=failure;status.dataset.error='';
    timer=setTimeout(()=>{delete status.dataset.error;status.textContent='';},4500);
   }
   if(button.hasAttribute('data-copied'))delete status.dataset.error;

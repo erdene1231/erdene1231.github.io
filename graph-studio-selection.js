@@ -193,10 +193,15 @@ export function createLayers(parent,{graph,layerTitles,visibleGroup,groupTitle,s
     }
   }
   body.onpointerdown=e=>{
-    if(e.button!==0||!e.isPrimary||gesture||e.pointerType==='touch')return;
+    if(e.button!==0||!e.isPrimary||gesture)return;
     ignoreClick=false;
+    const grip=e.target.closest('[data-layer-drag-grip]');
+    // Preserve native touch scrolling from the rest of the row.
+    if(e.pointerType==='touch'&&!grip)return;
     const row=e.target.closest('[data-stack-type]');
-    if(row&&e.target.closest('.gs-layer-select,[data-layer-drag-grip]'))gesture={id:e.pointerId,o:rowRef(row),row,x:e.clientX,y:e.clientY,moved:false};
+    if(row&&(grip||e.target.closest('.gs-layer-select'))){
+      gesture={id:e.pointerId,o:rowRef(row),row,x:e.clientX,y:e.clientY,moved:false};
+    }
   };
   body.onpointermove=e=>{
     if(gesture?.id!==e.pointerId)return;
@@ -218,8 +223,13 @@ export function createLayers(parent,{graph,layerTitles,visibleGroup,groupTitle,s
     if(target){const moved=moveRow(source.o,target.o,target.where);if(moved)focus(moved);}
   };
   body.onpointerup=e=>endDrag(e,true);
-  body.onpointercancel=body.onlostpointercapture=e=>endDrag(e,false);
-  body.onpointerleave=e=>{if(gesture&&!gesture.moved)endDrag(e,false);};
+  body.onpointercancel=e=>endDrag(e,false);
+  body.onlostpointercapture=e=>{
+    // Releasing the handle's implicit touch capture fires a bubbling event
+    // when the scroll container takes over. The container still owns the drag.
+    if(e.target===body&&!body.hasPointerCapture(e.pointerId))endDrag(e,false);
+  };
+  body.onpointerleave=e=>{if(gesture&&!gesture.moved&&e.pointerType!=='touch')endDrag(e,false);};
   body.addEventListener('click',e=>{if(ignoreClick&&e.detail){ignoreClick=false;e.stopPropagation();e.preventDefault();}},true);
 
   function refresh(){
@@ -335,16 +345,14 @@ export function createLayers(parent,{graph,layerTitles,visibleGroup,groupTitle,s
           visibility.dataset.rowAction='visibility';visibility.setAttribute('aria-pressed',String(!!state.hidden));
           const locking=action(row,state.locked?'Тайлах':'Түгжих',state.locked?'unlock':'lock',()=>act('lock'));
           locking.dataset.rowAction='lock';locking.setAttribute('aria-pressed',String(!!state.locked));
-          const del=action(row,'Давхарга устгах','delete',()=>{
-            const text=siteText('«'+title+'» давхаргыг устгах уу? Буцаах боломжтой.','Delete “'+title+'”? You can undo it.');
-            if(window.confirm(text))act('delete');
-          });
-          del.dataset.rowAction='delete';del.disabled=!!(state.hidden||state.locked);
+          const currentRow=obj.type+':'+obj.i===key;
+          const del=action(row,currentRow?'Давхарга устгах':'Устгахын тулд энэ давхаргыг сонгоно уу','delete',()=>act('delete'));
+          del.dataset.rowAction='delete';del.disabled=!currentRow||!!(state.hidden||state.locked);
         }
         if(rank!==undefined){
           const grip=make('span','gs-layer-drag-grip');layerGlyph(grip,'grip','');
           grip.removeAttribute('aria-label');grip.setAttribute('aria-hidden','true');
-          grip.title=siteText('Чирж эрэмбэлэх','Drag to reorder');grip.dataset.layerDragGrip='';row.append(grip);
+          grip.title=siteText('Чирж эрэмбэлэх','Drag to reorder');grip.dataset.layerDragGrip='';grip.style.touchAction='none';row.append(grip);
         }
       }
       frag.append(row);
@@ -356,9 +364,13 @@ export function createLayers(parent,{graph,layerTitles,visibleGroup,groupTitle,s
   }
   function focus(obj){[...body.querySelectorAll('[data-layer-type]')].find(el=>el.dataset.layerType===obj.type&&el.dataset.layerId===String(obj.id??obj.i))?.focus({preventScroll:true});}
   details.addEventListener('keydown',e=>{
-    if((e.key==='Delete'||e.key==='Backspace')&&e.target.matches('button[data-layer-type]')&&active()){
-      e.preventDefault();editLayer('delete');
-    }
+    if(e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||!['Delete','Backspace'].includes(e.key))return;
+    if(!e.target.matches('button[data-layer-type]'))return;
+    e.preventDefault();
+    const {layerType,layerId}=e.target.dataset;
+    const current=active();
+    if(!current||layerType!==current[0]||layerId!==String(current[1]))return;
+    editLayer('delete',undefined,current);
   });
   details.ontoggle=refresh;
   return {refresh};

@@ -1,0 +1,28 @@
+/* Keep report actions reachable while the long roster/filter form scrolls. */
+#group-export-dialog[open] {
+  box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  max-block-size:90dvh;overflow:hidden;padding:0;
+}
+#group-export-dialog .dialog-head {
+  margin:0;padding:12px clamp(12px,3vw,24px);
+  border-block-end:var(--ui-border) solid var(--ui-line);
+}
+#group-export-dialog .group-export-options {
+  padding:0 clamp(12px,3vw,24px) 8px;
+  overflow:auto;overscroll-behavior:contain;
+}
+#group-export-dialog .group-export-footer {
+  border-block-start:var(--ui-border) solid var(--ui-line);
+  padding:8px clamp(12px,3vw,24px);
+  background:var(--ui-surface);
+}
+#group-export-dialog .group-export-download-controls {
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:end;gap:8px;
+}
+#group-export-dialog .group-export-download-controls label {margin:0;min-width:0}
+#group-export-dialog .group-export-download-controls button {margin:0;min-block-size:44px}
+#group-export-dialog .group-export-footer p {margin:4px 0 0;line-height:1.5}
+#group-export-dialog .group-export-footer p:empty {display:none}
+@media(max-width:370px) {
+  #group-export-dialog .group-export-download-controls {grid-template-columns:minmax(0,1fr)}
+}

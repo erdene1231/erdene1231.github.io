@@ -42,3 +42,14 @@
  min-block-size:0;max-block-size:calc(100dvh - 58px);overflow:auto;overscroll-behavior:contain;
 }
 #admin-tutorials .ts-pane-scrim{position:fixed;z-index:40;inset:0;background:var(--ui-backdrop)}
+
+
+#admin-tutorials :is(.ts-pane-toggle,.ts-pane-close) {
+ display:inline-grid;place-items:center;flex:none;width:38px;min-width:38px;height:38px;min-height:38px;padding:0;
+}
+#admin-tutorials :is(.ts-pane-toggle,.ts-pane-close) svg {pointer-events:none}
+.ts-layout[data-ts-pane-mode=drawer] > :is(.ts-outline,.ts-inspector) > summary {padding-inline-end:54px}
+#admin-tutorials [data-ts-pane-mode=drawer] :is(.ts-pane-toggle,.ts-pane-close) {
+ width:44px;min-width:44px;height:44px;min-height:44px;
+}
+#admin-tutorials .ts-pane-close {position:absolute;inset-block-start:2px;inset-inline-end:4px;z-index:1}

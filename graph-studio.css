@@ -653,3 +653,18 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
 @media(pointer:coarse) {
   .gs-table-boundary {stroke-width:14}
 }
+
+/* File validation must be visible even where routine workspace status is clipped. */
+.gs-page .gs-json-feedback:not([hidden]) {
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:8px 12px;border-bottom:1px solid var(--gs-danger-line);
+  color:var(--gs-danger);background:var(--gs-danger-bg);
+}
+.gs-page .gs-json-feedback > p {margin:0;min-width:0;overflow-wrap:anywhere}
+.gs-page .gs-json-feedback > button {flex:none}
+
+/* Icon-only canvas controls preserve a usable target without full labels. */
+.gs-workspace .gs-viewbar > .gs-view-group > [data-view-icon] {min-width:32px}
+@media(pointer:coarse) {
+  .gs-workspace .gs-viewbar > .gs-view-group > [data-view-icon] {min-width:44px;min-height:44px}
+}
