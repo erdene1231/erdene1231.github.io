@@ -153,3 +153,18 @@ test('convert existing open and closed anchors, including the closing join and b
   }
  }
 });
+
+test('path tangent coordinates may leave the board without freeing anchors',()=>{
+ const path={type:'path',points:[{x:0,y:20,ix:0,iy:10,ox:0,oy:30,linked:true},{x:60,y:60}]};
+ const outside=movePathHandle(path,'out:0',-30,-40);
+ assert.equal(outside.points[0].x,0);
+ assert.equal(outside.points[0].y,20);
+ assert.equal(outside.points[0].ox,-30);
+ assert.equal(outside.points[0].oy,-40);
+ assert.equal(validPathGeometry(outside),true);
+ assert.equal(validPathGeometry({...outside,points:[{...outside.points[0],x:-1},outside.points[1]]}),false);
+ assert.equal(validPathGeometry({...outside,points:[{...outside.points[0],ox:-401},outside.points[1]]}),false);
+ const moved=movePath(outside,5,5);
+ assert.equal(moved.points[0].x,5);
+ assert.equal(moved.points[0].ox,-25);
+});

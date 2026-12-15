@@ -1,8 +1,9 @@
+import {boundPathControl,MIN_PATH_CONTROL,MAX_PATH_CONTROL} from './graph-vector-path.js?v=156';
 // Storage remains normalized 0–100 in both axes. Authored canvas coordinates
-// are width=100 units and height=30–1000 units. The legacy width/height fields
+// are width=100 units and height=10–1000 units. The legacy width/height fields
 // are design-pixel reference dimensions, not editable canvas units.
 import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=164';
-export const MIN_CANVAS_HEIGHT=30,MAX_CANVAS_HEIGHT=1000;
+export const MIN_CANVAS_HEIGHT=10,MAX_CANVAS_HEIGHT=1000;
 export const DEFAULT_CANVAS_HEIGHT=100;
 // New documents use a compact design-pixel reference so ordinary vertex
 // lettering and bodies remain legible and reachable at a phone's fitted width.
@@ -43,6 +44,11 @@ export function rebaseGraphHeight(graph,targetBoard,position=defaultPosition) {
     if(v>100+1e-6)clipped=true;
     return round(Math.min(100,v),6);
   };
+  const moveControl=v=>{
+    const n=v*ratio;
+    if(n<MIN_PATH_CONTROL||n>MAX_PATH_CONTROL||(v>=0&&v<=100&&n>100+1e-6))clipped=true;
+    return boundPathControl(n);
+  };
   const nodes=graph.nodes.map((n,i)=>({...n,y:move(n.y??position(n,i,graph.nodes.length).y)}));
   const next={...graph,nodes};
   if(graph.edgeStyles?.some(e=>e.curve))next.edgeStyles=graph.edgeStyles.map(e=>{
@@ -53,7 +59,7 @@ export function rebaseGraphHeight(graph,targetBoard,position=defaultPosition) {
   if(graph.shapes)next.shapes=graph.shapes.map(s=>{
     if(s.type==='path'){
       return {...s,points:s.points.map(p=>({...p,y:move(p.y),
-        ...(p.iy===undefined?{}:{iy:move(p.iy)}),...(p.oy===undefined?{}:{oy:move(p.oy)})}))};
+        ...(p.iy===undefined?{}:{iy:moveControl(p.iy)}),...(p.oy===undefined?{}:{oy:moveControl(p.oy)})}))};
     }
     if(s.type==='line'||s.type==='brace')return {...s,y1:move(s.y1),y2:move(s.y2)};
     if(s.h===undefined)return {...s,y:move(s.y)};

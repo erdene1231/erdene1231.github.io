@@ -1,0 +1,20 @@
+/* Shared paint tokens for live switching without rewriting graph documents. */
+[data-table-theme-pair] {
+ --tt-background-color:var(--tt-background-color-light);
+ --tt-color:var(--tt-color-light);
+ --tt-fill:var(--tt-fill-light);
+ --tt-stroke:var(--tt-stroke-light);
+}
+html[data-theme=dark] [data-table-theme-pair] {
+ --tt-background-color:var(--tt-background-color-dark);
+ --tt-color:var(--tt-color-dark);
+ --tt-fill:var(--tt-fill-dark);
+ --tt-stroke:var(--tt-stroke-dark);
+}
+.gs-table-design-pair {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px;width:100%}
+.gs-table-design-pair .gs-table-design-preview {width:100%}
+html:not([data-theme=dark]) .gs-table-design-pair [data-palette-mode=light],
+html[data-theme=dark] .gs-table-design-pair [data-palette-mode=dark] {outline:1px solid currentColor;outline-offset:1px;border-radius:2px}
+.gs-table-design-pair-tip {display:block;margin:6px 0;font-size:.7rem;color:var(--muted)}
+.gs-table-designs .gs-table-design-grid {grid-template-columns:repeat(auto-fit,minmax(52px,1fr))}
+.gs-table-designs .gs-table-design-tile {min-inline-size:0}

@@ -36,6 +36,18 @@ with sync_playwright() as p,serve(ROOT) as origin:
         expect(svg.locator('[data-cell="0,1"]')).to_have_attribute('data-highlight','')
         expect(svg.locator('[data-cell="1,1"] rect').first).to_have_attribute('fill','#aa3344')
         expect(svg.locator('[data-cell="1,0"] rect').first).not_to_have_attribute('fill','none')
+        themed=[semantic.first.locator('th').first,grids.first.locator('td').first,svg.locator('[data-cell="1,0"] rect').first]
+        props=['backgroundColor','backgroundColor','fill']
+        paint=lambda:[node.evaluate('(e,p)=>getComputedStyle(e)[p]',prop) for node,prop in zip(themed,props)]
+        before=paint()
+        page.locator('#theme-toggle').click()
+        expect(page.locator('html')).to_have_attribute('data-theme','dark' if theme=='light' else 'light')
+        assert all(a!=b for a,b in zip(paint(),before)),(before,paint())
+        expect(semantic.first.locator('td').last).to_have_css('background-color','rgb(239, 122, 60)')
+        expect(svg.locator('[data-cell="1,1"] rect').first).to_have_css('fill','rgb(170, 51, 68)')
+        assert grids.first.locator('.highlight').evaluate("el=>!el.style.backgroundColor")
+        page.locator('#theme-toggle').click()
+        assert paint()==before
         small_frame=section.locator('.lesson-visual-frame').filter(has=page.get_by_role('columnheader',name='Meaning',exact=True))
         small_frame.locator('.tutorial-graph-play').click()
         expect(small_frame.locator('.gs-cp-popup-fallback a')).to_be_visible()

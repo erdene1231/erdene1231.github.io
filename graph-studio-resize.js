@@ -1,6 +1,6 @@
 // Free transforms change geometry only; corner scaling can also scale the design metrics.
 import {resizeExplicitVertexLabel} from './graph-node-geometry.js?v=164';
-import {angleBetweenPathHandles} from './graph-vector-path.js?v=156';
+import {angleBetweenPathHandles,boundPathControl} from './graph-vector-path.js?v=156';
 
 const own=(o,key)=>Object.hasOwn(o,key);
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
@@ -14,7 +14,7 @@ const point=(x,y)=>({x,y});
 const wide=b=>b.right-b.left,tall=b=>b.bottom-b.top;
 
 function shapePoints(s){
-  if(s.type==='path')return s.points.flatMap(p=>pathPrefixes.flatMap(k=>own(p,k+'x')?[point(p[k+'x'],p[k+'y'])]:[]));
+  if(s.type==='path')return s.points.flatMap(p=>pathPrefixes.flatMap(k=>own(p,k+'x')&&(!k||[p[k+'x'],p[k+'y']].every(v=>v>=0&&v<=100))?[point(p[k+'x'],p[k+'y'])]:[]));
   if(endShape(s))return [point(s.x1,s.y1),point(s.x2,s.y2)];
   if(isBox(s))return [point(s.x,s.y),point(s.x+s.w,s.y+s.h)];
   return [point(s.x,s.y)];
@@ -77,7 +77,7 @@ export function resizeFromDelta(target,handle,dx,dy,lockAspect=false){
     sx=sy=clamp(w>EPS?sx:sy,limits[0],limits[1]);
   }
   const unchanged=Math.abs(sx-1)<EPS&&Math.abs(sy-1)<EPS;
-  const x=n=>sx===1?n:pct(ax+sx*(n-ax)),y=n=>sy===1?n:pct(ay+sy*(n-ay));
+  const x=(n,control=false)=>sx===1?n:(control?boundPathControl:pct)(ax+sx*(n-ax)),y=(n,control=false)=>sy===1?n:(control?boundPathControl:pct)(ay+sy*(n-ay));
   return {changed:!unchanged,scaleX:sx,scaleY:sy,shapes:shapes.map(([i,s])=>{
     if(unchanged)return [i,s];
     const next=resizeShape(s,x,y,sx,sy,aspect,minHeight,minWidth);
@@ -102,7 +102,7 @@ export function resizeFromDelta(target,handle,dx,dy,lockAspect=false){
 function resizeShape(s,x,y,sx,sy,aspect,minHeight,minWidth){
   if(s.type==='path')return {...s,points:s.points.map(p=>{
     const next={...p};for(const k of pathPrefixes)if(own(p,k+'x')){
-      next[k+'x']=x(p[k+'x']);next[k+'y']=y(p[k+'y']);
+      next[k+'x']=x(p[k+'x'],!!k);next[k+'y']=y(p[k+'y'],!!k);
     }
     // Non-uniform affine scaling changes a non-straight handle angle. Keep
     // linkage but store the angle of the transformed controls for future edits.

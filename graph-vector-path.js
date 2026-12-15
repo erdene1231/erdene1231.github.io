@@ -1,19 +1,22 @@
-// Serializable numeric geometry, not author-provided SVG markup. All anchor
-// and control coordinates use the same 0–100 graph space in every renderer.
+// Serializable numeric geometry, not author-provided SVG markup. Anchors stay within the board. Tangents may extend into the pasteboard.
 export const MAX_PATH_POINTS=128;
 const has=(o,k)=>Object.hasOwn(o,k);
 const finite=v=>Number.isFinite(v)&&v>=0&&v<=100;
 const bounded=v=>Math.max(0,Math.min(100,Math.round(v*1e6)/1e6));
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+export const MIN_PATH_CONTROL=-400,MAX_PATH_CONTROL=500;
+export const boundPathControl=v=>clamp(Math.round(v*1e6)/1e6,MIN_PATH_CONTROL,MAX_PATH_CONTROL);
+const controlValid=v=>Number.isFinite(v)&&v>=MIN_PATH_CONTROL&&v<=MAX_PATH_CONTROL;
 const pointKeys=new Set(['x','y','ix','iy','ox','oy','linked','handleAngle']);
 export function validPathGeometry(s){
   return Array.isArray(s.points)&&s.points.length>=2&&s.points.length<=MAX_PATH_POINTS&&
     (!has(s,'closed')||typeof s.closed==='boolean')&&Array.from(s.points).every(p=>
       p&&typeof p==='object'&&(Object.getPrototypeOf(p)===Object.prototype||Object.getPrototypeOf(p)===null)&&
       has(p,'x')&&has(p,'y')&&has(p,'ix')===has(p,'iy')&&has(p,'ox')===has(p,'oy')&&
-      Object.keys(p).every(k=>pointKeys.has(k)&&(k==='linked'?typeof p[k]==='boolean':k==='handleAngle'?Number.isFinite(p[k])&&p[k]>=0&&p[k]<360:finite(p[k]))));
+      Object.keys(p).every(k=>pointKeys.has(k)&&(k==='linked'?typeof p[k]==='boolean':k==='handleAngle'?Number.isFinite(p[k])&&p[k]>=0&&p[k]<360:(k==='x'||k==='y'?finite(p[k]):controlValid(p[k])))));
 }
 const xy=(x,y)=>({x:bounded(x),y:bounded(y)});
+const controlXY=(x,y)=>({x:boundPathControl(x),y:boundPathControl(y)});
 const control=(p,k)=>({x:p[k+'x']??p.x,y:p[k+'y']??p.y});
 const lerp=(p,q,t)=>({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t});
 const between=(p,q,t)=>{const a=lerp(p,q,t);return xy(a.x,a.y);};
@@ -36,13 +39,16 @@ export function pathHandles(path){
   return out;
 }
 function shift(points,dx,dy){
-  let xlo=100,xhi=0,ylo=100,yhi=0;
+  let minX=-Infinity,maxX=Infinity,minY=-Infinity,maxY=Infinity;
   for(const p of points)for(const k of ['', 'i','o'])if(has(p,k+'x')){
-    xlo=Math.min(xlo,p[k+'x']);xhi=Math.max(xhi,p[k+'x']);ylo=Math.min(ylo,p[k+'y']);yhi=Math.max(yhi,p[k+'y']);
+    const low=k?MIN_PATH_CONTROL:0,high=k?MAX_PATH_CONTROL:100;
+    minX=Math.max(minX,low-p[k+'x']);maxX=Math.min(maxX,high-p[k+'x']);
+    minY=Math.max(minY,low-p[k+'y']);maxY=Math.min(maxY,high-p[k+'y']);
   }
-  dx=clamp(dx,-xlo,100-xhi);dy=clamp(dy,-ylo,100-yhi);
+  dx=clamp(dx,minX,maxX);dy=clamp(dy,minY,maxY);
   return points.map(p=>{const n={...p};for(const k of ['', 'i','o'])if(has(p,k+'x')){
-    n[k+'x']=bounded(p[k+'x']+dx);n[k+'y']=bounded(p[k+'y']+dy);
+    const bound=k?boundPathControl:bounded;
+    n[k+'x']=bound(p[k+'x']+dx);n[k+'y']=bound(p[k+'y']+dy);
   }return n;});
 }
 export const movePath=(s,dx,dy)=>({...s,points:shift(s.points,dx,dy)});
@@ -61,9 +67,9 @@ const rotate=(u,degrees)=>{
 };
 export function normalizeHandleAngle(value){const remainder=value%360;return remainder<0?remainder+360:remainder||0;}
 const handleAngle=p=>p.handleAngle??180;
-function tangentDirection(p,v,angle){
+function tangentDirection(p,v,angle,outside=false){
   let {x,y}=v;
-  if(angle===180){
+  if(angle===180&&!outside){
     const xEdge=p.x<=EPS||p.x>=100-EPS,yEdge=p.y<=EPS||p.y>=100-EPS;
     // At a straight edge the only two-sided 180° tangent follows the edge.
     // At a corner let a handle park at the anchor until it can reappear.
@@ -72,21 +78,23 @@ function tangentDirection(p,v,angle){
   }
   return unit({x,y});
 }
-function reach(p,u,aspect){
+function reach(p,u,aspect,outside=false){
   const ux=u.x/aspect,uy=u.y;
-  return Math.min(ux>EPS?(100-p.x)/ux:ux<-EPS?-p.x/ux:Infinity,
-    uy>EPS?(100-p.y)/uy:uy<-EPS?-p.y/uy:Infinity);
+  const lo=outside?MIN_PATH_CONTROL:0,hi=outside?MAX_PATH_CONTROL:100;
+  return Math.min(ux>EPS?(hi-p.x)/ux:ux<-EPS?(lo-p.x)/ux:Infinity,
+    uy>EPS?(hi-p.y)/uy:uy<-EPS?(lo-p.y)/uy:Infinity);
 }
-function linkedPair(p,out,inLength,outLength,aspect,angle,symmetric=false){
+function linkedPair(p,out,inLength,outLength,aspect,angle,symmetric=false,outside=false){
   const next={...p,linked:true};
   if(angle===180)delete next.handleAngle;else next.handleAngle=angle;
   if(!out)return ctrl(ctrl(next,'i',p),'o',p);
   // Positive angles turn clockwise from out toward in on the SVG canvas.
   const into=rotate(out,angle);
-  const im=reach(p,into,aspect),om=reach(p,out,aspect);
+  const im=reach(p,into,aspect,outside),om=reach(p,out,aspect,outside);
   const i=symmetric&&im>0&&om>0?Math.min(inLength,im,om):Math.min(inLength,im);
   const o=symmetric&&im>0&&om>0?Math.min(outLength,im,om):Math.min(outLength,om);
-  return ctrl(ctrl(next,'i',xy(p.x+into.x*i/aspect,p.y+into.y*i)),'o',xy(p.x+out.x*o/aspect,p.y+out.y*o));
+  const coord=outside?controlXY:xy;
+  return ctrl(ctrl(next,'i',coord(p.x+into.x*i/aspect,p.y+into.y*i)),'o',coord(p.x+out.x*o/aspect,p.y+out.y*o));
 }
 function opposite(direction,angle,draggingIn){return rotate(direction,draggingIn?-angle:angle);}
 export function movePathHandle(s,key,x,y,aspect=1,{independent=false,pairedLength=false}={}){
@@ -95,7 +103,7 @@ export function movePathHandle(s,key,x,y,aspect=1,{independent=false,pairedLengt
   const points=s.points.slice();aspect=ratio(aspect);
   if(m[1]==='anchor')points[i]=shift([p],x-p.x,y-p.y)[0];
   else{
-    const draggingIn=m[1]==='in',k=draggingIn?'i':'o',other=draggingIn?'o':'i',target=xy(x,y);
+    const draggingIn=m[1]==='in',k=draggingIn?'i':'o',other=draggingIn?'o':'i',target=controlXY(x,y);
     const both=has(p,'ix')&&has(p,'ox');
     if(independent&&!pairedLength){
       const next=ctrl(p,k,target);
@@ -106,33 +114,33 @@ export function movePathHandle(s,key,x,y,aspect=1,{independent=false,pairedLengt
       }
       points[i]=next;
     }else if(p.linked===true||both){
-      const angle=p.linked===true?handleAngle(p):angleBetweenPathHandles(p,aspect)??180,d=vector(p,target,aspect),u=tangentDirection(p,d,angle);
+      const angle=p.linked===true?handleAngle(p):angleBetweenPathHandles(p,aspect)??180,d=vector(p,target,aspect),u=tangentDirection(p,d,angle,true);
       const previous=vector(p,control(p,k),aspect),partner=vector(p,control(p,other),aspect);
       if(u){
         let dragged=Math.abs(d.x*u.x+d.y*u.y);
         let kept=has(p,other+'x')?length(partner):(length(previous)||dragged);
         if(pairedLength&&both){
           const old=length(previous),opposed=opposite(u,angle,draggingIn);
-          const delta=Math.max(-Math.min(old,kept),Math.min(dragged-old,reach(p,u,aspect)-old,reach(p,opposed,aspect)-kept));
+          const delta=Math.max(-Math.min(old,kept),Math.min(dragged-old,reach(p,u,aspect,true)-old,reach(p,opposed,aspect,true)-kept));
           dragged=old+delta;kept+=delta;
         }
-        points[i]=draggingIn?linkedPair(p,opposite(u,angle,true),dragged,kept,aspect,angle):
-          linkedPair(p,u,kept,dragged,aspect,angle);
+        points[i]=draggingIn?linkedPair(p,opposite(u,angle,true),dragged,kept,aspect,angle,false,true):
+          linkedPair(p,u,kept,dragged,aspect,angle,false,true);
       }else if(length(d)<=EPS&&pairedLength&&both){
-        const into=tangentDirection(p,previous,angle),away=tangentDirection(p,partner,angle);
+        const into=tangentDirection(p,previous,angle,true),away=tangentDirection(p,partner,angle,true);
         const out=draggingIn?(away??(into&&opposite(into,angle,true))):
           (into??(away&&opposite(away,angle,true)));
         const common=Math.min(length(previous),length(partner));
-        points[i]=draggingIn?linkedPair(p,out,length(previous)-common,length(partner)-common,aspect,angle):
-          linkedPair(p,out,length(partner)-common,length(previous)-common,aspect,angle);
+        points[i]=draggingIn?linkedPair(p,out,length(previous)-common,length(partner)-common,aspect,angle,false,true):
+          linkedPair(p,out,length(partner)-common,length(previous)-common,aspect,angle,false,true);
       }else if(length(d)<=EPS){
         // Zero length has no angle of its own. The remaining handle holds
         // the direction and parked controls can expand on a future drag.
-        const prevDir=tangentDirection(p,previous,angle),oppDir=tangentDirection(p,partner,angle);
+        const prevDir=tangentDirection(p,previous,angle,true),oppDir=tangentDirection(p,partner,angle,true);
         const out=draggingIn?(oppDir??(prevDir&&opposite(prevDir,angle,true))):
           (prevDir??(oppDir&&opposite(oppDir,angle,true)));
-        points[i]=draggingIn?linkedPair(p,out,0,length(partner),aspect,angle):
-          linkedPair(p,out,length(partner),0,aspect,angle);
+        points[i]=draggingIn?linkedPair(p,out,0,length(partner),aspect,angle,false,true):
+          linkedPair(p,out,length(partner),0,aspect,angle,false,true);
       }else points[i]=p;
       if(p.linked!==true&&points[i]!==p){
         delete points[i].linked;
@@ -161,10 +169,11 @@ export function linkPathPoint(p,enabled,dx,dy,{angle=handleAngle(p),aspect=1}={}
   if(!enabled){const {linked,...unlinked}=p;return unlinked;}
   aspect=ratio(aspect);angle=normalizeHandleAngle(angle);
   const o=vector(p,control(p,'o'),aspect),i=vector(p,control(p,'i'),aspect),fallback={x:dx*aspect,y:dy};
-  const to=tangentDirection(p,o,angle),ti=tangentDirection(p,i,angle);
-  const u=to??(ti&&opposite(ti,angle,true))??tangentDirection(p,fallback,angle);
+  const outside=['ix','iy','ox','oy'].some(k=>has(p,k)&&!finite(p[k]));
+  const to=tangentDirection(p,o,angle,outside),ti=tangentDirection(p,i,angle,outside);
+  const u=to??(ti&&opposite(ti,angle,true))??tangentDirection(p,fallback,angle,outside);
   const old=length(o)||length(i)||length(fallback);
-  return linkedPair(p,u,length(i)||old,length(o)||old,aspect,angle);
+  return linkedPair(p,u,length(i)||old,length(o)||old,aspect,angle,false,outside);
 }
 export function cornerPoint(p){return {x:p.x,y:p.y};}
 export const hasPathHandles=p=>has(p,'ix')||has(p,'ox');
@@ -211,8 +220,9 @@ export function splitPathSegment(s,i,t=.5){
   if(curved){
     // De Casteljau subdivision keeps the original silhouette and tangents.
     const {l,r,li,ri,mid:m}=subdivide(a,control(a,'o'),control(b,'i'),b,t);
-    mid=ctrl(ctrl({...xy(m.x,m.y),linked:true},'i',xy(li.x,li.y)),'o',xy(ri.x,ri.y));
-    points[i]=ctrl(a,'o',xy(l.x,l.y));points[j]=ctrl(b,'i',xy(r.x,r.y));
+    if(!finite(m.x)||!finite(m.y))return s; // Inserting still requires an on-board anchor.
+    mid=ctrl(ctrl({...xy(m.x,m.y),linked:true},'i',controlXY(li.x,li.y)),'o',controlXY(ri.x,ri.y));
+    points[i]=ctrl(a,'o',controlXY(l.x,l.y));points[j]=ctrl(b,'i',controlXY(r.x,r.y));
   }else{
     // Newly inserted straight-line anchors still need two movable controls.
     // Collinear, in-range controls keep both new segments exactly straight.
@@ -268,7 +278,7 @@ export function removePathPoint(s,index){
       // Undo an untouched subdivision without altering the silhouette, but
       // never force a fit when the user has reshaped either child curve.
       const l=control(a,'o'),r=control(b,'i'),u=lerp(a,l,1/t),v=lerp(b,r,1/(1-t));
-      const lu=xy(u.x,u.y),rv=xy(v.x,v.y),child=subdivide(a,lu,rv,b,t);
+      const lu=controlXY(u.x,u.y),rv=controlXY(v.x,v.y),child=subdivide(a,lu,rv,b,t);
       if(d(child.l,l)<.00004&&d(child.r,r)<.00004&&d(child.li,incoming)<.00004&&
         d(child.ri,outgoing)<.00004&&d(child.mid,p)<.00004){
         points[aIndex]=ctrl(a,'o',lu);points[bIndex]=ctrl(b,'i',rv);

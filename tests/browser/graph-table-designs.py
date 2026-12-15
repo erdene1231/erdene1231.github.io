@@ -14,7 +14,7 @@ with sync_playwright() as p,serve(ROOT) as origin:
     for width,theme,lang in [(1320,'light','en'),(390,'dark','mn')]:
         page=b.new_page(viewport={'width':width,'height':900},color_scheme=theme,has_touch=width<500)
         page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
-        page.add_init_script(f'if(!localStorage[{json.dumps(key)}])localStorage[{json.dumps(key)}]={json.dumps(json.dumps(doc))};localStorage.setItem("erdene:site-language",{json.dumps(lang)});')
+        page.add_init_script(f'if(!localStorage[{json.dumps(key)}])localStorage[{json.dumps(key)}]={json.dumps(json.dumps(doc))};localStorage.setItem("erdene:site-language",{json.dumps(lang)});localStorage.setItem("erdene-club:theme",{json.dumps(theme)});')
         page.goto(origin+'/graph-studio.html?workspace='+slot,wait_until='domcontentloaded')
         view=page.locator('.gs-document:visible')
         view.locator('.gs-canvas [data-cell="0,0"] rect').click(position={'x':7,'y':7})
@@ -26,7 +26,22 @@ with sync_playwright() as p,serve(ROOT) as origin:
         swatch=gallery.locator('[data-table-design="dark-green"]')
         expect(swatch).to_have_attribute('aria-label','Dark · Green' if lang=='en' else 'Бараан · Ногоон')
         swatch.click();expect(swatch).to_have_attribute('aria-pressed','true');expect(swatch).to_be_focused()
-        expect(view.locator('[data-table-header-fill="0"]')).to_have_count(1)
+        head=view.locator('[data-table-header-fill="0"]')
+        expect(head).to_have_count(1)
+        expect(swatch.locator('[data-palette-mode]')).to_have_count(2)
+        before=head.evaluate('e=>getComputedStyle(e).fill')
+        original_doc=page.evaluate("k=>localStorage[k]",key)
+        if width<500:
+            # The mobile inspector overlays the board, but the toolbar toggle
+            # is the same live event path as desktop.
+            page.locator('#theme-toggle').evaluate('e=>e.click()')
+        else:
+            page.locator('#theme-toggle').click()
+        expect(page.locator('html')).to_have_attribute('data-theme','dark' if theme=='light' else 'light')
+        assert head.evaluate('e=>getComputedStyle(e).fill')!=before
+        assert page.evaluate("k=>localStorage[k]",key)==original_doc
+        page.locator('#theme-toggle').evaluate('e=>e.click()')
+        assert head.evaluate('e=>getComputedStyle(e).fill')==before
         stored=page.evaluate("k=>JSON.parse(localStorage[k]).shapes[0]",key)
         assert stored['rows']==F['SHAPE']['rows'] and stored['colLabels']==F['SHAPE']['colLabels']
         assert len(stored['cellColors'])==9

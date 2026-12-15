@@ -1,3 +1,4 @@
+import {boundPathControl} from './graph-vector-path.js?v=156';
 import {hasNeutralDrawingPlaceholder} from './graph-layer-order.js?v=165';
 import {scaleEdgeCurve} from './graph-edge-curves.js?v=164';
 import {splitGraphForLibrary} from './graph-format.js?v=168';
@@ -16,8 +17,9 @@ const heightSpan=graph=>graph.artboard?.heightUnits??(graph.artboard?100*graph.a
 const minHeight=graph=>graph.artboard?.heightUnits===undefined?1:10/graph.artboard.heightUnits;
 const idKey=r=>JSON.stringify(r);
 const transient=s=>'Нэмэх графын '+s+' одоогийн самбарын багтаамжаас хэтэрлээ.';
+const inBoard=v=>Number.isFinite(v)&&v>=0&&v<=100;
 const pointRows=s=>{
- if(s.type==='path')return s.points.flatMap(p=>[[p.x,p.y],...(p.ix===undefined?[]:[[p.ix,p.iy]]),...(p.ox===undefined?[]:[[p.ox,p.oy]])]);
+ if(s.type==='path')return s.points.flatMap(p=>[[p.x,p.y],...[['ix','iy'],['ox','oy']].flatMap(keys=>keys.every(k=>inBoard(p[k]))?[keys.map(k=>p[k])]:[])]);
  if(s.type==='line'||s.type==='brace')return [[s.x1,s.y1],[s.x2,s.y2]];
  return [[s.x,s.y],[s.x+(s.w??0),s.y+(s.h??0)]];
 };
@@ -52,11 +54,11 @@ function sceneTransform(source,destination){
  },0);
  const spots=candidates.map(([x,y])=>[clamp(x-width/2,0,100-width),clamp(y-height/2,0,100-height)]);
  const [left,top]=spots.reduce((a,b)=>score(...b)<score(...a)?b:a);
- return {x:n=>round(clamp(left+(n-l)*sy,0,100)),y:n=>round(clamp(top+(n-t)*sy*ratio,0,100)),scale:sy,scaleY:sy*ratio,minHeight:minHeight(destination)};
+ return {x:(n,control=false)=>control?boundPathControl(left+(n-l)*sy):round(clamp(left+(n-l)*sy,0,100)),y:(n,control=false)=>control?boundPathControl(top+(n-t)*sy*ratio):round(clamp(top+(n-t)*sy*ratio,0,100)),scale:sy,scaleY:sy*ratio,minHeight:minHeight(destination)};
 }
 function putShape(s,{x,y,scale,scaleY,minHeight}){
  if(s.type==='path')return {...s,points:s.points.map(p=>({...p,x:x(p.x),y:y(p.y),
-   ...(p.ix===undefined?{}:{ix:x(p.ix),iy:y(p.iy)}),...(p.ox===undefined?{}:{ox:x(p.ox),oy:y(p.oy)})}))};
+   ...(p.ix===undefined?{}:{ix:x(p.ix,true),iy:y(p.iy,true)}),...(p.ox===undefined?{}:{ox:x(p.ox,true),oy:y(p.oy,true)})}))};
  if(s.type==='line'||s.type==='brace')return {...s,x1:x(s.x1),y1:y(s.y1),x2:x(s.x2),y2:y(s.y2)};
  if(s.w===undefined)return {...s,x:x(s.x),y:y(s.y)};
  return {...s,x:x(s.x),y:y(s.y),w:round(Math.max(1,s.w*scale)),h:round(Math.max(minHeight,s.h*scaleY))};
