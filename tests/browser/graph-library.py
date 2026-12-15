@@ -7,6 +7,7 @@ from pathlib import Path
 import threading
 
 from playwright.sync_api import expect, sync_playwright
+from tutorial_file_menu import click_tutorial_file_action
 
 
 root = Path(__file__).resolve().parents[2]
@@ -260,7 +261,7 @@ def run():
         expect(picker.locator('option[data-saved-graph-name]')).to_have_text('Зассан нэр')
         picker.get_by_role('button',name='Хичээлд хуулж оруулах').click()
         expect(picker).to_have_count(0)
-        edit.locator('#tutorial-admin-save').click()
+        click_tutorial_file_action(edit, '#tutorial-admin-save')
         edit.wait_for_function("""() => {
          const block=window.saved?.sections[0]?.blocks[0];
          return block?.kind==='graph'&&block.nodes[0].label==='Хувийн граф'

@@ -5,6 +5,7 @@ import json
 import threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from tutorial_file_menu import click_tutorial_file_action
 
 ROOT = Path(__file__).resolve().parents[2]
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -104,7 +105,7 @@ try:
    assert page.evaluate('JSON.parse(localStorage.getItem(cacheKey)).baseRevision') == 5
    assert page.evaluate('publishCalls.length') == 0
    page.locator('#tutorial-admin-title').fill(title+' continued')
-   page.locator('#tutorial-admin-save').click()
+   click_tutorial_file_action(page, '#tutorial-admin-save')
    page.wait_for_function('saveCalls.length===1')
    assert page.evaluate('saveCalls[0].p_draft_revision')==3
    assert page.evaluate('saveCalls[0].p_base_revision')==5

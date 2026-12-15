@@ -86,9 +86,9 @@ try:
             # Canonical palette: the user's reference image shows this public board.
             tokens = page.locator('.gs-page').evaluate("""e=>Object.fromEntries(
               ['bg','panel','ink','dim','accent'].map(k=>[k,getComputedStyle(e).getPropertyValue('--gs-'+k).trim()]))""")
-            assert list(tokens.values())==['#10161d','#17222e','#f0f5f8','#b3c3cf','#abf1c8'],tokens
-            _,_,ink,muted,accent=tokens.values()
-            bg,surface,control,on_accent='#121d29','#192735','#233549','#10281d'
+            assert list(tokens.values())==['#111725','#171f2d','#edf3fc','#a1afc2','#67dfb8'],tokens
+            ink,muted,accent='#f0f5f8','#b3c3cf','#abf1c8'
+            bg,surface,control,on_accent='#15222e','#15222e','#1e2e40','#10281d'
             page.goto(base+'/#home',wait_until='domcontentloaded')
             expect(page.locator('html')).to_have_attribute('data-theme','dark')
             expect_colors(page,'body',bg,ink)
@@ -100,8 +100,8 @@ try:
             expect_colors(page,'#account',control,ink)
             capture(page,f'home-dark-{width}')
             page.locator('#theme-toggle').click()
-            expect_colors(page,'body','#eaf3fc','#192d46')
-            expect_colors(page,'.home-continue','#f7fbff')
+            expect_colors(page,'body','#e1e1e1','#172234')
+            expect_colors(page,'.home-continue','#e1e1e1')
             expect_colors(page,'.home-actions .primary','#245790','#ffffff')
             expect(page.locator('#account-avatar')).to_be_visible()
             expect(page.locator('#account-label')).to_be_hidden()
@@ -122,8 +122,8 @@ try:
                 page.locator('#catalog-filter-panel > summary').click()
             expect_colors(page,'#library .filters',surface)
             page.locator('#theme-toggle').click()
-            expect_colors(page,'#library .filters','#deebfa')
-            expect_colors(page,'#search','#fcfdff','#192d46')
+            expect_colors(page,'#library .filters','#e1e1e1')
+            expect_colors(page,'#search','#e6e8eb','#172234')
             capture(page,f'catalog-light-{width}')
             page.locator('#theme-toggle').click()
             expect_colors(page,'#search',control,ink)
@@ -142,7 +142,7 @@ try:
             expect_colors(page,'.tutorial-card',surface)
             expect(page.locator('#olympiads-nav svg.site-nav-icon')).to_have_count(1)
             page.locator('#theme-toggle').click()
-            expect_colors(page,'.tutorial-card','#f7fbff')
+            expect_colors(page,'.tutorial-card','#e1e1e1')
             capture(page,f'tutorial-light-{width}')
             page.locator('#theme-toggle').click()
             page.locator('#site-menu summary').click()
@@ -157,22 +157,21 @@ try:
             page.wait_for_function('before=>window.fixture.ranks>before',arg=before)
             expect_colors(page,'.community-tabs [aria-selected=true]',accent,on_accent)
             page.locator('#theme-toggle').click()
-            expect_colors(page,'#community','#deebfa')
-            expect_colors(page,'#leaderboard-list .person','#f7fbff')
+            expect_colors(page,'#community','#dbdee3')
+            expect_colors(page,'#leaderboard-list .person','#e1e1e1')
             expect_colors(page,'.community-tabs [aria-selected=true]','#245790','#ffffff')
             capture(page,f'community-light-{width}')
             page.locator('#theme-toggle').click()
             page.locator('#site-menu summary').click()
             page.locator('.site-nav a[data-route=admin]').click()
             expect_colors(page,'.admin-hub-card',surface)
-            page.locator('#admin-tutorial-nav').click()
+            page.goto(base+'/index.html?studio=tutorial#admin-tutorials')
             expect(page.locator('#tutorial-admin-title')).to_have_value(TUTORIAL['title'])
-            expect_colors(page,'.ts-header',surface,ink)
-            expect_colors(page,'.ts-canvas',surface)
-            expect_colors(page,'.ts-header .ts-kicker',foreground=accent)
+            expect_colors(page,'.ts-workspace-header','#131927','#edf3fc')
+            expect_colors(page,'.ts-canvas','#171f2d')
             capture(page,f'studio-dark-{width}')
             page.locator('#theme-toggle').click()
-            expect_colors(page,'.ts-header','#193e32','#f5f7e9')
+            expect_colors(page,'.ts-workspace-header','#e1e1e1','#172236')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
             assert not errors,errors
             print(f'PASS {width}: system preference; home light/dark; persistent toggle; catalog, problem, tutorials, community, admin and Studio.')

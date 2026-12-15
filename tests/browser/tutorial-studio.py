@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 import threading
 from playwright.sync_api import sync_playwright, expect
+from tutorial_file_menu import click_tutorial_file_action
 
 root = Path(__file__).resolve().parents[2]
 class Quiet(SimpleHTTPRequestHandler):
@@ -109,12 +110,15 @@ try:
                     rail=page.locator('.site-nav').bounding_box()
                     workspace=page.locator('body > main').bounding_box()
                     assert rail and workspace and workspace['x']>=rail['x']+rail['width']-1,(rail,workspace)
-                    bar=page.locator('.tutorial-editor-savebar').bounding_box()
-                    assert bar and bar['x']>=workspace['x'],bar
+                    header=page.locator('.ts-workspace-header').bounding_box()
+                    assert header and header['x']>=workspace['x'],header
             menu=page.locator('.ts-file-menu')
             menu.locator('summary').click()
-            expect(menu.locator('#tutorial-file-preview')).to_be_visible()
-            menu.locator('#tutorial-file-preview').click()
+            expect(menu.locator('#tutorial-admin-preview')).to_be_visible()
+            expect(menu.locator('#tutorial-admin-save')).to_be_visible()
+            expect(menu.locator('#tutorial-publish-review')).to_be_visible()
+            expect(page.locator('#tutorial-admin-form .tutorial-editor-savebar')).to_have_count(0)
+            menu.locator('#tutorial-admin-preview').click()
             expect(page.locator('#tutorial-preview')).to_be_visible()
             page.keyboard.press('Escape')
             expect(menu).not_to_have_attribute('open','')
@@ -137,7 +141,7 @@ try:
             page.locator('#tutorial-admin-title').fill('Edited locally')
             page.locator('#tutorial-admin-title').press('Control+s')
             page.wait_for_function("window.saved?.title==='Edited locally'")
-            page.locator('#tutorial-admin-preview').click()
+            click_tutorial_file_action(page, '#tutorial-admin-preview')
             expect(page.locator('#tutorial-preview')).to_be_visible()
             page.keyboard.press('Escape')
             if width<780:
@@ -190,7 +194,7 @@ try:
             expect(page.locator('#tutorial-save-feedback')).to_contain_text(re.compile('өөр tab|another tab',re.I))
             expect(title).to_have_value('Unsaved stale version')
             assert page.evaluate("JSON.parse(localStorage.getItem('test-draft')).body.translations.en.title")== 'Changed in the new tab'
-            child.locator('#tutorial-publish-review').click()
+            click_tutorial_file_action(child, '#tutorial-publish-review')
             child.wait_for_function("JSON.parse(localStorage.getItem('test-publication'))?.body.translations?.en?.title==='Changed in the new tab'")
             # Admin's default entry is a native separate-tab link, not an
             # embedded editor or an async popup. Check it before any edit.
@@ -214,6 +218,14 @@ try:
                 assert header and header['x']==0 and header['y']==0,header
                 color=studio_tab.locator('.ts-workspace-header').evaluate("e=>getComputedStyle(e).backgroundColor")
                 expect(studio_tab.locator('body')).to_have_css('background-color',color)
+                graph=context.new_page()
+                graph.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+                graph.evaluate('(t)=>document.documentElement.dataset.theme=t',theme)
+                expect(graph.locator('.gs-product-header')).to_have_css('background-color',color)
+                for tutorial_css,graph_css in [('.ts-tabs','.gs-document-bar'),('#tutorial-library-toggle','#gs-library-toggle')]:
+                    prop=graph.locator(graph_css).evaluate("e=>getComputedStyle(e).backgroundColor")
+                    expect(studio_tab.locator(tutorial_css)).to_have_css('background-color',prop)
+                graph.close()
             studio_tab.locator('#theme-toggle').click()
             expect(studio_tab.locator('html')).to_have_attribute('data-theme','light')
             assert not errors, errors

@@ -7,6 +7,7 @@ from pathlib import Path
 import threading
 
 from playwright.sync_api import expect, sync_playwright
+from tutorial_file_menu import click_tutorial_file_action
 
 
 root = Path(__file__).resolve().parents[2]
@@ -126,7 +127,7 @@ def run():
         expect(section.locator('.editor-block')).to_have_count(1)
         edit.get_by_role('button',name='↷ Redo').click()
         expect(section.locator('.editor-block')).to_have_count(2)
-        edit.locator('#tutorial-admin-save').click()
+        click_tutorial_file_action(edit, '#tutorial-admin-save')
         edit.wait_for_function("""() => {
          const block=window.saved?.sections[1]?.blocks[1];
          return block?.kind==='graph'&&block.nodes[0].label==='Хувийн граф'
@@ -188,7 +189,7 @@ def run():
         expect(en_add).to_be_visible()
         en_add.click();expect(en_picker).to_contain_text('Оруулах хэсэг: 1. English graphs')
         en_choose.click();expect(english.locator('.editor-block')).to_have_count(1)
-        desktop.locator('#tutorial-admin-save').click()
+        click_tutorial_file_action(desktop, '#tutorial-admin-save')
         desktop.wait_for_function("saved?.translations.en.sections[0].blocks[0]?.nodes[0].label==='Хувийн граф'")
         assert desktop.evaluate("saved.sections[0].blocks.length===1&&saved.sections[1].blocks.length===1")
         # Sign-in changes cancel in-flight read. The new owner sees an empty

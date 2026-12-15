@@ -14,6 +14,7 @@ from threading import Thread
 from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright,expect
+from tutorial_file_menu import click_tutorial_file_action
 from graph_workbench_controls import inspector
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -90,15 +91,14 @@ def exercise(browser,width):
         ctx,page,errors=open_editor(browser,base,bridge,width);contexts.append(ctx)
         editions(page,i,i['original'],i['canonical'],initial)
         page.locator('#tutorial-admin-summary').fill(TEXT)
-        save=page.locator('#tutorial-admin-save');publish=page.locator('#tutorial-publish-review')
         msg=page.locator('#tutorial-admin-message')
-        save.click();expect(msg).to_contain_text('Ноорог хадгалагдлаа')
+        click_tutorial_file_action(page,'#tutorial-admin-save');expect(msg).to_contain_text('Ноорог хадгалагдлаа')
         private=state()
         assert private['catalog']==migrated['catalog'] and private['history']==migrated['history'] and private['overlays']==migrated['overlays']
         assert private['drafts'][0]['base_revision']==initial and private['drafts'][0]['body']['summary']==TEXT
         modern=deepcopy(i['canonical']);modern['summary']=TEXT
         legacy=deepcopy(i['original']);legacy['summary']=TEXT
-        publish.click();expect(msg).to_contain_text('Хичээл нийтлэгдлээ',timeout=15000)
+        click_tutorial_file_action(page,'#tutorial-publish-review');expect(msg).to_contain_text('Хичээл нийтлэгдлээ',timeout=15000)
         after=state();assert after['catalog'][0]['body']==modern and after['catalog'][0]['revision']==published
         assert after['overlays']==migrated['overlays'] and after['history'][:-1]==migrated['history']
         assert after['history'][-1]=={'revision':published,'actor_id':i['editor']['actor'],'previous_body':i['canonical'],'new_body':modern}
@@ -107,7 +107,7 @@ def exercise(browser,width):
         studio,cell=native_cell(page);expect(cell).to_have_value('22')
         cell.fill(CELL);cell.press('Tab')
         studio.get_by_role('button',name='Хэрэглэх',exact=True).click();expect(studio).to_have_count(0)
-        save.click();expect(msg).to_contain_text('Ноорог хадгалагдлаа')
+        click_tutorial_file_action(page,'#tutorial-admin-save');expect(msg).to_contain_text('Ноорог хадгалагдлаа')
         edited=state();row=edited['drafts'][0]
         expected=deepcopy(modern);expected['sections'][0]['blocks'][1]['shapes'][0]['rows'][1][1]=CELL
         assert {k:v for k,v in row['body'].items() if k!='_draftRelationsText'}==expected
@@ -120,7 +120,7 @@ def exercise(browser,width):
         expected_table=deepcopy(i['original']['sections'][0]['blocks'][1]);expected_table['rows'][1][1]=CELL
         assert compact==expected_table
         assert all(edited[k]==after[k] for k in ['catalog','history','overlays'])
-        publish.click();expect(msg).to_contain_text(REJECTION,timeout=15000)
+        click_tutorial_file_action(page,'#tutorial-publish-review');expect(msg).to_contain_text(REJECTION,timeout=15000)
         denied=state()
         assert all(denied[k]==after[k] for k in ['catalog','history','overlays'])
         # Opening Publish flushes a fresh capture. Its new revision belongs only

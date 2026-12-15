@@ -3,7 +3,7 @@
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
 const byId=id=>document.getElementById(id);
 const button=(label,fn)=>{const e=el('button',null,label);e.type='button';e.onclick=fn;return e;};
-export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPractice,lifecycleActions,savebar,onWindow,onOpen,onClose}){
+export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPractice,lifecycleActions,onWindow,onOpen,onClose}){
  const sections=byId('tutorial-admin-sections'),fields=form.querySelector('.admin-fields');
  const label=id=>byId('tutorial-admin-'+id).closest('label');
  const lang=label('language');lang.className='ts-language';
@@ -33,7 +33,7 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  const docActions=el('div','ts-document-actions');
  docActions.append(byId('tutorial-reset'),byId('tutorial-visibility-review'),byId('tutorial-delete-review'));
  inspectorBody.append(docActions);
- form.append(layout,lifecycleActions,savebar);
+ form.append(layout,lifecycleActions);
  function jump(index){
   const target=sections.querySelectorAll(':scope > .editor-section')[index];if(!target)return;
   target.open=true;target.querySelector('summary').focus({preventScroll:true});
@@ -106,18 +106,18 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   }
   tabs.hidden=!state.tabs.length;drawLibrary();
  }
- const fileActions=[[byId('tutorial-file-preview'),preview],[byId('tutorial-file-save'),byId('tutorial-admin-save')]];
- const syncFileActions=()=>{for(const [entry,action] of fileActions)entry.disabled=action.disabled||form.hidden;};
- const actionObserver=new MutationObserver(syncFileActions);
- actionObserver.observe(form,{attributes:true,attributeFilter:['hidden']});
- for(const [entry,action] of fileActions){
-  actionObserver.observe(action,{attributes:true,attributeFilter:['disabled']});
-  entry.onclick=()=>{menu.open=false;menuSummary.focus({preventScroll:true});action.click();};
- }
+ const save=byId('tutorial-admin-save'),publish=byId('tutorial-publish-review'),oldActions=preview.parentElement;
+ // Keep each original control and its workflow; there is no duplicate footer.
+ save.setAttribute('form',form.id);
+ menu.querySelector('.ts-file-actions').append(preview,save,publish);
+ oldActions.remove();
+ for(const action of [preview,save,publish])action.addEventListener('click',event=>{
+  menu.open=false;menuSummary.focus({preventScroll:true});
+  if(action===save){event.preventDefault();form.requestSubmit(save);}
+ },true);
  byId('tutorial-admin-new').addEventListener('click',()=>{menu.open=false;});
  menu.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.open){event.stopPropagation();menu.open=false;menuSummary.focus();}});
  document.addEventListener('pointerdown',event=>{if(menu.open&&!menu.contains(event.target))menu.open=false;});
- syncFileActions();
  function windowState(dedicated,dirty,disabled){
   document.body.classList.toggle('ts-window',dedicated);
   // Preserve the original wired language and theme controls. Move only

@@ -17,6 +17,7 @@ from threading import Thread
 from urllib.parse import unquote, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
+from tutorial_file_menu import click_tutorial_file_action
 
 ROOT = Path(__file__).resolve().parents[2]
 OLD = 'a91afab'
@@ -183,7 +184,7 @@ def before_activation(browser,old_base,fixture,width):
         # Actual stale editor deletes a graph its old UI cannot preserve.
         remove_protected(page)
         page.locator('#tutorial-admin-title').fill('Old prepared publication')
-        page.locator('#tutorial-publish-review').click()
+        click_tutorial_file_action(page, '#tutorial-publish-review')
         confirm=page.locator('[data-publish-confirm]');expect(confirm).to_be_visible(timeout=15000)
         assert fixture.requests and all(r['name']=='admin_save_tutorial_draft' and not r['active'] for r in fixture.requests)
         assert fixture.draft['body']['title']=='Old prepared publication' and not protected(fixture.draft['body'])
@@ -215,7 +216,7 @@ def fresh_old_then_modern(browser,old_base,current_base,fixture,width):
     try:
         remove_protected(page)
         page.locator('#tutorial-admin-title').fill('Old fresh-revision edit')
-        page.locator('#tutorial-admin-save').click()
+        click_tutorial_file_action(page, '#tutorial-admin-save')
         page.wait_for_function("document.getElementById('tutorial-save-feedback')?.textContent.includes('Онлайн хадгалалт амжилтгүй')",timeout=10000)
         attempts=[r for r in fixture.requests if r['name']=='admin_save_tutorial_draft']
         assert attempts and all(r['error']=='GRAPH_WRITER_UPGRADE_REQUIRED' for r in attempts)
@@ -229,7 +230,7 @@ def fresh_old_then_modern(browser,old_base,current_base,fixture,width):
     context,page,errors=mount(browser,current_base,fixture,width,152)
     try:
         page.locator('#tutorial-admin-title').fill('Current protocol publication')
-        page.locator('#tutorial-publish-review').click()
+        click_tutorial_file_action(page, '#tutorial-publish-review')
         confirm=page.locator('[data-publish-confirm]');expect(confirm).to_be_visible(timeout=15000)
         pre=fixture.snapshot()
         assert pre['draft']['revision']==before['draft']['revision']+1

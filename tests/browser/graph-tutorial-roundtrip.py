@@ -11,6 +11,7 @@ import runpy
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
+from tutorial_file_menu import click_tutorial_file_action
 
 from graph_workbench_controls import expand, inspector, workspace_popup
 
@@ -183,14 +184,14 @@ def run(browser, width, managed=False):
             picker.get_by_role('button', name='Хичээлд хуулж оруулах').click()
             expect(picker).to_have_count(0)
             expect(editor.locator('.editor-section .editor-block')).to_have_count(1)
-        editor.locator('#tutorial-admin-preview').click()
+        click_tutorial_file_action(editor, '#tutorial-admin-preview')
         preview = editor.locator('#tutorial-preview svg.graph-artboard-view')
         expect(preview).to_have_attribute('viewBox', '0 0 840 460')
         check_scene(preview, managed)
         editor.locator('[data-close="tutorial-preview"]').click()
-        editor.locator('#tutorial-admin-save').click()
+        click_tutorial_file_action(editor, '#tutorial-admin-save')
         editor.wait_for_function('window.savedDraft?.body?.translations?.en?.sections[0]?.blocks.length===1')
-        editor.locator('#tutorial-publish-review').click()
+        click_tutorial_file_action(editor, '#tutorial-publish-review')
         editor.wait_for_function('window.publication?.published===true')
         published = editor.evaluate('publication')
         for version in (published['body'], published['body']['translations']['en']):

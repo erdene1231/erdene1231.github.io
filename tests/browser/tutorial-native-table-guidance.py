@@ -8,6 +8,7 @@ import runpy
 from threading import Thread
 
 from playwright.sync_api import expect,sync_playwright
+from tutorial_file_menu import click_tutorial_file_action
 
 EDITOR=runpy.run_path(str(Path(__file__).with_name('tutorial-native-table-publish.py')))
 SUPPORT=EDITOR['SUPPORT']
@@ -41,7 +42,7 @@ def exercise(browser,width,locale):
         current.append(entry)
         return entry[1]
     def save(page):
-        page.locator('#tutorial-admin-save').click()
+        click_tutorial_file_action(page, '#tutorial-admin-save')
         expect(page.locator('#tutorial-admin-message')).to_contain_text('Ноорог хадгалагдлаа')
     def publish(page,expected):
         if expected==HELD:
@@ -49,7 +50,7 @@ def exercise(browser,width,locale):
             expect(page.locator('html')).to_have_attribute('lang',locale)
             expect(page.locator('#tutorial-admin-language')).to_have_value(locale)
         with page.expect_response(lambda r:r.url.endswith('/rpc/admin_publish_tutorial_draft')) as received:
-            page.locator('#tutorial-publish-review').click()
+            click_tutorial_file_action(page, '#tutorial-publish-review')
         response=received.value
         if expected!=HELD:
             assert response.status==200
