@@ -1,0 +1,10 @@
+.external-judge-form { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:5px 12px; margin:12px 0; }
+.external-judge-form label { display:grid; gap:4px; }
+.external-judge-form input { width:100%; min-width:0; }
+.external-judge-form > div { display:flex; flex-wrap:wrap; gap:4px; }
+.external-judge-form > small { grid-column:1/-1; color:var(--muted); }
+.external-judge-form > small:empty { display:none; }
+@media(max-width:440px) {
+ .external-judge-form { grid-template-columns:1fr; }
+ .external-judge-form > div { margin-top:2px; }
+}
