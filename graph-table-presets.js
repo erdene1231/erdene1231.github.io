@@ -132,29 +132,6 @@ export function matchingTableDesign(table) {
  }
  return !tied&&count/entries.length>=.7?picked:null;
 }
-// Tutorial reader-only treatment. These flags have no JSON representation and
-// never modify the author’s color map or the copy opened in Graph Studio.
-const tutorialAuthoredCells=Symbol('tutorial-authored-table-cells');
-export const hasTutorialAuthoredCells=shape=>shape[tutorialAuthoredCells]===true;
-export function tutorialReaderTableShape(shape){
- return shape.type==='table'?{...shape,[tutorialAuthoredCells]:true}:shape;
-}
-export function tutorialReaderTableArtboard(graph){
- return graph.shapes?.some(s=>s.type==='table')?{...graph,shapes:graph.shapes.map(tutorialReaderTableShape)}:graph;
-}
-
-// Keep exact authored colors in light mode. In dark mode keep their hue and
-// relative shade, but fit the lightness to the dark surface. The renderer
-// derives a high-contrast text color separately for each resulting fill.
-export function authoredTableColorPair(color){
- if(typeof color!=='string'||!/^#[0-9a-f]{6}$/i.test(color))return null;
- color=color.toLowerCase();
- const channels=[1,3,5].map(at=>rgb(color,at)/255);
- const light=(Math.max(...channels)+Math.min(...channels))/2;
- const target=.23+.20*light;
- const dark=target<light?mix(color,'#000000',1-target/light):mix(color,'#ffffff',(target-light)/(1-light));
- return [color,dark];
-}
 export function pairedTablePaint(element,property,pair){
  if(!element||!pair)return;
  element.dataset.tableThemePair='';
