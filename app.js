@@ -24,9 +24,9 @@ import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=168';
 import {rpc} from './accounts.js?v=52';
 import {ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=52';
 import {setupSocial} from './social.js?v=177';
-import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=102';
-import {createCatalogFacet} from './catalog-facet.js?v=111';
-let sourceFacet,tagFacet,externalProgress;
+import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=103';
+import {createCatalogFacet} from './catalog-facet.js?v=112';
+let sourceFacet,tagFacet,statusFacet,priorityFacet,externalProgress;
 const importedSolve=id=>externalProgress?.imported().get(id);
 const ownStatus=id=>importedSolve(id)?'solved':entry(id).status;
 const visibleProgress=()=>externalProgress?combineSolved(state,externalProgress.imported()):state;
@@ -115,7 +115,7 @@ function saveScore(score){
   setEntry(target.id,personalScorePatch(entry(target.id),score));$('progress-score-dialog').close();scoreTarget=null;
   if(selectedProblem?.id===target.id&&problemPageActive())renderDetail();
   const control=$('problems').querySelector('.catalog-score[data-problem-id="'+CSS.escape(target.id)+'"]');
-  (control||$('status-filter')).focus({preventScroll:true});
+  if(control)control.focus({preventScroll:true});else statusFacet.focus();
 }
 function renderDetailScore(id,value){
   const field=$('problem-score'),max=progressMaxScore(id),score=progressScore(value,id);
@@ -191,7 +191,7 @@ function shuffleCatalog(rows,seed){
   }
 }
 function renderCatalog(restorePage,restorePageSize,restoreId) {
-  const filters={query:$('search').value,sources:sourceFacet.values(),status:$('status-filter').value,tags:tagFacet.values(),requireAllTags:tagFacet.requireAll,minRating:$('min-rating').value,maxRating:$('max-rating').value,priorityLevel:$('priority-filter').value,sort:$('sort').value};
+  const filters={query:$('search').value,sources:sourceFacet.values(),statuses:statusFacet.values(),tags:tagFacet.values(),requireAllTags:tagFacet.requireAll,minRating:$('min-rating').value,maxRating:$('max-rating').value,priorities:priorityFacet.values(),sort:$('sort').value};
   const filterKey=JSON.stringify([filters,shuffleSeed]);if(filterKey!==lastFilterKey){problemPage=0;lastFilterKey=filterKey;}
   const minimalist=$('problem-density').value==='minimalist';
   $('problems').classList.toggle('compact',$('problem-density').value==='compact');$('problems').classList.toggle('minimalist',minimalist);const rows=document.createDocumentFragment();
@@ -226,7 +226,7 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
     select.onchange=()=>{
       setEntry(p.id,{status:select.value});
       const current=$('problems').querySelector('.catalog-status-select[data-problem-id="'+CSS.escape(p.id)+'"]');
-      (current||$('status-filter')).focus({preventScroll:true});
+      if(current)current.focus({preventScroll:true});else statusFacet.focus();
     };
     const score=el('button','catalog-score');score.type='button';score.dataset.problemId=p.id;score.disabled=loading||catalogLoading;
     scoreButtonText(score,p);score.onclick=()=>openScoreEditor(p);
@@ -243,10 +243,10 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
   if(!filtered.length)rows.append(el('p','muted','Тохирох бодлого олдсонгүй. Шүүлтүүрээ өөрчлөөрэй.'));
   $('problems').replaceChildren(rows);
 }
-const problemFilterIds=['search','status-filter','min-rating','max-rating','priority-filter','sort','problem-density'];
+const problemFilterIds=['search','min-rating','max-rating','sort','problem-density'];
 function currentProblemId(){try{const m=/^#problem\/([^/]+)\/?$/.exec(readRouteHash());return m?decodeURIComponent(m[1]):null;}catch{return null;}}
 function problemPageActive(){return !!selectedProblem&&currentProblemId()===selectedProblem.id&&!$('detail').hidden;}
-function problemSnapshot(){return{hash:readRouteHash()||'#library',scroll:scrollY,page:problemPage,pageSize:catalogPageSize,shuffleSeed,filters:{...Object.fromEntries(problemFilterIds.map(id=>[id,$(id).value])),source:sourceFacet.values(),'tag-filter':tagFacet.values(),requireAllTags:tagFacet.requireAll},showTags:$('show-tags').checked,problemId:selectedProblem?.id};}
+function problemSnapshot(){return{hash:readRouteHash()||'#library',scroll:scrollY,page:problemPage,pageSize:catalogPageSize,shuffleSeed,filters:{...Object.fromEntries(problemFilterIds.map(id=>[id,$(id).value])),source:sourceFacet.values(),'tag-filter':tagFacet.values(),'status-filter':statusFacet.values(),'priority-filter':priorityFacet.values(),requireAllTags:tagFacet.requireAll},showTags:$('show-tags').checked,problemId:selectedProblem?.id};}
 function openProblem(p,practiceScope=null){
  const path=problemPracticePath(p.id,practiceScope);if(location.pathname+location.search+location.hash===path){showProblemPage(p);return;}
  const origin={...problemSnapshot(),problemId:p.id};history.replaceState({...history.state,erdeneProblemReturn:origin},'');history.pushState({erdeneProblemOrigin:origin},'',path);window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -264,7 +264,7 @@ function syncProblemRoute(){
  const previous=previousProblemHash;previousProblemHash=readRouteHash();
  if(!/^#problem\//.test(readRouteHash())){
   leaveProblem();const back=history.state?.erdeneProblemReturn;if(/^#problem\//.test(previous)&&back&&back.hash===location.hash){
-   if(location.hash==='#library'&&back.filters){shuffleSeed=Number.isInteger(back.shuffleSeed)?back.shuffleSeed:null;sourceFacet.setValues(back.filters.source);tagFacet.setValues(back.filters['tag-filter']);tagFacet.setRequireAll(back.filters.requireAllTags);for(const id of problemFilterIds){const value=back.filters[id];if(typeof value==='string'&&value.length<=1000)$(id).value=value;}$('show-tags').checked=back.showTags===true;}
+   if(location.hash==='#library'&&back.filters){shuffleSeed=Number.isInteger(back.shuffleSeed)?back.shuffleSeed:null;sourceFacet.setValues(back.filters.source);tagFacet.setValues(back.filters['tag-filter']);statusFacet.setValues(back.filters['status-filter']);priorityFacet.setValues(back.filters['priority-filter']);tagFacet.setRequireAll(back.filters.requireAllTags);for(const id of problemFilterIds){const value=back.filters[id];if(typeof value==='string'&&value.length<=1000)$(id).value=value;}$('show-tags').checked=back.showTags===true;}
    requestAnimationFrame(()=>{
     if(location.hash!==back.hash)return;
     if(back.hash==='#library'&&back.filters)renderCatalog(Number.isInteger(back.page)?back.page:0,back.pageSize,back.problemId);
@@ -463,6 +463,7 @@ async function refreshCatalog(){
 }
 async function init() {
   sourceFacet=createCatalogFacet($('source'),'source',renderCatalog,siteText);tagFacet=createCatalogFacet($('tag-filter'),'tag',renderCatalog,siteText);
+  statusFacet=createCatalogFacet($('status-filter'),'status',renderCatalog,siteText);priorityFacet=createCatalogFacet($('priority-filter'),'priority',renderCatalog,siteText);
   const filterPanel=$('catalog-filter-panel'),smallScreen=matchMedia('(max-width:700px)');if(filterPanel){filterPanel.open=!smallScreen.matches;smallScreen.addEventListener('change',event=>{filterPanel.open=!event.matches;});}
 
   data={problems:[],sources:[]};catalogLoading=configured;catalogFresh=!configured;loading=configured;
@@ -477,12 +478,12 @@ async function init() {
   populateTags();populateSources();
   $('hint-language').value=hintLanguage;
   $('hint-language').onchange=()=>{hintLanguage=$('hint-language').value;renderDetail();};
-  onSiteLanguage(next=>{hintLanguage=next;$('hint-language').value=next;renderCatalog();renderOlympiadRoute();renderCsesRoute();social?.refreshOwnTotal();externalProgress?.render();if(selectedProblem&&problemPageActive())renderDetail();});
+  onSiteLanguage(next=>{statusFacet.refreshLabels();priorityFacet.refreshLabels();hintLanguage=next;$('hint-language').value=next;renderCatalog();renderOlympiadRoute();renderCsesRoute();social?.refreshOwnTotal();externalProgress?.render();if(selectedProblem&&problemPageActive())renderDetail();});
   $('refresh-catalog').onclick=()=>void refreshCatalog();
   try {const prefs=JSON.parse(localStorage.getItem('think-cp:catalog-preferences')||'{}');$('show-tags').checked=prefs.showTags===true;if(['rating-asc','rating-desc','priority','title','number-asc'].includes(prefs.sort))$('sort').value=prefs.sort;}catch{}
   const savePreferences=()=>{try{localStorage.setItem('think-cp:catalog-preferences',JSON.stringify({showTags:$('show-tags').checked,sort:$('sort').value}));}catch{}};
   savePreferences(); // Discard obsolete priority-only preference keys; explicit level filtering stays visible.
-  for(const id of ['search','status-filter','min-rating','max-rating','priority-filter'])$(id).addEventListener('input',renderCatalog);
+  for(const id of ['search','min-rating','max-rating'])$(id).addEventListener('input',renderCatalog);
   for(const [id,delta] of [['problem-prev',-1],['problem-next',1]])$(id).onclick=()=>{problemPage+=delta;renderCatalog();$('library').scrollIntoView({block:'start'});};
   $('sort').addEventListener('change',()=>{shuffleSeed=null;savePreferences();renderCatalog();});
   $('show-tags').addEventListener('change',()=>{detailTagsShown=false;savePreferences();renderCatalog();if(selectedProblem)renderDetail();});
@@ -494,7 +495,7 @@ async function init() {
   };
   updateCatalogActions();onSiteLanguage(updateCatalogActions);
   $('shuffle-catalog').onclick=()=>{shuffleSeed=crypto.getRandomValues(new Uint32Array(1))[0];problemPage=0;renderCatalog();};
-  $('reset-filters').onclick=()=>{shuffleSeed=null;sourceFacet.reset();tagFacet.reset();for(const id of ['search','status-filter','min-rating','max-rating','priority-filter'])$(id).value='';$('sort').value='rating-asc';savePreferences();renderCatalog();};
+  $('reset-filters').onclick=()=>{shuffleSeed=null;sourceFacet.reset();tagFacet.reset();statusFacet.reset();priorityFacet.reset();for(const id of ['search','min-rating','max-rating'])$(id).value='';$('sort').value='rating-asc';savePreferences();renderCatalog();};
   render();
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
   const updateProblemLabels=()=>{$('problem-more-label').textContent=siteText('Бусад үйлдэл','More actions');$('problem-score-label').textContent=siteText('Оноо (partial score)','Score (partial credit)');$('problem-score-save').textContent=siteText('Оноо хадгалах','Save score');$('problem-score-clear').textContent=siteText('Арилгах','Clear score');$('problem-score-feedback').textContent='';$('problem-score').setCustomValidity('');};

@@ -5,8 +5,8 @@ import {filterProblems} from '../catalog.js';
 const problems=[
  ['Codeforces',['dp','graphs']],['cses',['dp']],['CSES',['trees']],
  ['AtCoder',['graphs']],['Codeforces',['math']]
-].map(([source,tags],i)=>({source,tags,id:'p'+i,title:'Task '+i,number:i+1,rating:1000+i*100}));
-const ids=filters=>filterProblems(problems,{p0:{status:'solved'}},filters).map(p=>p.id);
+].map(([source,tags],i)=>({source,tags,id:'p'+i,title:'Task '+i,number:i+1,rating:1000+i*100,priorityLevel:['high','medium','low','medium','high'][i]}));
+const ids=filters=>filterProblems(problems,{p0:{status:'solved'},p3:{status:'trying'}},filters).map(p=>p.id);
 test('empty facets are unrestricted; old scalar and single-facet filters still work',()=>{
  assert.deepEqual(ids({sources:[],tags:[],requireAllTags:true}),problems.map(p=>p.id));
  assert.deepEqual(ids({source:'CSES',tag:'dp'}),ids({sources:['CSES'],tags:['dp']}));
@@ -21,4 +21,12 @@ test('OR within sources, either/all tags, and AND between facets and other filte
  assert.deepEqual(ids({sources:['AtCoder'],tags:['trees']}),[]);
  assert.deepEqual(ids({tags:['missing','graphs']}),['p0','p3']);
  assert.deepEqual(ids({tags:['missing','graphs'],requireAllTags:true}),[]);
+});
+
+test('multiple status and priority choices combine with other facets',()=>{
+ assert.deepEqual(ids({statuses:['solved','trying']}),['p0','p3']);
+ assert.deepEqual(ids({priorities:['low','high']}),['p0','p2','p4']);
+ assert.deepEqual(ids({statuses:['new','solved'],priorities:['low','high'],sources:['CSES']}),['p2']);
+ assert.deepEqual(ids({status:'trying',priorityLevel:'medium'}),['p3']);
+ assert.deepEqual(ids({status:'hinted',priorities:[]}),problems.map(p=>p.id));
 });

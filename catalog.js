@@ -16,6 +16,8 @@ export function filterProblems(problems, progress, filters) {
   const choices=v=>(Array.isArray(v)?v:[v]).filter(x=>typeof x==='string'&&x);
   const sources=new Set(choices(filters.sources??filters.source).map(s=>s.toLowerCase()));
   const tags=choices(filters.tags??filters.tag);
+  const statuses=new Set(choices(filters.statuses??filters.status).filter(s=>s!=='hinted'));
+  const priorities=new Set(choices(filters.priorities??filters.priorityLevel));
   const words=(filters.query||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
   const numbers=[],terms=[];
   for(const word of words){if(/^#[0-9]+$/.test(word))numbers.push(Number(word.slice(1)));else terms.push(word);}
@@ -34,11 +36,11 @@ export function filterProblems(problems, progress, filters) {
     return (!filters.pack||p.pack===filters.pack)
       &&(!sources.size||sources.has(p.source.toLowerCase()))
       &&(!tags.length||(filters.requireAllTags?tags.every(t=>p.tags.includes(t)):tags.some(t=>p.tags.includes(t))))
-      &&(!filters.priorityLevel||priorityLevel(p)===filters.priorityLevel)
+      &&(!priorities.size||priorities.has(priorityLevel(p)))
       &&(!filters.priorityOnly||isHighPriority(p))
       &&(!band||(Number.isFinite(p.rating)&&p.rating>=band[0]&&p.rating<=band[1]))
       &&(min===null||(Number.isFinite(p.rating)&&p.rating>=min))&&(max===null||(Number.isFinite(p.rating)&&p.rating<=max))
-      &&(!filters.status||(filters.status==='hinted'||e.status===filters.status))
+      &&(!statuses.size||statuses.has(e.status))
       &&matchesQuery(p);
   });
   return result.sort((a,b)=>{

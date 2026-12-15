@@ -27,7 +27,7 @@ try:
   page.goto(base+'/index.html#library',wait_until='networkidle');page.wait_for_selector('#problems .priority-badge')
   assert page.locator('#priority-only').count()==0 and page.locator('#problems .problem').count()==9
   assert not page.evaluate("Object.hasOwn(JSON.parse(localStorage.getItem('think-cp:catalog-preferences')),'priorityOnly')")
-  page.locator('#priority-filter').select_option('low');assert page.locator('#problems .problem').count()==3
+  page.locator('#priority-filter .facet-trigger').click();page.locator('#priority-filter input[value=low]').check();page.keyboard.press('Escape');assert page.locator('#problems .problem').count()==3
   for mode in ['comfortable','compact','minimalist']:
    page.locator('#problem-density').select_option(mode);assert page.locator('#problems .hint-meter:visible').count()==0
   page.locator('#problem-density').select_option('comfortable')
@@ -40,7 +40,7 @@ try:
   assert page.locator('#problems .priority-low').count()==3
   page.locator('#reset-filters').click();page.locator('#sort').select_option('priority')
   assert 'High' in page.locator('#problems .priority-badge').first.inner_text()
-  page.locator('#priority-filter').select_option('high');assert page.locator('#problems .problem').count()==3
+  page.locator('#priority-filter .facet-trigger').click();page.locator('#priority-filter input[value=high]').check();page.keyboard.press('Escape');assert page.locator('#problems .problem').count()==3
   page.locator('#reset-filters').click();report['canonical_main_filter_sort_and_obsolete_toggle_removed']='PASS'
   assert page.locator('#problems .rating-legendary').count()==1
   assert page.locator('#problems .rating-candidate-master').count()==1

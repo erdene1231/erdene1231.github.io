@@ -21,7 +21,7 @@ try:
    elif '/problems.json'in r.request.url:r.fulfill(status=200,content_type='application/json',body=json.dumps({'problems':pool}))
    else:r.continue_()
   page.route('**/*',route);page.goto(base+'/index.html#library',wait_until='networkidle');page.wait_for_function("document.querySelector('#problems .open')&&!document.querySelector('#problems .open').disabled")
-  page.locator('#search').fill('Route');page.locator('#priority-filter').select_option('high');page.locator('#sort').select_option('number-asc');page.locator('#problem-next').click();assert page.locator('#problems .problem').count()==24
+  page.locator('#search').fill('Route');page.locator('#priority-filter .facet-trigger').click();page.locator('#priority-filter input[value=high]').check();page.keyboard.press('Escape');page.locator('#sort').select_option('number-asc');page.locator('#problem-next').click();assert page.locator('#problems .problem').count()==24
   target=page.locator('#problems .open').first;pid=target.get_attribute('data-problem-id');target.click();page.wait_for_url('**#problem/'+pid)
   assert page.locator('dialog#detail').count()==0;assert page.locator('main > #detail').is_visible();assert page.locator('#library').is_hidden();assert page.locator('.site-nav [data-route=library]').get_attribute('aria-current')=='page'
   origin=page.evaluate('history.state.erdeneProblemOrigin');assert origin['filters']['search']=='Route';assert origin['page']==1
@@ -40,7 +40,7 @@ try:
   checks.append('auth interruption keeps route and switches to the current user progress')
   for width,theme in [(375,'light'),(1440,'dark')]:
    page.set_viewport_size({'width':width,'height':950});page.evaluate('(t)=>document.documentElement.dataset.theme=t',theme);assert page.locator('#detail').evaluate('e=>e.scrollWidth<=e.clientWidth');assert page.evaluate('document.documentElement.scrollWidth<=innerWidth');page.locator('#detail').screenshot(path=str(ROOT/f'audit/browser/part04-problem-page-{width}-{theme}.png'))
-  page.go_back();page.wait_for_url('**#library');assert page.locator('#search').input_value()=='Route';assert page.locator('#sort').input_value()=='number-asc';assert page.locator('#priority-filter').input_value()=='high';assert page.locator('#problems .problem').count()==24
+  page.go_back();page.wait_for_url('**#library');assert page.locator('#search').input_value()=='Route';assert page.locator('#sort').input_value()=='number-asc';assert page.locator('#priority-filter input[value=high]').is_checked();assert page.locator('#problems .problem').count()==24
   page.wait_for_function('(s)=>Math.abs(scrollY-s)<3',arg=origin['scroll']);page.go_forward();page.wait_for_url('**#problem/'+pid);page.wait_for_selector('#problem-status')
   page.reload(wait_until='networkidle');page.wait_for_function("document.querySelector('#detail-title').textContent.includes('Route Problem')");assert page.url.endswith('#problem/'+pid)
   page.go_back();page.wait_for_url('**#library');assert page.locator('#search').input_value()=='Route';assert page.locator('#problems .problem').count()==24

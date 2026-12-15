@@ -13,7 +13,8 @@ seed = json.loads((root / 'problems.json').read_text())['problems'][0]
 user = '00000000-0000-0000-0000-000000000001'
 problems = [
     {**seed, 'id': k, 'source': source, 'url': url, 'ref': k, 'number': n,
-     'ratingKind': 'estimated', 'rating': 1400, 'title': title}
+     'ratingKind': 'estimated', 'rating': 1400, 'title': title,
+     'priorityLevel': ('high', 'medium', 'medium', 'low')[n-1]}
     for n, k, title, source, url in [
         (1,'cf','CF Alpha','Codeforces','https://codeforces.com/contest/123/problem/A'),
         (2,'ac','AC Alpha','AtCoder','https://atcoder.jp/contests/abc100/tasks/abc100_a'),
@@ -211,6 +212,36 @@ try:
                 return a.width>0 && a.width===b.width && a.height===b.height && b.height===l.height &&
                     a.top===b.top && b.top===l.top;
             }''')
+            page.locator('#catalog-filter-panel').evaluate('el=>el.open=true')
+            if width>700:
+                assert page.evaluate('''()=>{
+                    const top=['#source','#status-filter','#tag-filter'].map(s=>document.querySelector(s).offsetTop);
+                    const bottom=['#priority-filter','#min-rating','#max-rating','#sort'].map(s=>document.querySelector(s).closest('label,.catalog-facet').offsetTop);
+                    return top.every(y=>y===top[0]) && bottom.every(y=>y===bottom[0]) && top[0]<bottom[0];
+                }''')
+            status=page.locator('#status-filter')
+            priority=page.locator('#priority-filter')
+            status.locator('.facet-trigger').click()
+            expect(status.get_by_role('checkbox',name='In progress')).to_be_visible()
+            status.get_by_role('checkbox',name='In progress').check()
+            status.get_by_role('checkbox',name='Solved',exact=True).check()
+            page.keyboard.press('Escape')
+            expect(status.locator('.facet-chip')).to_have_count(2)
+            expect(page.locator('#problems .problem')).to_have_count(3)
+            priority.locator('.facet-trigger').click()
+            priority.get_by_role('checkbox',name='High',exact=True).check()
+            priority.get_by_role('checkbox',name='Low',exact=True).check()
+            page.keyboard.press('Escape')
+            expect(priority.locator('.facet-chip')).to_have_count(2)
+            expect(page.locator('#problems .problem')).to_have_count(1)
+            page.locator('#problems a[data-problem-id=cf]').click()
+            page.go_back()
+            expect(priority.locator('.facet-chip')).to_have_count(2)
+            expect(status.locator('.facet-chip')).to_have_count(2)
+            expect(page.locator('#problems .problem')).to_have_count(1)
+            page.locator('#reset-filters').click()
+            expect(priority.locator('.facet-chip')).to_have_count(0)
+            expect(status.locator('.facet-chip')).to_have_count(0)
             page.locator('#catalog-filter-panel').evaluate('el=>el.open=false')
             search=page.locator('#search')
             expect(search).to_be_visible()

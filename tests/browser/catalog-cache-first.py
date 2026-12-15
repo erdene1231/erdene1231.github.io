@@ -36,7 +36,7 @@ try:
             page.wait_for_function('catalogReads===1 && typeof finishCatalog==="function"')
             page.evaluate("document.documentElement.dataset.theme='dark'")
             assert page.evaluate("""()=>{
-              const ref=getComputedStyle(document.querySelector('#status-filter'));
+              const ref=getComputedStyle(document.querySelector('#status-filter .facet-trigger'));
               return ['#source','#tag-filter'].every(sel=>{
                 const facet=document.querySelector(sel);
                 const button=getComputedStyle(facet.querySelector('.facet-trigger'));

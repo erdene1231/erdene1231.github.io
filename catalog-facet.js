@@ -1,7 +1,9 @@
 // The catalog and shared problem-selection dialog use the same floating multi-picker.
 const fieldText={
   source:{label:'Эх сурвалж',all:'Бүх эх сурвалж',help:'Сонгосон эх сурвалжийн аль нэгээс авсан бодлогыг харуулна.'},
-  tag:{label:'Tag',all:'Бүх tag',help:'Сонгосон tag-ийн аль нэгтэй бодлогыг харуулна.'}
+  tag:{label:'Tag',all:'Бүх tag',help:'Сонгосон tag-ийн аль нэгтэй бодлогыг харуулна.'},
+  status:{label:'Миний төлөв',all:'Бүх төлөв',help:'Сонгосон төлвийн аль нэгтэй бодлогыг харуулна.',en:['My status','All statuses','Show problems matching any selected status.'],choices:{new:['Эхлээгүй','Not started'],trying:['Оролдож байгаа','In progress'],solved:['Бодсон','Solved']}},
+  priority:{label:'Priority',all:'Бүх priority',help:'Сонгосон priority-ийн аль нэгтэй бодлогыг харуулна.',en:['Priority','All priorities','Show problems matching any selected priority.'],choices:{high:['Өндөр','High'],medium:['Дунд','Medium'],low:['Бага','Low']}}
 };
 function element(tag,cls,text){
   const node=document.createElement(tag);
@@ -85,7 +87,10 @@ function attachPopup(trigger,panel) {
   return schedule;
 }
 export function createCatalogFacet(container,kind,onChange,localize=(mn)=>mn){
-  const {label,all,help}=fieldText[kind],isTag=kind==='tag';
+  const {label,all,help,en,choices}=fieldText[kind],isTag=kind==='tag';
+  const caption=(mn,index)=>en?localize(mn,en[index]):mn;
+  const optionName=value=>choices?.[value]?localize(...choices[value]):value;
+  if(en)container.dataset.siteNoTranslate='';
   container.classList.add('catalog-facet');
   const heading=element('span','facet-heading',label),summary=element('button','facet-trigger'),
     body=element('div','facet-body'),hint=element('p','facet-hint',help),search=element('input'),
@@ -102,17 +107,17 @@ export function createCatalogFacet(container,kind,onChange,localize=(mn)=>mn){
   summary.type='button';body.setAttribute('aria-label',label);
   body.append(hint,search,list,empty);container.append(heading,summary,body,chips);
   const reposition=attachPopup(summary,body);
-  let options=[],selected=new Set();
+  let options=Object.keys(choices||{}),selected=new Set();
   const values=()=>options.filter(value=>selected.has(value));
   function updateSummary(){
     const names=values();
-    summary.textContent=names.length?names.length+' сонгосон':all;
-    summary.setAttribute('aria-label',label+': '+summary.textContent);
+    summary.textContent=names.length?(en?localize(names.length+' сонгосон',names.length+' selected'):names.length+' сонгосон'):caption(all,1);
+    summary.setAttribute('aria-label',caption(label,0)+': '+summary.textContent);
     if(isTag)hint.textContent=allBox.checked?'Сонгосон tag бүрийг агуулсан бодлогыг харуулна.':help;
     chips.replaceChildren();
     for(const value of names){
-      const chip=element('button','facet-chip',value+' ×');chip.type='button';
-      const announce=()=>chip.setAttribute('aria-label',localize(label+': '+value+' сонголтыг арилгах','Remove '+(isTag?'tag':'source')+': '+value));
+      const name=optionName(value),chip=element('button','facet-chip',name+' ×');chip.type='button';
+      const announce=()=>chip.setAttribute('aria-label',localize(label+': '+name+' сонголтыг арилгах','Remove '+kind+': '+name));
       chipLabels.set(chip,announce);announce();
       chip.onclick=()=>{
         const position=values().indexOf(value);selected.delete(value);renderOptions();updateSummary();onChange();
@@ -132,7 +137,7 @@ export function createCatalogFacet(container,kind,onChange,localize=(mn)=>mn){
     for(const value of options){
       const row=element('label','facet-option'),box=element('input');box.type='checkbox';box.value=value;box.checked=selected.has(value);
       box.onchange=()=>{if(box.checked)selected.add(value);else selected.delete(value);updateSummary();onChange();};
-      row.append(box,element('span','',value));list.append(row);
+      row.append(box,element('span','',optionName(value)));list.append(row);
     }
     searchOptions();
   }
@@ -143,9 +148,14 @@ export function createCatalogFacet(container,kind,onChange,localize=(mn)=>mn){
     const keys=new Set((Array.isArray(items)?items:[items]).filter(x=>typeof x==='string').map(canon));
     selected=new Set(options.filter(v=>keys.has(canon(v))));renderOptions();updateSummary();
   }
-  renderOptions();updateSummary();
+  function refreshLabels(){
+    if(en){const name=caption(label,0);heading.textContent=name;body.setAttribute('aria-label',name);list.setAttribute('aria-label',name);hint.textContent=caption(help,2);}
+    renderOptions();updateSummary();
+  }
+  refreshLabels();
   return {
-    values,setValues,
+    values,setValues,refreshLabels,
+    focus(){summary.focus({preventScroll:true});},
     setOptions(items){const previous=values();options=[...items];setValues(previous);},
     get requireAll(){return allBox?.checked===true;},
     setRequireAll(value){if(allBox){allBox.checked=value===true;updateSummary();}},
