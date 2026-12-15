@@ -3,7 +3,7 @@ import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 import {canvasHistoryDirection,panelKeyStep,physicalKey,primaryPointer,secondaryPointer,studioCommand,studioAria} from './graph-studio-keys.js?v=2';
 import {edgeWeightMetrics,vertexNoteMetrics} from './graph-text-metrics.js?v=1';
 import {graphLayerTopology,setGraphLayerIndex,inheritedVertexStyle,readGraphLayerWeights,numericVertexLabel,readGraphLayerEdgeEdits,deletedGraphLayerRows,graphLayerDirection,setGraphLayerDirection} from './graph-layer-topology.js?v=165';
-import {installLayerDock} from './graph-studio-pane-dock.js?v=166';
+import {installLayerDock} from './graph-studio-pane-dock.js?v=167';
 import {installPaneSplitter} from './graph-studio-pane-splitter.js?v=166';
 import {installStudioSizeSliders} from './graph-studio-size-sliders.js?v=166';
 import {createTypographyControls,setTypographySize,setTypographyText} from './graph-studio-typography.js?v=175';
@@ -16,7 +16,7 @@ import {fitImageBox,prepareRasterImage,imageBudget,imageErrors,MAX_IMAGE_SRC,MAX
 import {artboardDimensions,canvasGeometrySpan,defaultCanvasBoard,defaultCanvasVertex,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,fitGraphHeight} from './graph-height.js?v=164';
 import {mountInsertGallery} from './graph-studio-insert.js?v=166';
 import {placeInsertScene} from './graph-insert-presets.js?v=165';
-import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers,selectableLayerMembers} from './graph-studio-selection.js?v=176';
+import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers,selectableLayerMembers} from './graph-studio-selection.js?v=177';
 import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=168';
 import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=176';
 import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=165';
@@ -321,8 +321,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     openFolders.clear();choose('select');clear();activeLayer=null;first=null;firstConnectorEnd=null;
     renderList();inspect();commit();say('Самбар цэвэрлэгдлээ. Буцаах товчоор сэргээж болно.');
   }
-  function editLayer(action,value){
-    const ref=activeLayerRef();
+  function editLayer(action,value,target){
+    const ref=target??activeLayerRef();
     const count=graphLayerPlan(graph,{all:true}).stack.length;
     if(count+(action==='new'?1:0)>MAX_DRAWING_LAYERS){say('Давхаргын тоо хэтэрсэн.');return;}
     if(action==='clear'){clearCanvas();return;}
@@ -1433,7 +1433,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       if(run){if(g===-1)makeGroup();else ungroup(g);}
       return g===-1?'group':'ungroup';
     },
-    visibleGroup:i=>visibleMembers(i).length>0,groupTitle,
+    visibleGroup:i=>visibleMembers(i).length>0,groupTitle,compactRows:!!host.closest('.gs-page'),
     activeFolder:()=>activeFolder,openFolders,chosenLayers,discloseFolder,editFolder,
     selected(o){
       if(o.type==='folder')return activeFolder===o.i;

@@ -116,3 +116,59 @@ html[data-theme=light] .gs-product-home {background:#245790;color:white}
 @media(pointer:coarse) {
   .gs-canvas-selection button {width:44px;height:44px}
 }
+
+/* Dense dark chrome from the reference, without changing the artwork or light palette. */
+html[data-theme=dark] .gs-page {
+  --gs-bg:#111725;--gs-chrome:#131927;--gs-panel:#171f2d;--gs-canvas-bg:#0f151d;
+  --gs-line:#283446;--gs-control:#202c3b;--gs-hover:#2b3a4c;
+  --gs-ink:#edf3fc;--gs-dim:#a1afc2;--gs-accent:#67dfb8;--gs-accent-ink:#102c28;
+  --gs-border-strong:#455b70;--gs-grid-major:#7199b43d;--gs-grid-minor:#6a90a02b;
+}
+html[data-theme=dark] .gs-page .gs-shell > header.gs-product-header {background:var(--gs-chrome);border-color:var(--gs-line)}
+html[data-theme=dark] .gs-page .gs-product-home {background:#173d44;color:#6ee2be;border-color:#255359}
+html[data-theme=dark] .gs-page .gs-document-bar {background:#1a2432}
+html[data-theme=dark] .gs-page .gs-properties-window {background:#131927}
+html[data-theme=dark] .gs-page .gs-layers-window {background:#131927}
+.gs-page .gs-layer-title-icon {display:inline-grid;place-items:center;margin-inline-end:5px;vertical-align:middle}
+.gs-page :is(.gs-layer-title-icon,.gs-layer-drag-grip) svg {width:15px;height:15px;display:block;pointer-events:none}
+.gs-page .gs-layers summary {display:flex;align-items:center;min-height:28px;list-style:none}
+.gs-page .gs-layers summary::-webkit-details-marker {display:none}
+.gs-page .gs-layer-drag-grip {display:grid;place-items:center;width:18px;min-height:27px;flex:none;cursor:grab;color:inherit}
+.gs-page .gs-layer-row {border-radius:5px;border:1px solid transparent;gap:1px;padding-inline:2px}
+.gs-page .gs-layer-row:has(.gs-layer-select:is([aria-pressed=true],[aria-current=true])) {color:var(--gs-accent-ink);background:var(--gs-accent)}
+.gs-page .gs-layer-row button:is(.gs-layer-select,[data-row-action]) {color:inherit;background:transparent;border:0;box-shadow:none}
+.gs-page .gs-layer-row button:is(.gs-layer-select,[data-row-action]):hover:not(:disabled) {background:color-mix(in srgb,currentColor 12%,transparent)}
+.gs-page .gs-layer-row .gs-layer-state {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+@media(min-width:1101px){
+  .gs-page .gs-document .gs-workspace {grid-template-columns:38px minmax(0,1fr)}
+  .gs-page .gs-document .gs-toolbar {padding:4px;gap:4px}
+  .gs-page .gs-document .gs-toolbar :is(.gs-tool-action,.gs-history button) {width:29px;height:29px;min-height:29px;padding:4px}
+  .gs-page .gs-document .gs-toolbar .gs-tool-icon {width:15px;height:15px}
+  .gs-page .gs-shell > header.gs-product-header {min-height:43px;padding:4px 8px}
+  .gs-page .gs-product-header .gs-product-brand h1 {font-size:20px;font-weight:650}
+  .gs-page .gs-product-header .gs-product-home {width:27px;height:27px;min-width:27px}
+  .gs-page .gs-document-bar {min-height:31px}
+  .gs-page .gs-document-bar button {min-height:27px;font-size:11px}
+  .gs-page .gs-document .gs-viewbar {padding:5px 8px;min-height:37px}
+  .gs-page .gs-document .gs-viewbar button {min-height:26px;font-size:11px;padding:3px 6px}
+  .gs-page .gs-document .gs-contextual-options[data-active-tool=select] {height:27px;min-height:0}
+  .gs-page .gs-document .gs-contextual-options .gs-contextual-name {font-size:11px}
+  .gs-page .gs-document .gs-canvas-selection button {width:26px;height:26px}
+  .gs-page .gs-document .gs-main:has(.gs-inspector[data-layer-dock]:not([data-layer-dock=top],[hidden])) {
+    grid-template-columns:minmax(0,1fr) clamp(405px,35%,620px);
+  }
+  .gs-page .gs-document .gs-inspector[data-layer-dock=right]:not([hidden]) {
+    grid-template-columns:minmax(212px,3fr) 6px minmax(174px,var(--gs-layer-width,1.85fr));
+  }
+  .gs-page .gs-document .gs-inspector[data-layer-dock=left]:not([hidden]) {
+    grid-template-columns:minmax(174px,var(--gs-layer-width,1.85fr)) 6px minmax(212px,3fr);
+  }
+  .gs-page .gs-layers-window {padding:6px}
+  .gs-page .gs-layers .gs-layer-icon-button {min-width:24px;width:24px;min-height:24px;height:24px}
+  .gs-page .gs-layers .gs-layer-tools {flex-wrap:wrap}
+  .gs-page .gs-layers .gs-layer-row [data-row-action] {width:18px;min-width:18px}
+  .gs-page .gs-layers .gs-layer-row [data-row-action] svg {width:12px;height:12px}
+  .gs-page .gs-layer-row .gs-layer-select {font-size:11px;padding-inline:3px}
+  .gs-page .gs-layers .gs-layer-settings {flex-wrap:nowrap}
+  .gs-page .gs-layers .gs-layer-settings .gs-layer-name {width:0;min-width:38px;flex:1 1 0;min-height:25px;padding:3px 5px;font-size:11px}
+}
