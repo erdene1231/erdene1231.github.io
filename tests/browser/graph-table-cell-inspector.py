@@ -60,6 +60,19 @@ def exercise(browser,origin):
     expect(text).to_have_count(0)
     expect(view.locator('.gs-canvas [data-table-cell-selected]')).to_have_count(4)
     expect(view.locator('.gs-canvas rect[data-table-cell-selection]')).to_have_count(1)
+    expect(view.locator('.gs-typography')).to_be_hidden()
+    expect(inspector.locator('.gs-data-grid')).to_have_count(0)
+    font=inspector.locator('[data-table-cell-font]')
+    expect(font).to_have_value('')
+    font.fill('22');font.press('Tab')
+    keys=('0,0','0,1','1,0','1,1')
+    assert saved()['cellFontSizes']==dict.fromkeys(keys,22)
+    inspector.locator('[data-cell-align=right]').click()
+    inspector.locator('[data-cell-align=bottom]').click()
+    assert saved()['cellAlignments']==dict.fromkeys(keys,['right','bottom'])
+    expect(view.locator('[data-cell-text="0,0"]')).to_have_attribute('text-anchor','end')
+    inspector.locator('[data-cell-align=top]').click()
+    assert saved()['cellAlignments']==dict.fromkeys(keys,['right','top'])
     swatch=inspector.locator('input[type=color]')
     swatch.evaluate("node=>{node.value='#34abcd';node.dispatchEvent(new Event('change',{bubbles:true}));}")
     assert saved()['cellColors']=={key:'#34abcd' for key in ('0,0','0,1','1,0','1,1')}
@@ -84,7 +97,7 @@ def exercise(browser,origin):
     expect(row_count).to_have_value('4');expect(col_count).to_have_value('4')
     assert saved()['rows'][-1]==['','','','']
     assert saved()['colLabels']==[*SHAPE['colLabels'],'']
-    assert saved()['cellFontSizes']==SHAPE['cellFontSizes']
+    assert saved()['cellFontSizes']==dict.fromkeys(keys,22)
     col_count.fill('0');col_count.press('Tab')
     expect(col_count).to_have_value('4')
     view.locator('.gs-canvas').press('Control+z')
