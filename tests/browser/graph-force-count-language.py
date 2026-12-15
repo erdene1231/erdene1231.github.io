@@ -43,7 +43,7 @@ def main():
             """)
             errors=[]
             page.on('pageerror', lambda e: errors.append(str(e)))
-            page.goto(base+'/graph-studio.html')
+            page.goto(base+'/graph-studio.html?studio=graph')
             work=page.locator('.gs-workspace')
             counter=work.locator('.gs-count')
             locale=page.locator('#site-language')

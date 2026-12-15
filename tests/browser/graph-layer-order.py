@@ -68,7 +68,7 @@ def run(b,base,width):
  p.context.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base) else route.abort())
  p.add_init_script(f"localStorage.setItem({json.dumps(KEY)},{json.dumps(json.dumps(DOC))});")
  errors=[];p.on('pageerror',lambda exc:errors.append(str(exc)))
- p.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+ p.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
  inspector(p.locator('.gs-workspace'))
  canvas=p.locator('.gs-canvas');layers=p.locator('.gs-layers')
  if not layers.evaluate('e=>e.open'):layers.locator('summary').click()

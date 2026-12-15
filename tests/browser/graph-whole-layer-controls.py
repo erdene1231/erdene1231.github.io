@@ -16,7 +16,7 @@ def run(browser,base,width):
  p=browser.new_page(viewport={'width':width,'height':820})
  p.context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
  p.add_init_script(f"localStorage.setItem({json.dumps(KEY)},{json.dumps(json.dumps(DOC))});")
- p.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+ p.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
  w=p.locator('.gs-workspace');board=w.locator('.gs-canvas');inspector(w)
  board.locator('[data-node=a] circle').click(modifiers=['Control','Shift'])
  # The entire topology also happens to match an ordinary legacy group.

@@ -1,6 +1,6 @@
 import {translateUI} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-tutorials')));
-import {mountTutorialStudio} from './tutorial-studio.js?v=157';
+import {mountTutorialStudio} from './tutorial-studio.js?v=158';
 import {priorityLevel} from './priority.js?v=52';
 import {mountTutorialReset} from './tutorial-reset.js?v=52';
 import {sameEditorBody} from './tutorial-workflow.js?v=146';
@@ -24,7 +24,12 @@ const $=id=>document.getElementById(id);
 export function setupTutorialEditor(ctx){
  let allowed=false,token=0,draft=null,revision=0,lang='mn',busy=false,accountId,blockEditor,workspace=[],catalogCurrent=null;
  const tabIds=new Map(),editions=new Map();
- let intentionallyEmpty=false;
+ let intentionallyEmpty=true,librarySeen=false,workspaceReady=false;
+ const onStudioRoute=()=>location.hash==='#admin-tutorials';
+ const linkedLesson=()=>{
+  const id=new URLSearchParams(location.search).get('tutorial-editor');
+  return onStudioRoute()&&/^[a-z0-9-]{1,80}$/.test(id??'')?id:null;
+ };
  const editorParams=new URLSearchParams(location.search);
  let dedicated=location.hash==='#admin-tutorials'&&(editorParams.get('studio')==='tutorial'||/^[a-z0-9-]{1,80}$/.test(editorParams.get('tutorial-editor')??''));
  function editorURL(id,edition){
@@ -145,6 +150,14 @@ export function setupTutorialEditor(ctx){
  const reset=node('button','Reset');reset.type='button';reset.id='tutorial-reset';reset.onclick=()=>void resetter.open();form.append(reset);
  const saveFeedback=node('span');saveFeedback.id='tutorial-save-feedback';saveFeedback.hidden=true;$('tutorial-admin-message').after(saveFeedback);
  const studio=mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPractice,lifecycleActions,onWindow:openWindow,onOpen:openTab,onClose:closeTab});
+ function showDefaultLibrary(){
+  if(!workspaceReady||!allowed||busy||draft||recovery||!onStudioRoute()||librarySeen||linkedLesson())return;
+  librarySeen=true;studio.showLibrary();
+ }
+ window.addEventListener('hashchange',()=>{
+  if(!onStudioRoute()){librarySeen=false;studio.closeLibrary();}
+  else if(workspaceReady&&!draft&&!recovery)void refresh();
+ });
  function rememberCatalog(row){catalogCurrent=row;workspace=workspace.filter(t=>t.id!==row.body.id);workspace.push({id:row.body.id,title:row.body.title,revision:row.revision,published:row.published});void refresh();}
  function changed(){if(!draft||busy||!allowed)return;try{const body=collect(false);if(!sameEditorBody(body,session.snapshot()?.body,availableProblems()))session.changed(body);recovery=null;updateSave();}catch(e){message(e.message);}}
  form.addEventListener('input',event=>{if(event.target!==importInput&&!event.target.closest('#tutorial-admin-sections'))changed();});
@@ -190,7 +203,7 @@ export function setupTutorialEditor(ctx){
    }
   }
   tabIds.delete(id);editions.delete(id);updateSave();
-  if(!draft&&!recovery&&intentionallyEmpty){message('');$('tutorial-library-toggle').focus();}
+  if(!draft&&!recovery&&intentionallyEmpty){message('');librarySeen=true;studio.showLibrary();}
  }
  async function edit(id){
   const actor=ctx.user()?.id;if(!allowed||!actor)return;
@@ -282,14 +295,16 @@ export function setupTutorialEditor(ctx){
    workspace=[...(data?.catalog||[]),...(data?.drafts||[]).map(d=>({...d,id:d.tutorial_id,title:(d.title||d.tutorial_id)+' · ноорог'}))];
   }catch{/* Existing public choices remain usable when workspace metadata cannot load. */}
  }
- async function refresh(){const old=draft?.id||recovery?.id||(dedicated&&new URLSearchParams(location.search).get('tutorial-editor'))||$('tutorial-admin-choose').value;$('tutorial-admin-choose').replaceChildren();
+ async function refresh(){const deepLink=linkedLesson(),old=draft?.id||recovery?.id||deepLink||$('tutorial-admin-choose').value;$('tutorial-admin-choose').replaceChildren();
   for(const t of choices()){const o=node('option',(t.title||t.id)+' · '+t.id+(t.published===false?' · ноорог':''));o.value=t.id;$('tutorial-admin-choose').append(o);}
   if(choices().some(t=>t.id===old))$('tutorial-admin-choose').value=old;
-  if(allowed&&!draft&&!recovery&&!intentionallyEmpty)await edit(old);else setBusy(busy);
+  if(allowed&&workspaceReady&&!busy&&!draft&&!recovery&&deepLink&&tabRow(deepLink)){
+   intentionallyEmpty=false;studio.closeLibrary();await edit(deepLink);
+  }else {setBusy(busy);showDefaultLibrary();}
  }
  const idHint=node('p','ID нь хичээлийн нэрээс автоматаар үүснэ.');idHint.className='muted';$('tutorial-new-id').closest('label').after(idHint);$('tutorial-new-id').oninput=()=>{const id=tutorialSlug($('tutorial-new-id').value);idHint.textContent=id?'Хичээлийн ID: '+id:'Нэрэнд үсэг оруулна уу.';};
  $('tutorial-admin-new').onclick=()=>{$('tutorial-new-form').hidden=false;$('tutorial-new-id').focus();};
- $('tutorial-new-cancel').onclick=()=>{$('tutorial-new-form').hidden=true;};
+ $('tutorial-new-cancel').onclick=()=>{$('tutorial-new-form').hidden=true;if(!draft&&!recovery)studio.showLibrary();};
  $('tutorial-new-form').onsubmit=async event=>{event.preventDefault();const actor=ctx.user()?.id,title=$('tutorial-new-id').value.trim(),id=tutorialSlug(title);
   if(!allowed||busy||!actor)return;if(!/^[a-z0-9-]{1,80}$/.test(id)){message('Хичээлийн нэр оруулна уу. Нэрэнд үсэг байх шаардлагатай.');return;}
   if(choices().some(t=>t.id===id)){message('Энэ ID-тай tutorial/ноорог байна. Жагсаалтаас нээгээрэй.');return;}
@@ -306,8 +321,8 @@ export function setupTutorialEditor(ctx){
    paint();await refresh();if(turn!==token||actor!==ctx.user()?.id)return;session.changed(collect(false));$('tutorial-new-form').hidden=true;$('tutorial-new-id').value='';message('Шинэ хувийн ноорог үүслээ. Гарчиг, тайлбар, бүлэг болон агуулгаа бөглөөрэй.');
   }catch(e){if(turn===token)message(e.message);}finally{if(turn===token){setBusy(false);$('tutorial-admin-title').focus();}}
  };
- async function accountChanged(force=false){const id=ctx.user()?.id||null;if(!force&&id===accountId)return;blockEditor?.destroy();publication.invalidate();comparison.invalidate();lifecycle.invalidate();importer.invalidate();resetter.invalidate();session.invalidate();recovery=null;recoveryNotice.hidden=true;workspace=[];tabIds.clear();editions.clear();intentionallyEmpty=false;$('tutorial-new-form').hidden=true;accountId=id;const turn=++token;allowed=false;clearDocument();$('tutorial-admin-choose').replaceChildren();setBusy(false);$('tutorial-admin-form').hidden=true;$('tutorial-admin-save').disabled=true;if($('tutorial-preview').open)$('tutorial-preview').close();$('tutorial-preview-content').replaceChildren();if(!ctx.client()||!ctx.user())return;
-  try{const {data,error}=await ctx.client().rpc('is_admin');if(error)throw error;if(turn!==token)return;allowed=data===true;$('tutorial-admin-form').hidden=!allowed;if(allowed){setBusy(false);await loadWorkspace();if(turn!==token)return;await refresh();}}catch{if(turn===token)message('Админ эрхийг шалгаж чадсангүй. Дахин нэвтэрч оролдоорой.');}
+ async function accountChanged(force=false){const id=ctx.user()?.id||null;if(!force&&id===accountId)return;blockEditor?.destroy();publication.invalidate();comparison.invalidate();lifecycle.invalidate();importer.invalidate();resetter.invalidate();session.invalidate();recovery=null;recoveryNotice.hidden=true;workspace=[];tabIds.clear();editions.clear();intentionallyEmpty=true;librarySeen=false;workspaceReady=false;studio.closeLibrary();$('tutorial-new-form').hidden=true;accountId=id;const turn=++token;allowed=false;clearDocument();$('tutorial-admin-choose').replaceChildren();setBusy(false);$('tutorial-admin-form').hidden=true;$('tutorial-admin-save').disabled=true;if($('tutorial-preview').open)$('tutorial-preview').close();$('tutorial-preview-content').replaceChildren();if(!ctx.client()||!ctx.user())return;
+  try{const {data,error}=await ctx.client().rpc('is_admin');if(error)throw error;if(turn!==token)return;allowed=data===true;$('tutorial-admin-form').hidden=!allowed;if(allowed){setBusy(false);await loadWorkspace();if(turn!==token)return;workspaceReady=true;await refresh();}}catch{if(turn===token)message('Админ эрхийг шалгаж чадсангүй. Дахин нэвтэрч оролдоорой.');}
  }
  $('tutorial-admin-language').onchange=()=>{if(!draft||busy||!allowed)return;try{collect(false);const nextLang=$('tutorial-admin-language').value;if(nextLang==='en'&&!draft.translations?.en){draft.translations??={};draft.translations.en={title:'',summary:'',prerequisites:'',sections:[]};}lang=nextLang;paint();changed();setBusy(false);message('');}catch(e){$('tutorial-admin-language').value=lang;message(e.message);}};
  $('tutorial-admin-choose').onchange=()=>{edit($('tutorial-admin-choose').value);};

@@ -15,7 +15,7 @@ def graph():
                 dict(type='text',x=64,y=85,text='Text $T$',size=40)],
         connectors=[dict(**{'from':0,'to':1},label='Link $c$',labelSize=32)])
 def examine(p,base):
-    p.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    p.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     canvas=p.locator('.gs-canvas')
     def upload(g):p.locator('#gs-file').set_input_files(dict(name='test.json',mimeType='application/json',buffer=json.dumps(g).encode()))
     for board in (False,True):
@@ -100,7 +100,7 @@ def check_data(host):
     assert not host.locator('.graph-math-label a,.graph-math-label script,.graph-math-label foreignObject').count()
 
 def examine_data(p,base):
-    p.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    p.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     for board in (False,True):
         g=data_graph()
         if board:g['artboard']=dict(width=600,height=320)

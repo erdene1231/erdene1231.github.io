@@ -39,7 +39,7 @@ def visible_keys(work):
 
 def edit(page,base):
     g=fixture()
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     page.locator('#gs-file').set_input_files(dict(name='mixed.json',mimeType='application/json',buffer=json.dumps(g).encode()))
     work=page.locator('.gs-workspace');stage=work.locator('.gs-canvas')
     tool=work.locator('[data-mode-tool=connector]')

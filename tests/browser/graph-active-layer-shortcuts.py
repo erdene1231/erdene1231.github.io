@@ -48,7 +48,7 @@ def exercise(browser, base, width, mac=False):
     page = ctx.new_page()
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.goto(base + '/graph-studio.html', wait_until='domcontentloaded')
+    page.goto(base + '/graph-studio.html?studio=graph', wait_until='domcontentloaded')
     stage = page.locator('.gs-canvas')
     expect(stage).to_be_visible()
     page.locator('#site-language').select_option('en')

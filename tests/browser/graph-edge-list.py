@@ -47,7 +47,7 @@ def run():
    elif r.request.url.startswith(base):r.continue_()
    else:r.abort()
   page.context.route('**/*',route)
-  page.goto(base+'/graph-studio.html')
+  page.goto(base+'/graph-studio.html?studio=graph')
   work=page.locator('.gs-workspace')
   board=work.locator('.gs-canvas')
   file_toggle=page.locator('#gs-file-menu-toggle')

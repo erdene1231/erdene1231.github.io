@@ -30,7 +30,7 @@ def exercise(browser,origin):
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
     page.add_init_script(f'if (!localStorage[{json.dumps(KEY)}]) localStorage[{json.dumps(KEY)}]={json.dumps(json.dumps(DOC))};')
-    page.goto(origin+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(origin+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     view=page.locator('.gs-document:visible')
     saved=lambda:page.evaluate('(key)=>JSON.parse(localStorage[key]).shapes[0]',KEY)
     cell=lambda key:view.locator('.gs-canvas g[data-cell="'+key+'"] > rect')
@@ -105,7 +105,7 @@ def touch_flow(browser,origin):
     mobile=json.loads(json.dumps(DOC))
     mobile['shapes'][0].pop('colLabels')
     page.add_init_script(f'localStorage[{json.dumps(KEY)}]={json.dumps(json.dumps(mobile))};')
-    page.goto(origin+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(origin+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     canvas=page.locator('.gs-document:visible .gs-canvas')
     def at(key):
         b=canvas.locator('g[data-cell="'+key+'"] > rect').bounding_box()

@@ -20,7 +20,7 @@ def run(browser,url,width):
     p=browser.new_page(viewport={'width':width,'height':980})
     p.context.route('**/*',lambda r:r.continue_() if r.request.url.startswith(url+'/') else r.abort())
     p.add_init_script("localStorage.setItem('erdene:site-language','en')")
-    p.goto(url+'/graph-studio.html',wait_until='domcontentloaded')
+    p.goto(url+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     p.set_default_timeout(6500)
     dock=p.locator('.gs-inspector')
     if not dock.is_visible():p.locator('.gs-inspector-toggle').click()

@@ -30,7 +30,7 @@ def download(page):
     return json.loads(Path(event.value.path()).read_text())
 
 def test_work(page,base):
-    page.goto(base+'/graph-studio.html')
+    page.goto(base+'/graph-studio.html?studio=graph')
     expect(page.locator('.gs-workspace [data-node]')).to_have_count(5)
     canvas=page.locator('.gs-canvas')
     add(page,'Дугуй диаграмм');pie=canvas.locator('[data-shape-type=pie]')

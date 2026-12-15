@@ -47,7 +47,7 @@ def exercise(browser,base,width,lang,theme):
     page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base+'/') else r.abort())
     page.add_init_script(f"localStorage.setItem('erdene:site-language','{lang}');localStorage.setItem('erdene-club:theme','{theme}');")
     errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     work=page.locator('.gs-workspace');canvas=work.locator('.gs-canvas');box=canvas.locator('.gs-coordinate-box')
     at=lambda id:canvas.locator(f'[data-node="{id}"]')
     ctrl=lambda:work.locator('[data-force-pin]')

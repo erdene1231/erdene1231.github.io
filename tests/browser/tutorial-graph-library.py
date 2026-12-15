@@ -83,7 +83,7 @@ def run():
             p.on('pageerror',lambda e:errors.append(str(e)))
             return p
         graph=page()
-        graph.goto(base+'/graph-studio.html')
+        graph.goto(base+'/graph-studio.html?studio=graph')
         graph.set_viewport_size({'width':1440,'height':900})
         graph.locator('.gs-canvas [data-node="0"]').click()
         inspector=graph.locator('.gs-inspector-toggle')

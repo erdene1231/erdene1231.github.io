@@ -51,7 +51,7 @@ def run(browser, url):
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
         p.on('dialog', lambda d: d.accept())
-        p.goto(url+'/graph-studio.html', wait_until='domcontentloaded')
+        p.goto(url+'/graph-studio.html?studio=graph', wait_until='domcontentloaded')
         canvas = p.locator('.gs-canvas')
         shape = lambda i: canvas.locator(f'g[data-shape="{i}"] .graph-shape-body').first
         row = lambda i: p.locator(f'{PICK}[data-layer-type="layer"][data-layer-id="{i}"]')

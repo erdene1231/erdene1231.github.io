@@ -36,7 +36,7 @@ def run(browser,width):
         page.set_default_timeout(16000)
         return page
     p=new_page()
-    p.goto(F['base']+'/graph-studio.html',wait_until='domcontentloaded')
+    p.goto(F['base']+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     p.locator('#gs-file').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':json.dumps(START).encode()})
     scene=p.locator('#gs-app .gs-workspace')
     board=scene.locator('.gs-canvas')

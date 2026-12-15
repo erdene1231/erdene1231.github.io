@@ -212,7 +212,7 @@ def run():
             p.on('pageerror',lambda e:errors.append(str(e)))
             return p
         graph=page()
-        graph.goto(base+'/graph-studio.html')
+        graph.goto(base+'/graph-studio.html?studio=graph')
         toggle=graph.locator('#gs-library-toggle')
         expect(toggle).to_have_attribute('aria-expanded','false')
         expect(graph.locator('#gs-library')).to_be_hidden()

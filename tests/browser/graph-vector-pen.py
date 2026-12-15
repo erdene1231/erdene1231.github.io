@@ -10,7 +10,7 @@ def run(browser,base,mobile):
     page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
     page.set_default_timeout(8000)
     bad=[];page.on('pageerror',lambda e:bad.append(str(e)))
-    page.goto(base+'/graph-studio.html')
+    page.goto(base+'/graph-studio.html?studio=graph')
     scope=page.locator('.gs-workspace'); canvas=scope.locator('.gs-canvas')
     pen=scope.locator('[data-pen-action=finish]');expect(pen).to_be_hidden()
     def choose(name):

@@ -82,7 +82,7 @@ try:
                 else:
                     r.continue_()
             page.route('**/*', route)
-            page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+            page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
             # Canonical palette: the user's reference image shows this public board.
             tokens = page.locator('.gs-page').evaluate("""e=>Object.fromEntries(
               ['bg','panel','ink','dim','accent'].map(k=>[k,getComputedStyle(e).getPropertyValue('--gs-'+k).trim()]))""")

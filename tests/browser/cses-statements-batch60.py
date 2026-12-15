@@ -105,7 +105,7 @@ try:
             # One native shape map, shared by both tasks and both languages,
             # remains portable in the actual standalone editor.
             figure = DOCS['cses-3306']['statement']['sections'][4]['blocks'][5]
-            page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+            page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
             page.locator('#gs-file').set_input_files({
                 'name':'nearest-campsites.json','mimeType':'application/json','buffer':json.dumps(figure).encode(),
             })

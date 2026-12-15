@@ -49,7 +49,7 @@ def json_upload(page,doc):
         'buffer':json.dumps(doc).encode('utf-8')})
 
 def test_studio(page,base):
-    page.goto(base+'/graph-studio.html')
+    page.goto(base+'/graph-studio.html?studio=graph')
     work=page.locator('.gs-workspace')
     root=work.locator('.gs-canvas')
     images=root.locator('[data-shape-type=image] image')

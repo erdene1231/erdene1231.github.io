@@ -28,7 +28,7 @@ def exercise(page,base,lang):
         elif route.request.url.startswith(base):route.continue_()
         else:route.abort()
     page.context.route('**/*',intercept)
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     prefix='#gs-edge-list'
     trigger=page.locator(prefix+'-primary')
     expect(trigger).to_have_attribute('aria-label','Create graph from input' if lang=='en' else 'Оролтоор граф үүсгэх')

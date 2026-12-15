@@ -44,7 +44,7 @@ def upload(page,graph):
 
 
 def studio(page,base):
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     graph=specimen()
     work=page.locator('.gs-workspace');canvas=work.locator('.gs-canvas')
     upload(page,{**graph,'nodes':graph['nodes'][:-1],'edges':[e for e in graph['edges'] if '64' not in e] ,'edgeStyles':[]})

@@ -106,7 +106,7 @@ try:
    expect(p.locator('#study-plan-body')).to_have_text('The 100-day course is not currently public.')
    p.goto(base+'/#plan/advanced')
    expect(p.locator('#study-plan-body')).to_have_text('The Advanced / IOI roadmap is not currently public.')
-   g=page();g.goto(base+'/graph-studio.html')
+   g=page();g.goto(base+'/graph-studio.html?studio=graph')
    gchoice=g.locator('#site-language');expect(gchoice).to_have_value('en')
    expect(g.locator('#gs-edge-list')).to_have_text('Create graph from input')
    expect(g.locator('.gs-canvas')).to_have_attribute('aria-label','Graph canvas')

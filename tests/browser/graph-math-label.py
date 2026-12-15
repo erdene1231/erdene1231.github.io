@@ -15,7 +15,7 @@ def exercise(browser, base, renderer):
     errors=[]; page.on('pageerror',lambda e:errors.append(str(e)))
     requests=[];page.on('request',lambda r:requests.append(r.url))
     page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
-    page.goto(base+'/graph-studio.html')
+    page.goto(base+'/graph-studio.html?studio=graph')
     studio=page.locator('.gs-workspace')
     studio.locator('.gs-shape-menu summary').click()
     studio.get_by_role('button',name='+ Текст',exact=True).click()

@@ -70,7 +70,7 @@ def run(browser,width):
         p.set_default_timeout(18000)
         return p
     p=page()
-    p.goto(F['base']+'/graph-studio.html',wait_until='domcontentloaded',timeout=30000)
+    p.goto(F['base']+'/graph-studio.html?studio=graph',wait_until='domcontentloaded',timeout=30000)
     upload(p,GRAPH)
     board=p.locator('.gs-canvas')
     expect(board.locator('g.graph-shape[data-shape]')).to_have_count(6)

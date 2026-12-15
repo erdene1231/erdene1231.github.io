@@ -26,7 +26,7 @@ def exercise(browser, width):
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.set_default_timeout(7000)
-    page.goto(base + '/graph-studio.html', wait_until='domcontentloaded')
+    page.goto(base + '/graph-studio.html?studio=graph', wait_until='domcontentloaded')
     work = page.locator('.gs-workspace')
     data = lambda: page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v2'))")
     properties = work.locator('.gs-graph-object-properties')

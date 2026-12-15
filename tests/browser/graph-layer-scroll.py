@@ -12,7 +12,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 def run(p,base,tutorial):
     p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
     p.set_default_timeout(8000)
-    p.goto(base+('/index.html' if tutorial else '/graph-studio.html'))
+    p.goto(base+('/index.html' if tutorial else '/graph-studio.html?studio=graph'))
     if tutorial:
         p.evaluate("""async graph=>{
           const {mountBlockEditor}=await import('./tutorial-block-editor.js');

@@ -222,7 +222,7 @@ try:
                 color=studio_tab.locator('.ts-workspace-header').evaluate("e=>getComputedStyle(e).backgroundColor")
                 expect(studio_tab.locator('body')).to_have_css('background-color',color)
                 graph=context.new_page()
-                graph.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+                graph.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
                 graph.evaluate('(t)=>document.documentElement.dataset.theme=t',theme)
                 expect(graph.locator('.gs-product-header')).to_have_css('background-color',color)
                 for tutorial_css,graph_css in [('.ts-tabs','.gs-document-bar'),('#tutorial-library-toggle','#gs-library-toggle')]:

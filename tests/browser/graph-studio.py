@@ -62,7 +62,7 @@ def upload_json(page, value):
 
 
 def standalone(page, base):
-    page.goto(base + '/graph-studio.html')
+    page.goto(base + '/graph-studio.html?studio=graph')
     work = page.locator('.gs-workspace')
     canvas = work.locator('.gs-canvas')
     expect(canvas.locator('[data-node]')).to_have_count(5)
@@ -167,7 +167,7 @@ def standalone(page, base):
 
 
 def mixed_selection(page, base):
-    page.goto(base + '/graph-studio.html')
+    page.goto(base + '/graph-studio.html?studio=graph')
     fixture = {
         'type': 'diagram', 'kind': 'graph', 'directed': True,
         'nodes': [{'id':'a','label':'A','x':20,'y':25}, {'id':'b','label':'B','x':60,'y':25},
@@ -339,7 +339,7 @@ def reader_curves(page):
 
 
 def camera_and_layout(page, base):
-    page.goto(base + '/graph-studio.html')
+    page.goto(base + '/graph-studio.html?studio=graph')
     page.evaluate("localStorage.removeItem('erdene.graph-studio.v2')")
     page.reload()
     work = page.locator('.gs-workspace')
@@ -435,7 +435,7 @@ def camera_and_layout(page, base):
 
 
 def momentary_hand_and_wheel(page,base):
-    page.goto(base+'/graph-studio.html')
+    page.goto(base+'/graph-studio.html?studio=graph')
     page.evaluate("localStorage.removeItem('erdene.graph-studio.v2')")
     page.reload()
     work=page.locator('.gs-workspace');canvas=work.locator('.gs-canvas')
@@ -503,7 +503,7 @@ def touch_navigation(browser,base):
     page=ctx.new_page()
     page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(base) and '/app.js?' not in route.request.url else route.abort())
     try:
-        page.goto(base+'/graph-studio.html')
+        page.goto(base+'/graph-studio.html?studio=graph')
         work=page.locator('.gs-workspace')
         btn=lambda label:work.get_by_role('button',name=label,exact=True)
         btn('Томруулах').tap()
@@ -531,7 +531,7 @@ def touch_navigation(browser,base):
 
 
 def coordinate_domain(page, base):
-    page.goto(base+'/graph-studio.html')
+    page.goto(base+'/graph-studio.html?studio=graph')
     fixture={'type':'diagram','kind':'graph','nodes':[{'id':'a','label':'Corner vertex','x':0,'y':100},
       {'id':'b','label':'B','x':100,'y':0}],'edges':[['a','b']]}
     upload_json(page,fixture)
@@ -598,7 +598,7 @@ def coordinate_domain(page, base):
 def keyboard_history(browser, base):
     page = browser.new_page(accept_downloads=True, viewport={'width':1200,'height':860})
     try:
-        page.goto(base+'/graph-studio.html')
+        page.goto(base+'/graph-studio.html?studio=graph')
         work = page.locator('.gs-workspace')
         canvas = work.locator('.gs-canvas')
         undo = work.get_by_role('button', name='Буцаах', exact=True)
@@ -661,7 +661,7 @@ def fullscreen_view(browser, base):
         page = browser.new_page(accept_downloads=True, has_touch=mobile, viewport={'width':width,'height':height})
         page.set_default_timeout(6500)
         try:
-            page.goto(base+'/graph-studio.html')
+            page.goto(base+'/graph-studio.html?studio=graph')
             work = page.locator('.gs-workspace')
             canvas = work.locator('.gs-canvas')
             expand=work.get_by_role('button',name='Бүтэн дэлгэц',exact=True)
@@ -710,7 +710,7 @@ def fullscreen_view(browser, base):
 
 
 def force_mode(page,base):
-    page.goto(base+'/graph-studio.html')
+    page.goto(base+'/graph-studio.html?studio=graph')
     graph={'type':'diagram','kind':'graph','directed':True,
            'nodes':[{'id':str(i),'label':str(i),'x':x,'y':y}
                     for i,x,y in [(1,34,32),(3,63,33),(17,38,66),(22,67,63)]],
@@ -806,7 +806,7 @@ def force_mode(page,base):
 def local_force_tree(page,base):
     # Same branches and root as the user's screenshot, with the displayed
     # vertices approximately reconstructed in the 0–100 coordinate frame.
-    page.goto(base+'/graph-studio.html')
+    page.goto(base+'/graph-studio.html?studio=graph')
     points=[(38,53),(31,16),(17,40),(47,35),(46,66),(24,61),(34,64),
             (62,47),(67,75),(45,80),(32,87),(57,88),(54,73)]
     edges=[(1,2),(1,0),(0,6),(6,5),(1,3),(3,4),(4,9),(9,10),(3,7),(7,8),(8,11),(11,12)]

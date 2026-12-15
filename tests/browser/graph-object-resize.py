@@ -42,7 +42,7 @@ def main():
             errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
             if mac:
                 page.add_init_script("Object.defineProperty(Navigator.prototype,'platform',{get:()=> 'MacIntel'}); Object.defineProperty(Navigator.prototype,'userAgentData',{get:()=>({platform:'macOS'})});")
-            page.goto(base+'/graph-studio.html')
+            page.goto(base+'/graph-studio.html?studio=graph')
             work=page.locator('.gs-workspace');canvas=work.locator('.gs-canvas')
             expect(canvas.locator('[data-shape]')).to_have_count(5)
             def btn(s):return work.get_by_role('button',name=s,exact=True)

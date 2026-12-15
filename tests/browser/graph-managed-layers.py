@@ -41,7 +41,7 @@ def run(browser, base, width):
         errors = []
         page = ctx.new_page()
         page.on('pageerror', lambda exc: errors.append(str(exc)))
-        page.goto(base+'/graph-studio.html', wait_until='domcontentloaded')
+        page.goto(base+'/graph-studio.html?studio=graph', wait_until='domcontentloaded')
         page.locator('#gs-file').set_input_files({'name': 'layers.json',
             'mimeType': 'application/json', 'buffer': json.dumps(DOC).encode()})
         w = page.locator('.gs-workspace')

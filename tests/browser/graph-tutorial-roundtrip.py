@@ -149,7 +149,7 @@ def run(browser, width, managed=False):
         install_routes(guest, GUEST_SDK)
         author.add_init_script('window.lesson='+json.dumps(LESSON))
         studio = author.new_page()
-        studio.goto(BASE+'/graph-studio.html', wait_until='domcontentloaded')
+        studio.goto(BASE+'/graph-studio.html?studio=graph', wait_until='domcontentloaded')
         studio.locator('#gs-file').set_input_files({
             'name': 'mixed.json', 'mimeType': 'application/json',
             'buffer': json.dumps(initial).encode(),

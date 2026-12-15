@@ -18,7 +18,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 def exercise(page,base,language,width,theme):
     page.add_init_script(f"localStorage.setItem('erdene-club:theme','{theme}');"
                          f"localStorage.setItem('erdene:site-language','{language}');")
-    page.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+    page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     work=page.locator('.gs-workspace')
     expect(work.locator('[data-node]')).to_have_count(5)
     names=['Edit','Draw','View'] if language=='en' else ['Засах','Зурах','Харах']

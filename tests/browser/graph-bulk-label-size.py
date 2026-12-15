@@ -23,7 +23,7 @@ with sync_playwright() as pw:
             p=b.new_page(viewport={'width':width,'height':880})
             p.route('https://**/*',lambda r:r.abort())
             p.add_init_script(f'localStorage.setItem({json.dumps(KEY)},{json.dumps(json.dumps(DOC))});')
-            p.goto(base+'/graph-studio.html',wait_until='domcontentloaded')
+            p.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
             w=p.locator('.gs-workspace');inspector(w)
             w.get_by_role('button',name='Олон сонгох',exact=True).click()
             select=lambda i:w.locator('[data-selection-key="'+i+'"]')

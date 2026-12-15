@@ -30,7 +30,7 @@ def main():
         page.set_default_timeout(6000)
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
-        page.goto(base + '/graph-studio.html')
+        page.goto(base + '/graph-studio.html?studio=graph')
         board = page.locator('.gs-canvas')
         expect(board).to_be_visible()
         session = ctx.new_cdp_session(page)
