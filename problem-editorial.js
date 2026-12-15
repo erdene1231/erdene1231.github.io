@@ -1,3 +1,4 @@
+import {loadPublicProblemDocument} from './problem-public-cache.js?v=1';
 import {rpc} from './accounts.js?v=52';
 import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-editorial')));
@@ -21,7 +22,7 @@ export function setupProblemEditorial(root,ctx){
   const viewer=ctx.user?.()?.id;
   const next=[problem.id,problem.revision,problem.priorityLevel,!!problem.hasEditorial,!!problem.editorial,viewer,scope?.groupId,scope?.setId].join('|');if(next===key)return;
   clear();key=next;const generation=turn;
-  if(!scope||!viewer||!ctx.client()){mount(problem,generation);return;}
+  if(!scope||!viewer||!ctx.client()){mount(problem,generation,!scope);return;}
   void (async()=>{
    let practiceBody;
    try{practiceBody=await rpc(ctx.client(),'study_practice_editorial',{p_group_id:scope.groupId,p_set_id:scope.setId,p_problem_id:problem.id});
@@ -31,7 +32,7 @@ export function setupProblemEditorial(root,ctx){
    mount(practiceBody?{...problem,editorial:practiceBody}:problem,generation);
   })();
  }
- function mount(problem,generation){
+ function mount(problem,generation,publicRoute=false){
   if(!problem.hasEditorial&&!problem.editorial)return;
   root.hidden=false;const details=node('details'),summary=node('summary','Editorial'),message=node('p','Тайлбарыг нээж унших боломжтой.','muted'),article=node('article',undefined,'tutorial-content'),language=node('select'),label=node('label','Editorial-ийн хэл');
   for(const [value,text]of [['mn','Монгол'],['en','English']]){const o=node('option',text);o.value=value;language.append(o);}language.value=siteLanguage();label.append(language);label.hidden=true;details.append(summary,label,message,article);root.append(details);
@@ -43,10 +44,12 @@ export function setupProblemEditorial(root,ctx){
     await typeset([target],undefined,current);
    }catch{if(current())message.textContent='Томьёог дүрсэлж чадсангүй; эх бичвэрийг харуулж байна.';}
   }
-  async function load(){if(pending)return;if(doc){await paint();return;}if(!problem.editorial&&!problem.hasEditorial){message.textContent=missing;return;}pending=true;message.textContent='Editorial ачаалж байна…';
-   try{let body=problem.editorial;if(!body){if(!ctx.client())throw Error('Онлайн editorial холболт шаардлагатай.');const result=await readProblemEditorial(ctx.client(),problem.id);body=result?.body;}
-    if(!valid())return;if(!body){message.textContent=missing;return;}validateTutorial(body);doc=structuredClone(body);label.hidden=false;await paint();
-   }catch{if(valid())message.textContent='Editorial ачаалсангүй. Дахин нээж оролдоно уу.';}finally{pending=false;}
+  function unavailable(){doc=null;clearMath(article);article.replaceChildren();label.hidden=true;message.textContent=missing;}
+  function display({body}){validateTutorial(body);doc=structuredClone(body);label.hidden=false;void paint();}
+  async function load(){if(pending)return;if(doc){await paint();return;}pending=true;message.textContent='Editorial ачаалж байна…';
+   try{await loadPublicProblemDocument({kind:'editorial',id:problem.id,revision:problem.revision??0,enabled:publicRoute&&!!problem.hasEditorial&&!problem.editorial,valid,display,unavailable,fallback:async()=>{
+    if(problem.editorial)return {body:problem.editorial};if(!ctx.client())throw Error('Онлайн editorial холболт шаардлагатай.');return readProblemEditorial(ctx.client(),problem.id);
+   }});}catch{if(valid()&&!doc)message.textContent='Editorial ачаалсангүй. Дахин нээж оролдоно уу.';}finally{pending=false;}
   }
   details.addEventListener('toggle',()=>{if(details.open)void load();});language.onchange=()=>void paint();updateLanguage=next=>{language.value=next;void paint();};
  }
