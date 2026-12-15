@@ -122,11 +122,11 @@ try:
                 expect_colors(page,'#palette-ranking-fixture [data-score-state=none]',match)
                 fills=[board.locator(f'[data-score-state={state}]').evaluate('e=>getComputedStyle(e).backgroundColor') for state in ['none','full','partial','zero']]
                 assert len(set(fills))==4,(theme,fills)
-            expect_colors(page,'#palette-ranking-tabs [aria-pressed=true]','#18b77f',on_accent)
+            expect_colors(page,'#palette-ranking-tabs [aria-pressed=true]','#14b8a6',on_accent)
             expect_colors(page,'#palette-ranking-fixture .practice-person a',foreground=accent)
             page.evaluate("document.getElementById('palette-ranking-fixture').remove();document.getElementById('palette-ranking-tabs').remove();history.replaceState(null,'','#home');scrollTo(0,0)")
-            expect_colors(page,'.home-actions .primary','#18b77f',on_accent)
-            expect_colors(page,'.top .logo','#18b77f',on_accent)
+            expect_colors(page,'.home-actions .primary','#14b8a6',on_accent)
+            expect_colors(page,'.top .logo','#14b8a6',on_accent)
             expect_colors(page,'.home-intro .intro',foreground=muted)
             expect_colors(page,'#account',control,ink)
             capture(page,f'home-dark-{width}')
@@ -165,7 +165,7 @@ try:
             if width<=760:
                 page.locator('.mobile-problem-drawer-toggle').click()
             expect_colors(page,'.problem-progress-card',surface)
-            expect_colors(page,'#problem-link','#18b77f',on_accent)
+            expect_colors(page,'#problem-link','#14b8a6',on_accent)
             if width<=760:
                 page.locator('.mobile-problem-drawer-close').click()
             page.locator('#site-menu summary').click()
@@ -186,7 +186,7 @@ try:
             before=page.evaluate('window.fixture.ranks')
             page.locator('#site-refresh').click()
             page.wait_for_function('before=>window.fixture.ranks>before',arg=before)
-            expect_colors(page,'.community-tabs [aria-selected=true]','#18b77f',on_accent)
+            expect_colors(page,'.community-tabs [aria-selected=true]','#14b8a6',on_accent)
             page.locator('#theme-toggle').click()
             expect_colors(page,'#community','#ffffff')
             expect_colors(page,'#people-search','#e6e8eb')
