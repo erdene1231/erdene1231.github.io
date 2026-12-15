@@ -86,15 +86,40 @@ try:
             # Canonical palette: the user's reference image shows this public board.
             tokens = page.locator('.gs-page').evaluate("""e=>Object.fromEntries(
               ['bg','panel','ink','dim','accent'].map(k=>[k,getComputedStyle(e).getPropertyValue('--gs-'+k).trim()]))""")
-            assert list(tokens.values())==['#111725','#171f2d','#edf3fc','#a1afc2','#67dfb8'],tokens
+            assert list(tokens.values())==['#111725','#101923','#edf3fc','#a1afc2','#67dfb8'],tokens
             ink,muted,accent='#f0f5f8','#b3c3cf','#abf1c8'
-            bg,surface,control,on_accent='#15222e','#15222e','#1e2e40','#10281d'
+            bg,surface,control,on_accent='#101923','#101923','#1a2737','#10281d'
             page.goto(base+'/#home',wait_until='domcontentloaded')
             expect(page.locator('html')).to_have_attribute('data-theme','dark')
             expect_colors(page,'body',bg,ink)
             expect_colors(page,'.home-continue',surface)
             expect_colors(page,'header.top',surface)
-            assert page.locator('body').evaluate("e=>getComputedStyle(e).getPropertyValue('--site-nav-bg-start').trim()")==surface
+            menu=page.locator('#site-menu')
+            was_open=menu.evaluate('el=>el.open')
+            if not was_open: menu.locator('summary').click()
+            expect_colors(page,'.site-nav',surface)
+            expect(page.locator('.site-nav')).to_have_css('background-image','none')
+            if not was_open: menu.locator('summary').click()
+            page.evaluate('''async()=>{
+              const {setupGroupPractice}=await import('/group-practice.js');
+              const root=document.createElement('section');
+              root.id='palette-ranking-fixture';root.className='group-practice';document.querySelector('main').append(root);
+              const tasks=['task-1','task-2','task-3','task-4'].map((id,i)=>({id,title:'Fixture '+i,max_score:100}));
+              const ctx={user:()=>({id:'example'}),problems:()=>[],client:()=>({rpc:async()=>({data:{
+                set:{id:'practice',title:'Fixture ranking',practice_date:'2026-12-11'},tasks,
+                members:[{id:'example',name:'Fixture participant',scores:{'task-1':100,'task-2':25,'task-3':0}}]
+              }})})};
+              setupGroupPractice(root,ctx).show('group',{group:{id:'group'},is_member:true,members:[]},{setId:'practice',view:'ranking'});
+            }''')
+            board=page.locator('#palette-ranking-fixture')
+            for theme, match, heading in [('light','#ffffff','#dbdee3'),('dark',surface,'#172332')]:
+                page.evaluate('(theme)=>document.documentElement.dataset.theme=theme', theme)
+                expect_colors(page,'#palette-ranking-fixture',match)
+                expect_colors(page,'#palette-ranking-fixture thead th',heading)
+                expect_colors(page,'#palette-ranking-fixture [data-score-state=none]',match)
+                fills=[board.locator(f'[data-score-state={state}]').evaluate('e=>getComputedStyle(e).backgroundColor') for state in ['none','full','partial','zero']]
+                assert len(set(fills))==4,(theme,fills)
+            page.evaluate("document.getElementById('palette-ranking-fixture').remove();history.replaceState(null,'','#home');scrollTo(0,0)")
             expect_colors(page,'.home-actions .primary',accent,on_accent)
             expect_colors(page,'.home-intro .intro',foreground=muted)
             expect_colors(page,'#account',control,ink)
@@ -169,8 +194,8 @@ try:
             expect_colors(page,'.admin-hub-card',surface)
             page.goto(base+'/index.html?studio=tutorial#admin-tutorials')
             expect(page.locator('#tutorial-admin-title')).to_have_value(TUTORIAL['title'])
-            expect_colors(page,'.ts-workspace-header','#131927','#edf3fc')
-            expect_colors(page,'.ts-canvas','#171f2d')
+            expect_colors(page,'.ts-workspace-header','#101923','#edf3fc')
+            expect_colors(page,'.ts-canvas','#101923')
             capture(page,f'studio-dark-{width}')
             page.locator('#theme-toggle').click()
             expect_colors(page,'.ts-workspace-header','#ffffff','#172236')
