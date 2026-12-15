@@ -90,3 +90,15 @@
   #admin-tutorials .tutorial-editor-action {--tutorial-icon-target:var(--ui-control-size,44px)}
   #admin-tutorials .tutorial-editor-graph-action {min-height:var(--ui-control-size,44px)}
 }
+
+
+/* Each picker and its own action get a row on compact editor widths. */
+@container tutorial-studio (width < 640px) {
+ #admin-tutorials .editor-insert {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px;
+ }
+ #admin-tutorials .editor-insert :is(select,button) {
+  width:100%;min-width:0;max-width:none;min-height:44px;margin:0;
+ }
+ #admin-tutorials .editor-insert button {white-space:normal;overflow-wrap:anywhere}
+}

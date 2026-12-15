@@ -1,8 +1,29 @@
 #tutorial-reader {
   --tutorial-anchor-offset: calc(var(--top-height, 64px) + 18px);
+  --tutorial-scroll-margin:var(--tutorial-anchor-offset);
 }
-#tutorial-reader :is(#tutorial-title,#tutorial-content > section) {
-  scroll-margin-block-start:var(--tutorial-anchor-offset);
+/* The site menu already reserves 64px on the root scrolling element.
+   Keep the full offset for the sticky contents panel, not for scroll targets. */
+html:has(.site-menu) #tutorial-reader {--tutorial-scroll-margin:18px}
+#tutorial-reader :is(#tutorial-title,#tutorial-content > section,.tutorial-reader-actions) {
+  scroll-margin-block-start:var(--tutorial-scroll-margin);
+}
+/* The catalog intro belongs to the library, not the opened lesson. */
+#tutorials:has(> #tutorial-reader:not([hidden])) > :is(.section-head,.tutorial-options) {
+  display:none;
+}
+#tutorials #tutorial-reader .tutorial-reader-actions {
+  justify-content:flex-start;flex-wrap:wrap;gap:8px 12px;margin-block:0 var(--ui-space-3,14px);
+}
+#tutorial-reader .tutorial-reader-actions .tutorial-back {margin-inline-end:auto}
+#tutorial-reader .tutorial-language-field {display:flex;align-items:center;gap:8px;margin:0;min-inline-size:0}
+#tutorial-reader .tutorial-language-field select {width:auto;min-inline-size:6rem;margin:0}
+#tutorial-reader #tutorial-activity-actions {margin-block:var(--ui-space-2,8px) var(--ui-space-3,14px);padding:8px 10px}
+#tutorial-reader :is(#tutorial-prerequisite-links,#tutorial-math-message):empty {margin-block:0;padding-block:0}
+#tutorial-reader #tutorial-meta {margin-block:0 6px}
+#tutorial-reader #tutorial-title {margin-block-start:0}
+@media (max-width:550px){
+  #tutorial-reader .tutorial-language-field {flex-wrap:wrap}
 }
 #tutorial-reader .tutorial-focus-toggle {
   display:inline-grid;

@@ -218,21 +218,26 @@ export function setupGroupPractice(root,ctx){
      const keep=new Set(rows.map(p=>p.id));
      const preserved=data.tasks.filter(t=>t.archived||keep.has(t.id));
      const known=new Set(preserved.map(t=>t.id));
-     for(const k of keys){const p=selected.get(k);if(p&&!known.has(p.id)){known.add(p.id);preserved.push({id:p.id,title:p.title,number:p.number});}}
+     for(const k of keys){const p=selected.get(k);if(p&&!known.has(p.id)){known.add(p.id);preserved.push({id:p.id,title:p.title,number:p.number,source:p.source,ref:p.ref});}}
      data.tasks=preserved;paintTasks();
     },
    });
   });
   const save=node('button',tr('Хадгалах','Save'),'primary');save.type='submit';
   function paintTasks(){
+   const catalog=new Map(ctx.problems().map(p=>[p.id,p]));
    info.textContent=data.tasks.length+' / '+MAX_TASKS+' '+tr('бодлого','problems');taskBox.replaceChildren();
    for(const [i,t] of data.tasks.entries()){
-    const row=node('li'), title=node('span',(t.number?'#'+t.number+' · ':'')+(t.title||t.id));
+    const row=node('li'),title=node('div'),current=catalog.get(t.id);
+    title.append(node('div',((t.number??current?.number)?'#'+(t.number??current?.number)+' · ':'')+(t.title||current?.title||t.id)));
+    const source=[t.source||current?.source,t.ref||current?.ref].filter(Boolean).join(' · ');
+    if(source)title.append(node('small',source,'muted'));
     const reorder=delta=>{[data.tasks[i],data.tasks[i+delta]]=[data.tasks[i+delta],data.tasks[i]];paintTasks();taskBox.children[i+delta]?.querySelector('button:not(:disabled)')?.focus();};
     const up=button('↑',()=>reorder(-1)),down=button('↓',()=>reorder(1)),remove=button('×',()=>{data.tasks.splice(i,1);paintTasks();});
     up.disabled=i===0;down.disabled=i===data.tasks.length-1;
     up.setAttribute('aria-label',tr('Дээш зөөх','Move up'));down.setAttribute('aria-label',tr('Доош зөөх','Move down'));remove.setAttribute('aria-label',tr('Жагсаалтаас хасах','Remove from set'));
-    row.append(title,node('span',String(taskMax(t)),'muted'),up,down,remove);taskBox.append(row);
+    const maximum=node('span',String(taskMax(t)),'muted');maximum.setAttribute('aria-label',tr('Дээд оноо: ','Maximum score: ')+taskMax(t));
+    row.append(title,maximum,up,down,remove);taskBox.append(row);
    }
    save.disabled=data.tasks.length<1||data.tasks.length>MAX_TASKS;
   }

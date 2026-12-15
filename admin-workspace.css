@@ -1,0 +1,34 @@
+/* Keep the dashboard compact without changing the public catalog. */
+#admin .admin-hub-grid {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+@media(max-width:760px) {
+  #admin .admin-hub-grid {grid-template-columns:minmax(0,1fr)}
+}
+#admin-section .admin-extra-tools {
+  margin-block:var(--ui-space-3);
+  border:var(--ui-border) solid var(--ui-line);
+  border-radius:var(--ui-radius-panel);
+  background:var(--ui-surface);
+}
+#admin-section .admin-extra-tools summary {
+  padding:10px 14px;
+  min-block-size:44px;
+  cursor:pointer;
+}
+#admin-section .admin-extra-tools .admin-tools {margin:0;padding:0 12px 12px}
+.problem-selection-dialog[data-selection-mode=single] .problem-selection-columns {
+  grid-template-columns:minmax(0,1fr);
+}
+#admin .admin-hub-card[hidden],#admin-section .admin-submit-feedback [hidden],
+.problem-selection-dialog[data-selection-mode=single] .problem-selection-columns>[hidden] {display:none}
+#admin-section .admin-submit-feedback:has(p:empty):not(:has(button:not([hidden]))) {display:none}
+#admin-section .admin-submit-feedback [role=status] {margin:0;overflow-wrap:anywhere}
+#admin-section :is(.admin-field-error,#admin-message[data-error]) {
+  padding:8px 12px;
+  color:var(--ui-ink);
+  border-inline-start:3px solid var(--ui-action);
+  background:var(--ui-control);
+}
+#admin-section #admin-rating-fix {margin-block:6px 0}
+#admin-section #admin-rating-basis[aria-invalid=true] {border-color:var(--ui-action)}

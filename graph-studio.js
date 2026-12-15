@@ -2,7 +2,7 @@ import {resizeTableBoundary} from './graph-table-structure.js?v=212';
 import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 import {canvasHistoryDirection,panelKeyStep,physicalKey,primaryPointer,secondaryPointer,studioCommand,studioAria} from './graph-studio-keys.js?v=2';
 import {edgeWeightMetrics,vertexNoteMetrics} from './graph-text-metrics.js?v=1';
-import {graphLayerTopology,setGraphLayerIndex,inheritedVertexStyle,readGraphLayerWeights,numericVertexLabel,readGraphLayerEdgeEdits,deletedGraphLayerRows,graphLayerDirection,setGraphLayerDirection} from './graph-layer-topology.js?v=165';
+import {graphLayerTopology,setGraphLayerIndex,inheritedVertexStyle,readGraphLayerWeights,numericVertexLabel,inspectGraphLayerEdgeEdits,deletedGraphLayerRows,graphLayerDirection,setGraphLayerDirection} from './graph-layer-topology.js?v=166';
 import {installLayerDock} from './graph-studio-pane-dock.js?v=167';
 import {installPaneSplitter} from './graph-studio-pane-splitter.js?v=166';
 import {installStudioSizeSliders} from './graph-studio-size-sliders.js?v=167';
@@ -124,6 +124,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   const sets={node:selectedNodes,edge:selectedEdges,shape:selectedShapes,connector:selectedConnectors};
   const keyOf=s=>s.type==='node'?s.id:s.i;
   let topologyEditors=[];
+  const edgeDrafts=new Map();
   const total=()=>selectedNodes.size+selectedEdges.size+selectedShapes.size+selectedConnectors.size;
   let activeLayer=null,activeFolder=null;
   const openFolders=new Set(),chosenLayers=new Set();
@@ -701,6 +702,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   }
   function fullscreenKeys(event){
     if(event.target?.dataset?.inlineText!==undefined&&event.key!=='Tab')return; // The inline text editor owns Enter/Escape.
+    if(event.key==='Escape'&&event.target?.matches?.('[data-topology-list=edges][aria-invalid=true]'))return;
     if(event.isComposing||graphInsertDialog?.open||root.querySelector('dialog[open]'))return;
     if(event.key==='Tab'){
       const controls=[...root.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')]
@@ -736,7 +738,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   function syncTopologyLists(){
     topologyEditors=topologyEditors.filter(t=>t.editor.isConnected);
     for(const {editor,kind,ref} of topologyEditors){
-      if(editor===document.activeElement)continue;
+      if(editor===document.activeElement||editor.hasAttribute('aria-invalid'))continue;
       const latest=graphLayerTopology(graph,ref),value=latest&&(kind==='vertices'?latest.nodeText:latest.edgeText);
       if(typeof value==='string'&&editor.value!==value)editor.value=value;
     }
@@ -1842,17 +1844,52 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     directionRow.append(dir);area.append(directionRow);
     for(const [kind,title,value] of [['vertices','Орой (дугаар, утга)',scope.nodeText],['edges','Ирмэг (эхлэл, төгсгөл, жин)',scope.edgeText]]){
       const label=tag('label','gs-field',title),editor=tag('textarea','gs-topology-lines');
-      editor.value=value;editor.rows=Math.max(2,Math.min(6,value.split('\n').length));
+      const isNode=kind==='vertices',draftKey=JSON.stringify([documentGeneration,scope.nodes[0].id]);
+      const draft=isNode?null:edgeDrafts.get(draftKey);
+      const feedback=tag('small','gs-topology-feedback');
+      feedback.id='gs-edge-list-validation-'+serial;
+      feedback.setAttribute('role','status');
+      feedback.setAttribute('data-site-no-translate','');
+      feedback.style.color='var(--gs-danger)';
+      feedback.hidden=true;
+      editor.value=draft?.value??value;editor.rows=Math.max(2,Math.min(6,editor.value.split('\n').length));
       editor.maxLength=13000;editor.readOnly=!canEdit;
+      function showEdgeError(error){
+        edgeDrafts.set(draftKey,{value:editor.value,error});
+        editor.setAttribute('aria-invalid','true');
+        editor.setAttribute('aria-describedby',feedback.id);
+        const messages={
+          indices:['Эхлэл ба төгсгөл нь бүхэл тоон дугаар байх ёстой.','Both endpoints must be integer vertex numbers.'],
+          range:[`Оройн дугаар ${scope.base}–${scope.base+maxGraphNodes(graph)-1} хооронд байна.`,`Vertex numbers must be between ${scope.base} and ${scope.base+maxGraphNodes(graph)-1}.`],
+          weight:['Жин эсвэл шошго 100 тэмдэгтээс хэтрэхгүй байна.','A weight or label cannot exceed 100 characters.'],
+          changed:['Одоо байгаа ирмэгийн дугааруудыг хэвээр үлдээнэ үү.','Keep the endpoint numbers of existing edges.'],
+          missing:['Одоо байгаа мөрүүдийг сэргээх эсвэл устгах мөрөө бүтнээр сонгоно уу.','Restore existing rows or select the entire row to delete it.'],
+          unavailable:['Энэ ирмэгийг нэмэх боломжгүй. Самбарын багтаамж, давхаргын түгжээг шалгана уу.','Cannot add this edge. Check canvas limits and whether the layer is locked.'],
+        };
+        const tip=siteText('Жишээ:', 'Example:')+` ${scope.base} ${scope.base+1} 77.`;
+        const row=error.row?siteText('Мөр '+error.row+': ', 'Line '+error.row+': '):'';
+        const dismiss=siteText('Esc: засварыг цуцлах.', 'Esc: discard this edit.');
+        feedback.textContent=row+siteText(...(messages[error.code]??messages.unavailable))+' '+tip+' '+dismiss;
+        feedback.hidden=false;
+      }
+      function clearEdgeError(){
+        edgeDrafts.delete(draftKey);
+        editor.removeAttribute('aria-invalid');
+        editor.removeAttribute('aria-describedby');
+        feedback.hidden=true;
+      }
       function applyWeights(requestTopology=false){
         if(!editor.isConnected||!canEdit)return;
-        const latest=graphLayerTopology(graph,scope.ref),isNode=kind==='vertices';
-        const parsed=isNode?null:readGraphLayerEdgeEdits(latest,editor.value,maxGraphNodes(graph));
+        const latest=graphLayerTopology(graph,scope.ref);
+        const parsed=isNode?null:inspectGraphLayerEdgeEdits(latest,editor.value,maxGraphNodes(graph));
         const weights=isNode?readGraphLayerWeights(latest,editor.value,kind):parsed?.weights;
-        if(!weights){editor.setAttribute('aria-invalid','true');return;}
-        editor.removeAttribute('aria-invalid');
+        if(!weights){
+          if(isNode)editor.setAttribute('aria-invalid','true');else showEdgeError(parsed.error);
+          return;
+        }
+        if(isNode)editor.removeAttribute('aria-invalid');else clearEdgeError();
         if(parsed?.additions.length){
-          if(requestTopology&&!appendGraphListEdges(latest,parsed,editor))editor.setAttribute('aria-invalid','true');
+          if(requestTopology&&!appendGraphListEdges(latest,parsed,editor))showEdgeError({code:'unavailable'});
           return;
         }
         const entries=isNode?latest.nodes:latest.edges;
@@ -1878,17 +1915,24 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
         applyWeights(!e.isComposing&&e.inputType==='insertLineBreak');
       });
       editor.addEventListener('keydown',e=>{
-        if(e.isComposing||!studioCommand(e))return;
+        if(e.isComposing)return;
+        if(!isNode&&e.key==='Escape'&&editor.hasAttribute('aria-invalid')){
+          e.preventDefault();e.stopPropagation();
+          editor.value=graphLayerTopology(graph,scope.ref)?.edgeText??value;
+          clearEdgeError();return;
+        }
+        if(!studioCommand(e))return;
         if(e.key==='Enter'){e.preventDefault();applyWeights(true);}
         else if((e.code==='KeyZ'||e.key.toLowerCase()==='z')&&'documentDeletion' in editor.dataset){e.preventDefault();travel(e.shiftKey);}
       });
       editor.addEventListener('blur',()=>{
-        if(editor.getAttribute('aria-invalid')==='true')say('Дугаарыг хэвээр үлдээж, мөрийн ард утгаа бичнэ үү.');
+        if(isNode&&editor.hasAttribute('aria-invalid'))say('Дугаарыг хэвээр үлдээж, мөрийн ард утгаа бичнэ үү.');
         else applyWeights(true);
       });
       editor.spellcheck=false;editor.setAttribute('aria-label',title);editor.dataset.topologyList=kind;
       topologyEditors.push({editor,kind,ref});
       label.append(editor);area.append(label);
+      if(!isNode){area.append(feedback);if(draft)showEdgeError(draft.error);}
     }
     ins.append(area);
   }

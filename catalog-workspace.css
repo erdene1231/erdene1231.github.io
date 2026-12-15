@@ -69,3 +69,23 @@ body[data-site-page=library] main>.stats{margin-block-start:14px}
 .stats #progress::-webkit-progress-value{background:var(--green);border-radius:999px}
 .stats #progress::-moz-progress-bar{background:var(--green);border-radius:999px}
 @media(max-width:700px){main>.stats{padding-block:12px}}
+
+/* Catalog affordances: keep native links and status controls. */
+#problems .problem .arrow svg{display:block;width:1em;height:1em}
+#problems.minimalist .minimal-status::before{grid-area:1/1}
+#problems.minimalist .minimal-status[data-status=solved]::after{
+ grid-area:1/1;content:'';width:11px;height:6px;border-left:2px solid white;border-bottom:2px solid white;transform:translateY(-1px) rotate(-45deg);pointer-events:none
+}
+#problems.minimalist .minimal-status[data-status=trying]::before{
+ background:linear-gradient(90deg,#e8c442 50%,transparent 50%);border-color:#a98d25
+}
+@media(max-width:480px){
+ #library #catalog-filter-panel>.filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #library #catalog-filter-panel>.filters>#source{grid-column:1/-1}
+ #catalog-filter-panel .facet-trigger{overflow-wrap:break-word}
+}
+@media(max-width:700px){
+ #problems:not(.minimalist) .tag-chips{
+  height:auto;min-height:0;max-height:none;overflow:visible;flex-wrap:wrap;white-space:normal
+ }
+}
