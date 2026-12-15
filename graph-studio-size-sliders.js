@@ -19,11 +19,11 @@ export function installStudioSizeSliders(properties){
     const min=Number(number.min),max=Number(number.max);
     range.disabled=number.disabled||number.readOnly||!Number.isFinite(min)||!Number.isFinite(max)||max<=min;
     range.min=String(min);range.max=String(max);range.step=forceLength?'1':number.step&&number.step!=='any'?number.step:'any';
-    const value=number.value!==''?number.valueAsNumber:Number(number.placeholder);
+    const value=number.value!==''?number.valueAsNumber:number.placeholder.trim()?Number(number.placeholder):NaN;
     range.value=Number.isFinite(value)?String(value):range.value===''?String(min):String((min+max)/2);
    }
    sync();
-   number.addEventListener('input',sync);number.addEventListener('change',()=>queueMicrotask(sync));
+   number.addEventListener('studio-size-sync',sync);number.addEventListener('input',sync);number.addEventListener('change',()=>queueMicrotask(sync));
    range.addEventListener('focus',sync);
    range.addEventListener('input',()=>{number.value=range.value;});
    range.addEventListener('change',()=>{

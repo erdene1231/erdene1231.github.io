@@ -21,6 +21,17 @@ export function setTypographyText(target,value){
   }else target.item[target.textField]=value;
   return true;
 }
+// Edges and vertices keep editable text rows, but expose one sizing control
+// for the selected objects, regardless of how many text rows are checked.
+function useSharedSize(items){
+  return items.every(t=>t.object?.type==='edge'||t.object?.type==='node')&&
+    new Set(items.map(t=>t.object.type+':'+(t.object.id??t.object.i))).size>1;
+}
+function effectiveTypographySize(target){
+  const size=typographySize(target)??target.autoSize;
+  return Number.isFinite(size)?Math.round(size*10)/10:undefined;
+}
+
 export function createTypographyControls({tag,button,targets,apply,editText}){
   const element=tag('details','gs-properties gs-typography');
   const summary=tag('summary','','Бичвэр ба хэмжээ');
@@ -31,7 +42,7 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
   const label=tag('label','gs-field','Сонгосон бичвэрийн хэмжээ (px)'),count=tag('small','gs-muted');
   count.setAttribute('aria-live','polite');
   const size=tag('input');
-  size.type='number';size.min='8';size.max='96';size.step='any';
+  size.type='number';size.min='8';size.max='96';size.step='any';size.dataset.typographyBulkSize='';
   label.append(size);
   const selectAll=button('Бүх бичвэрийг сонгох',()=>mark(true));
   const selectNone=button('Бичвэрийн сонголтыг арилгах',()=>mark(false));
@@ -39,14 +50,17 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
   actions.append(propertyIcon(selectAll,'all'),propertyIcon(selectNone,'clear'),propertyIcon(reset,'reset'));
   body.append(list,label,actions,count,tag('small','gs-muted','Shift + бичвэр дээр дарах: олон бичвэр сонгоно. Давхар дарах: шууд засна. Томьёо: $...$.'));element.append(summary,body);
   element.hidden=true;element.open=true;
-  let source=[],signature='',chosen=new Set(),rows=new Map();
+  let source=[],signature='',sharedSize=false,chosen=new Set(),rows=new Map();
   const current=key=>source.find(t=>t.key===key);
   function marked(){return source.filter(t=>chosen.has(t.key));}
   function sync(){
-    const sizes=marked().map(typographySize),distinct=new Set(sizes);
+    const sizes=marked().map(sharedSize?effectiveTypographySize:typographySize),distinct=new Set(sizes);
     size.disabled=reset.disabled=!sizes.length;
     size.value=distinct.size===1&&sizes[0]!==undefined?String(sizes[0]):'';
-    size.placeholder=distinct.size>1?'Ялгаатай хэмжээ':'Автомат';
+    size.placeholder=distinct.size>1?(sharedSize?'':'Ялгаатай хэмжээ'):'Автомат';
+    if(sharedSize&&distinct.size>1)size.setAttribute('aria-description','Сонгосон бичвэрийн хэмжээнүүд ялгаатай байна');
+    else size.removeAttribute('aria-description');
+    size.dispatchEvent(new Event('studio-size-sync'));
     selectAll.disabled=!!source.length&&sizes.length===source.length;
     selectNone.disabled=!sizes.length;count.textContent=chosen.size+' / '+source.length+' бичвэр сонгосон';
   }
@@ -73,7 +87,7 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
   blurOnEnter(size);
   function fill(t,row){
     const own=typographySize(t);
-    if(document.activeElement!==row.size){
+    if(row.size&&document.activeElement!==row.size){
       row.size.value=own===undefined?'':String(own);
       row.size.placeholder=t.autoSize===undefined?'Автомат':'≈ '+Math.round(t.autoSize*10)/10;
       row.size.title=t.autoSize===undefined?'Автомат':Math.round(t.autoSize*10)/10+' px';
@@ -83,7 +97,8 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
     row.checkbox.setAttribute('aria-label',t.kind+(t.position?' '+t.position:'')+(t.text?' · '+t.text:''));
   }
   function refresh(){
-    const latest=targets(),next=JSON.stringify(latest.map(t=>[t.key,t.kind,t.position,t.editLabel,!!t.textField]));
+    const latest=targets();sharedSize=useSharedSize(latest);
+    const next=JSON.stringify([sharedSize,...latest.map(t=>[t.key,t.kind,t.position,t.editLabel,!!t.textField])]);
     // Preserve edits, focus and checkboxes while rerendering the board on a commit.
     const changed=next!==signature;
     if(changed){
@@ -98,14 +113,17 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
         checkbox.type='checkbox';checkbox.checked=chosen.has(t.key);checkbox.dataset.typographyKey=t.key;
         checkbox.onchange=()=>{if(checkbox.checked)chosen.add(t.key);else chosen.delete(t.key);sync();};
         check.append(checkbox,tag('span','gs-typography-kind',t.kind+(t.position?' '+t.position:'')));
-        const parts={size:sizeInput(),checkbox};
-        parts.size.dataset.typographySize=t.key;parts.size.setAttribute('aria-label',t.kind+' · үсгийн хэмжээ');
-        parts.size.onchange=()=>{
-          const target=current(t.key);if(!target)return;
-          if(parts.size.value==='')change(undefined,[target]);
-          else if(parts.size.checkValidity())change(parts.size.valueAsNumber,[target]);
-        };
-        blurOnEnter(parts.size);
+        const parts={checkbox};
+        if(!sharedSize){
+          parts.size=sizeInput();
+          parts.size.dataset.typographySize=t.key;parts.size.setAttribute('aria-label',t.kind+' · үсгийн хэмжээ');
+          parts.size.onchange=()=>{
+            const target=current(t.key);if(!target)return;
+            if(parts.size.value==='')change(undefined,[target]);
+            else if(parts.size.checkValidity())change(parts.size.valueAsNumber,[target]);
+          };
+          blurOnEnter(parts.size);
+        }else row.style.gridTemplateColumns='minmax(0,1fr)';
         if(t.textField&&editText){
           parts.text=tag('input','gs-typography-text');parts.text.type='text';parts.text.maxLength=2*(t.maxLength??100);
           parts.text.dataset.typographyText=t.key;parts.text.setAttribute('aria-label',t.editLabel??(t.kind+(t.position?' '+t.position:'')+' · бичвэр'));
@@ -117,7 +135,7 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
         }else{
           parts.preview=tag('span','gs-typography-source');parts.preview.dataset.siteNoTranslate='';
         }
-        row.append(check,parts.text??parts.preview,parts.size);rows.set(t.key,parts);fill(t,parts);return row;
+        row.append(check,parts.text??parts.preview);if(parts.size)row.append(parts.size);rows.set(t.key,parts);fill(t,parts);return row;
       }));
       signature=next;
     }else for(const t of source)fill(t,rows.get(t.key));
