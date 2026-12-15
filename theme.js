@@ -10,7 +10,8 @@
         const button = document.getElementById('theme-toggle');
         if (button) {
             const label = dark ? 'Гэрэлтэй горимд шилжих' : 'Бараан горимд шилжих';
-            button.textContent = dark ? '☀' : '☾'; button.title = label;
+            if (!button.querySelector('.site-theme-icon')) button.textContent = dark ? '☀' : '☾';
+            button.title = label;
             button.setAttribute('aria-label', label); button.setAttribute('aria-pressed', String(dark));
         }
     }

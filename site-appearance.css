@@ -132,3 +132,27 @@ html[data-theme=dark] .site-menu[open] .site-nav a:hover { color:var(--ink); bac
   font-size:13px;
 }
 .leaderboard-import-note button { min-height:36px; padding:5px 10px; }
+
+button.site-action-icon {
+  display:inline-grid;
+  place-items:center;
+  min-width:44px;
+  min-height:44px;
+  padding:0;
+}
+button.site-action-icon svg,.site-theme-icon {
+  display:block;
+  width:19px;
+  height:19px;
+}
+button.site-action-icon > span {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+#theme-toggle:has(.site-theme-icon) { display:grid; place-items:center; }
+html:not([data-theme=dark]) #theme-toggle .site-theme-sun,
+html[data-theme=dark] #theme-toggle .site-theme-moon { display:none; }
