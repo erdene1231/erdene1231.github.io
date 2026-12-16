@@ -8,15 +8,15 @@
   <script>try{if(localStorage.getItem('erdene-club:theme')==='light')document.documentElement.dataset.theme='light';}catch{}</script>
   <link rel="stylesheet" href="graph-studio.css?v=189" data-graph-studio-css>
   <link rel="stylesheet" href="graph-library.css?v=165">
-  <link rel="stylesheet" href="site-language.css?v=116">
+  <link rel="stylesheet" href="site-language.css?v=117">
   <script type="module" src="site-i18n.js?v=166"></script>
   <link rel="stylesheet" href="table-theme.css?v=1">
   <link rel="stylesheet" href="graph-artboard.css?v=151" data-graph-artboard-css>
   <link rel="stylesheet" href="studio-palette.css?v=5">
-  <link rel="stylesheet" href="graph-studio-workspace.css?v=15">
+  <link rel="stylesheet" href="graph-studio-workspace.css?v=16">
   <link rel="stylesheet" href="design-system.css?v=1">
   <script type="importmap">{"imports":{"/graph-data-shapes.js?v=157":"/graph-data-shapes.js?v=160","/graph-height.js?v=164":"/graph-height.js?v=165","/graph-vector-path.js?v=156":"/graph-vector-path.js?v=157","/graph-edge-curves.js?v=164":"/graph-edge-curves.js?v=165","/graph-studio-edge-curves.js?v=176":"/graph-studio-edge-curves.js?v=177","/graph-studio-resize.js?v=164":"/graph-studio-resize.js?v=165","/graph-object-insert.js?v=168":"/graph-object-insert.js?v=169","/graph-studio-artboard-controls.js?v=176":"/graph-studio-artboard-controls.js?v=177","/site-locale-graph.js?v=176":"/site-locale-graph.js?v=177","/tutorial-block-renderer.js?v=179":"/tutorial-block-renderer.js?v=181","/tutorial-block-editor.js?v=183":"/tutorial-block-editor.js?v=185","/tutorial-block-editor.js?v=184":"/tutorial-block-editor.js?v=185","/tutorial-blocks.js?v=168":"/tutorial-blocks.js?v=169","/tutorial-native-grid.js?v=158":"/tutorial-native-grid.js?v=159","/graph-format.js?v=168":"/graph-format.js?v=169","/graph-studio-table-presets.js?v=1":"/graph-studio-table-presets.js?v=2","/graph-table-presets.js?v=1":"/graph-table-presets.js?v=3","/graph-table-presets.js?v=2":"/graph-table-presets.js?v=3","/site-i18n.js?v=165":"/site-i18n.js?v=166"}}</script>
-  <script type="module" src="language-chrome.js?v=1"></script>
+  <script type="module" src="language-chrome.js?v=2"></script>
 </head>
 <body class="gs-page">
   <main class="gs-shell">
@@ -57,15 +57,17 @@
       <button id="gs-tab-new" type="button" data-site-no-translate>＋</button>
     </div>
     <section class="gs-library" id="gs-library" aria-labelledby="gs-library-title" hidden>
+      <div class="gs-library-frame"><div class="gs-library-masthead"><div>
       <h2 id="gs-library-title" data-site-no-translate>Графын сан</h2>
       <p id="gs-account-status" role="status">Нэвтрэлтийг шалгаж байна…</p>
       <a href="index.html#home" class="gs-library-login" id="gs-login" hidden>Erdene Club-д нэвтрэх ↗</a>
+      </div>
       <div class="gs-library-toolbar gs-library-top gs-io">
         <button id="gs-new-graph" type="button" data-site-no-translate>+ Шинэ граф</button>
         <button id="gs-local-graph" type="button" data-site-no-translate>Хөтчийн ноорог руу</button>
-        <button id="gs-library-refresh" type="button" data-site-no-translate hidden>Жагсаалт шинэчлэх</button>
-      </div>
+      </div></div>
       <div id="gs-account-controls" hidden>
+        <div class="gs-library-list-head"><h3 id="gs-library-saved-title" data-site-no-translate>Хадгалсан графууд</h3><span id="gs-library-count" data-site-no-translate></span>
         <div class="gs-library-tools">
           <input id="gs-library-search" type="search" autocomplete="off" data-site-no-translate>
           <select id="gs-library-order" data-site-no-translate>
@@ -73,13 +75,14 @@
             <option value="name">Нэр (А–Я)</option>
             <option value="name-desc">Нэр (Я–А)</option>
           </select>
-        </div>
+          <button id="gs-library-refresh" type="button" data-site-no-translate hidden>Жагсаалт шинэчлэх</button>
+        </div></div>
         <p id="gs-library-results" role="status" data-site-no-translate></p>
         <div class="gs-library-results-layout">
           <div id="gs-library-grid" class="gs-library-grid"></div>
           <section id="gs-library-selection" aria-labelledby="gs-library-selected-title" hidden>
+            <p class="gs-library-selected-kicker" id="gs-library-selected-label" data-site-no-translate>Сонгосон граф</p>
             <h3 id="gs-library-selected-title" data-site-no-translate></h3>
-            <div id="gs-library-selected-art" class="gs-card-art"></div>
             <div class="gs-library-toolbar gs-io">
               <button id="gs-open-graph" type="button">Нээх</button>
               <button id="gs-rename-graph" type="button" aria-haspopup="dialog" aria-controls="gs-rename-dialog">Нэр өөрчлөх</button>
@@ -89,7 +92,8 @@
         <select id="gs-saved-graphs" hidden aria-hidden="true" tabindex="-1"></select>
         <button id="gs-refresh-graphs" type="button" hidden tabindex="-1">Жагсаалт шинэчлэх</button>
         <div class="gs-library-save-workspace">
-          <h3 id="gs-library-open-title" data-site-no-translate>Нээлттэй граф</h3>
+          <h3 id="gs-library-open-title" data-site-no-translate>Нээлттэй самбарыг хадгалах</h3>
+          <p id="gs-library-save-help" data-site-no-translate></p>
           <div class="gs-library-toolbar gs-io">
           <label>Графын нэр<input id="gs-graph-name" type="text" maxlength="100" autocomplete="off" placeholder="Жишээ: Dijkstra-ийн жишээ" aria-describedby="gs-account-status"></label>
           <button id="gs-save-graph" type="button" hidden>Хадгалах</button>
@@ -97,6 +101,7 @@
           <button id="gs-delete-graph" class="gs-library-delete" type="button" hidden>Устгах</button>
           </div>
         </div>
+      </div>
       </div>
     </section>
     <div id="gs-app"></div>
@@ -124,7 +129,7 @@
     <h2 id="gs-template-title">Зураглалын загварууд</h2>
     <p id="gs-template-intro">Сурах бичгийн хэв маягтай жишээг сонгоод самбар дээр засна уу.</p>
     <form id="gs-template-form">
-      <label class="gs-new-document-name"><span id="gs-new-name-label">Графын нэр (заавал биш)</span><input id="gs-new-name" type="text" maxlength="100" autocomplete="off"></label>
+      <details class="gs-new-document-name"><summary id="gs-new-name-label">Графын нэр (заавал биш)</summary><input id="gs-new-name" type="text" maxlength="100" autocomplete="off" aria-labelledby="gs-new-name-label"></details>
       <div class="gs-new-controls">
         <label><span id="gs-new-width-label">Өргөн</span><input value="100" readonly aria-labelledby="gs-new-width-label"></label>
         <label><span id="gs-new-height-label">Өндөр</span><input id="gs-new-height" type="number" min="10" max="1000" step="any" value="100" required aria-labelledby="gs-new-height-label"></label>
@@ -133,11 +138,12 @@
       <div class="gs-template-preview-panel">
         <h3 id="gs-template-preview-title">Урьдчилан харах</h3>
         <div id="gs-template-preview" class="gs-new-preview"></div>
+        <h4 id="gs-template-preview-name"></h4>
         <p id="gs-template-desc"></p>
       </div>
       <p id="gs-template-status" role="status"></p>
       <div class="graph-library-picker-actions">
-        <button id="gs-template-apply" type="submit">Загварыг нээх</button><button id="gs-template-close" type="button">Болих</button>
+        <button id="gs-template-close" type="button">Болих</button><button id="gs-template-apply" type="submit">Загварыг нээх</button>
       </div>
     </form>
   </dialog>
@@ -238,6 +244,6 @@
       <button id="gs-edge-list-open" type="button">Граф үүсгэх</button><button id="gs-edge-list-close" type="button">Болих</button>
     </div>
   </dialog>
-  <script type="module" src="graph-studio-page.js?v=195"></script>
+  <script type="module" src="graph-studio-page.js?v=196"></script>
 </body>
 </html>

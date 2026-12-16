@@ -124,10 +124,12 @@ def standalone(page, base, width, height):
     expect(dialog).to_be_visible()
     inside(dialog, width, height)
     expect(dialog.locator('#gs-template-grid > button')).to_have_count(7)
+    page.locator(".gs-new-document-name > summary").tap()
     page.locator("#gs-new-name").fill("Canceled drawing")
     page.locator("#gs-template-close").tap()
     expect(page.locator("#gs-tabs [role=tab]")).to_have_count(1)
     page.locator("#gs-tab-new").tap()
+    page.locator(".gs-new-document-name > summary").tap()
     expect(page.locator("#gs-new-name")).to_have_value("")
     page.locator("#gs-new-name").fill("Named drawing")
     page.locator("#gs-new-height").fill("30")
@@ -142,7 +144,7 @@ def tutorial_popup(page, base, width, height):
     expect(page.locator("#gs-library")).to_be_visible()
     # Exercise the same exported entry point called by the Tutorial Studio.
     page.evaluate("""async () => {
-      const {openTutorialGraph,sampleGraph}=await import('/graph-studio.js?v=193');
+      const {openTutorialGraph,sampleGraph}=await import('/graph-studio.js?v=194');
       openTutorialGraph(sampleGraph(), result => {
         window.savedGraph=result;return true;
       }, document.querySelector('#gs-new-graph'));
@@ -178,6 +180,8 @@ def library(context, base, width, height):
     page.goto(base + "/graph-studio.html")
     cards = page.locator(".gs-library-entry")
     expect(cards).to_have_count(2)
+    expect(cards.first.locator('#gs-library-selection')).to_be_visible()
+    expect(page.locator('#gs-library-count')).to_have_text("2 graphs")
     assert cards.first.locator("strong").inner_text() == "Zeta graph"
     search=page.locator("#gs-library-search")
     inside(search,width,height)

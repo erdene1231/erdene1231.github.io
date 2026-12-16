@@ -83,6 +83,24 @@ def exercise(browser,origin,width,theme,lang):
     expect(page.locator('.ts-file-actions #tutorial-backup-export')).to_be_visible()
     expect(page.locator('.ts-file-actions #tutorial-backup-import')).to_be_visible()
     page.keyboard.press('Escape')
+    field.focus();page.keyboard.press('Control+Enter')
+    reader=page.locator('#tutorial-studio-preview');expect(reader).to_be_visible()
+    expect(reader.locator('#tutorial-preview-content > h2')).to_have_text('Edited title preserved')
+    expect(reader.get_by_text('Example content for section 1.')).to_be_visible()
+    if width>=850:
+        expect(field).to_be_visible()
+        edit_box=layout.locator('.ts-canvas').bounding_box(); preview_box=reader.bounding_box()
+        assert abs(edit_box['y']-preview_box['y'])<1 and abs(edit_box['width']-preview_box['width'])<1
+        assert abs(preview_box['x']-edit_box['x']-edit_box['width']-20)<1
+    else:
+        expect(field).to_be_hidden()
+        form.locator('.ts-split-tools button').first.click()
+        expect(field).to_be_visible();expect(reader).to_be_hidden()
+    field.fill('Live split preview title')
+    if width<850:form.locator('.ts-split-tools button').nth(1).click()
+    expect(reader.locator('#tutorial-preview-content > h2')).to_have_text('Live split preview title')
+    page.locator('.ts-split-tools button').nth(2).click()
+    expect(field).to_have_value('Live split preview title');expect(reader).to_be_hidden()
     page.evaluate('window.failDraft=true')
     field.focus();page.keyboard.press('Control+s')
     expect(status).to_have_attribute('data-state','error',timeout=8000)

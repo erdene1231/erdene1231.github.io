@@ -44,7 +44,8 @@ export function createCsesView(root,{siteText:t,openProblem,getStatus}){
     mark.title=label;
     mark.setAttribute('aria-label',label);
    }
-   group.badge.textContent=solved+'/'+group.rows.length;
+   group.badge.textContent=solved+' / '+group.rows.length+' '+t('бодлого',group.rows.length===1?'problem':'problems');
+   group.meter.max=group.rows.length;group.meter.value=solved;
   }
  };
  return function render(problems,loading){
@@ -57,13 +58,13 @@ export function createCsesView(root,{siteText:t,openProblem,getStatus}){
   const title=make('h1','','CSES');title.id='cses-title';
   const note=make('p','muted',t('18 ангилал · 400 бодлого','18 categories · 400 problems'));
   const source=make('a','','CSES');source.href='https://cses.fi/problemset/';
-  const stats=make('p','muted');
-  stats.append(t('Бодсон / оролдсон хүний тоо: ','People who solved / attempted: '),source,t(' (2026-12-15-ны мэдээлэл)',' (snapshot from 2026-12-15)'));
+  const stats=make('p','muted cses-source-stats');
+  stats.append(t('Бодсон / оролдсон хүний тоо','People who solved / attempted'),source,t('· 2026-12-15-ны мэдээлэл','· Snapshot from 2026-12-15'));
   const jump=make('select','cses-jump');jump.setAttribute('aria-label',t('Ангилал руу очих','Jump to category'));
   jump.append(new Option(t('Ангилал руу очих','Jump to category'),''));
   jump.onchange=()=>{const target=document.getElementById('cses-'+jump.value+'-heading');if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start'});}jump.value='';};
-  const headingRow=make('div','cses-heading-row');
-  headingRow.append(title,jump);header.append(headingRow,note,stats);main.append(header);
+  const headingRow=make('div','cses-heading-row'),identity=make('div','cses-identity'),jumpField=make('label','cses-jump-field',t('Ангилал','Category'));
+  identity.append(title,note);jumpField.append(jump);headingRow.append(identity,jumpField);header.append(headingRow,stats);main.append(header);
   for(const [slug,en,mn,tasks] of csesSections){
    const section=make('section','cses-category');
    const bar=make('div','cses-category-bar');
@@ -75,7 +76,9 @@ export function createCsesView(root,{siteText:t,openProblem,getStatus}){
    select.append(new Option(t('Үндсэн эрэмбэ','Original order'),'official'),new Option(t('Нэрээр','By name'),'name'),new Option(t('Их бодогдсоноор','Most solved'),'solved'));
    select.value=sort.get(slug)||'official';
    const list=make('ul','cses-tasks');
-   const group={badge,rows:[]};marks.push(group);
+   const meter=make('progress','cses-progress-meter');meter.setAttribute('aria-label',t(mn,en));
+   const progressRow=make('span','cses-progress-row');progressRow.append(badge,meter);
+   const group={badge,meter,rows:[]};marks.push(group);
    function renderRows(){
     const rows=document.createDocumentFragment();group.rows=[];
     for(const [key,name,solved,attempted] of sortTasks(tasks,select.value)){
@@ -92,7 +95,7 @@ export function createCsesView(root,{siteText:t,openProblem,getStatus}){
     list.replaceChildren(rows);
    }
    select.onchange=()=>{sort.set(slug,select.value);renderRows();updateStatus();};
-   bar.append(heading,select,badge);renderRows();section.append(bar,list);main.append(section);
+   const sortField=make('label','cses-sort-field',t('Эрэмбэ','Sort'));sortField.append(select);bar.append(heading,progressRow,sortField);renderRows();section.append(bar,list);main.append(section);
   }
   root.replaceChildren(main);updateStatus();
  };

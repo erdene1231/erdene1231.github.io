@@ -3,7 +3,7 @@ import {graphWorkspaceScope,readGraphDraft,writeGraphDraft,draftRecovery,createG
 import {validateExtendedBlock} from './tutorial-blocks.js?v=168';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=164';
 import {defaultCanvasBoard,fitGraphHeight,graphHeightUnits,validCanvasHeight} from './graph-height.js?v=164';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=193';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=194';
 import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=169';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=151';
 import {renderGraphArtboard} from './graph-artboard.js?v=176';
@@ -26,8 +26,9 @@ const overwriteChoice=$('gs-save-existing-choice'),overwriteStatus=$('gs-save-ex
 const overwriteSubmit=$('gs-save-existing-submit'),overwriteCancel=$('gs-save-existing-cancel');
 const library=$('gs-library'),libraryToggle=$('gs-library-toggle');
 const libraryQuery=$('gs-library-search'),libraryOrder=$('gs-library-order'),libraryRefresh=$('gs-library-refresh');
-const selectedPanel=$('gs-library-selection'),selectedArt=$('gs-library-selected-art'),selectedTitle=$('gs-library-selected-title');
-let previewTurn=0,selectedGraphId='';
+const selectedPanel=$('gs-library-selection'),selectedTitle=$('gs-library-selected-title');
+
+let selectedGraphId='';
 const theme=$('theme-toggle'),themeKey='erdene-club:theme';
 function placeLanguageControl(){
  const actions=document.querySelector('.gs-product-actions'),control=actions?.querySelector('[data-site-language-control]');
@@ -165,6 +166,10 @@ function updateControls(){
  save.hidden=remove.hidden=!record;
  const noOpenCanvas=!!activeTab?.parked;
  saveNew.disabled=noOpenCanvas||!!job;
+ $('gs-library-save-help').textContent=noOpenCanvas?siteText('Шинээр хадгалахын тулд граф эсвэл хөтчийн нооргоо нээнэ үү.','Open a graph or browser draft to save a new drawing.'):
+   ((!record&&activeTab?.template&&name.value.trim())?
+     siteText('Ноорог · '+name.value.trim(),'Draft · '+name.value.trim()):
+     siteText('Шинээр хадгалахад эх граф хэвээр үлдэнэ.','Save as new keeps the original drawing.'));
  select.disabled=!select.options.length||listing||!!job;
  open.disabled=rename.disabled=select.disabled||!selectedGraphId;refresh.disabled=libraryRefresh.disabled=listing||!!job;
  for(const action of library.querySelectorAll('[data-library-action],.gs-library-card[data-graph-id]'))action.disabled=listing||!!job;
@@ -453,8 +458,9 @@ open.onclick=async()=>{
 function showNew(){
  if(job||templateDialog.open)return;
  closeFiles();templateStatus.textContent='';
- $('gs-new-height').value='100';$('gs-new-name').value='';selectedTemplate='';localizeTemplatePicker();
- templateDialog.showModal();$('gs-new-height').focus();
+ $('gs-new-height').value='100';$('gs-new-name').value='';$('gs-new-name').closest('details').open=false;selectedTemplate='';localizeTemplatePicker();
+ templateDialog.showModal();templateDialog.scrollTop=0;
+ $('gs-template-grid').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
 }
 blank.onclick=create.onclick=$('gs-tab-new').onclick=showNew;
 home.onclick=()=>{if(!job)switchTab(tabs[0]);};
@@ -628,7 +634,7 @@ function focusLibraryRename(id){
  (summary?.getClientRects().length&&!library.hidden?summary:rename.disabled||!rename.getClientRects().length?libraryToggle:rename).focus({preventScroll:true});
 }
 function localizeLibrary(){
- const search=tr('Граф хайх','Search graphs'),sort=tr('Граф эрэмбэлэх','Sort graphs'),refreshLabel=tr('Графын жагсаалт шинэчлэх','Refresh graphs');
+ const search=tr('Нэрээр хайх','Search by name'),sort=tr('Граф эрэмбэлэх','Sort graphs'),refreshLabel=tr('Графын жагсаалт шинэчлэх','Refresh graphs');
  libraryRefresh.textContent=refreshLabel;libraryQuery.placeholder=search;libraryQuery.setAttribute('aria-label',search);
  libraryOrder.setAttribute('aria-label',sort);libraryRefresh.setAttribute('aria-label',refreshLabel);libraryRefresh.title=refreshLabel;
  const choices=[tr('Сүүлд шинэчилсэн','Recently updated'),tr('Нэр (А–Я)','Name (A–Z)'),tr('Нэр (Я–А)','Name (Z–A)')];
@@ -660,24 +666,24 @@ libraryQuery.oninput=libraryOrder.onchange=paintLibrary;
 select.onchange=()=>selectLibraryGraph(select.value);
 onSiteLanguage(localizeLibrary);
 localizeLibrary();
-function selectLibraryGraph(id,render=true){
- const row=listedRows.find(item=>item.id===id);
- selectedGraphId=row?.id??'';
- if(row)select.value=row.id;
- for(const control of library.querySelectorAll('.gs-library-card[data-graph-id]')){
-  control.setAttribute('aria-pressed',String(control.dataset.graphId===selectedGraphId));
+function selectLibraryGraph(id){
+ const row=listedRows.find(item=>item.id===id),result=$('gs-library-grid');
+ const cards=[...result.querySelectorAll('.gs-library-card[data-graph-id]')];
+ const selected=cards.find(card=>card.dataset.graphId===row?.id);
+ selectedGraphId=selected?.dataset.graphId??'';
+ if(selected)select.value=selectedGraphId;
+ for(const card of cards){
+  const active=card===selected;card.setAttribute('aria-pressed',String(active));
+  card.closest('.gs-library-entry').classList.toggle('gs-library-entry-selected',active);
  }
- selectedPanel.hidden=!row;
+ const selectedEntry=selected?.closest('.gs-library-entry');
+ selectedPanel.hidden=!selectedEntry;
+ if(selectedEntry){
+  selectedTitle.textContent=row.name;selectedEntry.insertBefore(selectedPanel,selectedEntry.querySelector('details'));
+ }else{
+  selectedTitle.textContent='';result.after(selectedPanel);
+ }
  updateControls();
- if(!render)return;
- const turn=++previewTurn,generation=epoch,lang=siteLanguage();
- selectedTitle.textContent=row?.name??'';
- selectedArt.replaceChildren();
- if(!row)return;
- selectedArt.textContent=tr('Урьдчилсан дүрсийг ачаалж байна…','Loading preview…');
- graphPreview(row).then(raw=>{
-  if(turn===previewTurn&&generation===epoch&&!library.hidden)selectedArt.replaceChildren(renderGraphArtboard(raw,{lang,label:row.name}));
- }).catch(()=>{if(turn===previewTurn&&generation===epoch)selectedArt.textContent=tr('Зураг ачаалаагүй','Preview unavailable');});
 }
 async function graphPreview(row){
  const key=epoch+':'+row.id+':'+(row.revision??'')+':'+(row.updatedAt??'');
@@ -698,6 +704,7 @@ async function graphPreview(row){
 function paintLibrary(){
  libraryObserver?.disconnect();
  const target=$('gs-library-grid');if(!target)return;
+ target.after(selectedPanel);
  target.replaceChildren();
  const status=$('gs-library-results');status.textContent='';
  if(!actor){selectLibraryGraph('');return;}
@@ -709,6 +716,7 @@ function paintLibrary(){
    const collator=new Intl.Collator(lang,{numeric:true,sensitivity:'base'});
    rows.sort((a,b)=>collator.compare(a.name,b.name)*(libraryOrder.value==='name-desc'?-1:1));
  }
+ $('gs-library-count').textContent=tr(rows.length+' граф',rows.length===1?'1 graph':rows.length+' graphs');
  if(query)status.textContent=rows.length?tr(rows.length+' граф олдлоо.',rows.length+' matching graphs.'):tr('Тохирох граф олдсонгүй.','No matching graphs.');
  const generation=epoch;
  const paint=async card=>{
@@ -716,7 +724,7 @@ function paintLibrary(){
   if(!row||generation!==epoch||!card.isConnected)return;
   try{
    const raw=await graphPreview(row);
-   if(card.isConnected&&!library.hidden&&generation===epoch)art.replaceChildren(renderGraphArtboard(raw,{lang:siteLanguage(),label:row.name}));
+   if(card.isConnected&&!library.hidden&&generation===epoch)art.replaceChildren(renderGraphArtboard(raw.artboard?raw:{...raw,artboard:defaultCanvasBoard()},{lang:siteLanguage(),label:row.name}));
   }catch{if(card.isConnected)art.textContent=tr('Зураг ачаалаагүй','Preview unavailable');}
  };
  const pending=[];let running=0;
@@ -760,7 +768,7 @@ function paintLibrary(){
   if(libraryObserver)libraryObserver.observe(card);else pending.push(card);
  }
  drain();
- selectLibraryGraph(rows.some(row=>row.id===selectedGraphId)?selectedGraphId:'');
+ selectLibraryGraph(rows.some(row=>row.id===selectedGraphId)?selectedGraphId:rows[0]?.id??'');
 }
 function newDocument(){
  const height=$('gs-new-height').valueAsNumber;
@@ -775,6 +783,8 @@ function previewTemplate(){
  const doc=newDocument();const preview=$('gs-template-preview');preview.replaceChildren();
  if(doc)preview.append(renderGraphArtboard(doc,{lang:siteLanguage(),label:tr('Урьдчилсан харагдац','Preview')}));
  const entry=graphTemplates.find(t=>t.id===selectedTemplate);
+ $('gs-template-preview-name').textContent=entry?tr(entry.mn,entry.en):tr('Хоосон самбар','Blank canvas');
+ preview.toggleAttribute('data-empty-preview',!entry);
  $('gs-template-desc').textContent=entry?tr(entry.descriptionMn,entry.descriptionEn):tr('100 нэгж өргөнтэй хоосон самбар.','An empty canvas, 100 units wide.');
 }
 function localizeTemplatePicker(){
@@ -785,10 +795,12 @@ function localizeTemplatePicker(){
   'gs-blank-canvas':['Шинээр үүсгэх…','New…'],'gs-file-open':['Нээх…','Open…'],'gs-file-save':['Хадгалах','Save'],
   'gs-file-save-as':['Өөр нэрээр хадгалах…','Save As…'],'gs-template-title':['Шинэ граф үүсгэх','Create New'],
   'gs-template-intro':['Хоосон самбар эсвэл загвар сонгоно уу.','Start with a blank canvas or choose a template.'],
-  'gs-library-open-title':['Нээлттэй граф','Current drawing'],
+  'gs-library-open-title':['Нээлттэй самбарыг хадгалах','Save current drawing'],
+  'gs-library-saved-title':['Хадгалсан графууд','Saved graphs'],
+  'gs-library-selected-label':['Сонгосон граф','Selected graph'],
   'gs-template-preview-title':['Урьдчилан харах','Preview'],
-  'gs-template-label':['Үүсгэх төрөл','Choose a starting point'],'gs-template-apply':['Үүсгэх','Create'],
-  'gs-template-close':['Болих','Cancel'],'gs-new-name-label':['Графын нэр (заавал биш)','Graph name (optional)'],'gs-new-height-label':['Өндөр','Height'],'gs-new-width-label':['Өргөн','Width']
+  'gs-template-label':['Загвар сонгох','Choose a template'],'gs-template-apply':['Үүсгэх','Create'],
+  'gs-template-close':['Болих','Cancel'],'gs-new-name-label':['Графын нэр (заавал биш)','Graph name (optional)'],'gs-new-height-label':['Өндөр · 10–1000','Height · 10–1000'],'gs-new-width-label':['Өргөн · тогтмол','Width · fixed']
  };
  for(const [id,words] of Object.entries(labels))$(id).textContent=tr(...words);
  $('gs-tab-new').setAttribute('aria-label',tr('Шинэ таб','New tab'));

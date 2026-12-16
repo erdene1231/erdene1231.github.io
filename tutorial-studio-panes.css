@@ -23,7 +23,7 @@
  min-block-size:0;max-block-size:calc(var(--ts-panes-height,68vh) - 54px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;
 }
 .ts-layout[data-ts-panes]>.ts-inspector .admin-fields{grid-template-columns:minmax(0,1fr)}
-.ts-pane-splitter{cursor:col-resize;align-self:stretch;min-block-size:44px;position:relative;touch-action:none;outline-offset:-2px}
+.ts-pane-splitter{inline-size:10px;margin-inline-start:-4px;z-index:1;cursor:col-resize;align-self:stretch;min-block-size:44px;position:relative;touch-action:none;outline-offset:-2px}
 .ts-pane-splitter::before{content:"";position:absolute;inline-size:1px;inset-block:0;inset-inline-start:4px;background:var(--ui-line)}
 .ts-pane-splitter:is(:hover,:focus-visible)::before,[data-ts-pane-dragging] .ts-pane-splitter:focus::before{inline-size:2px;background:var(--ui-action)}
 [data-ts-pane-dragging]{cursor:col-resize;user-select:none}

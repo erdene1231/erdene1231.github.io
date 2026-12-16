@@ -1,4 +1,23 @@
+const usernameDraftKey='erdene:signup-username-draft';
+const validName=/^[a-z0-9_]{3,24}$/;
+export function rememberSignupUsername(id,value){
+ const name=value.trim().toLowerCase();
+ if(!id||!validName.test(name))return false;
+ try{localStorage.setItem(usernameDraftKey,JSON.stringify({id,name,expires:Date.now()+86400000}));return true;}catch{return false;}
+}
+export function signupUsernameFor(id){
+ try{const draft=JSON.parse(localStorage.getItem(usernameDraftKey));if(!draft)return '';
+  if(draft.expires<=Date.now()){localStorage.removeItem(usernameDraftKey);return '';}
+  return id&&draft.id===id&&validName.test(draft.name)?draft.name:'';
+ }catch{return '';}
+}
+export function clearSignupUsername(id){
+ if(signupUsernameFor(id))try{localStorage.removeItem(usernameDraftKey);}catch{}
+}
 const paths={
+ refresh:'M20 10a8 8 0 1 0-2.2 8.2M20 4v6h-6',logout:'M10 4H4v16h6m4-12 4 4-4 4m4-4H9',
+ mail:'M3 5h18v14H3zM3 6l9 7 9-7',user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2c0-3 4-6 8-6s8 3 8 6v2',
+ lock:'M5 11h14v10H5zM8 11V8a4 4 0 1 1 8 0v3',external:'M13 5h6v6m0-6-8 8m7 1v5H5V6h5',
  close:'m6 6 12 12M6 18 18 6',
  left:'m15 6-6 6 6 6',right:'m9 6 6 6-6 6',
  eye:'M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Zm13 0a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z',
@@ -35,12 +54,18 @@ export function setupAccountUI({siteText:t,onSiteLanguage,user,online,discardPro
   button.onclick=()=>{input.type=input.type==='password'?'text':'password';paint();};chooseLang.push(paint);
   return ()=>{input.type='password';paint();};
  }
+ const email=$('email'),registerName=Object.assign(node('input'),{id:'account-register-username',type:'text',autocomplete:'username',minLength:3,maxLength:24,pattern:'[A-Za-z0-9_]{3,24}',placeholder:'username',spellcheck:false});
+ const registerNameLabel=node('label'),registerNameText=local(node('span'),'Хэрэглэгчийн нэр · сонголтоор','Username · optional');registerNameLabel.append(registerNameText,registerName);passwordLabel.before(registerNameLabel);
+ function leadingIcon(input,name){const wrap=node('span','account-input-with-icon');input.before(wrap);wrap.append(accountIcon(name),input);}
+ leadingIcon(email,'mail');leadingIcon($('recovery-email'),'mail');leadingIcon(registerName,'user');
  const hidePassword=reveal(password);
  const confirmWrap=node('label','account-confirm'),confirmText=local(node('span'),'Нууц үг давтах','Confirm password'),confirm=node('input');confirm.id='account-confirm-password';confirm.type='password';confirm.autocomplete='new-password';confirm.minLength=8;confirmWrap.append(confirmText,confirm);passwordLabel.after(confirmWrap);
  const hideConfirm=reveal(confirm);
  const mismatch=node('small','account-field-error');mismatch.id='account-confirm-error';mismatch.hidden=true;mismatch.setAttribute('aria-live','polite');confirm.setAttribute('aria-describedby',mismatch.id);confirmWrap.append(mismatch);
  function validateConfirm(show=false){const wrong=registering&&confirm.value!==password.value;const error=wrong?t('Хоёр нууц үг ижил биш байна.','The passwords do not match.'):'';confirm.setCustomValidity(show?error:'');mismatch.hidden=!wrong||!show;mismatch.textContent=show?error:'';if(!mismatch.hidden)confirm.setAttribute('aria-invalid','true');else confirm.removeAttribute('aria-invalid');return !wrong;}
  const hideRecovery=['recovery-password','recovery-confirm'].map(id=>reveal($(id)));
+ const recoveryHelp=local(node('p','account-recovery-help'),'Сэргээх холбоосыг бүртгэлтэй имэйл хаяг руу илгээнэ.','We’ll send a recovery link to your registered email address.');$('send-recovery-link').before(recoveryHelp);
+ $('recovery-email').placeholder='name@example.com';
  const recoveryBack=local(createButton('account-link'),'Нэвтрэх рүү буцах','Back to sign in');recovery.append(recoveryBack);
  recoveryBack.onclick=()=>{returning=true;recovery.close();open(user()?'settings':'profile',true);};
  recovery.addEventListener('close',()=>{hideRecovery.forEach(fn=>fn());if(!returning&&opener?.isConnected)opener.focus();returning=false;});
@@ -59,23 +84,35 @@ export function setupAccountUI({siteText:t,onSiteLanguage,user,online,discardPro
  profile.setAttribute('role','tabpanel');profile.setAttribute('aria-labelledby',tabProfile.id);
  settings.id='account-settings';settings.setAttribute('role','tabpanel');settings.setAttribute('aria-labelledby',tabSettings.id);
  tabs.append(tabProfile,tabSettings);
- const settingsEmail=node('div','account-settings-row'),emailLabel=local(node('span'),'Имэйл','Email'),emailValue=node('b');emailValue.dataset.siteNoTranslate='';settingsEmail.append(emailLabel,emailValue);
+ const settingsEmail=node('div','account-settings-row'),emailLabel=local(node('span'),'Имэйл','Email'),emailValue=node('b');emailValue.dataset.siteNoTranslate='';const emailTitle=node('span','account-setting-title');emailTitle.append(accountIcon('mail'),emailLabel);settingsEmail.append(emailTitle,emailValue);
+ const myProfileButton=$('my-profile'),profileShortcut=local(node('span'),'Миний профайл','My profile'),recoveryShortcut=local(node('span'),'Нууц үг сэргээх','Reset password');
+ function shortcut(button,name,label,tail){
+  const first=node('span','account-setting-title');first.append(accountIcon(name),label);button.replaceChildren(first,accountIcon(tail));
+ }
+ shortcut(myProfileButton,'user',profileShortcut,'external');
  const shortcuts=auth.querySelector('.account-shortcuts');shortcuts.prepend(settingsEmail);
- const signout=$('signout');signout.classList.add('account-signout');
+ const signout=$('signout'),signoutText=local(node('span'),'Бүртгэлээс гарах','Sign out');signout.classList.add('account-signout');signout.replaceChildren(accountIcon('logout'),signoutText);
  settings.append(shortcuts,$('external-judge-progress'),signout,$('retry-sync'));
  const [last,first,school,username]=['last-name','first-name','school','username'].map(id=>$(id).closest('label'));
  const nameRow=node('div','account-name-row');last.before(nameRow);nameRow.append(last,first);
  const avatarImage=profile.querySelector('.own-avatar-preview'),avatarInput=$('avatar-file'),avatarLabel=avatarInput.closest('label'),removeLabel=$('remove-avatar').closest('label');
  const avatarRow=node('div','account-avatar-row'),avatarPanel=node('div'),avatarHeading=local(node('strong'),'Профайл зураг','Profile picture'),avatarButtons=node('div','account-avatar-actions');
- const avatarHint=avatarLabel.nextElementSibling;
+ const avatarHint=avatarLabel.nextElementSibling,removeInput=$('remove-avatar'),removeButton=createButton('account-remove-avatar');
+ function updateRemove(){
+  removeButton.hidden=removeLabel.hidden;removeButton.disabled=removeInput.disabled;
+  text(removeButton,removeInput.checked?'Устгахыг болих':'Устгах',removeInput.checked?'Undo removal':'Remove');
+ }
+ removeButton.onclick=()=>{removeInput.click();updateRemove();};
+ avatarInput.addEventListener('change',()=>queueMicrotask(updateRemove));
+ chooseLang.push(updateRemove);
  const selectFile=local(createButton('account-link'),'Зураг солих','Change photo');
  selectFile.id='account-file-open';selectFile.onclick=()=>avatarInput.click();avatarLabel.replaceChildren(avatarInput);avatarLabel.hidden=true;
- avatarPanel.append(avatarHeading,avatarHint,avatarButtons);avatarButtons.append(selectFile,removeLabel);profile.prepend(avatarRow);avatarRow.append(avatarImage,avatarPanel,avatarLabel);
+ avatarPanel.append(avatarHeading,avatarHint,avatarButtons);avatarButtons.append(selectFile,removeButton,removeLabel);removeLabel.classList.add('account-avatar-checkbox');profile.prepend(avatarRow);avatarRow.append(avatarImage,avatarPanel,avatarLabel);
  const profileH3=profile.querySelector('h3');profileH3.remove();
  const helpText=[...profile.querySelectorAll('p.muted')].at(-1);
  if(helpText){const help=node('details','account-help'),summary=local(node('summary'),'Нийтэд харагдах мэдээлэл','Public information');helpText.before(help);help.append(summary,helpText,local(node('p'),'Богино танилцуулга нийтэд харагдана.','Your bio is visible on your public profile.'));}
  const bioLabel=node('label');const bio=Object.assign(node('textarea'),{rows:2,maxLength:300,id:'account-bio'});bioLabel.append(local(node('span'),'Богино танилцуулга','Bio'),bio);
- username.after(bioLabel);
+ username.after(bioLabel);const profileUsername=$('username');username.replaceChildren(local(node('span'),'Хэрэглэгчийн нэр','Username'),profileUsername);
  const save=$('save-username'),profileFooter=node('div','account-profile-footer'),cancel=local(createButton(),'Цуцлах','Cancel');
  cancel.onclick=()=>{if(save.disabled&&save.dataset.saving==='true')return;discardProfile();auth.close();};
  save.before(profileFooter);profileFooter.append(cancel,save);
@@ -89,28 +126,31 @@ export function setupAccountUI({siteText:t,onSiteLanguage,user,online,discardPro
  function setTab(next){section=next;for(const [key,tab] of Object.entries(tabButtons)){tab.setAttribute('aria-selected',String(key===next));tab.tabIndex=key===next?0:-1;panels[key].hidden=!user()||key!==next;}auth.dataset.accountTab=next;authBody.scrollTop=0;}
  function locales(){
   for(const paint of chooseLang)paint();
-  text(save,'Хадгалах','Save');text(forgot,user()?'Нууц үг сэргээх':'Нууц үгээ мартсан уу?',user()?'Reset password':'Forgot password?');
+  text(save,'Хадгалах','Save');
+  if(user()){if(!forgot.contains(recoveryShortcut))shortcut(forgot,'lock',recoveryShortcut,'right');}
+  else text(forgot,'Нууц үгээ мартсан уу?','Forgot password?');
+  text($('send-recovery-link'),'Холбоос илгээх','Send link');
   text(submit,registering?'Бүртгүүлэх':'Нэвтрэх',registering?'Register':'Sign in');
   text(signup,registering?'Нэвтрэх':'Бүртгүүлэх',registering?'Sign in':'Register');
   text(switchText,registering?'Бүртгэлтэй юу? ':'Бүртгэлгүй юу? ',registering?'Already registered? ':'Need an account? ');
   text(title,user()?'Миний бүртгэл':registering?'Бүртгүүлэх':'Нэвтрэх',user()?'My account':registering?'Register':'Sign in');
   text($('sign-in-identifier-label'),registering?'Имэйл':'Имэйл эсвэл хэрэглэгчийн нэр',registering?'Email':'Email or username');
-  text($('my-profile'),'Миний профайл','My profile');text(signout,'Бүртгэлээс гарах','Sign out');
+
  }
  function setRegistration(next){
-  registering=next;confirmWrap.hidden=!next;confirm.required=next;confirm.value='';validateConfirm();
+  registering=next;auth.dataset.accountMode=next?'register':'login';registerNameLabel.hidden=!next;registerName.disabled=!next;registerName.value='';email.placeholder=next?'name@example.com':t('Имэйл эсвэл хэрэглэгчийн нэр','Email or username');confirmWrap.hidden=!next;confirm.required=next;confirm.value='';validateConfirm();
   $('email').type=next?'email':'text';$('email').autocomplete=next?'email':'username';password.autocomplete=next?'new-password':'current-password';
   forgot.hidden=next||!online();hidePassword();hideConfirm();locales();
  }
- signup.onclick=()=>{if(!busy){setRegistration(!registering);$('auth-feedback').textContent='';$('email').focus();}};
+ signup.onclick=()=>{if(!busy){setRegistration(!registering);render();$('auth-feedback').textContent='';$('email').focus();}};
  confirm.oninput=()=>validateConfirm();
  password.addEventListener('input',()=>validateConfirm());
  function render(){
   const owner=user()?.id||null;
   if(lastOwner!==owner){lastOwner=owner;setRegistration(false);setTab('profile');}
-  tabs.hidden=!owner;form.hidden=!online()||!!owner;guest.hidden=!!owner;
+  tabs.hidden=!owner;form.hidden=!online()||!!owner;guest.hidden=!!owner||registering;auth.dataset.accountSignedIn=String(!!owner);
   emailValue.textContent=user()?.email||'';
-  if(owner)shortcuts.append(forgot);else actions.before(forgot);
+  if(owner){shortcuts.append(forgot);settings.append($('auth-feedback'));}else actions.before(forgot,$('auth-feedback'));
   forgot.hidden=!online()||(!owner&&registering);
   for(const [key,panel] of Object.entries(panels))panel.hidden=!owner||key!==section;
   locales();
@@ -124,7 +164,7 @@ export function setupAccountUI({siteText:t,onSiteLanguage,user,online,discardPro
  auth.addEventListener('close',()=>{if(!auth.open){hidePassword();hideConfirm();password.value='';confirm.value='';discardProfile();if(!recovery.open&&opener?.isConnected)opener.focus();}});
  onSiteLanguage(locales);
  render();
- return {open,render,isRegistration:()=>registering,validate(){
+ return {open,render,signupUsername:()=>registerName.value,isRegistration:()=>registering,validate(){
   if(!registering||validateConfirm(true))return true;confirm.focus();return false;
  },busy(value){busy=value;signup.disabled=submit.disabled=value;form.setAttribute('aria-busy',String(value));},clearSecrets(){password.value='';confirm.value='';validateConfirm();hidePassword();hideConfirm();}};
 }

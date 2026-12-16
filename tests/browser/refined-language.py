@@ -26,6 +26,10 @@ with sync_playwright() as p,serve(ROOT) as origin:
   page.goto(origin+'/#library',wait_until='domcontentloaded')
   toggle=page.locator('#site-language-toggle')
   expect(toggle).to_be_visible()
+  assert toggle.locator('svg').bounding_box()['width']==18
+  assert toggle.locator('svg').get_attribute('stroke-width')=='1.8'
+  assert toggle.locator('svg path').count()==6
+  assert toggle.evaluate("e=>e.closest('[data-site-language-control]').nextElementSibling.id")== 'theme-toggle'
   expect(page.locator('#site-language')).to_be_hidden()
   expect(page.locator('#problems .problem').first).to_be_visible()
   page.locator('#search').fill('Tree')

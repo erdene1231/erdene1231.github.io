@@ -150,3 +150,11 @@ body.ps-window[data-site-page=admin-section] main > .ps-workspace{
  html[data-theme=dark] .ps-workspace .ps-actions #theme-toggle .site-theme-sun,
  html:not([data-theme=dark]) .ps-workspace .ps-actions #theme-toggle .site-theme-moon{display:block}
 }
+#ps-library-sheet .studio-ref-empty{padding:14px 2px;color:var(--studio-dim)}
+#ps-library-sheet .studio-ref-row :is(.ps-library-rating,.ps-library-active,.ps-library-inactive){
+ font-size:12px;font-weight:650;line-height:1.32;border-radius:8px;padding:4px 7px;white-space:nowrap;
+}
+#ps-library-sheet .ps-library-rating{color:var(--studio-dim);background:var(--studio-control)}
+#ps-library-sheet .ps-library-active{color:#146845;background:#e2f1e9}
+#ps-library-sheet .ps-library-inactive{color:var(--studio-dim);background:var(--studio-tabs)}
+html[data-theme=dark] #ps-library-sheet .ps-library-active{color:#a6f3ca;background:#12382a}

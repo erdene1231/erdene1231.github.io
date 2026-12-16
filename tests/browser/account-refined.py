@@ -1,5 +1,5 @@
 """Account dialog and Codeforces UI on the actual application, with local-only Auth fixtures."""
-import os, threading, http.server
+import os, threading, http.server, json, xml.etree.ElementTree as ET
 from functools import partial
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -14,9 +14,9 @@ init="""window.calls=[];window.fixtureProfile={user_id:'fd2cef7a-b882-4580-9dbb-
 window.fixtureSession={user:{id:'fd2cef7a-b882-4580-9dbb-dd56679f5f12',email:'owner@example.invalid'}};
 const reply=(data)=>Promise.resolve({data,error:null});
 window.testClient={
- auth:{onAuthStateChange:cb=>{window.authCallback=cb;return {data:{subscription:{unsubscribe(){}}}}},getSession:()=>reply({session:window.ownerFixture?fixtureSession:null}),signUp:x=>{calls.push(['signup',x.email]);return reply({user:{id:'registered'},session:null});},signInWithPassword:x=>{calls.push(['login',x.email]);return reply({user:fixtureSession.user,session:fixtureSession});},resetPasswordForEmail:x=>{calls.push(['recovery',x]);return reply(null);}},
+ auth:{onAuthStateChange:cb=>{window.authCallback=cb;return {data:{subscription:{unsubscribe(){}}}}},getSession:()=>reply({session:window.ownerFixture?fixtureSession:null}),signUp:x=>{calls.push(['signup',x.email]);return reply({user:{id:'fd2cef7a-b882-4580-9dbb-dd56679f5f12'},session:null});},signInWithPassword:x=>{calls.push(['login',x.email]);return reply({user:fixtureSession.user,session:fixtureSession});},resetPasswordForEmail:x=>{calls.push(['recovery',x]);return reply(null);}},
  functions:{invoke:(name,{body})=>{if(name!=='verify-judge-account')return reply(null);calls.push(['judge',body.action,body.handle]);return reply({status:body.action==='unlink'?'unlinked':'none'});}},
- from:name=>{let verb='select',value=null;const query={select(){return this},eq(){return this},order(){return this},limit(){return this},range(){return this},update(x){verb='update';value=x;return this},upsert(x){verb='upsert';value=x;return this},delete(){verb='delete';return this},maybeSingle(){return reply(name==='profiles'?fixtureProfile:null)},then(ok,bad){if(verb==='delete')calls.push(['delete',name]);if((verb==='update'||verb==='upsert')&&name==='profiles'){fixtureProfile={...fixtureProfile,...value};calls.push([verb,value]);}return reply(name==='external_judge_progress'&&verb==='select'?[{provider:'codeforces',handle:'sample_cf',solves:{}}]:[]).then(ok,bad)}};return query;},
+ from:name=>{let verb='select',value=null;const query={select(){return this},eq(){return this},order(){return this},limit(){return this},range(){return this},update(x){verb='update';value=x;return this},upsert(x){verb='upsert';value=x;return this},delete(){verb='delete';return this},maybeSingle(){return reply(name==='profiles'?fixtureProfile:null)},then(ok,bad){if(verb==='delete')calls.push(['delete',name]);if((verb==='update'||verb==='upsert')&&name==='profiles'){fixtureProfile={...fixtureProfile,...value};calls.push([verb,value]);}return reply(name==='external_judge_progress'&&verb==='select'&&window.fixtureLinked!==false?[{provider:'codeforces',handle:'sample_cf',solves:{}}]:[]).then(ok,bad)}};return query;},
  rpc:(name)=>reply(name==='get_catalog'?{problems:[],knownIds:[],sources:[]}:name==='get_learning_profile'?{profile:fixtureProfile,progress:[]}:name==='is_admin'?false:[])
 };"""
 
@@ -27,9 +27,9 @@ def route(r):
  elif '/config.js' in url:r.fulfill(content_type='application/javascript',body='window.THINK_CP_CONFIG={supabaseUrl:"https://fixture.invalid",supabaseKey:"public-test"};')
  else:r.continue_()
 
-def page_for(browser,width,height,theme,lang,owner):
+def page_for(browser,width,height,theme,lang,owner,linked=True):
  p=browser.new_page(viewport={'width':width,'height':height});p.route('**/*',route)
- p.add_init_script(init+f"\nwindow.ownerFixture={str(owner).lower()};localStorage.setItem('erdene:site-language','{lang}');")
+ p.add_init_script(init+f"\nwindow.ownerFixture={str(owner).lower()};window.fixtureLinked={str(linked).lower()};localStorage.setItem('erdene:site-language','{lang}');")
  errors=[];p.on('pageerror',lambda e:(errors.append(str(e)),print("PAGE:",e,flush=True)))
  p.goto(base+'/index.html#'+('profile' if owner else 'home'),wait_until='domcontentloaded')
  p.wait_for_function('typeof authCallback==="function"',timeout=5000)
@@ -46,12 +46,14 @@ try:
    assert p.locator('#auth').evaluate('(e)=>e.getBoundingClientRect().right<=innerWidth&&e.getBoundingClientRect().left>=0')
    p.locator('#auth .account-password-toggle').first.click();expect(p.locator('#password')).to_have_attribute('type','text')
    p.locator('#signup').click()
-   p.locator('#email').fill('fixture@example.invalid');p.locator('#password').fill('fixture-password');p.locator('#account-confirm-password').fill('different-password')
+   p.locator('#account-register-username').fill('Desired_Name');p.locator('#email').fill('fixture@example.invalid');p.locator('#password').fill('fixture-password');p.locator('#account-confirm-password').fill('different-password')
    p.locator('#auth-form [type=submit]').click()
    assert not p.evaluate("calls.some(x=>x[0]==='signup')")
    expect(p.locator('#account-confirm-error')).to_be_visible()
    p.locator('#account-confirm-password').fill('fixture-password');p.locator('#auth-form [type=submit]').click()
    p.wait_for_function("calls.some(x=>x[0]==='signup')")
+   draft=p.evaluate("JSON.parse(localStorage.getItem('erdene:signup-username-draft'))")
+   assert draft['name']=='desired_name' and set(draft)=={'id','name','expires'}
    p.keyboard.press('Escape')
    expect(p.locator('#auth')).to_be_hidden();expect(p.locator('#account')).to_be_focused()
    p.locator('#account').click();p.locator('#forgot-password').click()
@@ -60,8 +62,16 @@ try:
    expect(p.locator('#recovery-link-panel')).to_be_visible()
    assert p.evaluate("calls.filter(x=>x[0]==='recovery').length===1")
    p.locator('#recovery .account-link').click();expect(p.locator('#auth')).to_be_visible()
+   p.keyboard.press('Escape')
+   p.evaluate("fixtureProfile.username=null;authCallback('SIGNED_IN',fixtureSession);location.hash='#profile'")
+   expect(p.locator('.profile-head-actions')).to_be_visible(timeout=15000)
+   p.locator('.profile-head-actions button').first.click()
+   expect(p.locator('#username')).to_have_value('desired_name')
+   assert not p.evaluate("calls.some(x=>x[0]==='upsert')")
+   p.locator('#save-username').click();p.wait_for_function("calls.some(x=>x[0]==='upsert'&&x[1].username==='desired_name')")
+   p.wait_for_function("localStorage.getItem('erdene:signup-username-draft')===null")
    assert not errors,errors
-   print(f'Guest {w}x{h} {theme}/{lang}: focus, overflow, reveal, register validation, recovery, return')
+   print(f'Guest {w}x{h} {theme}/{lang}: focus, overflow, reveal, register validation, recovery, return, confirmed profile-draft save')
    p.close()
   p,errors=page_for(browser,390,700,'dark','en',True)
   expect(p.locator('.profile-head-actions')).to_be_visible(timeout=15000)
@@ -95,5 +105,48 @@ try:
   expect(p.locator('.external-judge-form button').first).to_be_disabled()
   assert not errors,errors
   print('Owner 390x700 dark/en: settings/profile tabs, Bio saved and cancelled, Codeforces link and unlink cancelled')
+  reference_root=os.environ.get('ACCOUNT_REFERENCE')
+  if reference_root:
+   dest=Path(os.environ.get('SCREENSHOT_DIR','/tmp/account-approved-screens'));dest.mkdir(parents=True,exist_ok=True)
+   measurements=[]
+   for device,w,h in [('mobile',390,844),('desktop',1240,850)]:
+    for theme in ('light','dark'):
+     directory=Path(reference_root)/'Approved'/f'{device}-{theme}'
+     guest,_=page_for(browser,w,h,theme,'mn',False)
+     owner,_=page_for(browser,w,h,theme,'mn',True)
+     unlinked,_=page_for(browser,w,h,theme,'mn',True,False)
+     def capture(num,p,selector):
+      svg=next(directory.glob(f'{num:02d}-*.svg'))
+      root=ET.parse(svg).getroot()
+      rectangles=[e.attrib for e in root.iter('{http://www.w3.org/2000/svg}rect')]
+      start=next(i for i,e in enumerate(rectangles) if e.get('fill')=='#08182c' and 'opacity' in e)
+      modal=rectangles[start+1]
+      if num==77:
+       modal=next(e for e in rectangles[start+2:] if e.get('rx')=='14' and e.get('stroke')==rectangles[start+1].get('stroke'))
+      p.set_viewport_size({'width':int(root.attrib['width']),'height':int(root.attrib['height'])})
+      expect(p.locator(selector)).to_be_visible()
+      p.evaluate('document.activeElement?.blur()')
+      g=p.locator(selector).evaluate('''e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return{width:r.width,height:r.height,x:r.x,y:r.y,surface:s.backgroundColor,line:s.borderTopColor,radius:s.borderRadius}}''')
+      p.screenshot(path=dest/f'{device}-{theme}-{num:02d}-actual.png')
+      original=browser.new_page(viewport={'width':int(root.attrib['width']),'height':int(root.attrib['height'])})
+      original.set_content('<style>body{margin:0}</style>'+svg.read_text())
+      original.screenshot(path=dest/f'{device}-{theme}-{num:02d}-reference.png')
+      original.close()
+      row={'screen':f'{device}-{theme}-{num:02d}','reference':modal,'actual':g}
+      measurements.append(row)
+      def rgb(hexcolor):
+       return 'rgb('+', '.join(str(int(hexcolor[i:i+2],16)) for i in (1,3,5))+')'
+      assert g['surface']==rgb(modal['fill']) and g['line']==rgb(modal['stroke']),row
+      assert all(abs(g[k]-float(modal[k]))<=1 for k in ('width','height','x','y')),row
+     guest.locator('#account').click();capture(1,guest,'#auth')
+     guest.locator('#signup').click();capture(2,guest,'#auth')
+     guest.locator('#signup').click();guest.locator('#forgot-password').click();capture(3,guest,'#recovery')
+     owner.locator('.profile-head-actions button').first.click();capture(4,owner,'#auth')
+     unlinked.locator('.profile-head-actions button').last.click();expect(unlinked.locator('[data-judge-state=unlinked]')).to_be_visible();capture(5,unlinked,'#auth')
+     owner.locator('#account-tab-settings').click();expect(owner.locator('[data-judge-state=linked]')).to_be_visible();capture(6,owner,'#auth')
+     owner.locator('.external-judge-form button').nth(1).click();capture(77,owner,'.account-unlink')
+     guest.close();owner.close();unlinked.close()
+     print(f'{device}-{theme}: seven reference states rendered and measured')
+   (dest/'account-geometry.json').write_text(json.dumps(measurements,ensure_ascii=False,indent=2)+'\n')
   browser.close()
 finally:server.shutdown()
