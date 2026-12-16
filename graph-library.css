@@ -94,12 +94,23 @@ dialog.graph-library-picker:has(.graph-picker-art:not([hidden])) {min-height:min
  background:var(--studio-panel,var(--block-surface));color:var(--studio-ink,var(--ink));font:600 13px/1.3 system-ui,sans-serif;
 }
 .graph-library-picker :is(.graph-picker-header,.graph-picker-record) .graph-picker-icon {min-width:44px;width:44px;padding:0;flex:none}
-.graph-library-picker .graph-picker-icon svg,.graph-library-picker .graph-picker-utilities svg {width:18px;height:18px;flex:none}
+.graph-library-picker .graph-picker-icon svg,.graph-library-picker .graph-picker-utilities svg {flex:none}
 .graph-library-picker button:not(:disabled):hover {border-color:var(--studio-accent,var(--green))}
 .graph-library-picker button:focus-visible {outline:2px solid var(--studio-accent,var(--green));outline-offset:2px}
 .graph-library-picker .graph-picker-utilities button {flex:1 1 180px}
 .graph-library-picker .graph-picker-footer .graph-picker-primary {color:var(--studio-accent-ink,#fff);background:var(--studio-accent,var(--green));border-color:transparent;padding-inline:16px}
 .graph-library-picker button:disabled {opacity:.55;cursor:default}
+@media(min-width:701px) and (hover:hover) {
+ .graph-library-picker :is(.graph-picker-header,.graph-picker-record,.graph-picker-utilities,.graph-picker-footer) button,
+ .graph-picker-record select {min-height:40px;border-radius:6px;font-size:14px}
+ .graph-library-picker :is(.graph-picker-header,.graph-picker-record) .graph-picker-icon {min-width:40px;width:40px}
+ .graph-picker-record {grid-template-columns:minmax(0,1fr) 40px;gap:9px;margin-block-end:17px}
+ .graph-library-picker .graph-picker-record select {box-sizing:border-box;height:40px;padding-block:6px;margin-block-start:7px}
+ .graph-picker-utilities {margin-block-start:20px}
+ .graph-picker-footer {padding-block:17px 21px;gap:9px}
+ .graph-picker-footer button {min-width:113px}
+ .graph-picker-footer .graph-picker-primary {min-width:232px}
+}
 @media(max-width:600px) {
  dialog.graph-library-picker {width:calc(100vw - 20px);max-height:calc(100dvh - 16px)}
  .graph-picker-header,.graph-picker-body,.graph-picker-footer {padding-inline:14px}
@@ -133,6 +144,51 @@ dialog.graph-library-picker:has(.graph-picker-art:not([hidden])) {min-height:min
 .gs-library-dialog .graph-library-picker-actions button:first-child:hover:not(:disabled) {border-color:var(--gs-accent);background:var(--gs-accent);filter:brightness(.93)}
 .gs-library-dialog :focus-visible {outline:2px solid var(--gs-accent);outline-offset:2px}
 :is(#gs-save-as-form,#gs-rename-form) input {display:block;box-sizing:border-box;width:100%;margin-top:4px;font:inherit}
+/* The name prompts share the picker shell, but have no padded picker body. */
+.gs-page :is(#gs-rename-dialog,#gs-save-as-dialog) {
+  --prompt-inset:clamp(16px,4vw,25px);
+  width:min(548px,calc(100vw - 24px));overflow:auto;overscroll-behavior:contain;
+}
+.gs-page :is(#gs-rename-dialog,#gs-save-as-dialog) h2 {
+  padding:20px var(--prompt-inset);font-size:20px;border-bottom:1px solid var(--gs-line);
+}
+.gs-page :is(#gs-rename-dialog,#gs-save-as-dialog) > p {
+  margin:18px var(--prompt-inset);padding:13px 15px;border-radius:8px;
+  background:var(--gs-control);color:var(--gs-ink);font-size:14px;
+}
+.gs-page :is(#gs-rename-form,#gs-save-as-form) {padding-inline:var(--prompt-inset)}
+.gs-page :is(#gs-rename-form,#gs-save-as-form) label {font-size:14px;font-weight:550}
+.gs-page :is(#gs-rename-form,#gs-save-as-form) input {min-height:43px;font-size:16px}
+.gs-page :is(#gs-rename-form,#gs-save-as-form) .graph-library-picker-actions {
+  justify-content:flex-end;gap:10px;margin:26px calc(-1 * var(--prompt-inset)) 0;
+  padding:17px var(--prompt-inset);border-top:1px solid var(--gs-line);
+}
+.gs-page :is(#gs-rename-form,#gs-save-as-form) button {
+  min-width:107px;min-height:44px;padding-inline:14px;font:600 14px/1.25 system-ui,sans-serif;
+}
+.gs-page #gs-rename-dialog h2 {padding-inline-end:62px}
+.gs-page #gs-rename-close {
+  display:grid;place-items:center;position:absolute;inset-inline-end:10px;top:10px;
+  width:44px;height:44px;padding:0;background:transparent;border:0;cursor:pointer;
+}
+.gs-page #gs-rename-close:hover:not(:disabled) {background:var(--gs-hover)}
+.gs-page #gs-rename-target {
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 12px;
+  margin:18px var(--prompt-inset) 0;font-size:15px;overflow-wrap:anywhere;
+}
+.gs-page #gs-rename-target > svg:first-child {grid-row:1/3;color:var(--gs-accent)}
+.gs-page #gs-rename-target small {grid-column:2;color:var(--gs-muted)}
+.gs-page #gs-rename-target > .gs-library-copy-preview {
+  grid-column:1/-1;width:100%;height:clamp(72px,14dvh,116px);margin-top:9px;
+  border-radius:8px;border:1px solid var(--gs-line);background:var(--gs-control);
+}
+.gs-page #gs-rename-name[aria-invalid=true] {border-color:var(--gs-danger-line)}
+.gs-page #gs-rename-feedback {margin:6px 0 0;font-size:14px}
+.gs-page #gs-rename-name[aria-invalid=true] + #gs-rename-feedback {color:var(--gs-danger)}
+.gs-page #gs-rename-submit:disabled {opacity:.6;cursor:not-allowed}
+.gs-page #gs-rename-form .graph-library-picker-actions {
+  position:sticky;bottom:0;background:var(--gs-panel);
+}
 .gs-edge-list-dialog input[type=checkbox] {accent-color:var(--gs-accent)}
 .gs-edge-list-examples {margin-block:.6rem .8rem;color:var(--gs-dim)}
 .gs-edge-list-examples summary {cursor:pointer}

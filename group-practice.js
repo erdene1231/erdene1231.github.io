@@ -1,3 +1,4 @@
+import {uiIcon} from './ui-icons.js?v=1';
 import {groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=3';
 import {groupProfileLink} from './group-profile-link.js?v=1';
 import {rpc} from './accounts.js?v=52';
@@ -13,20 +14,11 @@ const button=(text,run,cls)=>{const b=node('button',text,cls);b.type='button';b.
 const label=(title,input,cls)=>{const l=node('label',title,cls);l.append(input);return l;};
 import {problemMaxScore} from './problem-score-limits.js?v=1';
 const tr=siteText, taskMax=t=>t.max_score??problemMaxScore(t.id);
-const toolbarPaths={
- back:'M20 12H4m6-6-6 6 6 6',
- ranking:'M3 20h18M5 17v-4h3v4m2 0V5h4v12m2 0V9h3v8',
- tasks:'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
- share:'M10 13.5l4-4m-6 .5-2 2a3.5 3.5 0 0 0 5 5l2-2m-2-7 2-2a3.5 3.5 0 0 1 5 5l-2 2',
- refresh:'M20 5v5h-5M4 19v-5h5M5 9a7.5 7.5 0 0 1 13-3l2 4M4 14l2 4a7.5 7.5 0 0 0 13-3',
- edit:'m4 16-.5 4 4-.5L19 8l-4-4L4 16Zm9-10 4 4m-5 10h8',
-};
+const toolbarIcons={back:'arrow-left',ranking:'chart-column',tasks:'list',share:'link',refresh:'rotate-cw',edit:'edit-3'};
 function labelToolbarIcon(control,label,key){
  control.title=label;control.setAttribute('aria-label',label);control.classList.add('practice-action-icon');
  if(control.dataset.icon===key)return;control.dataset.icon=key;
- const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
- for(const [attribute,value] of Object.entries({viewBox:'0 0 24 24','aria-hidden':'true',focusable:'false',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round'}))svg.setAttribute(attribute,value);
- path.setAttribute('d',toolbarPaths[key]);svg.append(path);control.replaceChildren(svg);
+ control.replaceChildren(uiIcon(toolbarIcons[key],20));
 }
 
 const fmt=new Intl.NumberFormat('en',{maximumFractionDigits:2,useGrouping:false});
@@ -71,12 +63,13 @@ export function setupGroupPractice(root,ctx){
   heading.textContent=view==='ranking'?tr('Группийн эрэмбэ','Ranking'):view==='tasks'?tr('Сангийн бодлогууд','Assigned problems'):tr('Бодлогын сангууд','Practice sets');
   lead.textContent=tr('Энэ сангийн бодлогын оноо үндсэн сантай ижил. Ranking дээр эдгээр бодлогын оноог группийн гишүүд харна.','Scores are shared with the main catalog. Group members can see the scores for these problems in Ranking.');
   previous.textContent=tr('Шинэ өдрүүд','Newer');next.textContent=tr('Хуучин өдрүүд','Older');
-  create.textContent=tr('+ Шинэ сан','+ New set');
+  create.setAttribute('aria-label',tr('+ Шинэ сан','+ New set'));
+  create.replaceChildren(uiIcon('plus'),tr('Шинэ сан','New set'));
   labelToolbarIcon(reload,tr('Шинэчлэх','Refresh'),'refresh');
   labelToolbarIcon(edit,tr('Санг засах','Edit set'),'edit');
   labelToolbarIcon(back,tr('← Бүх сан','← All sets'),'back');
   labelToolbarIcon(share,tr('Сангийн линк хуулах','Copy set link'),'share');
-  labelToolbarIcon(changeView,view==='ranking'?tr('Бодлогууд','Problems'):'Ranking',view==='ranking'?'tasks':'ranking');
+  labelToolbarIcon(changeView,view==='ranking'?tr('Бодлогууд','Problems'):tr('Чансаа','Ranking'),view==='ranking'?'tasks':'ranking');
  }
  function controls(){
   const browsing=view==='sets';
@@ -200,7 +193,7 @@ export function setupGroupPractice(root,ctx){
  }
  function dialogHead(dialog,id,title){
   const h=node('div',undefined,'dialog-head'), name=node('h3',title);name.id=id;
-  const x=button('✕',()=>dialog.close());x.setAttribute('aria-label',tr('Хаах','Close'));h.append(name,x);return h;
+  const x=button('',()=>dialog.close());x.append(uiIcon('x',20));x.setAttribute('aria-label',tr('Хаах','Close'));h.append(name,x);return h;
  }
  function editSet(doc=null){
   if(!group?.manage||setDialog.open)return;
@@ -258,6 +251,7 @@ export function setupGroupPractice(root,ctx){
   const metadata=node('div',undefined,'practice-edit-metadata'),selection=node('div',undefined,'practice-edit-selection');
   metadata.append(label(tr('Сангийн нэр','Set name'),name),label(tr('Огноо','Date'),date));
   info.setAttribute('aria-live','polite');selection.append(node('strong',tr('Бодлогууд','Problems')),info,pick);
+  pick.prepend(uiIcon('list-checks'));save.prepend(uiIcon('check'));
   save.classList.add('practice-edit-save');form.append(metadata,selection,taskBox,warnings,save);
   setDialog.replaceChildren(dialogHead(setDialog,'practice-edit-title',doc?tr('Санг засах','Edit set'):tr('Шинэ бодлогын сан','New practice set')),form);
   paintTasks();setDialog.showModal();

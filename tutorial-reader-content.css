@@ -93,83 +93,88 @@
  outline:2px solid var(--ui-action);outline-offset:-2px;
 }
 
-/* Public library and reader only: the studio and approved Problems view are unchanged. */
-#tutorials .tutorial-library-head {margin:0 0 12px}
-#tutorials .tutorial-library-head > div {display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 25px}
-#tutorials > .tutorial-options:empty,#tutorials[data-public-reader] > .tutorial-library-head {display:none}
-#tutorials #tutorial-count {margin:0}
-#tutorials:not([data-public-reader]) {margin-block-start:14px}
-#tutorials #tutorial-browser .tutorial-ref-help {display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
-#tutorials .tutorial-ref-help > details {margin:0;min-width:0}
-#tutorials .tutorial-ref-help > details:not([open]) {flex:0 1 auto}
-#tutorials .tutorial-ref-help > details[open] {flex:1 1 100%}
-#tutorials .tutorial-ref-help summary,#tutorials .tutorial-ref-credit summary {min-height:36px;cursor:pointer;font-weight:650;align-content:center}
-#tutorials .tutorial-ref-guide {border:1px solid var(--line);padding:0 12px;border-radius:var(--ui-radius,8px)}
-#tutorials .tutorial-ref-guide > aside {margin:0 0 8px}
-#tutorials #tutorial-browser .tutorial-filters {display:grid;grid-template-columns:2fr repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}
-#tutorials #tutorial-browser .tutorial-filters > label {min-width:0;margin:0}
-#tutorials #tutorial-browser .tutorial-filters :is(input,select) {width:100%;min-height:40px;margin:0}
-#tutorials .tutorial-visibility-option {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
-#tutorials .tutorial-visibility-option > small {margin-inline-end:auto}
-#tutorials .tutorial-ref-views {display:flex;gap:4px;margin-inline-start:auto}
-#tutorials .tutorial-ref-views [aria-pressed=true] {background:var(--green);color:var(--on-accent,#fff)}
-#tutorials .tutorial-ref-credit {border-block-start:1px solid var(--line);margin:10px 0}
-#tutorials .tutorial-ref-credit > p {margin:0 0 8px}
-#tutorials #tutorial-grid {margin:0;gap:12px}
-#tutorials #tutorial-grid[data-tutorial-view=cards] {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-#tutorials #tutorial-grid[data-tutorial-view=rows] {display:grid;grid-template-columns:minmax(0,1fr);gap:0}
-#tutorials #tutorial-grid[data-tutorial-view] .tutorial-card {
-  position:static;display:grid;align-content:start;gap:8px;min-height:0;min-width:0;
-  padding:13px;line-height:1.35;text-decoration:none;
+
+#tutorials .ui-icon {flex:none;pointer-events:none}
+#tutorials summary:has(> .ui-icon)::-webkit-details-marker {display:none}
+#tutorials details[open] > summary > [data-icon=chevron-down] {transform:rotate(180deg)}
+#tutorials .tutorial-refresh-note button,
+#tutorials .tutorial-back,
+#tutorial-reader :is(.tutorial-answer-reveal,.tutorial-prerequisite-panel,.tutorial-contents) > summary {
+ display:flex;align-items:center;gap:10px;cursor:pointer;font-size:var(--ui-small);
+ font-weight:600;list-style:none;min-block-size:38px;padding-block:0;
 }
-#tutorials #tutorial-grid[data-tutorial-view=cards] .tutorial-card {grid-template-columns:minmax(0,1fr) auto}
-#tutorials #tutorial-grid[data-tutorial-view] .tutorial-card :is(.eyebrow,.priority-badge,.tutorial-card-title,.tutorial-card-summary) {position:static;margin:0}
-#tutorials #tutorial-grid[data-tutorial-view=cards] .tutorial-card > .eyebrow {grid-column:1;grid-row:1}
-#tutorials #tutorial-grid[data-tutorial-view=cards] .tutorial-card > .priority-badge {grid-column:2;grid-row:1;justify-self:end}
-#tutorials #tutorial-grid[data-tutorial-view=cards] .tutorial-result-title {grid-column:1/-1;grid-row:2}
-#tutorials #tutorial-grid[data-tutorial-view=cards] .tutorial-card-summary {grid-column:1/-1;grid-row:3}
-#tutorials #tutorial-grid[data-tutorial-view=cards] .tutorial-result-prereq {grid-column:1;grid-row:4}
-#tutorials #tutorial-grid[data-tutorial-view=cards] .tutorial-result-minutes {grid-column:2;grid-row:4;justify-self:end}
-#tutorials .tutorial-result-title {min-width:0;overflow-wrap:anywhere}
-#tutorials .tutorial-result-title .tutorial-learning-state {display:block;margin-block-start:4px}
-#tutorials .tutorial-result-match {display:block;font-size:12px;margin-block-start:3px;color:var(--green)}
-#tutorials .tutorial-result-head,#tutorials #tutorial-grid[data-tutorial-view=rows] .tutorial-card {
-  display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.25fr) minmax(0,.8fr);align-items:center;gap:9px;
+#tutorials .tutorial-result-empty {
+ grid-column:1/-1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:12px;
+ min-height:345px;padding:22px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-panel);text-align:center;
 }
-#tutorials .tutorial-result-head {padding:9px 13px;font-weight:650;border-block-end:1px solid var(--line)}
-#tutorials #tutorial-grid[data-tutorial-view=rows] .tutorial-card {border-radius:0;border-block-start:0}
-#tutorials .tutorial-result-prereq,#tutorials .tutorial-result-minutes {font-size:12px;color:var(--muted)}
-#tutorials .tutorial-result-empty {grid-column:1/-1;padding:20px;border:1px solid var(--line);border-radius:8px}
-#tutorials .tutorial-result-empty button + button {margin-inline-start:6px}
-#tutorials .tutorial-refresh-note {display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);margin:0 0 10px;border-radius:8px}
-#tutorial-reader .tutorial-reading-controls {display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:8px 0 12px}
-#tutorial-reader .tutorial-reading-controls :is(.tutorial-activity-actions,.tutorial-reading-choice) {margin:0}
-#tutorial-reader .tutorial-reading-controls .tutorial-reading-choice {display:flex;align-items:center;gap:8px;max-width:none}
+#tutorials .tutorial-result-empty > svg {color:var(--ui-action);margin-bottom:8px}
+#tutorials .tutorial-result-empty :is(h3,p) {flex-basis:100%;margin:0;overflow-wrap:anywhere}
+#tutorials .tutorial-result-empty p {color:var(--ui-muted);margin-bottom:12px}
+#tutorials .tutorial-refresh-note {display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:8px 14px;border:1px solid var(--ui-line);margin:0 0 10px;border-radius:8px;background:var(--ui-control)}
+#tutorials .tutorial-refresh-note button {margin-inline-start:auto}
+
+/* The reading toolbar is independent of authored code, tables and media. */
+#tutorials #tutorial-reader .tutorial-reader-actions {gap:10px;margin-block-end:14px}
+#tutorials .tutorial-back {display:inline-flex;font-size:.875rem;text-decoration:none}
+#tutorials .tutorial-back:hover {text-decoration:underline}
+#tutorial-reader .tutorial-reader-actions .tutorial-back {margin-inline-end:0}
+#tutorial-reader .tutorial-reader-category {font-size:.875rem;font-weight:500;color:var(--ui-muted)}
+#tutorial-reader .tutorial-reader-actions .tutorial-reader-category {margin-inline-end:auto}
+#tutorial-reader .tutorial-reader-actions .tutorial-reader-category:not(:empty)::before {content:"/";margin-inline:8px 12px}
+#tutorial-reader .tutorial-reader-actions :is(#tutorial-copy-link,.tutorial-focus-toggle):not(:hover,[aria-pressed=true]) {background:var(--ui-surface);color:var(--ui-muted)}
+#tutorials #tutorial-reader #tutorial-meta {margin:0 0 9px;letter-spacing:normal;font-size:var(--ui-small);font-weight:550;line-height:1.45}
+#tutorial-reader #tutorial-title {font-size:1.75rem;line-height:1.3;letter-spacing:-.025em;margin:0}
+#tutorial-reader #tutorial-summary {font-size:1rem;line-height:1.5;margin:12px 0 14px;max-width:90ch}
+#tutorial-reader #tutorial-prerequisite-panel {font-size:var(--ui-small);color:var(--ui-muted)}
+#tutorial-reader #tutorial-prerequisite-links {display:inline-flex;margin:0 10px 0 0;gap:4px 10px}
+#tutorial-reader #tutorial-prerequisite-links a {border:0;background:transparent;padding:4px 0;font-weight:600}
+#tutorial-reader #tutorial-prerequisite-links a:hover {text-decoration:underline}
+#tutorial-reader #tutorial-prerequisites {display:inline;margin:0;line-height:1.5}
+#tutorial-reader .tutorial-reading-controls {
+ display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+ gap:10px 16px;margin-block:14px 20px;padding-bottom:20px;border-bottom:1px solid var(--ui-line);
+}
+#tutorial-reader .tutorial-reading-controls:empty {display:none}
+#tutorials #tutorial-reader #tutorial-activity-actions {margin:0;padding:0;border:0;gap:8px;background:transparent}
+#tutorial-reader #tutorial-activity-actions > button {
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:var(--ui-small);
+ font-weight:600;min-height:44px;background:var(--ui-surface);
+}
+#tutorial-reader #tutorial-activity-actions > button:hover:not(:disabled) {background:var(--ui-hover)}
+#tutorial-reader #tutorial-activity-actions [role=status] {flex:1 1 190px;line-height:1.5;margin-inline-start:8px}
+#tutorial-reader .tutorial-reading-controls #tutorial-activity-actions {flex:1 1 670px}
+#tutorial-reader .tutorial-reading-controls .tutorial-reading-choice {
+ display:flex;align-items:center;gap:12px;max-width:none;margin:0 0 0 auto;white-space:nowrap;
+}
 #tutorial-reader .tutorial-reading-controls .tutorial-reading-choice span {margin:0}
-#tutorial-reader .tutorial-answer-reveal {border:1px solid var(--line);margin-block:12px;padding:7px 10px;border-radius:8px}
-#tutorial-reader .tutorial-answer-reveal > summary {cursor:pointer;font-weight:650;min-height:32px;align-content:center}
-@media(max-width:1000px){
- #tutorials #tutorial-grid[data-tutorial-view=cards]{grid-template-columns:repeat(2,minmax(0,1fr))}
- #tutorials #tutorial-browser .tutorial-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
- #tutorials #tutorial-browser .tutorial-filters > label:first-child{grid-column:1/-1}
+#tutorial-reader #tutorial-reading-mode {min-width:190px;height:44px;margin:0;font-size:.875rem;font-weight:500}
+#tutorial-reader .tutorial-reading-layout {margin-block-start:20px}
+#tutorial-reader #tutorial-content>section:first-of-type,
+#tutorial-reader #tutorial-content>section>h3:first-child {margin-block-start:0}
+#tutorial-reader .tutorial-contents > summary :last-child {margin-inline-start:auto}
+#tutorial-reader .tutorial-answer-reveal {margin-block:16px}
+#tutorial-reader .tutorial-answer-reveal > summary {
+ display:inline-flex;min-height:40px;padding:0 14px;border-radius:var(--ui-radius-control);
+ border:1px solid var(--ui-line);background:var(--ui-surface);
 }
-@media(max-width:620px){
- #tutorials #tutorial-grid[data-tutorial-view=cards] {grid-template-columns:minmax(0,1fr)}
- #tutorials #tutorial-grid[data-tutorial-view=rows] .tutorial-card {grid-template-columns:minmax(0,1fr) auto}
- #tutorials #tutorial-grid[data-tutorial-view=rows] .tutorial-card > .tutorial-result-title {grid-column:1/-1}
- #tutorials .tutorial-result-head {display:none}
- #tutorials .tutorial-ref-views {margin-inline-start:0}
+#tutorial-reader .tutorial-answer-reveal > summary:hover {border-color:var(--ui-action);background:var(--ui-hover)}
+#tutorial-reader .tutorial-answer-reveal[open] > p {margin-block:12px}
+#tutorial-reader .learning-checklist > p {border-block-end:1px solid var(--ui-line);padding-block-end:14px}
+#tutorial-reader .learning-checklist > label {min-height:36px}
+@media(min-width:901px) {
+ body.tutorial-focused-reader #tutorials #tutorial-reader .tutorial-reader-actions .tutorial-focus-toggle[aria-pressed=true] {
+  display:inline-flex;align-items:center;gap:8px;width:auto;padding:0 14px;font-size:var(--ui-small);font-weight:600;
+ }
 }
-#tutorials .tutorial-library-head {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px}
-#tutorials .tutorial-library-head .tutorial-ref-help {display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px}
-#tutorials .tutorial-library-head .tutorial-ref-help:has(details[open]) {flex:1 0 100%}
-#tutorials .tutorial-library-head .tutorial-ref-help > details {min-width:0;margin:0}
-#tutorials .tutorial-library-head .tutorial-ref-help > details:not([open]) {flex:0 1 auto}
-#tutorials .tutorial-library-head .tutorial-ref-help > details[open] {flex:1 0 100%}
-#tutorials .tutorial-library-head .tutorial-ref-help summary {cursor:pointer}
-#tutorial-reader .tutorial-reading-controls {align-items:flex-start}
+@media(max-width:900px) {
+ #tutorial-reader .tutorial-focus-toggle span {display:none}
+}
 @media(min-width:701px) {
- #tutorials .tutorial-filters label:has(> #tutorial-search) {position:relative}
- #tutorials .tutorial-filters label > #tutorial-search {padding-inline-start:34px}
- #tutorials .tutorial-filters label > .tutorial-mobile-search-icon {display:block;position:absolute;inset-inline-start:11px;inset-block-end:13px;width:16px;height:16px;pointer-events:none;color:var(--ui-muted)}
+ #tutorial-reader #tutorial-prerequisite-panel > summary {display:none}
+ #tutorial-reader #tutorial-prerequisite-panel {display:flex;flex-wrap:wrap;align-items:baseline}
+ #tutorial-reader #tutorial-activity-actions {display:flex;flex-wrap:wrap;align-items:center}
+}
+
+@media(hover:none),(pointer:coarse) {
+ #tutorial-reader .tutorial-answer-reveal > summary {min-block-size:44px}
 }

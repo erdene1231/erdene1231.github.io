@@ -34,6 +34,7 @@ fixture = r"""async gid=>{
    const member=people.find(m=>m.id===args.p_user_id);
    return {data:member?{profile:{user_id:member.id,full_name:member.name,username:member.username},progress:[],plan:{}}:null};
   }
+  if(name==='study_group_directory')return {data:[{link_slug:'test-group',name:'Test group',visibility:'private'}]};
   if(name==='study_list_groups')return {data:{groups:[]}};
   if(name==='study_resolve_link'){
    const allow=actor==='coach'||actor==='pupil'||newMembers.has(actor);
@@ -113,18 +114,21 @@ try:
         back_to_groups=page.locator(".group-header-actions").get_by_role("link",name="Группүүд",exact=True)
         expect(back_to_groups).to_be_visible()
         expect(back_to_groups.locator("svg")).to_have_count(1)
-        heading_gap = """() => {
+        # The public preview also has a .group-detail-heading, hidden for members.
+        member_heading = page.locator("#group-detail-view .group-detail-heading")
+        expect(member_heading).to_be_visible()
+        heading_gap = """heading => {
             const top = document.querySelector('.top'), nav = document.querySelector('.site-nav');
             const headerBottom = Math.max(top.getBoundingClientRect().bottom,
                 getComputedStyle(nav).position === 'fixed' ? 0 : nav.getBoundingClientRect().bottom);
-            return document.querySelector('.group-detail-heading').getBoundingClientRect().top - headerBottom;
+            return heading.getBoundingClientRect().top - headerBottom;
         }"""
-        print(f"Group heading gap, desktop: {page.evaluate(heading_gap):.1f}px")
+        print(f"Group heading gap, desktop: {member_heading.evaluate(heading_gap):.1f}px")
         assert page.locator('#group-message').evaluate('e=>e.getBoundingClientRect().height') == 0
-        assert 0 <= page.evaluate(heading_gap) <= 32
+        assert 0 <= member_heading.evaluate(heading_gap) <= 32
         page.set_viewport_size({"width":390, "height":860})
-        print(f"Group heading gap, mobile: {page.evaluate(heading_gap):.1f}px")
-        assert 0 <= page.evaluate(heading_gap) <= 40
+        print(f"Group heading gap, mobile: {member_heading.evaluate(heading_gap):.1f}px")
+        assert 0 <= member_heading.evaluate(heading_gap) <= 40
         page.set_viewport_size({"width":1440, "height":950})
         for icon, name in zip(icons.all(), ["Группийн линк хуулах", "Нэгдэх хүсэлтүүд", "Гишүүд", "Групп засах", "Тайлан татах"]):
             expect(icon).to_be_visible()
@@ -160,7 +164,7 @@ try:
         expect(editor.locator(".practice-edit-tasks li")).to_have_count(15)
         editor.get_by_role("button", name="Хадгалах", exact=True).click()
         expect(board.get_by_role("heading", name="Daily 15")).to_be_visible()
-        for name in ["← Бүх сан", "Ranking", "Сангийн линк хуулах", "Шинэчлэх", "Санг засах"]:
+        for name in ["← Бүх сан", "Чансаа", "Сангийн линк хуулах", "Шинэчлэх", "Санг засах"]:
             icon=board.locator(".practice-toolbar").get_by_role("button",name=name,exact=True)
             expect(icon).to_be_visible()
             expect(icon).to_have_attribute("title",name)
@@ -176,7 +180,7 @@ try:
         score.locator("input").fill("25")
         score.get_by_role("button", name="Оноо хадгалах").click()
         expect(task.get_by_role("button")).to_have_text("25 / 100")
-        board.get_by_role("button", name="Ranking", exact=True).click()
+        board.get_by_role("button", name="Чансаа", exact=True).click()
         expect(tasks).to_have_count(0)
         expect(board.locator("thead .practice-task")).to_have_count(15)
         first_header = board.locator("thead .practice-task").first
@@ -224,15 +228,26 @@ try:
         page.evaluate("actor='pupil';groupsUI.accountChanged()")
         expect(board).to_have_attribute("data-practice-view","ranking")
         expect(coach.locator(".practice-cell-button")).to_have_count(0)
-        student.locator(".practice-cell-button").nth(0).click()
+        cells=student.locator(".practice-cell-button")
+        cells.nth(2).click()
         score=page.locator("dialog.practice-dialog[open]")
-        score.locator("input").fill("173.25")
+        # This set uses the current catalog cap. Legacy over-cap reads are checked below.
+        field=score.locator("input")
+        expect(field).to_have_attribute("max","100")
+        field.fill("173.25")
         score.get_by_role("button", name="Оноо хадгалах").click()
+        assert field.evaluate("input=>input.validity.rangeOverflow")
+        expect(student.locator(".practice-total")).to_have_text("0")
+        field.fill("73.25")
+        score.get_by_role("button", name="Оноо хадгалах").click()
+        expect(student.locator(".practice-total")).to_have_text("73.25")
+        cells.nth(0).click()
+        score.get_by_role("button", name="Бодсон · 100").click()
         expect(student.locator(".practice-total")).to_have_text("173.25")
-        student.locator(".practice-cell-button").nth(1).click()
+        cells.nth(1).click()
         score.get_by_role("button", name="Бодсон · 100").click()
         expect(student.locator(".practice-total")).to_have_text("273.25")
-        student.locator(".practice-cell-button").nth(0).click()
+        cells.nth(0).click()
         score.get_by_role("button", name="Бодсон · 100").click()
         expect(student.locator(".practice-total")).to_have_text("273.25")
         board.get_by_role("button", name="Бодлогууд", exact=True).click()
@@ -253,11 +268,11 @@ try:
         editor.get_by_role("button", name="Хадгалах", exact=True).click()
         expect(board.get_by_role("heading", name="Next day")).to_be_visible()
         expect(tasks.locator("li")).to_have_count(1)
-        board.get_by_role("button", name="Ranking", exact=True).click()
+        board.get_by_role("button", name="Чансаа", exact=True).click()
         expect(student.locator(".practice-total")).to_have_text("0")
         board.get_by_role("button", name="← Бүх сан").click()
         expect(board.locator(".practice-set-list li")).to_have_count(2)
-        board.get_by_role("button", name="Ranking · Daily 15", exact=True).click()
+        board.get_by_role("button", name="Чансаа · Daily 15", exact=True).click()
         expect(tasks).to_have_count(0)
         expect(student.locator(".practice-total")).to_have_text("273.25")
         expect(student.locator(".practice-cell-button")).to_have_count(15)
@@ -269,12 +284,15 @@ try:
         date=page.locator("#group-day")
         expected_date=date.input_value()
         page.evaluate("document.documentElement.dataset.theme='dark'")
-        assert date.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(33, 48, 62)"
+        assert date.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(26, 39, 55)"
         assert date.evaluate("e=>getComputedStyle(e).color") == "rgb(240, 245, 248)"
         assert date.evaluate("e=>getComputedStyle(e).colorScheme") == "dark"
         assert date.input_value() == expected_date
         page.evaluate("document.documentElement.dataset.theme='light'")
-        assert date.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(255, 255, 255)"
+        assert date.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(230, 232, 235)"
+        assert date.evaluate("e=>getComputedStyle(e).color") == "rgb(23, 34, 52)"
+        assert date.evaluate("e=>getComputedStyle(e).colorScheme") == "light"
+        assert date.input_value() == expected_date
 
         expect(page.locator("#group-reports")).to_contain_text("Pinned note")
         expect(page.locator("#group-reports")).to_contain_text("Problem 18 — 42.5/100")
@@ -298,8 +316,9 @@ try:
         page.locator("#group-practice-tab").click()
         expect(board.get_by_role("button", name="+ Шинэ сан", exact=True)).to_be_hidden()
         board.get_by_role("link", name="Санг нээх: Daily 15", exact=True).click()
-        expect(tasks.locator("li").first.get_by_role("button")).to_have_text("173.25 / 100")
-        board.get_by_role("button", name="Ranking", exact=True).click()
+        expect(tasks.locator("li").first.get_by_role("button")).to_have_text("100 / 100")
+        expect(tasks.locator("li").nth(2).get_by_role("button")).to_have_text("73.25 / 100")
+        board.get_by_role("button", name="Чансаа", exact=True).click()
         expect(board.get_by_role("row").filter(has_text="Coach")).to_be_visible()
         expect(board.get_by_role("row").filter(has_text="Coach").locator(".practice-cell-button")).to_have_count(0)
         page.evaluate("()=>{for(let i=1;i<=35;i++){const id='old'+i;stored.set(id,{set:{id,title:id,practice_date:'2025-01-'+String(i%28+1).padStart(2,'0')}});}}")
@@ -325,7 +344,7 @@ try:
         expect(tasks.locator("li")).to_have_count(1)
         expect(tasks.locator("li .practice-task-solved")).to_have_text("✓ Бодсон")
         expect(tasks.locator("li").get_by_role("button")).to_have_text("250 / 100")
-        board.get_by_role("button",name="Ranking",exact=True).click()
+        board.get_by_role("button",name="Чансаа",exact=True).click()
         expect(student.locator(".practice-total")).to_have_text("250")
         board.get_by_role("button",name="Бодлогууд",exact=True).click()
         old_set=page.evaluate("[...stored.values()].find(x=>x.set.title==='Next day').set.id")
@@ -337,7 +356,15 @@ try:
         page.get_by_role("button",name="Группийн линк хуулах").click()
         assert page.evaluate("copied")==base+"/#groups/test-group"
         page.evaluate("actor=null;groupsUI.accountChanged()")
+        # A deep link shows the join gate. The directory has its own login control.
+        expect(page.locator("#group-join-login")).to_be_visible()
+        expect(page.locator("#group-join-login")).to_have_accessible_name("Нэвтрэх")
+        expect(board).to_be_hidden()
+        page.locator("#group-join-back").click()
         expect(page.locator("#group-login")).to_be_visible()
+        page.go_back()
+        expect(page).to_have_url(permalink)
+        expect(page.locator("#group-join-login")).to_be_visible()
         expect(board).to_be_hidden()
         page.evaluate("actor='outsider';groupsUI.accountChanged()")
         expect(page.locator("#group-join-view")).to_be_visible()

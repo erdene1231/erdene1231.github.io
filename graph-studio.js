@@ -16,7 +16,7 @@ import {makeResizeTarget,resizeFromDelta,resizeHandleNames,resizeOverlay,scaleLi
 import {splitGraphForLibrary} from './graph-format.js?v=168';
 import {fitImageBox,prepareRasterImage,rasterSourceInfo,imageBudget,imageErrors,MAX_IMAGE_SRC,MAX_IMAGE_TOTAL,MAX_IMAGES} from './graph-raster-image.js?v=156';
 import {artboardDimensions,canvasGeometrySpan,defaultCanvasBoard,defaultCanvasVertex,graphHeightUnits,normalizedHeightMinimum,displayHeight,fromHeightUnits,storedY,fitGraphHeight,MIN_CANVAS_HEIGHT,MAX_CANVAS_HEIGHT} from './graph-height.js?v=164';
-import {mountInsertGallery} from './graph-studio-insert.js?v=166';
+import {mountInsertGallery} from './graph-studio-insert.js?v=167';
 import {placeInsertScene} from './graph-insert-presets.js?v=165';
 import {rectangle,marqueeObjects,startMarquee,moveSelection,removeDecorationSelection,createLayers,selectableLayerMembers} from './graph-studio-selection.js?v=179';
 import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.js?v=168';
@@ -3607,7 +3607,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
 export function openTutorialGraph(block, apply, opener, {onChange,restoreFocus=true}={}) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=218',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=219',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
   const dialog=tag('dialog','gs-dialog gs-lesson-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
   const head=tag('header','gs-lesson-header'),brand=tag('div','gs-product-brand'),logo=tag('span','gs-product-home','e.');

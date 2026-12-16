@@ -43,7 +43,7 @@ export const createClient=()=>({
  rpc:async (name,args={})=>{
    if(name==='is_admin')return {data:true};
    if(name==='get_catalog')return {data:catalog};
-   if(name==='get_leaderboard')return {data:[{...member,total_count:1,rank:1,solved_count:4}]};
+   if(name==='get_leaderboard')return {data:args.p_search?[]:[{...member,total_count:1,rank:1,solved_count:4}]};
    if(name==='get_profile_id')return {data:user.id};
    if(name==='get_public_profile')return {data:[member]};
    if(name==='get_public_progress')return {data:[{problem_id:'task-1',status:'solved'}]};
@@ -63,6 +63,18 @@ export const createClient=()=>({
    return {data:[]};
  }
 });"""
+def fixture_payload(checkout):
+    lesson={"id":"fixture-lesson","title":"Fixture Lesson","summary":"Graph basics","prerequisites":"",
+       "order":1,"levelKey":"beginner","category":"Algorithms","related":[],"prerequisiteIds":[],"sections":[{
+         "title":"Breadth First Search","key":"00000000-0000-4000-8000-000000000010",
+         "blocks":[{"type":"rich","key":"00000000-0000-4000-8000-000000000011",
+                    "content":[{"text":"A queue visits each reachable vertex.","marks":[]}]}]}]}
+    user={"id":"00000000-0000-4000-8000-000000000001","email":"fixture@example.invalid"}
+    group={"id":"00000000-0000-4000-8000-000000000002","name":"Algorithms Club","visibility":"private","link_slug":"fixture-group","description":"Fixture group"}
+    practice={"id":"00000000-0000-4000-8000-000000000003","link_slug":"fixture-set","title":"Algorithms Practice","practice_date":"2026-12-01","revision":1}
+    member={"user_id":user["id"],"username":"fixture_coach","full_name":"Fixture Coach","first_name":"Fixture","last_name":"Coach","school":"Fixture School"}
+    return json.dumps({"catalog":golden.fixture(checkout),"lesson":lesson,"user":user,"group":group,"member":member,"set":practice},ensure_ascii=False)
+
 def run():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("checkout",type=Path)
     parser.add_argument("--out",type=Path,default=Path("/tmp/design-routes-output"))
@@ -75,16 +87,7 @@ def run():
     sizes=[tuple(map(int,item.split("x"))) for item in args.sizes.split(",")] if args.sizes else [(w,900) for w in map(int,args.widths.split(","))]
     langs=args.langs.split(",")
     visits={k:v for k,v in ROUTES.items() if not args.only or k in args.only.split(",")}
-    lesson={"id":"fixture-lesson","title":"Fixture Lesson","summary":"Graph basics","prerequisites":"",
-       "order":1,"levelKey":"beginner","category":"Algorithms","related":[],"prerequisiteIds":[],"sections":[{
-         "title":"Breadth First Search","key":"00000000-0000-4000-8000-000000000010",
-         "blocks":[{"type":"rich","key":"00000000-0000-4000-8000-000000000011",
-                    "content":[{"text":"A queue visits each reachable vertex.","marks":[]}]}]}]}
-    user={"id":"00000000-0000-4000-8000-000000000001","email":"fixture@example.invalid"}
-    group={"id":"00000000-0000-4000-8000-000000000002","name":"Algorithms Club","visibility":"private","link_slug":"fixture-group","description":"Fixture group"}
-    practice={"id":"00000000-0000-4000-8000-000000000003","link_slug":"fixture-set","title":"Algorithms Practice","practice_date":"2026-12-01","revision":1}
-    member={"user_id":user["id"],"username":"fixture_coach","full_name":"Fixture Coach","first_name":"Fixture","last_name":"Coach","school":"Fixture School"}
-    payload=json.dumps({"catalog":golden.fixture(args.checkout),"lesson":lesson,"user":user,"group":group,"member":member,"set":practice},ensure_ascii=False)
+    payload=fixture_payload(args.checkout)
     report=[]
     with sync_playwright() as playwright,golden.serve(args.checkout.resolve()) as origin:
         browser=playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH","/tmp/gs-chromium"),args=["--no-sandbox"])

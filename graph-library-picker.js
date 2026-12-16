@@ -1,3 +1,4 @@
+import {uiIcon} from './ui-icons.js?v=1';
 import {listGraphs,getGraph,graphOptions} from './graph-library.js?v=168';
 import {prepareRasterImage,fitImageBox} from './graph-raster-image.js?v=156';
 import {defaultCanvasBoard,artboardDimensions,normalizedHeightMinimum} from './graph-height.js?v=164';
@@ -5,15 +6,6 @@ import {renderGraphArtboard} from './graph-artboard.js?v=176';
 import {siteLanguage,siteText} from './site-i18n.js?v=165';
 
 function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e;}
-const iconPaths={
- close:'m6 6 12 12M6 18 18 6',refresh:'M20 10a8 8 0 1 0-2.2 8.2M20 4v6h-6',
- add:'M12 5v14M5 12h14',image:'M4 4h16v16H4zM4 17l5-5 3 3 3-3 5 5m-4-9h.01'
-};
-function icon(name){
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(key,value);
- const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',iconPaths[name]);svg.append(path);return svg;
-}
 const newBoard=()=>({type:'diagram',kind:'graph',shapesOnly:true,nodes:[{id:'canvas',label:'·',x:50,y:50}],edges:[],artboard:defaultCanvasBoard()});
 export function openGraphLibraryPicker({client,opener,sectionLabel,valid,onChoose,blockLabels=[],imageBlock,uploadOriginal,
  stage={},initialPosition=blockLabels.length,fixedPosition=false,onPosition,onStage,onClose}){
@@ -28,7 +20,7 @@ export function openGraphLibraryPicker({client,opener,sectionLabel,valid,onChoos
  const destination=el('p');
  const header=el('header'),heading=el('div');
  header.className='graph-picker-header';heading.append(caption,destination);
- const cross=el('button');cross.type='button';cross.className='graph-picker-icon';cross.append(icon('close'));
+ const cross=el('button');cross.type='button';cross.className='graph-picker-icon';cross.append(uiIcon('x',16));
  header.append(heading,cross);
  const body=el('div');body.className='graph-picker-body';
  const label=el('label','Хадгалсан граф'),select=el('select');select.dataset.savedGraphList='';label.append(select);
@@ -36,7 +28,7 @@ export function openGraphLibraryPicker({client,opener,sectionLabel,valid,onChoos
  const tools=el('footer');tools.className='graph-picker-footer';
  const utilities=el('div');utilities.className='graph-picker-utilities';
  const choose=el('button','Хичээлд хуулж оруулах');choose.type='button';choose.disabled=true;
- const refresh=el('button');refresh.type='button';refresh.className='graph-picker-icon';refresh.append(icon('refresh'));
+ const refresh=el('button');refresh.type='button';refresh.className='graph-picker-icon';refresh.append(uiIcon('refresh-cw',16));
  const cancel=el('button','Болих');cancel.type='button';cancel.autofocus=true;
  const create=el('button','Graph Studio-д шинэ дүрс үүсгэх');create.type='button';
  const image=el('button','Хичээлийн зураг байршуулах');image.type='button';
@@ -76,8 +68,8 @@ export function openGraphLibraryPicker({client,opener,sectionLabel,valid,onChoos
   record.hidden=choose.hidden=staged;
   preview.hidden=note.hidden=staged||!hasRows;
   image.hidden=!!stage.document&&!stage.file;
-  create.replaceChildren(icon('add'),stage.document?siteText('Graph Studio-ийн засварыг үргэлжлүүлэх','Resume in Graph Studio'):stage.file?siteText('Graph Studio-д зураг засах','Edit image in Graph Studio'):siteText('Graph Studio-д шинэ дүрс үүсгэх','Create in Graph Studio'));
-  image.replaceChildren(icon('image'),stage.file?siteText('Эх зургийг хичээлд байршуулах','Upload the original image'):siteText('Хичээлийн зураг байршуулах','Upload lesson image'));
+  create.replaceChildren(uiIcon('external-link',16),stage.document?siteText('Graph Studio-ийн засварыг үргэлжлүүлэх','Resume in Graph Studio'):stage.file?siteText('Graph Studio-д зураг засах','Edit image in Graph Studio'):siteText('Graph Studio-д шинэ дүрс үүсгэх','Create in Graph Studio'));
+  image.replaceChildren(uiIcon('image',16),stage.file?siteText('Эх зургийг хичээлд байршуулах','Upload the original image'):siteText('Хичээлийн зураг байршуулах','Upload lesson image'));
   position.disabled=busy;select.disabled=busy||listing||!hasRows;
   choose.disabled=busy||listing||!hasRows||!ready;
   refresh.disabled=busy||listing;
@@ -134,7 +126,7 @@ export function openGraphLibraryPicker({client,opener,sectionLabel,valid,onChoos
   if(busy||!destinationCurrent()||!targetPosition())return;
   busy=true;controls();
   try{
-   const {openTutorialGraph}=await import('./graph-studio.js?v=218');
+   const {openTutorialGraph}=await import('./graph-studio.js?v=219');
    if(!destinationCurrent()){close('context');return;}
    let document=stage.document;
    if(!document){

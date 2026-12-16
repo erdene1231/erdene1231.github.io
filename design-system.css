@@ -203,3 +203,11 @@ body[data-site-page=home] .home-section-card .ui-inline-icon {
   display:block;inline-size:var(--ui-icon-dense);block-size:var(--ui-icon-dense);stroke-width:var(--ui-icon-stroke);
 }
 #auth #own-avatar-fallback {background-color:var(--ui-selected);color:var(--ui-action)}
+
+
+/* Decorative glyphs inherit the host's contrast, including pressed/disabled states. */
+svg.ui-icon {flex:none;pointer-events:none;vertical-align:middle}
+:is(button,a,summary):has(> .ui-icon):focus-visible {
+  outline:var(--ui-focus) solid var(--ui-action);
+  outline-offset:2px;
+}

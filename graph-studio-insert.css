@@ -1,6 +1,6 @@
 /* Preview-first drawing object chooser: compact desktop columns and a single
    overflow-scoped phone view. Match the editor's surface, ink and accent. */
-dialog.gs-insert-dialog {padding:0;width:min(895px,96vw);max-width:96vw;max-height:min(740px,94dvh);overflow:auto;background:var(--gs-panel);color:var(--gs-ink)}
+dialog.gs-insert-dialog {padding:0;width:min(900px,96vw);max-width:96vw;max-height:min(740px,94dvh);overflow:auto;background:var(--gs-panel);color:var(--gs-ink)}
 dialog.gs-insert-dialog::backdrop {background:#070b119f}
 .gs-insert-shell {display:flex;flex-direction:column;min-height:0}
 .gs-insert-header,.gs-insert-footer {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 17px;background:var(--gs-chrome)}
@@ -11,10 +11,18 @@ dialog.gs-insert-dialog::backdrop {background:#070b119f}
 .gs-insert-footer .gs-primary {min-width:100px}
 .gs-insert-dialog button:focus-visible {outline:2px solid var(--gs-accent);outline-offset:1px}
 .gs-insert-dialog .gs-insert-close {width:35px;height:35px;min-width:35px;padding:0;font-size:24px;line-height:1}
-.gs-insert-body {display:grid;grid-template-columns:134px minmax(0,1fr) minmax(168px,.55fr);min-height:318px}
+.gs-insert-body {display:grid;grid-template-columns:180px minmax(0,1fr) minmax(168px,.55fr);min-height:318px}
 .gs-insert-tabs {display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:10px;background:var(--gs-chrome);border-inline-end:1px solid var(--gs-line)}
-.gs-insert-tabs button {text-align:start;white-space:nowrap}
-.gs-insert-dialog :is(.gs-insert-tabs,.gs-insert-cards) button[aria-pressed=true] {border-color:var(--gs-accent);background:var(--gs-hover);color:var(--gs-ink)}
+.gs-insert-dialog .gs-insert-tabs button {
+  display:flex;align-items:center;gap:12px;min-height:36px;padding:6px 12px;
+  text-align:start;white-space:nowrap;font-size:14px;font-weight:500;
+  border-color:transparent;background:transparent;color:var(--gs-ink);
+}
+.gs-insert-tabs .ui-icon {flex:none}
+.gs-insert-dialog .gs-insert-tabs button:is(:hover,[aria-pressed=true]) {
+  color:var(--gs-accent);background:var(--gs-hover);border-color:transparent;font-weight:600;
+}
+.gs-insert-dialog .gs-insert-cards button[aria-pressed=true] {border-color:var(--gs-accent);background:var(--gs-hover);color:var(--gs-ink)}
 .gs-insert-content {min-width:0;max-height:52dvh;overflow:auto}
 .gs-insert-cards {display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;padding:10px;align-items:stretch}
 .gs-insert-card {min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:4px 5px;color:var(--gs-ink)}
@@ -34,7 +42,7 @@ dialog.gs-insert-dialog::backdrop {background:#070b119f}
   .gs-insert-header,.gs-insert-footer {padding:8px 11px}
   .gs-insert-body {grid-template-columns:minmax(0,1fr)}
   .gs-insert-tabs {flex-direction:row;overflow-x:auto;gap:4px;padding:6px 9px;border-inline-end:0;border-bottom:1px solid var(--gs-line)}
-  .gs-insert-tabs button {flex:none}
+  .gs-insert-dialog .gs-insert-tabs button {flex:none;min-height:44px;gap:6px;padding-inline:8px;font-size:13px}
   .gs-insert-content {max-height:43dvh}
   .gs-insert-cards {grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:4px;padding:7px 9px}
   .gs-insert-card svg {height:43px}
@@ -53,7 +61,7 @@ dialog.gs-insert-dialog::backdrop {background:#070b119f}
 
 /* The chart category is a direct visual choice between two graphs. Its
    selected description is still shown, without a second identical preview. */
-.gs-insert-body[data-category=charts] {grid-template-columns:134px minmax(0,1fr)}
+.gs-insert-body[data-category=charts] {grid-template-columns:180px minmax(0,1fr)}
 .gs-insert-body[data-category=charts] .gs-insert-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
 .gs-insert-body[data-category=charts] .gs-insert-card {padding:10px 5px;min-height:145px}
 .gs-insert-body[data-category=charts] .gs-insert-card svg {width:min(100%,280px);height:clamp(82px,17dvh,155px)}
@@ -61,6 +69,30 @@ dialog.gs-insert-dialog::backdrop {background:#070b119f}
 .gs-insert-body[data-category=charts] .gs-insert-detail {grid-column:2;border-inline-start:0;border-block-start:1px solid var(--gs-line)}
 .gs-insert-body[data-category=charts] .gs-insert-preview {display:none}
 .gs-insert-body[data-category=charts] .gs-insert-caption h4 {margin-block-start:0}
+@media(min-width:711px) {
+ .gs-insert-tabs {gap:3px;padding:12px}
+ .gs-insert-header {padding:9px 26px}
+ .gs-insert-header h3 {font-size:20px;line-height:1.25}
+ .gs-insert-footer {padding:12px 26px 11px}
+ .gs-insert-footer button {min-width:112px}
+ .gs-insert-footer .gs-primary {min-width:120px}
+ .gs-insert-body[data-category=charts] {grid-template-rows:auto 1fr}
+ .gs-insert-body[data-category=charts] .gs-insert-tabs {grid-row:1/3}
+ .gs-insert-body[data-category=charts] .gs-insert-cards {
+   grid-template-columns:repeat(2,minmax(0,310px));gap:clamp(12px,2vw,26px);padding:23px 24px 0;
+ }
+ .gs-insert-body[data-category=charts] .gs-insert-card {position:relative;justify-content:center;gap:8px;min-height:226px;border-radius:9px}
+ .gs-insert-body[data-category=charts] .gs-insert-card span {font-size:15px;font-weight:600}
+ .gs-insert-body[data-category=charts] .gs-insert-card[aria-pressed=true]::after {
+   content:"";position:absolute;inset:14px 14px auto auto;width:18px;height:18px;
+   background:var(--gs-accent);
+   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m16 9-5.5 5.5L8 12'/%3E%3C/svg%3E") center/contain no-repeat;
+ }
+ .gs-insert-body[data-category=charts] .gs-insert-detail {
+   border:0;background:transparent;padding:14px 24px;
+ }
+ .gs-insert-body[data-category=charts] .gs-insert-caption p {font-size:14px}
+}
 @media(max-width:710px){
  .gs-insert-body[data-category=charts] {grid-template-columns:minmax(0,1fr)}
  .gs-insert-body[data-category=charts] .gs-insert-detail {display:block;grid-column:1}
