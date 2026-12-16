@@ -1,5 +1,5 @@
 // Tutorial Studio chrome only. No document data, storage or RPC calls.
-const policy={outline:[158,320,214],inspector:[190,400,266]};
+const policy={outline:[158,320,207],inspector:[190,400,257]};
 const words={outline:['Агуулгын бүтэц','Outline'],inspector:['Хичээлийн тохиргоо','Lesson settings']};
 const sides=Object.keys(policy),english=()=>document.documentElement.lang==='en';
 const title=side=>words[side][english()?1:0];
@@ -19,7 +19,7 @@ export function mountTutorialStudioPanes({layout,outline,inspector,canvasHead,se
   const prev=drawer;drawer=null;render();if(restoreFocus)buttons[prev].focus({preventScroll:true});return true;
  }
  function limit(side,other){
-  const [min,max]=policy[side],splitters=sides.filter(s=>open[s]).length*10;
+  const [min,max]=policy[side],splitters=sides.filter(s=>open[s]).length;
   return Math.max(min,Math.min(max,Math.floor(layout.clientWidth-340-splitters-other)));
  }
  function resize(side,width){
@@ -82,7 +82,7 @@ export function mountTutorialStudioPanes({layout,outline,inspector,canvasHead,se
    handle.setAttribute('aria-valuemin',String(policy[side][0]));handle.setAttribute('aria-valuemax',String(limit(side,others)));
    handle.setAttribute('aria-valuenow',String(Math.max(value,policy[side][0])));
    layout.style.setProperty('--ts-'+side+'-width',active&&!mobile?value+'px':'0px');
-   layout.style.setProperty('--ts-'+side+'-handle',active&&!mobile?'10px':'0px');
+   layout.style.setProperty('--ts-'+side+'-handle',active&&!mobile?'1px':'0px');
   }
  }
  function measure(){

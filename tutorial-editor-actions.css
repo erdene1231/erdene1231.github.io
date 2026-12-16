@@ -219,3 +219,31 @@
 }
 #admin-tutorials .ts-inspector-disclosure:not([open]) {padding-block-end:0}
 #admin-tutorials .ts-inspector-disclosure:has(> .ts-document-actions:not(:has(> :not([hidden])))) {display:none}
+
+/* Approved 17: primary block types in a single slender picker. */
+.studio-block-picker {inline-size:min(282px,calc(100% - 24px));max-block-size:min(404px,calc(100dvh - 24px));border-radius:14px}
+.studio-block-picker > header{border:0;padding:6px 10px 0 15px;min-height:42px}
+.studio-block-picker .studio-block-picker-body {padding:0 6px 8px}
+.studio-block-picker .studio-block-option{min-height:39px;gap:16px;padding:5px 11px;font-size:14px;border:0;border-radius:9px}
+.studio-block-picker .studio-block-option>svg{color:var(--studio-accent,var(--ui-action));inline-size:18px}
+.studio-block-picker hr{margin:0 4px;border:0;border-top:1px solid var(--line)}
+.studio-block-picker .studio-block-extra>summary{box-sizing:border-box;min-height:39px;padding:9px 10px;cursor:pointer;color:var(--muted);font-size:13px}
+@media(pointer:coarse){.studio-block-picker .studio-block-option,.studio-block-picker .studio-block-extra>summary{min-height:44px}}
+#admin-tutorials .ts-outline-add{
+ display:block;width:100%;text-align:start;font-weight:650;color:var(--studio-accent);background:none;
+ border:0;border-block-start:1px solid var(--studio-line);border-radius:0;margin-top:14px;min-height:42px;
+}
+#admin-tutorials .ts-preview-trigger{margin-inline-start:auto;min-inline-size:38px;min-block-size:38px;display:grid;place-items:center;padding:0}
+#admin-tutorials .ts-preview-trigger>svg{width:18px;height:18px}
+#admin-tutorials .ts-canvas .block-editor-actions{background:var(--studio-control);border-radius:10px;padding:4px 8px}
+#admin-tutorials .ts-content-head:has(>.ts-language[hidden]){display:none}
+#admin-tutorials .ts-canvas .editor-section-count:not(:focus-within){
+ position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);
+}
+@media(min-height:700px){
+ .studio-block-picker{translate:0 min(105px,max(0px,calc((100dvh - 636px)/2)))}
+}
+@media(min-width:850px) and (min-height:700px){
+ .studio-block-picker{translate:-25px min(105px,max(0px,calc((100dvh - 636px)/2)))}
+}
+.studio-block-picker::backdrop{background:rgba(9,24,44,.27)}

@@ -9,7 +9,8 @@ function init(){
  picker.hidden=true;picker.tabIndex=-1;
  const button=document.createElement('button');
  button.type='button';button.id='site-language-toggle';button.className='site-language-toggle';
- button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h12m-6-3v3m4 0c-.6 4-4 8-9 10m2-8c1 3 3 5 5 6m2 7 4-9 4 9m-6.5-3h5"/></svg>';
+ // Lucide Languages glyph used in the approved artwork (see LUCIDE-LICENSE.txt).
+ button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>';
  const label=()=>{const target=siteText('Англи хэл рүү шилжих','Switch to Mongolian');button.title=target;button.setAttribute('aria-label',target);button.dataset.language=siteLanguage();};
  button.onclick=()=>setSiteLanguage(siteLanguage()==='mn'?'en':'mn');
  control.append(button);

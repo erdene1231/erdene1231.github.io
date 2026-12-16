@@ -1,3 +1,4 @@
+import {accountIcon} from './account-ui.js?v=2';
 import {fetchAccepted,judges,judgeOverlay,matchJudgeSolves,validJudgeHandle} from './external-judges.js?v=1';
 
 const preferenceRpc='external_judge_leaderboard_preferences';
@@ -9,7 +10,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
  const el=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
  const title=el('h3'),note=el('p'),availability=el('p'),retry=el('button');
  title.id='external-account-title';
- note.className='muted';availability.className='muted';
+ note.className='muted external-judge-note';availability.className='muted';
  retry.type='button';retry.onclick=()=>void accountChanged(true);
  root.append(title,availability,retry);
  function resetOverlay(){lastCatalog=null;}
@@ -33,12 +34,14 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      f.state.textContent=!ready?t('Ачаалж байна…','Loading…'):phase?t('Импорт хийж байна…','Importing…'):busy?t('Шалгаж байна…','Checking…'):challenge?t('Баталгаажуулалт хүлээж байна','Verification pending'):row?t('Холбогдсон','Connected'):t('Холбогдоогүй','Not connected');
      f.label.hidden=!!row&&!challenge;
      f.handle.hidden=!row;
-     if(row&&validJudgeHandle(row.handle)){f.handle.textContent='@'+row.handle;f.handle.href='https://codeforces.com/profile/'+encodeURIComponent(row.handle);}
-     f.go.hidden=!!challenge;
+     if(row&&validJudgeHandle(row.handle)){f.handle.replaceChildren('@'+row.handle,accountIcon('external'));f.handle.href='https://codeforces.com/profile/'+encodeURIComponent(row.handle);}
+     f.go.hidden=!!challenge;f.go.classList.toggle('primary',!row);
      f.form.hidden=!owner;
      f.input.disabled=!canSubmit||!!challenge||!!row;f.go.disabled=!canSubmit||(!row&&!f.input.value.trim());
      f.clear.disabled=!ready||busy||savingPreference;f.clear.hidden=!row;
-     f.go.textContent=busy?t('Уншиж байна…','Fetching…'):rows[provider]?t('Шинэчлэх','Sync'):t('Холбох','Link');
+     const actionLabel=busy?t('Уншиж байна…','Fetching…'):row?t('Шинэчлэх','Sync'):t('Холбох','Link');
+     f.go.title=actionLabel;f.go.setAttribute('aria-label',actionLabel);
+     if(row)f.go.replaceChildren(accountIcon('refresh'));else f.go.textContent=actionLabel;
      f.clear.textContent=t('Салгах','Disconnect');
      f.challenge.hidden=!challenge;
      f.open.textContent=t('Шалгах бодлого нээх','Open verification problem');
@@ -181,19 +184,20 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
  for(const provider of ['codeforces']){
    const name=judges[provider];
    const form=el('form'),label=el('label'),input=el('input'),go=el('button'),clear=el('button'),saved=el('small'),msg=el('small');
-   const head=el('div'),platform=el('strong',name),state=el('span'),handle=el('a');
+   const head=el('div'),platform=el('strong',name),state=el('span'),handle=el('a'),brand=el('span'),brandMark=el('span');
+   brand.className='external-judge-brand';brandMark.className='external-judge-mark';brandMark.setAttribute('aria-hidden','true');brandMark.append(el('i'),el('i'),el('i'));brand.append(brandMark,platform);
    head.className='external-judge-heading';state.className='external-judge-state';state.setAttribute('role','status');
    handle.className='external-judge-handle';handle.target='_blank';handle.rel='noopener noreferrer';
-   head.append(platform,state);
+   head.append(brand,state);
    form.className='external-judge-form';input.type='text';input.required=true;input.maxLength=40;
    input.autocomplete='off';input.spellcheck=false;input.setAttribute('autocapitalize','none');
    input.setAttribute('aria-label',name+' username');label.append(input);go.type='submit';clear.type='button';
-   const actions=el('div');actions.append(go,clear);msg.setAttribute('role','status');
+   const actions=el('div');actions.className='external-judge-actions';actions.append(go,clear);msg.setAttribute('role','status');
    input.oninput=render;
    form.onsubmit=e=>{e.preventDefault();if(!go.disabled&&!go.hidden)void operate(provider);};
    const unlink=el('dialog'),unlinkTitle=el('h2'),unlinkCopy=el('p'),unlinkActions=el('div'),abort=el('button'),accept=el('button');
    unlink.className='account-unlink';unlinkTitle.id='account-unlink-title';unlink.setAttribute('aria-labelledby',unlinkTitle.id);
-   unlinkActions.className='account-unlink-actions';abort.type=accept.type='button';accept.className='danger';
+   unlinkActions.className='account-unlink-actions';abort.type=accept.type='button';accept.className='primary';
    unlinkActions.append(abort,accept);unlink.append(unlinkTitle,unlinkCopy,unlinkActions);root.append(unlink);
    let target=null;
    clear.onclick=()=>{
@@ -218,6 +222,6 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    preferenceLabel.append(preference,preferenceText);
    form.append(head,label,handle,actions,challenge,saved,msg,preferenceLabel);root.append(form);forms[provider]={form,label,name:platform,state,handle,input,go,clear,saved,msg,challenge,instructions,open,check,change,preferenceLabel,preference,preferenceText,unlink};
  }
- root.append(note);render();
+ for(const f of Object.values(forms))f.form.append(note);render();
  return {accountChanged,imported,render};
 }

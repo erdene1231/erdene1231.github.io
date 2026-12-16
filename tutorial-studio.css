@@ -301,3 +301,149 @@ html[data-theme=dark] .ts-save-indicator[data-state=error]{color:#ffc8c5}
  #admin-tutorials .ts-workspace-header .ts-icon-button{inline-size:44px;min-inline-size:44px}
  #admin-tutorials .ts-header h2{font-size:1.02rem}
 }
+
+/* Approved 14 and 76: restrained authoring chrome and a real two-pane preview. */
+#admin-tutorials .ts-workspace-header{min-height:59px;padding:9px 16px;background:var(--studio-panel)}
+#admin-tutorials .ts-layout:not([data-ts-preview]){margin-block:0}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .ts-canvas{padding:24px clamp(12px,2vw,24px)}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .ts-canvas-head{border-bottom:0;padding-bottom:4px}
+#admin-tutorials .ts-canvas-head h3{font-size:1.2rem;font-weight:700}
+#admin-tutorials #tutorial-admin-title:not(.ts-focused #tutorial-admin-title){font-size:14px!important;font-weight:500}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .ts-optional-writing{border-block-start:1px solid var(--studio-line)}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .ts-optional-writing>summary{padding:10px 4px;font-size:14px;color:var(--studio-ink);font-weight:450}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .ts-outline-list button[aria-current]{box-shadow:none;border-radius:10px}
+#admin-tutorials .ts-layout:not([data-ts-preview]) :is(.ts-outline,.ts-inspector)>summary{padding:16px;border:none;font-weight:700;font-size:14px}
+#admin-tutorials .ts-inspector-body{padding-inline:15px}
+#admin-tutorials .ts-split-tools{
+ display:flex;align-items:center;gap:8px;padding:8px clamp(16px,2.25vw,28px);background:var(--studio-chrome);
+}
+#admin-tutorials .ts-split-tools>button{min-height:40px;margin:0}
+#admin-tutorials .ts-split-tools .ts-split-save{margin-inline-start:auto}
+#admin-tutorials .ts-split-tools button[aria-pressed=true]{background:var(--ui-selected);color:var(--ui-action)}
+#admin-tutorials .ts-layout[data-ts-preview]{
+ grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:20px;margin:0;
+ padding:0 clamp(16px,2.25vw,28px) 20px;background:var(--studio-chrome);
+}
+#admin-tutorials .ts-layout[data-ts-preview]>.ts-canvas,
+#admin-tutorials .ts-layout[data-ts-preview]>.ts-preview-pane{
+ display:block;grid-row:1;min-width:0;padding:0;overflow:auto;overscroll-behavior:contain;
+ max-block-size:max(280px,calc(100dvh - 176px));min-block-size:min(330px,65dvh);
+ border:1px solid var(--studio-line);border-radius:10px;background:var(--studio-panel);
+}
+#admin-tutorials .ts-layout[data-ts-preview]>.ts-canvas{grid-column:1}
+#admin-tutorials .ts-layout[data-ts-preview]>.ts-preview-pane{grid-column:2}
+#admin-tutorials .ts-layout[data-ts-preview] > :is(.ts-outline,.ts-inspector,.ts-pane-splitter,.ts-pane-scrim),
+#admin-tutorials .ts-layout[data-ts-preview] .ts-canvas-head{display:none}
+#admin-tutorials .ts-layout[data-ts-preview] .ts-writing-help{margin-inline:20px}
+#admin-tutorials .ts-layout[data-ts-preview] .ts-canvas>:is(.ts-intro,.ts-content-head,#tutorial-admin-sections){margin-inline:20px}
+#admin-tutorials :is(.ts-split-edit-heading,.ts-preview-heading){
+ margin:0;padding:18px 22px;border-block-end:1px solid var(--studio-line);
+ color:var(--studio-accent);font-size:16px;font-weight:700;line-height:1.4;
+}
+#admin-tutorials .ts-preview-heading h3{margin:0;font-size:inherit;line-height:inherit}
+#admin-tutorials #tutorial-preview-content{
+ margin:0;padding:20px 22px;min-width:0;max-inline-size:100%;overflow-wrap:anywhere;font-size:14px;
+}
+#admin-tutorials #tutorial-preview-content>h2{margin:0 0 12px;font-size:clamp(18px,2.1vw,22px);line-height:1.35}
+#admin-tutorials #tutorial-preview-content :is(pre,.tutorial-native-table,.diagram-grid-wrap){max-inline-size:100%;overflow:auto}
+@media(min-width:850px){
+ #admin-tutorials .ts-split-tools button[aria-pressed]{display:none}
+}
+@media(max-width:849px){
+ #admin-tutorials .ts-layout[data-ts-preview]{grid-template-columns:minmax(0,1fr);gap:0}
+ #admin-tutorials .ts-layout[data-ts-preview]>.ts-preview-pane{grid-column:1}
+ #admin-tutorials .ts-layout[data-ts-preview] > :is(.ts-preview-pane,.ts-canvas){max-block-size:none;overflow:visible}
+ #admin-tutorials .ts-layout[data-ts-preview=preview]>.ts-canvas,
+ #admin-tutorials .ts-layout[data-ts-preview=edit]>.ts-preview-pane{display:none;}
+ #admin-tutorials .ts-split-tools{flex-wrap:wrap;gap:5px}
+ #admin-tutorials .ts-split-tools>button{min-height:44px;padding:6px 8px}
+ #admin-tutorials .ts-workspace-header{padding-inline:8px}
+}
+
+/* Approved 07 / 08: shared compact library sheet. */
+:is(#tutorial-studio-library,#ps-library-sheet).studio-ref-library{
+ width:min(660px,calc(100% - 32px));max-inline-size:none;max-block-size:min(702px,calc(100dvh - 24px));
+ box-sizing:border-box;padding:0 21px 16px;border:1px solid var(--studio-line);border-radius:17px;
+ color:var(--studio-ink);background:var(--studio-panel);gap:0;overflow:hidden;
+}
+:is(#tutorial-studio-library,#ps-library-sheet).studio-ref-library[open]{display:flex;flex-direction:column}
+.studio-ref-library::backdrop{background:rgba(19,36,54,.38)}
+.studio-ref-library > :is(header,.dialog-head,.ts-dialog-heading,.ts-library-head){
+ display:flex;align-items:center;justify-content:space-between;flex:none;min-block-size:60px;
+ margin:0 -21px 18px;padding:5px 21px;border-block-end:1px solid var(--studio-line);gap:8px;
+}
+.studio-ref-library > :is(header,.dialog-head,.ts-dialog-heading,.ts-library-head) > :is(h2,h3,strong){
+ margin:0;color:var(--studio-ink);font-size:20px;font-weight:700;
+}
+.studio-ref-library > :is(header,.dialog-head,.ts-dialog-heading,.ts-library-head)>button,
+.studio-ref-library .studio-ref-sort{
+ display:grid;place-items:center;min-inline-size:40px;min-block-size:40px;margin:0;padding:0;
+ border:0;background:transparent;color:var(--studio-dim);
+}
+.studio-ref-search {display:flex;align-items:center;flex:none;gap:9px;min-height:44px;box-sizing:border-box;padding:0 12px;
+ border:1px solid var(--studio-line);border-radius:10px;background:var(--studio-control);color:var(--studio-dim)}
+.studio-ref-search > svg,.studio-ref-sort>svg{width:18px;height:18px;flex:none}
+:is(#tutorial-studio-library,#ps-library-sheet) .studio-ref-search input{
+ inline-size:100%;min-inline-size:0;min-block-size:42px;margin:0;padding:4px 0;border:0;background:transparent;box-shadow:none;
+}
+.studio-ref-filter{
+ display:grid!important;flex:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:14px 0 4px!important;padding:3px!important;
+ min-inline-size:0;border:1px solid var(--studio-line)!important;border-radius:10px;background:var(--studio-control);
+}
+.studio-ref-filter>button{
+ min-height:35px!important;padding:4px!important;margin:0!important;border:1px solid transparent!important;border-radius:8px;
+ background:transparent!important;color:var(--studio-dim)!important;font-size:13px;font-weight:650;line-height:1.3;
+}
+.studio-ref-filter>button[aria-pressed=true]{background:var(--studio-panel)!important;border-color:var(--studio-line)!important;color:var(--studio-accent)!important}
+.studio-ref-meta {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;flex:none;color:var(--studio-dim);font-size:13px}
+.studio-ref-meta p{margin:0}
+.studio-ref-library:is(#tutorial-studio-library,#ps-library-sheet) ul{list-style:none;min-height:0;margin:0;padding:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.studio-ref-library ul > li{border-block-start:1px solid var(--studio-line)}
+:is(#tutorial-studio-library,#ps-library-sheet).studio-ref-library ul button.studio-ref-row,
+#tutorial-studio-library.studio-ref-library ul button[data-lesson-id]{
+ display:flex;flex-direction:row;align-items:center;gap:8px;min-width:0;width:100%;min-height:56px;
+ margin:0;padding:6px 3px;border:0;border-radius:0;background:transparent;color:var(--studio-ink);text-align:start;
+}
+.studio-ref-library .studio-ref-identity{display:grid;gap:3px;min-width:0;margin-inline-end:auto;line-height:1.3}
+.studio-ref-library .studio-ref-identity strong{font-size:15px;overflow-wrap:anywhere}
+.studio-ref-library .studio-ref-identity small{font-size:12px;color:var(--studio-dim);overflow-wrap:anywhere}
+.studio-ref-library .ts-library-state{align-self:center;font-size:11px;padding:4px 8px;border-radius:8px;background:#efe9dd;color:#825600}
+html[data-theme=dark] .studio-ref-library .ts-library-state{background:#413620;color:#ffda9c}
+.studio-ref-library .studio-ref-chevron{font-size:20px;font-weight:400;color:var(--studio-dim);margin-inline:3px}
+.studio-ref-library :is(#tutorial-library-new,.studio-ref-new){
+ flex:none;min-block-size:44px;margin:16px 0 0;padding-block:7px;border-radius:9px;
+ background:var(--studio-accent);color:var(--studio-accent-ink);border:1px solid transparent;font-weight:700;
+}
+.studio-ref-library ul button:is(:hover,:focus-visible){background:var(--ui-selected)!important}
+@media(max-width:480px){
+ :is(#tutorial-studio-library,#ps-library-sheet).studio-ref-library{padding-inline:15px}
+ .studio-ref-library > :is(header,.dialog-head,.ts-dialog-heading,.ts-library-head){padding-inline:15px;margin-inline:-15px}
+}
+
+/* Direct color samples from Approved 07, 08, 14, 17 and 76. Studio UI only. */
+:where(html:not([data-theme=dark])) :is(#admin-tutorials,#admin-section.ps-workspace){
+ --studio-chrome:#f2f5f8;--studio-panel:#fff;--studio-tabs:#f2f5f8;--studio-control:#f2f5f8;
+ --studio-line:#d2dbe4;--studio-strong-line:#d2dbe4;--studio-ink:#152438;--studio-dim:#56677a;
+ --studio-accent:#23598e;--studio-accent-ink:#fff;--studio-hover:#e5effa;--ui-selected:#e5effa;
+}
+html[data-theme=dark] :is(#admin-tutorials,#admin-section.ps-workspace){
+ --studio-chrome:#1b2a3b;--studio-panel:#111925;--studio-tabs:#1b2a3b;--studio-control:#1b2a3b;
+ --studio-line:#35495e;--studio-strong-line:#35495e;--studio-ink:#eff5fa;--studio-dim:#a7b9ca;
+ --studio-accent:#a1efca;--studio-accent-ink:#10261e;--studio-hover:#203f40;--ui-selected:#203f40;
+}
+:is(#admin-tutorials,#admin-section.ps-workspace){
+ --ui-surface:var(--studio-panel);--ui-control:var(--studio-control);--ui-control-line:var(--studio-strong-line);
+ --ui-line:var(--studio-line);--ui-ink:var(--studio-ink);--ui-muted:var(--studio-dim);--ui-action:var(--studio-accent);
+}
+#admin-tutorials #tutorial-admin-form{padding-inline:0}
+#admin-tutorials .ts-tabs{padding-inline:0;top:59px;min-height:42px}
+#admin-tutorials .ts-tab:first-child{border-inline-start:0}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .ts-canvas-head{margin-block-end:0}
+#admin-tutorials .ts-workspace-header :is(.ts-logo){inline-size:36px;block-size:34px;flex-basis:36px;border-radius:10px}
+#admin-tutorials .ts-workspace-header :is(#tutorial-focus-toggle,#site-language-toggle,#theme-toggle){border-color:transparent;background:transparent}
+#admin-tutorials .ts-layout[data-ts-preview]{padding-block-start:20px}
+#admin-tutorials .ts-workspace-header .ts-split-tools {padding:0;gap:5px;background:transparent}
+#admin-tutorials .ts-workspace-header .ts-split-tools > .ts-split-save{min-inline-size:clamp(72px,12vw,147px)}
+@media(max-width:849px){
+ #admin-tutorials .ts-layout[data-ts-preview]{padding-block-start:0}
+}

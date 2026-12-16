@@ -59,7 +59,9 @@ export function mountProblemStudio(api){
  if(additional.children.length)more(additional,'Нэмэлт тохиргоо','More settings');else additional.remove();
  $('admin-rating-fix').addEventListener('click',()=>{const detail=provenance?.closest('details');if(detail)detail.open=true;},true);
  form.addEventListener('invalid',event=>{const detail=event.target.closest('.ps-metadata-disclosure');if(detail)detail.open=true;},true);
- doc.append($('admin-problem-id'),$('admin-backend-status'),form);
+ const documentInfo=document.createElement('div'),visibility=document.createElement('span');
+ documentInfo.className='ps-document-info';visibility.className='ps-document-visibility';visibility.dataset.siteNoTranslate='';
+ documentInfo.append($('admin-problem-id'),visibility);doc.append(documentInfo,$('admin-backend-status'),form);
  catalog.append(archived.closest('label'),$('admin-catalog-status'),listing);archived.onchange=()=>api.filterChanged();
  $('admin-section').classList.add('ps-workspace');
  $('admin-section').querySelector('.ps-header').hidden=false;
@@ -121,6 +123,8 @@ export function mountProblemStudio(api){
   form.dataset.studioPanel=panel;
   for(const [key,element] of Object.entries(docPanels))element.hidden=key!==panel||!api.supports(key);
   for(const b of panels.children){const key=b.dataset.panel;b.hidden=!api.supports(key);b.textContent=t(key);b.setAttribute('aria-pressed',String(key===panel));}
+  visibility.dataset.visibility=active?.row?(active.row.archived?'archived':'active'):'draft';
+  visibility.textContent=active?.row?(active.row.archived?siteText('Идэвхгүй','Inactive'):siteText('Идэвхтэй','Active')):siteText('Ноорог','Draft');
  }
  for(const key of Object.keys(labels).filter(key=>key in docPanels)){
   const b=button('',()=>selectPanel(key));b.dataset.panel=key;panels.append(b);
@@ -168,23 +172,88 @@ export function mountProblemStudio(api){
   else if(!tabs.length)showLibrary();else render();
   (tabsRoot.querySelector('.ts-tab-active .ts-tab-label')||tabsRoot.querySelector('.ts-tab-label')||buttons.library).focus({preventScroll:true});
  }
- function saved(row){if(!active)return;active.row=row;active.state=null;syncURL(row.id);tabsPaint();paintSave();}
+ function saved(row){if(!active)return;active.row=row;active.state=null;syncURL(row.id);tabsPaint();paintSave();panelPaint();}
  function resolveRequest(rows){
+  libraryRows=rows;if(librarySheet.open)drawLibrarySheet();
   if(!requested)return;
   const row=rows.find(p=>p.id===requested);requested='';if(row)add(row);else $('ps-feedback').textContent=siteText('Засах бодлого олдсонгүй.','The problem to edit was not found.');
  }
  function access(value){
   allowed=value;
-  if(!value){tabs=[];active=null;shown='library';requested=new URLSearchParams(location.search).get('edit')||'';api.release();if(dialog.open)dialog.close();}
+  if(!value){tabs=[];active=null;shown='library';requested=new URLSearchParams(location.search).get('edit')||'';api.release();if(dialog.open)dialog.close();if(librarySheet.open)librarySheet.close();libraryRows=[];}
   render();
  }
+ const librarySheet=document.createElement('dialog'),libraryHeader=document.createElement('header'),libraryTitle=document.createElement('h2'),
+       librarySearch=document.createElement('input'),librarySearchWrap=document.createElement('label'),libraryScopes=document.createElement('fieldset'),
+       libraryMeta=document.createElement('div'),libraryCount=document.createElement('p'),libraryList=document.createElement('ul');
+ librarySheet.id='ps-library-sheet';librarySheet.className='studio-ref-library';librarySheet.dataset.siteNoTranslate='';
+ libraryTitle.id='ps-library-sheet-title';librarySheet.setAttribute('aria-labelledby',libraryTitle.id);
+ librarySearch.type='search';librarySearch.maxLength=160;librarySearchWrap.className='studio-ref-search';
+ librarySearchWrap.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>';
+ librarySearchWrap.append(librarySearch);libraryScopes.className='studio-ref-filter';libraryMeta.className='studio-ref-meta';libraryCount.role='status';
+ const libraryClose=button('×',()=>librarySheet.close()),libraryNew=button('',()=>{librarySheet.close();buttons.new.click();}),
+       libraryAdvanced=button('',()=>{librarySheet.close();showLibrary();});
+ libraryNew.className='studio-ref-new';libraryAdvanced.className='studio-ref-sort';
+ libraryAdvanced.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M7 11h10m-7 5h4"/></svg>';
+ libraryHeader.append(libraryTitle,libraryClose);libraryMeta.append(libraryCount,libraryAdvanced);
+ librarySheet.append(libraryHeader,librarySearchWrap,libraryScopes,libraryMeta,libraryList,libraryNew);
+ $('admin-section').append(librarySheet);
+ let libraryRows=[],libraryScope='all',libraryLimit=80;
+ const scopes={all:['Бүгд','All'],active:['Идэвхтэй','Active'],archived:['Идэвхгүй','Inactive']};
+ for(const key of Object.keys(scopes)){const scope=button('',()=>{libraryScope=key;libraryLimit=80;updateLibraryLabels();drawLibrarySheet();});scope.dataset.scope=key;libraryScopes.append(scope);}
+ function updateLibraryLabels(){
+  libraryTitle.textContent=t('library');libraryClose.title=siteText('Хаах','Close');libraryClose.setAttribute('aria-label',libraryClose.title);
+  librarySearch.placeholder=siteText('Нэр эсвэл ID-аар хайх…','Search by name or ID…');librarySearch.setAttribute('aria-label',librarySearch.placeholder);
+  libraryScopes.setAttribute('aria-label',siteText('Бодлогын төлөв','Problem visibility'));
+  libraryNew.textContent=siteText('+ Шинэ бодлого','+ New problem');libraryNew.disabled=buttons.new.disabled;
+  libraryAdvanced.title=siteText('Дэлгэрэнгүй шүүлтүүр','Advanced filters');libraryAdvanced.setAttribute('aria-label',libraryAdvanced.title);
+  for(const filter of libraryScopes.children){filter.textContent=siteText(...scopes[filter.dataset.scope]);filter.setAttribute('aria-pressed',String(filter.dataset.scope===libraryScope));}
+ }
+ function drawLibrarySheet({scroll=0}={}){
+  if(!librarySheet.open)return;
+  const words=librarySearch.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
+  const rows=libraryRows.filter(row=>{
+   if(libraryScope!=='all'&&!!row.archived!==(libraryScope==='archived'))return false;
+   const hay=[row.title,row.id,row.number,row.ref,row.source,...(row.tags||[])].join(' ').toLocaleLowerCase();
+   return words.every(word=>hay.includes(word.replace(/^#/,'')));
+  });
+  libraryCount.textContent=rows.length.toLocaleString()+' '+siteText('бодлого',rows.length===1?'problem':'problems');
+  libraryList.replaceChildren(...rows.slice(0,libraryLimit).map(row=>{
+   const li=document.createElement('li'),item=button('',()=>{librarySheet.close();add(row);});item.className='studio-ref-row';
+   if(active?.row?.id===row.id)item.setAttribute('aria-current','true');
+   const span=(text,cls)=>{const part=document.createElement('span');part.textContent=text;part.className=cls;return part;};
+   const identity=span('','studio-ref-identity'),title=document.createElement('strong'),metadata=document.createElement('small');
+   title.textContent=row.title;metadata.textContent='#'+row.number+' · '+row.source;identity.append(title,metadata);item.append(identity);
+   if(Number(row.rating)>0)item.append(span((row.ratingKind==='estimated'?'≈ ':'')+row.rating,'ps-library-rating'));
+   item.append(span(siteText(...scopes[row.archived?'archived':'active']),row.archived?'ps-library-inactive':'ps-library-active'));
+   const arrow=span('›','studio-ref-chevron');arrow.setAttribute('aria-hidden','true');item.append(arrow);li.append(item);return li;
+  }));
+  if(!rows.length){const empty=document.createElement('li');empty.className='studio-ref-empty';empty.textContent=libraryRows.length?siteText('Хайлтад таарах бодлого алга.','No problems match your search.'):siteText('Бодлогын сан хоосон байна.','The problem library is empty.');libraryList.append(empty);}
+  if(rows.length>libraryLimit){const more=document.createElement('li');more.append(button(siteText('Цааш харах','Show more'),()=>{const pos=libraryList.scrollTop;libraryLimit+=80;drawLibrarySheet({scroll:pos});}));libraryList.append(more);}
+  libraryList.scrollTop=scroll;
+ }
+ function openLibrarySheet(){
+  if(!allowed||api.busy()||librarySheet.open||dialog.open)return;
+  updateLibraryLabels();libraryLimit=80;librarySheet.showModal();drawLibrarySheet();librarySearch.focus();
+ }
+ librarySearch.oninput=()=>{libraryLimit=80;drawLibrarySheet();};
+ librarySheet.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();event.stopPropagation();librarySheet.close();return;}
+  if(event.target!==librarySearch&&!libraryList.contains(event.target))return;
+  const items=[...libraryList.querySelectorAll('button')];if(!items.length)return;
+  const index=items.indexOf(event.target);
+  if(event.target===librarySearch&&event.key==='Enter'){event.preventDefault();items[0].click();}
+  if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();items[event.key==='ArrowDown'?(index+1)%items.length:index<=0?items.length-1:index-1].focus();}
+ });
+ librarySheet.addEventListener('click',event=>{if(event.target!==librarySheet)return;const rect=librarySheet.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)librarySheet.close();});
+ buttons.library.setAttribute('aria-haspopup','dialog');buttons.library.setAttribute('aria-controls',librarySheet.id);
  function modal(heading,...nodes){
   $('ps-dialog-title').textContent=heading;dialogBody.replaceChildren(...nodes);dialog.showModal();
  }
  $('ps-dialog-close').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{sourceHome.append(sourceBox);dialogBody.replaceChildren();buttons.file.focus({preventScroll:true});});
  const command=(key,fn)=>buttons[key].onclick=()=>{menu.open=false;fn();};
- command('library',showLibrary);command('new',()=>add());
+ command('library',openLibrarySheet);command('new',()=>add());
  command('save',()=>void saveWorkspace());
  command('source',()=>modal(t('source'),sourceBox));
  command('import',()=>{
@@ -219,6 +288,7 @@ export function mountProblemStudio(api){
  function language(){
   for(const [key,element] of Object.entries(buttons))if(key!=='library')element.textContent=t(key);
   libraryLabel.textContent=t('library');buttons.library.title=t('library');buttons.library.setAttribute('aria-label',t('library'));
+  updateLibraryLabels();drawLibrarySheet();
   for(const [summary,mn,en] of disclosures)summary.textContent=siteText(mn,en);syncFullscreen();paintSave();
   $('ps-dialog-close').setAttribute('aria-label',siteText('Хаах','Close'));panels.setAttribute('aria-label',siteText('Засварлах хэсгүүд','Editor sections'));tabsRoot.setAttribute('aria-label',siteText('Нээлттэй бодлогууд','Open problems'));tabsPaint();panelPaint();
  }
@@ -228,7 +298,7 @@ export function mountProblemStudio(api){
  document.addEventListener('keydown',e=>{
   if(document.body.dataset.sitePage!=='admin-section'||!allowed)return;
   if(e.key==='Escape'&&menu.open){menu.open=false;buttons.file.focus();return;}
-  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='s'&&!dialog.open&&active&&shown==='document'){e.preventDefault();if(!api.busy())void saveWorkspace();}
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='s'&&!dialog.open&&!librarySheet.open&&active&&shown==='document'){e.preventDefault();if(!api.busy())void saveWorkspace();}
  });
  window.addEventListener('beforeunload',e=>{if(tabs.some(dirty)){e.preventDefault();e.returnValue='';}});
  onSiteLanguage(language);language();access(false);

@@ -1,3 +1,4 @@
+import {siteText} from './site-i18n.js?v=165';
 import {validateArtboardStyle} from './graph-artboard.js?v=176';
 
 import {canvasGeometrySpan,defaultCanvasBoard,validCanvasHeight,MIN_CANVAS_HEIGHT,MAX_CANVAS_HEIGHT} from './graph-height.js?v=164';
@@ -24,12 +25,18 @@ function select(parent,title,value,entries,onChange,mixed){
   if(mixed){const option=new Option(mixed,'mixed');option.disabled=true;input.add(option,0);}
   input.value=mixed?'mixed':value??'';input.onchange=()=>onChange(input.value||undefined,input);return input;
 }
-export function artboardControls(parent,board,apply){
+export function artboardControls(parent,board,apply,shapesToggle){
+  const dimensions=text('section','gs-board-dimensions'),
+    caption=text('h4','gs-inspector-group-label',siteText('Самбарын хэмжээ','Canvas size')),
+    dimensionsRow=text('div','gs-board-dimension-row'),width=text('input');
+  width.readOnly=true;width.value='100';width.setAttribute('inputmode','none');
+  label(dimensionsRow,siteText('Өргөн · тогтмол','Width · fixed'),width);
+  dimensions.append(caption,dimensionsRow);parent.append(dimensions);
   let current=board&&{...board};
   const span=current?canvasGeometrySpan(current):undefined;
   // A legacy board with an out-of-range ratio remains intact until the
   // author explicitly sets a height. Never silently crop on opening a draft.
-  const height=number(parent,'Самбарын өндөр (нэгж)',validCanvasHeight(span)?span:undefined,
+  const height=number(dimensionsRow,'Самбарын өндөр (нэгж)',validCanvasHeight(span)?span:undefined,
     MIN_CANVAS_HEIGHT,MAX_CANVAS_HEIGHT,'any',(v,e)=>{
       const changed={...(current??defaultCanvasBoard()),heightUnits:v};
       if(apply(changed,e,true)===false)return false;
@@ -38,7 +45,8 @@ export function artboardControls(parent,board,apply){
   height.dataset.canvasHeightInput='';
   height.setAttribute('aria-describedby',parent.closest('aside').id+'-canvas-height-hint');
   const note=text('small','gs-muted','Өргөн 100 нэгж хэвээр. Өндөр 10–1000 нэгж.');
-  note.id=parent.closest('aside').id+'-canvas-height-hint';height.after(note);
+  note.id=parent.closest('aside').id+'-canvas-height-hint';dimensions.append(note);
+  if(shapesToggle)parent.append(shapesToggle);
   if(!current){
     height.placeholder='100';
     parent.append(text('small','gs-muted','Хуучин уян зураглал хэвээр байна. Өндөр оруулбал нэгжтэй шинэ самбарт шилжинэ; харагдах байдлыг шалгана уу.'));

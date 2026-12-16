@@ -3,6 +3,7 @@ import functools
 import http.server
 import json
 import os
+import re
 from pathlib import Path
 import threading
 
@@ -130,7 +131,8 @@ def run():
         assert section.locator('.editor-insert [data-insert-graph]').count()==0
         section.locator('[data-open-block-picker]').click()
         menu=edit.locator('dialog[open]')
-        expect(menu.locator('[data-block-option]:is([data-block-option=diagram],[data-block-option=image],[data-block-option=table])')).to_have_count(0)
+        expect(menu.locator('[data-block-option=diagram]')).to_have_count(0)
+        expect(menu.locator('[data-block-option]:is([data-block-option=image],[data-block-option=table])')).to_have_count(2)
         expect(menu.locator('[data-block-option]:is([data-block-option=rich],[data-block-option=math],[data-block-option=code])')).to_have_count(3)
         edit.keyboard.press('Escape')
         picker=edit.get_by_role('dialog',name='Graph Studio-оос оруулах')
@@ -203,11 +205,11 @@ def run():
         desktop.locator('[data-undo]').click()
         desktop.locator('[data-undo]').click()
         expect(blank.locator('.editor-block')).to_have_count(1)
-        desktop.locator('#tutorial-admin-language').select_option('en')
+        desktop.locator('#tutorial-admin-language').evaluate("e=>{e.value='en';e.dispatchEvent(new Event('change',{bubbles:true}))}")
         english=desktop.locator('.editor-section').first
         en_add=add_slot(english)
-        en_picker=desktop.get_by_role('dialog',name='Graph Studio-оос оруулах')
-        en_choose=en_picker.get_by_role('button',name='Хичээлд хуулж оруулах')
+        en_picker=desktop.locator('dialog.graph-library-picker')
+        en_choose=en_picker.get_by_role('button',name=re.compile(r'Хичээлд хуулж оруулах|Copy into lesson'))
         full=desktop.locator('.editor-section').nth(1);full.locator('summary').click()
         expect(full.locator('.editor-insert button').first).to_be_disabled()
         assert full.locator('.editor-block').count()==100
@@ -220,7 +222,7 @@ def run():
         desktop.locator('#tutorial-admin-language').evaluate("e=>{e.value='mn';e.dispatchEvent(new Event('change',{bubbles:true}))}")
         expect(en_picker).to_be_hidden();desktop.evaluate('finishOpen();delayOpen=false')
         expect(english.locator('.editor-block')).to_have_count(1)
-        desktop.locator('#tutorial-admin-language').select_option('en')
+        desktop.locator('#tutorial-admin-language').evaluate("e=>{e.value='en';e.dispatchEvent(new Event('change',{bubbles:true}))}")
         expect(english.locator('.editor-block')).to_have_count(1)
         expect(english.locator('.editor-visual-preview')).to_have_count(0)
         # Browser navigation dismisses the picker, with no stale copy.
@@ -229,7 +231,7 @@ def run():
         expect(en_picker).to_be_hidden()
         desktop.evaluate("location.hash='#admin-tutorials'")
         expect(en_add).to_be_visible()
-        en_add.click();expect(en_picker).to_contain_text('Оруулах хэсэг: 1. English graphs')
+        en_add.click();expect(en_picker).to_contain_text(re.compile(r'Оруулах хэсэг: 1. English graphs|Insert into section: 1. English graphs'))
         en_choose.click();expect(english.locator('.editor-block')).to_have_count(1)
         click_tutorial_file_action(desktop, '#tutorial-admin-save')
         desktop.wait_for_function("saved?.translations.en.sections[0].blocks[0]?.nodes[0].label==='Хувийн граф'")
@@ -243,9 +245,9 @@ def run():
         expect(en_picker).to_be_hidden();desktop.evaluate('finishOpen();delayOpen=false')
         expect(desktop.locator('#tutorial-admin-title')).to_have_value('English Studio sample',timeout=18000)
         add_slot(desktop.locator('.editor-section').first).click()
-        expect(en_picker).to_contain_text('Хадгалсан граф байхгүй байна.')
+        expect(en_picker).to_contain_text(re.compile(r'Хадгалсан граф байхгүй байна\.|No saved graphs'))
         expect(en_picker.locator('[data-saved-graph-list] option')).to_have_count(0);expect(en_choose).to_be_disabled()
-        expect(en_picker.get_by_role('button',name='Graph Studio-д шинэ дүрс үүсгэх')).to_be_enabled()
+        expect(en_picker.get_by_role('button',name=re.compile(r'Graph Studio-д шинэ дүрс үүсгэх|Create in Graph Studio'))).to_be_enabled()
         desktop.keyboard.press('Escape')
         expect(desktop.locator('.editor-section').first.locator('[data-insert-graph]').last).to_be_focused()
         desktop.close()

@@ -1,8 +1,8 @@
-import {setupAccountUI} from './account-ui.js?v=1';
-import {setupCatalogResponsive} from './catalog-responsive.js?v=3';
-import {setupExternalProgress} from './external-progress.js?v=8';
+import {setupAccountUI,rememberSignupUsername,signupUsernameFor,clearSignupUsername} from './account-ui.js?v=2';
+import {setupCatalogResponsive} from './catalog-responsive.js?v=4';
+import {setupExternalProgress} from './external-progress.js?v=9';
 import {combineSolved,judges} from './external-judges.js?v=1';
-import {createCsesView} from './cses.js?v=2';
+import {createCsesView} from './cses.js?v=3';
 import {olympiadTree,renderOlympiads} from './olympiads.js?v=2';
 import {problemPracticePath,problemPracticeScope,bindProblemLink,siteRouteHash} from './problem-links.js?v=5';
 import {groupHash} from './group-links.js?v=4';
@@ -15,9 +15,9 @@ import {setupProblemEditorial} from './problem-editorial.js?v=192';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
-import {setupLearning} from './learning.js?v=178';
-import {setupTutorials,typeset} from './tutorials.js?v=194';
-import {setupGroups} from './groups.js?v=206';
+import {setupLearning} from './learning.js?v=179';
+import {setupTutorials,typeset} from './tutorials.js?v=196';
+import {setupGroups} from './groups.js?v=208';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch} from './progress.js?v=200';
 import {getSolvers} from './community.js?v=52';
@@ -26,7 +26,7 @@ import {isProblemStudio,problemStudioUrl} from './problem-studio.js?v=2';
 const problemStudioWindow=isProblemStudio();
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=168';
 import {rpc,ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=53';
-import {setupSocial} from './social.js?v=178';
+import {setupSocial} from './social.js?v=179';
 import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=103';
 import {createCatalogFacet} from './catalog-facet.js?v=112';
 let sourceFacet,tagFacet,statusFacet,priorityFacet,externalProgress;
@@ -390,6 +390,7 @@ function renderAccountBadge() {
 function discardAccountEdits(){
   if(!myProfile||profileSaving)return;
   for(const [id,key] of [['first-name','first_name'],['last-name','last_name'],['full-name','full_name'],['school','school'],['username','username'],['account-bio','bio']])$(id).value=myProfile[key]||'';
+  if(!myProfile.username)$('username').value=signupUsernameFor(user?.id);
   $('avatar-file').value='';$('remove-avatar').checked=false;
   if(avatarPreviewUrl){URL.revokeObjectURL(avatarPreviewUrl);avatarPreviewUrl=null;}
   renderOwnAvatar();$('profile-feedback').textContent='';
@@ -405,13 +406,13 @@ function updateAccount() {
   $('current-username').textContent=username?'':'Username-ээ тохируулсны дараа бодсон хүмүүсийн жагсаалтад гарна.';
   $('save-username').dataset.saving=String(profileSaving);
   $('remove-avatar').closest('label').hidden=!myProfile?.avatar_path&&!$('avatar-file').files?.length;
-  $('auth-info').textContent=user?'Нэвтэрсэн: '+user.email:client?'Email-аар бүртгүүлж, бусад төхөөрөмжөөс progress-оо үргэлжлүүлээрэй. Зочин progress автоматаар account руу шилжихгүй; татаж аваад нэвтэрсний дараа сэргээж болно.':'Account хараахан идэвхжээгүй. Одоогоор зочин горимоор ашиглаж, progress-оо энэ browser-т хадгалах эсвэл файл болгож татах боломжтой.';
+  $('auth-info').textContent=client?siteText('Зочны ахиц автоматаар шилжихгүй. Ахицаа татаж аваад нэвтэрсний дараа сэргээж болно.','Guest progress does not transfer automatically. Export it now, then restore it after signing in.'):siteText('Бүртгэл одоогоор боломжгүй. Ахицаа энэ төхөөрөмж дээр хадгалах эсвэл файл болгож татаж болно.','Accounts are unavailable right now. Your progress stays on this device and can be exported.');
   accountUI?.render();
 }
 async function loadProfile() {
   const turn=epoch, uid=user?.id;if(!client||!uid)return;
   profileLoading=true;updateAccount();
-  try {const profile=await ownProfile(client,uid);if(turn!==epoch)return;myProfile=profile;username=myProfile.username;$('username').value=username||'';$('full-name').value=myProfile.full_name||'';$('first-name').value=myProfile.first_name||'';$('last-name').value=myProfile.last_name||'';$('legacy-name-note').textContent=!myProfile.first_name&&!myProfile.last_name&&myProfile.full_name?'Өмнө хадгалсан овог нэр: '+myProfile.full_name+'. Excel тайланд овог, нэрээ тусад нь гаргахын тулд дээрх хоёр талбарыг бөглөөрэй.':'';$('school').value=myProfile.school||'';$('account-bio').value=myProfile.bio||'';renderOwnAvatar();}
+  try {const profile=await ownProfile(client,uid);if(turn!==epoch)return;myProfile=profile;username=myProfile.username;if(username)clearSignupUsername(uid);const proposed=username?'':signupUsernameFor(uid);$('username').value=username||proposed;if(proposed)$('profile-feedback').textContent=siteText('Санал болгосон нэрээ шалгаад хадгална уу.','Review your suggested username and save to claim it.');$('full-name').value=myProfile.full_name||'';$('first-name').value=myProfile.first_name||'';$('last-name').value=myProfile.last_name||'';$('legacy-name-note').textContent=!myProfile.first_name&&!myProfile.last_name&&myProfile.full_name?'Өмнө хадгалсан овог нэр: '+myProfile.full_name+'. Excel тайланд овог, нэрээ тусад нь гаргахын тулд дээрх хоёр талбарыг бөглөөрэй.':'';$('school').value=myProfile.school||'';$('account-bio').value=myProfile.bio||'';renderOwnAvatar();}
   catch(error){if(turn===epoch)$('profile-feedback').textContent=accountError(error);}
   finally {if(turn===epoch){profileLoading=false;updateAccount();}}
 }
@@ -423,7 +424,7 @@ async function saveProfile(event) {
   try {
     const previousBio=myProfile.bio||'';
     const saved=await saveOwnProfile(client,uid,{username:$('username').value,full_name:(myProfile.first_name||myProfile.last_name)?'':$('full-name').value,first_name:$('first-name').value,last_name:$('last-name').value,school:$('school').value,avatar_path:$('remove-avatar').checked?null:myProfile?.avatar_path},$('remove-avatar').checked?null:$('avatar-file').files?.[0],myProfile?.avatar_path);
-    if(turn!==epoch)return;myProfile={...saved,bio:previousBio};profileSaved=true;
+    if(turn!==epoch)return;myProfile={...saved,bio:previousBio};profileSaved=true;clearSignupUsername(uid);
     username=saved.username;$('username').value=username;$('full-name').value=saved.full_name;$('legacy-name-note').textContent='';$('avatar-file').value='';$('remove-avatar').checked=false;
     if(avatarPreviewUrl){URL.revokeObjectURL(avatarPreviewUrl);avatarPreviewUrl=null;}renderOwnAvatar();
     // Keep the existing owner-scoped Bio write separate from profile/avatar upserts.
@@ -459,6 +460,7 @@ async function authAction(signup) {
     const entry=$('email').value.trim(),password=$('password').value;
     const emailCheck=document.createElement('input');
     emailCheck.type='email';emailCheck.required=true;emailCheck.value=entry;
+    const proposed=signup?accountUI.signupUsername():'';
     let result;
     if (emailCheck.checkValidity()) {
       const credentials={email:entry,password};
@@ -474,7 +476,7 @@ async function authAction(signup) {
       }
       result=await client.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
     }
-    if(result.error)throw result.error;accountUI.clearSecrets();$('auth-feedback').textContent=result.data.session?'Амжилттай нэвтэрлээ.':'Баталгаажуулах email дээрх холбоос дээр дарна уу.';await switchUser(result.data.session?.user || null);
+    if(result.error)throw result.error; if(proposed)rememberSignupUsername(result.data.user?.id,proposed);accountUI.clearSecrets();$('auth-feedback').textContent=result.data.session?'Амжилттай нэвтэрлээ.':'Баталгаажуулах email дээрх холбоос дээр дарна уу.';await switchUser(result.data.session?.user || null);
   } catch(error){$('auth-feedback').textContent=error.message;}finally{authBusy=false;accountUI.busy(false);}
 }
 function populateSources(){
@@ -590,6 +592,13 @@ async function init() {
     if(img.getAttribute('src'))img.dataset.failedUrl=img.getAttribute('src');
     renderAccountBadge();
   });
+  function labelHomeActions(){
+    $('home-tutorials-label').textContent=siteText('Хичээл','Tutorials');
+    $('home-cms-link-label').textContent=siteText('Тэмцээнүүд','Contests');
+    $('home-cms-account-note').textContent=siteText('CMS тусдаа бүртгэлтэй.','The CMS uses a separate account.');
+    $('home-intro-label').textContent=siteText('Тэмцээний бодлого, өгөгдлийн бүтэц, алгоритмын хичээл болон сургалтын тэмдэглэл.','Competitive programming problems, DSA lessons, and study notes.');
+  }
+  labelHomeActions();onSiteLanguage(labelHomeActions);
   onSiteLanguage(renderAccountBadge);
   $('account').onclick=()=>{if(user)location.hash='#profile';else openAccountDialog();};
   groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,progress:()=>state,openProblem,onPracticeScore:reflectPracticeScore,flushPracticeProgress,openAccount:openAccountDialog});

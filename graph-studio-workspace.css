@@ -487,3 +487,96 @@ dialog.gs-lesson-dialog {
  #gs-template-preview.gs-new-preview {height:clamp(110px,28dvh,240px)}
  .gs-template-preview-panel {padding-block-start:8px}
 }
+
+/* Graph Library follows the reference's 1037px content well and single selected
+   record. List and preview share the same record, not two separate cards. */
+.gs-page .gs-library-frame {width:min(100%,1037px);margin-inline:auto}
+.gs-page .gs-library-masthead {display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-block-end:30px}
+.gs-page .gs-library-masthead h2 {font-size:clamp(1.45rem,2vw,1.75rem);margin:0 0 6px}
+.gs-page .gs-library-masthead #gs-account-status {margin:0;color:var(--gs-muted)}
+.gs-page .gs-library-top {margin:0;justify-content:flex-end}
+.gs-page .gs-library-list-head {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block-end:12px}
+.gs-page .gs-library-list-head h3 {margin:0;font-size:1rem}
+.gs-page #gs-library-count {color:var(--gs-muted);font-size:.85rem}
+.gs-page .gs-library-tools {margin:0 0 0 auto;display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.gs-page #gs-library-search {width:min(100%,260px);flex:1 1 145px}
+.gs-page #gs-library-results:empty {display:none}
+.gs-page .gs-library-results-layout {display:block}
+.gs-page .gs-library .gs-library-entry {align-items:start}
+.gs-page .gs-library .gs-library-entry-selected {display:grid;grid-template-columns:minmax(0,362px) minmax(0,1fr) auto;column-gap:12px;padding:18px;border:1px solid var(--gs-accent);border-radius:11px}
+.gs-page .gs-library .gs-library-entry-selected > .gs-library-card {grid-template-columns:minmax(0,1fr);background:transparent;border:0;padding:0}
+.gs-page .gs-library .gs-library-entry-selected .gs-card-art {height:156px;border:1px solid var(--gs-line);border-radius:8px}
+.gs-page .gs-library .gs-library-entry-selected > .gs-library-card strong {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gs-page .gs-library .gs-library-entry-selected > .gs-library-card time {margin-block-start:4px;text-align:center}
+.gs-page #gs-library-selection {border:0;border-radius:0;padding:4px 0}
+.gs-page #gs-library-selection[hidden] {display:none}
+.gs-page .gs-library-selected-kicker {margin:0 0 8px;color:var(--gs-muted);font-size:.85rem}
+.gs-page #gs-library-selected-title {margin:0;font-size:clamp(1.1rem,1.8vw,1.5rem)}
+.gs-page #gs-library-selection .gs-library-toolbar {margin-block:16px 0}
+.gs-page #gs-library .gs-library-save-workspace {margin-block:28px 0;padding:16px;border-radius:10px}
+.gs-page #gs-library-save-help {margin:0 0 12px;color:var(--gs-muted);font-size:.83rem}
+
+@media(min-width:701px) {
+ .gs-page #gs-template-dialog {width:min(912px,calc(100vw - 32px));max-height:min(790px,92dvh);padding:28px}
+ .gs-page #gs-template-form {grid-template-columns:minmax(0,443px) minmax(0,1fr);column-gap:24px}
+ .gs-page #gs-template-options {grid-row:2 / span 2;border:0;padding:0}
+ .gs-page .gs-template-preview-panel {grid-column:2;grid-row:2}
+ .gs-page #gs-template-form>.gs-new-controls {grid-column:2;grid-row:3}
+ .gs-page #gs-template-options .gs-library-card {min-height:clamp(48px,6.8dvh,68px);padding-inline:10px}
+ .gs-page #gs-template-preview.gs-new-preview {height:clamp(160px,30.8dvh,288px)}
+}
+@media(max-width:700px) {
+ .gs-page .gs-shell .gs-library {padding-inline:16px}
+ .gs-page .gs-library-masthead {display:grid;margin-block-end:18px}
+ .gs-page .gs-library-top {justify-content:flex-start}
+ .gs-page .gs-library-tools {width:100%;justify-content:flex-start}
+ .gs-page #gs-library-search {max-width:100%}
+ .gs-page .gs-library .gs-library-entry-selected {grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:0 10px 10px;border-radius:12px}
+ .gs-page .gs-library .gs-library-entry-selected > .gs-library-card {grid-column:1/-1;grid-row:1;margin-inline:-10px}
+ .gs-page .gs-library .gs-library-entry-selected .gs-card-art {height:128px;border:0;border-radius:11px 11px 0 0}
+ .gs-page #gs-library-selection {grid-column:1;grid-row:2;padding-block:0}
+ .gs-page #gs-library-selected-title {font-size:1rem}
+ .gs-page #gs-library-selection .gs-library-toolbar {margin-block:8px 0}
+ .gs-page .gs-library-entry-selected > .gs-library-card-menu {grid-column:2;grid-row:2}
+ .gs-page .gs-library-selected-kicker {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+}
+.gs-inspector-identity {padding:9px 0;border-bottom:1px solid var(--gs-line)}
+.gs-inspector-identity h3 {font-size:1.08rem;margin:0 0 3px;overflow-wrap:anywhere}
+.gs-inspector-identity p {margin:0}
+.gs-inspector-group-label {margin:4px 0 0;font-size:.92rem}
+.gs-board-dimensions {display:grid;gap:7px}
+.gs-board-dimension-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.gs-board-dimension-row input {max-width:100%;min-width:0;box-sizing:border-box}
+.gs-new-document-name {color:var(--gs-muted);margin:0}
+.gs-new-document-name summary {display:list-item;cursor:pointer;font-size:.84rem}
+.gs-new-document-name[open] input {margin-block-start:5px}
+#gs-template-preview-name {margin:8px 0 0;font-size:1rem}
+#gs-template-desc {margin-block-start:3px}
+#gs-template-preview[data-empty-preview] {background-image:radial-gradient(var(--gs-line) .75px,transparent .75px);background-size:12px 12px}
+#gs-template-preview[data-empty-preview] svg {background:transparent}
+
+.gs-page .gs-library-tools {width:min(100%,610px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,146px) max-content}
+.gs-page #gs-library-search {width:100%}
+.gs-page .gs-library-tools :is(input,select,button) {min-height:40px;border-radius:7px}
+.gs-page .gs-library-tools button:not([hidden]) {display:grid;place-items:center;border:1px solid var(--gs-line);background:var(--gs-control);color:var(--gs-ink);font:inherit;font-size:.8rem;padding:0 10px;cursor:pointer}
+.gs-page .gs-library-tools button:hover:not(:disabled) {background:var(--gs-hover)}
+.gs-page .gs-library .gs-library-card-actions button {border:1px solid var(--gs-line);border-radius:6px;background:var(--gs-control);color:var(--gs-ink);padding:4px 8px;cursor:pointer}
+.gs-page .gs-library .gs-library-card-actions button:hover:not(:disabled) {background:var(--gs-hover)}
+.gs-page #gs-library-selection #gs-open-graph,.gs-page #gs-template-apply {background:var(--gs-accent);color:var(--gs-accent-ink);border-color:var(--gs-accent)}
+@media(max-width:700px) {
+ .gs-page .gs-library-tools {width:100%;grid-template-columns:minmax(0,1fr) auto}
+ .gs-page #gs-library-search {grid-column:1/-1}
+ .gs-page .gs-library-tools :is(input,select,button) {min-height:44px}
+}
+
+.gs-page #gs-template-form .graph-library-picker-actions {justify-content:flex-end;min-height:44px}
+.gs-page #gs-template-close:first-child:not(:disabled) {background:var(--gs-control);color:var(--gs-ink);border-color:var(--gs-line)}
+@media(max-width:700px) {
+ .gs-page #gs-template-dialog {width:calc(100% - 16px);max-height:calc(100dvh - 58px);margin-block:auto 0;border-radius:11px 11px 0 0;padding:14px 15px}
+ .gs-page #gs-template-options {border:0;padding:3px 0}
+ .gs-page #gs-template-options .gs-library-card {grid-template-columns:36px minmax(0,1fr);align-items:center;gap:5px;min-height:49px;font-size:.81rem;line-height:1.23}
+ .gs-page #gs-template-options .gs-card-art {height:36px}
+ .gs-page #gs-template-options .gs-library-card[aria-pressed=true] {background:var(--gs-hover)}
+ .gs-page #gs-template-form .graph-library-picker-actions>button {min-height:44px;flex:1}
+ .gs-page #gs-template-preview.gs-new-preview {height:clamp(108px,25dvh,205px)}
+}

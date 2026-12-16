@@ -13,12 +13,22 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
  detailToolbar.className='phone-problem-actions';
  detailToolbar.hidden=true;
  $('problem-detail-body').prepend(detailToolbar);
+ const progressJump=document.createElement('button');progressJump.type='button';progressJump.className='phone-problem-progress';
+ const progressCard=$('problem-status').closest('.problem-progress-card');
+ progressCard.id='problem-progress-card';progressCard.tabIndex=-1;
+ progressJump.setAttribute('aria-controls',progressCard.id);
+ progressJump.onclick=()=>{
+  const drawer=$('detail').querySelector('.mobile-problem-drawer-toggle');
+  if(drawer?.getAttribute('aria-expanded')==='false')drawer.click();
+  progressCard.focus({preventScroll:true});progressCard.scrollIntoView({block:'start'});
+ };
 
  function bind(node){if(node&&!origins.has(node)){const marker=document.createComment('catalog responsive origin');node.before(marker);origins.set(node,marker);}}
  for(const node of [progress,rating,$('results-count'),$('site-refresh'),...detailActions])bind(node);
  function restore(node){const marker=origins.get(node);if(marker&&marker.nextSibling!==node)marker.after(node);}
  function labels(){
   const phone=document.body.classList.contains('catalog-phone');
+  progressJump.textContent=siteText('Миний ахиц','My progress');
   input.placeholder=phone?siteText('Нэр, ID эсвэл tag…','Name, ID, or tag…'):siteText('Нэр, ID эсвэл tag: binary search, grid, dp…','Name, ID, or tag: binary search, grid, dp…');
   stats.querySelectorAll('.catalog-phone-label').forEach((node,i)=>{
    node.textContent=siteText(['Нийт','Оролдож буй','Ахиц'][i],['Total','Trying','Progress'][i]);
@@ -38,6 +48,7 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
    if(detailPhone){if(node.parentNode!==detailToolbar)detailToolbar.append(node);}
    else restore(node);
   }
+  if(detailPhone){const original=$('problem-link');if(original.nextElementSibling!==progressJump)original.after(progressJump);}
   document.body.classList.toggle('catalog-phone',phone);
   preferences.hidden=!shell;
   for(const control of [$('site-refresh')]){

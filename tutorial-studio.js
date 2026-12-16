@@ -1,5 +1,5 @@
 import {siteText,onSiteLanguage} from './site-i18n.js?v=165';
-import {mountTutorialStudioPanes} from './tutorial-studio-panes.js?v=2';
+import {mountTutorialStudioPanes} from './tutorial-studio-panes.js?v=3';
 
 // The studio arranges the existing form controls; the editor remains the only
 // owner of document data, auth, draft recovery, saving and publication.
@@ -10,12 +10,18 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  const sections=byId('tutorial-admin-sections'),fields=form.querySelector('.admin-fields');
  const label=id=>byId('tutorial-admin-'+id).closest('label');
  const lang=label('language');lang.className='ts-language';
+ const previewBody=byId('tutorial-preview-content'),previewPane=el('section','ts-preview-pane'),
+       previewHead=el('header','ts-preview-heading'),previewLabel=el('h3'),splitTools=el('div','ts-split-tools');
+ const desktopSplit=matchMedia('(min-width: 850px)');
  const layout=el('div','ts-layout'),outline=el('details','ts-outline'),outlineHeader=el('summary',null,'Агуулгын бүтэц'),
        outlineList=el('ol','ts-outline-list'),count=el('span','ts-count'),canvas=el('div','ts-canvas'),inspector=el('details','ts-inspector'),
        inspectorHeader=el('summary',null,'Хичээлийн тохиргоо'),inspectorBody=el('div','ts-inspector-body');
  outline.id='tutorial-studio-outline';outline.open=matchMedia('(min-width: 780px)').matches;outlineHeader.append(count);
  const nav=el('nav');nav.setAttribute('aria-label','Засварлах хэсэг рүү очих');
  const empty=el('p','ts-empty','Шинэ хэсэг нэмэхэд энд харагдана.');nav.append(empty,outlineList);outline.append(outlineHeader,nav);
+  const outlineAdd=button('',()=>{panes.closeDrawer('outline',{restoreFocus:false});sections.querySelector('[data-add-editor-section]')?.click();});
+ outlineAdd.className='ts-outline-add';outlineAdd.dataset.siteNoTranslate='';nav.append(outlineAdd);
+ const outlineAddText=()=>outlineAdd.textContent=siteText('+ Шинэ хэсэг','+ New section');outlineAddText();onSiteLanguage(outlineAddText);
  inspector.id='tutorial-studio-inspector';inspector.open=matchMedia('(min-width: 1140px)').matches;
  function disclosure(mn,en,...children){
   const panel=el('details','ts-inspector-disclosure'),heading=el('summary');
@@ -37,6 +43,7 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  toggle.addEventListener('pointerdown',e=>{if(e.button===0&&readingField(document.activeElement))e.preventDefault();});
  canvas.id='tutorial-studio-canvas';
  function setFocusMode(active,restore=false){
+  if(active&&layout.dataset.tsPreview)closePreview();
   const changing=active!==layout.classList.contains('ts-focused');
   const input=restore&&editing?.isConnected?editing:null;
   const scrollRoot=()=>!layout.classList.contains('ts-focused')&&layout.dataset.tsPaneMode==='desktop'?canvas:form.closest('main');
@@ -76,20 +83,64 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  const optional=['summary','prerequisites'].map(id=>{
   const field=label(id),caption=el('span','ts-sr-only'),detail=el('details','ts-optional-writing');
   const text=field.firstChild.textContent;caption.append(field.firstChild);field.prepend(caption);
-  detail.open=!matchMedia('(max-width:700px)').matches;detail.append(el('summary',null,text),field);return detail;
+  detail.open=false;detail.append(el('summary',null,text),field);return detail;
  });
  intro.append(titleField,...optional);
  setFocusMode(false);
  const writingHelp=el('details','ts-writing-help');writingHelp.append(el('summary',null,'Томьёо ба код бичих'),el('p',null,'Өгүүлбэр доторх томьёог $…$, тусдаа мөрийн томьёог $$…$$ дотор бичнэ. C++ кодоо кодын блокт оруулаарай.'));intro.append(writingHelp);
  const contentHead=el('div','ts-content-head');contentHead.append(el('h4',null,'Хичээлийн агуулга'),lang);
  canvas.append(canvasHead,intro,contentHead,sections);layout.append(outline,canvas,inspector);
+ previewPane.hidden=true;previewPane.id='tutorial-studio-preview';previewLabel.id='tutorial-studio-preview-title';
+ previewPane.setAttribute('aria-labelledby',previewLabel.id);previewPane.setAttribute('role','region');
+ const editMode=button('',()=>showPreviewMode('edit')),readMode=button('',()=>showPreviewMode('preview')),
+       closeSplit=button('',()=>closePreview({restore:true}));
+ const editLabel=el('h3','ts-split-edit-heading');canvas.prepend(editLabel);
+ editLabel.hidden=splitTools.hidden=true;
+ const splitSave=button('',()=>{const save=byId('tutorial-admin-save');if(!save.disabled)form.requestSubmit(save);});
+ splitSave.className='ts-split-save primary';
+ const syncSplitSave=()=>splitSave.disabled=byId('tutorial-admin-save').disabled;
+ new MutationObserver(syncSplitSave).observe(byId('tutorial-admin-save'),{attributes:true,attributeFilter:['disabled']});
+ syncSplitSave();
+ splitTools.append(editMode,readMode,closeSplit,splitSave);
+ previewHead.append(previewLabel);previewPane.append(previewHead,previewBody);layout.append(previewPane);
+ let beforePreviewFocus=null,previewOptional=[];
+ function splitWords(){
+  for(const [node,mn,en] of [[editMode,'Засах','Edit'],[readMode,'Урьдчилан харах','Preview'],[previewLabel,'Урьдчилан харах','Preview'],[editLabel,'Засах','Edit'],[closeSplit,'Хаах','Close preview'],[splitSave,'Хадгалах','Save']]){
+   node.textContent=siteText(mn,en);node.dataset.siteNoTranslate='';
+  }
+ }
+ splitWords();onSiteLanguage(splitWords);
+ function showPreviewMode(mode,{focus=true}={}){
+  if(!layout.dataset.tsPreview)return;
+  layout.dataset.tsPreview=desktopSplit.matches?'split':mode;
+  const parent=desktopSplit.matches?headerActions:form;
+  if(splitTools.parentNode!==parent){if(parent===form)layout.before(splitTools);else parent.append(splitTools);}
+  editMode.setAttribute('aria-pressed',String(mode==='edit'));readMode.setAttribute('aria-pressed',String(mode==='preview'));
+  if(focus&&!desktopSplit.matches)(mode==='edit'?editMode:readMode).focus({preventScroll:true});
+ }
+ function openPreview(){
+  if(layout.classList.contains('ts-focused'))setFocusMode(false);
+  if(!layout.dataset.tsPreview){beforePreviewFocus=document.activeElement;previewOptional=optional.map(node=>node.open);optional.forEach(node=>{node.open=false;});}
+  splitTools.hidden=previewPane.hidden=editLabel.hidden=false;
+  layout.dataset.tsPreview='split';showPreviewMode('preview',{focus:false});
+  if(!desktopSplit.matches)readMode.focus({preventScroll:true});
+ }
+ function closePreview({restore=false}={}){
+  if(!layout.dataset.tsPreview)return;
+  delete layout.dataset.tsPreview;splitTools.hidden=previewPane.hidden=editLabel.hidden=true;layout.before(splitTools);optional.forEach((node,index)=>{node.open=previewOptional[index]??false;});
+  window.MathJax?.typesetClear?.([previewBody]);previewBody.replaceChildren();
+  if(restore){const target=beforePreviewFocus?.getClientRects().length?beforePreviewFocus:previewShort;target?.focus({preventScroll:true});}
+  beforePreviewFocus=null;
+ }
+ desktopSplit.addEventListener('change',()=>showPreviewMode('preview',{focus:false}));
+ document.addEventListener('keydown',event=>{if(!form.hidden&&event.key==='Escape'&&!event.defaultPrevented&&layout.dataset.tsPreview&&!document.querySelector('dialog[open]')){event.preventDefault();closePreview({restore:true});}});
  // Keep destructive and document-wide controls separate from the frequent
  // writing/preview/save actions. They're still inside the original form.
  byId('tutorial-admin-save').setAttribute('aria-keyshortcuts','Control+S Meta+S');byId('tutorial-admin-save').title='Ctrl/⌘ + S';
  const docActions=el('div','ts-document-actions');
  docActions.append(byId('tutorial-reset'),byId('tutorial-delete-review'));
  inspectorBody.append(disclosure('Ноорог ба нийтлэл','Draft and publication',docActions));
- form.append(layout,lifecycleActions);
+ form.append(splitTools,layout,lifecycleActions);
  const panes=mountTutorialStudioPanes({layout,outline,inspector,canvasHead,settingsJump});
  function jump(index){
   const target=sections.querySelectorAll(':scope > .editor-section, :scope > .studio-editor-section > .editor-section')[index];if(!target)return;
@@ -106,13 +157,13 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   // Only structural operations rebuild navigation. Editing a paragraph or
   // expanding a section does not walk its blocks or re-create its controls.
   outlineList.replaceChildren(...rows.map((s,i)=>{const li=el('li');li.append(button(sectionLabel(s,i),()=>jump(i)));return li;}));
-  count.textContent=String(rows.length);empty.hidden=!!rows.length;current=-1;
+  count.textContent=String(rows.length);empty.hidden=!!rows.length;outlineAdd.disabled=rows.length>=80;current=-1;if(rows.length)mark(0);
  }
  const preview=byId('tutorial-admin-preview');
  const previewShort=button('',()=>{if(!preview.disabled)preview.click();});
  previewShort.className='ts-icon-button';previewShort.dataset.siteNoTranslate='';previewShort.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
  function refreshPreviewShort(){const title=siteText('Урьдчилан харах','Preview');previewShort.title=title;previewShort.setAttribute('aria-label',title);previewShort.disabled=preview.disabled;}
- onSiteLanguage(refreshPreviewShort);new MutationObserver(refreshPreviewShort).observe(preview,{attributes:true,attributeFilter:['disabled']});refreshPreviewShort();contentHead.append(previewShort);
+ onSiteLanguage(refreshPreviewShort);new MutationObserver(refreshPreviewShort).observe(preview,{attributes:true,attributeFilter:['disabled']});refreshPreviewShort();previewShort.classList.add('ts-preview-trigger');
  preview.setAttribute('aria-keyshortcuts','Control+Enter Meta+Enter');preview.title='Ctrl/⌘ + Enter';
  form.addEventListener('keydown',event=>{
   if(event.defaultPrevented||event.isComposing||event.altKey||event.shiftKey||!(event.ctrlKey||event.metaKey)||event.target.closest('dialog'))return;
@@ -137,10 +188,16 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  }
  const menu=header.querySelector('.ts-file-menu'),menuSummary=menu.querySelector('summary');
  const tabs=byId('tutorial-studio-tabs'),library=byId('tutorial-studio-library'),libraryButton=byId('tutorial-library-toggle');
+ library.classList.add('studio-ref-library');
  const search=byId('tutorial-library-search'),list=byId('tutorial-library-list');
- const filters=el('fieldset','ts-library-filters'),legend=el('legend','ts-sr-only'),result=el('p','ts-library-result');
- result.setAttribute('role','status');filters.append(legend);search.after(filters,result);
- let scope='all';const filterNames={all:['Бүгд','All'],published:['Нийтэлсэн','Published'],draft:['Ноорог','Draft']};
+ const searchWrap=el('div','studio-ref-search'),searchHint=library.querySelector('label[for=tutorial-library-search]');
+ const searchIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>';
+ searchHint?.classList.add('ts-sr-only');search.before(searchWrap);searchWrap.innerHTML=searchIcon;searchWrap.append(search);
+ const filters=el('fieldset','ts-library-filters studio-ref-filter'),legend=el('legend','ts-sr-only'),result=el('p','ts-library-result');
+ const metaRow=el('div','studio-ref-meta'),sort=button('',()=>{alphabetical=!alphabetical;librarySignature='';updateLibraryLabels();drawLibrary();});
+ sort.className='studio-ref-sort';sort.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 6h10M9 10h7m-7 4h4M5 5v14m-3-3 3 3 3-3"/></svg>';
+ result.setAttribute('role','status');filters.append(legend);metaRow.append(result,sort);searchWrap.after(filters,metaRow);
+ let scope='all',alphabetical=false;const filterNames={all:['Бүгд','All'],published:['Нийтэлсэн','Published'],draft:['Ноорог','Draft']};
  for(const key of Object.keys(filterNames)){
   const control=button('',()=>{scope=key;updateLibraryLabels();drawLibrary();});control.dataset.libraryScope=key;control.dataset.siteNoTranslate='';filters.append(control);
  }
@@ -150,24 +207,27 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
    control.textContent=siteText(...filterNames[control.dataset.libraryScope]);control.setAttribute('aria-pressed',String(scope===control.dataset.libraryScope));
   }
   const name=siteText('Нэр эсвэл ID-аар хайх…','Search by title or ID…');
-  search.placeholder=name;search.dataset.siteNoTranslate='';
+  search.placeholder=name;search.dataset.siteNoTranslate='';if(byId('tutorial-library-new')){byId('tutorial-library-new').textContent=siteText('+ Шинэ хичээл','+ New tutorial');byId('tutorial-library-new').dataset.siteNoTranslate='';}sort.title=siteText('Нэрээр эрэмбэлэх','Sort by title');sort.setAttribute('aria-label',sort.title);sort.setAttribute('aria-pressed',String(alphabetical));
  }
  updateLibraryLabels();onSiteLanguage(()=>{librarySignature='';updateLibraryLabels();drawLibrary();});
  let documentsState,tabSignature='',librarySignature='';
  function drawLibrary(){
   const state=documentsState;if(!state||!library.open)return;
   const query=search.value.trim().normalize('NFC').toLocaleLowerCase();
-  const rows=state.lessons.filter(row=>(scope==='all'||(scope==='published'?row.published:!row.published))&&[row.title,row.id,row.category].some(value=>String(value||'').normalize('NFC').toLocaleLowerCase().includes(query)));
+  const rows=state.lessons.filter(row=>(scope==='all'||(scope==='published'?row.published!==false:row.published===false))&&[row.title,row.id,row.category].some(value=>String(value||'').normalize('NFC').toLocaleLowerCase().includes(query)));
+  if(alphabetical)rows.sort((a,b)=>(a.title||a.id).localeCompare(b.title||b.id,document.documentElement.lang));
   const signature=JSON.stringify([state.active,state.locked,rows.map(r=>[r.id,r.title,r.published])]);
   if(signature===librarySignature)return;librarySignature=signature;
   result.dataset.siteNoTranslate='';result.textContent=siteText(rows.length+' хичээл',rows.length+(rows.length===1?' tutorial':' tutorials'));
   list.replaceChildren(...rows.map(row=>{
-   const li=el('li'),b=button(row.title||row.id,async()=>{
+   const li=el('li'),b=button('',async()=>{
     library.close();
     if(!await onOpen(row.id)&&!documentsState?.active&&!document.querySelector('dialog[open]'))showLibrary();
    });
-   const meta=el('small',null,row.id),badge=el('span','ts-library-state',siteText(...filterNames[row.published?'published':'draft']));
-   badge.dataset.siteNoTranslate='';b.dataset.lessonId=row.id;b.append(meta,badge);b.disabled=state.locked;
+   const identity=el('span','studio-ref-identity'),meta=el('small',null,row.id),badge=el('span','ts-library-state',siteText(...filterNames[row.published===false?'draft':'published']));
+   identity.append(el('strong',null,row.title||row.id),meta);b.append(identity);
+   badge.dataset.siteNoTranslate='';b.dataset.lessonId=row.id;if(row.published===false)b.append(badge);
+   const arrow=el('span','studio-ref-chevron');arrow.setAttribute('aria-hidden','true');arrow.textContent='›';b.append(arrow);b.disabled=state.locked;
    if(row.id===state.active)b.setAttribute('aria-current','page');
    li.append(b);return li;
   }));
@@ -262,5 +322,5 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   }
   windowButton.disabled=disabled;panes.measure();
  }
- return {outlineChanged,windowState,documents,showLibrary,closeLibrary(){if(library.open)library.close();},saveState:drawSaveState,clear(){editing=null;outlineChanged([]);setFocusMode(false);drawSaveState('idle');}};
+ return {attachPreview:actions=>actions.append(previewShort),openPreview,closePreview,previewOpen:()=>!!layout.dataset.tsPreview,outlineChanged,windowState,documents,showLibrary,closeLibrary(){if(library.open)library.close();},saveState:drawSaveState,clear(){closePreview();editing=null;outlineChanged([]);setFocusMode(false);drawSaveState('idle');}};
 }

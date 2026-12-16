@@ -35,11 +35,12 @@ export function setupSocial(ctx) {
  function person(profile,rank){const b=node('button','person');b.type='button';b.append(avatar(profile));const info=node('span','person-info');info.append(node('strong','',profile.full_name||profile.username||'Нэрээ тохируулаагүй'),node('small','',profile.username?'@'+profile.username:'Username тохируулаагүй'),node('small','',profile.school||'Сургууль оруулаагүй'));b.append(info);if(rank)b.append(node('span','community-rank','#'+rank));const scores=node('span','person-score',profile.solved_count+' бодсон');if(rank){scores.dataset.siteNoTranslate='';ownTotalNodes.set(scores,{userId:profile.user_id,publicCount:Number(profile.solved_count)});paintOwnTotal(scores);}b.append(scores);b.onclick=()=>ctx.viewProfile?ctx.viewProfile(profile.user_id):void openProfile(profile.user_id);return b;}
  function online(){if(ctx.client())return true;$('community-message').textContent='Онлайн account холболт шаардлагатай.';return false;}
  async function loadLeaderboard(){
-  if(tab!=='leaderboard'||!online())return;const token=++leaderToken;$('community-message').textContent='Хэрэглэгчдийг ачаалж байна…';$('leaderboard-list').replaceChildren();$('leaderboard-import-note').hidden=true;$('leader-next').disabled=true;$('leader-prev').disabled=true;
+  if(tab!=='leaderboard'||!online())return;delete $('community-message').dataset.communityEmpty;const token=++leaderToken;$('community-message').textContent='Хэрэглэгчдийг ачаалж байна…';$('leaderboard-list').replaceChildren();$('leaderboard-import-note').hidden=true;$('leader-next').disabled=true;$('leader-prev').disabled=true;
   try{const rows=await rpc(ctx.client(),'get_leaderboard',{p_offset:page*50,p_limit:50,p_search:$('people-search').value.trim()});if(token!==leaderToken)return;
    for(const p of rows||[]){const li=node('li');li.append(person(p,p.rank));$('leaderboard-list').append(li);}
    refreshOwnTotal();
    const total=Number(rows?.[0]?.total_count||0);$('people-count').textContent=total+' хэрэглэгч';$('leader-page').textContent=(page+1)+'-р хуудас';$('leader-prev').disabled=page===0;$('leader-next').disabled=(page+1)*50>=total;
+   $('community-message').toggleAttribute('data-community-empty',!rows?.length);
    $('community-message').textContent=rows?.length?'':$('people-search').value.trim()?siteText('Тохирох хэрэглэгч олдсонгүй. Өөр нэр эсвэл сургууль хайгаарай.','No matching users. Try another name or school.'):siteText('Одоогоор хэрэглэгч алга. Дараа дахин ачаална уу.','No users to display yet. Try refreshing later.');
   }catch(e){if(token===leaderToken)$('community-message').textContent=accountError(e);}
  }
@@ -98,7 +99,7 @@ export function setupSocial(ctx) {
  // The email link authenticates recovery; only PASSWORD_RECOVERY opens the new-password form.
  function recoveryStage(stage){for(const id of ['recovery-email-form','recovery-link-panel','recovery-password-form'])$(id).hidden=id!==stage;}
  function resetRecovery(){recoveryTurn++;verifiedId=null;recoveryEmail='';$('recovery-password').value='';$('recovery-confirm').value='';recoveryStage('recovery-email-form');}
- function startRecovery(){resetRecovery();$('recovery-email').value=$('email').value.trim()||ctx.user()?.email||'';$('recovery-message').textContent='Email дээрх баталгаажуулах холбоосоор нууц үгээ шинэчилнэ.';$('auth').close();if(!$('recovery').open)$('recovery').showModal();}
+ function startRecovery(){resetRecovery();$('recovery-email').value=$('email').value.trim()||ctx.user()?.email||'';$('recovery-message').textContent=$('recovery').hasAttribute('data-account-refined')?'':'Email дээрх баталгаажуулах холбоосоор нууц үгээ шинэчилнэ.';$('auth').close();if(!$('recovery').open)$('recovery').showModal();}
  async function sendLink(event,resend=false){event?.preventDefault();if(recoveryBusy||!ctx.client())return;if(!resend&&!$('recovery-email-form').reportValidity())return;
   const email=resend?recoveryEmail:$('recovery-email').value.trim();if(email===recoveryEmail&&Date.now()-sentAt<60000){$('recovery-message').textContent='Дахин холбоос авахын өмнө нэг минут хүлээнэ үү.';return;}
   const turn=recoveryTurn;recoveryBusy=true;$('send-recovery-link').disabled=true;$('resend-recovery-link').disabled=true;$('recovery-message').textContent='Холбоос илгээж байна…';

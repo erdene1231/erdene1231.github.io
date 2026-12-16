@@ -110,3 +110,104 @@ body[data-site-page=detail] .problem-page-actions > #problem-link {
 body[data-site-page=detail] .problem-topic-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 body[data-site-page=detail] .problem-topic-actions button {min-height:var(--ui-control-size);margin:0}
 body[data-site-page=detail] #problem-bookmark-action:empty {display:none}
+
+/* SVG public screens #59, #62–63, #69–70, #73–74 and Mobile 08–09. */
+#cses .cses-heading-row {align-items:start}
+#cses .cses-jump-field {flex:0 1 32rem;margin:0}
+#cses :is(.cses-jump-field,.cses-sort-field) {min-inline-size:0}
+#cses :is(.cses-jump,.cses-sort) {display:block;width:100%;min-height:var(--ui-control-size);margin:4px 0 0}
+#cses .cses-sort-field {flex:0 1 15rem;margin:0}
+#cses .cses-category-bar :is(h2,.cses-progress) {align-self:end;padding-block-end:8px}
+#cses .cses-category-bar h2 {flex:1 0 12ch}
+#groups .group-directory-heading {display:flex;align-items:end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+#groups .group-directory-heading > .section-head {margin:0;min-inline-size:0}
+#groups .group-directory-heading h2 {margin:0}
+#groups #group-directory-controls .group-toolbar {margin:0;align-items:end;gap:8px}
+#groups #group-directory-controls :is(select,button) {min-block-size:var(--ui-control-size);margin:0}
+#groups #group-list {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#groups #group-list > .group-card {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px 24px}
+#groups #group-list .group-card-identity {display:block;flex:1 1 16rem;min-inline-size:0}
+#groups #group-list .group-card-identity p {margin:4px 0 0}
+#groups .group-card-meta {display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;font-size:var(--ui-small)}
+#groups .group-card-meta > :first-child {border:1px solid var(--ui-line);border-radius:999px;padding:3px 9px}
+#community #leaderboard-panel > #community-message[data-community-empty]:not(:empty) {
+  margin:10px 0;padding:14px 16px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-control);
+}
+#learning-admin .quality-import-heading {margin-block:18px 8px}
+#learning-admin .quality-import-controls :is(input,button) {box-sizing:border-box;min-height:var(--ui-control-size)}
+#learning-admin .learning-quality {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+#learning-admin .learning-quality h4 {grid-column:1/-1;margin:0 0 4px}
+#learning-admin .learning-quality details {display:block;margin:0}
+#learning-admin .quality-review-row {display:inline-flex;justify-content:space-between;vertical-align:middle;width:calc(100% - 20px);gap:8px}
+#learning-admin .quality-review-count {color:var(--ui-muted);font-variant-numeric:tabular-nums}
+#tutorials > .tutorial-library-head {margin-block-end:16px}
+#tutorials > .tutorial-library-head :is(h2,p) {margin:0}
+#tutorials > .tutorial-library-head p {margin-block-start:6px;font-size:1rem}
+#tutorial-reader #tutorial-activity-actions {column-gap:8px}
+#tutorial-reader :is(.tutorial-mark-viewed,.tutorial-mark-complete) {margin:0;min-block-size:var(--ui-control-size)}
+#problem-progress-card {scroll-margin-top:calc(var(--site-sticky-height,68px) + 12px)}
+@media(max-width:700px) {
+ #tutorial-reader #tutorial-activity-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tutorial-reader #tutorial-activity-actions > :is([role=status],:not(.tutorial-mark-viewed,.tutorial-mark-complete)) {grid-column:1/-1}
+ #tutorial-reader :is(.tutorial-mark-viewed,.tutorial-mark-complete) {white-space:normal;padding-inline:8px}
+ #learning-admin .learning-quality {grid-template-columns:minmax(0,1fr)}
+ body[data-site-page=detail] .phone-problem-actions > :is(#problem-link,.phone-problem-progress) {
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  min-height:var(--ui-control-size);margin:0;padding:7px 12px;font-size:var(--ui-label);line-height:1.3;
+ }
+}
+@media(max-width:480px) {
+ #cses .cses-jump-field {flex:1 1 9rem}
+ #cses .cses-sort-field {flex:0 1 8rem}
+ #groups #group-filter-label {flex:1 1 9rem}
+}
+#cses {max-inline-size:min(100%,57.25rem)}
+#cses .cses-header {border-bottom:1px solid var(--ui-line);padding-block:8px 17px}
+#cses .cses-header h1 {font-size:2.625rem;line-height:1.14}
+#cses .cses-jump-field {flex-basis:16.875rem}
+#cses .cses-source-stats {display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-block-start:20px}
+#cses .cses-source-stats a {margin-inline-start:2.5rem;font-weight:650;text-decoration:none}
+#cses .cses-source-stats a::after {content:' ↗'}
+#cses .cses-category {margin-top:16px}
+#cses .cses-category-bar {padding-bottom:12px}
+#cses .cses-sort-field {flex-basis:13rem}
+#cses .cses-progress-row {display:flex;align-items:center;gap:10px;align-self:end;padding-block-end:10px}
+#cses .cses-progress-row .cses-progress {padding:0}
+#cses .cses-progress-meter {min-inline-size:0;inline-size:5.5rem;block-size:6px;accent-color:var(--ui-action)}
+@media(max-width:480px) {
+ #cses .cses-header h1 {font-size:1.65rem}
+ #cses .cses-jump-field {flex-basis:9rem}
+ #cses .cses-source-stats a {margin-inline-start:0}
+ #cses .cses-sort-field {flex-basis:8rem}
+ #cses .cses-progress-row {align-self:center;padding-block:0}
+ #cses .cses-progress-meter {inline-size:3rem}
+}
+#tutorial-reader .tutorial-prerequisite-panel > summary {display:none}
+@media(max-width:700px) {
+ #tutorial-reader .tutorial-prerequisite-panel {margin-block:12px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-control);padding:0 10px}
+ #tutorial-reader .tutorial-prerequisite-panel > summary {display:list-item;min-height:var(--ui-control-size);line-height:var(--ui-control-size);font-size:var(--ui-label);font-weight:650;cursor:pointer}
+}
+#groups #group-list .group-card svg {width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:var(--ui-icon-stroke);stroke-linecap:round;stroke-linejoin:round;flex:none}
+#groups #group-list .group-visibility-indicator {display:inline-flex;align-items:center;gap:8px;padding:0;border:0}
+#groups #group-list .group-visibility-indicator svg {width:16px;height:16px}
+#groups #group-list :is(.group-directory-user-icon,.group-directory-chevron) {color:var(--ui-action)}
+@media(min-width:851px) {
+ #groups #group-directory-controls #group-filter-label {flex:0 0 15rem}
+ #groups #group-create {min-inline-size:11rem}
+ #groups #group-list {margin-block-start:32px}
+ #groups #group-list > .group-card {min-height:118px;gap:16px}
+ #groups #group-list .group-card-meta {flex:0 0 min(31vw,23rem);display:grid;grid-template-columns:minmax(8ch,7rem) minmax(0,1fr);gap:12px}
+}
+@media(max-width:850px) {
+ #groups #group-list > .group-card {gap:6px 12px}
+ #groups #group-list .group-card-identity {flex:1 1 calc(100% - 32px)}
+ #groups #group-list .group-card-meta {margin-inline-start:32px;flex:1;min-inline-size:0}
+}
+body[data-site-page=home] :is(.home-actions > a,.home-cms-actions > a) {justify-content:flex-start;gap:12px}
+body[data-site-page=home] .home-action-icon {width:18px;height:18px;flex:none}
+@media(min-width:851px) {
+ body[data-site-page=home] .home-intro .home-lead {padding-block-start:8px}
+ body[data-site-page=home] .home-actions > .primary {min-inline-size:10.75rem}
+ body[data-site-page=home] .home-actions > .home-secondary {min-inline-size:8.5rem}
+ body[data-site-page=home] .home-cms-actions small {text-align:center}
+}

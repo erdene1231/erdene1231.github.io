@@ -25,7 +25,7 @@ import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoi
 import {dataModes,dataHelp,dataTypographyTargets,selectTableCell,tableSelectionRange} from './graph-studio-data.js?v=185';
 import {MAX_GRAPH_NODES,maxGraphNodes} from './graph-limits.js?v=130';
 import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=176';
-import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=177';
+import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=178';
 // The public workspace and the tutorial dialog edit the same diagram document.
 import {createEdgeCurveTools} from './graph-studio-edge-curves.js?v=176';
 import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=164';
@@ -2150,7 +2150,14 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       const key=el.dataset.selectionKey,i=+key.slice(1);
       el.checked=key[0]==='n'?selectedNodes.has(graph.nodes[i]?.id):({e:selectedEdges,s:selectedShapes,c:selectedConnectors})[key[0]].has(i);
     }
-    ins.replaceChildren(typography.element);typography.refresh();
+    const graphFocus = selected && group===-1 && selectedShape===null && selectedConnector===null && (nodes.length||edges.length);
+    ins.replaceChildren();
+    if(graphFocus){
+      const title=nodes.length===1&&!edges.length?siteText('Орой','Vertex')+' · '+nodeTitle(nodes[0],32):edges.length===1&&!nodes.length?siteText('Ирмэг','Edge')+' · '+edgeName(edges[0]):siteText('Олон элемент сонгосон','Multiple items selected');
+      const header=tag('div','gs-inspector-identity');
+      header.append(tag('h3','',title),tag('p','gs-muted',selection.textContent));ins.append(header);
+    }
+    ins.append(typography.element);typography.refresh();
     const sizeOptions=mode==='select'&&selectedResizeGeometry();
     if(sizeOptions){
       const row=tag('label','gs-field gs-object-resize-mode','Хэмжээ өөрчлөх хэлбэр'),control=tag('select');
@@ -2232,11 +2239,14 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const shapesLabel=tag('label','gs-switch'),only=tag('input');only.type='checkbox';only.checked=!!graph.shapesOnly;
     only.onchange=()=>{setShapesOnly(only.checked);ins.querySelector('[data-shapes-only]')?.focus();};only.dataset.shapesOnly='';
     shapesLabel.append(only,tag('span','','Зөвхөн дүрс харуулах'));ins.append(shapesLabel);
-      artboardControls(ins,graph.artboard?{...graph.artboard}:null,applyCanvasBoard);
+      artboardControls(ins,graph.artboard?{...graph.artboard}:null,applyCanvasBoard,shapesLabel);
     }
     if(!total()){ins.prepend(tag('p','gs-muted','Самбар дээрх элемент эсвэл жагсаалтаас сонгож засна.'));if(group===-1)showGraphTopology(topology);return;}
     if(nodes.length){
-      const n=nodes[0];title(nodes.length===1?nodeTitle(n,32):nodes.length+' оройн тохиргоо');
+      const n=nodes[0];
+      if(!graphFocus)title(nodes.length===1?nodeTitle(n,32):nodes.length+' оройн тохиргоо');
+      const paintTitle=tag('h4','gs-inspector-group-label',siteText('Дүрс ба өнгө','Shape and color'));ins.append(paintTitle);
+      const paintStart=ins.children.length;
       const frameMode=!!graph.artboard&&nodes.every(n=>n.form==='frame');
       {
         const ids=nodes.map(n=>n.id),pressed=nodes.every(n=>n.fixed===true);
@@ -2272,7 +2282,11 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
           commit();
           if(key==='form')ins.querySelector('[data-artboard-form]')?.focus();
         },!!graph.artboard,key=>differ(nodes,key),siteText('Холимог','Mixed'));
-      const additionalFields=[...ins.children].slice(fieldsStart).filter(row=>row.querySelector('[data-node-detail]'));
+      const formFields=[...ins.children].slice(fieldsStart);
+      const additionalFields=formFields.filter(row=>row.querySelector('[data-node-detail]'));
+      const firstPaint=ins.children[paintStart];
+      for(const field of formFields)if(!additionalFields.includes(field))ins.insertBefore(field,firstPaint);
+      ins.append(tag('h4','gs-inspector-group-label',siteText('Байрлал','Position')));
       coordinateFields(nodes);
       const extra=more('node');
       extra.append(...additionalFields);
@@ -2283,7 +2297,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     }
     if(edges.length){
       const styles=edges.map(i=>graph.edgeStyles?.[i]||{});
-      title(edges.length===1?edgeName(edges[0]):edges.length+' ирмэгийн тохиргоо');
+      if(!graphFocus)title(edges.length===1?edgeName(edges[0]):edges.length+' ирмэгийн тохиргоо');
+      ins.append(tag('h4','gs-inspector-group-label',siteText('Чиглэл ба сум','Direction and arrows')));
       const dirLabel=tag('label','gs-field','Ирмэгийн чиглэл'),dir=tag('select');
       const mixed=new Option('Өөр өөр чиглэлтэй','mixed');mixed.disabled=true;
       dir.add(mixed);dir.add(new Option('Графын үндсэн тохиргоо',''));for(const [k,{label}] of Object.entries(edgeModes))dir.add(new Option(label,k));
