@@ -63,16 +63,22 @@ export function setupProblemEditorialEditor(root,ctx){
  let turn=0,doc=null,editor=null,loading=false,failed=false,lang='mn',target=null,touched=false,stages=new Map();
  const details=node('details'),summary=node('summary','Tutorial бүтэцтэй editorial'),message=node('p','', 'muted'),controls=node('div',undefined,'auth-actions'),create=node('button','Editorial үүсгэх'),remove=node('button','Editorial салгах'),language=node('select'),label=node('label','Хэл'),title=node('input'),titleLabel=node('label','Editorial гарчиг'),body=node('div');
  create.type=remove.type='button';if(ctx.studio)create.classList.add('primary');for(const [value,text]of[['mn','Монгол'],['en','English']]){const o=node('option',text);o.value=value;language.append(o);}label.append(language);title.maxLength=200;titleLabel.append(title);label.classList.add('internal-edition-selector');controls.append(create,remove,label);details.append(summary,message,controls,titleLabel,body);root.append(details);
+ const emptyArt=node('div',undefined,'ps-editorial-empty-art'),emptyTitle=node('h2'),emptyHelp=node('p');
  if(ctx.studio){
+  emptyArt.hidden=true;emptyArt.dataset.siteNoTranslate='';
+  const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+  for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.65','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))icon.setAttribute(key,value);
+  path.setAttribute('d','M6 2h8l4 4v16H6zM14 2v5h4m-8 5-2 2 2 2m4-4 2 2-2 2');icon.append(path);
+  emptyArt.append(icon,emptyTitle,emptyHelp);summary.after(emptyArt);
   controls.classList.add('ps-document-command');message.classList.add('ps-document-note');
   for(const el of [summary,create,remove,titleLabel])el.dataset.siteNoTranslate='';
-  const sync=()=>{summary.textContent=siteText('Бодолт','Editorial');create.textContent=siteText('Бодолт үүсгэх','Create editorial');remove.textContent=siteText('Бодолт салгах','Detach editorial');titleLabel.firstChild.textContent=siteText('Гарчиг','Title');remove.classList.add('danger');};
+  const sync=()=>{summary.textContent=siteText('Бодолт','Editorial');create.textContent=siteText('+ Бодолт үүсгэх','+ Create editorial');emptyTitle.textContent=siteText('Бодолт үүсгээгүй байна','No editorial yet');emptyHelp.textContent=siteText('Тайлбар, баталгаа, C++ код нэмээрэй.','Add an explanation, proof, and C++ code.');remove.textContent=siteText('Бодолт салгах','Detach editorial');titleLabel.firstChild.textContent=siteText('Гарчиг','Title');remove.title=remove.textContent;remove.classList.add('danger');};
   sync();onSiteLanguage(sync);
  }
  const locked=()=>loading||ctx.locked();
  let pendingEdition;
  function version(){if(lang==='mn')return doc;return doc.translations?.en??(pendingEdition??={title:'',sections:[]});}
- function paint(){if(ctx.studio){details.classList.toggle('ps-doc-empty',!doc);details.dataset.pendingRemoval=String(!doc&&touched);}pendingEdition=null;editor?.destroy();editor=null;body.replaceChildren();titleLabel.hidden=remove.hidden=label.hidden=!doc;create.hidden=!!doc;create.disabled=locked();remove.disabled=locked();language.disabled=locked();title.disabled=locked();if(!doc)return;const v=version();title.value=v.title||'';const generation=turn,actor=ctx.user()?.id,id=doc.id;
+ function paint(){if(ctx.studio){details.classList.toggle('ps-doc-empty',!doc);details.dataset.pendingRemoval=String(!doc&&touched);emptyArt.hidden=!!doc||loading||failed||touched;}pendingEdition=null;editor?.destroy();editor=null;body.replaceChildren();titleLabel.hidden=remove.hidden=label.hidden=!doc;create.hidden=!!doc;create.disabled=locked();remove.disabled=locked();language.disabled=locked();title.disabled=locked();if(!doc)return;const v=version();title.value=v.title||'';const generation=turn,actor=ctx.user()?.id,id=doc.id;
   editor=mountBlockEditor(body,v.sections,{typeset,locked,compact:!!ctx.studio,visualStages:stages,attachPreview:ctx.studio?attachProblemPreview:null,
    ...(ctx.studio?{openGraphLibrary:(opener,sectionLabel,onChoose,actions)=>{
     const client=ctx.client(),activeEditor=editor;

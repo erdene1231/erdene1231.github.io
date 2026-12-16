@@ -482,3 +482,153 @@ html[data-theme=dark] :is(#admin-tutorials,#admin-section.ps-workspace){
 #admin-tutorials .ts-layout:not([data-ts-preview]) .ts-optional-writing>summary{padding-block:6px;line-height:1.35;min-block-size:36px;box-sizing:border-box}
 #admin-tutorials .ts-canvas:has(.studio-rich-help) > .ts-writing-help{display:none}
 #admin-tutorials .ts-inspector-body > details{margin-block:0}
+
+/* Approved 21 reader dialog is deliberately distinct from the 76 split editor. */
+body:has(>main>#admin-tutorials:not([hidden])) #tutorial-preview.wide-dialog{
+ position:fixed;inset-block-start:min(48px,max(0px,calc(100dvh - 660px)));
+ inline-size:min(872px,calc(100vw - 26px));max-inline-size:none;
+ block-size:min(624px,calc(100dvh - 24px));max-block-size:none;
+ margin:auto;padding:0;overflow:hidden;box-sizing:border-box;
+ border:1px solid var(--ts-reader-line);border-radius:15px;background:var(--ts-reader-panel);color:var(--ts-reader-ink);
+ --ts-reader-line:#d2dbe4;--ts-reader-panel:#fff;--ts-reader-ink:#152438;
+}
+html[data-theme=dark] body:has(>main>#admin-tutorials:not([hidden])) #tutorial-preview.wide-dialog{
+ --ts-reader-line:#35495e;--ts-reader-panel:#111925;--ts-reader-ink:#eff5fa;
+}
+body:has(>main>#admin-tutorials:not([hidden])) #tutorial-preview[open]{display:flex;flex-direction:column}
+body:has(>main>#admin-tutorials:not([hidden])) #tutorial-preview .dialog-head{
+ display:flex;flex:0 0 58px;align-items:center;justify-content:space-between;gap:8px;
+ padding:0 12px 0 20px;margin:0;border-bottom:1px solid var(--ts-reader-line);
+}
+body:has(>main>#admin-tutorials:not([hidden])) #tutorial-preview .dialog-head strong{font-size:17px;line-height:1.25}
+body:has(>main>#admin-tutorials:not([hidden])) #tutorial-preview .dialog-head button{display:grid;place-items:center;margin:0;padding:0;width:44px;height:44px;border:0;background:transparent}
+body:has(>main>#admin-tutorials:not([hidden])) #tutorial-preview::backdrop{background:rgba(9,24,44,.27)}
+body.ts-window:has(>main>#admin-tutorials:not([hidden])) #tutorial-preview::backdrop{background:linear-gradient(transparent 0 101px,rgba(9,24,44,.27) 101px)}
+#tutorial-reader-preview-content{
+ min-block-size:0;overflow:auto;overscroll-behavior:contain;margin:0;padding:24px 19px 21px;overflow-wrap:anywhere;
+}
+#tutorial-reader-preview-content>h2{margin:0 0 18px;font-size:clamp(21px,5vw,26px);line-height:1.22}
+#tutorial-reader-preview-content :is(pre,.tutorial-native-table,.diagram-grid-wrap){max-inline-size:100%;overflow:auto}
+
+/* Approved 14 / 19 / 20: preserve panel controls, align their rows to the compact workspace. */
+#admin-tutorials .ts-layout:not([data-ts-preview]):not(.ts-focused) .ts-canvas{
+ padding-block-start:20px;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]):not(.ts-focused) .ts-canvas-head{
+ min-height:34px;margin:0;padding:0;align-items:center;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]):not(.ts-focused) .ts-intro{
+ padding:11px 0 4px;gap:0;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]):not(.ts-focused) #tutorial-admin-title{
+ height:43px;min-height:43px;margin-block:4px 15px;padding:7px 12px;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]):not(.ts-focused) .ts-optional-writing{
+ margin:0;border-radius:0;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]):not(.ts-focused) .ts-optional-writing>summary{
+ display:flex;align-items:center;gap:9px;min-height:40px;padding:0 4px;list-style:none;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) :is(.ts-optional-writing,.editor-section,.ts-inspector-disclosure,.tutorial-editor-settings)>summary::before{
+ content:"";display:inline-block;inline-size:6px;block-size:6px;flex:none;border:solid currentColor;border-width:0 1.25px 1.25px 0;
+ rotate:-45deg;margin:0 4px 2px 0;color:var(--studio-dim);
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) :is(.ts-optional-writing,.editor-section,.ts-inspector-disclosure,.tutorial-editor-settings)[open]>summary::before{
+ rotate:45deg;margin-bottom:4px;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) :is(.ts-optional-writing,.editor-section,.ts-inspector-disclosure,.tutorial-editor-settings)>summary{
+ list-style:none;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) :is(.ts-optional-writing,.editor-section,.ts-inspector-disclosure,.tutorial-editor-settings)>summary::-webkit-details-marker{
+ display:none;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .studio-editor-section:has(>.editor-section[open]){
+ background:var(--studio-panel);border-radius:10px;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .editor-section[open]>summary{
+ margin-block-end:0;border:0;border-radius:9px 0 0 0;background:transparent;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .editor-section[open]>.editor-section-body{
+ border-block-start:1px solid var(--studio-line);padding:6px 12px 12px;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .editor-section .editor-section-body>.editor-block:has(>.studio-rich-sheet){
+ margin-block:0 10px;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .editor-section .editor-section-body>.editor-block:has(>.studio-rich-sheet)>.block-actions{
+ padding-inline:4px;margin-block:0 4px;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .editor-section .editor-section-body>.editor-block:has(>.studio-rich-sheet)>.block-actions strong{
+ font-size:.88rem;color:var(--studio-dim);font-weight:650;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .editor-insert{margin:0}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .block-editor-actions{
+ min-height:46px;margin:0 0 12px;border:0;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .block-editor-actions [data-add-editor-section]{
+ min-height:38px;padding:2px 8px;border:0;background:transparent;color:var(--studio-accent);font-weight:700;font-size:14px;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .block-editor-actions .ts-preview-trigger{
+ min-inline-size:40px;border:0;background:transparent;color:var(--studio-accent);
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .ts-pane-toggle,
+#admin-tutorials .ts-layout:not([data-ts-preview]) .ts-pane-toggle[aria-expanded=true]{
+ color:var(--studio-dim);border-color:transparent;background:transparent;
+}
+#admin-tutorials .ts-layout .ts-count{
+ position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+#admin-tutorials .ts-layout .ts-outline > summary,#admin-tutorials .ts-layout .ts-inspector > summary{
+ padding-block:14px;
+}
+#admin-tutorials .ts-layout .ts-outline-list button:not([aria-current]){font-weight:450;color:var(--studio-dim)}
+#admin-tutorials .ts-layout .ts-inspector-body>details{padding:0;border-block-end:1px solid var(--studio-line)}
+#admin-tutorials .ts-layout .ts-inspector-body>details>summary{
+ display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:6px;
+ min-height:45px;padding:4px 0;font-size:14px;font-weight:450;line-height:1.3;box-sizing:border-box;
+}
+#admin-tutorials .ts-layout .ts-inspector-body>details>summary::before{rotate:45deg}
+#admin-tutorials .ts-layout .ts-inspector-body>details[open]>summary::before{rotate:225deg}
+#admin-tutorials .ts-layout .ts-inspector-body .admin-fields > label > :is(input,select){height:43px;min-height:43px;font-weight:450}
+#admin-tutorials .ts-layout .ts-inspector-body #tutorial-delete-review{
+ color:var(--studio-danger,#a7252b);background:transparent;border:0;padding-inline:0;text-align:start;
+}
+html[data-theme=dark] #admin-tutorials .ts-layout .ts-inspector-body #tutorial-delete-review{color:#ff9999}
+body.ts-window #admin-tutorials #tutorial-admin-form:not(:has(.ts-layout[data-ts-preview])){padding-block-end:48px}
+body.ts-window #admin-tutorials .tutorial-lifecycle-actions{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;
+ position:fixed;inset:auto 0 0;z-index:6;min-height:48px;padding:8px 16px;
+ border-top:1px solid var(--studio-line);background:var(--studio-panel);color:var(--studio-dim);font-size:13px;
+}
+#admin-tutorials .tutorial-lifecycle-actions #tutorial-lifecycle-state{margin:0;padding:0;background:none;border:0;font-size:inherit;text-align:end}
+#admin-tutorials #tutorial-admin-form:has(.ts-layout[data-ts-preview]) .tutorial-lifecycle-actions{display:none}
+@media(min-width:850px){
+ body.ts-window #admin-tutorials .ts-layout[data-ts-pane-mode=desktop]:not(.ts-focused):not([data-ts-preview]) > :is(.ts-canvas,.ts-outline,.ts-inspector){
+  max-height:calc(var(--ts-panes-height) - 32px);min-height:0;
+ }
+ body.ts-window #admin-tutorials .ts-layout[data-ts-pane-mode=desktop]:not(.ts-focused):not([data-ts-preview]) :is(.ts-outline>nav,.ts-inspector>.ts-inspector-body){
+  max-height:calc(var(--ts-panes-height) - 86px);
+ }
+}
+@media(max-width:600px){
+ #admin-tutorials .ts-layout:not([data-ts-preview]):not(.ts-focused) .ts-canvas{padding-inline:16px}
+ #admin-tutorials .ts-layout .ts-canvas-head .ts-pane-actions{gap:0}
+ #admin-tutorials .ts-workspace-header .ts-mobile-preview{background:transparent;border-color:transparent}
+ body.ts-window #admin-tutorials .ts-layout[data-ts-pane-mode=drawer] > :is(.ts-outline,.ts-inspector):not([hidden]){
+  inset-block-start:min(101px,31dvh);inline-size:min(314px,calc(100% - 32px));max-height:calc(100dvh - min(101px,31dvh));
+ }
+ body.ts-window #admin-tutorials .ts-pane-scrim{inset-block-start:min(101px,31dvh)}
+}
+
+/* Approved #16: Graph block properties belong to the block, not lesson settings. */
+#tutorial-admin-form .ts-graph-properties .editor-visual-caption{margin:0;gap:4px}
+#tutorial-admin-form .ts-graph-properties .editor-visual-caption textarea{min-height:36px;padding:6px 8px}
+#tutorial-admin-form .ts-graph-properties .editor-visual-content{align-items:center}
+#tutorial-admin-form .ts-graph-properties .editor-visual-preview{
+ width:100%;max-width:none;margin:0;padding:8px;box-sizing:border-box;
+ background:color-mix(in srgb,var(--studio-control) 78%,var(--studio-panel));border-color:var(--studio-line);
+}
+#tutorial-admin-form .ts-graph-properties .editor-visual-actions{display:flex;justify-content:flex-start;align-items:center;gap:6px;position:static;margin:1px 0 0}
+#tutorial-admin-form .ts-graph-properties .ts-graph-properties-edit{width:auto;min-width:0;padding:0 9px;display:inline-flex;align-items:center;gap:6px;white-space:normal}
+#tutorial-admin-form .ts-graph-properties>.block-actions{margin:0 0 4px;padding:0;border:0;flex-wrap:nowrap}
+#tutorial-admin-form .ts-graph-properties>.block-actions strong{flex:1 1 auto;min-width:0;color:var(--studio-dim)}
+#tutorial-admin-form .ts-graph-properties-edit{margin-inline-end:auto;border:1px solid var(--studio-line);background:transparent}

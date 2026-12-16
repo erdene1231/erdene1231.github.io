@@ -139,10 +139,16 @@ export function mountProblemStudio(api){
   const visible=tabsRoot.querySelector('.ts-tab-active');
   if(visible&&tabsRoot.clientWidth){const rect=visible.getBoundingClientRect(),box=tabsRoot.getBoundingClientRect();if(rect.left<box.left)tabsRoot.scrollLeft+=rect.left-box.left;else if(rect.right>box.right)tabsRoot.scrollLeft+=rect.right-box.right;}
  }
+ const compactPanelName=matchMedia('(max-width:600px)');
+ function panelName(button,key){
+  const label=t(key);button.setAttribute('aria-label',label);button.title=label;
+  button.textContent=key==='metadata'&&compactPanelName.matches?siteText('Үндсэн','Info'):label;
+ }
+ compactPanelName.addEventListener('change',()=>{for(const button of panels.children)panelName(button,button.dataset.panel);});
  function panelPaint(){
   form.dataset.studioPanel=panel;
   for(const [key,element] of Object.entries(docPanels))element.hidden=key!==panel||!api.supports(key);
-  for(const b of panels.children){const key=b.dataset.panel;b.hidden=!api.supports(key);b.textContent=t(key);b.setAttribute('aria-pressed',String(key===panel));}
+  for(const b of panels.children){const key=b.dataset.panel;b.hidden=!api.supports(key);panelName(b,key);b.setAttribute('aria-pressed',String(key===panel));}
   updateSourceLink();identity.hidden=!active?.row;identity.textContent=active?.row?'#'+active.row.number:'';
   visibility.dataset.visibility=active?.row?(active.row.archived?'archived':'active'):'draft';
   visibility.textContent=active?.row?(active.row.archived?siteText('Идэвхгүй','Inactive'):siteText('Идэвхтэй','Active')):siteText('Ноорог','Draft');

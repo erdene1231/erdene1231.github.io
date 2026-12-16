@@ -321,11 +321,20 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
     const tableSettings=tag('details','gs-properties gs-table-settings');tableSettings.dataset.tableSettings='';
     tableSettings.open=!!state.settingsOpen;
     tableSettings.ontoggle=()=>{if(tableSettings.isConnected)state.settingsOpen=tableSettings.open;};
-    tableSettings.append(tag('summary','',siteText('Хүснэгтийн хэмжээ ба загвар','Table size and design')),tableControls);
+    const tableSummary=tag('summary','gs-property-summary');
+    tableSummary.append(tag('span','',siteText('Хүснэгтийн өгөгдөл ба загвар','Table data and design')),tag('span','gs-property-count',H+' × '+W));
+    tableSettings.append(tableSummary,tableControls);
+    const tracks=tag('details','gs-properties gs-table-tracks');
+    tracks.open=state.tracksOpen??!matchMedia('(max-width:700px), (max-width:1100px) and (max-height:500px)').matches;
+    tracks.ontoggle=()=>{if(tracks.isConnected)state.tracksOpen=tracks.open;};
+    const trackTitle=tag('summary','gs-property-summary');
+    trackTitle.append(tag('span','',siteText('Мөр, баганын хэмжээ','Row and column sizes')));
+    const trackContent=tag('div','gs-properties-body');trackContent.append(dimensions,trackActions);
+    tracks.append(trackTitle,trackContent);
     const help=tag('small','gs-muted',state.picking?siteText('Мужийн нөгөө захын нүдийг сонгоно уу.','Select the other corner of the range.'):
         siteText('Самбар дээр нүд сонгоно. Муж сонгохдоо чирэх эсвэл Shift ашиглана. Хүснэгтийг дээрх бариулаар зөөнө.','Select a cell on the canvas. Drag or Shift-click to select a range. Move the table with its top handle.'));
     area.replaceChildren(selectionHeader,
-      ...(hasRange?[group,...(state.picking?[help]:[]),fields,mergeActions,format,dimensions,trackActions,tableSettings]:[help,tableControls,group,mergeActions]));
+      ...(hasRange?[group,...(state.picking?[help]:[]),fields,mergeActions,format,tracks,tableSettings]:[help,tableControls,group,mergeActions]));
     onTableSelection?.();
 
     if(focusKey)area.querySelector('[data-field="'+focusKey+'"]')?.focus({preventScroll:true});

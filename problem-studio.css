@@ -269,3 +269,95 @@ html[data-theme=dark] .ps-workspace :is(.ps-document-visibility[data-visibility=
 .ps-workspace .ps-source-link{position:absolute;inset-inline-end:0;inset-block-end:0;
  display:grid;place-items:center;min-width:44px;height:44px;color:var(--studio-dim)}
 .ps-workspace .ps-source-link svg,.ps-workspace .ps-fullscreen svg{width:18px;height:18px}
+
+/* Problem Studio only: Approved 08–13 density and review surfaces. */
+.ps-workspace .ps-header {padding-block:0;min-height:59px}
+.ps-workspace .ps-header .ps-logo {width:36px;height:34px;flex-basis:36px;border-radius:10px}
+.ps-workspace .ps-header .ps-brand h2 {font-size:1.08rem;letter-spacing:-.02em}
+.ps-workspace #ps-panels button {font-weight:700;min-block-size:36px;margin:0}
+.ps-workspace #ps-panels button:not([aria-pressed=true]) {color:var(--studio-dim)}
+.ps-workspace #ps-panels button[aria-pressed=true] {color:var(--studio-accent)}
+.ps-workspace .ps-document-top {gap:10px;margin-block-end:25px}
+.ps-workspace #ps-document .ps-metadata .admin-fields {row-gap:10px}
+.ps-workspace #ps-document .admin-fields > label {margin-block:0}
+.ps-workspace #ps-document .admin-fields > label > :is(input,select),
+.ps-workspace #admin-statement-document .ps-source-review :is(input,select),
+.ps-workspace :is(#admin-statement-document,#admin-editorial-document) > details > label > input {
+ box-sizing:border-box;min-height:43px;border:1px solid var(--studio-line);border-radius:8px;
+ color:var(--studio-ink);background:var(--studio-control);font-size:.875rem;font-weight:500;
+}
+.ps-workspace #ps-document .ps-source-link {height:43px}
+.ps-workspace #ps-document .ps-metadata-disclosure > summary,
+.ps-workspace #admin-statement-document .ps-source-review > summary {
+ display:flex;align-items:center;gap:8px;min-height:43px;padding:8px 3px;cursor:pointer
+}
+.ps-workspace #ps-document .ps-metadata-disclosure > summary {font-weight:650;font-size:.875rem}
+.ps-workspace #ps-document .ps-metadata-disclosure > summary::after,
+.ps-workspace #admin-statement-document .ps-source-review > summary::before {
+ content:"";width:6px;height:6px;flex:none;border-inline-end:1.5px solid currentColor;border-block-end:1.5px solid currentColor;
+ transform:rotate(45deg);margin-inline:3px;color:var(--studio-dim);
+}
+.ps-workspace #ps-document .ps-metadata-disclosure > summary::after {margin-inline-start:auto}
+.ps-workspace #ps-document .ps-metadata-disclosure[open] > summary::after,
+.ps-workspace #admin-statement-document .ps-source-review[open] > summary::before {transform:rotate(225deg)}
+.ps-workspace #admin-statement-document .ps-source-review .ps-review-badge {margin-inline-start:auto}
+.ps-workspace #admin-statement-document .ps-source-review > fieldset {gap:10px 14px;padding-block:5px 10px}
+.ps-workspace #admin-statement-document .ps-source-review :is(label,.ps-review-action-field) {margin:0;min-width:0}
+.ps-workspace #admin-statement-document .ps-source-review :is(.ps-source-action-notice,p.muted) {grid-column:1/-1;margin:0}
+.ps-workspace #admin-statement-document .ps-source-action-notice:empty{display:none}
+.ps-workspace .ps-review-action-field {position:relative}
+.ps-workspace .ps-review-action-field:has(.ps-review-field-action:not([hidden])) input{padding-inline-end:46px}
+.ps-workspace .ps-review-field-action{
+ position:absolute;inset-inline-end:0;inset-block-end:0;display:grid;place-items:center;
+ width:44px;height:43px;border:0;background:transparent;color:var(--studio-dim);margin:0;padding:0;
+}
+.ps-workspace .ps-review-field-action svg{width:17px;height:17px}
+.ps-workspace .ps-review-field-action:hover {color:var(--studio-accent);background:var(--studio-hover)}
+.ps-workspace #ps-document :is(.ps-document-actions,#admin-form>.friend-actions){padding-inline:max(12px,env(safe-area-inset-left,0px),calc((100% - 932px) / 2)) max(12px,env(safe-area-inset-right,0px),calc((100% - 932px) / 2))}
+.ps-workspace #admin-editorial-document > .ps-doc-empty[open]:has(.ps-editorial-empty-art:not([hidden])) {
+ display:grid;align-content:center;justify-items:center;min-height:min(285px,65dvh);margin-block-start:50px;padding:24px 14px;
+}
+.ps-workspace #admin-editorial-document > .ps-doc-empty[open]:has(.ps-editorial-empty-art:not([hidden])) > :is(summary,.ps-document-note) {display:none}
+.ps-workspace .ps-editorial-empty-art {display:grid;justify-items:center;gap:10px}
+.ps-workspace .ps-editorial-empty-art svg {width:36px;height:36px;color:var(--studio-accent);margin-bottom:6px}
+.ps-workspace .ps-editorial-empty-art h2 {font-size:1.2rem;line-height:1.25;margin:0}
+.ps-workspace .ps-editorial-empty-art p {margin:0;color:var(--studio-dim);font-size:.875rem;line-height:1.4}
+.ps-workspace #admin-editorial-document > .ps-doc-empty:has(.ps-editorial-empty-art:not([hidden])) .ps-document-command {margin:14px 0 0}
+.ps-workspace #admin-editorial-document > .ps-doc-empty:has(.ps-editorial-empty-art:not([hidden])) .ps-document-command button {min-width:188px}
+#ps-library-sheet.studio-ref-library .studio-ref-row {gap:10px;min-height:56px;padding-block:8px}
+@media(min-width:701px){
+ .ps-workspace .ps-header .ps-actions :is(#theme-toggle,#site-language-toggle,.ps-fullscreen) {border-color:transparent;background:transparent}
+ .ps-workspace .ps-header .ps-brand h2 {font-size:1.16rem}
+ .ps-workspace #ps-file-label {min-width:82px;text-align:center}
+ .ps-workspace #ps-library {min-width:128px}
+}
+@media(max-width:600px){
+ .ps-workspace .ps-header{padding-block:0}
+ .ps-workspace #ps-document .ps-metadata .admin-fields {gap:9px 10px}
+ .ps-workspace #ps-document .ps-document-top{margin-block-end:19px}
+ .ps-workspace #ps-panels button {min-height:44px}
+ .ps-workspace #admin-editorial-document > .ps-doc-empty[open]:has(.ps-editorial-empty-art:not([hidden])) {margin-block-start:38px}
+ .ps-workspace #admin-statement-document .ps-source-review > fieldset {grid-template-columns:minmax(0,1fr)}
+ #ps-library-sheet.studio-ref-library .studio-ref-row {gap:6px;min-height:52px}
+}
+body.ps-window[data-site-page=admin-section] > main > #admin-section.ps-workspace {margin-block-start:0}
+.ps-workspace .ts-tabs .ts-tab {min-inline-size:130px}
+.ps-workspace .ts-tabs .ts-tab .ts-tab-label {flex:1 1 auto;text-align:start}
+.ps-workspace .ps-save-indicator[data-state=saved]::before {
+ inline-size:14px;block-size:14px;border-radius:0;
+ background:var(--studio-accent);
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-14 0 3 3 5-6' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ps-workspace #ps-document .ps-document-command .danger{
+ display:grid;place-items:center;min-width:44px;min-height:44px;width:44px;padding:0;font-size:0;
+}
+.ps-workspace #ps-document .ps-document-command .danger::before{
+ content:"";width:18px;height:18px;background:currentColor;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 6h18M8 6V3h8v3m3 0-1 15H6L5 6m5 4v7m4-7v7' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ps-workspace .ps-review-action-field:not(:focus-within) input{text-overflow:ellipsis}
+@media(max-width:600px){
+ body.ps-window[data-site-page=admin-section] > main > #admin-section.ps-workspace {--ts-gutter:clamp(10px,calc(8.57vw - 17px),16px)}
+ .ps-workspace .ps-header{padding-inline:clamp(7px,calc(12.86vw - 34px),16px)}
+ .ps-workspace .ps-document-command .danger{background:transparent;border-color:transparent}
+}

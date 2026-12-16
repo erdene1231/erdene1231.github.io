@@ -614,3 +614,34 @@ dialog.gs-lesson-dialog {
   .gs-table-range-actions {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
   .gs-table-range-actions button {font-size:.76rem;padding-inline:3px}
 }
+
+/* The library's secondary controls have one disclosure on phones and
+   remain inline with the result count on desktop. */
+.gs-page .gs-library-filter {flex:1;min-width:0}
+.gs-page .gs-library-filter > summary {display:none}
+.gs-page .gs-library-filter .gs-library-tools {max-width:100%}
+.gs-page #gs-library-count {border:1px solid var(--gs-line);border-radius:999px;padding:2px 7px;white-space:nowrap}
+.gs-page .gs-library-entry-selected > .gs-library-card .gs-card-art {background:var(--gs-control)}
+.gs-page .gs-library-entry-selected > .gs-library-card .gs-card-art svg {background:transparent}
+.gs-page .gs-library-top #gs-new-graph {background:var(--gs-accent);color:var(--gs-accent-ink);border-color:var(--gs-accent)}
+@media(max-width:700px) {
+ .gs-page[data-library-open] .gs-document-bar:not(:has(.gs-document-tab)){display:none}
+ .gs-page .gs-library-filter {flex:0 1 auto;margin-inline-start:auto}
+ .gs-page .gs-library-filter > summary {display:flex;align-items:center;min-height:40px;gap:4px;padding-inline:6px;cursor:pointer;list-style:none;color:var(--gs-muted);font-size:.77rem}
+ .gs-page .gs-library-filter > summary::-webkit-details-marker {display:none}
+ .gs-page .gs-library-filter > summary::after {content:'›'}
+ .gs-page .gs-library-filter[open] {flex-basis:100%}
+ .gs-page .gs-library-filter[open] > summary::after {transform:rotate(90deg)}
+ .gs-page #gs-library .gs-library-save-workspace {margin-block-start:16px;padding:12px 0 0;border-width:1px 0 0;border-radius:0}
+ .gs-page .gs-library-masthead {margin-block-end:12px}
+}
+@media (max-width:700px), (max-width:1100px) and (max-height:500px) {
+  :is(.gs-document,.gs-lesson-dialog) .gs-properties-window .gs-mobile-picker {display:inline-grid;place-items:center;min-width:40px;min-height:40px;padding:0}
+  :is(.gs-document,.gs-lesson-dialog) .gs-mobile-picker svg {width:18px;height:18px}
+  :is(.gs-document,.gs-lesson-dialog) .gs-ins-title button[aria-expanded=true] {background:var(--gs-hover);border-color:var(--gs-accent)}
+  :is(.gs-document,.gs-lesson-dialog) .gs-typography-selection {justify-content:space-between}
+}
+.gs-page .gs-product-actions #theme-toggle {display:grid;place-items:center;min-width:34px}
+.gs-page #theme-toggle > svg {width:16px;height:16px}
+.gs-page #theme-toggle[aria-pressed=false] .gs-theme-sun,
+.gs-page #theme-toggle[aria-pressed=true] .gs-theme-moon {display:none}

@@ -57,6 +57,7 @@ def run(browser,url):
       'name':'Graph only','indexBase':1,'members':[['node','a'],['node','b'],['edge',0]]
     }]})
     p.locator('g[data-node="a"] .gs-artboard-node').click()
+    p.locator('[data-graph-topology] > summary').click()
     vertices=p.locator('[data-topology-list=vertices]')
     edges=p.locator('[data-topology-list=edges]')
     expect(vertices).to_have_value('1\n2')
