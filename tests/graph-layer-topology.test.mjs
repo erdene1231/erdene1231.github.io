@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inheritedVertexStyle,graphLayerTopology,setGraphLayerIndex,readGraphLayerWeights,graphLayerDirection,setGraphLayerDirection,deletedGraphLayerRows} from '../graph-layer-topology.js';
+import {conflictingVertexLabel,nextVertexLabel,inheritedVertexStyle,graphLayerTopology,setGraphLayerIndex,readGraphLayerWeights,graphLayerDirection,setGraphLayerDirection,deletedGraphLayerRows} from '../graph-layer-topology.js';
 import {parseWeightedEdgeList} from '../graph-edge-list.js';
 import {artboardRoutes,artboardNodePoint} from '../graph-artboard.js';
 import {composeGraphInsertion} from '../graph-object-insert.js';
@@ -68,4 +68,17 @@ test('list deletions require complete rows and distinguish identical edges by te
  assert.equal(deletedGraphLayerRows(scope,'0\n1 root\n2','01 root\n2',1,'vertices'),null);
  const before=scope.edgeText,after=before.replace(/\n0 1 77/,'');
  assert.deepEqual(deletedGraphLayerRows(scope,before,after,before.indexOf('\n'),'edges'),[1]);
+});
+
+test('labels compare within a graph without rewriting old files or IDs',()=>{
+ const g={nodes:[{id:'a',label:'é'},{id:'b',label:'é'},{id:'c',label:'3'},{id:'d',label:'4'}],edges:[['a','b']],
+ layers:[{name:'A',members:[['node','a'],['node','b'],['node','c'],['edge',0]]},{name:'B',members:[['node','d']]}]};
+ const snapshot=structuredClone(g);
+ assert.ok(conflictingVertexLabel(g,'a',' e\u0301 '));
+ for(const value of ['','  ','É','3','4'])assert.equal(conflictingVertexLabel(g,'c',value),false);
+ assert.equal(nextVertexLabel(graphLayerTopology(g,['layer',0]).nodes,3),'4');
+ assert.deepEqual(g,snapshot);
+ g.nodes[0].label=' 2 ';g.nodes[1].label='5';
+ setGraphLayerIndex(g,0,1);
+ assert.deepEqual(g.nodes.map(n=>n.label),[' 2 ','3','4','4']);
 });

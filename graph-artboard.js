@@ -1,4 +1,4 @@
-import {edgeWeightMetrics,vertexNoteMetrics} from './graph-text-metrics.js?v=1';
+import {edgeWeightMetrics,vertexNoteMetrics} from './graph-text-metrics.js?v=218';
 import {enhanceGraphMath} from './graph-math-label.js?v=149';
 import {graphLayerPlan,usesLayerPaint,paintGraphLayers} from './graph-layer-order.js?v=165';
 import {imageDescription} from './graph-raster-image.js?v=156';

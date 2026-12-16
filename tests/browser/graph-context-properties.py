@@ -28,7 +28,7 @@ def standalone(browser,origin):
     panel=w.locator('.gs-properties-window')
     pick=panel.locator('.gs-ins-header>select')
     saved=lambda:page.evaluate('k=>JSON.parse(localStorage[k])',key)
-    size=panel.locator('[data-typography-bulk-size]')
+    size=panel.locator('[data-vertex-size=label]')
     pick.select_option('n0')
     panel.locator('.gs-board-options').click()
     panel.locator('.gs-board-options').click()
@@ -71,15 +71,34 @@ def standalone(browser,origin):
     w.get_by_role('button',name='Сэргээх',exact=True).click()
     assert saved()['nodes']==[dict(n,labelSize=20) for n in graph['nodes']]
     pick.select_option('n0')
-    note=panel.locator('.gs-note-disclosure [data-typography-key]')
-    note.uncheck()
+    note=panel.locator('[data-vertex-size=annotation]')
     size.fill('18');size.press('Enter')
     assert saved()['nodes'][0]['annotationSize']==15
-    note.check()
-    size.fill('21');size.press('Enter')
-    assert saved()['nodes'][0]['annotationSize']==saved()['nodes'][0]['labelSize']==21
-    panel.get_by_role('button',name='Автомат хэмжээнд буцаах',exact=True).click()
+    note.fill('21');note.press('Enter')
+    assert saved()['nodes'][0]['annotationSize']==21 and saved()['nodes'][0]['labelSize']==18
+    panel.locator('[data-vertex-field=annotation] button').click()
+    assert 'annotationSize' not in saved()['nodes'][0] and saved()['nodes'][0]['labelSize']==18
+    panel.locator('[data-vertex-field=label] button').click()
     assert not {'annotationSize','labelSize'} & saved()['nodes'][0].keys()
+    label.fill('Root');label.press('Tab')
+    annotation=panel.get_by_role('textbox',name='Оройн тайлбар',exact=True)
+    annotation.fill('Above');annotation.press('Tab')
+    size.fill('18');size.press('Enter')
+    note.fill('21');note.press('Enter')
+    def positions():
+        return [w.locator('.gs-canvas ['+attr+'=a]').bounding_box() for attr in ['data-node-value','data-note']]
+    before=positions()
+    assert before[1]['y']+before[1]['height']<before[0]['y']
+    box=node.bounding_box()
+    cx,cy=box['x']+box['width']/2,box['y']+box['height']/2
+    page.mouse.move(cx,cy);page.mouse.down();page.mouse.move(cx+46,cy+31,steps=8);page.mouse.up()
+    after=positions()
+    for axis in ('x','y'):
+        delta=[b[axis]-a[axis] for a,b in zip(before,after)]
+        assert delta[0]>10 and abs(delta[0]-delta[1])<1,delta
+    moved=saved()['nodes'][0]
+    assert moved==dict(graph['nodes'][0],label='Root',annotation='Above',labelSize=18,annotationSize=21,x=moved['x'],y=moved['y'])
+    assert saved()['edges']==graph['edges']
     pick.select_option('e0')
     expect(panel.locator('.gs-weight-visible')).to_have_count(0)
     expect(w.locator('.gs-local-notice')).to_have_count(0)
@@ -146,6 +165,8 @@ def standalone(browser,origin):
     # Import every deferred extension together. Editing another field must
     # neither discard the extensions nor allow overwriting an account graph.
     imported=json.loads(json.dumps(compatible))
+    # An old duplicate still opens and exports unchanged. Repair it through the inspector.
+    imported['nodes'][0]['label']=imported['nodes'][1]['label']
     imported['edgeStyles'][0]['hideLabel']=True
     imported['shapes'][-1]['fit']='contain'
     imported['shapes'].extend([
@@ -187,6 +208,7 @@ def problem(browser,origin):
     page.locator('[data-panel=statement]').click()
     page.locator('#admin-statement-document [data-problem-preview]').click()
     preview=page.locator('#ps-document-preview')
+    expect(preview).to_contain_text('a note')
     expect(preview.locator('[data-edge-label]')).to_have_text('0')
     assert page.evaluate('saveWrites.length')==0
     page.close()

@@ -14,6 +14,7 @@ test('weights follow endpoint geometry above a readable size floor and an asymme
 test('vertex notes follow rectangular and circular geometry; authored sizes and placements win',()=>{
   assert.deepEqual(vertexNoteMetrics({},14),{size:14,dy:-35});
   assert.equal(vertexNoteMetrics({form:'rect',size:144,height:36},14).size,28);
+  assert.ok(vertexNoteMetrics({size:100,annotationSize:40}).dy<-70);
   assert.ok(vertexNoteMetrics({size:72},14).dy<-35);
   assert.deepEqual(vertexNoteMetrics({size:72,annotationSize:8,annotationDy:20},14),{size:8,dy:20});
   assert.deepEqual(edgeWeightMetrics({labelSize:8,labelDy:4},{size:144},{size:144},16),{size:8,dy:4});

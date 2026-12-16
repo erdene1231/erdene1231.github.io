@@ -3,12 +3,12 @@ import {renderTablePresets} from './graph-studio-table-presets.js?v=1';
 import {resizeTableBoundary,resizeTableOuterEdge} from './graph-table-structure.js?v=213';
 import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 import {canvasHistoryDirection,panelKeyStep,physicalKey,primaryPointer,secondaryPointer,studioCommand,studioAria} from './graph-studio-keys.js?v=2';
-import {edgeWeightMetrics,vertexNoteMetrics} from './graph-text-metrics.js?v=1';
-import {graphLayerTopology,setGraphLayerIndex,inheritedVertexStyle,readGraphLayerWeights,numericVertexLabel,inspectGraphLayerEdgeEdits,deletedGraphLayerRows,graphLayerDirection,graphLayerEdgeDefault,setGraphLayerDirection} from './graph-layer-topology.js?v=167';
+import {edgeWeightMetrics,vertexNoteMetrics} from './graph-text-metrics.js?v=218';
+import {conflictingVertexLabel,hasVertexLabel,nextVertexLabel,graphLayerTopology,setGraphLayerIndex,inheritedVertexStyle,readGraphLayerWeights,numericVertexLabel,inspectGraphLayerEdgeEdits,deletedGraphLayerRows,graphLayerDirection,graphLayerEdgeDefault,setGraphLayerDirection} from './graph-layer-topology.js?v=218';
 import {installLayerDock} from './graph-studio-pane-dock.js?v=167';
 import {installPaneSplitter} from './graph-studio-pane-splitter.js?v=166';
 import {installStudioSizeSliders} from './graph-studio-size-sliders.js?v=169';
-import {createTypographyControls,typographySize,setTypographySize,setTypographyText} from './graph-studio-typography.js?v=181';
+import {createTypographyControls,typographySize,setTypographySize,setTypographyText} from './graph-studio-typography.js?v=218';
 import {mountToolOptions} from './graph-studio-tool-options.js?v=177';
 import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,layerFolderIndices,layerFolderName,renameLayerFolder,moveGraphLayerRows,groupGraphLayers,ungroupGraphLayers,mergeTopologyLayers,pruneVacantGraphLayers,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=165';
 import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=160';
@@ -218,7 +218,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   }
   function vertexDefaults(ref=topologyLayerForInsert('node')){
     const top=graphLayerTopology(graph,ref),last=top?.nodes.at(-1);
-    return {style:last?inheritedVertexStyle(last):{fill:'none',...toolOptions.vertex()},label:String((top?.base??1)+(top?.nodes.length??0))};
+    return {style:last?inheritedVertexStyle(last):{fill:'none',...toolOptions.vertex()},label:nextVertexLabel(top?.nodes??[],(top?.base??1)+(top?.nodes.length??0))};
   }
   function layerForInsert(kind,doc=graph,{node,ref=topologyLayerForInsert(kind,node)}={}){
     const mapping=materializeStudioLayers(doc);
@@ -408,7 +408,20 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       ...t,...(single?{}:{editLabel:undefined,position:t.position??(object.type==='node'?object.id:String(object.i+1))})
     })));
   }
+  const duplicateLabel=()=>siteText('Энэ графт ижил нэртэй орой байна. Өөр нэр оруулна уу.',
+    'Another vertex in this graph has that label. Choose a different label.');
   function writeTypography(target,value,control){
+    if(target.object.type==='node'&&target.textField==='label'){
+      const conflict=value!==target.text&&conflictingVertexLabel(graph,target.object.id,value);
+      const message=conflict?duplicateLabel():'';
+      if(control instanceof HTMLInputElement){
+        control.setCustomValidity(message);
+        control.setAttribute('aria-invalid',String(conflict));
+        const error=control.closest('.gs-vertex-field')?.querySelector('[role=alert]');
+        if(error){error.textContent=message;error.hidden=!conflict;}
+      }
+      if(conflict){say(message);return false;}
+    }
     if(typeof value!=='string'||[...value].length>target.maxLength||target.required&&!value.trim()||target.text===value)return false;
     record(control);
     const actual=target.object.type==='edge'?{...target,item:edgeStyle(target.object.i)}:target;
@@ -473,13 +486,17 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     input.setAttribute('aria-label',translateUI(target.kind+' · бичвэр',root));
     const width=Math.max(box.width+24,96);
     Object.assign(input.style,{left:Math.max(0,box.left+box.width/2-width/2)+'px',top:Math.max(0,box.top+box.height/2-15)+'px',width:width+'px',height:'30px'});
+    if(target.object.type==='node'&&target.textField==='label'){
+      input.oninput=()=>input.setCustomValidity(input.value!==target.text&&
+        conflictingVertexLabel(graph,target.object.id,input.value)?duplicateLabel():'');
+    }
     let closed=false;
     const finish=save=>{
       if(closed)return;closed=true;inlineText=null;input.remove();
       const latest=canvasTextTarget(target.object,target.key);
       if(save&&latest&&writeTypography(latest,input.value,null)){inspect();say('Бичвэрийг өөрчиллөө.');}
     };
-    input.onkeydown=e=>{e.stopPropagation();if(e.isComposing)return;if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();finish(e.key==='Enter');stage.focus({preventScroll:true});}};
+    input.onkeydown=e=>{e.stopPropagation();if(e.isComposing)return;if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();if(e.key==='Enter'&&!input.reportValidity())return;finish(e.key==='Enter');stage.focus({preventScroll:true});}};
     input.onpointerdown=e=>e.stopPropagation();
     input.onblur=()=>finish(true);
     root.append(input);inlineText=input;input.focus();input.select();return true;
@@ -1768,6 +1785,12 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const {resolve}=graphLayerPlan(graph,{all:true}),from=first,refs=[resolve('node',from),resolve('node',id)];
     const initial=graphLayerTopology(graph,refs[0]),crosses=layerKey(refs[0])!==layerKey(refs[1]),base=initial?.base??1;
     if(crosses&&!refs.every(ref=>isLayerEditable(graph,ref)))return;
+    // Joining layers renumbers numeric labels. Reject collisions between
+    // custom labels before touching either layer or recording undo history.
+    if(crosses&&graphLayerTopology(graph,refs[1]).nodes.some(n=>
+      !numericVertexLabel(n.label)&&hasVertexLabel(initial.nodes.filter(v=>!numericVertexLabel(v.label)),n.label))){
+      first=null;paint();say(duplicateLabel());return;
+    }
     const inheritedEdgeDirection=graphLayerEdgeDefault(graph,initial);
     record();
     const mapping=materializeStudioLayers(graph),rows=refs.map(ref=>mapping.get(layerKey(ref)));
@@ -1977,7 +2000,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     };
     for(let k=0;k<missing;k++){
       const id=nextGraphNodeId(next.nodes);if(id===null)return false;
-      next.nodes.push({id,label:String(scope.base+ordered.length),...refs(),...style});
+      next.nodes.push({id,label:nextVertexLabel(next.nodes.filter(n=>ordered.includes(n.id)),scope.base+ordered.length),...refs(),...style});
       ordered.push(id);const member=['node',id];row.members.push(member);if(supports)group.members.push(member);
     }
     const assign=(j,label)=>{
@@ -2568,7 +2591,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       coordinateFields(nodes,positionParent);
       const extra=more('node');
       if(singleReference==='vertex'&&resizeRow){extra.append(resizeRow);resizeRow=null;}
-      if(singleReference==='vertex')typography.moveAdvanced(extra);
+
       if(multiVertex){
         const positionStart=[...ins.children].indexOf(positionTitle);
         const paintControls=[...ins.children].slice(paintStart,positionStart).filter(e=>!additionalFields.includes(e));
@@ -2586,7 +2609,6 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
         positionTitle.replaceWith(position.parentElement);
         extra.append(...paintControls.filter(e=>!tidy.includes(e)));
         if(groupActions)extra.append(groupActions);
-        extra.prepend(typography.individualPanel);
       }
       if(paintParent!==ins){
         extra.append(...formFields.filter(row=>row!==formField));
@@ -3548,6 +3570,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const mainIndex=assembled.layers.indexOf(owner);
     documentLayersForScene(assembled,decor);
     result.document.layers=assembled.layers;delete result.document.layerOrder;
+    const added=graphLayerTopology(result.document,['layer',mainIndex]);
+    if(added?.nodes.some(n=>hasVertexLabel(added.nodes,n.label,n.id)))throw Error(duplicateLabel());
     splitGraphForLibrary(result.document);
     record();graph=result.document;clear();choose('select');pickLayer({type:'layer',i:mainIndex},false);
     renderList();inspect();commit();say('Графыг одоогийн самбарт орууллаа.');
@@ -3583,7 +3607,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
 export function openTutorialGraph(block, apply, opener, {onChange,restoreFocus=true}={}) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=195',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=219',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
   const dialog=tag('dialog','gs-dialog gs-lesson-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
   const head=tag('header','gs-lesson-header'),brand=tag('div','gs-product-brand'),logo=tag('span','gs-product-home','e.');

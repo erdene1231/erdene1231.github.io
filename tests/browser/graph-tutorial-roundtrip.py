@@ -232,7 +232,7 @@ def run(browser, width, managed=False):
         else:
             node.click()
         inspector(reopened)
-        reopened.get_by_role('textbox',name='Оройн текст', exact=True).fill('Copy only')
+        reopened.get_by_role('textbox',name='Оройн нэр', exact=True).fill('Copy only')
         edited = deepcopy(copy)
         edited['nodes'][1]['label'] = 'Copy only'
         assert export_document(reopened) == edited

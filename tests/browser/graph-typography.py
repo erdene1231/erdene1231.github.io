@@ -49,13 +49,10 @@ def run(browser,base,width):
  if w.get_by_role('button',name='Олон сонгох',exact=True).get_attribute('aria-pressed')!='true':
   w.get_by_role('button',name='Олон сонгох',exact=True).click()
  w.locator('[data-selection-key="n0"]').check()
- expect(check('Value A')).to_be_checked()
- expect(check('Note A')).not_to_be_checked()
- check('Note A').check()
- check('Value A').uncheck()
+ font=typ.locator('[data-vertex-size=annotation]')
  font.fill('18');font.press('Tab')
  assert draft()['nodes'][0]['labelSize']==42 and draft()['nodes'][0]['annotationSize']==18
- typ.get_by_role('button',name='Автомат хэмжээнд буцаах',exact=True).click()
+ typ.locator('[data-vertex-field=annotation] button').click()
  assert 'annotationSize' not in draft()['nodes'][0] and draft()['nodes'][0]['labelSize']==42
  p.context.close()
 if __name__=='__main__':

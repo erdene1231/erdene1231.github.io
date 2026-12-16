@@ -775,17 +775,7 @@ html[data-theme=dark] .gs-properties-window[data-multi-vertices] {
 }
 .gs-properties-window[data-multi-vertices] .gs-reference-section>summary::before{content:"◇"}
 .gs-properties-window[data-multi-vertices] .gs-properties-body{display:grid;gap:10px;padding:0 0 12px}
-.gs-properties-window[data-multi-vertices] :is(.gs-vertex-bulk-text,.gs-vertex-notes){display:grid;gap:7px}
-.gs-properties-window[data-multi-vertices] :is(.gs-check,.gs-vertex-note){display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gs-ref-muted);margin:0}
-.gs-properties-window[data-multi-vertices] .gs-vertex-note{justify-content:space-between;min-height:26px}
-.gs-properties-window[data-multi-vertices] [data-bulk-vertex-notes]{
- appearance:none;position:relative;inline-size:35px;block-size:19px;margin:0;border-radius:12px;background:#becad7;cursor:pointer;
-}
-.gs-properties-window[data-multi-vertices] [data-bulk-vertex-notes]::before{
- content:"";position:absolute;inset:2px auto 2px 2px;inline-size:15px;border-radius:50%;background:#fff;
-}
-.gs-properties-window[data-multi-vertices] [data-bulk-vertex-notes]:checked{background:var(--gs-ref-accent)}
-.gs-properties-window[data-multi-vertices] [data-bulk-vertex-notes]:checked::before{inset-inline-start:18px}
+.gs-properties-window[data-multi-vertices] .gs-check{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gs-ref-muted);margin:0}
 .gs-properties-window[data-multi-vertices] :is(.gs-properties-body input:not([type=checkbox],[type=color],[type=range]),.gs-properties-body select){
  height:35px;min-height:35px;background:var(--gs-ref-field);border:1px solid var(--gs-ref-line);color:var(--gs-ref-ink);border-radius:7px;
 }
@@ -808,8 +798,6 @@ html[data-theme=dark] .gs-properties-window[data-multi-vertices] {
  box-sizing:border-box;border:1px solid var(--gs-ref-line);border-radius:7px;background:var(--gs-ref-field);
  padding:0 10px;min-height:34px;display:flex;align-items:center;font-size:12px;
 }
-.gs-properties-window[data-multi-vertices] :is(.gs-vertex-bulk-text,.gs-vertex-notes) [hidden]{display:none}
-.gs-properties-window[data-multi-vertices] .gs-vertex-notes .gs-vertex-note>span{color:var(--gs-ref-ink)}
 .gs-properties-window[data-multi-vertices] .gs-typography-sizing .gs-size-slider{background:transparent;border:0}
 .gs-properties-window[data-multi-vertices] .gs-vertex-paint{
  grid-template-columns:minmax(0,1fr) 106px 34px;gap:6px;
@@ -821,7 +809,6 @@ html[data-theme=dark] .gs-properties-window[data-multi-vertices] {
 .gs-properties-window[data-multi-vertices] .gs-vertex-paint-field>.gs-field{font-size:0;gap:0}
 .gs-properties-window[data-multi-vertices] .gs-vertex-paint-field input[type=color]{width:20px;height:22px;min-width:0;padding:0;border:0;background:none}
 .gs-properties-window[data-multi-vertices] .gs-vertex-paint-field input[type=text]{height:31px;min-height:0;border:0;padding:0;background:none;font-size:11px}
-.gs-properties-window[data-multi-vertices] .gs-vertex-bulk-text [type=checkbox],
 .gs-properties-window[data-multi-vertices] [data-vertex-paint]{border-radius:5px;accent-color:var(--gs-ref-accent)}
 .gs-properties-window[data-multi-vertices] .gs-coordinates{gap:10px}
 .gs-properties-window[data-multi-vertices] .gs-coordinates output{font-weight:400}
@@ -849,7 +836,6 @@ html[data-theme=dark] .gs-properties-window[data-multi-vertices] {
 @media(min-width:1101px){
  .gs-properties-window[data-multi-vertices] .gs-ins-body{padding-inline-start:15px}
  .gs-properties-window[data-multi-vertices] [data-properties=multiPosition]{margin-top:7px}
- .gs-properties-window[data-multi-vertices] .gs-vertex-bulk-text>.gs-typography-text{height:34px;min-height:34px}
 }
 
 /* Flow diagrams show the first three live labels, with an explicit route to
@@ -928,13 +914,12 @@ html[data-theme=light] .gs-workspace .gs-properties-window {
   --gs-single-muted:#506177;--gs-single-choice:#e6f0fa;--gs-single-accent:#23598e;
 }
 .gs-workspace .gs-properties-window .gs-single-group>summary {cursor:pointer;font-size:13px}
-.gs-single-group>summary::after,.gs-note-disclosure>summary::after {
+.gs-single-group>summary::after {
   content:"";margin-inline-start:auto;width:6px;height:6px;border:solid currentColor;
   border-width:0 1px 1px 0;transform:rotate(-45deg)
 }
-.gs-single-group[open]>summary::after,.gs-note-disclosure[open]>summary::after {transform:rotate(45deg)}
+.gs-single-group[open]>summary::after {transform:rotate(45deg)}
 .gs-single-group:has([data-force-pin])>summary {padding-inline-end:40px}
-.gs-note-disclosure>summary {display:flex;align-items:center;cursor:pointer;min-height:30px;font-size:13px}
 
 .gs-workspace .gs-properties-window textarea.gs-typography-text {
   width:100%;resize:vertical;min-height:75px;padding:8px 10px;
@@ -1040,3 +1025,16 @@ html[data-theme=light] .gs-workspace .gs-properties-window {
   overflow-wrap:anywhere;
   color:var(--gs-text);
 }
+
+/* Vertex label and note use the same numeric controls and slider layout. */
+.gs-vertex-field,.gs-vertex-texts {display:grid;min-width:0;gap:6px}
+.gs-vertex-field+.gs-vertex-field {border-top:1px solid var(--gs-line);padding-top:10px}
+.gs-vertex-heading {display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px}
+.gs-workspace .gs-vertex-heading button {min-height:28px;padding:3px 8px;font-size:12px}
+.gs-vertex-texts {max-height:156px;overflow-y:auto;padding:2px}
+.gs-vertex-text-row {display:grid;grid-template-columns:minmax(20px,auto) minmax(0,1fr);align-items:center;gap:8px}
+.gs-vertex-text-row span {max-width:66px;overflow-wrap:anywhere}
+.gs-vertex-error {color:var(--gs-ink);font-size:12px}
+.gs-vertex-field input[type=number]:placeholder-shown {appearance:textfield;padding-inline:5px}
+.gs-vertex-field input:placeholder-shown::-webkit-inner-spin-button {display:none}
+.gs-vertex-field input[aria-invalid=true] {border-color:#df624a}
