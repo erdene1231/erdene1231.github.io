@@ -18,10 +18,11 @@ function number(parent,title,value,min,max,step,onChange,empty=false){
     if(onChange(n,input)===false)input.value=previous??'';else previous=n;
   };return input;
 }
-function select(parent,title,value,entries,onChange){
+function select(parent,title,value,entries,onChange,mixed){
   const input=label(parent,title,text('select'));
   for(const [key,name] of entries)input.add(new Option(name,key));
-  input.value=value??'';input.onchange=()=>onChange(input.value||undefined,input);return input;
+  if(mixed){const option=new Option(mixed,'mixed');option.disabled=true;input.add(option,0);}
+  input.value=mixed?'mixed':value??'';input.onchange=()=>onChange(input.value||undefined,input);return input;
 }
 export function artboardControls(parent,board,apply){
   let current=board&&{...board};
@@ -60,18 +61,19 @@ export function artboardControls(parent,board,apply){
     parent.append(tab);
   }
 }
-export function artboardNodeControls(parent,{form,size,height,radius,strokeWidth},change,isArtboard=true){
+export function artboardNodeControls(parent,{form,size,height,radius,strokeWidth},change,isArtboard=true,mixed=()=>false,mixedText='Mixed'){
   const mode=select(parent,'Оройн дүрс',form,[['',isArtboard?'Анхны дугуй':'Автомат'],['circle','Дугуй'],['square','Дөрвөлжин'],['rect','Тэгш өнцөгт'],...(isArtboard?[['frame','Хүрээ']]:[])],
-    (v,e)=>change('form',v,e));
+    (v,e)=>change('form',v,e),mixed('form')&&mixedText);
   mode.dataset.artboardForm='';
   const frame=form==='frame',rect=form==='rect';
-  number(parent,frame?'Хүрээний өргөн (px)':rect?'Оройн өргөн (px)':'Оройн хэмжээ (px)',size,8,200,'any',(v,e)=>change('size',v,e),true);
-  number(parent,'Оройн хүрээний зузаан (px)',strokeWidth,0,12,'any',(v,e)=>change('strokeWidth',v,e),true).placeholder='1.15';
-  if(rect)number(parent,'Булангийн радиус (px)',radius,0,100,'any',(v,e)=>change('radius',v,e),true).placeholder='0';
-  if(frame||rect)number(parent,frame?'Хүрээний өндөр (px)':'Оройн өндөр (px)',height,8,320,'any',(v,e)=>change('height',v,e),true);
+  const setHint=(input,key,fallback='')=>{input.placeholder=mixed(key)?mixedText:fallback;return input;};
+  setHint(number(parent,frame?'Хүрээний өргөн (px)':rect?'Оройн өргөн (px)':'Оройн хэмжээ (px)',size,8,200,'any',(v,e)=>change('size',v,e),true),'size');
+  setHint(number(parent,'Оройн хүрээний зузаан (px)',strokeWidth,0,12,'any',(v,e)=>change('strokeWidth',v,e),true),'strokeWidth','1.15').dataset.nodeDetail='';
+  if(rect)setHint(number(parent,'Булангийн радиус (px)',radius,0,100,'any',(v,e)=>change('radius',v,e),true),'radius','0').dataset.nodeDetail='';
+  if(frame||rect)setHint(number(parent,frame?'Хүрээний өндөр (px)':'Оройн өндөр (px)',height,8,320,'any',(v,e)=>change('height',v,e),true),'height');
 }
-export function artboardEdgeControls(parent,width,arrowhead,change,arrowSize){
-  number(parent,'Ирмэгийн зузаан (px)',width,1,12,'any',(v,e)=>change('width',v,e),true);
-  number(parent,'Сумны хэмжээ (px)',arrowSize,4,36,'any',(v,e)=>change('arrowSize',v,e),true);
-  select(parent,'Сумны үзүүр',arrowhead,[['','Анхны'],['solid','Дүүргэлттэй'],['open','Задгай']],(v,e)=>change('arrowhead',v,e));
+export function artboardEdgeControls(parent,width,arrowhead,change,arrowSize,details=parent,mixed=()=>false,mixedText='Mixed'){
+  number(details,'Ирмэгийн зузаан (px)',width,1,12,'any',(v,e)=>change('width',v,e),true).placeholder=mixed('width')?mixedText:'';
+  number(details,'Сумны хэмжээ (px)',arrowSize,4,36,'any',(v,e)=>change('arrowSize',v,e),true).placeholder=mixed('arrowSize')?mixedText:'';
+  select(parent,'Сумны үзүүр',arrowhead,[['','Анхны'],['solid','Дүүргэлттэй'],['open','Задгай']],(v,e)=>change('arrowhead',v,e),mixed('arrowhead')&&mixedText);
 }

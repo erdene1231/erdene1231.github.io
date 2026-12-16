@@ -62,7 +62,8 @@ export function createCsesView(root,{siteText:t,openProblem,getStatus}){
   const jump=make('select','cses-jump');jump.setAttribute('aria-label',t('Ангилал руу очих','Jump to category'));
   jump.append(new Option(t('Ангилал руу очих','Jump to category'),''));
   jump.onchange=()=>{const target=document.getElementById('cses-'+jump.value+'-heading');if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start'});}jump.value='';};
-  header.append(title,note,stats,jump);main.append(header);
+  const headingRow=make('div','cses-heading-row');
+  headingRow.append(title,jump);header.append(headingRow,note,stats);main.append(header);
   for(const [slug,en,mn,tasks] of csesSections){
    const section=make('section','cses-category');
    const bar=make('div','cses-category-bar');

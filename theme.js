@@ -6,7 +6,9 @@
     try {const value = localStorage.getItem(key); if (value === 'dark' || value === 'light') chosen = value;} catch {}
     function apply() {
         const dark = chosen ? chosen === 'dark' : Boolean(system?.matches);
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        const next=dark ? 'dark' : 'light';
+        if(document.documentElement.dataset.theme&&document.documentElement.dataset.theme!==next)window.dispatchEvent(new Event('erdene:before-theme'));
+        document.documentElement.dataset.theme = next;
         const button = document.getElementById('theme-toggle');
         if (button) {
             const label = dark ? 'Гэрэлтэй горимд шилжих' : 'Бараан горимд шилжих';

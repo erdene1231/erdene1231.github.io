@@ -44,6 +44,7 @@ def exercise(browser,origin):
     expect(selection).to_have_text('B1')
     expect(text).to_have_value('')
     expect(view.locator('.gs-canvas [data-cell="0,1"][data-table-cell-selected]')).to_have_count(1)
+    inspector.locator('[data-table-settings] > summary').click()
     expect(row_count).to_have_value('3')
     expect(col_count).to_have_value('3')
     expect(inspector.get_by_text('Баганын гарчиг',exact=True)).to_have_count(0)

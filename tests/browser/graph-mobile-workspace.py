@@ -123,10 +123,18 @@ def standalone(page, base, width, height):
     dialog = page.locator("#gs-template-dialog")
     expect(dialog).to_be_visible()
     inside(dialog, width, height)
+    expect(dialog.locator('#gs-template-grid > button')).to_have_count(7)
+    page.locator("#gs-new-name").fill("Canceled drawing")
+    page.locator("#gs-template-close").tap()
+    expect(page.locator("#gs-tabs [role=tab]")).to_have_count(1)
+    page.locator("#gs-tab-new").tap()
+    expect(page.locator("#gs-new-name")).to_have_value("")
+    page.locator("#gs-new-name").fill("Named drawing")
     page.locator("#gs-new-height").fill("30")
     page.locator("#gs-template-apply").tap()
     expect(dialog).to_be_hidden()
     expect(page.locator("#gs-tabs [role=tab]")).to_have_count(2)
+    expect(page.locator("#gs-tabs [aria-selected=true]")).to_contain_text("Named drawing")
 
 
 def tutorial_popup(page, base, width, height):
@@ -134,7 +142,7 @@ def tutorial_popup(page, base, width, height):
     expect(page.locator("#gs-library")).to_be_visible()
     # Exercise the same exported entry point called by the Tutorial Studio.
     page.evaluate("""async () => {
-      const {openTutorialGraph,sampleGraph}=await import('/graph-studio.js?v=192');
+      const {openTutorialGraph,sampleGraph}=await import('/graph-studio.js?v=193');
       openTutorialGraph(sampleGraph(), result => {
         window.savedGraph=result;return true;
       }, document.querySelector('#gs-new-graph'));
@@ -148,7 +156,7 @@ def tutorial_popup(page, base, width, height):
 FIXTURE = """
 const ids=['082e8b71-7769-4097-97f0-2d46f418b6f9','320e0d91-dbaf-446c-9cd8-27e3dcde89f6'];
 export function createClient() {
-  const records=ids.map((id,i)=>({id,name:i?'Alpha graph':'Zeta graph',revision:1}));
+  const records=ids.map((id,i)=>({id,name:i?'Alpha graph':'Zeta graph',revision:1,updated_at:i?'2026-01-01T00:00:00Z':'2026-02-01T00:00:00Z'}));
   const auth={onAuthStateChange(callback){window.fixtureSignOut=()=>callback('SIGNED_OUT',null);},
     async getSession(){return {data:{session:{user:{id:ids[0]}}}}}};
   const doc={type:'diagram',kind:'graph',nodes:[{id:'0',label:'0',x:40,y:50}],edges:[]};
@@ -200,6 +208,9 @@ def library(context, base, width, height):
     expect(page.locator("#gs-tabs [aria-selected=true]")).to_contain_text("Alpha graph")
     page.locator("#gs-library-toggle").tap()
     cards.first.locator(".gs-library-card").tap()
+    expect(cards.first.locator(".gs-library-card")).to_have_attribute("aria-pressed", "true")
+    expect(cards.first.locator("time")).to_have_attribute("datetime", "2026-01-01T00:00:00Z")
+    page.locator("#gs-open-graph").tap()
     expect(page.locator("#gs-tabs [aria-selected=true]")).to_contain_text("Online")
     assert page.evaluate("document.documentElement.scrollWidth") <= width
     page.evaluate("window.fixtureSignOut()")

@@ -106,7 +106,10 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
         };
         value.addEventListener('change',()=>{custom.placeholder=String(read().series[i].value);});
         const lab=tag('label','gs-series-display');lab.append(tag('span','','Утгын бичвэр'),custom);
-        row.append(lab,actions);contents.append(row);
+        const details=tag('details','gs-series-more'),summary=tag('summary','', '⋯'),body=tag('div','gs-series-detail');
+        summary.setAttribute('aria-label',siteText('Ангиллын тохиргоо','Category options')+' '+(i+1));summary.title=summary.getAttribute('aria-label');
+        details.open=focusIndex===i&&action!==null;
+        body.append(lab,actions);details.append(summary,body);row.append(details);contents.append(row);
       }
       const add=button('Ангилал нэмэх',()=>{const s=read(),count=s.series.length;
         if(apply({...s,series:[...s.series,{label:String.fromCharCode(65+count),value:1,color:seriesColor(count)}]}))draw(count);});
@@ -265,6 +268,9 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
       labelCell(rr,cc)+(single?'':' : '+labelCell(rr+rh-1,cc+cw-1)):
       siteText('Нүд сонгоно уу.','Select a cell.'));
     status.dataset.tableSelection='';status.dataset.siteNoTranslate='';status.setAttribute('aria-live','polite');
+    const selectionHeader=tag('div','gs-data-heading');
+    selectionHeader.append(status);
+    if(hasRange&&!single)selectionHeader.append(tag('span','gs-data-range',siteText(keys.size+' нүд',keys.size+' cells')));
     const counts=tag('div','gs-data-value');
     for(const [axis,words,current,limit] of [
       ['rows',['Мөрийн тоо','Rows'],H,TABLE_MAX_ROWS],['columns',['Баганын тоо','Columns'],W,TABLE_MAX_COLS]
@@ -291,10 +297,15 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
     caption.append(tag('h4','','Хүснэгтийн өгөгдөл'),tag('span','gs-data-range',H+' × '+W));
     const presets=renderTablePresets?tag('div','gs-table-presets'):null;
     if(presets)renderTablePresets({container:presets,shape:s,apply,refresh:draw});
-    area.replaceChildren(caption,counts,...(presets?[presets]:[]),status,
+    const tableControls=tag('div','gs-table-general');tableControls.append(caption,counts,shapeActions,...(presets?[presets]:[]));
+    const tableSettings=tag('details','gs-properties gs-table-settings');tableSettings.dataset.tableSettings='';
+    tableSettings.open=!!state.settingsOpen;
+    tableSettings.ontoggle=()=>{if(tableSettings.isConnected)state.settingsOpen=tableSettings.open;};
+    tableSettings.append(tag('summary','',siteText('Хүснэгтийн хэмжээ ба загвар','Table size and design')),tableControls);
+    area.replaceChildren(selectionHeader,
       tag('small','gs-muted',state.picking?siteText('Мужийн нөгөө захын нүдийг сонгоно уу.','Select the other corner of the range.'):
         siteText('Самбар дээр нүд сонгоно. Муж сонгохдоо чирэх эсвэл Shift ашиглана. Хүснэгтийг дээрх бариулаар зөөнө.','Select a cell on the canvas. Drag or Shift-click to select a range. Move the table with its top handle.')),
-      group,...(hasRange?[fields,dimensions,format,trackActions]:[]),shapeActions);
+      ...(hasRange?[fields,format,group,dimensions,trackActions,tableSettings]:[tableControls,group]));
     onTableSelection?.();
 
     if(focusKey)area.querySelector('[data-field="'+focusKey+'"]')?.focus({preventScroll:true});

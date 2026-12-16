@@ -2,7 +2,7 @@ import {siteText} from './site-i18n.js?v=165';
 import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 import {resizeImageNumeric} from './graph-raster-image.js?v=156';
 import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=164';
-import {dataInspector,dataNames} from './graph-studio-data.js?v=184';
+import {dataInspector,dataNames} from './graph-studio-data.js?v=185';
 import {isDataShape,tableTrackLayout} from './graph-data-shapes.js?v=157';
 import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=165';
 

@@ -22,10 +22,10 @@ import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.j
 import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=176';
 import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=165';
 import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=164';
-import {dataModes,dataHelp,dataTypographyTargets,selectTableCell,tableSelectionRange} from './graph-studio-data.js?v=184';
+import {dataModes,dataHelp,dataTypographyTargets,selectTableCell,tableSelectionRange} from './graph-studio-data.js?v=185';
 import {MAX_GRAPH_NODES,maxGraphNodes} from './graph-limits.js?v=130';
 import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=176';
-import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=176';
+import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=177';
 // The public workspace and the tutorial dialog edit the same diagram document.
 import {createEdgeCurveTools} from './graph-studio-edge-curves.js?v=176';
 import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=164';
@@ -36,7 +36,7 @@ import {translateUI,siteText} from './site-i18n.js?v=165';
 import {objectBox,freePlacement} from './graph-studio-placement.js?v=177';
 import {validateExtendedBlock} from './tutorial-blocks.js?v=168';
 import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=165';
-import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=184';
+import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=185';
 
 import {nearestPathSegment,splitPathSegment,removePathPoint,togglePathHandles,MAX_PATH_POINTS} from './graph-vector-path.js?v=156';
 import {createPenDraft,drawPenDraft} from './graph-studio-pen.js?v=176';
@@ -2150,7 +2150,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       const key=el.dataset.selectionKey,i=+key.slice(1);
       el.checked=key[0]==='n'?selectedNodes.has(graph.nodes[i]?.id):({e:selectedEdges,s:selectedShapes,c:selectedConnectors})[key[0]].has(i);
     }
-    ins.replaceChildren(typography.element);typography.refresh();showGraphTopology(topology);
+    ins.replaceChildren(typography.element);typography.refresh();
     const sizeOptions=mode==='select'&&selectedResizeGeometry();
     if(sizeOptions){
       const row=tag('label','gs-field gs-object-resize-mode','Хэмжээ өөрчлөх хэлбэр'),control=tag('select');
@@ -2175,14 +2175,15 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
         duplicateShape:typed?null:i=>addGroupPart(group,'shape',translateShape(clone(graph.shapes[i]),3,readY(3))),
         addPair:(from,to)=>typed?addGroupPart(group,'edge',[from,to]):addGroupPart(group,'connector',{from,to,direction:'forward'})
       });
+      showGraphTopology(topology);
     }else if(total()>1){
       const groupControls=tag('div','gs-group-actions'),create=button('Бүлэг болгох',makeGroup);
       create.dataset.groupSelection='';groupControls.append(propertyIcon(create,'group'));ins.append(groupControls);
     }
-    const color=(title,value,defaultColor,set,parent=ins)=>{
+    const color=(title,value,defaultColor,set,parent=ins,isMixed=false)=>{
       const row=tag('div','gs-color'),lab=tag('label','gs-field',title),swatch=tag('input');
-      swatch.type='color';swatch.value=value&&value!=='none'?value:defaultColor;const hex=tag('input');hex.type='text';hex.maxLength=7;hex.value=swatch.value;hex.setAttribute('aria-label',title+' HEX');
-      const apply=v=>{record(hex);set(v);swatch.value=v||defaultColor;hex.value=swatch.value;hex.setCustomValidity('');commit();};
+      swatch.type='color';swatch.value=value&&value!=='none'?value:defaultColor;const hex=tag('input');hex.type='text';hex.maxLength=7;hex.value=isMixed?'':swatch.value;hex.placeholder=isMixed?siteText('Холимог','Mixed'):'';hex.setAttribute('aria-label',title+' HEX');
+      const apply=v=>{record(hex);set(v);swatch.value=v||defaultColor;hex.value=swatch.value;hex.placeholder='';hex.setCustomValidity('');commit();};
       swatch.oninput=()=>apply(swatch.value);hex.onchange=()=>{if(/^#[a-f\d]{6}$/i.test(hex.value))apply(hex.value);else {hex.value=swatch.value;say('Өнгөө #RRGGBB хэлбэрээр оруулна уу.');}};
       const reset=button('↺',()=>apply(undefined));reset.setAttribute('aria-label',title+' анхны өнгө');lab.append(swatch);row.append(lab,hex,reset);parent.append(row);
     };
@@ -2233,9 +2234,9 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     shapesLabel.append(only,tag('span','','Зөвхөн дүрс харуулах'));ins.append(shapesLabel);
       artboardControls(ins,graph.artboard?{...graph.artboard}:null,applyCanvasBoard);
     }
-    if(!total()){ins.prepend(tag('p','gs-muted','Самбар дээрх элемент эсвэл жагсаалтаас сонгож засна.'));return;}
+    if(!total()){ins.prepend(tag('p','gs-muted','Самбар дээрх элемент эсвэл жагсаалтаас сонгож засна.'));if(group===-1)showGraphTopology(topology);return;}
     if(nodes.length){
-      const n=nodes[0];title(nodes.length===1?nodeTitle(n,32):nodes.length+' оройн тохиргоо');coordinateFields(nodes);
+      const n=nodes[0];title(nodes.length===1?nodeTitle(n,32):nodes.length+' оройн тохиргоо');
       const frameMode=!!graph.artboard&&nodes.every(n=>n.form==='frame');
       {
         const ids=nodes.map(n=>n.id),pressed=nodes.every(n=>n.fixed===true);
@@ -2244,16 +2245,18 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
         });pin.dataset.forcePin='';pin.setAttribute('aria-pressed',String(pressed));
         propertyIcon(pin,pressed?'unlock':'lock');ins.append(pin);
       }
-      color('Оройн хүрээний өнгө',shared(nodes,'stroke'),'#e9f0f6',v=>nodes.forEach(item=>setKey(item,'stroke',v)));
+      color('Оройн хүрээний өнгө',shared(nodes,'stroke'),'#e9f0f6',v=>nodes.forEach(item=>setKey(item,'stroke',v)),ins,differ(nodes,'stroke'));
       if(!frameMode){
         color('Оройн дүүргэлтийн өнгө',shared(nodes,'fill')??shared(nodes,'color'),'#e9f0f6',
-          v=>nodes.forEach(item=>{setKey(item,'fill',v??'none');delete item.color;}));
+          v=>nodes.forEach(item=>{setKey(item,'fill',v??'none');delete item.color;}),ins,differ(nodes,'fill')||differ(nodes,'color'));
         const box=tag('label','gs-switch'),unfilled=tag('input');unfilled.type='checkbox';unfilled.checked=nodes.every(item=>item.fill==='none');
+        unfilled.indeterminate=!unfilled.checked&&nodes.some(item=>item.fill==='none');
         unfilled.dataset.vertexNoFill='';unfilled.onchange=()=>{
           record();nodes.forEach(item=>item.fill=unfilled.checked?'none':item.color??'#e9f0f6');inspect();commit();
         };
         box.append(unfilled,tag('span','','Дүүргэлтгүй'));ins.append(box);
       }
+      const fieldsStart=ins.children.length;
       artboardNodeControls(ins,{form:shared(nodes,'form'),size:shared(nodes,'size'),height:shared(nodes,'height'),radius:shared(nodes,'radius'),strokeWidth:shared(nodes,'strokeWidth')},
         (key,value,control)=>{
           record(control);
@@ -2268,8 +2271,11 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
           if(key==='form')inspect();
           commit();
           if(key==='form')ins.querySelector('[data-artboard-form]')?.focus();
-        },!!graph.artboard);
+        },!!graph.artboard,key=>differ(nodes,key),siteText('Холимог','Mixed'));
+      const additionalFields=[...ins.children].slice(fieldsStart).filter(row=>row.querySelector('[data-node-detail]'));
+      coordinateFields(nodes);
       const extra=more('node');
+      extra.append(...additionalFields);
       if(!frameMode){
         color('Текстийн өнгө',shared(nodes,'textColor'),'#152132',v=>nodes.forEach(item=>setKey(item,'textColor',v)),extra);
         color('Тэмдэглэгээний өнгө',shared(nodes,'annotationColor'),'#9fcad8',v=>nodes.forEach(item=>setKey(item,'annotationColor',v)),extra);
@@ -2284,16 +2290,19 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       dir.value=styles.every(it=>it.direction===styles[0].direction)?styles[0].direction??'':'mixed';
       dir.onchange=()=>{record();edges.forEach(i=>setKey(edgeStyle(i),'direction',dir.value||undefined));renderList();inspect();commit();ins.querySelector('[data-edge-dir]')?.focus();};
       dir.setAttribute('aria-label','Ирмэгийн чиглэл');dir.dataset.edgeDir='';dirLabel.append(dir);ins.append(dirLabel);
-      if(mode==='select'&&total()===1&&!multi)edgeCurves.inspector(ins,edges[0],styles[0].curve);
-      color('Ирмэгийн өнгө',shared(styles,'color'),'#91a8be',v=>edges.forEach(i=>setKey(edgeStyle(i),'color',v)));
+      color('Ирмэгийн өнгө',shared(styles,'color'),'#91a8be',v=>edges.forEach(i=>setKey(edgeStyle(i),'color',v)),ins,differ(styles,'color'));
+      const extra=more('edge');
       artboardEdgeControls(ins,shared(styles,'width'),shared(styles,'arrowhead'),(key,value,control)=>{
         record(control);edges.forEach(i=>setKey(edgeStyle(i),key,value));commit();
-      },shared(styles,'arrowSize'));
+      },shared(styles,'arrowSize'),extra,key=>differ(styles,key),siteText('Холимог','Mixed'));
+      if(mode==='select'&&total()===1&&!multi)edgeCurves.inspector(extra,edges[0],styles[0].curve);
     }
+    if(group===-1)showGraphTopology(topology);
     const remove=button(total()>1||selectedShapes.size||selectedConnectors.size?'Сонгосныг устгах':nodes.length?'Орой устгах':'Ирмэг устгах',removeSelected,'gs-danger');
     remove.disabled=nodes.length===graph.nodes.length;ins.append(propertyIcon(remove,'trash'));
   }
-  function shared(objs,key){return objs.every(x=>x[key]===objs[0][key])?objs[0][key]:undefined;}
+  function differ(objs,key){return objs.some(x=>x[key]!==objs[0][key]);}
+  function shared(objs,key){return differ(objs,key)?undefined:objs[0][key];}
   function setKey(obj,key,value){if(value===undefined)delete obj[key];else obj[key]=value;}
   picker.onchange=()=>{
     const v=picker.value,type=v[0],i=+v.slice(1);

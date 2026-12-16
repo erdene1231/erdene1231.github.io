@@ -1,7 +1,7 @@
 import {projectTutorialIndex,readTutorialIndex,writeTutorialIndex,clearTutorialIndex} from './tutorial-catalog-cache.js?v=1';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {loadOpenedTutorial,forgetOpenedTutorial} from './tutorial-opened-cache.js?v=1';
-import {onSiteLanguage,siteLanguage,defaultReadingLanguage,rememberReadingLanguage} from './site-i18n.js?v=165';
+import {onSiteLanguage,siteLanguage,setSiteLanguage} from './site-i18n.js?v=165';
 import {graphIndependentReadingSize} from './graph-format.js?v=168';
 import {siteMathJaxLoader as loader} from './mathjax-loader.js?v=149';
 import {orderTutorials,handbookChapterNumbers} from './tutorial-order.js?v=95';
@@ -15,12 +15,12 @@ import {segmentTreeDemo} from './segment-tree-demo.js?v=52';
 import {levels,levelNames,validateTutorial,view,tutorialTitle} from './tutorial-model.js?v=168';
 import {setupTutorialEditor} from './tutorial-editor.js?v=191';
 import {mountPrerequisiteMap} from './tutorial-prerequisite-map.js?v=168';
-import {lessonCopyControl,decorateLessonVisualizations} from './tutorial-reader-media.js?v=2';
+import {lessonCopyControl,decorateLessonVisualizations} from './tutorial-reader-media.js?v=3';
 import {mountTutorialReader} from './tutorial-reader.js?v=2';
 const $=id=>document.getElementById(id);
 const handbookChapter=id=>Object.hasOwn(handbookChapterNumbers,id)?handbookChapterNumbers[id]:null;
 const normalizedLabel=value=>String(value??'').normalize('NFKC').trim().toLowerCase();
-const hideSupplementsKey='erdene:tutorial-hide-supplements',contentLanguageKey='erdene:tutorial-content-language';
+const hideSupplementsKey='erdene:tutorial-hide-supplements';
 export const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
 let mathQueue=Promise.resolve();
 function mathjax(){return loader().ready();}
@@ -61,10 +61,11 @@ export function drawArticle(t,parent,lang,options={}){const v=view(t,lang);paren
  const draw=(b,target)=>{if(!options.draftPreview){renderBlock(b,target,lang,options);return;}try{renderBlock(b,target,lang,options);}catch{target.append(node('aside','Дутуу '+(b?.type||'block')+' — editor дээр бөглөнө үү.','tutorial-note'));}};
  const part=node('section');part.id='tutorial-'+t.id+'-'+i;if(s.title?.trim())part.append(node('h3',s.title));
  for(let j=0;j<s.blocks.length;j++){
-  const b=s.blocks[j],next=s.blocks[j+1];
+  const b=s.blocks[j],next=s.blocks[j+1],before=part.childElementCount;
   if(b?.type==='code'&&b.language==='Input'&&next?.type==='code'&&next.language==='Output'){
    const pair=node('div',undefined,'tutorial-samples');pair.setAttribute('role','group');pair.setAttribute('aria-label',lang==='en'?'Sample input and output':'Жишээ оролт ба гаралт');draw(b,pair);draw(next,pair);part.append(pair);j++;
   }else draw(b,part);
+  if(part.childElementCount>before)part.children[before].dataset.readerBlock=[t.id,i,b?.type==='code'&&b.language==='Input'&&next?.language==='Output'?j-1:j].join(':');
  }
  if(t.id==='segment-tree'&&i===3)part.append(segmentTreeDemo(lang,typeset));if(i===3&&t.automaticDemo!==false){const demo=algorithmDemo(t.id,lang,typeset);if(demo)part.append(demo);}parent.append(part);
 }}
@@ -98,9 +99,7 @@ export function setupTutorials(ctx){
 
  let openedRead=null,publishedCatalogIds=null,readerClient=null;
  let previewIndex=requiresOnline?readTutorialIndex()?.map(t=>({...t,searchText:normalizedLabel(t.searchText)}))??null:null,catalogPending=requiresOnline;
- let topics=[],publicPrerequisiteTopics=[],current=null,renderTurn=0,resultTurn=0,loadTurn=0,lang=defaultReadingLanguage('erdene:tutorial-language'),readingMode='full',activePart=0,requestedPart,onlineReady=false,hasLive=false,editor,mediaAccountId=ctx.user()?.id||null;
- let explicitContentLanguage=false;
- try{const preference=localStorage.getItem(contentLanguageKey);if(preference==='mn'||preference==='en'){lang=preference;explicitContentLanguage=true;}}catch{}
+ let topics=[],publicPrerequisiteTopics=[],current=null,renderTurn=0,resultTurn=0,loadTurn=0,lang=siteLanguage(),readingMode='full',activePart=0,requestedPart,onlineReady=false,hasLive=false,editor,mediaAccountId=ctx.user()?.id||null;
  $('tutorial-language').value=lang;
  const hideSupplements=$('tutorial-hide-supplements');
  try{hideSupplements.checked=localStorage.getItem(hideSupplementsKey)==='true';}catch{}
@@ -237,14 +236,13 @@ export function setupTutorials(ctx){
  function relatedLinks(t,selectedLang){$('tutorial-related').replaceChildren(node('h3',selectedLang==='en'?'Related topics':'Холбоотой сэдвүүд'));$('tutorial-related').hidden=!(t.related||[]).length;for(const id of t.related||[]){const o=topics.find(x=>x.id===id);if(o){const a=node('a',tutorialTitle(o,selectedLang));a.href='#tutorial/'+id;$('tutorial-related').append(a);}}}
  const readerMathRoots=()=>['tutorial-title','tutorial-summary','tutorial-prerequisites','tutorial-prerequisite-links','tutorial-lesson-navigation','tutorial-content','tutorial-learning-extras','tutorial-toc','tutorial-related'].map($);
  function renderTopic(t,part,{preservePosition=false}={}){
-  current=t;requestedPart=part;readerClient=ctx.client();const turn=++renderTurn,selectedLang=lang,missingEnglish=lang==='en'&&!t.translations?.en,v=missingEnglish?{title:tutorialTitle(t,lang),sections:[]}:view(t,selectedLang);labels();$('tutorial-browser').hidden=true;$('tutorial-reader').hidden=false;readerNav.route(true);placeReadingOptions(true);
+  current=t;requestedPart=part;readerClient=ctx.client();const turn=++renderTurn,missingEnglish=lang==='en'&&!t.translations?.en,selectedLang=missingEnglish?'mn':lang,v=view(t,selectedLang);labels();$('tutorial-browser').hidden=true;$('tutorial-reader').hidden=false;readerNav.route(true);placeReadingOptions(true);
   document.title=v.title+' — Erdene Club';$('tutorial-message').textContent='';$('tutorial-content').setAttribute('aria-busy','true');$('tutorial-math-message').textContent=tr('Томьёог дүрсэлж байна…','Rendering mathematics…');$('tutorial-math-retry').hidden=true;
   const elements=readerMathRoots();
   // Build readable lesson content independently of the MathJax work queue.
-  void Promise.resolve().then(()=>{if(turn!==renderTurn)return false;clearMath(elements);$('tutorial-title').textContent=v.title;$('tutorial-summary').textContent=v.summary||'';$('tutorial-summary').hidden=!v.summary?.trim();$('tutorial-prerequisites').textContent=v.prerequisites?(selectedLang==='en'?'Prerequisites: ':'Урьдчилан мэдэх: ')+v.prerequisites:'';$('tutorial-prerequisites').hidden=!v.prerequisites?.trim();$('tutorial-meta').textContent=(t.category?categoryName(t.category)+' · ':'')+levelNames[selectedLang][levels.indexOf(t.levelKey)]+' · '+priorityName(t,selectedLang)+(v.sections.length?' · ≈ '+readingMinutes(v.sections)+(selectedLang==='en'?' min reading':' минут унших'):'');learningLinks(t,selectedLang);if(missingEnglish){const available=node('p','An English version has not been published yet. ', 'tutorial-note'),read=node('button','Read in Mongolian');
-   read.type='button';read.onclick=()=>{$('tutorial-language').value='mn';$('tutorial-language').onchange();};
-   available.append(read);$('tutorial-content').replaceChildren(available);
-  }else{drawArticle(t,$('tutorial-content'),selectedLang,{client:ctx.client(),viewerId:ctx.user()?.id||'public',learning:ctx.learning(),readerUi:siteLanguage()});decorateLessonVisualizations($('tutorial-content'),siteLanguage());}$('tutorial-learning-extras').replaceChildren();ctx.learning()?.renderTutorial(t,selectedLang,$('tutorial-learning-extras'));$('tutorial-content').lang=selectedLang;$('tutorial-toc').replaceChildren();v.sections.forEach((s,i)=>{const a=node('a',s.title||((selectedLang==='en'?'Section ':'Хэсэг ')+(i+1)));a.href='#tutorial/'+t.id+'/part/'+i;$('tutorial-toc').append(a);});relatedLinks(t,selectedLang);reading(requestedPart);return typeset(elements,undefined,()=>turn===renderTurn);})
+  void Promise.resolve().then(()=>{if(turn!==renderTurn)return false;clearMath(elements);$('tutorial-title').textContent=v.title;$('tutorial-summary').textContent=v.summary||'';$('tutorial-summary').hidden=!v.summary?.trim();$('tutorial-prerequisites').textContent=v.prerequisites?(selectedLang==='en'?'Prerequisites: ':'Урьдчилан мэдэх: ')+v.prerequisites:'';$('tutorial-prerequisites').hidden=!v.prerequisites?.trim();$('tutorial-meta').textContent=(t.category?categoryName(t.category)+' · ':'')+levelNames[selectedLang][levels.indexOf(t.levelKey)]+' · '+priorityName(t,selectedLang)+(v.sections.length?' · ≈ '+readingMinutes(v.sections)+(selectedLang==='en'?' min reading':' минут унших'):'');learningLinks(t,selectedLang);drawArticle(t,$('tutorial-content'),selectedLang,{client:ctx.client(),viewerId:ctx.user()?.id||'public',learning:ctx.learning(),readerUi:siteLanguage()});
+  if(missingEnglish){const note=node('p','English unavailable. Showing the Mongolian lesson.','tutorial-note');note.lang='en';note.setAttribute('role','status');$('tutorial-content').prepend(note);}
+  decorateLessonVisualizations($('tutorial-content'),siteLanguage());$('tutorial-learning-extras').replaceChildren();ctx.learning()?.renderTutorial(t,selectedLang,$('tutorial-learning-extras'));$('tutorial-content').lang=selectedLang;$('tutorial-toc').replaceChildren();v.sections.forEach((s,i)=>{const a=node('a',s.title||((selectedLang==='en'?'Section ':'Хэсэг ')+(i+1)));a.href='#tutorial/'+t.id+'/part/'+i;$('tutorial-toc').append(a);});relatedLinks(t,selectedLang);reading(requestedPart);return typeset(elements,undefined,()=>turn===renderTurn);})
   .then(()=>{if(turn!==renderTurn)return false;$('tutorial-math-message').textContent='';if(preservePosition)return;const target=Number.isInteger(requestedPart)?$('tutorial-'+t.id+'-'+requestedPart):null;if(target)readerNav.jump(target);
   else{readerNav.jump(readerToolbar,{focus:false});$('tutorial-title').focus({preventScroll:true});}})
   .catch(e=>{if(turn===renderTurn){$('tutorial-math-message').textContent=e.message+tr(' Томьёог түр LaTeX хэлбэрээр харуулж байна.',' Showing raw LaTeX temporarily.');$('tutorial-math-retry').hidden=false;}}).finally(()=>{if(turn===renderTurn)$('tutorial-content').setAttribute('aria-busy','false');});
@@ -306,12 +304,12 @@ export function setupTutorials(ctx){
   }
   editor?.accountChanged(true);
  }
- $('tutorial-language').onchange=()=>{lang=$('tutorial-language').value;explicitContentLanguage=true;rememberReadingLanguage(contentLanguageKey,lang);current=null;route();};$('tutorial-search').addEventListener('input',results);$('tutorial-category').onchange=results;$('tutorial-level').onchange=results;$('tutorial-priority-filter').onchange=results;$('tutorial-priority-sort').onchange=results;
+ $('tutorial-language').onchange=()=>setSiteLanguage($('tutorial-language').value);$('tutorial-search').addEventListener('input',results);$('tutorial-category').onchange=results;$('tutorial-level').onchange=results;$('tutorial-priority-filter').onchange=results;$('tutorial-priority-sort').onchange=results;
  hideSupplements.onchange=()=>{try{localStorage.setItem(hideSupplementsKey,String(hideSupplements.checked));}catch{}results();};
  $('tutorial-reading-mode').onchange=()=>{readingMode=$('tutorial-reading-mode').value;try{localStorage.setItem('erdene:tutorial-reading-mode',readingMode);}catch{}requestedPart=activePart;reading(activePart,true);};$('tutorial-section-prev').onclick=()=>goPart(activePart-1);$('tutorial-section-next').onclick=()=>goPart(activePart+1);
 $('tutorial-math-retry').onclick=()=>{void loader().retry().catch(()=>{});if(current)renderTopic(current,activePart);};
  onSiteLanguage(next=>{
-  if(!explicitContentLanguage){lang=next;$('tutorial-language').value=next;}
+  lang=next;$('tutorial-language').value=next;
   if(location.hash.startsWith('#tutorial')){const topic=current;labels();if(topic)renderTopic(topic,activePart,{preservePosition:true});else results();}
  });
  window.addEventListener('erdene-mathjax-ready',()=>{if(!current||$('tutorial-math-retry').hidden)return;const turn=renderTurn;void typeset(readerMathRoots(),undefined,()=>turn===renderTurn).then(()=>{if(turn!==renderTurn)return;$('tutorial-math-message').textContent='';$('tutorial-math-retry').hidden=true;$('tutorial-content').setAttribute('aria-busy','false');}).catch(()=>{});});window.addEventListener('hashchange',route);

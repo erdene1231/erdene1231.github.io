@@ -70,6 +70,7 @@ with sync_playwright() as pw, golden.serve(ROOT) as origin:
         page=launch.value
         page.on('pageerror',lambda e:errors.append(str(e)))
         expect(page.locator('#ps-catalog')).to_be_visible()
+        expect(page.locator('.ps-actions #site-language-toggle')).to_be_visible()
         expect(page.locator('#problems .problem')).to_have_count(len(catalog['problems']))
         expect(page.locator('#ps-tabs')).to_be_hidden()
         assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
@@ -90,7 +91,15 @@ with sync_playwright() as pw, golden.serve(ROOT) as origin:
         expect(page.locator('#admin-statement-document input[type=checkbox]')).to_have_count(0)
         statement_title=page.locator('#admin-statement-document input[maxlength="200"]')
         statement_title.fill('Adjusted fixture statement')
-        expect(page.locator('#admin-statement-document .editor-insert select').first.locator('option[value=graph-studio]')).to_have_count(1)
+        if language=='en':
+            page.locator('#site-language-toggle').click()
+            expect(statement_title).to_have_value('Fixture statement')
+            page.locator('#site-language-toggle').click()
+            expect(statement_title).to_have_value('Adjusted fixture statement')
+        page.locator('#admin-statement-document [data-open-block-picker]').first.click()
+        expect(page.locator('dialog[open] [data-block-option=graph-studio]')).to_have_count(1)
+        page.keyboard.press('Escape')
+        expect(page.locator('#admin-statement-document [data-open-block-picker]').first).to_be_focused()
         action(page, 'new')
         page.locator('#admin-title').fill('Second draft')
         expect(page.locator('#ps-tabs .ts-tab')).to_have_count(2)
@@ -105,10 +114,15 @@ with sync_playwright() as pw, golden.serve(ROOT) as origin:
         action(page,'save')
         expect(page.locator('#admin-message')).to_contain_text('#1')
         saved=page.evaluate('saveWrites.at(-1)')
-        assert saved['p_number']==1 and saved['p_revision']==1 and saved['p_body']['statement']['title']=='Adjusted fixture statement'
+        assert saved['p_number']==1 and saved['p_revision']==1
+        written=saved['p_body']['statement']
+        assert (written['translations']['en'] if language=='en' else written)['title']=='Adjusted fixture statement'
+        assert (written if language=='en' else written['translations']['en'])['title']==('Fixture statement' if language=='en' else 'English statement')
         assert 'editorial' not in saved['p_body']
         page.locator('[data-panel=editorial]').click()
         editorial_title=page.locator('#admin-editorial-document input[maxlength="200"]')
+        expect(editorial_title).to_have_value('' if language=='en' else 'Fixture editorial')
+        if language=='en':page.locator('#site-language-toggle').click()
         expect(editorial_title).to_have_value('Fixture editorial')
         editorial_title.fill('New editorial title')
         action(page,'save')

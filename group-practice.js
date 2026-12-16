@@ -64,7 +64,9 @@ export function setupGroupPractice(root,ctx){
  message.setAttribute('role','status');message.setAttribute('aria-live','polite');
  setDialog.setAttribute('aria-labelledby','practice-edit-title');scoreDialog.setAttribute('aria-labelledby','practice-score-title');
  reload.classList.add('group-practice-reload');
- actions.append(back,changeView,share,previous,next,reload,create,edit);root.append(heading,lead,actions,message,list,panel,setDialog,scoreDialog);
+ const titleRow=node('div',undefined,'practice-title-row');
+ titleRow.append(heading,create);
+ actions.append(back,changeView,share,previous,next,reload,edit);root.append(titleRow,lead,actions,message,list,panel,setDialog,scoreDialog);
  function text(){
   heading.textContent=view==='ranking'?tr('Группийн эрэмбэ','Ranking'):view==='tasks'?tr('Сангийн бодлогууд','Assigned problems'):tr('Бодлогын сангууд','Practice sets');
   lead.textContent=tr('Энэ сангийн бодлогын оноо үндсэн сантай ижил. Ranking дээр эдгээр бодлогын оноог группийн гишүүд харна.','Scores are shared with the main catalog. Group members can see the scores for these problems in Ranking.');
@@ -252,7 +254,10 @@ export function setupGroupPractice(root,ctx){
    }catch(err){if(live(data.token)&&editor===data)warnings.textContent=errorMessage(err);}
    finally{save.disabled=pick.disabled=false;}
   };
-  form.append(label(tr('Сангийн нэр','Set name'),name),label(tr('Огноо','Date'),date),pick,info,taskBox,save,warnings);
+  const metadata=node('div',undefined,'practice-edit-metadata'),selection=node('div',undefined,'practice-edit-selection');
+  metadata.append(label(tr('Сангийн нэр','Set name'),name),label(tr('Огноо','Date'),date));
+  info.setAttribute('aria-live','polite');selection.append(pick,info);
+  form.append(metadata,selection,taskBox,save,warnings);
   setDialog.replaceChildren(dialogHead(setDialog,'practice-edit-title',doc?tr('Санг засах','Edit set'):tr('Шинэ бодлогын сан','New practice set')),form);
   paintTasks();setDialog.showModal();
  }

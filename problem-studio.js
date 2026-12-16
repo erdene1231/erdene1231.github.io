@@ -17,6 +17,24 @@ export function mountProblemStudio(api){
   $('admin-section').querySelector('.'+source).classList.add(shared);
  const menu=$('ps-menu'),tabsRoot=$('ps-tabs'),catalog=$('ps-catalog'),doc=$('ps-document'),panels=$('ps-panels'),dialog=$('ps-dialog'),dialogBody=$('ps-dialog-body');
  const buttons={};for(const key of ['file','save','save-as','copy','new','source','import','library'])buttons[key]=$(key==='file'?'ps-file-label':'ps-'+key);
+ const header=$('admin-section').querySelector('.ps-header'),brand=header.querySelector('.ps-brand');
+ const indicator=document.createElement('span');indicator.className='ts-save-indicator ps-save-indicator';indicator.role='status';indicator.dataset.siteNoTranslate='';brand.append(indicator);
+ const workspace=$('admin-section');
+ const libraryLabel=document.createElement('span');libraryLabel.className='ps-library-label';
+ buttons.library.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v14M3 5c4-1 6 0 9 2 3-2 5-3 9-2v13c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>';
+ buttons.library.append(libraryLabel);
+ buttons.library.dataset.siteNoTranslate='';
+ const fullscreen=document.createElement('button');fullscreen.type='button';fullscreen.className='ts-icon-button ps-fullscreen';fullscreen.dataset.siteNoTranslate='';
+ function syncFullscreen(){
+  const active=document.fullscreenElement===workspace,name=active?siteText('Бүтэн дэлгэцээс гарах','Exit full screen'):siteText('Бүтэн дэлгэц','Full screen');
+  fullscreen.title=name;fullscreen.setAttribute('aria-label',name);fullscreen.setAttribute('aria-pressed',String(active));
+  fullscreen.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(active?'M9 3v6H3m12-6v6h6M3 15h6v6m12-6h-6v6':'M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6')+'"/></svg>';
+ }
+ if(document.fullscreenEnabled){
+  header.querySelector('.ps-actions').append(fullscreen);
+  fullscreen.onclick=async()=>{try{if(document.fullscreenElement===workspace)await document.exitFullscreen();else await workspace.requestFullscreen();}catch{ $('ps-feedback').textContent=siteText('Бүтэн дэлгэцийг нээх боломжгүй.','Could not open full screen.');}};
+  document.addEventListener('fullscreenchange',syncFullscreen);syncFullscreen();
+ }
  const form=$('admin-form'),legacy=$('ps-legacy'),listing=$('library'),archived=$('admin-show-archived');
  const sourceBox=$('admin-source-form').parentNode,sourceHome=sourceBox.parentNode;
  const docPanels={...api.documents,metadata:document.createElement('section')};
@@ -24,6 +42,23 @@ export function mountProblemStudio(api){
  meta.className='ps-metadata';
  for(const child of [...form.children])if(!Object.values(api.documents).includes(child)&&!child.classList.contains('admin-submit-feedback')&&!child.classList.contains('friend-actions'))meta.append(child);
  form.prepend(meta);
+ const disclosures=[];
+ function more(node,mn,en){
+  if(!node)return;const detail=document.createElement('details'),summary=document.createElement('summary');
+  detail.className='ps-metadata-disclosure';summary.dataset.siteNoTranslate='';node.before(detail);detail.append(summary,node);disclosures.push([summary,mn,en]);
+  return detail;
+ }
+ const main=meta.querySelector('.admin-fields'),field=id=>$(id)?.closest('label');
+ if(main)main.append(...['admin-title','admin-source','admin-level','admin-ref','admin-url','admin-rating','admin-rating-kind','admin-priority','admin-tags'].map(field));
+ field('admin-ref')?.classList.add('wide-field');field('admin-tags')?.classList.remove('wide-field');
+ const provenance=meta.querySelector('.admin-rating-provenance');
+ if(provenance){main.after(provenance);more(provenance,'Үнэлгээний эх сурвалж ба үндэслэл','Rating source and rationale');}
+ const priority=field('admin-priority-reason');if(priority){(provenance?.closest('details')||main).after(priority);more(priority,'Ач холбогдлын үндэслэл','Priority rationale');}
+ const additional=document.createElement('div');additional.className='ps-metadata-additional';meta.append(additional);
+ for(const node of [meta.querySelector('.admin-hints'),field('admin-lesson'),field('admin-editorial')])if(node)additional.append(node);
+ if(additional.children.length)more(additional,'Нэмэлт тохиргоо','More settings');else additional.remove();
+ $('admin-rating-fix').addEventListener('click',()=>{const detail=provenance?.closest('details');if(detail)detail.open=true;},true);
+ form.addEventListener('invalid',event=>{const detail=event.target.closest('.ps-metadata-disclosure');if(detail)detail.open=true;},true);
  doc.append($('admin-problem-id'),$('admin-backend-status'),form);
  catalog.append(archived.closest('label'),$('admin-catalog-status'),listing);archived.onchange=()=>api.filterChanged();
  $('admin-section').classList.add('ps-workspace');
@@ -31,13 +66,40 @@ export function mountProblemStudio(api){
  legacy.hidden=false;
  for(const child of legacy.children)child.hidden=true;
  // Keep the three existing views and their priorities, validation, and independently saved documents.
- let tabs=[],active=null,panel='metadata',shown='library',serial=0,allowed=false,requested='';
+ let tabs=[],active=null,panel='metadata',shown='library',serial=0,allowed=false,requested='',savingTab=null;
+ const search=$('search');
+ catalog.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||!['ArrowDown','ArrowUp','Enter'].includes(event.key))return;
+  const options=[...listing.querySelectorAll('.problem .open')].filter(button=>button.getClientRects().length&&!button.disabled);
+  if(!options.length)return;
+  const index=options.indexOf(event.target);
+  if(event.target!==search&&index<0)return;
+  if(event.key==='Enter'){if(event.target===search){event.preventDefault();options[0].click();}return;}
+  event.preventDefault();options[event.key==='ArrowDown'?(index+1)%options.length:index<=0?options.length-1:index-1].focus();
+ });
+ const focusable='input:not([type=hidden]),select,textarea,[contenteditable=true]';
+ function fieldMemory(event){
+  if(!active||!(event.target instanceof HTMLElement)||!event.target.matches(focusable))return;
+  const field=event.target,block=field.closest('[data-editor-block-key]'),zone=docPanels[panel];
+  if(!zone?.contains(field))return;
+  active.focus={panel,id:field.id,block:block?.dataset.editorBlockKey,index:[...(block||zone).querySelectorAll(focusable)].indexOf(field),
+   start:field.selectionStart,end:field.selectionEnd,direction:field.selectionDirection};
+ }
+ for(const event of ['focusin','keyup','click','select'])form.addEventListener(event,fieldMemory);
+ function restoreFocus(tab){
+  const info=tab.focus,zone=info&&docPanels[info.panel];if(!zone||info.panel!==panel)return;
+  const block=info.block&&zone.querySelector('[data-editor-block-key="'+CSS.escape(info.block)+'"]');
+  const direct=info.id&&$(info.id),field=direct&&zone.contains(direct)?direct:(block||zone).querySelectorAll(focusable)[info.index];
+  if(!field?.getClientRects().length)return;
+  field.focus({preventScroll:true});
+  if(info.start!=null&&typeof field.setSelectionRange==='function')field.setSelectionRange(info.start,info.end,info.direction);
+ }
  const t=(key)=>siteText(...labels[key]);
  const button=(name,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=fn;b.dataset.siteNoTranslate='';return b;};
  const title=tab=>tab===active?$('admin-title').value.trim()||tab.row?.title||t('new'):tab.state?.fields['admin-title']?.trim()||tab.row?.title||t('new');
  const dirty=tab=>tab===active?api.dirty():!!tab.state?.dirty;
  function tabsPaint(){
-  tabsRoot.replaceChildren();tabsRoot.hidden=!tabs.length;
+  const focused=document.activeElement?.closest('.ts-tab')?.dataset.tab,closeFocused=document.activeElement?.classList.contains('ts-tab-close');tabsRoot.replaceChildren();tabsRoot.hidden=!tabs.length;
   for(const tab of tabs){
    const row=document.createElement('div');row.className='ts-tab'+(tab===active&&shown==='document'?' ts-tab-active':'');row.dataset.tab=tab.key;
    const name=title(tab),select=button(name,()=>activate(tab)),close=button('×',()=>closeTab(tab));
@@ -46,8 +108,17 @@ export function mountProblemStudio(api){
    close.className='ts-tab-close';close.title=close.getAttribute('aria-label')||siteText('Хаах: ','Close: ')+name;close.setAttribute('aria-label',close.title);
    row.append(select,close);tabsRoot.append(row);
   }
+  if(tabs.length){
+   const newTab=button('+',()=>buttons.new.click());newTab.className='ts-new-tab';newTab.disabled=buttons.new.disabled;
+   newTab.title=t('new');newTab.setAttribute('aria-label',t('new'));tabsRoot.append(newTab);
+  }
+  const back=focused&&[...tabsRoot.querySelectorAll('.ts-tab')].find(el=>el.dataset.tab===focused);
+  if(back)back.querySelector(closeFocused?'.ts-tab-close':'.ts-tab-label')?.focus({preventScroll:true});
+  const visible=tabsRoot.querySelector('.ts-tab-active');
+  if(visible&&tabsRoot.clientWidth){const rect=visible.getBoundingClientRect(),box=tabsRoot.getBoundingClientRect();if(rect.left<box.left)tabsRoot.scrollLeft+=rect.left-box.left;else if(rect.right>box.right)tabsRoot.scrollLeft+=rect.right-box.right;}
  }
  function panelPaint(){
+  form.dataset.studioPanel=panel;
   for(const [key,element] of Object.entries(docPanels))element.hidden=key!==panel||!api.supports(key);
   for(const b of panels.children){const key=b.dataset.panel;b.hidden=!api.supports(key);b.textContent=t(key);b.setAttribute('aria-pressed',String(key===panel));}
  }
@@ -61,7 +132,18 @@ export function mountProblemStudio(api){
   for(const key of ['save','save-as','copy'])buttons[key].disabled=!allowed||!editing||busy;
   for(const key of ['new','source','import'])buttons[key].disabled=!allowed||busy||!api.supports('new');
   buttons.library.disabled=!allowed||busy;
+  const newTab=tabsRoot.querySelector('.ts-new-tab');if(newTab)newTab.disabled=buttons.new.disabled;
+  paintSave();
  }
+ function paintSave(){
+  const feedback=$('admin-message'),failed=active&&feedback.dataset.error==='true',pending=active&&savingTab===active;
+  const state=!active||shown!=='document'?'idle':pending?'saving':failed?'error':dirty(active)?'dirty':active.row?'saved':'idle';
+  const label=({idle:'',saving:siteText('Хадгалж байна…','Saving…'),error:siteText('Хадгалж чадсангүй','Save unsuccessful'),dirty:siteText('Хадгалаагүй','Unsaved'),saved:siteText('Хадгалагдсан','Saved')})[state];
+  indicator.hidden=!label;
+  if(indicator.dataset.state!==state||indicator.textContent!==label){indicator.dataset.state=state;indicator.textContent=label;indicator.title=label;}
+ }
+ async function saveWorkspace(){if(!active||savingTab||!allowed||api.busy())return;const target=active;savingTab=target;paintSave();try{await api.save();}finally{if(savingTab===target){savingTab=null;paintSave();}}}
+ const summaryFeedback=$('admin-message');new MutationObserver(paintSave).observe(summaryFeedback,{attributes:true,attributeFilter:['data-error'],childList:true,subtree:true});
  function syncURL(id){const url=problemStudioUrl(id);if(location.pathname+location.search+location.hash!==url)history.replaceState(history.state,'',url);}
  function remember(){if(active){active.state=api.snapshot();active.panel=panel;active.scroll=window.scrollY;}}
  function showLibrary(){
@@ -71,7 +153,7 @@ export function mountProblemStudio(api){
   if(!allowed||api.busy())return;
   if(active!==tab){remember();active=tab;if(tab.state)api.restore(tab.state);else api.edit(tab.row);}
   panel=tab.panel||'metadata';shown='document';syncURL(tab.row?.id);$('ps-feedback').textContent='';render();if(panel!=='metadata')api.expand(panel);
-  requestAnimationFrame(()=>window.scrollTo(0,tab.scroll||0));
+  requestAnimationFrame(()=>{if(active===tab){window.scrollTo(0,tab.scroll||0);restoreFocus(tab);}});
  }
  function add(row=null,state=null,open=true){
   let tab=row&&tabs.find(t=>t.row?.id===row.id);
@@ -86,7 +168,7 @@ export function mountProblemStudio(api){
   else if(!tabs.length)showLibrary();else render();
   (tabsRoot.querySelector('.ts-tab-active .ts-tab-label')||tabsRoot.querySelector('.ts-tab-label')||buttons.library).focus({preventScroll:true});
  }
- function saved(row){if(!active)return;active.row=row;active.state=null;syncURL(row.id);tabsPaint();}
+ function saved(row){if(!active)return;active.row=row;active.state=null;syncURL(row.id);tabsPaint();paintSave();}
  function resolveRequest(rows){
   if(!requested)return;
   const row=rows.find(p=>p.id===requested);requested='';if(row)add(row);else $('ps-feedback').textContent=siteText('Засах бодлого олдсонгүй.','The problem to edit was not found.');
@@ -103,7 +185,7 @@ export function mountProblemStudio(api){
  dialog.addEventListener('close',()=>{sourceHome.append(sourceBox);dialogBody.replaceChildren();buttons.file.focus({preventScroll:true});});
  const command=(key,fn)=>buttons[key].onclick=()=>{menu.open=false;fn();};
  command('library',showLibrary);command('new',()=>add());
- command('save',()=>void api.save());
+ command('save',()=>void saveWorkspace());
  command('source',()=>modal(t('source'),sourceBox));
  command('import',()=>{
   const label=document.createElement('label'),file=document.createElement('input'),status=document.createElement('p'),help=document.createElement('p');
@@ -135,16 +217,18 @@ export function mountProblemStudio(api){
   add(null,api.copyDraft());$('ps-feedback').textContent=siteText('Хуулбар ноорог нээгдлээ. Шинэ бодлогын ID, холбоосыг оруулаад хадгална уу.','Copy opened as a draft. Enter a distinct source problem ID and URL before saving.');
  }catch(error){$('ps-feedback').textContent=error.message;}});
  function language(){
-  for(const [key,element] of Object.entries(buttons))element.textContent=t(key);
+  for(const [key,element] of Object.entries(buttons))if(key!=='library')element.textContent=t(key);
+  libraryLabel.textContent=t('library');buttons.library.title=t('library');buttons.library.setAttribute('aria-label',t('library'));
+  for(const [summary,mn,en] of disclosures)summary.textContent=siteText(mn,en);syncFullscreen();paintSave();
   $('ps-dialog-close').setAttribute('aria-label',siteText('Хаах','Close'));panels.setAttribute('aria-label',siteText('Засварлах хэсгүүд','Editor sections'));tabsRoot.setAttribute('aria-label',siteText('Нээлттэй бодлогууд','Open problems'));tabsPaint();panelPaint();
  }
  $('admin-title').addEventListener('input',tabsPaint);
- form.addEventListener('input',()=>{if(active&&!tabsRoot.querySelector('.ts-tab-active .ts-tab-dot'))tabsPaint();});
+ form.addEventListener('input',()=>{if(active&&!tabsRoot.querySelector('.ts-tab-active .ts-tab-dot'))tabsPaint();paintSave();});form.addEventListener('change',paintSave);
  document.addEventListener('pointerdown',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false;});
  document.addEventListener('keydown',e=>{
   if(document.body.dataset.sitePage!=='admin-section'||!allowed)return;
   if(e.key==='Escape'&&menu.open){menu.open=false;buttons.file.focus();return;}
-  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='s'&&!dialog.open&&active&&shown==='document'){e.preventDefault();if(!api.busy())void api.save();}
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='s'&&!dialog.open&&active&&shown==='document'){e.preventDefault();if(!api.busy())void saveWorkspace();}
  });
  window.addEventListener('beforeunload',e=>{if(tabs.some(dirty)){e.preventDefault();e.returnValue='';}});
  onSiteLanguage(language);language();access(false);

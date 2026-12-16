@@ -1,5 +1,5 @@
 """Email-link UI uses mocked Auth only: never sends emails or creates accounts."""
-import functools,http.server,json,re,threading
+import functools,http.server,json,os,re,threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT=Path(__file__).resolve().parents[2]
@@ -10,7 +10,7 @@ html=re.sub(r'<script\b[^>]*>.*?</script>','',(ROOT/'index.html').read_text(),fl
 checks=[]
 try:
  with sync_playwright() as pw:
-  browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+  browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox'])
   for width,theme in [(375,'light'),(1200,'dark')]:
    page=browser.new_page(viewport={'width':width,'height':900});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    def route(r):
@@ -25,7 +25,7 @@ try:
    assert 'холбоос' in page.locator('#recovery-message').inner_text();assert page.evaluate('calls.length')==1
    page.locator('#resend-recovery-link').click();assert page.evaluate('calls.length')==1;assert 'минут' in page.locator('#recovery-message').inner_text()
    page.evaluate('clock+=61000');page.locator('#resend-recovery-link').click();assert page.evaluate('calls.length')==2
-   assert page.evaluate('calls[0].options.redirectTo')==base+'/index.html'
+   assert page.evaluate('calls[0].options.redirectTo')==base+'/'
    page.locator('#change-recovery-email').click();assert page.locator('#recovery-email-form').is_visible()
    page.evaluate("social.authEvent('SIGNED_IN',{user:{id:'user-a'}})");assert page.locator('#recovery-password-form').is_hidden()
    page.evaluate("social.authEvent('PASSWORD_RECOVERY',{user:{id:'user-a'}})");assert page.locator('#recovery-password-form').is_visible()
@@ -47,9 +47,9 @@ try:
    elif '/config.js' in r.request.url:r.fulfill(status=200,content_type='text/javascript',body='window.THINK_CP_CONFIG={supabaseUrl:"https://fixture.invalid",supabaseKey:"public-test-fixture"};')
    else:r.continue_()
   page.route('**/*',app_route);page.goto(base+'/index.html#home',wait_until='networkidle');page.wait_for_function('typeof authCallback==="function"')
-  page.locator('#account').click();page.locator('#email').fill('local-signup@example.invalid');page.locator('#password').fill('test-only-password');page.locator('#signup').click()
+  page.locator('#account').click();page.locator('#email').fill('local-signup@example.invalid');page.locator('#password').fill('test-only-password');page.locator('#signup').click();page.locator('#account-confirm-password').fill('test-only-password');page.locator('#auth-form [type=submit]').click()
   page.wait_for_function('signupCalls.length===1');assert 'холбоос дээр дарна уу' in page.locator('#auth-feedback').inner_text();assert page.locator('#password').input_value()==''
-  assert page.evaluate('signupCalls[0].redirect')==base+'/index.html'
+  assert page.evaluate('signupCalls[0].redirect')==base+'/'
   page.evaluate("authCallback('SIGNED_IN',{user:{id:'signup-fixture',email:'local-signup@example.invalid'}})");page.wait_for_timeout(100);assert page.locator('#recovery-password-form').is_hidden()
   checks.append('actual app signup uses email link instruction/redirect; mocked confirmation sign-in does not open recovery password form');browser.close()
 finally:s.shutdown()

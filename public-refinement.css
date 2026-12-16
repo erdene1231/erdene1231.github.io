@@ -1,0 +1,112 @@
+/* Public/detail and group refinements. Catalog cards, code and table artwork
+   deliberately share no selectors with these rules. */
+body[data-site-page=home] :is(.home-actions > a,.home-cms-actions > a) {
+  display:inline-flex;align-items:center;justify-content:space-between;
+  min-block-size:var(--ui-control-size);padding-block:8px;
+  border:1px solid transparent;line-height:var(--ui-line-control);
+}
+body[data-site-page=home] .home-actions > .home-secondary {border-color:var(--ui-control-line)}
+body[data-site-page=home] .home-actions > .home-secondary:hover {border-color:var(--ui-action)}
+.home-recent-arrow {display:inline-flex;align-items:center;justify-content:center}
+.home-recent-arrow svg {width:var(--ui-icon-dense);height:var(--ui-icon-dense)}
+
+:is(.cses-heading-row,.olympiad-title-row) {display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+.cses-header .cses-heading-row .cses-jump {margin:0}
+.olympiad-title-row #olympiads-title {margin-block:0}
+.olympiad-header .olympiad-crumbs {margin-block-end:8px}
+.olympiad-title-count {font-size:var(--ui-small);font-variant-numeric:tabular-nums}
+.olympiad-crumbs .olympiad-parent::after {content:' ↖';text-decoration:none;display:inline-block;margin-inline-start:.2em}
+
+body[data-site-page]:not([data-site-page=library]) #site-footer > div {
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+}
+body[data-site-page]:not([data-site-page=library]) #site-footer > div > :is(button,.import-label,a) {
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  min-block-size:var(--ui-control-size);margin:0;padding:6px 10px;line-height:var(--ui-line-control);
+}
+body[data-site-page]:not([data-site-page=library]) #site-footer .import-label:focus-within {
+  outline:2px solid var(--ui-action);outline-offset:2px;
+}
+
+#community .people-list:empty {display:none}
+#community .community-tabs :is(button,[role=tab]) {min-height:var(--ui-control-size);margin:0}
+#groups #group-list-view .group-toolbar {
+  display:flex;align-items:end;flex-wrap:wrap;gap:var(--ui-space-2);
+}
+#groups #group-filter-label {flex:1 1 155px;max-inline-size:17rem;margin:0}
+#groups #group-filter {width:100%;margin:0}
+#groups #group-list-view .group-toolbar button {margin:0;min-block-size:var(--ui-control-size)}
+#groups .group-card-identity {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
+#groups .group-card-identity > h3 {flex:1 1 12rem;min-inline-size:0;margin:0;overflow-wrap:anywhere}
+#groups .group-card-identity .muted {font-size:var(--ui-small);flex:none}
+#groups #group-editor .dialog-head > button {min-inline-size:44px;min-block-size:44px;flex:none;margin:0}
+#groups #group-editor-save {display:block;margin-inline-start:auto}
+#groups .practice-title-row {display:flex;align-items:center;flex-wrap:wrap;gap:var(--ui-space-2);justify-content:space-between}
+#groups .practice-title-row > :is(h3,button) {margin:0}
+#groups .practice-title-row > button {min-height:var(--ui-control-size)}
+#groups .practice-set-row > button {min-height:var(--ui-control-size);margin:0}
+#groups :is(.practice-edit-metadata,.practice-edit-selection) {display:grid;gap:var(--ui-space-2);align-items:end}
+#groups .practice-edit-metadata {grid-template-columns:minmax(0,1fr) minmax(0,11rem)}
+#groups .practice-edit-selection {grid-template-columns:auto minmax(0,1fr);align-items:center}
+#groups :is(.practice-edit-metadata,.practice-edit-selection) > * {margin:0;min-inline-size:0}
+#groups .practice-edit-metadata :is(input,select) {inline-size:100%;margin:0}
+#groups .practice-dialog .dialog-head > button {min-inline-size:44px;min-block-size:44px;flex:none;margin:0}
+
+#learning-admin .quality-metrics {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ui-space-2);margin:12px 0 16px;
+}
+#learning-admin .quality-metrics > div {
+  min-inline-size:0;display:flex;flex-direction:column;gap:4px;padding:10px 12px;
+  border:var(--ui-border) solid var(--ui-line);border-radius:var(--ui-radius-control);background:var(--ui-surface);
+}
+#learning-admin .quality-metrics dt {color:var(--ui-muted);font-size:var(--ui-small);overflow-wrap:anywhere}
+#learning-admin .quality-metrics dd {order:-1;margin:0;font-weight:650;font-variant-numeric:tabular-nums}
+#learning-admin .quality-import-controls {display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+#learning-admin .quality-import-controls > * {margin:0}
+#learning-admin .quality-import-controls label {width:min(100%,9rem);min-width:0}
+#learning-admin .quality-import-controls input {width:100%;margin:0}
+@media(min-width:900px) {
+ body[data-site-page=admin] #admin .admin-hub-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+}
+@media(max-width:650px) {
+ #learning-admin .quality-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px) {
+ #groups .practice-edit-metadata {grid-template-columns:minmax(0,1fr)}
+ #groups .practice-edit-selection > :is(button,p) {justify-self:start;text-align:start}
+}
+
+body[data-site-page=detail] #problem-score-form {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px 8px;
+}
+body[data-site-page=detail] #problem-score-form > :is(label,p) {grid-column:1/-1}
+body[data-site-page=detail] #problem-score-form :is(input,button) {
+  box-sizing:border-box;min-height:var(--ui-control-size);height:var(--ui-control-size);margin:0;
+}
+body[data-site-page=detail] #problem-score-form .problem-score-actions:has(#problem-score-clear:not([hidden])) {
+  display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;
+}
+body[data-site-page=detail] #detail-learning-links > :is(button,a) {min-block-size:var(--ui-control-size)}
+body[data-site-page=detail] .problem-page-actions > #problem-link {
+  min-height:var(--ui-control-size);margin:0;
+}
+#tutorial-reader .tutorial-reader-actions :is(#tutorial-copy-link,.tutorial-focus-toggle) {
+  box-sizing:border-box;min-inline-size:var(--ui-control-size);min-block-size:var(--ui-control-size);
+  display:inline-grid;place-items:center;margin:0;
+}
+@media(max-width:700px) {
+ body[data-site-page=home] main > .stats {
+  grid-template-rows:auto auto 5px;row-gap:3px;
+ }
+ body[data-site-page=home] main > .stats > :not(.progress-stat) {grid-row:1 / span 2}
+ body[data-site-page=home] main > .stats > .progress-stat {display:contents}
+ body[data-site-page=home] main > .stats #percent {grid-column:4;grid-row:1}
+ body[data-site-page=home] main > .stats .progress-stat .catalog-phone-label {grid-column:4;grid-row:2}
+ body[data-site-page=home] main > .stats #progress {grid-column:1/-1;grid-row:3;width:100%;height:5px;margin:0}
+}
+
+#community #community-message:empty {display:none}
+#community #community-message:not(:empty) {margin:8px 0;color:var(--ui-muted)}
+body[data-site-page=detail] .problem-topic-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+body[data-site-page=detail] .problem-topic-actions button {min-height:var(--ui-control-size);margin:0}
+body[data-site-page=detail] #problem-bookmark-action:empty {display:none}

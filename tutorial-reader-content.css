@@ -70,3 +70,25 @@
  #tutorial-reader {--lesson-body-size:1rem;--lesson-body-line:1.7;--lesson-media-gap:14px}
  #tutorial-reader .lesson-visual-frame {padding:6px}
 }
+
+/* Counting cells in the published flood-fill map relies on the divisions
+   between equally painted cells. Do not replace the authored colours. */
+#tutorial-reader #tutorial-flood-fill-3 .diagram-grid td {
+ box-shadow:inset -1px 0 #fff,inset 0 -1px #fff,inset -2px 0 #000,inset 0 -2px #000;
+}
+/* A highlighted swap/range must remain visible even when a blue or green
+   fill is almost identical to the existing accent border. Two slim lines
+   work on both palettes and add no geometry to a collapsed-border grid. */
+#tutorial-reader .diagram-grid td.highlight {
+ box-shadow:inset 0 0 0 1px #fff,inset 0 0 0 2px #000;
+}
+@media(forced-colors:active) {
+ #tutorial-reader #tutorial-flood-fill-3 .diagram-grid td,
+ #tutorial-reader .diagram-grid td.highlight {outline:1px solid CanvasText;outline-offset:-2px}
+ #tutorial-reader .diagram-grid td.highlight {outline:2px solid Highlight}
+}
+/* The scrollport, not the page, can be operated with keyboard or touch. */
+#tutorial-reader :is(.tutorial-table-wrap,.diagram-grid-wrap) {overscroll-behavior-inline:contain}
+#tutorial-reader :is(.tutorial-table-wrap,.diagram-grid-wrap)[tabindex="0"]:focus-visible {
+ outline:2px solid var(--ui-action);outline-offset:-2px;
+}

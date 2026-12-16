@@ -38,7 +38,13 @@ async function rpc(client,name,args,writer){
  return data;
 }
 const graphId=id=>{if(typeof id!=='string'||!uuid.test(id))throw Error('Графын ID буруу байна.');return id;};
-function metadata(row){return {id:graphId(row?.id),name:graphName(row?.name)};}
+function metadata(row){
+ const result={id:graphId(row?.id),name:graphName(row?.name)};
+ // Preserve the server's timestamp/revision as presentation and cache metadata.
+ if(typeof row.updated_at==='string'&&Number.isFinite(Date.parse(row.updated_at)))result.updatedAt=row.updated_at;
+ if(Number.isSafeInteger(row.revision)&&row.revision>0)result.revision=row.revision;
+ return result;
+}
 export function graphOptions(rows){
  const counts=new Map();
  for(const {name} of rows)counts.set(name,(counts.get(name)??0)+1);

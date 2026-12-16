@@ -99,14 +99,19 @@ export function renderOlympiads({root, tree, hash, loading, siteText:t, openProb
     const leaf = i===trail.length-1 && !missing;
     const el = make(leaf?'span':'a','',label(item));
     if(leaf) el.setAttribute('aria-current','page');
-    else el.href=href(trail.slice(0,i+1));
+    else {
+      el.href=href(trail.slice(0,i+1));
+      if(i===trail.length-2&&!missing)el.classList.add('olympiad-parent');
+    }
     crumbs.append(el);
   }
   const title = make('h1','',label(current));
   title.id='olympiads-title';
   document.title=label(current)+' | '+label(tree)+' · Erdene Club';
-  header.append(crumbs,title);
-  if (!missing && !loading) header.append(make('p','muted',countLabel(current.count,t)));
+  const titleRow=make('div','olympiad-title-row');
+  titleRow.append(title);
+  if (!missing && !loading) titleRow.append(make('span','muted olympiad-title-count',countLabel(current.count,t)));
+  header.append(crumbs,titleRow);
   if (current===tree) header.append(make('p','muted',t('Тэмцээн, он, бүсээр бодлогуудыг үзэх.','Browse problems by contest, year, and region.')));
   root.replaceChildren(header);
   if (missing || !tree.count) {

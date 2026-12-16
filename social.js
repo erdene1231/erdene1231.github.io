@@ -40,7 +40,7 @@ export function setupSocial(ctx) {
    for(const p of rows||[]){const li=node('li');li.append(person(p,p.rank));$('leaderboard-list').append(li);}
    refreshOwnTotal();
    const total=Number(rows?.[0]?.total_count||0);$('people-count').textContent=total+' хэрэглэгч';$('leader-page').textContent=(page+1)+'-р хуудас';$('leader-prev').disabled=page===0;$('leader-next').disabled=(page+1)*50>=total;
-   $('community-message').textContent=rows?.length?'':'Тохирох хэрэглэгч олдсонгүй.';
+   $('community-message').textContent=rows?.length?'':$('people-search').value.trim()?siteText('Тохирох хэрэглэгч олдсонгүй. Өөр нэр эсвэл сургууль хайгаарай.','No matching users. Try another name or school.'):siteText('Одоогоор хэрэглэгч алга. Дараа дахин ачаална уу.','No users to display yet. Try refreshing later.');
   }catch(e){if(token===leaderToken)$('community-message').textContent=accountError(e);}
  }
  async function loadFriends(){
@@ -86,7 +86,7 @@ export function setupSocial(ctx) {
   }catch(e){if(token===profileToken&&uid===ctx.user()?.id)$('public-profile-message').textContent=accountError(e);}
  }
  async function byUsername(name){if(!online())return;const token=++profileToken;try{const id=await rpc(ctx.client(),'get_profile_id',{p_username:name});if(token!==profileToken)return;if(id){$('auth').close();if(ctx.viewProfile)ctx.viewProfile(id);else await openProfile(id);}else ctx.notice('Profile олдсонгүй.');}catch(e){ctx.notice(accountError(e));}}
- function chooseTab(next){leaderToken++;friendToken++;followToken++;tab=next;$('leaderboard-panel').hidden=tab!=='leaderboard';$('friends-panel').hidden=tab!=='friends';$('following-panel').hidden=tab!=='following';$('leaderboard-tab').setAttribute('aria-selected',String(tab==='leaderboard'));$('friends-tab').setAttribute('aria-selected',String(tab==='friends'));$('following-tab').setAttribute('aria-selected',String(tab==='following'));if(tab==='leaderboard')void loadLeaderboard();else if(tab==='friends')void loadFriends();else void loadFollowing();}
+ function chooseTab(next){leaderToken++;friendToken++;followToken++;tab=next;const message=$('community-message'),panel=$(tab+'-panel');const after=panel.querySelector('label');if(after)after.after(message);else panel.prepend(message);$('leaderboard-panel').hidden=tab!=='leaderboard';$('friends-panel').hidden=tab!=='friends';$('following-panel').hidden=tab!=='following';$('leaderboard-tab').setAttribute('aria-selected',String(tab==='leaderboard'));$('friends-tab').setAttribute('aria-selected',String(tab==='friends'));$('following-tab').setAttribute('aria-selected',String(tab==='following'));if(tab==='leaderboard')void loadLeaderboard();else if(tab==='friends')void loadFriends();else void loadFollowing();}
  const communityRoute=()=>{const h=location.hash;if(['#community','#friends','#following'].includes(h))chooseTab(h==='#friends'?'friends':h==='#following'?'following':'leaderboard');};
  window.addEventListener('hashchange',communityRoute);communityRoute();
  $('following-tab').onclick=()=>{location.hash='#following';};$('leaderboard-tab').onclick=()=>{location.hash='#community';};$('friends-tab').onclick=()=>{location.hash='#friends';};$('refresh-community').onclick=()=>{if(tab==='leaderboard')void loadLeaderboard();else if(tab==='friends')void loadFriends();else void loadFollowing();};

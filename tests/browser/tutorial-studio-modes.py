@@ -23,7 +23,7 @@ def data():
                          'blocks':[{'type':'rich','key':f'00000000-0000-4000-8000-00000000002{i}',
                                     'content':[{'text':f'Example content for section {i+1}.','marks':[]}]}]})
     lesson={'id':'fixture-lesson','title':'Fixture Lesson','summary':'Graph basics','prerequisites':'Sets',
-            'order':1,'levelKey':'beginner','category':'Algorithms','related':[], 'prerequisiteIds':[],'sections':sections}
+            'order':1,'levelKey':'beginner','category':'Algorithms','related':[], 'prerequisiteIds':[],'sections':sections,'translations':{'en':{'title':'Fixture Lesson','sections':sections}}}
     return {'catalog':golden.fixture(ROOT),'lesson':lesson,'user':user,'group':{},'member':{'user_id':user['id'],'username':'fixture'},'set':{}}
 
 def exercise(browser,origin,width,theme,lang):
@@ -73,6 +73,12 @@ def exercise(browser,origin,width,theme,lang):
     assert field.evaluate('e=>[e.selectionStart,e.selectionEnd]')==[2,8]
     if width>=850:
         expect(outline).to_be_visible();expect(settings).to_be_visible()
+    change_lang=page.locator('#site-language-toggle')
+    expect(change_lang).to_be_visible()
+    change_lang.click()
+    expect(field).to_have_value('Fixture Lesson')
+    change_lang.click()
+    expect(field).to_have_value('Edited title preserved')
     page.locator('.ts-file-menu summary').click()
     expect(page.locator('.ts-file-actions #tutorial-backup-export')).to_be_visible()
     expect(page.locator('.ts-file-actions #tutorial-backup-import')).to_be_visible()
@@ -118,11 +124,15 @@ def compact_controls(browser,origin):
             undo=page.locator('button[data-undo]');redo=page.locator('button[data-redo]')
             for button,label in [(undo,'Undo'),(redo,'Redo')]:
                 expect(button.locator('svg')).to_be_visible();expect(button).to_have_attribute('aria-label',label)
-            insert=page.locator('.editor-section[open] .editor-insert').first
-            for select in insert.locator('select').all():
-                select.scroll_into_view_if_needed()
-                assert select.bounding_box()['width']>=110,select.bounding_box()
-            assert insert.locator('select').count()==2
+            insert=page.locator('.editor-section[open] [data-open-block-picker]').first
+            insert.click()
+            picker=page.locator('dialog[open]')
+            expect(picker.get_by_role('heading',name='Add block')).to_be_visible()
+            row=picker.locator('[data-block-option]').first
+            assert row.bounding_box()['width']>=110 and row.bounding_box()['height']>=44,row.bounding_box()
+            expect(picker.locator('[data-block-option=graph-studio]')).to_have_count(1)
+            page.keyboard.press('Escape')
+            expect(insert).to_be_focused()
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         print(f'PASS {width}x{height} English: short File menu or readable insert pickers',flush=True)
         page.close()

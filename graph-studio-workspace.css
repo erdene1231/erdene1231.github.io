@@ -412,3 +412,78 @@ dialog.gs-lesson-dialog {
   .gs-library-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:7px}
   .gs-library-entry .gs-card-art {height:72px}
 }
+
+/* Saved-graph results use one row per record; the selected preview and
+   current canvas are intentionally separate (renaming never saves canvas edits). */
+.gs-library .gs-library-top { align-items:stretch; }
+.gs-library-top > button { box-sizing:border-box; min-block-size:40px; }
+.gs-library .gs-library-tools { display:grid; grid-template-columns:minmax(0,1fr) minmax(8rem,12rem); gap:8px; margin:12px 0 0; }
+.gs-library-tools :is(input,select) { box-sizing:border-box; min-width:0; width:100%; min-block-size:40px; margin:0; }
+.gs-library #gs-library-results:not(:empty) { display:block; margin:8px 0; }
+.gs-library-results-layout { display:grid; gap:12px; grid-template-columns:minmax(0,1fr) minmax(0,18rem); }
+.gs-library-results-layout:not(:has(#gs-library-selection:not([hidden]))) { grid-template-columns:minmax(0,1fr); }
+.gs-library #gs-library-grid { grid-template-columns:minmax(0,1fr); align-content:start; gap:6px; }
+.gs-library .gs-library-entry { display:flex; gap:6px; align-items:start; min-width:0; border:0; padding:0; }
+.gs-library .gs-library-entry .gs-library-card { flex:1 1 0; display:grid; grid-template-columns:96px minmax(0,1fr); align-items:center; gap:10px; min-height:55px; padding:6px 9px; }
+.gs-library .gs-library-entry .gs-library-card[aria-pressed='true'] { background:var(--gs-hover); border-color:var(--gs-accent); }
+.gs-library .gs-library-entry .gs-card-art { height:42px; }
+.gs-library .gs-library-entry :is(strong,time) { display:block; overflow-wrap:anywhere; white-space:normal; }
+.gs-library .gs-library-entry time { font-size:.78rem; color:var(--gs-muted); }
+.gs-library .gs-library-card-menu { display:block; flex:none; position:relative; min-width:44px; }
+.gs-library .gs-library-card-menu summary { display:grid; place-items:center; min-height:44px; border:1px solid var(--gs-line); border-radius:7px; cursor:pointer; list-style:none; }
+.gs-library .gs-library-card-menu summary::-webkit-details-marker { display:none; }
+.gs-library .gs-library-card-actions { position:absolute; z-index:2; inset-inline-end:0; inset-block-start:100%; width:min(15rem,calc(100vw - 32px)); padding:5px; border:1px solid var(--gs-line); border-radius:7px; background:var(--gs-panel); }
+.gs-library .gs-library-card-actions button { min-height:40px; box-sizing:border-box; text-align:start; white-space:normal; }
+#gs-library-selection,#gs-library .gs-library-save-workspace { min-width:0; border:1px solid var(--gs-line); padding:10px; border-radius:7px; }
+#gs-library-selection { align-self:start; }
+#gs-library-selection h3,.gs-library-save-workspace h3 { margin:0 0 8px; font-size:1rem; overflow-wrap:anywhere; }
+#gs-library-selected-art { height:145px; margin-block-end:8px; }
+#gs-library .gs-library-save-workspace { margin-block-start:12px; }
+#gs-library .gs-library-save-workspace .gs-library-toolbar { margin-block:0; }
+#gs-template-options .gs-library-card strong { white-space:normal; overflow-wrap:anywhere; }
+.gs-new-document-name { display:grid; gap:4px; margin-block-end:8px; }
+.gs-new-document-name input { box-sizing:border-box; min-height:40px; width:100%; }
+#gs-template-form .graph-library-picker-actions { position:sticky; bottom:0; align-items:stretch; padding-block:8px; background:var(--gs-panel); }
+@media (max-width:700px){
+ .gs-library .gs-library-top>button,.gs-library .gs-library-card-actions button,.gs-library-tools :is(input,select) { min-height:44px; }
+ .gs-library .gs-library-tools { grid-template-columns:minmax(0,1fr) minmax(0,9rem); }
+ .gs-library-results-layout { grid-template-columns:minmax(0,1fr); }
+ .gs-library .gs-library-entry .gs-library-card { grid-template-columns:72px minmax(0,1fr); }
+ #gs-library .gs-library-toolbar > button { min-height:44px; }
+ #gs-library-selected-art { height:110px; }
+}
+
+/* Object options keep data fields visible and place less frequent actions behind
+   the corresponding row. Menus stay in the inspector's scrolling flow. */
+.gs-series-row,.gs-series-legend {grid-template-columns:32px minmax(0,1.4fr) minmax(0,1fr) 38px}
+.gs-series-more {display:contents}
+.gs-series-more>summary {grid-column:4;grid-row:1;list-style:none;display:grid;place-items:center;min-height:34px;border:1px solid var(--gs-line);border-radius:6px;cursor:pointer}
+.gs-series-more>summary::-webkit-details-marker {display:none}
+.gs-series-more>summary:focus-visible {outline:2px solid var(--gs-accent);outline-offset:1px}
+.gs-series-detail {grid-column:1/-1;display:grid;gap:6px;padding:8px;border:1px solid var(--gs-line);border-radius:6px}
+.gs-series-more:not([open]) .gs-series-detail {display:none}
+.gs-table-general {display:grid;gap:8px}
+.gs-table-settings>.gs-table-general {padding-top:8px}
+.gs-insert-dialog .gs-insert-footer>button {min-height:40px}
+@media (max-width:710px) {
+ .gs-insert-dialog .gs-insert-footer>button {min-height:44px}
+}
+
+.gs-template-preview-panel {min-width:0;align-self:start}
+.gs-template-preview-panel>h3 {margin:0 0 6px;font-size:.95rem}
+#gs-template-desc {overflow-wrap:anywhere}
+@media(min-width:701px) {
+ #gs-template-form {display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:10px;align-items:start}
+ #gs-template-form>:is(.gs-new-document-name,.gs-new-controls,#gs-template-status,.graph-library-picker-actions) {grid-column:1/-1}
+ #gs-template-options .gs-library-grid {grid-template-columns:minmax(0,1fr);gap:4px}
+ #gs-template-options .gs-library-card {grid-template-columns:minmax(0,76px) minmax(0,1fr);align-items:center}
+ #gs-template-options .gs-card-art {height:36px}
+ #gs-template-preview.gs-new-preview {height:clamp(160px,32dvh,300px);border:1px solid var(--gs-line)}
+}
+@media(max-width:700px) {
+ #gs-template-options .gs-library-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #gs-template-options .gs-library-card {padding:5px;min-height:42px}
+ #gs-template-options .gs-card-art {height:36px}
+ #gs-template-preview.gs-new-preview {height:clamp(110px,28dvh,240px)}
+ .gs-template-preview-panel {padding-block-start:8px}
+}
