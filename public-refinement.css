@@ -167,7 +167,7 @@ body[data-site-page=detail] #problem-bookmark-action:empty {display:none}
 #cses .cses-jump-field {flex-basis:16.875rem}
 #cses .cses-source-stats {display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-block-start:20px}
 #cses .cses-source-stats a {margin-inline-start:2.5rem;font-weight:650;text-decoration:none}
-#cses .cses-source-stats a::after {content:' ↗'}
+#cses .cses-source-stats a::after {content:' ↗︎'}
 #cses .cses-category {margin-top:16px}
 #cses .cses-category-bar {padding-bottom:12px}
 #cses .cses-sort-field {flex-basis:13rem}
@@ -211,3 +211,40 @@ body[data-site-page=home] .home-action-icon {width:18px;height:18px;flex:none}
  body[data-site-page=home] .home-actions > .home-secondary {min-inline-size:8.5rem}
  body[data-site-page=home] .home-cms-actions small {text-align:center}
 }
+
+/* Public reference follow-up. Catalog cards and search order remain untouched. */
+#site-footer .public-footer-icon {display:none}
+body[data-site-page]:not([data-site-page=library]) #site-footer .public-footer-icon {
+ display:inline-block;inline-size:16px;block-size:16px;flex:none;margin-inline-end:8px;vertical-align:middle
+}
+body[data-site-page]:not([data-site-page=library]) #site-footer :is(#export,.import-label) {padding-inline:12px}
+#admin .public-admin-icon {display:block;width:22px;height:22px;color:var(--ui-action);margin-bottom:12px}
+#admin #public-admin-title {margin-block-end:8px}
+#admin #public-admin-intro {margin:0;color:var(--ui-muted)}
+#community .community-tabs {margin-block-end:12px}
+#community #leaderboard-panel > .pagination {justify-content:flex-end}
+#groups .practice-edit-selection {grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--ui-line);padding:12px}
+#groups .practice-edit-selection > p {justify-self:end;text-align:end}
+#groups .practice-edit-selection > button {grid-column:1/-1;justify-self:start;margin:4px 0 0}
+#groups .practice-edit-save {display:block;margin-inline-start:auto}
+#groups .practice-ranking-link.practice-action-icon {display:inline-flex;width:auto;min-height:var(--ui-control-size);gap:8px;padding-inline:12px}
+#detail #problem-statement .public-statement-attribution {margin:8px 0 0;color:var(--ui-muted);font-size:var(--ui-label)}
+#detail #problem-statement .public-statement-attribution:empty {display:none}
+#detail #problem-statement .public-statement-attribution > a::after {content:' ↗︎'}
+#detail #problem-statement summary {font-weight:700}
+#detail #problem-statement details[open] > summary {padding-bottom:12px;border-bottom:1px solid var(--ui-line)}
+#detail #problem-statement .tutorial-content section {min-inline-size:0}
+@media(min-width:1050px) {
+ #detail #problem-statement details {position:relative}
+ #detail #problem-statement details[open]:has(.public-statement-attribution:not(:empty)) > summary {padding-inline-end:min(44%,16rem)}
+ #detail #problem-statement details[open] > .public-statement-attribution:not(:empty) {position:absolute;inset-inline-end:0;inset-block-start:3px;margin:0;max-width:44%;text-align:end}
+ #detail .problem-page-actions {gap:8px}
+ #detail .problem-page-actions > #problem-link {
+  box-sizing:border-box;flex:1 0 132px;min-inline-size:132px;min-height:var(--ui-control-size);
+  padding:6px 8px;line-height:1.2;text-align:center;font-size:var(--ui-label)
+ }
+ #detail .problem-page-actions > .problem-action-icon {box-sizing:border-box;flex:0 0 44px;width:44px;height:var(--ui-control-size)}
+}
+
+#detail #problem-link {gap:8px}
+#detail #problem-link .original-problem-icon {width:16px;height:16px;flex:none}

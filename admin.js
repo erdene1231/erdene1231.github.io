@@ -1,6 +1,8 @@
 import {mountProblemStudio,isProblemStudio,problemStudioUrl} from './problem-studio.js?v=2';
 import {validateTutorial} from './tutorial-model.js?v=167';
-import {siteText,translateUI} from './site-i18n.js?v=165';
+import {drawArticle,typeset} from './tutorials.js?v=182';
+import {statementSampleView} from './problem-statement-samples.js?v=143';
+import {siteText,siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-section')));
 import {createProblemDocumentBases,problemMetadata,documentSavePayload} from './problem-document-actions.js?v=87';
 import {problemBackend,prepareProblemSave,requireProblemMetadataBackend,requireInlineStatementBackend,requireInlineEditorialBackend} from './problem-backend.js?v=86';
@@ -35,7 +37,31 @@ export function setupAdmin(ctx) {
  async function requireStatementBackend(){if(!capabilities.statement)throw Error('Statement backend шинэчлэл идэвхжээгүй.');if(capabilities.inlineStatement){await requireInlineStatementBackend(ctx.client());return;}try{await rpc(ctx.client(),'get_problem_statement',{p_problem_id:selected?.id||'__package4_capability_probe__'});}catch{throw Error('Statement backend шинэчлэл идэвхжээгүй. Өөрчлөлт хадгалагдаагүй.');}}
  async function requireEditorialBackend(){if(!capabilities.editorial)throw Error('Editorial backend шинэчлэл идэвхжээгүй.');if(capabilities.inlineEditorial){await requireInlineEditorialBackend(ctx.client());return;}try{await rpc(ctx.client(),'get_problem_editorial',{p_problem_id:selected?.id||'__package4_capability_probe__'});}catch{throw Error('Багц 4-ийн бодлогын backend шинэчлэл идэвхжээгүй байна. Засвар хадгалагдаагүй; админдаа мэдэгдээрэй.');}}
  const documentEditors={statement:statementEditor,editorial:editorialEditor},documentRoots={statement:statementRoot,editorial:editorialRoot},documentActions={};
- for(const kind of['statement','editorial']){const actions=document.createElement('div'),save=document.createElement('button'),reload=document.createElement('button'),status=document.createElement('p'),name=kind==='statement'?'Statement':'Editorial';actions.className='auth-actions';save.type=reload.type='button';save.id='admin-save-'+kind;reload.id='admin-reload-'+kind;save.textContent=name+' хадгалах';reload.textContent=name+' дахин ачаалах';status.className='muted';status.setAttribute('aria-live','polite');actions.append(save,reload);documentRoots[kind].append(actions,status);documentActions[kind]={save,reload,status};save.onclick=()=>void saveDocument(kind);reload.onclick=()=>void reloadDocument(kind);}
+ function documentPreview(kind,host,valid){
+  const body=documentEditors[kind]?.snapshot().doc,requested=siteLanguage(),actor=ctx.user()?.id;
+  if(!body||!admin||!actor||!valid())return false;
+  const locale=requested==='en'&&!body.translations?.en?'mn':requested;
+  const {document,sampleCaptions}=kind==='statement'?statementSampleView(body):{document:body};
+  const current=()=>valid()&&admin&&ctx.user()?.id===actor;
+  if(!current())return false;
+  drawArticle(document,host,locale,{client:ctx.client(),viewerId:actor,adminPreview:true,draftPreview:true,sampleCaptions});
+  const heading=(locale==='en'?document.translations.en.title:document.title)||siteText('Гарчиггүй','Untitled');
+  const title=window.document.createElement('h2');title.textContent=heading;host.prepend(title);host.lang=locale;
+  if(requested!==locale){const note=window.document.createElement('p');note.className='muted';note.textContent='No English draft yet. Showing the Mongolian draft.';host.prepend(note);}
+  void typeset([host],undefined,current).catch(()=>{if(current())host.classList.add('ps-preview-text-only');});
+  return true;
+ }
+ function documentLabels(){
+  const names={statement:siteText('Өгүүлбэр','Statement'),editorial:siteText('Бодолт','Editorial')};
+  for(const kind of Object.keys(names)){
+   const {save,reload}=documentActions[kind],name=names[kind];
+   save.textContent=siteText(name+' хадгалах','Save '+name.toLowerCase());
+   reload.textContent=siteText('Дахин ачаалах','Reload');reload.title=siteText(name+' дахин ачаалах','Reload '+name.toLowerCase());
+   reload.setAttribute('aria-label',reload.title);save.dataset.siteNoTranslate=reload.dataset.siteNoTranslate='';
+  }
+ }
+ for(const kind of['statement','editorial']){const actions=document.createElement('div'),save=document.createElement('button'),reload=document.createElement('button'),status=document.createElement('p'),name=kind==='statement'?'Statement':'Editorial';actions.className='auth-actions';save.type=reload.type='button';save.id='admin-save-'+kind;reload.id='admin-reload-'+kind;save.textContent=name+' хадгалах';reload.textContent=name+' дахин ачаалах';status.className='muted';status.setAttribute('aria-live','polite');actions.append(save,reload);documentRoots[kind].append(actions,status);documentActions[kind]={save,reload,status};if(dedicated){actions.classList.add('ps-document-actions');save.classList.add('primary');}save.onclick=()=>void saveDocument(kind);reload.onclick=()=>void reloadDocument(kind);}
+ if(dedicated){documentLabels();onSiteLanguage(documentLabels);}
  function keepSavedMetadata(kind,saved){selected=documentBases.saved(kind,saved);const meta=problemMetadata(saved),index=rows.findIndex(p=>p.id===meta.id);if(index<0)rows.push(meta);else rows[index]=meta;renderChoices();}
  async function saveDocument(kind){
   if(!admin||busy||!selected||!capabilities[kind])return;if(kind==='statement'&&!confirmReview())return;const editor=documentEditors[kind],target=documentBases.document(kind),uid=ctx.user()?.id,turn=documentTurn,id=selected.id,view=documentActions[kind];let payload;
@@ -180,7 +206,7 @@ export function setupAdmin(ctx) {
   return list.map((p,index)=>{try{if(!p||typeof p!=='object'||Array.isArray(p)||!Array.isArray(p.tags))throw Error('Problem object with tags required');return draftFor(p);}catch(e){throw Error('#'+(index+1)+': '+e.message);}});
  }
  if(dedicated){
-  studio=mountProblemStudio({documents:documentRoots,account:()=>ctx.user()?.id,busy:()=>busy,supports:key=>key==='new'?capabilities.priority:key==='metadata'||capabilities[key],filterChanged:()=>ctx.filterChanged(),dirty,snapshot,release,restore,
+  studio=mountProblemStudio({documents:documentRoots,documentPreview,account:()=>ctx.user()?.id,busy:()=>busy,supports:key=>key==='new'?capabilities.priority:key==='metadata'||capabilities[key],filterChanged:()=>ctx.filterChanged(),dirty,snapshot,release,restore,
    edit(row){release();edit(row);$('admin-save').textContent=siteText('Хадгалах','Save');},
    expand:kind=>documentEditors[kind]?.open(),save:()=>saveMain(true),exportDraft:()=>rawDraft(snapshot()),copyDraft:()=>draftFor(rawDraft(snapshot()),{copy:true}),importDrafts});
  }

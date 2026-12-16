@@ -1,8 +1,16 @@
-import {siteText} from './site-i18n.js?v=165';
+import {siteText,onSiteLanguage} from './site-i18n.js?v=165';
 import {bindProblemLink} from './problem-links.js?v=1';
 import {avatarUrl,rpc,accountError,requestRecovery,setRecoveredPassword} from './accounts.js?v=52';
 export function setupSocial(ctx) {
  const $=id=>document.getElementById(id),node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+ const communityTitle=$('community').querySelector('.section-head h2');
+ const labelCommunity=()=>{
+  for(const [node,mn,en] of [[communityTitle,'Хэрэглэгчид','Community'],
+    [$('leaderboard-tab'),'Бүх хэрэглэгч','All users'],[$('friends-tab'),'Найзууд','Friends'],[$('following-tab'),'Дагаж буй','Following']]){
+   node.dataset.siteNoTranslate='';node.textContent=siteText(mn,en);
+  }
+ };
+ labelCommunity();onSiteLanguage(labelCommunity);
  let tab='leaderboard',page=0,friendPage=0,followPage=0,leaderToken=0,friendToken=0,followToken=0,profileToken=0,viewedId=null,relation='guest',accountId=null,searchTimer;
  let ownTotal=null;const ownTotalNodes=new WeakMap();
  function paintOwnTotal(label){

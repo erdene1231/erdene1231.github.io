@@ -69,7 +69,7 @@ def exercise_workspace(page, width, height, popup=False):
     inspector.tap()
     expect(props).to_be_visible()
     inside(props, width, height)
-    layers = props.locator(".gs-layers > summary")
+    layers = props.locator(".gs-mobile-layers")
     layers.tap()
     expect(props.locator(".gs-layers")).to_have_attribute("open", "")
     inspector.tap()

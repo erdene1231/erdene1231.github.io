@@ -99,14 +99,14 @@ export function mountInsertGallery(root,{tag,button,trigger,place,append,openGra
     drawDetail();if(takeFocus)choices.get(item)?.focus();
   }
   function buildCards(){
-    cards.replaceChildren();choices.clear();cards.dataset.category=group.id;
+    cards.replaceChildren();choices.clear();cards.dataset.category=split.dataset.category=group.id;
     const needle=group.id==='icons'?query.value.trim().toLocaleLowerCase():'';
     const visible=group.items.filter(it=>!needle||[it.id,it.mn,it.en].some(word=>word.toLocaleLowerCase().includes(needle)));
     if(!visible.length)cards.append(tag('p','gs-insert-empty',langPair(textLabels.noIcons,en)));
     if(!visible.includes(entry))entry=visible[0];
     for(const item of visible){
       const card=button('',()=>select(item),'gs-insert-card');
-      card.dataset.insertItem=item.id;card.append(nativePreview(item,en,{rows:3,cols:3}),tag('span','',en?item.en:item.mn));
+      card.dataset.insertItem=item.id;card.append(nativePreview(item,en,{rows:3,cols:3},group.id==='charts'),tag('span','',en?item.en:item.mn));
       card.ondblclick=()=>{if(entry!==item)select(item);activate();};
       card.onkeydown=e=>{
         const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-1,ArrowDown:1}[e.key];

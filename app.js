@@ -21,12 +21,12 @@ import {setupGroups} from './groups.js?v=208';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch} from './progress.js?v=200';
 import {getSolvers} from './community.js?v=52';
-import {setupAdmin} from './admin.js?v=178';
+import {setupAdmin} from './admin.js?v=179';
 import {isProblemStudio,problemStudioUrl} from './problem-studio.js?v=2';
 const problemStudioWindow=isProblemStudio();
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=168';
 import {rpc,ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=53';
-import {setupSocial} from './social.js?v=179';
+import {setupSocial} from './social.js?v=180';
 import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=103';
 import {createCatalogFacet} from './catalog-facet.js?v=112';
 let sourceFacet,tagFacet,statusFacet,priorityFacet,externalProgress;
@@ -580,7 +580,7 @@ async function init() {
     }
   };
   updateProblemIconLabels();onSiteLanguage(updateProblemIconLabels);
-  const updateProblemLabels=()=>{$('problem-more-label').textContent=siteText('Бусад үйлдэл','More actions');$('problem-score-label').textContent=siteText('Оноо (partial score)','Score (partial credit)');$('problem-score-save').textContent=siteText('Оноо хадгалах','Save score');$('problem-score-clear').textContent=siteText('Арилгах','Clear score');$('problem-score-feedback').textContent='';$('problem-score').setCustomValidity('');};
+  const updateProblemLabels=()=>{$('problem-more-label').textContent=siteText('Бусад үйлдэл','More actions');$('problem-score-label').textContent=siteText('Хэсэгчилсэн оноо','Partial score');$('problem-link-label').textContent=siteText('Эх бодлого руу орох','Open original problem');$('problem-score-save').textContent=siteText('Оноо хадгалах','Save score');$('problem-score-clear').textContent=siteText('Арилгах','Clear score');$('problem-score-feedback').textContent='';$('problem-score').setCustomValidity('');};
   updateProblemLabels();onSiteLanguage(updateProblemLabels);
   $('problem-retry').onclick=()=>location.reload();
   $('problem-hints-button').onclick=()=>{if(!selectedProblem||priorityLevel(selectedProblem)==='low')return;hintPanelOpen=!hintPanelOpen;renderDetail();if(hintPanelOpen){$('problem-hints-panel').scrollIntoView({block:'start'});$('problem-hints-panel').focus({preventScroll:true});}};
@@ -606,6 +606,11 @@ async function init() {
     $('home-intro-label').textContent=siteText('Тэмцээний бодлого, өгөгдлийн бүтэц, алгоритмын хичээл болон сургалтын тэмдэглэл.','Competitive programming problems, DSA lessons, and study notes.');
   }
   labelHomeActions();onSiteLanguage(labelHomeActions);
+  const labelAdminHome=()=>{
+   $('public-admin-title').textContent=siteText('Админ удирдлага','Administration');
+   $('public-admin-intro').textContent=siteText('Удирдах хэсгээ сонгоно уу.','Choose an area to manage.');
+  };
+  labelAdminHome();onSiteLanguage(labelAdminHome);
   onSiteLanguage(renderAccountBadge);
   $('account').onclick=()=>{if(user)location.hash='#profile';else openAccountDialog();};
   groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,progress:()=>state,openProblem,onPracticeScore:reflectPracticeScore,flushPracticeProgress,openAccount:openAccountDialog});

@@ -247,3 +247,38 @@
  .studio-block-picker{translate:-25px min(105px,max(0px,calc((100dvh - 636px)/2)))}
 }
 .studio-block-picker::backdrop{background:rgba(9,24,44,.27)}
+
+/* Approve compact, framed rich editors (Tutorial #14 / #17; Problem #10). */
+:is(#admin-tutorials,#ps-document) .editor-block:has(>.studio-rich-sheet){
+ border:0;background:transparent;margin:4px 0 11px;padding:0;
+}
+:is(#admin-tutorials,#ps-document) .editor-block:has(>.studio-rich-sheet)>.block-actions{
+ margin:0 0 5px;padding:0 4px;border:0;flex-wrap:nowrap;
+}
+:is(#admin-tutorials,#ps-document) .editor-section-body{padding:8px 12px 12px}
+:is(#admin-tutorials,#ps-document) .studio-rich-sheet {
+ min-width:0;background:var(--studio-control);border:1px solid var(--studio-line);border-radius:10px;
+}
+:is(#admin-tutorials,#ps-document) .studio-rich-sheet .tutorial-editor-rich-tools {
+ margin:0;padding:2px 5px;min-height:39px;gap:1px;border-bottom:1px solid var(--studio-line);
+}
+:is(#admin-tutorials,#ps-document) .studio-rich-sheet .block-rich-input {
+ border:0;border-radius:0;background:transparent;margin:0;padding:11px 12px;min-height:84px;
+}
+:is(#admin-tutorials,#ps-document) .studio-rich-sheet > small {display:block;padding:5px 12px 9px}
+:is(#admin-tutorials,#ps-document) .studio-rich-sheet > small[hidden] {display:none}
+:is(#admin-tutorials,#ps-document) .studio-rich-help {margin-inline-start:auto}
+:is(#admin-tutorials,#ps-document) .studio-formula-quick {
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:6px 8px;
+}
+:is(#admin-tutorials,#ps-document) .studio-formula-quick[hidden] {display:none}
+:is(#admin-tutorials,#ps-document) .studio-formula-quick>:is(input,button){margin:0;min-width:0;min-height:40px}
+:is(#admin-tutorials,#ps-document) .studio-formula-quick p{grid-column:1/-1;margin:0}
+:is(#admin-tutorials,#ps-document) .studio-formula-quick p:empty{display:none}
+:is(#admin-tutorials,#ps-document) .studio-editor-insert>button{
+ border-style:solid;background:var(--studio-panel);font-weight:650;font-size:14px;
+}
+@media (max-width:460px){
+ :is(#admin-tutorials,#ps-document) .studio-rich-sheet .tutorial-editor-action {--tutorial-icon-target:36px}
+ :is(#admin-tutorials,#ps-document) .studio-rich-sheet .tutorial-editor-rich-tools {flex-wrap:wrap}
+}

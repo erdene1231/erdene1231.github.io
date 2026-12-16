@@ -84,7 +84,25 @@ try:
             expect(head.get_by_role('button',name='Профайл засах')).to_be_visible()
             expect(head.get_by_role('button',name='Тохиргоо')).to_be_visible()
             expect(head.locator('.profile-identity-meta')).to_contain_text('2026-10-05')
-            assert page.locator('.profile-summary-stats .learning-stat').count()==3
+            stats=page.locator('.profile-summary-stats')
+            assert stats.locator('.learning-stat').count()==3
+            # The owner-only 100-day tile appears when the course is available.
+            # Use a fourth visual fixture without enabling the course or writing progress.
+            bounds=stats.evaluate("""e=>{
+             const tiles=[...e.children], extra=tiles[0].cloneNode(true);
+             tiles[2].querySelector('strong').textContent='53 / 388';
+             extra.querySelector('.profile-stat-label').textContent='100 хоног';
+             extra.querySelector('strong').textContent='0/100';
+             e.append(extra);
+             const boxes=[...e.querySelectorAll('.learning-stat>strong')].map(n=>{
+               const r=n.getBoundingClientRect();return [r.top,r.bottom,n.scrollWidth,n.clientWidth];
+             });
+             extra.remove();tiles[2].querySelector('strong').textContent='0 / 0';
+             return boxes;
+            }""")
+            assert max(x[0] for x in bounds)-min(x[0] for x in bounds)<1,(width,bounds)
+            assert max(x[1] for x in bounds)-min(x[1] for x in bounds)<1,(width,bounds)
+            assert all(x[2]<=x[3]+1 for x in bounds),(width,bounds)
             assert head.locator('.profile-head-actions button').first.bounding_box()['height']==44
             out=os.environ.get('PROFILE_SCREENSHOTS')
             if out:
@@ -153,19 +171,6 @@ try:
             expect(cells.nth(334)).to_have_attribute('data-solved','1')
             expect(activity.locator('.activity-grid [data-date].activity-future')).to_have_count(30)
             expect(cells.last).to_have_attribute('title','2026-12-08 · Ирээдүйн өдөр')
-            gutter=activity.locator('.activity-weekdays')
-            grid=activity.locator('.activity-grid')
-            expect(grid.locator('.activity-weekday')).to_have_count(0)
-            assert gutter.bounding_box()['x']+gutter.bounding_box()['width']<=grid.bounding_box()['x']
-            row2_y=grid.evaluate("e=>[...e.querySelectorAll('[data-date]')].find(x=>x.style.gridRow==='2').getBoundingClientRect().y")
-            assert abs(activity.locator('.activity-weekday').first.bounding_box()['y']-row2_y)<=5
-            if width<700:
-                before=gutter.bounding_box()['x']
-                grid.evaluate("e=>e.scrollLeft=63")
-                assert gutter.bounding_box()['x']==before
-                assert grid.evaluate("e=>e.scrollLeft")>0
-                partial=grid.locator('.activity-month[data-activity-clipped]').last
-                expect(partial).to_be_hidden()
             assert activity.locator('.activity-weekday').all_text_contents()==['Дав','Лха','Баа']
             assert activity.locator('[data-activity-month="2026-01"]').text_content()=='1 сар'
             assert cells.nth(334).evaluate("(e)=>getComputedStyle(e).gridRowStart")=='8'

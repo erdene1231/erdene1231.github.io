@@ -98,8 +98,9 @@ export function setupGroupPractice(root,ctx){
    open.setAttribute('aria-label',tr('Санг нээх: ','Open set: ')+item.title);
    open.dataset.practiceSet=item.id;
    const date=node('time',item.practice_date,'muted');date.dateTime=item.practice_date;
-   const rank=button('Ranking',()=>openSet(item.id,'ranking',item.link_slug));
-   rank.setAttribute('aria-label','Ranking · '+item.title);
+   const rankLabel=tr('Чансаа','Ranking'),rank=button(rankLabel,()=>openSet(item.id,'ranking',item.link_slug));
+   labelToolbarIcon(rank,rankLabel+' · '+item.title,'ranking');
+   rank.classList.add('practice-ranking-link');rank.append(node('span',rankLabel));
    const info=node('div',undefined,'practice-set-summary');info.append(open);
    const total=Number(item.task_count),solved=Number(item.my_solved_count);
    if(Number.isInteger(total)&&total>0&&Number.isInteger(solved)&&solved>=0&&solved<=total){
@@ -256,8 +257,8 @@ export function setupGroupPractice(root,ctx){
   };
   const metadata=node('div',undefined,'practice-edit-metadata'),selection=node('div',undefined,'practice-edit-selection');
   metadata.append(label(tr('Сангийн нэр','Set name'),name),label(tr('Огноо','Date'),date));
-  info.setAttribute('aria-live','polite');selection.append(pick,info);
-  form.append(metadata,selection,taskBox,save,warnings);
+  info.setAttribute('aria-live','polite');selection.append(node('strong',tr('Бодлогууд','Problems')),info,pick);
+  save.classList.add('practice-edit-save');form.append(metadata,selection,taskBox,warnings,save);
   setDialog.replaceChildren(dialogHead(setDialog,'practice-edit-title',doc?tr('Санг засах','Edit set'):tr('Шинэ бодлогын сан','New practice set')),form);
   paintTasks();setDialog.showModal();
  }

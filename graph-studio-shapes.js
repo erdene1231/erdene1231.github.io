@@ -2,7 +2,7 @@ import {siteText} from './site-i18n.js?v=165';
 import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 import {resizeImageNumeric} from './graph-raster-image.js?v=156';
 import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=164';
-import {dataInspector,dataNames} from './graph-studio-data.js?v=185';
+import {dataInspector,dataNames} from './graph-studio-data.js?v=186';
 import {isDataShape,tableTrackLayout} from './graph-data-shapes.js?v=157';
 import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=165';
 
@@ -125,7 +125,7 @@ const fields={
   text:[['x','X'],['y','Y'],['size','Бичгийн хэмжээ (px)',8,96,14]]
 };
 
-export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,canReorder,remove,more=()=>ins,anchor=0,onAnchor,replace,heightUnits,storedHeightUnits=heightUnits,pathAspect,tableSelection,renderTablePresets,onTableSelection,onPlacePoint,placingPoint}){
+export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,canReorder,remove,more=()=>ins,anchor=0,onAnchor,replace,heightUnits,storedHeightUnits=heightUnits,pathAspect,tableSelection,renderTablePresets,onTableSelection,onPlacePoint,placingPoint,typography}){
   ins.append(tag('h3','',shapeTitle(shape,i)));
   const inputs=[],yUnits=heightUnits??100,minHeight=normalizedHeightMinimum(storedHeightUnits??undefined);
   const yFields=new Set(['y','y1','y2','h']);
@@ -171,7 +171,9 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     input.value=value;input.onchange=()=>validChange(key,input.value,input);label.append(input);parent.append(label);
   }
   if(isDataShape(shape.type))dataInspector(ins,{tag,button,read,replace,say,minHeight,tableSelection,renderTablePresets,onTableSelection});
+  if(typography&&(shape.type==='text'||shape.type==='bar'||shape.type==='pie'))ins.append(typography);
   const numeric=tag('div','gs-coordinates');fields[shape.type].filter(([key])=>key!=='radius'&&key!=='depth').forEach(args=>num(numeric,...args));ins.append(numeric);
+  if(typography&&shape.type==='rect')ins.append(typography);
   if(shape.type==='image'){
     const lock=tag('label','gs-switch'),check=tag('input');check.type='checkbox';check.checked=read().lockAspect;
     check.onchange=()=>validChange('lockAspect',check.checked,check);
@@ -183,9 +185,11 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
   }
   if(shape.type==='path')inputs.push(pathInspector(ins,shape,{tag,button,change,read,heightUnits:yUnits,onAnchor,pathAspect,onPlacePoint,placingPoint},anchor));
   if(shape.type==='rect'||shape.type==='text'){
-    const label=tag('label','gs-field','Дүрсний текст'),input=tag('input');input.maxLength=100;input.value=shape.text??'';
-    input.onchange=()=>{validChange('text',input.value,input);input.value=read().text??'';};
-    label.append(input);ins.append(label,tag('small','gs-muted','Томьёогоо $…$ дотор бичээрэй. Жишээ: $x^2$.'));
+    if(!typography){
+      const label=tag('label','gs-field','Дүрсний текст'),input=tag('input');input.maxLength=100;input.value=shape.text??'';
+      input.onchange=()=>{validChange('text',input.value,input);input.value=read().text??'';};
+      label.append(input);ins.append(label);
+    }
     color('Бичгийн өнгө',shape.textColor,'#dae5ee',(value)=>change('textColor',value));
     if(shape.type==='text'){
       const label=tag('label','gs-switch'),input=tag('input');input.type='checkbox';input.checked=!!shape.italic;

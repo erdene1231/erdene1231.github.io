@@ -50,3 +50,20 @@ dialog.gs-insert-dialog::backdrop {background:#070b119f}
 @media (max-width:420px){
   .gs-toolgroup[data-toolgroup=draw] .gs-shape-menu summary .gs-tool-label {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+
+/* The chart category is a direct visual choice between two graphs. Its
+   selected description is still shown, without a second identical preview. */
+.gs-insert-body[data-category=charts] {grid-template-columns:134px minmax(0,1fr)}
+.gs-insert-body[data-category=charts] .gs-insert-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+.gs-insert-body[data-category=charts] .gs-insert-card {padding:10px 5px;min-height:145px}
+.gs-insert-body[data-category=charts] .gs-insert-card svg {width:min(100%,280px);height:clamp(82px,17dvh,155px)}
+.gs-insert-body[data-category=charts] .gs-insert-card span {font-size:.87rem}
+.gs-insert-body[data-category=charts] .gs-insert-detail {grid-column:2;border-inline-start:0;border-block-start:1px solid var(--gs-line)}
+.gs-insert-body[data-category=charts] .gs-insert-preview {display:none}
+.gs-insert-body[data-category=charts] .gs-insert-caption h4 {margin-block-start:0}
+@media(max-width:710px){
+ .gs-insert-body[data-category=charts] {grid-template-columns:minmax(0,1fr)}
+ .gs-insert-body[data-category=charts] .gs-insert-detail {display:block;grid-column:1}
+ .gs-insert-body[data-category=charts] .gs-insert-card {min-height:94px}
+ .gs-insert-body[data-category=charts] .gs-insert-card svg {height:clamp(65px,13dvh,110px)}
+}
