@@ -34,8 +34,10 @@ try:
    hit.scroll_into_view_if_needed();pos=hit.bounding_box()
    p.mouse.dblclick(pos['x']+pos['width']/2,pos['y']+pos['height']/2,delay=65)
    box=w.locator('.gs-inline-text');expect(box).to_be_visible(timeout=3000);return box
-  box=double('[data-node-value="a"]');box.fill('Node value');box.press('Enter')
-  expect(typ.get_by_label('Оройн текст',exact=True)).to_have_value('Node value')
+  box=double('[data-node-value="a"]');box.fill('Beta');box.press('Enter')
+  assert saved()['nodes'][0]['label']=='Alpha' and box.evaluate('el=>el.validity.customError')
+  box.fill('Node value');box.press('Enter')
+  expect(typ.get_by_label('Оройн нэр',exact=True)).to_have_value('Node value')
   assert saved()['nodes'][0]['label']=='Node value'
   box=double('[data-edge-label="0"]');box.fill('37');box.press('Enter')
   assert saved()['edgeStyles'][0]['label']=='37'

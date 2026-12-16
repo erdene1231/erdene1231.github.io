@@ -55,17 +55,6 @@ export function createTypographyControls({tag,button,targets,apply,editText,edit
   const tips=tag('details','gs-typography-tips');tips.append(tag('summary','',siteText('Тусламж ба товчлол','Help and shortcuts')),tag('small','gs-muted','Shift + бичвэр дээр дарах: олон бичвэр сонгоно. Давхар дарах: шууд засна. Томьёо: $...$.'));
   const selection=tag('div','gs-typography-selection');selection.append(actions,count);
   body.append(list,sizing,selection,sizesPanel,tips);element.append(summary,body);
-  const bulk=tag('div','gs-vertex-bulk-text'),bulkLabel=tag('label','gs-check'),bulkCheck=tag('input');
-  const bulkText=tag('input','gs-typography-text'),noteInput=tag('input','gs-typography-text');
-  bulkCheck.type='checkbox';bulkText.type=noteInput.type='text';bulkText.maxLength=1000;noteInput.maxLength=200;
-  bulkText.setAttribute('aria-label','Оройн утга');bulkText.dataset.bulkVertexLabel='';
-  bulkLabel.append(bulkCheck,tag('span','',siteText('Оройн утга','Vertex label')));
-  bulk.append(bulkLabel,bulkText);body.prepend(bulk);
-  const noteField=tag('label','gs-vertex-note'),noteSwitch=tag('input');
-  noteSwitch.type='checkbox';noteSwitch.setAttribute('role','switch');noteSwitch.dataset.bulkVertexNotes='';
-  noteInput.setAttribute('aria-label','Оройн тайлбар');
-  noteField.append(tag('span','',siteText('Оройн тайлбар','Vertex note')),noteSwitch);
-  const notes=tag('div','gs-vertex-notes');notes.append(noteField,noteInput);
   const perText=tag('details','gs-typography-individual gs-per-target');
   perText.append(tag('summary','',siteText('Бичвэр тус бүрийг засах','Edit individual text')));
   const flowMore=button('',()=>setFlowExpanded(!flowExpanded));
@@ -75,26 +64,12 @@ export function createTypographyControls({tag,button,targets,apply,editText,edit
     flowMore.textContent=on?siteText('Бичвэрүүдийг хураах','Show fewer texts'):siteText('Бусад бичвэрийг харах','Show remaining texts');
     list.toggleAttribute('data-flow-expanded',on);
   }
-  body.append(notes,perText,flowMore);
-  let groupedVertices=false,vertexSet='',allowNotes=false,flowExpanded=false;
-  const labels=()=>source.filter(t=>t.object?.type==='node'&&t.textField==='label');
-  function syncMixed(input, items){
-    const distinct=new Set(items.map(t=>t.text??''));
-    if(document.activeElement!==input){input.value=distinct.size===1?[...distinct][0]:'';input.placeholder=distinct.size>1?siteText('Холимог','Mixed'):'';}
-    input.disabled=!items.length;
-  }
-  bulkCheck.onchange=()=>{
-    const active=new Set(labels().map(t=>t.key));
-    choose(t=>active.has(t.key)?bulkCheck.checked:chosen.has(t.key));
-  };
-  bulkText.onchange=()=>{if(bulkText.value!==''||!bulkText.placeholder)editTexts?.(labels().filter(t=>chosen.has(t.key)),bulkText.value,bulkText);};
-  noteSwitch.onchange=()=>{allowNotes=noteSwitch.checked;sync();};
-  noteInput.onchange=()=>{if(noteInput.value!==''||!noteInput.placeholder)editTexts?.(source.filter(t=>t.object?.type==='node'&&t.textField==='annotation'),noteInput.value,noteInput);};
+  body.append(perText,flowMore);
+  let flowExpanded=false;
   element.hidden=true;element.open=true;
   let source=[],signature='',sharedSize=false,chosen=new Set(),rows=new Map();
   const current=key=>source.find(t=>t.key===key);
-  const available=t=>!groupedVertices||t.textField!=='annotation'||allowNotes||t.text;
-  function marked(){return source.filter(t=>chosen.has(t.key)&&available(t));}
+  function marked(){return source.filter(t=>chosen.has(t.key));}
   function sync(){
     const sizes=marked().map(typographySize),distinct=new Set(sizes);
     size.disabled=reset.disabled=!sizes.length;
@@ -103,28 +78,18 @@ export function createTypographyControls({tag,button,targets,apply,editText,edit
     if(sharedSize&&distinct.size>1)size.setAttribute('aria-description','Сонгосон бичвэрийн хэмжээнүүд ялгаатай байна');
     else size.removeAttribute('aria-description');
     size.dispatchEvent(new Event('studio-size-sync'));
-    const visibleText=source.filter(available);
+    const visibleText=source;
     selectAll.disabled=!!visibleText.length&&sizes.length===visibleText.length;
     selectNone.disabled=!sizes.length;
     const picked=visibleText.filter(t=>chosen.has(t.key));
     count.textContent=siteText(picked.length+' / '+visibleText.length+' бичвэр сонгосон',picked.length+' / '+visibleText.length+' texts selected');
-    if(groupedVertices){
-      const values=labels(),active=values.filter(t=>chosen.has(t.key));
-      bulkCheck.checked=active.length===values.length;bulkCheck.indeterminate=active.length>0&&!bulkCheck.checked;
-      syncMixed(bulkText,active);noteSwitch.checked=allowNotes;noteInput.hidden=!allowNotes;
-      syncMixed(noteInput,source.filter(t=>t.textField==='annotation'));
-    }
   }
   function choose(predicate){
     chosen=new Set(source.filter(predicate).map(t=>t.key));
     for(const {checkbox} of rows.values())checkbox.checked=chosen.has(checkbox.dataset.typographyKey);
     sync();
   }
-  function mark(on){choose(t=>on&&available(t));}
-  function editTargets(predicate){
-    choose(predicate);
-    if(chosen.size){element.open=true;size.focus();size.select();}
-  }
+  function mark(on){choose(()=>on);}
   function change(value,items=marked()){
     items=items.filter(t=>typographySize(t)!==value);
     if(items.length)apply(items,value);
@@ -140,7 +105,7 @@ export function createTypographyControls({tag,button,targets,apply,editText,edit
   size.onchange=()=>{
     if(size.value!==''&&size.checkValidity())change(size.valueAsNumber);
   };
-  blurOnEnter(size);blurOnEnter(bulkText);blurOnEnter(noteInput);
+  blurOnEnter(size);
   function fill(t,row){
     const own=typographySize(t);
     if(row.size&&document.activeElement!==row.size){
@@ -152,44 +117,134 @@ export function createTypographyControls({tag,button,targets,apply,editText,edit
     if(row.preview)row.preview.textContent=t.position?t.position+(t.text?' · '+t.text:''):t.text;
     row.checkbox.setAttribute('aria-label',t.kind+(t.position?' '+t.position:'')+(t.text?' · '+t.text:''));
   }
+  // Keep both vertex text fields mounted
+  // while typing, even when a canvas repaint refreshes their backing objects.
+  let vertexKey='',vertexSync;
+  function vertexFields(items){
+    const key=JSON.stringify(items.map(t=>t.key));
+    if(vertexKey!==key){
+      vertexKey=key;signature='';rows=new Map();chosen=new Set(items.filter(t=>t.textField==='label').map(t=>t.key));
+      const fields=tag('div','gs-properties-body gs-vertex-fields'),syncs=[];
+      (element.querySelector('.gs-vertex-fields')??body).replaceWith(fields);
+      for(const field of ['label','annotation']){
+        const labelField=field==='label',targets=()=>source.filter(t=>t.textField===field);
+        const title=labelField?siteText('Оройн нэр','Vertex label'):siteText('Оройн тайлбар','Vertex annotation');
+        const sizeTitle=labelField?siteText('Оройн нэрийн хэмжээ (px)','Vertex label size (px)'):siteText('Оройн тайлбарын хэмжээ (px)','Vertex annotation size (px)');
+        const section=tag('section','gs-vertex-field'),heading=tag('div','gs-vertex-heading');
+        section.dataset.vertexField=field;
+        const auto=button(siteText('Автомат','Auto'),()=>change(undefined,targets()));
+        auto.setAttribute('aria-label',title+siteText(' · автомат хэмжээ',' · automatic size'));
+        heading.append(tag('strong','',title),auto);section.append(heading);
+        const texts=tag('div','gs-vertex-texts'),many=targets().length>1;
+        const groups=many&&!labelField?[targets()]:targets().map(t=>[t]);
+        for(const group of groups){
+          const first=group[0],all=group.length>1,input=tag('input','gs-typography-text');
+          input.type='text';input.maxLength=first.maxLength*2;
+          input.dataset.typographyText=first.key;
+          const id=many&&labelField?first.object.id:'';
+          input.setAttribute('aria-label',id?title+' · '+id:title);
+          if(id){
+            const row=tag('label','gs-vertex-text-row');
+            row.append(tag('span','gs-muted',id),input);texts.append(row);
+          }else texts.append(input);
+          for(const t of group)rows.set(t.key,{text:input});
+          const update=()=>{
+            if(!input.isConnected)return;
+            if(all)editTexts(targets(),input.value,input);
+            else editText(current(first.key),input.value);
+          };
+          input.oninput=e=>{if(!e.isComposing&&!all)update();};
+          input.oncompositionend=()=>{if(!all)update();};
+          input.onchange=()=>{if(all)update();};
+          input.onblur=()=>{
+            if(input.validity.customError){error.hidden=true;cancelEdit(input);input.setCustomValidity('');input.removeAttribute('aria-invalid');}
+            if(input.isConnected)vertexSync?.();
+          };
+          input.onkeydown=e=>{
+            if(e.isComposing)return;
+            if(e.key==='Escape'){
+              e.stopPropagation();e.preventDefault();
+              input.value=all?input.defaultValue:current(first.key).text;
+              input.setCustomValidity('');input.removeAttribute('aria-invalid');error.hidden=true;cancelEdit(input);input.blur();
+            }else if(e.key==='Enter')input.blur();
+          };
+          syncs.push(()=>{
+            if(document.activeElement===input)return;
+            const values=new Set((all?targets():[current(first.key)]).map(t=>t.text));
+            input.placeholder=values.size>1?siteText('Холимог','Mixed'):'';
+            input.defaultValue=input.value=values.size===1?[...values][0]:'';
+          });
+        }
+        const sizing=tag('div','gs-typography-sizing'),holder=tag('label','gs-field'),number=sizeInput();
+        number.dataset.typographyBulkSize=field;number.dataset.vertexSize=field;
+        number.setAttribute('aria-label',sizeTitle);holder.append(number);
+        sizing.append(tag('span','gs-muted',sizeTitle),holder);
+        const error=tag('small','gs-vertex-error');error.setAttribute('role','alert');error.hidden=true;
+        section.append(texts,error,sizing);fields.append(section);
+        const syncSize=()=>{
+          const values=new Set(targets().map(typographySize)),value=[...values][0];
+          number.value=values.size===1&&value!==undefined?String(value):'';
+          number.placeholder=values.size>1?siteText('Холимог','Mixed'):siteText('Автомат','Auto');
+          number.dispatchEvent(new Event('studio-size-sync'));
+        };
+        syncs.push(()=>{if(document.activeElement!==number)syncSize();});
+        number.oninput=()=>previewSize(targets(),number.value&&number.checkValidity()?number.valueAsNumber:null);
+        number.onchange=()=>{if(number.value&&number.checkValidity())change(number.valueAsNumber,targets());};
+        number.onblur=()=>{previewSize([],null);syncSize();};
+        number.onkeydown=e=>{
+          if(e.isComposing)return;
+          if(e.key==='Enter')number.blur();
+          if(e.key==='Escape'){e.stopPropagation();e.preventDefault();syncSize();previewSize([],null);}
+        };
+      }
+      vertexSync=()=>syncs.forEach(fn=>fn());
+    }
+    vertexSync();
+  }
   function refresh(){
     const candidates=targets(true);
-    const grouped=useSharedSize(candidates)&&candidates.every(t=>t.object?.type==='node');
-    const setKey=grouped?candidates.filter(t=>t.textField==='label').map(t=>t.key).join('|'):'';
-    if(setKey!==vertexSet){vertexSet=setKey;allowNotes=grouped&&candidates.some(t=>t.textField==='annotation'&&t.text);perText.open=false;}
-    groupedVertices=grouped;
-    const latest=grouped?candidates:targets();sharedSize=useSharedSize(latest);
-    element.toggleAttribute('data-multi-vertices',grouped);
+    const vertices=candidates.length>0&&candidates.every(t=>t.object.type==='node');
+    element.toggleAttribute('data-multi-vertices',vertices&&candidates.length>2);
+    if(vertices){
+      source=candidates;element.hidden=false;
+      element.removeAttribute('data-chart-text');element.removeAttribute('data-shape-text-set');
+      element.removeAttribute('data-compact-graph');
+      summary.textContent=siteText('Бичвэр','Text');
+      vertexFields(candidates);return;
+    }
+    if(vertexKey){
+      element.querySelector('.gs-vertex-fields').replaceWith(body);
+      vertexKey='';vertexSync=null;source=[];rows.clear();
+    }
+    const latest=targets();sharedSize=useSharedSize(latest);
     const shapesOnly=(!!element.closest('[data-flow-selection]')||latest.filter(t=>t.object?.type==='shape'&&['text','rect'].includes(t.item?.type)).length>1)&&latest.length>0&&latest.every(t=>t.object?.type==='connector'||t.object?.type==='shape'&&['text','rect'].includes(t.item?.type));
     element.toggleAttribute('data-shape-text-set',shapesOnly);
     flowMore.hidden=!shapesOnly||latest.length<=3;
     const singleType=latest.length===1?latest[0].item?.type:null;
-    summary.textContent=grouped||singleType==='text'?siteText('Бичвэр','Text'):singleType==='rect'?siteText('Дүрсний текст','Shape text'):shapesOnly?siteText('Дүрсний бичвэрүүд','Shape texts'):siteText('Бичвэр ба хэмжээ','Text and size');
+    summary.textContent=singleType==='text'?siteText('Бичвэр','Text'):singleType==='rect'?siteText('Дүрсний текст','Shape text'):shapesOnly?siteText('Дүрсний бичвэрүүд','Shape texts'):siteText('Бичвэр ба хэмжээ','Text and size');
     const chart=latest.length>0&&latest.every(t=>['bar','pie'].includes(t.item?.type));
     element.toggleAttribute('data-chart-text',chart);
-    bulk.hidden=notes.hidden=!grouped;perText.hidden=!(grouped||chart);
-    if(grouped||chart){if(list.parentNode!==perText)perText.append(list,tips);if(chart&&perText.parentNode!==body)body.append(perText);}
+    perText.hidden=!chart;
+    if(chart){if(list.parentNode!==perText)perText.append(list,tips);if(chart&&perText.parentNode!==body)body.append(perText);}
     else if(list.parentNode!==body||!element.isConnected||!tips.isConnected){
       sizing.before(list,flowMore);body.append(perText,sizesPanel,tips);
     }
 
     const compactGraph=!sharedSize&&latest.length>0&&latest.every(t=>['edge','node'].includes(t.object?.type));
     sizesPanel.hidden=!compactGraph;element.toggleAttribute('data-compact-graph',compactGraph);
-    const soloVertex=compactGraph&&latest[0].object.type==='node';
     const next=JSON.stringify([sharedSize,!!shapesOnly,...latest.map(t=>[t.key,t.kind,t.position,t.editLabel,!!t.textField])]);
     // Preserve edits, focus and checkboxes while rerendering the board on a commit.
     const changed=next!==signature;
     if(changed){
       const oldKeys=new Set(source.map(t=>t.key));
       chosen=new Set(latest.filter(t=>{
-        if(groupedVertices&&t.textField==='annotation')return false;
-        return oldKeys.has(t.key)?chosen.has(t.key):!soloVertex||t.textField!=='annotation';
+        return oldKeys.has(t.key)?chosen.has(t.key):true;
       }).map(t=>t.key));
     }
     source=latest;element.hidden=!source.length;
     if(changed){
       setFlowExpanded(false);
-      body.querySelector('.gs-note-disclosure')?.remove();rows=new Map();individual.replaceChildren();
+      rows=new Map();individual.replaceChildren();
       list.replaceChildren(...source.map(t=>{
         const row=tag('div','gs-typography-row'),check=tag('label','gs-check'),checkbox=tag('input');
         checkbox.type='checkbox';checkbox.checked=chosen.has(t.key);checkbox.dataset.typographyKey=t.key;
@@ -231,27 +286,20 @@ export function createTypographyControls({tag,button,targets,apply,editText,edit
           const field=tag('label','gs-flow-row-size');field.append(parts.size);row.append(field);
         }else if(parts.size)row.append(parts.size);
         rows.set(t.key,parts);fill(t,parts);
-        if(soloVertex&&t.textField==='annotation'){
-          const note=tag('details','gs-note-disclosure');
-          note.open=!!t.text||checkbox.checked;
-          note.append(tag('summary','',siteText('Оройн тайлбар','Vertex note')),row);
-          return note;
-        }
         return row;
       }));
       signature=next;
-      const note=list.querySelector('.gs-note-disclosure');
-      if(note)selection.after(note);
     }else for(const t of source)fill(t,rows.get(t.key));
-    if(compactGraph)summary.textContent=soloVertex?siteText('Бичвэр','Text'):siteText('Ирмэгийн жин','Edge weight');
+    if(compactGraph)summary.textContent=siteText('Ирмэгийн жин','Edge weight');
     if(document.activeElement!==size)sync();
   }
-  return {element,individualPanel:perText,refresh,editTargets,checked:()=>new Set(chosen),
+  return {element,refresh,checked:()=>new Set(chosen),
     moveAdvanced(parent){parent.append(sizesPanel,tips);},
     canvasPick(key,previous,toggle=false){
+      if(vertexKey){chosen=new Set(toggle?previous:[]);chosen.add(key);element.open=true;return;}
       if(!source.some(t=>t.key===key))return;
       const next=new Set(toggle?previous:[]);
       if(toggle&&next.has(key))next.delete(key);else next.add(key);
       choose(t=>next.has(t.key));element.open=true;
-    },focusText(key){const input=rows.get(key)?.text;if(input){element.open=true;const note=input.closest('.gs-note-disclosure');if(note)note.open=true;if(element.hasAttribute('data-shape-text-set')&&[...rows.keys()].indexOf(key)>=3)setFlowExpanded(true);if(groupedVertices){const outer=perText.parentElement?.closest("details");if(outer)outer.open=true;perText.open=true;}input.focus();input.select();}}};
+    },focusText(key){const input=rows.get(key)?.text;if(input){element.open=true;if(element.hasAttribute('data-shape-text-set')&&[...rows.keys()].indexOf(key)>=3)setFlowExpanded(true);input.focus();input.select();}}};
 }

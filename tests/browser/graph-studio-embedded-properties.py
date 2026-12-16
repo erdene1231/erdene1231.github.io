@@ -48,6 +48,13 @@ with workbench['serve']() as base,sync_playwright() as p:
         if phone and not pane.is_visible():toggle.click()
         edit_value=pane.locator('[data-typography-text]').first
         expect(edit_value).to_have_value('A')
+        for field,title in [('label','Оройн нэр' if lang=='mn' else 'Vertex label'),('annotation','Оройн тайлбар' if lang=='mn' else 'Vertex annotation')]:
+            entry=pane.get_by_role('textbox',name=title,exact=True)
+            entry.fill('Root' if field=='label' else 'Above');entry.press('Enter')
+            number=pane.locator('[data-vertex-size='+field+']')
+            number.fill('17' if field=='label' else '13');number.press('Enter')
+        expect(stage.locator('[data-note=a]')).to_contain_text('Above')
+        expect(stage.locator('[data-node-value=a]')).to_contain_text('Root')
         topology=pane.locator("[data-graph-topology]")
         expect(topology.locator('.gs-property-count')).to_have_text('2 · 1')
         expect(topology.locator('textarea').first).to_be_hidden()

@@ -1,5 +1,5 @@
 import {LESSON_TABLE_DESIGN,LESSON_GRID_DESIGN,tableDesignFill,matchingTableDesign,tableThemePair,pairedTablePaint,lessonTableArtboard,lessonTableShape} from './graph-table-presets.js?v=2';
-import {edgeWeightMetrics,vertexNoteMetrics} from './graph-text-metrics.js?v=1';
+import {edgeWeightMetrics,vertexNoteMetrics} from './graph-text-metrics.js?v=218';
 import {appendTutorialGraphAction} from './tutorial-graph-studio.js?v=179';
 import {usesLayerPaint} from './graph-layer-order.js?v=165';
 import {imageDescription} from './graph-raster-image.js?v=156';

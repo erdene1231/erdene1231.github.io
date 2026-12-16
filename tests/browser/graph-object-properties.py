@@ -102,7 +102,7 @@ def exercise(browser, width):
     select_group(1)
     expect(properties.get_by_label('Хувилах хэсэг', exact=True)).to_have_count(0)
     properties.get_by_role('button', name='Орой нэмэх', exact=True).click()
-    work.get_by_role('textbox',name='Оройн текст', exact=True).fill('New vertex')
+    work.get_by_role('textbox',name='Оройн нэр', exact=True).fill('New vertex')
     back()
     expect(properties.locator('[data-graph-member=node]')).to_have_count(3)
     properties.get_by_label('Төгсөх орой', exact=True).select_option(label='New vertex')
@@ -121,7 +121,7 @@ def exercise(browser, width):
     page.reload(); select_group(1)
     expect(properties.locator('[data-graph-member=edge]')).to_have_count(2)
     properties.locator('[data-graph-member=node]').last.click()
-    expect(work.get_by_role('textbox',name='Оройн текст', exact=True)).to_have_value('New vertex')
+    expect(work.get_by_role('textbox',name='Оройн нэр', exact=True)).to_have_value('New vertex')
     assert data() == result
     topology_tools(page, work, insert, data, load_draft)
     if width == 1280:
@@ -132,7 +132,7 @@ def exercise(browser, width):
 
 
 def topology_tools(page, work, insert, data, load_draft):
-    fixture = {'type':'diagram','kind':'graph','nodes':[{'id':'a','label':'A','x':15,'y':20}],
+    fixture = {'type':'diagram','kind':'graph','nodes':[{'id':'a','label':'2','x':15,'y':20}],
                'edges':[],'shapes':[{'type':'rect','x':50,'y':50,'w':25,'h':25}]}
     page,work=load_draft(fixture)
     canvas = work.locator('.gs-canvas')
@@ -140,7 +140,8 @@ def topology_tools(page, work, insert, data, load_draft):
     insert('graph','vertex')
     canvas.press('Enter')
     inspector(work)
-    work.get_by_role('textbox',name='Оройн текст',exact=True).fill('Second vertex')
+    assert [n['label'] for n in data()['nodes']]==['2','3']
+    work.get_by_role('textbox',name='Оройн нэр',exact=True).fill('Second vertex')
     assert data()['nodes'][-1]['label'] == 'Second vertex'
     insert('graph','edge')
     for node_id in ['a','1']:

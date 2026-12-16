@@ -48,7 +48,7 @@ for(const id of Object.keys(JSON.parse(readFileSync(resolve(kit,'targets.json'))
  }
  if(!await panel.isVisible())await w.locator('.gs-inspector-toggle').click();
  await page.waitForTimeout(320);
- const loc={inspector:panel,selection:panel.locator('.gs-ins-header>select'),value:panel.locator(key==='multi'?'[data-bulk-vertex-label]':key==='cell'?'input[data-field=value]':'[data-typography-text]').first(),size:panel.locator('[data-typography-bulk-size]'),tabs:panel.locator('.gs-table-range-actions')};
+ const loc={inspector:panel,selection:panel.locator('.gs-ins-header>select'),value:panel.locator(key==='multi'?'[data-vertex-field=label] [data-typography-text]':key==='cell'?'input[data-field=value]':'[data-typography-text]').first(),size:panel.locator('[data-typography-bulk-size]').first(),tabs:panel.locator('.gs-table-range-actions')};
  for(const [i,axis] of ['x','y'].entries())loc[axis]=panel.locator('.gs-coordinates label :is(input,output)').nth(i);
  const report=await check(page,id,loc,out);
  const extra=await measureFields(panel,key,phone);

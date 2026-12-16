@@ -9,9 +9,9 @@ KEY='erdene.graph-studio.v2'
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*_): pass
 DOC={'type':'diagram','kind':'graph','nodes':[
-    {'id':'a','label':'A','x':20,'y':20,'labelSize':22},
-    {'id':'b','label':'B','x':70,'y':25,'labelSize':30},
-    {'id':'c','label':'C','x':60,'y':66,'labelSize':22}],
+    {'id':'a','label':'A','x':20,'y':20,'labelSize':22,'annotation':'first','annotationSize':12},
+    {'id':'b','label':'B','x':70,'y':25,'labelSize':30,'annotation':'second','annotationSize':17},
+    {'id':'c','label':'C','x':60,'y':66,'labelSize':22,'annotation':'third','annotationSize':15}],
     'edges':[['a','b'],['b','c']], 'edgeStyles':[{'label':'4','labelSize':16},{'label':'7','labelSize':32}]}
 server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Quiet,directory=ROOT))
 threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -29,17 +29,32 @@ with sync_playwright() as pw:
             select=lambda i:w.locator('[data-selection-key="'+i+'"]')
             panel=w.locator('.gs-typography')
             select(a).check()
-            expect(w.locator('.gs-properties-window [data-typography-size]')).to_have_count(1 if key=='edgeStyles' else 2)
+            if key=='nodes':
+                expect(panel.locator('[data-vertex-field]')).to_have_count(2)
             select(d).check()
-            expect(w.locator('.gs-properties-window [data-typography-text]')).to_have_count(4 if key=='nodes' else 2)
+            if key=='nodes':
+                draft=lambda:p.evaluate('(k)=>JSON.parse(localStorage.getItem(k))',KEY)
+                for field in ['annotation','label']:
+                    inspector(w)
+                    if not select(a).is_checked():select(a).check()
+                    if not select(d).is_checked():select(d).check()
+                    for kind in ['label','annotation']:
+                        expect(panel.locator(f'[data-vertex-size={kind}]')).to_have_attribute('placeholder','Холимог')
+                    panel.locator(f'[data-vertex-field={field}] input[type=range]').fill('38')
+                    expected=json.loads(json.dumps(DOC))
+                    for n in expected['nodes'][:2]:n[field+'Size']=38
+                    assert draft()==expected,draft()
+                    if width<700:w.locator('.gs-mobile-close-properties').click()
+                    w.get_by_role('button',name='Буцаах',exact=True).click()
+                    assert draft()==DOC,draft()
+                    print('PASS',width,field,'size, exact preservation and one-step undo',flush=True)
+                p.close()
+                continue
             expect(panel.locator('input[type=number]')).to_have_count(1)
             expect(panel.locator('input[type=range]')).to_have_count(1)
             size=panel.locator('[data-typography-bulk-size]')
             expect(size).to_have_value('')
             expect(size).to_have_attribute('placeholder','Холимог')
-            if key=='nodes':
-                w.locator('details[data-properties=node] > summary').click()
-                w.locator('.gs-per-target > summary').click()
             checkbox=w.locator('.gs-properties-window [data-typography-key]').first
             checkbox.uncheck()
             expect(size).to_have_value(str(DOC[key][1]['labelSize']))

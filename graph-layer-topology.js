@@ -3,6 +3,21 @@ import {graphLayerPlan,layerKey} from './graph-layer-order.js?v=165';
 const propertyList=['form','size','height','radius','color','fill','stroke','strokeWidth','textColor','labelSize','annotationColor','annotationSize','annotationDx','annotationDy'];
 export const inheritedVertexStyle=n=>n?Object.fromEntries(propertyList.filter(key=>Object.hasOwn(n,key)).map(k=>[k,n[k]])):{};
 export const numericVertexLabel=v=>/^(0|[1-9][0-9]*)$/.test(v);
+// Compare display labels only within the owning topology. IDs and authored
+// spellings are never normalized in the document itself.
+const labelKey=value=>value.trim().normalize('NFC');
+export function hasVertexLabel(nodes,value,exceptId){
+ const key=labelKey(value);
+ return !!key&&nodes.some(n=>n.id!==exceptId&&labelKey(n.label)===key);
+}
+export function nextVertexLabel(nodes,first){
+ while(hasVertexLabel(nodes,String(first)))first++;
+ return String(first);
+}
+export function conflictingVertexLabel(graph,id,value){
+ const ref=graphLayerPlan(graph,{all:true}).resolve('node',id);
+ return hasVertexLabel(graphLayerTopology(graph,ref).nodes,value,id);
+}
 export function graphLayerTopology(g,ref){
  if(!ref)return null;
  const {resolve}=graphLayerPlan(g,{all:true}),key=layerKey(ref);
@@ -24,7 +39,12 @@ export function setGraphLayerIndex(g,layer,base){
  g.layers[layer].indexBase=base;
  // Keep custom node text and every internal ID; the scoped numerical labels
  // and plain-text export are independent of IDs used by edges/connectors.
- for(const [i,node] of top.nodes.entries())if(numericVertexLabel(node.label))node.label=String(base+i);
+ // A custom spelling such as " 2 " reserves its display label, too.
+ const reserved=top.nodes.filter(n=>!numericVertexLabel(n.label));
+ for(const [i,node] of top.nodes.entries())if(numericVertexLabel(node.label)){
+  node.label=nextVertexLabel(reserved,base+i);
+  reserved.push(node);
+ }
  return true;
 }
 

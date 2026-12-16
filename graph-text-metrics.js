@@ -24,6 +24,6 @@ export function vertexNoteMetrics(node,base=14) {
   const size=externalSize(node.annotationSize,base,vertexScale(node));
   const width=node.size??REFERENCE_VERTEX;
   const radius=(node.form==='rect'?(node.height??width):width)/2;
-  const dy=node.annotationDy??(node.annotationSize===undefined?-Math.min(100,Math.max(35,radius+size*.55+4)):-35);
+  const dy=node.annotationDy??-Math.max(35,radius+size*.55+4);
   return {size,dy};
 }

@@ -37,12 +37,12 @@ def open_and_select(browser, origin, width=1363, height=936, lang="mn", theme="l
     return ctx,page,work,props
 
 def anchors(page,props,target):
-    selectors={"inspector":".gs-properties-window","selection":".gs-ins-header>select","value":"[data-bulk-vertex-label]", "x":".gs-coordinates output:nth-child(1)", "y":".gs-coordinates label:nth-child(2) output"}
+    selectors={"inspector":".gs-properties-window","selection":".gs-ins-header>select","value":"[data-vertex-field=label] .gs-typography-text", "x":".gs-coordinates output:nth-child(1)", "y":".gs-coordinates label:nth-child(2) output"}
     selectors["x"]=".gs-coordinates label:nth-child(1) output"
     report={}
     for key, want in target["anchors"].items():
         loc=page.locator(".gs-document:visible .gs-workspace "+selectors[key])
-        box=loc.bounding_box()
+        box=loc.first.bounding_box()
         actual=list(box.values()) if box is not None else None
         report[key]={"expected":want,"actual":actual,"delta":[round(a-b,2) for a,b in zip(actual,want)] if actual else None}
     return report
@@ -70,17 +70,27 @@ with fixture["serve"]() as origin,sync_playwright() as w:
     for width,height,locale,theme in [(1363,936,"mn","light"),(390,844,"en","dark")]:
         ctx,page,work,props=open_and_select(browser,origin,width,height,locale,theme)
         expect(props).to_have_attribute("data-multi-vertices","")
-        label=props.locator("[data-bulk-vertex-label]")
-        expect(label).to_have_value("")
-        expect(label).to_have_attribute("placeholder","Холимог" if locale=="mn" else "Mixed")
-        expect(props.locator("[data-typography-bulk-size]")).to_have_value("18")
+        labels=props.locator('[data-vertex-field=label] .gs-typography-text')
+        expect(labels).to_have_count(2)
+        label=labels.first
+        expect(label).to_have_value('A')
+        expect(labels.last).to_have_value('B')
+        expect(props.locator('[data-vertex-size=label]')).to_have_value('18')
+        expect(props.locator('[data-vertex-size=annotation]')).to_be_visible()
+        if os.getenv('GRAPH_VERTEX_SHOTS'):
+            props.screenshot(path=Path(os.environ['GRAPH_VERTEX_SHOTS'])/f'vertices-{width}.png')
         assert page.evaluate("document.documentElement.scrollWidth===innerWidth")
         if evidence and kit_path and width==1363:
             shot(browser,page,props)
         docNow=lambda:page.evaluate("(key)=>JSON.parse(localStorage.getItem(key))",key)
         assert [n["label"] for n in docNow()["nodes"]][:3]==["A","B","C"]
-        label.fill("Both");label.press("Tab")
-        assert [n["label"] for n in docNow()["nodes"]][:3]==["Both","Both","C"]
+        label.fill(' B ')
+        expect(label).to_have_attribute('aria-invalid','true')
+        expect(props.locator('[role=alert]').first).to_be_visible()
+        label.press('Tab')
+        assert [n['label'] for n in docNow()['nodes']][:3]==['A','B','C']
+        label.fill("Edited");label.press("Tab")
+        assert [n["label"] for n in docNow()["nodes"]][:3]==["Edited","B","C"]
         if width<700: props.get_by_role("button",name="Close Properties",exact=True).click()
         work.locator(".gs-undo").click() if work.locator(".gs-undo").count() else work.get_by_role("button",name="Буцаах" if locale=="mn" else "Undo",exact=True).first.click()
         assert [n["label"] for n in docNow()["nodes"]][:3]==["A","B","C"]
@@ -92,6 +102,6 @@ with fixture["serve"]() as origin,sync_playwright() as w:
         assert [n.get("fill") for n in docNow()["nodes"]][:3]==["none","none",None]
         props.locator("[data-vertex-paint=fill]").check()
         assert [n.get("fill") for n in docNow()["nodes"]][:3]==["#dcfce7","#dcfce7",None]
-        print(f"PASS {width}px {locale}/{theme}: real shared label, undo, fill, preservation",flush=True)
+        print(f"PASS {width}px {locale}/{theme}: per-vertex label and duplicate prevention, undo, fill, preservation",flush=True)
         ctx.close()
     browser.close()
