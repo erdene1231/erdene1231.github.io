@@ -1,3 +1,6 @@
+@import url('./graph-studio-single-reference.css?v=1');
+@import url('./graph-studio-data-reference.css?v=1');
+@import url('./graph-studio-shapes-reference.css?v=1');
 @import url("./graph-studio-insert.css?v=137");
 
 /* Isolated design system shared by the public board and tutorial modal. */
@@ -735,3 +738,158 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
 .gs-typography[data-compact-graph] .gs-typography-row {grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);column-gap:6px}
 .gs-typography[data-compact-graph] .gs-typography-row > .gs-check {grid-column:1;min-width:0;justify-content:flex-start;align-items:center}
 .gs-typography[data-compact-graph] .gs-typography-row > .gs-typography-text {grid-column:2}
+
+/* SVG multi: selected vertices share a text editor and section dividers,
+   while independent text targets and advanced tools stay reachable. */
+.gs-properties-window[data-multi-vertices] {
+ --gs-ref-ink:#122237;--gs-ref-muted:#435875;--gs-ref-line:#cbdcea;
+ --gs-ref-field:#f0f4f8;--gs-ref-accent:#245a8c;--gs-ref-choice:#e4eef8;
+ color:var(--gs-ref-ink);font-family:Inter,Arial,sans-serif;
+}
+html[data-theme=dark] .gs-properties-window[data-multi-vertices] {
+ --gs-ref-ink:#edf4fb;--gs-ref-muted:#b3c5d7;--gs-ref-line:#384e64;
+ --gs-ref-field:#1b2a3b;--gs-ref-accent:#a1efca;--gs-ref-choice:#23394f;
+}
+.gs-properties-window[data-multi-vertices] :is(.gs-ins-header,.gs-ins-body){padding-inline:14px}
+.gs-properties-window[data-multi-vertices] .gs-ins-title{margin-bottom:10px}
+.gs-properties-window[data-multi-vertices] .gs-ins-title h2{font:700 14px/1.2 Inter,Arial,sans-serif;color:var(--gs-ref-ink)}
+.gs-properties-window[data-multi-vertices] .gs-board-options{min-width:75px;color:var(--gs-ref-accent);background:transparent;border:1px solid var(--gs-ref-line);border-radius:6px}
+.gs-properties-window[data-multi-vertices] .gs-ins-header>select{
+ min-height:38px;border-radius:6px;border-color:var(--gs-ref-line);background:var(--gs-ref-choice);color:var(--gs-ref-accent);font-weight:600;padding-inline:12px;
+}
+.gs-properties-window[data-multi-vertices] .gs-selection{margin-top:8px;color:var(--gs-ref-muted)}
+.gs-properties-window[data-multi-vertices] .gs-ins-body{padding-top:4px;gap:0}
+.gs-properties-window[data-multi-vertices] :is(.gs-typography,.gs-reference-section){
+ border:0;border-top:1px solid var(--gs-ref-line);border-radius:0;padding:0;margin:0;background:none;
+}
+.gs-properties-window[data-multi-vertices] :is(.gs-typography,.gs-reference-section)>summary{
+ display:flex;align-items:center;min-height:40px;padding:0 18px 0 24px;position:relative;
+ color:var(--gs-ref-ink);font:650 13px/1.3 Inter,Arial,sans-serif;cursor:pointer;
+}
+.gs-properties-window[data-multi-vertices] :is(.gs-typography,.gs-reference-section)>summary::after{
+ content:"";position:absolute;inset-inline-end:8px;block-size:5px;inline-size:5px;border:solid var(--gs-ref-muted);
+ border-width:0 1px 1px 0;rotate:45deg;transform-origin:center;
+}
+.gs-properties-window[data-multi-vertices] :is(.gs-typography,.gs-reference-section)>summary::before{
+ content:"T";position:absolute;inset-inline-start:2px;color:var(--gs-ref-accent);font:600 15px/1 Georgia,serif;
+}
+.gs-properties-window[data-multi-vertices] .gs-reference-section>summary::before{content:"◇"}
+.gs-properties-window[data-multi-vertices] .gs-properties-body{display:grid;gap:10px;padding:0 0 12px}
+.gs-properties-window[data-multi-vertices] :is(.gs-vertex-bulk-text,.gs-vertex-notes){display:grid;gap:7px}
+.gs-properties-window[data-multi-vertices] :is(.gs-check,.gs-vertex-note){display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gs-ref-muted);margin:0}
+.gs-properties-window[data-multi-vertices] .gs-vertex-note{justify-content:space-between;min-height:26px}
+.gs-properties-window[data-multi-vertices] [data-bulk-vertex-notes]{
+ appearance:none;position:relative;inline-size:35px;block-size:19px;margin:0;border-radius:12px;background:#becad7;cursor:pointer;
+}
+.gs-properties-window[data-multi-vertices] [data-bulk-vertex-notes]::before{
+ content:"";position:absolute;inset:2px auto 2px 2px;inline-size:15px;border-radius:50%;background:#fff;
+}
+.gs-properties-window[data-multi-vertices] [data-bulk-vertex-notes]:checked{background:var(--gs-ref-accent)}
+.gs-properties-window[data-multi-vertices] [data-bulk-vertex-notes]:checked::before{inset-inline-start:18px}
+.gs-properties-window[data-multi-vertices] :is(.gs-properties-body input:not([type=checkbox],[type=color],[type=range]),.gs-properties-body select){
+ height:35px;min-height:35px;background:var(--gs-ref-field);border:1px solid var(--gs-ref-line);color:var(--gs-ref-ink);border-radius:7px;
+}
+.gs-properties-window[data-multi-vertices] .gs-typography-sizing{grid-template-columns:minmax(0,1fr) 82px;column-gap:10px}
+.gs-properties-window[data-multi-vertices] .gs-typography-sizing .gs-muted{color:var(--gs-ref-muted);font-size:12px}
+.gs-properties-window[data-multi-vertices] .gs-typography-selection{justify-content:space-between;gap:4px}
+.gs-properties-window[data-multi-vertices] .gs-typography-selection .gs-tools{gap:5px;flex:none}
+.gs-properties-window[data-multi-vertices] :is(.gs-typography-selection,.gs-vertex-paint) .gs-property-icon{
+ min-width:34px;width:34px;height:35px;padding:0;border-radius:7px;border:1px solid var(--gs-ref-line);background:transparent;color:var(--gs-ref-ink);
+}
+.gs-properties-window[data-multi-vertices] .gs-vertex-paint{
+ grid-template-columns:minmax(0,1fr) 24px minmax(0,75px) 34px;gap:5px;align-items:center;
+}
+.gs-properties-window[data-multi-vertices] .gs-vertex-paint>.gs-field{font-size:0;gap:0;grid-column:auto}
+.gs-properties-window[data-multi-vertices] .gs-vertex-paint input[type=color]{width:24px;height:35px;min-width:0;padding:3px}
+.gs-properties-window[data-multi-vertices] .gs-per-target{padding-top:2px;border:0;font-size:12px}
+.gs-properties-window[data-multi-vertices] .gs-per-target:not([open])>summary{min-height:20px}
+.gs-properties-window[data-multi-vertices] .gs-reference-section label:has([data-artboard-form]){font-size:0;gap:0}
+.gs-properties-window[data-multi-vertices] .gs-coordinates output{
+ box-sizing:border-box;border:1px solid var(--gs-ref-line);border-radius:7px;background:var(--gs-ref-field);
+ padding:0 10px;min-height:34px;display:flex;align-items:center;font-size:12px;
+}
+.gs-properties-window[data-multi-vertices] :is(.gs-vertex-bulk-text,.gs-vertex-notes) [hidden]{display:none}
+.gs-properties-window[data-multi-vertices] .gs-vertex-notes .gs-vertex-note>span{color:var(--gs-ref-ink)}
+.gs-properties-window[data-multi-vertices] .gs-typography-sizing .gs-size-slider{background:transparent;border:0}
+.gs-properties-window[data-multi-vertices] .gs-vertex-paint{
+ grid-template-columns:minmax(0,1fr) 106px 34px;gap:6px;
+}
+.gs-properties-window[data-multi-vertices] .gs-vertex-paint-field{
+ display:grid;align-items:center;grid-template-columns:21px minmax(0,1fr);gap:3px;box-sizing:border-box;
+ height:35px;padding:0 6px;border:1px solid var(--gs-ref-line);border-radius:7px;background:var(--gs-ref-field);
+}
+.gs-properties-window[data-multi-vertices] .gs-vertex-paint-field>.gs-field{font-size:0;gap:0}
+.gs-properties-window[data-multi-vertices] .gs-vertex-paint-field input[type=color]{width:20px;height:22px;min-width:0;padding:0;border:0;background:none}
+.gs-properties-window[data-multi-vertices] .gs-vertex-paint-field input[type=text]{height:31px;min-height:0;border:0;padding:0;background:none;font-size:11px}
+.gs-properties-window[data-multi-vertices] .gs-vertex-bulk-text [type=checkbox],
+.gs-properties-window[data-multi-vertices] [data-vertex-paint]{border-radius:5px;accent-color:var(--gs-ref-accent)}
+.gs-properties-window[data-multi-vertices] .gs-coordinates{gap:10px}
+.gs-properties-window[data-multi-vertices] .gs-coordinates output{font-weight:400}
+.gs-mobile-close-properties{display:none}
+@media(min-width:1101px){
+ .gs-page .gs-shell>header.gs-product-header{height:43px;box-sizing:border-box;padding-block:0}
+ .gs-page .gs-document-bar{height:31px;box-sizing:border-box;padding-block:0}
+ .gs-page .gs-document .gs-inspector[data-layer-dock=right]:not([hidden]){
+  grid-template-columns:minmax(212px,3fr) 1px minmax(174px,var(--gs-layer-width,174px));
+ }
+ .gs-page .gs-document .gs-inspector[data-layer-dock=right]>.gs-pane-splitter{
+  position:relative;z-index:1;inline-size:6px;margin-inline:-2.5px;border:0;
+ }
+ .gs-page .gs-document .gs-inspector[data-layer-dock=right]>.gs-properties-window{border-inline-end:1px solid var(--gs-line)}
+ .gs-page .gs-document .gs-properties-window[data-multi-vertices] .gs-ins-header{padding-top:12px}
+}
+@media(max-width:700px) and (min-height:650px) {
+ .gs-page .gs-workspace .gs-inspector:is([data-object-focus=graph],[data-object-focus=table]):not([hidden]):not(:has(.gs-layers[open])){
+  position:fixed;inset:auto 0 0;height:min(501px,65dvh);min-height:0;z-index:9;
+ }
+ .gs-page .gs-inspector:is([data-object-focus=graph],[data-object-focus=table]):not(:has(.gs-layers[open])) .gs-mobile-close-properties{
+  display:inline-grid;place-items:center;width:40px;min-height:40px;padding:0;font-size:20px;
+ }
+}
+@media(min-width:1101px){
+ .gs-properties-window[data-multi-vertices] .gs-ins-body{padding-inline-start:15px}
+ .gs-properties-window[data-multi-vertices] [data-properties=multiPosition]{margin-top:7px}
+ .gs-properties-window[data-multi-vertices] .gs-vertex-bulk-text>.gs-typography-text{height:34px;min-height:34px}
+}
+
+/* Flow diagrams show the first three live labels, with an explicit route to
+   all other editable values and their original sizing controls. */
+.gs-typography[data-shape-text-set] .gs-typography-list:not([data-flow-expanded])>.gs-typography-row:nth-child(n+4){display:none}
+.gs-typography[data-shape-text-set] .gs-typography-row {
+ grid-template-columns:22px minmax(0,1fr) 3.6em;align-items:center;gap:5px;
+}
+.gs-typography[data-shape-text-set] .gs-typography-row>.gs-check{grid-column:1;justify-content:center}
+.gs-typography[data-shape-text-set] .gs-typography-row .gs-typography-kind{position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.gs-typography[data-shape-text-set] .gs-flow-more:not([hidden]){justify-self:end;margin:2px 0}
+.gs-typography[data-chart-text] .gs-per-target{border-top:1px solid var(--gs-line)}
+.gs-typography[data-chart-text] .gs-typography-selection{justify-content:space-between}
+.gs-properties-window[data-flow-selection] .gs-typography[data-shape-text-set] .gs-typography-list{max-height:none}
+.gs-properties-window[data-flow-selection] .gs-typography[data-shape-text-set] .gs-typography-row:not(:focus-within)>input[type=number],
+.gs-properties-window[data-flow-selection] .gs-typography[data-shape-text-set] .gs-typography-row:not(:focus-within)>.gs-size-slider{visibility:hidden}
+.gs-properties-window[data-flow-selection] .gs-flow-selection-details{border-top:1px solid var(--gs-line);padding-top:8px}
+/* SVG flow typography: keep the first rows compact and put secondary sizing
+   affordances behind the same existing expand control. */
+.gs-properties-window[data-flow-selection] .gs-ins-header>select{
+ min-height:38px;background:color-mix(in srgb,var(--gs-accent) 10%,var(--gs-panel));border-color:var(--gs-line);color:var(--gs-accent);
+}
+.gs-properties-window .gs-typography[data-shape-text-set]{
+ padding:0;border:0;border-block-start:1px solid var(--gs-line);border-radius:0;
+}
+.gs-properties-window .gs-typography[data-shape-text-set]>summary{
+ min-height:38px;align-content:center;padding-inline:6px;
+}
+.gs-properties-window .gs-typography[data-shape-text-set] > .gs-properties-body{
+ gap:8px;padding:0;
+}
+.gs-properties-window .gs-typography[data-shape-text-set] .gs-typography-list:not([data-flow-expanded]) .gs-typography-row{
+ grid-template-columns:20px minmax(0,1fr);min-height:40px;align-items:center;border:0;padding:0;
+}
+.gs-properties-window .gs-typography[data-shape-text-set] .gs-typography-list:not([data-flow-expanded]) :is(input[type=number],.gs-size-slider){display:none}
+.gs-properties-window .gs-typography[data-shape-text-set] .gs-typography-row .gs-typography-text {
+ width:100%;min-height:34px;box-sizing:border-box;font:400 12px/1.3 Inter,Arial,sans-serif;
+ border-radius:7px;
+}
+.gs-properties-window .gs-typography[data-shape-text-set] .gs-flow-more:not([hidden]){
+ justify-self:stretch;min-height:35px;margin:6px 0 9px;background:transparent;
+}
+.gs-properties-window .gs-typography[data-shape-text-set]:has(.gs-flow-more[hidden]) .gs-typography-list :is(input[type=number],.gs-size-slider){display:revert}

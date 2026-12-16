@@ -1,3 +1,4 @@
+import {siteText} from './site-i18n.js?v=165';
 import {displayHeight,fromHeightUnits} from './graph-height.js?v=164';
 import {MAX_PATH_POINTS,hasPathHandles,pathTangentDelta,smoothPoint,cornerPoint,splitPathSegment,removePathPoint,pathData,pathHandles,movePathHandle,linkPathPoint,angleBetweenPathHandles,normalizeHandleAngle} from './graph-vector-path.js?v=156';
 
@@ -74,9 +75,13 @@ export function drawPenDraft(draft,frame,z){
 }
 
 export function pathInspector(host,shape,{tag,button,read,change,heightUnits=100,onAnchor,pathAspect=()=>1,onPlacePoint,placingPoint=false},initial=0){
-  const wrap=tag('div','gs-path-edit'),label=tag('label','gs-field','Тулгуур цэг'),pick=tag('select');
-  pick.setAttribute('aria-label','Тулгуур цэг');label.append(pick);wrap.append(label);
-  const actions=tag('div','gs-tools');
+  const wrap=tag('div','gs-path-edit gs-reference-path'),label=tag('label','gs-field'),pick=tag('select');
+  const anchorLabel=siteText('Тулгуур цэг','Anchor point');
+  const points=tag('section','gs-reference-shape-section gs-reference-path-points');
+  points.append(tag('h4','gs-reference-shape-section-heading',anchorLabel));
+  const pointBody=tag('div','gs-reference-shape-section-body');
+  pick.setAttribute('aria-label',anchorLabel);label.append(pick);pointBody.append(label);points.append(pointBody);wrap.append(points);
+  const actions=tag('div','gs-tools gs-reference-path-buttons');
   let index=initial;
   pick.onchange=()=>{index=Number(pick.value);onAnchor?.(index,true);sync();};
   const coordinates=tag('div','gs-coordinates'),xyInputs={};
@@ -90,7 +95,7 @@ export function pathInspector(host,shape,{tag,button,read,change,heightUnits=100
     };
     label.append(input);coordinates.append(label);xyInputs[key]=input;
   }
-  wrap.append(coordinates);
+  pointBody.append(coordinates);
   const place=button('Самбар дээр цэг нэмэх',()=>onPlacePoint?.(!placingPoint));
   place.dataset.pathPlacePoint='';place.setAttribute('aria-pressed',String(placingPoint));
   const split=button('Дунд цэг нэмэх',()=>{const s=read(),result=splitPathSegment(s,index);if(result!==s){index++;onAnchor?.(index);change('points',result.points);sync();}});
@@ -104,8 +109,13 @@ export function pathInspector(host,shape,{tag,button,read,change,heightUnits=100
   const setAngle=value=>updatePoint((p,s)=>linkPathPoint(p,true,...pathTangentDelta(s,index),{angle:value,aspect:pathAspect()}));
   const readableAngle=()=>String(Math.round((read().points[index].handleAngle??180)*100)/100);
   linked.onchange=()=>updatePoint((p,s)=>linkPathPoint(p,linked.checked,...pathTangentDelta(s,index),{aspect:pathAspect()}));
-  linkedLabel.append(linked,tag('span','','Бариулын өнцгийг түгжих'));wrap.append(linkedLabel);
-  const angleGroup=tag('div','gs-path-angles'),angleLabel=tag('label','gs-field','Бариул хоорондын өнцөг (°)'),angle=tag('input');
+  const handlesPanel=tag('details','gs-properties gs-reference-shape-section gs-reference-path-handles');
+  handlesPanel.open=true;
+  const handlesBody=tag('div','gs-properties-body');
+  handlesPanel.append(tag('summary','gs-property-summary',siteText('Бариул','Handles')),handlesBody);
+  linkedLabel.append(linked,tag('span','','Бариулын өнцгийг түгжих'));handlesBody.append(linkedLabel);
+  const angleGroup=tag('div','gs-path-angles'),angleLabel=tag('label','gs-field'),angle=tag('input');
+  angle.setAttribute('aria-label',siteText('Бариул хоорондын өнцөг (°)','Angle between handles (°)'));
   angle.title='Гарах бариулаас орох бариул руу цагийн зүүний дагуу хэмжинэ.';
   angle.type='number';angle.min=0;angle.max=360;angle.step=.01;angle.inputMode='decimal';
   angle.onchange=()=>{
@@ -117,14 +127,21 @@ export function pathInspector(host,shape,{tag,button,read,change,heightUnits=100
   const angleActions=tag('div','gs-tools'),preset=button('180°',()=>setAngle(180)),capture=button('Одоогийн өнцгөөр түгжих',()=>{
     const value=angleBetweenPathHandles(read().points[index],pathAspect());if(value!==null)setAngle(value);
   });
-  angleActions.append(preset,capture);angleGroup.append(angleActions);wrap.append(angleGroup);
-  wrap.append(tag('small','gs-muted','Ердийн чирэлт бариулуудын өнцгийг хадгална. Alt / ⌘-тай чирэхэд зөвхөн барьсан бариул хөдөлнө.'));
+  angleActions.classList.add('gs-reference-path-capture');angleActions.append(capture);angleGroup.append(angleActions);handlesBody.append(angleGroup);
+  const hint=tag('details','gs-reference-path-hint');
+  hint.append(tag('summary','',siteText('Бариулын тусламж','Handle options')),
+    tag('small','gs-muted',siteText('Ердийн чирэлт бариулуудын өнцгийг хадгална. Alt / ⌘-тай чирэхэд зөвхөн барьсан бариул хөдөлнө.',
+      'Dragging keeps the handle angle. Alt / ⌘ drag moves only that handle.')),preset);
   const c=tag('label','gs-switch'),check=tag('input');check.type='checkbox';check.onchange=()=>{change('closed',check.checked);sync();};
-  c.append(check,tag('span','','Битүү зам'));wrap.append(c);
-  actions.append(place,split,remove,smooth,corner);wrap.append(actions);host.append(wrap);
+  c.append(check,tag('span','','Битүү зам'));
+  place.classList.add('gs-reference-path-add');
+  actions.append(place,split,remove);pointBody.append(actions,c);
+  const handleActions=tag('div','gs-tools gs-reference-path-buttons');
+  handleActions.append(smooth,corner);handlesBody.append(handleActions,hint);
+  wrap.append(handlesPanel);host.append(wrap);
   function sync(){
     const s=read(),n=s.points.length;index=Math.min(n-1,Math.max(0,index));
-    if(pick.length!==n){pick.replaceChildren();for(let i=0;i<n;i++)pick.add(new Option(String(i+1),String(i)));}
+    if(pick.length!==n){pick.replaceChildren();for(let i=0;i<n;i++)pick.add(new Option(siteText('Цэг ','Point ')+(i+1),String(i)));}
     pick.value=String(index);check.checked=!!s.closed;linked.checked=s.points[index].linked===true;
     const p=s.points[index],current=angleBetweenPathHandles(p,pathAspect());
     if(document.activeElement!==angle)angle.value=readableAngle();

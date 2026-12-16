@@ -1,0 +1,151 @@
+/* Graph Studio selection cards. Scope to actual shape inspection in both the
+   standalone and embedded workspaces; do not style unselected board fields. */
+.gs-ins-body:has(>.gs-reference-shape-title){gap:8px}
+.gs-ins-body>.gs-reference-shape-title {margin:0;color:var(--gs-ink);font-size:16px;line-height:1.3}
+.gs-ins-body>.gs-reference-shape-selected {
+ margin:0;padding:9px 11px;border:1px solid var(--gs-line);
+ border-radius:8px;color:var(--gs-dim);background:var(--gs-control);font-size:12px;line-height:1.3
+}
+.gs-reference-shape-section {
+ box-sizing:border-box;min-width:0;border:1px solid var(--gs-line);border-radius:8px;
+ padding:0 10px;background:var(--gs-panel);
+}
+.gs-reference-shape-section:not(details){display:grid;gap:0;padding-bottom:10px}
+.gs-reference-shape-section-heading {
+ margin:0;padding-block:8px 7px;color:var(--gs-ink);font-size:13px;font-weight:700;line-height:1.35
+}
+.gs-reference-shape-section-body,.gs-reference-path,.gs-reference-text-style {
+ min-width:0;display:grid;gap:7px
+}
+.gs-reference-shape-section>.gs-properties-body {padding-block:6px 10px;gap:7px}
+.gs-reference-shape-section>.gs-property-summary {
+ justify-content:flex-start;position:relative;padding-inline-start:16px;min-height:33px
+}
+.gs-reference-shape-section>.gs-property-summary::after {position:absolute;inset-inline-start:0}
+.gs-reference-coordinates {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:7px;row-gap:5px}
+.gs-reference-coordinates>.gs-field:is([data-shape-number=w],[data-shape-number=h]) {grid-column:1/-1}
+.gs-reference-shape-section .gs-field,.gs-reference-text-style .gs-switch {min-inline-size:0}
+.gs-reference-shape-typography .gs-typography {
+ border:none;margin:0;padding:0;background:transparent
+}
+.gs-reference-shape-typography .gs-typography>.gs-properties-body{padding-top:4px}
+.gs-reference-shape-typography .gs-typography-row{
+ min-width:0;grid-template-columns:minmax(0,1fr) minmax(4.5em,.48fr)
+}
+.gs-reference-shape-typography .gs-typography-text {min-width:0}
+.gs-reference-path-buttons,.gs-reference-path .gs-path-angles {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px
+}
+.gs-reference-path .gs-path-angles {align-items:end}
+.gs-reference-path .gs-reference-path-capture {display:flex;align-items:end}
+.gs-reference-path-buttons>button,.gs-reference-path .gs-reference-path-capture>button {
+ box-sizing:border-box;inline-size:100%;min-inline-size:0;white-space:normal;overflow-wrap:anywhere
+}
+.gs-reference-path-buttons>.gs-reference-path-add {grid-column:1/-1}
+.gs-reference-path-hint {color:var(--gs-muted);font-size:12px}
+.gs-reference-path-hint[open]>small{display:block;line-height:1.5;margin:4px 0}
+.gs-reference-path-hint>summary:focus-visible {outline-offset:3px}
+.gs-reference-shape-section .gs-paint-choice,
+.gs-reference-shape-section .gs-paint-choice .gs-field,
+.gs-reference-text-style .gs-color>.gs-field {min-width:0}
+.gs-reference-shape-title[data-shape-kind="line"]~.gs-reference-shape-section
+ .gs-reference-coordinates>.gs-field:nth-child(n){grid-column:auto}
+.gs-reference-shape-title[data-shape-kind="brace"]~.gs-reference-shape-section
+ .gs-reference-coordinates>.gs-field:nth-child(n){grid-column:auto}
+@media(max-width:480px){
+ .gs-reference-path-buttons>button,.gs-reference-path .gs-reference-path-capture>button {min-height:44px}
+}
+
+/* The reference groups shape fields with a divider, keeping the panel flat. */
+.gs-ins-body>.gs-reference-shape-selected {
+ border:0;background:none;border-radius:0;padding:0 0 4px
+}
+.gs-reference-shape-section{border:0;border-block-start:1px solid var(--gs-line);border-radius:0;padding-inline:0}
+.gs-reference-shape-section:not(details){padding-bottom:3px}
+.gs-reference-shape-section>.gs-properties-body{padding-bottom:4px}
+.gs-reference-path .gs-path-angles{grid-template-columns:minmax(52px,70px) minmax(0,1fr)}
+.gs-reference-path :is(.gs-reference-path-points,.gs-reference-path-handles) .gs-switch,
+.gs-reference-text-style>.gs-switch {
+ display:flex;justify-content:space-between;align-items:center;gap:8px;min-block-size:28px
+}
+.gs-reference-path :is(.gs-reference-path-points,.gs-reference-path-handles) .gs-switch input[type=checkbox],
+.gs-reference-text-style>.gs-switch input[type=checkbox]{
+ appearance:none;position:relative;order:1;width:34px;height:19px;border-radius:20px;
+ border:1px solid var(--gs-line);background:var(--gs-control);cursor:pointer
+}
+.gs-reference-path :is(.gs-reference-path-points,.gs-reference-path-handles) .gs-switch input[type=checkbox]:checked,
+.gs-reference-text-style>.gs-switch input[type=checkbox]:checked {
+ background:var(--gs-accent);border-color:var(--gs-accent);
+}
+.gs-reference-path :is(.gs-reference-path-points,.gs-reference-path-handles) .gs-switch input[type=checkbox]::before,
+.gs-reference-text-style>.gs-switch input[type=checkbox]::before{
+ content:'';display:block;position:absolute;inset-block-start:1px;inset-inline-start:2px;
+ width:14px;height:14px;border-radius:50%;background:var(--gs-panel)
+}
+.gs-reference-path :is(.gs-reference-path-points,.gs-reference-path-handles) .gs-switch input[type=checkbox]:checked::before,
+.gs-reference-text-style>.gs-switch input[type=checkbox]:checked::before{inset-inline-start:16px}
+.gs-reference-paint-row {
+ display:grid;grid-template-columns:minmax(75px,.75fr) minmax(0,1.25fr);gap:5px;align-items:center
+}
+.gs-reference-paint-row>.gs-switch {display:flex;gap:4px;align-items:center;font-size:11px;overflow-wrap:anywhere}
+.gs-reference-paint-row .gs-color,.gs-reference-text-style .gs-color {
+ grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:4px
+}
+.gs-reference-paint-row .gs-color>.gs-field,.gs-reference-text-style .gs-color>.gs-field{font-size:0;gap:0}
+.gs-reference-paint-row .gs-color input[type=color],.gs-reference-text-style .gs-color input[type=color]{max-width:28px}
+.gs-reference-paint-row .gs-color input[type=text],.gs-reference-text-style .gs-color input[type=text]{padding-inline:4px;font-size:11px}
+@media(min-width:701px) and (pointer:fine){
+ .gs-properties-window:has(.gs-reference-shape-selected) .gs-ins-header>.gs-selection{display:none}
+ .gs-properties-window:has(.gs-reference-shape-selected) .gs-ins-body>.gs-reference-shape-title {
+  position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)
+ }
+ .gs-properties-window:has(.gs-reference-shape-selected) .gs-ins-header>select:not([hidden]) {
+  background:color-mix(in srgb,var(--gs-control),var(--gs-accent) 10%);font-weight:700
+ }
+}
+
+.gs-reference-formula-hint{display:none}
+.gs-reference-shape-typography .gs-typography-row{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(48px,70px);
+ gap:5px 8px;padding:0 0 5px;border:0;position:relative
+}
+.gs-reference-shape-typography .gs-typography-row>.gs-check{
+ grid-column:1/-1;min-height:22px;font-size:11px
+}
+.gs-reference-shape-typography .gs-typography-row>.gs-typography-text{
+ grid-column:1/-1;min-block-size:34px
+}
+.gs-reference-shape-typography[data-single-shape=text] .gs-typography-row>.gs-typography-text{min-block-size:66px}
+.gs-reference-shape-typography .gs-reference-formula-hint{display:block;grid-column:1/-1}
+.gs-reference-shape-typography .gs-typography-row>input[data-typography-size]{grid-column:2;grid-row:4}
+.gs-reference-shape-typography .gs-typography-row>.gs-size-slider{grid-column:1;grid-row:4;min-inline-size:0}
+.gs-reference-shape-typography .gs-typography-sizing{display:none}
+.gs-reference-text-color{display:grid;grid-template-columns:minmax(75px,.75fr) minmax(0,1.25fr);gap:5px;align-items:center}
+
+.gs-properties-window:has(.gs-reference-shape-selected) {
+ --gs-ref-shape-surface:#131d2a;--gs-ref-shape-field:#1f3042;
+ --gs-ref-shape-stroke:#3a5065;--gs-ref-shape-selection:#273e55;
+ background:var(--gs-ref-shape-surface);
+ --gs-panel:var(--gs-ref-shape-surface);--gs-line:var(--gs-ref-shape-stroke);--gs-control:var(--gs-ref-shape-field)
+}
+html[data-theme=light] .gs-properties-window:has(.gs-reference-shape-selected) {
+ --gs-ref-shape-surface:#fff;--gs-ref-shape-field:#f2f5f8;
+ --gs-ref-shape-stroke:#cfdae4;--gs-ref-shape-selection:#e6f0fa
+}
+.gs-properties-window:has(.gs-reference-shape-selected) :is(.gs-ins-body,.gs-ins-header){padding-inline:14px}
+.gs-properties-window:has(.gs-reference-shape-selected) .gs-ins-header>select:not([hidden]){
+ background:var(--gs-ref-shape-selection);min-height:38px;border-radius:6px
+}
+.gs-properties-window:has(.gs-reference-shape-selected) :is(.gs-board-options,.gs-reference-path-buttons>button,
+ .gs-reference-path-capture>button,.gs-reference-shape-actions>button):not(.gs-danger,[aria-pressed=true]):not(:hover) {
+ background:var(--gs-ref-shape-surface)
+}
+.gs-reference-shape-typography .gs-typography-row>.gs-size-slider{background:transparent;border:0}
+.gs-reference-shape-typography .gs-typography-list{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(48px,70px);gap:5px 8px
+}
+.gs-reference-shape-typography .gs-typography-list>.gs-typography-row{display:contents}
+.gs-reference-shape-typography .gs-typography-list>.gs-size-slider{
+ grid-column:1;grid-row:4;align-self:center;min-inline-size:0;background:transparent;border:0
+}
+.gs-reference-coordinates>.gs-field:is([data-shape-number=w],[data-shape-number=h])+.gs-size-slider{grid-column:1/-1}
