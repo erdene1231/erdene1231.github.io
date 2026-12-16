@@ -6,7 +6,7 @@ import {statementSampleView} from './problem-statement-samples.js?v=143';
 import {siteText,siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-section')));
 import {createProblemDocumentBases,problemMetadata,documentSavePayload} from './problem-document-actions.js?v=87';
-import {problemBackend,prepareProblemSave,requireProblemMetadataBackend,requireInlineStatementBackend,requireInlineEditorialBackend} from './problem-backend.js?v=86';
+import {problemBackend,prepareProblemSave,readProblemStatement,readProblemEditorial,requireProblemMetadataBackend,requireInlineStatementBackend,requireInlineEditorialBackend} from './problem-backend.js?v=86';
 import {assertProblemStatementReady} from './problem-statement-policy.js?v=167';
 import {setupProblemStatementEditor} from './problem-statement.js?v=193';
 import {problemUrlIdentity} from './problem-url.js?v=52';
@@ -208,13 +208,33 @@ export function setupAdmin(ctx) {
   if(!list.length||list.length>200)throw Error(siteText('Нэг удаад 1–200 бодлого оруулна уу.','Import between 1 and 200 problems.'));
   return list.map((p,index)=>{try{if(!p||typeof p!=='object'||Array.isArray(p)||!Array.isArray(p.tags))throw Error('Problem object with tags required');return draftFor(p);}catch(e){throw Error('#'+(index+1)+': '+e.message);}});
  }
+ // A library copy reads the saved revision only. Never switch the current
+ // editor to the source or silently discard a document omitted by the list.
+ async function copyLibraryDraft(row){
+  const actor=ctx.user()?.id,raw={...row};
+  const current=()=>admin&&actor&&actor===ctx.user()?.id&&!busy&&capabilities.priority&&rows.includes(row);
+  if(!current())return null;
+  for(const [kind,has,read] of [['statement',row.hasStatement,readProblemStatement],['editorial',row.hasEditorial,readProblemEditorial]]){
+   if(!has&&!raw[kind])continue;
+   if(!capabilities[kind])return null;
+   if(!raw[kind]){
+    const result=await read(ctx.client(),row.id,capabilities);
+    if(!current()||!result?.body||result.problemRevision!==row.revision)return null;
+    raw[kind]=result.body;
+    if(kind==='statement')raw.statementProvenance=result.provenance;
+   }
+   if(kind==='statement'&&!raw.statementProvenance?.rightsBasis)return null;
+  }
+  return draftFor(structuredClone(raw),{copy:true});
+ }
  if(dedicated){
   studio=mountProblemStudio({documents:documentRoots,documentPreview,account:()=>ctx.user()?.id,busy:()=>busy,supports:key=>key==='new'?capabilities.priority:key==='metadata'||capabilities[key],filterChanged:()=>ctx.filterChanged(),dirty,snapshot,release,restore,
    edit(row){release();edit(row);$('admin-save').textContent=siteText('Хадгалах','Save');},
-   expand:kind=>documentEditors[kind]?.open(),save:()=>saveMain(true),exportDraft:()=>rawDraft(snapshot()),copyDraft:()=>draftFor(rawDraft(snapshot()),{copy:true}),importDrafts});
+   expand:kind=>documentEditors[kind]?.open(),save:()=>saveMain(true),exportDraft:()=>rawDraft(snapshot()),copyDraft:()=>draftFor(rawDraft(snapshot()),{copy:true}),copyLibraryDraft,importDrafts});
  }
  return {
   rows(){return dedicated&&admin?rows.filter(p=>$('admin-show-archived').checked||!p.archived):[];},
+  rowMenu(row){if(dedicated&&admin)return studio.rowMenu(row);},
   open(id){const p=rows.find(p=>p.id===id);if(admin&&p)studio?.add(p);},
   editProblem(id){if(admin)window.open(problemStudioUrl(id),'_blank','noopener');},
   sourcesChanged(){refreshSources();},

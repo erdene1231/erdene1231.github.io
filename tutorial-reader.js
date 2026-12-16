@@ -1,3 +1,4 @@
+import {uiIcon} from './ui-icons.js?v=1';
 const focusKey='erdene:tutorial-focus';
 const compactQuery='(max-width:900px), (hover:none) and (pointer:coarse)';
 const editTarget='input,select,textarea,[contenteditable]:not([contenteditable="false"]),[role="textbox"]';
@@ -7,7 +8,7 @@ export function mountTutorialReader({reader,content,toc,tr,onSection,onAnchor}){
  button.type='button';button.className='tutorial-focus-toggle';button.id='tutorial-reader-focus-toggle';
  button.setAttribute('aria-controls',reader.id);
  button.setAttribute('data-site-no-translate','');
- button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 6v14M3 5c4-1 6 0 9 2 3-2 5-3 9-2v13c-4-1-6 0-9 2-3-2-5-3-9-2Z"/></svg>';
+
  reader.querySelector('.tutorial-reader-actions').append(button);
 
  const panel=document.createElement('details'),summary=document.createElement('summary');
@@ -24,8 +25,10 @@ export function mountTutorialReader({reader,content,toc,tr,onSection,onAnchor}){
   const name=tr('Төвлөрч унших','Focus reading');
   button.setAttribute('aria-label',name);button.setAttribute('aria-pressed',String(preferred));
   button.title=preferred?tr('Төвлөрч унших горимоос гарах','Exit focus reading'):name;
-  button.querySelector('path').setAttribute('d',preferred?'M6 6l12 12M18 6 6 18':'M12 6v14M3 5c4-1 6 0 9 2 3-2 5-3 9-2v13c-4-1-6 0-9 2-3-2-5-3-9-2Z');
-  summary.textContent=tr('Хичээлийн агуулга','Lesson contents');
+  const exit=tr('Төвлөрөх горимоос гарах','Exit focus reading');
+  button.replaceChildren(uiIcon(preferred?'x':'book-open'));
+  if(preferred){const caption=document.createElement('span');caption.textContent=exit;button.append(caption);}
+  summary.replaceChildren(uiIcon('list',17),tr('Хичээлийн агуулга','Lesson contents'),uiIcon('chevron-down',16));
  }
 
  function readingAnchor(){

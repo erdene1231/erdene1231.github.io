@@ -1,9 +1,14 @@
+import {uiIcon} from './ui-icons.js?v=1';
 import {renderConnectors} from './graph-connectors.js?v=164';
 import {TABLE_MAX_ROWS,TABLE_MAX_COLS} from './graph-data-shapes.js?v=157';
 import {shapeElement} from './graph-shapes.js?v=165';
 import {siteLanguage,translateUI} from './site-i18n.js?v=165';
 import {insertGroups,previewScene} from './graph-insert-presets.js?v=165';
 
+const categoryIcons={
+  shapes:'shapes',diagrams:'workflow',charts:'chart-column',text:'type',
+  table:'table',graph:'network',image:'image',icons:'play',
+};
 const NS='http://www.w3.org/2000/svg';
 let nonce=0;
 function nativePreview(entry,en,options,large=false){
@@ -141,7 +146,7 @@ export function mountInsertGallery(root,{tag,button,trigger,place,append,openGra
     close.setAttribute('aria-label',label('close'));close.title=label('close');
     nav.setAttribute('aria-label',label('categories'));cards.setAttribute('aria-label',label('options'));
     query.setAttribute('aria-label',label('search'));query.placeholder=label('search');
-    for(const [g,b] of tabs)b.textContent=en?g.en:g.mn;
+    for(const [g,b] of tabs)b.replaceChildren(uiIcon(categoryIcons[g.id]),en?g.en:g.mn);
     selectGroup(group);
   }
   function activate(){

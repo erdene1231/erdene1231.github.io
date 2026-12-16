@@ -15,7 +15,7 @@ body[data-site-page=home] .home-actions > .home-secondary:hover {border-color:va
 .olympiad-title-row #olympiads-title {margin-block:0}
 .olympiad-header .olympiad-crumbs {margin-block-end:8px}
 .olympiad-title-count {font-size:var(--ui-small);font-variant-numeric:tabular-nums}
-.olympiad-crumbs .olympiad-parent::after {content:' ↖';text-decoration:none;display:inline-block;margin-inline-start:.2em}
+.olympiad-crumbs .olympiad-parent {display:inline-flex;align-items:center;gap:6px}
 
 body[data-site-page]:not([data-site-page=library]) #site-footer > div {
   display:flex;align-items:center;flex-wrap:wrap;gap:8px;
@@ -40,7 +40,7 @@ body[data-site-page]:not([data-site-page=library]) #site-footer .import-label:fo
 #groups .group-card-identity > h3 {flex:1 1 12rem;min-inline-size:0;margin:0;overflow-wrap:anywhere}
 #groups .group-card-identity .muted {font-size:var(--ui-small);flex:none}
 #groups #group-editor .dialog-head > button {min-inline-size:44px;min-block-size:44px;flex:none;margin:0}
-#groups #group-editor-save {display:block;margin-inline-start:auto}
+#groups #group-editor-save {display:flex;margin-inline-start:auto}
 #groups .practice-title-row {display:flex;align-items:center;flex-wrap:wrap;gap:var(--ui-space-2);justify-content:space-between}
 #groups .practice-title-row > :is(h3,button) {margin:0}
 #groups .practice-title-row > button {min-height:var(--ui-control-size)}
@@ -65,9 +65,6 @@ body[data-site-page]:not([data-site-page=library]) #site-footer .import-label:fo
 #learning-admin .quality-import-controls > * {margin:0}
 #learning-admin .quality-import-controls label {width:min(100%,9rem);min-width:0}
 #learning-admin .quality-import-controls input {width:100%;margin:0}
-@media(min-width:900px) {
- body[data-site-page=admin] #admin .admin-hub-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-}
 @media(max-width:650px) {
  #learning-admin .quality-metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -76,16 +73,40 @@ body[data-site-page]:not([data-site-page=library]) #site-footer .import-label:fo
  #groups .practice-edit-selection > :is(button,p) {justify-self:start;text-align:start}
 }
 
-body[data-site-page=detail] #problem-score-form {
-  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:6px 8px;
+/* Keep the real maximum attached to the editable value, even in the phone drawer. */
+#detail .problem-progress-card {
+  gap:12px;grid-template-columns:minmax(0,1fr);
 }
-body[data-site-page=detail] #problem-score-form > :is(label,p) {grid-column:1/-1}
-body[data-site-page=detail] #problem-score-form :is(input,button) {
-  box-sizing:border-box;min-height:var(--ui-control-size);height:var(--ui-control-size);margin:0;
+#detail .problem-progress-card .status-label,
+#detail #problem-score-form {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:6px;
+  margin:0;padding:0;border:0;
 }
-body[data-site-page=detail] #problem-score-form .problem-score-actions:has(#problem-score-clear:not([hidden])) {
-  display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;
+#detail .problem-progress-card .status-label,
+#detail #problem-score-label {font-size:.84375rem;line-height:1.4;font-weight:600}
+#detail #problem-status {
+  width:100%;margin:0;padding-block:6px;min-height:var(--ui-control-size);font-size:.9375rem;
 }
+#detail .problem-score-row {
+  gap:4px;padding-inline-end:12px;background:var(--ui-control);
+  border:var(--ui-border) solid var(--ui-control-line);border-radius:var(--ui-radius-control);
+}
+#detail .problem-score-row:focus-within {
+  outline:2px solid var(--ui-action);outline-offset:2px;
+}
+#detail #problem-score {
+  box-sizing:border-box;margin:0;padding:6px 10px;border:0;outline:none;
+  font-size:1rem;font-variant-numeric:tabular-nums;
+  min-height:calc(var(--ui-control-size) - 2 * var(--ui-border));
+}
+#detail #problem-score-limit {font-size:.875rem;line-height:1.4;font-variant-numeric:tabular-nums}
+#detail .problem-score-actions {display:flex;flex-wrap:wrap;gap:8px;margin-block-start:4px;align-items:stretch}
+#detail #problem-score-form button:not([hidden]) {
+  display:inline-flex;flex:1 1 max-content;justify-content:center;align-items:center;
+  gap:6px;min-height:var(--ui-control-size);margin:0;padding:7px 10px;
+  font-size:.84375rem;white-space:normal;overflow-wrap:anywhere;
+}
+#detail #problem-score-feedback:not(:empty) {margin-block-start:2px;line-height:1.4;overflow-wrap:anywhere}
 body[data-site-page=detail] #detail-learning-links > :is(button,a) {min-block-size:var(--ui-control-size)}
 body[data-site-page=detail] .problem-page-actions > #problem-link {
   min-height:var(--ui-control-size);margin:0;
@@ -108,7 +129,21 @@ body[data-site-page=detail] .problem-page-actions > #problem-link {
 #community #community-message:empty {display:none}
 #community #community-message:not(:empty) {margin:8px 0;color:var(--ui-muted)}
 body[data-site-page=detail] .problem-topic-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-body[data-site-page=detail] .problem-topic-actions button {min-height:var(--ui-control-size);margin:0}
+body[data-site-page=detail] .problem-topic-actions button {min-height:var(--ui-control-size);margin:0;font:600 .875rem/1.3 var(--ui-font)}
+#detail .problem-topics .section-head {gap:12px;align-items:center}
+#detail .problem-topics .section-head h2 {margin:0}
+#detail .problem-topics .problem-topic-actions {margin:0}
+#detail .problem-topics :is(.tag-chips,.problem-learning-links):empty {display:none}
+@media (max-width:700px) {
+ #detail .problem-topics .section-head {display:grid;grid-template-columns:minmax(0,1fr)}
+ #detail .problem-topic-actions:has(> button:not([hidden])):has(#problem-bookmark-action > button) {
+   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;
+ }
+ #detail .problem-topic-actions :is(button,span) {width:100%;min-width:0}
+ #detail .problem-topic-actions button {height:100%;padding-inline:6px;font-size:.8125rem;overflow-wrap:anywhere}
+ body[data-site-page=detail] .phone-problem-actions > :is(#problem-link,.phone-problem-progress) {flex:1 0 40%}
+}
+
 body[data-site-page=detail] #problem-bookmark-action:empty {display:none}
 
 /* SVG public screens #59, #62–63, #69–70, #73–74 and Mobile 08–09. */
@@ -135,10 +170,16 @@ body[data-site-page=detail] #problem-bookmark-action:empty {display:none}
 }
 #learning-admin .quality-import-heading {margin-block:18px 8px}
 #learning-admin .quality-import-controls :is(input,button) {box-sizing:border-box;min-height:var(--ui-control-size)}
-#learning-admin .learning-quality {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+#learning-admin .learning-quality {margin-block-start:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
 #learning-admin .learning-quality h4 {grid-column:1/-1;margin:0 0 4px}
 #learning-admin .learning-quality details {display:block;margin:0}
-#learning-admin .quality-review-row {display:inline-flex;justify-content:space-between;vertical-align:middle;width:calc(100% - 20px);gap:8px}
+#learning-admin .learning-quality summary {
+ display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;
+ border:1px solid var(--ui-line);border-radius:var(--ui-radius-control);cursor:pointer;
+}
+#learning-admin .learning-quality summary::-webkit-details-marker {display:none}
+#learning-admin .learning-quality details[open] summary .ui-icon {transform:rotate(90deg)}
+#learning-admin .quality-review-row {display:flex;justify-content:space-between;flex:1;min-width:0;gap:8px}
 #learning-admin .quality-review-count {color:var(--ui-muted);font-variant-numeric:tabular-nums}
 #tutorials > .tutorial-library-head {margin-block-end:16px}
 #tutorials > .tutorial-library-head :is(h2,p) {margin:0}
@@ -146,6 +187,13 @@ body[data-site-page=detail] #problem-bookmark-action:empty {display:none}
 #tutorial-reader #tutorial-activity-actions {column-gap:8px}
 #tutorial-reader :is(.tutorial-mark-viewed,.tutorial-mark-complete) {margin:0;min-block-size:var(--ui-control-size)}
 #problem-progress-card {scroll-margin-top:calc(var(--site-sticky-height,68px) + 12px)}
+@media(max-width:760px) and (max-height:440px) {
+ .mobile-right-drawer-open #detail .problem-page-sidebar {gap:8px;padding-block-start:8px}
+ .mobile-right-drawer-open #detail .mobile-problem-drawer-close {margin-bottom:0}
+ .mobile-right-drawer-open #detail #problem-progress-card {
+   gap:8px;padding-block:10px;scroll-margin-top:60px;
+ }
+}
 @media(max-width:700px) {
  #tutorial-reader #tutorial-activity-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #tutorial-reader #tutorial-activity-actions > :is([role=status],:not(.tutorial-mark-viewed,.tutorial-mark-complete)) {grid-column:1/-1}
@@ -164,8 +212,7 @@ body[data-site-page=detail] #problem-bookmark-action:empty {display:none}
 #cses .cses-header h1 {font-size:2.625rem;line-height:1.14}
 #cses .cses-jump-field {flex-basis:16.875rem}
 #cses .cses-source-stats {display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-block-start:20px}
-#cses .cses-source-stats a {margin-inline-start:2.5rem;font-weight:650;text-decoration:none}
-#cses .cses-source-stats a::after {content:' ↗︎'}
+#cses .cses-source-stats a {display:inline-flex;align-items:center;gap:4px;margin-inline-start:2.5rem;font-weight:650;text-decoration:none}
 #cses .cses-category {margin-top:16px}
 #cses .cses-category-bar {padding-bottom:12px}
 #cses .cses-sort-field {flex-basis:13rem}
@@ -217,15 +264,12 @@ body[data-site-page]:not([data-site-page=library]) #site-footer .public-footer-i
  display:inline-block;inline-size:16px;block-size:16px;flex:none;margin-inline-end:8px;vertical-align:middle
 }
 body[data-site-page]:not([data-site-page=library]) #site-footer :is(#export,.import-label) {padding-inline:12px}
-#admin .public-admin-icon {display:block;width:22px;height:22px;color:var(--ui-action);margin-bottom:12px}
-#admin #public-admin-title {margin-block-end:8px}
-#admin #public-admin-intro {margin:0;color:var(--ui-muted)}
 #community .community-tabs {margin-block-end:12px}
 #community #leaderboard-panel > .pagination {justify-content:flex-end}
 #groups .practice-edit-selection {grid-template-columns:minmax(0,1fr) auto;border-bottom:1px solid var(--ui-line);padding:12px}
 #groups .practice-edit-selection > p {justify-self:end;text-align:end}
 #groups .practice-edit-selection > button {grid-column:1/-1;justify-self:start;margin:4px 0 0}
-#groups .practice-edit-save {display:block;margin-inline-start:auto}
+#groups .practice-edit-save {display:flex;margin-inline-start:auto}
 #groups .practice-ranking-link.practice-action-icon {display:inline-flex;width:auto;min-height:var(--ui-control-size);gap:8px;padding-inline:12px}
 #detail #problem-statement .public-statement-attribution {margin:8px 0 0;color:var(--ui-muted);font-size:var(--ui-label)}
 #detail #problem-statement .public-statement-attribution:empty {display:none}
@@ -247,3 +291,35 @@ body[data-site-page]:not([data-site-page=library]) #site-footer :is(#export,.imp
 
 #detail #problem-link {gap:8px}
 #detail #problem-link .original-problem-icon {width:16px;height:16px;flex:none}
+
+
+/* Shared, text-labelled actions can grow vertically for long translations. */
+:is(#groups,#community,#learning-admin,#detail) button:not([hidden]):has(> .ui-icon):not(.practice-action-icon,.group-header-icon,.problem-action-icon,.site-action-icon) {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-block-size:var(--ui-control-size);margin-block:0;line-height:var(--ui-line-control);
+}
+#groups :is(#group-editor-save,.practice-edit-save) {inline-size:fit-content}
+#groups :is(#group-editor-form,.practice-dialog form:has(.practice-edit-metadata)) {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#groups :is(#group-editor-form,.practice-dialog form:has(.practice-edit-metadata)) label {margin:0}
+#groups .practice-edit-metadata input {min-inline-size:0;min-block-size:var(--ui-control-size)}
+#learning-admin .quality-metrics dd {font-size:1.5rem;line-height:1.2}
+#learning-admin .quality-import-controls {gap:12px}
+#community .directory-search {display:block;position:relative;margin-block-start:6px}
+#community .directory-search .ui-icon {
+  position:absolute;inset-inline-start:12px;inset-block-start:50%;
+  transform:translateY(-50%);pointer-events:none;color:var(--ui-muted);
+}
+#community .directory-search input {padding-inline-start:38px;min-block-size:44px;margin:0;width:100%}
+#community #community-message[data-community-empty]:not(:empty) {
+ display:flex;align-items:center;justify-content:center;gap:12px;min-block-size:96px;
+}
+#site-footer .footer-link-icon {margin-inline-start:6px;vertical-align:middle}
+body[data-site-page=home] #home-lessons-heading {color:inherit;font-weight:inherit}
+body[data-site-page=home] .home-card-top .ui-icon {stroke-width:var(--ui-icon-stroke)}
+body[data-site-page=home] .home-recent-arrow .ui-icon {width:18px;height:18px}
+@media (max-width:540px) {
+ #groups .practice-edit-metadata {grid-template-columns:minmax(0,1fr)}
+ #community .community-tabs button:has(> .ui-icon) {flex-direction:column;gap:4px}
+ #learning-admin .quality-import-controls > :is(label,button) {flex:1 1 100%}
+ #learning-admin .quality-import-controls label {width:100%}
+}

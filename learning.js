@@ -1,4 +1,4 @@
-import {accountIcon} from './account-ui.js?v=1';
+import {uiIcon} from './ui-icons.js?v=1';
 import {bindProblemLink} from './problem-links.js?v=1';
 import {readPrivateCourse,readPrivateRoadmap} from './private-course.js?v=170';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
@@ -11,19 +11,18 @@ import {CHECKS,canonicalKey,problemIndex,planProblemDays,resolvePractice,ordered
 import {createLearningStore} from './learning-store.js?v=87';
 import {ratingLabel,difficultyLabel} from './catalog.js?v=102';
 import {avatarUrl} from './accounts.js?v=52';
-import {typeset,drawArticle} from './tutorials.js?v=182';
+import {typeset,drawArticle} from './tutorials.js?v=198';
 import {view,tutorialTitle} from './tutorial-model.js?v=167';
 import {renderAdvancedRoadmap,roadmapNavigation} from './advanced-roadmap.js?v=171';
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;};
 const button=(text,action,cls)=>{const x=el('button',text,cls);x.type='button';x.onclick=action;return x;};
-const profileIconButton=(icon,mn,en,action)=>{const x=button('',action,'profile-icon-button');x.title=siteText(mn,en);x.setAttribute('aria-label',x.title);x.append(accountIcon(icon));return x;};
+const profileIconButton=(icon,mn,en,action)=>{const x=button('',action,'profile-icon-button');x.title=siteText(mn,en);x.setAttribute('aria-label',x.title);x.append(uiIcon(icon));return x;};
 // Decorative outline icons from the reference; the control labels remain real text.
-const profileGlyphs={school:'M3 10h18M5 10v9m5-9v9m4-9v9m5-9v9M3 20h18M3 7l9-4 9 4',calendar:'M7 3v4m10-4v4M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z',solved:'M20 11v1a8 8 0 1 1-4-7m-7 6 3 3 8-8',time:'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',bookmark:'M6 4h12v16l-6-4-6 4V4Z',retry:'M4 11a8 8 0 1 1 2 7M4 4v7h7',rating:'M4 4v16h16M9 16v-4m5 4V8m5 8v-6',tag:'M3 4h8l9 9-7 7-9-9V4Zm5 4h.01',save:'M5 3h12l3 3v14H4V4a1 1 0 0 1 1-1Zm2 0v6h9V3M8 20v-7h8v7'};
-function profileGlyph(key){
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
- for(const [name,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false',class:'profile-glyph'}))svg.setAttribute(name,value);
- path.setAttribute('d',profileGlyphs[key]);svg.append(path);return svg;
+function profileGlyph(name){
+ const svg=uiIcon(name);
+ svg.classList.add('profile-glyph');
+ return svg;
 }
 function profileLabeledButton(key,mn,en,action){
  const control=profileIconButton(key,mn,en,action);control.append(el('span',siteText(mn,en)));return control;
@@ -31,7 +30,7 @@ function profileLabeledButton(key,mn,en,action){
 function profileJump(id){
  const target=$(id);if(!target)return;target.focus({preventScroll:true});(target.closest('.profile-panel')||target).scrollIntoView({block:'start'});
 }
-function profileBack(){const target=button('',()=>profileJump('profile-identity'),'profile-section-back');target.append(accountIcon('left'),siteText('Профайл','Profile'));return target;}
+function profileBack(){const target=button('',()=>profileJump('profile-identity'),'profile-section-back');target.append(uiIcon('arrow-left'),siteText('Профайл','Profile'));return target;}
 const link=(text,href)=>{const x=el('a',text);x.href=href;return x;};
 const checkMN=['Яагаад хэрэгтэйг тайлбарлаж чадна.','Зөв ажиллах шалтгааныг баталж чадна.','Хугацаа ба санах ойн зардлыг тооцоолж чадна.','Бэлэн код харалгүй хэрэгжүүлж чадна.','Түгээмэл алдааг эсрэг жишээгээр тайлбарлаж чадна.'];
 const checkEN=['I can explain why it is useful.','I can justify its correctness.','I can derive time and space complexity.','I can implement it without the reference.','I can identify common mistakes with counterexamples.'];
@@ -316,7 +315,9 @@ export async function setupLearning(ctx) {
    });
    if(range.end>today){const item=el('li'),sample=el('span',undefined,'activity-cell activity-future');sample.setAttribute('aria-hidden','true');item.append(sample,el('span','Ирээдүйн өдөр'));legend.append(item);}
    const card=el('div',undefined,'profile-calendar-card');
-   card.append(timeline,details,legend,el('p',siteText('↔ Өмнөх сарууд руу гүйлгэнэ үү.','↔ Scroll to earlier months.'),'muted profile-calendar-hint'));
+   const hint=el('p',undefined,'muted profile-calendar-hint');
+   hint.append(uiIcon('move-horizontal',16),siteText('Өмнөх сарууд руу гүйлгэнэ үү.','Scroll to earlier months.'));
+   card.append(timeline,details,legend,hint);
    body.replaceChildren(status,bounds,card);
    requestAnimationFrame(()=>{
     if(!grid.isConnected)return;
@@ -344,7 +345,7 @@ export async function setupLearning(ctx) {
   const row=el('div',undefined,'learning-stats profile-streaks');row.append(tile(siteText('Дараалан бодсон хоног','Current streak'),stats.current),tile(siteText('Дараалан бодсон хамгийн олон хоног','Longest streak'),stats.longest));box.append(row);parent.append(box);
  }
  function ratingChart(stats,parent){
-  const box=el('section',undefined,'profile-panel profile-rating-panel'),chart=ratingColumns(stats);const heading=el('h3',undefined,'profile-card-heading');heading.append(profileGlyph('rating'),siteText('Бодсон бодлогын үнэлгээ','Solved problem ratings'));box.append(heading);
+  const box=el('section',undefined,'profile-panel profile-rating-panel'),chart=ratingColumns(stats);const heading=el('h3',undefined,'profile-card-heading');heading.append(profileGlyph('chart-column'),siteText('Бодсон бодлогын үнэлгээ','Solved problem ratings'));box.append(heading);
   if(chart.columns.length){const scroll=el('div',undefined,'rating-chart-scroll'),plot=el('div',undefined,'rating-columns');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Бодсон бодлогын тоо rating-ийн 100 онооны муж бүрээр; хөндлөн гүйлгэж болно');plot.style.setProperty('--rating-columns',chart.columns.length);
    for(const row of chart.columns){const column=el('div',undefined,'rating-column'),bar=el('div',undefined,'rating-column-bar');column.dataset.rating=row.rating;column.dataset.color=row.color;column.setAttribute('role','img');column.setAttribute('aria-label',row.range+': '+row.total+' бодлого; official '+row.official+', estimate '+row.estimated);column.title=column.getAttribute('aria-label');const count=el('span',row.total,'rating-column-count');bar.style.height=100*row.total/chart.max+'%';const track=el('div',undefined,'rating-column-track');track.append(bar);column.append(count,track,el('span',row.label,'rating-column-label'));plot.append(column);}
    scroll.append(plot);box.append(scroll,el('p','Багана бүр 100 онооны муж. Тоо нь бодсон бодлогын тоо; өнгө нь rating-ийн муж.','muted'));
@@ -352,7 +353,7 @@ export async function setupLearning(ctx) {
   const official=chart.columns.reduce((sum,r)=>sum+r.official,0),estimated=chart.columns.reduce((sum,r)=>sum+r.estimated,0);box.append(el('p','Official: '+official+' · ≈ Estimate: '+estimated+' · Rating / metadata тодорхойгүй: '+chart.unknown,'muted'));parent.append(box);
  }
  function tagChart(stats,parent){
-  const box=el('section',undefined,'profile-panel');const heading=el('h3',undefined,'profile-card-heading');heading.append(profileGlyph('tag'),siteText('Бодсон бодлогын шошго','Solved tags'));box.append(heading);
+  const box=el('section',undefined,'profile-panel');const heading=el('h3',undefined,'profile-card-heading');heading.append(profileGlyph('tags'),siteText('Бодсон бодлогын шошго','Solved tags'));box.append(heading);
   const rows=[...stats.tags].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),
    total=rows.reduce((sum,[,count])=>sum+count,0),palette=['#285e41','#4b8670','#73a78a','#9bc49d','#ad9a54','#6d86a3','#9b789e','#bf8c72'];
   if(!total){box.append(el('p',siteText('Одоогоор харуулах шошго алга.','No tags to show yet.'),'muted'),el('p',siteText('Шошготой бодлого бодоход тархалт энд харагдана.','The distribution appears after you solve tagged problems.'),'muted profile-chart-foot'));parent.append(box);return;}
@@ -396,16 +397,21 @@ export async function setupLearning(ctx) {
  }
  function weekly(stats,dates,parent,self){
   const start=addDays(monday(dateKey(new Date())),weekOffset*7),week=weekStatistics(stats,dates,start),previous=weekStatistics(stats,dates,addDays(start,-7)),box=el('section',undefined,'profile-panel weekly-progress'),nav=el('div',undefined,'learning-nav'),header=el('div',undefined,'profile-week-heading'),heading=el('h3',siteText('Долоо хоногийн ахиц','Weekly progress')),period=el('strong');
-  heading.id='profile-week-heading';heading.tabIndex=-1;box.setAttribute('aria-labelledby',heading.id);period.setAttribute('aria-live','polite');period.append(profileGlyph('calendar'),start+' — '+addDays(start,6));
+  heading.id='profile-week-heading';heading.tabIndex=-1;box.setAttribute('aria-labelledby',heading.id);period.setAttribute('aria-live','polite');period.append(profileGlyph('calendar-days'),start+' — '+addDays(start,6));
   function step(delta,key){weekOffset+=delta;renderProfile();const target=$('profile-week-'+key);(target.disabled?$('profile-week-prev'):target).focus({preventScroll:true});}
-  const prev=profileLabeledButton('left','Өмнөх 7 хоног','Previous week',()=>step(-1,'prev')),next=profileLabeledButton('right','Дараагийн 7 хоног','Next week',()=>step(1,'next'));
+  const prev=profileLabeledButton('arrow-left','Өмнөх 7 хоног','Previous week',()=>step(-1,'prev')),next=profileLabeledButton('arrow-right','Дараагийн 7 хоног','Next week',()=>step(1,'next'));
   prev.id='profile-week-prev';next.id='profile-week-next';prev.querySelector('span').textContent=siteText('Өмнөх','Previous');next.querySelector('span').textContent=siteText('Дараагийн','Next');next.disabled=weekOffset>=0;
   nav.append(prev,period,next);header.append(heading,nav);box.append(profileBack(),header);
   const metrics=el('dl',undefined,'weekly-metrics');function metric(label,value){const row=el('div');row.append(el('dt',label));const cell=el('dd');cell.append(value instanceof Node?value:document.createTextNode(String(value)));row.append(cell);metrics.append(row);}
   metric('Шинээр оролдсон',week.attempted.length);metric('Бодсон',week.solved.length);const change=week.solved.length-previous.solved.length;metric('Өмнөх 7 хоногоос',(change>=0?'+':'')+change);const highest=highestSolvedProblem(week);if(highest){const a=bindProblemLink(el('a',highest.title+' · '+ratingLabel(highest),'weekly-highest'),highest,open);metric('Хамгийн өндөр rating-тай бодсон',a);}else metric('Хамгийн өндөр rating-тай бодсон','—');metric('Бодсон бодлогуудын дундаж rating',averageSolvedRating(week)??'—');
   const activity=self?weeklyTutorialActivity(store.all('tutorial'),start,addDays(start,7),dateKey):null;metric('Үзсэн хичээл · давхардалгүй',activity?activity.viewed.length:'Хувийн мэдээлэл');metric('Бүрэн уншиж дуусгасан хичээл',activity?activity.completed.length:'Хувийн мэдээлэл');if(self&&content.plan)metric('100 хоног · нийт дууссан өдөр',planSummary().completed+'/100');const methods=el('div',undefined,'profile-week-method');
   if(weekOffset===0)box.append(el('p',siteText('Энэ долоо хоног','This week'),'muted profile-week-current'));
-  box.append(metrics,methods);const time=el('strong',undefined,'profile-week-zone');time.append(profileGlyph('time'),siteText('Улаанбаатарын цагаар','Ulaanbaatar time'));methods.append(time,el('p',siteText('Улаанбаатарын цагаар. Бодлого: анх оролдсон/бодсон огноо, хичээл: хадгалсан үзсэн/дууссан огноо. Огноогүй хуучин тэмдэглэлийг 7 хоногт нөхөж тооцохгүй.','Times are in Ulaanbaatar. Problems count on their first attempt or solve date; lessons on their recorded view or finish date. Older undated entries do not count toward the week.'),'muted'));
+  box.append(metrics,methods);
+  const time=el('strong',undefined,'profile-week-zone'),description=el('p',undefined,'muted');
+  time.append(profileGlyph('clock'),siteText('Улаанбаатарын цагаар','Ulaanbaatar time'));
+  description.append(el('span',siteText('Улаанбаатарын цагаар. ','Times are in Ulaanbaatar. '),'profile-week-zone-wide'),
+   siteText('Бодлого: анх оролдсон/бодсон огноо, хичээл: хадгалсан үзсэн/дууссан огноо. Огноогүй хуучин тэмдэглэлийг 7 хоногт нөхөж тооцохгүй.','Problems count on their first attempt or solve date; lessons on their recorded view or finish date. Older undated entries do not count toward the week.'));
+  methods.append(time,description);
   if(activity?.unknownRead)methods.append(el('p','Огноо тодорхойгүй өмнөх уншилтын тэмдэглэл: '+activity.unknownRead+'.','muted'));
   methods.append(el('p','Сайтын “Бодсон” тэмдэглэгээнд үндэслэнэ. Judge submission, AC/WA/TLE өгөгдөл энд хадгалагддаггүй.','muted'));
   if(week.solved.length){const list=el('div',undefined,'profile-week-solves');list.append(el('h4',siteText('Бодсон бодлого','Solved problems')));for(const p of week.solved)list.append(profileProblemRow(p));box.append(list);}parent.append(box);
@@ -414,7 +420,7 @@ export async function setupLearning(ctx) {
   const item=p.archived?el('div',undefined,'profile-problem-row'):bindProblemLink(el('a',undefined,'profile-problem-row'),p,open);
   const title=el('span',p.title,'profile-problem-title');title.dataset.siteNoTranslate='';
   item.append(title,el('span',ratingLabel(p),'profile-problem-rating'));
-  if(!p.archived)item.append(accountIcon('right'));return item;
+  if(!p.archived)item.append(uiIcon('chevron-right',16));return item;
  }
  function renderProfile(){const root=$('learning-profile-body');if(!root)return;root.replaceChildren();const self=!viewed||viewed===ctx.user()?.id,profile=profileData?.profile||(self?ctx.profile():null)||{full_name:siteText('Миний progress','My progress')},recordedProgress=self?ctx.progress():publicProgress(profileData?.progress),progress=self&&ctx.profileProgress?ctx.profileProgress():recordedProgress,dates=dateMap(profileData?.progress);if(self)for(const[id,value]of Object.entries(store.dates())){const remote=dates[id]||{};dates[id]={first_solved_at:remote.first_solved_at||value.first_solved_at,first_attempted_at:remote.first_attempted_at||value.first_attempted_at};}
   if(profileData?.error){root.append(el('p',profileData.error),button('Дахин ачаалах',()=>void loadProfile()));return;}
@@ -428,17 +434,17 @@ export async function setupLearning(ctx) {
   const meta=el('div',undefined,'profile-identity-meta'),school=el('span',profile.school||siteText('Сургууль оруулаагүй','School not set'));
   if(profile.school)school.dataset.siteNoTranslate='';
   const affiliation=el('span');affiliation.append(profileGlyph('school'),school);meta.append(affiliation);
-  if(profile.joined_at){const joined=el('span');joined.append(profileGlyph('calendar'),siteText('Бүртгүүлсэн өдөр','Joined')+' · '+dateKey(profile.joined_at));meta.append(joined);}
+  if(profile.joined_at){const joined=el('span');joined.append(profileGlyph('calendar-days'),siteText('Бүртгүүлсэн өдөр','Joined')+' · '+dateKey(profile.joined_at));meta.append(joined);}
   info.append(name,handle,meta);
   if(profile.bio&&!(self&&ctx.user())){const bio=el('p',profile.bio,'profile-public-bio');bio.dataset.siteNoTranslate='';info.append(bio);}
   head.append(info);
   if(self&&ctx.user()){
    const actions=el('div',undefined,'profile-head-actions');
-   actions.append(profileLabeledButton('edit','Профайл засах','Edit profile',()=>ctx.openAccount('profile')),profileLabeledButton('settings','Тохиргоо','Settings',()=>ctx.openAccount('settings')));head.append(actions);
+   actions.append(profileLabeledButton('pencil-line','Профайл засах','Edit profile',()=>ctx.openAccount('profile')),profileLabeledButton('settings','Тохиргоо','Settings',()=>ctx.openAccount('settings')));head.append(actions);
   }else if(self)head.append(button(siteText('Нэвтрэх','Sign in'),()=>ctx.openAccount()));
   else if(viewed)head.append(button(siteText('Найзууд / Дагаж буй','Friends / Following'),()=>ctx.socialProfile?.(viewed)));
   root.append(head);if(profileLoading)root.append(el('p','Онлайн profile ачаалж байна…','muted'));
-  const stats=buildStatistics(withArchivedProblems(ctx.problems(),progress),progress,dates),datedStats=progress===recordedProgress?stats:buildStatistics(withArchivedProblems(ctx.problems(),recordedProgress),recordedProgress,dates),priority=ctx.problems().filter(p=>p.priority),row=el('div',undefined,'learning-stats profile-summary-stats');row.append(tile(siteText('Нийт бодсон','Total solved'),stats.solved.length,'solved'),tile(siteText('Оролдож байгаа','Attempting'),stats.trying.length,'time'),tile(siteText('Ач холбогдолтой бодлого','Priority problems'),priority.filter(p=>progress[p.id]?.status==='solved').length+' / '+priority.length,'bookmark'));if(self&&content.plan)row.append(tile('100 хоног',planSummary().completed+'/100'));root.append(row);const inactive=stats.solved.concat(stats.trying).filter(p=>p.archived).length;if(inactive)root.append(el('p','Идэвхгүй '+inactive+' бодлогын progress хадгалагдсан. Rating/tag metadata нь одоогийн санд байхгүй тул зохиож нөхөөгүй.','muted'));
+  const stats=buildStatistics(withArchivedProblems(ctx.problems(),progress),progress,dates),datedStats=progress===recordedProgress?stats:buildStatistics(withArchivedProblems(ctx.problems(),recordedProgress),recordedProgress,dates),priority=ctx.problems().filter(p=>p.priority),row=el('div',undefined,'learning-stats profile-summary-stats');row.append(tile(siteText('Нийт бодсон','Total solved'),stats.solved.length,'circle-check'),tile(siteText('Оролдож байгаа','Attempting'),stats.trying.length,'clock-3'),tile(siteText('Ач холбогдолтой бодлого','Priority problems'),priority.filter(p=>progress[p.id]?.status==='solved').length+' / '+priority.length,'bookmark'));if(self&&content.plan)row.append(tile('100 хоног',planSummary().completed+'/100'));root.append(row);const inactive=stats.solved.concat(stats.trying).filter(p=>p.archived).length;if(inactive)root.append(el('p','Идэвхгүй '+inactive+' бодлогын progress хадгалагдсан. Rating/tag metadata нь одоогийн санд байхгүй тул зохиож нөхөөгүй.','muted'));
   if(self&&ctx.user()){const form=el('form',undefined,'profile-bio-form'),label=el('label','Богино танилцуулга'),input=el('textarea');input.maxLength=300;input.rows=1;input.value=profile.bio||'';input.placeholder=siteText('Өөрийнхөө тухай товч бичнэ үү.','Write a short note about yourself.');label.append(input);const save=el('button',undefined,'primary');save.append(profileGlyph('save'),siteText('Танилцуулга хадгалах','Save bio'));save.type='submit';const msg=el('p',undefined,'muted');form.append(label,save,msg);form.onsubmit=async e=>{e.preventDefault();const uid=ctx.user()?.id;save.disabled=true;try{const{error}=await ctx.client().from('profiles').update({bio:input.value.trim()}).eq('user_id',uid);if(error)throw error;if(uid!==ctx.user()?.id)return;ctx.bioUpdated?.(input.value.trim());void loadProfile();}catch{msg.textContent='Хадгалж чадсангүй. Дахин оролдоорой.';}finally{save.disabled=false;}};root.append(form);}
   const jumps=el('div',undefined,'profile-section-jumps');
   jumps.append(button(siteText('Бодолтын идэвх','Solving activity'),()=>profileJump('profile-activity-heading')),button(siteText('Долоо хоногийн ахиц','Weekly progress'),()=>profileJump('profile-week-heading')));root.append(jumps);
@@ -447,8 +453,8 @@ export async function setupLearning(ctx) {
   const charts=el('div',undefined,'profile-charts profile-stat-charts');ratingChart(stats,charts);tagChart(stats,charts);root.append(charts);
   weekly(datedStats,dates,root,self);
   const lists=el('div',undefined,'profile-charts profile-problem-lists'),short=el('div',undefined,'profile-list-column'),wide=el('div',undefined,'profile-list-column');
-  const sections=[['solved',siteText('Бодсон бодлогууд','Solved problems'),stats.solved,short],['time',siteText('Оролдож байгаа','Attempting'),stats.trying,wide]];
-  if(self){sections.push(['bookmark',siteText('Дараа бодох','Solve later'),ctx.problems().filter(p=>store.get('bookmark',p.id).saved),short],['retry',siteText('Дахин бодох','Retry'),ctx.problems().filter(p=>progress[p.id]?.status==='trying'),wide]);}
+  const sections=[['circle-check',siteText('Бодсон бодлогууд','Solved problems'),stats.solved,short],['clock-3',siteText('Оролдож байгаа','Attempting'),stats.trying,wide]];
+  if(self){sections.push(['bookmark',siteText('Дараа бодох','Solve later'),ctx.problems().filter(p=>store.get('bookmark',p.id).saved),short],['refresh-cw',siteText('Дахин бодох','Retry'),ctx.problems().filter(p=>progress[p.id]?.status==='trying'),wide]);}
   for(const[icon,title,items,column]of sections){
    const panel=el('section',undefined,'profile-panel profile-list-panel'),heading=el('h3',undefined,'profile-card-heading'),count=el('span',String(items.length),'profile-list-count');
    heading.append(profileGlyph(icon),el('span',title),count);panel.append(heading);
@@ -470,10 +476,16 @@ export async function setupLearning(ctx) {
   root.append(metrics,el('h4',siteText('Бодлого импортлох','Import problems'),'quality-import-heading'));
   const controls=el('div',undefined,'quality-import-controls'),label=el('label',siteText('Нэг удаад оруулах тоо','Batch size')),size=el('input');size.type='number';size.min=1;size.max=50;size.value=20;label.append(size);root.append(controls);const msg=el('p',undefined,'learning-import-log');msg.setAttribute('role','status');
   async function importProblems(dry){if(importBusy)return;const batchSize=Number(size.value);if(!Number.isInteger(batchSize)||batchSize<1||batchSize>50){msg.textContent='Batch 1–50 байна.';return;}const uid=ctx.user()?.id;importBusy=true;msg.textContent=dry?'Dry run…':'Импортолж байна…';try{const snapshot=await ctx.client().rpc('get_catalog');if(snapshot.error)throw snapshot.error;if(!Array.isArray(snapshot.data?.problems))throw new Error('Онлайн catalog ачаалсангүй.');const actual=problemIndex(snapshot.data.problems),pending=content.catalog.problems.filter(p=>!actual.has(canonicalKey(p))),log=[];let done=0;for(let i=0;i<pending.length;i+=batchSize){if(uid!==ctx.user()?.id)return;const rows=pending.slice(i,i+batchSize),{data,error}=await ctx.client().rpc('admin_import_learning_problems',{p_problems:rows,p_dry_run:dry});if(error)throw error;if(uid!==ctx.user()?.id)return;done+=rows.length;log.push((dry?'Dry run':'Import')+': '+done+'/'+pending.length+' · '+JSON.stringify((data||[]).map(x=>({ref:x.ref,status:x.status}))));msg.textContent=log.slice(-20).join('\n');}if(!dry)await ctx.refreshCatalog();msg.textContent+=dry?'\nDry run дууслаа. Бичилт хийгээгүй.':'\nИмпорт дууслаа. Existing бодлого болон progress-ийг өөрчлөөгүй.';}catch(e){msg.textContent+='\nТухайн batch зогслоо: '+(e.message||'Алдаа')+'. Амжилттай batch-ууд хадгалагдсан. Давтан ажиллуулахад existing мөрүүд алгасагдана.';}finally{importBusy=false;}}
-  controls.append(label,button(siteText('Бичилтгүй шалгах','Dry run'),()=>void importProblems(true)),button(siteText('Шинэ бодлогууд импортлох','Import new problems'),()=>void importProblems(false),'primary'));
-  root.append(msg,el('h4','Шинэ tutorial-уудыг database-д бүртгэх'),el('p','Одоо байгаа tutorial-уудыг өөрчлөхгүй. Шинэ ID-тай хичээлүүдийг л нэмнэ.','muted'),button('Шинэ tutorial нэмэх',async()=>{if(importBusy)return;importBusy=true;const uid=ctx.user()?.id;try{const{data,error}=await getPublicTutorials(ctx.client());if(error)throw error;const ids=new Set((data||[]).map(x=>x.body.id));let count=0;for(const t of topics.filter(t=>!ids.has(t.id))){if(uid!==ctx.user()?.id)return;const body=structuredClone(t);delete body.revision;delete body.searchText;const result=await writeGraphPayload(ctx.client(),'admin_store_learning_tutorial',{p_body:body,p_revision:0},{graphWriterProtocol:152,current:()=>uid===ctx.user()?.id});if(result.error)throw result.error;count++;}msg.textContent=count+' шинэ tutorial нэмлээ. Existing хичээлийг өөрчлөөгүй.';}catch(e){msg.textContent=e.message||'Импорт амжилтгүй.';}finally{importBusy=false;}}));
+  const dryRun=button(siteText('Бичилтгүй шалгах','Dry run'),()=>void importProblems(true));
+  const runImport=button(siteText('Шинэ бодлогууд импортлох','Import new problems'),()=>void importProblems(false),'primary');
+  dryRun.prepend(uiIcon('list-checks'));runImport.prepend(uiIcon('upload'));
+  controls.append(label,dryRun,runImport);
+  const addLessons=button(siteText('Шинэ хичээл нэмэх','Add new lessons'),async()=>{if(importBusy)return;importBusy=true;const uid=ctx.user()?.id;try{const{data,error}=await getPublicTutorials(ctx.client());if(error)throw error;const ids=new Set((data||[]).map(x=>x.body.id));let count=0;for(const t of topics.filter(t=>!ids.has(t.id))){if(uid!==ctx.user()?.id)return;const body=structuredClone(t);delete body.revision;delete body.searchText;const result=await writeGraphPayload(ctx.client(),'admin_store_learning_tutorial',{p_body:body,p_revision:0},{graphWriterProtocol:152,current:()=>uid===ctx.user()?.id});if(result.error)throw result.error;count++;}msg.textContent=count+' шинэ tutorial нэмлээ. Existing хичээлийг өөрчлөөгүй.';}catch(e){msg.textContent=e.message||'Импорт амжилтгүй.';}finally{importBusy=false;}});
+  addLessons.prepend(uiIcon('plus'));
+  root.append(msg,el('h4',siteText('Шинэ хичээл бүртгэх','Register new lessons')),
+    el('p',siteText('Зөвхөн шинэ ID-тай хичээл нэмнэ. Одоо байгаа хичээлийг өөрчлөхгүй.','Only new lesson IDs are added. Existing lessons stay unchanged.'),'muted'),addLessons);
   const checks=el('section',undefined,'learning-quality');checks.append(el('h4','Хянах шаардлагатай контент'));
-  function reviewList(title,items){const details=el('details');const summary=el('summary'),row=el('span',undefined,'quality-review-row');row.append(el('span',title),el('span',String(items.length),'quality-review-count'));summary.append(row);details.append(summary);const list=el('ul');for(const text of items.slice(0,50))list.append(el('li',text));details.append(list);if(items.length>50)details.append(el('p','Эхний 50 мөр. Бүтэн мэдээлэл version-controlled JSON файлуудад бий.','muted'));checks.append(details);}
+  function reviewList(title,items){const details=el('details');const summary=el('summary'),row=el('span',undefined,'quality-review-row');row.append(el('span',title),el('span',String(items.length),'quality-review-count'));summary.append(uiIcon('chevron-right',16),row);details.append(summary);const list=el('ul');for(const text of items.slice(0,50))list.append(el('li',text));details.append(list);if(items.length>50)details.append(el('p','Эхний 50 мөр. Бүтэн мэдээлэл version-controlled JSON файлуудад бий.','muted'));checks.append(details);}
   const reviewPool=new Map(content.catalog.problems.concat(ctx.problems()).map(p=>[canonicalKey(p),p])),pool=[...reviewPool.values()];
   reviewList('Урьдчилсан rating estimate',pool.filter(p=>p.ratingConfidence==='rough').map(p=>p.title+' · '+ratingLabel(p)));
   reviewList('Tutorial-тай холбогдоогүй бодлого',unlinked.map(p=>p.title+' · '+p.source+' '+p.ref));
@@ -497,7 +509,7 @@ export async function setupLearning(ctx) {
   setTopics(value){topics=value;render();ctx.redraw?.();},
   planDaysFor,
   linksForProblem:p=>{ensureRelations();const links=problemLessons.get(canonicalKey(p))||[];return siteLanguage()==='en'?links.map(x=>({...x,title:x.titleEn})):links;},
-  renderProblemLinks(p,parent,actions=parent){for(const day of planDaysFor(p)){const a=link('Өдөр '+day,'#plan/'+day);parent.append(a);}if(actions!==parent)actions.replaceChildren();actions.append(button(store.get('bookmark',p.id).saved?siteText('Хадгалсан ✓','Bookmarked ✓'):siteText('Дараа бодох','Bookmark for later'),()=>{store.set('bookmark',p.id,{saved:!store.get('bookmark',p.id).saved});ctx.refreshDetail?.();}));},
+  renderProblemLinks(p,parent,actions=parent){for(const day of planDaysFor(p)){const a=link('Өдөр '+day,'#plan/'+day);parent.append(a);}if(actions!==parent)actions.replaceChildren();const bookmark=button(store.get('bookmark',p.id).saved?siteText('Хадгалсан ✓','Bookmarked ✓'):siteText('Дараа бодох','Bookmark for later'),()=>{store.set('bookmark',p.id,{saved:!store.get('bookmark',p.id).saved});ctx.refreshDetail?.();});bookmark.prepend(uiIcon('bookmark'));actions.append(bookmark);},
   progressChanged(id,before,after){store.recordTransition(id,before,after);schedule();},profileUpdated(){if(location.hash.startsWith('#profile'))void loadProfile();},
   mastery:t=>tutorialMastery(t.id,recordFor(t.id),resolvePractice(relationsFor(t.id)?.practice||[],ctx.problems(),index()),ctx.progress())
  };

@@ -1,3 +1,4 @@
+import {uiIcon} from './ui-icons.js?v=1';
 import {segmentTreeControls} from './tutorial-segment-tree-editor.js?v=128';
 import {gridControls} from './tutorial-grid-editor.js?v=145';
 import {validateGridPresentation,validateGridDocument} from './tutorial-grid.js?v=145';
@@ -7,51 +8,15 @@ import {BLOCK_TYPES,TONES,createBlock,safeLink,validateExtendedBlock,validTutori
 import {appendInline,renderExtendedBlock} from './tutorial-block-renderer.js?v=179';
 import {visualDestination,restoreVisualDestination} from './tutorial-visual-stages.js?v=151';
 const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
-const iconPaths={
- bold:'M6 4h7a4 4 0 0 1 0 8H6V4zm0 8h8a4 4 0 0 1 0 8H6v-8z',
- italic:'M19 4h-9m4 16H5m11-16L8 20',
- underline:'M6 4v7a6 6 0 0 0 12 0V4M4 20h16',
- strikeThrough:'M4 12h16m-3-5c-.5-2-2.5-3-5-3-3 0-5 1.5-5 4 0 2 2 3 5 4s5 2 5 4c0 2.5-2 4-5 4-2.5 0-4.5-1-5-3',
- code:'m8 6-6 6 6 6m8-12 6 6-6 6',
- link:'M10 13a4 4 0 0 0 6 .5l4-4a4 4 0 0 0-5.7-5.7l-2 2m1.7 5.2a4 4 0 0 0-6-.5l-4 4a4 4 0 0 0 5.7 5.7l2-2',
- undo:'m9 14-5-5 5-5M4 9h11a5 5 0 0 1 0 10h-2',
- redo:'m15 14 5-5-5-5m5 5H9a5 5 0 0 0 0 10h2',
- up:'M12 20V4m-6 6 6-6 6 6',
- down:'M12 4v16m-6-6 6 6 6-6',
- duplicate:'M8 8h12v12H8zM16 4H4v12',
- remove:'M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5',
- close:'m6 6 12 12M18 6 6 18',
-  focus:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5',
-  formula:'M19 4H5l7 8-7 8h14',
-  text:'M4 7V4h16v3M9 20h6M12 4v16',
-  eye:'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Zm13 0a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z',
-  table:'M4 4h16v16H4zM4 9h16M4 14h16M10 4v16',
-  image:'M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 4M16 8h.01',
-  info:'M12 11v5m0-9h.01M22 12a10 10 0 1 0-20 0 10 10 0 0 0 20 0Z',
-  bulb:'M9 18h6m-5 4h4M9 14a6 6 0 1 1 6 0v1H9z',
-  warning:'M12 3 2 21h20zM12 9v5m0 3h.01',
-  settings:'M4 7h16M4 17h16M8 4v6m8 4v6',
- graph:'M7 8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm10 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm-10 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm0-12v7m2-8 6 8.5'
+// Editor command IDs are stable because focus restoration and keyboard
+// commands use them. Only their visual representation is shared with Studio.
+const commandGlyphs={
+ strikeThrough:'strikethrough',undo:'undo-2',redo:'redo-2',up:'arrow-up',down:'arrow-down',
+ duplicate:'copy',remove:'trash-2',close:'x',focus:'maximize',formula:'sigma',text:'type',
+ bulb:'lightbulb',warning:'triangle-alert',settings:'sliders-horizontal',graph:'network'
 };
-// SVG 16 uses this outline set for the Graph block, not the shared editor glyphs.
-const graphBlockIconPaths={
- up:'m5 12 7-7 7 7 M12 19V5',
- down:'M12 5v14 m7-7-7 7-7-7',
- duplicate:'M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2ZM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2',
- remove:'M10 11v6 M14 11v6 M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6 M3 6h18 M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
- replace:'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16 M8 16H3v5',
- focus:'M8 3H5a2 2 0 0 0-2 2v3 M21 8V5a2 2 0 0 0-2-2h-3 M3 16v3a2 2 0 0 0 2 2h3 M16 21h3a2 2 0 0 0 2-2v-3'
-};
-function graphBlockIcon(name){
- const svg=editorIcon(name==='replace'?'redo':name);
- svg.firstChild.setAttribute('d',graphBlockIconPaths[name]);return svg;
-}
+const editorIcon=name=>uiIcon(commandGlyphs[name]||name);
 let nextLinkPanel=0;
-function editorIcon(name){
- const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
- for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(key,value);
- path.setAttribute('d',iconPaths[name]);svg.append(path);return svg;
-}
 export function attachProblemPreview(actions){
  const control=document.createElement('button');control.type='button';control.className='ps-preview-trigger tutorial-editor-action';
  const label=document.documentElement.lang==='en'?'Preview draft':'Ноорог урьдчилан харах';
@@ -368,12 +333,7 @@ export function mountBlockEditor(root,sections,options={}){
     if(b.kind==='array'&&!b.artboard&&b.rows?.length===1&&b.rows[0].length<=7&&!b.gridPresentation){
      preview.classList.add('ts-plain-array-thumbnail');
     }
-    for(const [index,name] of ['up','down','duplicate','remove'].entries()){
-     const button=card.firstElementChild.children[index+1];
-     button.querySelector('svg')?.replaceWith(graphBlockIcon(name));
-    }
-    if(!empty)control.querySelector('svg')?.replaceWith(graphBlockIcon('replace'));
-    zoom.replaceChildren(graphBlockIcon('focus'));
+    if(!empty)control.querySelector('svg')?.replaceWith(uiIcon('refresh-cw'));
    }
    const edit=button(tutorial?editLabel:'',()=>openVisualSlot(s,b,edit,{edit:true}),tutorial?'tutorial-editor-action ts-graph-properties-edit':'tutorial-editor-action');
    edit.title=editLabel;edit.setAttribute('aria-label',editLabel);edit.dataset.siteNoTranslate='';
@@ -510,11 +470,6 @@ export function mountBlockEditor(root,sections,options={}){
   const focusSection=(key,what)=>{const next=root.querySelector('[data-editor-section-key="'+CSS.escape(key)+'"]');(next?.parentElement.querySelector('[data-editor-icon="'+what+'"]:not(:disabled)')||next?.querySelector('summary')||addSection).focus({preventScroll:true});};
   summary.append(title);detail.append(summary,body);if(compact)wrapper.append(detail);
   const bar=make('div',undefined,'block-actions');if(compact)bar.classList.add('tutorial-editor-section-actions');bar.append(action('↑ Хэсэг',()=>{if(si>0){change(()=>[sections[si-1],sections[si]]=[sections[si],sections[si-1]],s,true);if(compact)focusSection(sectionKey,'up');}},'up'),action('↓ Хэсэг',()=>{if(si<sections.length-1){change(()=>[sections[si+1],sections[si]]=[sections[si],sections[si+1]],s,true);if(compact)focusSection(sectionKey,'down');}},'down'),action('Хэсэг хувилах',()=>{if(sections.length>=80)return;const key=crypto.randomUUID();change(()=>{const copy={...structuredClone(s),key};for(const block of copy.blocks){if(block.key)block.key=crypto.randomUUID();if(block.type==='quiz')block.quizId='q-'+crypto.randomUUID();}sections.splice(si+1,0,copy);opened.add(copy.key);},s,true);if(compact)focusSection(key,'summary');},'duplicate'),action('Хэсэг хасах',()=>{const next=sections[si+1]?.key||sections[si-1]?.key;change(()=>sections.splice(si,1),s,true);if(compact)focusSection(next||'','summary');},'remove'));boundary(bar.children[0],si===0);boundary(bar.children[1],si===sections.length-1);boundary(bar.children[2],sections.length>=80);if(compact){
-    if(root.id==='tutorial-admin-sections'&&s.blocks.some(b=>b.type==='diagram')){
-     for(const [index,name] of ['up','down','duplicate','remove'].entries()){
-      bar.children[index].querySelector('svg')?.replaceWith(graphBlockIcon(name));
-     }
-    }
     wrapper.append(bar);
    }
    let mounted=false,titleInput;function mount(){if(mounted)return;mounted=true;if(!compact)body.append(bar);titleInput=field(body,'Хэсгийн гарчиг',s.title,v=>{s.title=v;title.textContent=(si+1)+'. '+(v||'Шинэ хэсэг');options.outlineChanged?.(sections,si);},{rows:0});

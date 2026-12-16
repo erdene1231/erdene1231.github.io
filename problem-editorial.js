@@ -4,9 +4,10 @@ import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-editorial')));
 import {priorityLevel} from './priority.js?v=52';
 import {validateTutorial} from './tutorial-model.js?v=167';
-import {drawArticle,typeset} from './tutorials.js?v=182';
-import {openGraphLibraryPicker} from './graph-library-picker.js?v=180';
-import {mountBlockEditor,attachProblemPreview} from './tutorial-block-editor.js?v=184';
+import {drawArticle,typeset} from './tutorials.js?v=198';
+import {openGraphLibraryPicker} from './graph-library-picker.js?v=182';
+import {mountBlockEditor,attachProblemPreview} from './tutorial-block-editor.js?v=191';
+import {uiIcon} from './ui-icons.js?v=1';
 import {readProblemEditorial,problemBackend} from './problem-backend.js?v=86';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=167';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -66,13 +67,10 @@ export function setupProblemEditorialEditor(root,ctx){
  const emptyArt=node('div',undefined,'ps-editorial-empty-art'),emptyTitle=node('h2'),emptyHelp=node('p');
  if(ctx.studio){
   emptyArt.hidden=true;emptyArt.dataset.siteNoTranslate='';
-  const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
-  for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.65','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))icon.setAttribute(key,value);
-  path.setAttribute('d','M6 2h8l4 4v16H6zM14 2v5h4m-8 5-2 2 2 2m4-4 2 2-2 2');icon.append(path);
-  emptyArt.append(icon,emptyTitle,emptyHelp);summary.after(emptyArt);
+  emptyArt.append(uiIcon('file-code',38),emptyTitle,emptyHelp);summary.after(emptyArt);
   controls.classList.add('ps-document-command');message.classList.add('ps-document-note');
   for(const el of [summary,create,remove,titleLabel])el.dataset.siteNoTranslate='';
-  const sync=()=>{summary.textContent=siteText('Бодолт','Editorial');create.textContent=siteText('+ Бодолт үүсгэх','+ Create editorial');emptyTitle.textContent=siteText('Бодолт үүсгээгүй байна','No editorial yet');emptyHelp.textContent=siteText('Тайлбар, баталгаа, C++ код нэмээрэй.','Add an explanation, proof, and C++ code.');remove.textContent=siteText('Бодолт салгах','Detach editorial');titleLabel.firstChild.textContent=siteText('Гарчиг','Title');remove.title=remove.textContent;remove.classList.add('danger');};
+  const sync=()=>{summary.textContent=siteText('Бодолт','Editorial');create.textContent=siteText('+ Бодолт үүсгэх','+ Create editorial');emptyTitle.textContent=siteText('Бодолт үүсгээгүй байна','No editorial yet');emptyHelp.textContent=siteText('Тайлбар, баталгаа, C++ код нэмээрэй.','Add an explanation, proof, and C++ code.');remove.textContent=siteText('Бодолт салгах','Detach editorial');titleLabel.firstChild.textContent=siteText('Гарчиг','Title');remove.title=remove.textContent;remove.setAttribute('aria-label',remove.title);remove.replaceChildren(uiIcon('trash-2'));remove.classList.add('danger');};
   sync();onSiteLanguage(sync);
  }
  const locked=()=>loading||ctx.locked();

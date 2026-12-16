@@ -75,3 +75,14 @@ body:not(.ps-window) #library .catalog-density-label:focus-within,#library .cata
  }
  body.site-phone-shell .catalog-phone-preferences :is(select,button){margin:0;min-height:44px}
 }
+
+
+/* Keep the catalog's search position and native search cancel affordance. */
+@media (min-width:701px) {
+ #library .catalog-search-row .search {position:relative}
+ #library .catalog-search-row .catalog-search-icon {
+  display:block;position:absolute;inset-inline-start:13px;inset-block-end:13px;
+  color:var(--ui-muted);pointer-events:none;
+ }
+ #library .catalog-search-row #search {padding-inline-start:40px;block-size:44px}
+}

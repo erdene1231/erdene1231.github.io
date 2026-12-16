@@ -67,46 +67,46 @@ def run(base):
 
             page.route('**/*', route)
             page.goto(base + '/index.html#tutorials', wait_until='domcontentloaded')
-            toggle = page.get_by_role('checkbox', name=expected_label, include_hidden=True)
+            toggle = page.locator('#tutorial-hide-supplements')
             cards = page.locator('#tutorial-grid .tutorial-card')
             total = page.locator('#tutorial-count')
             expect(cards).to_have_count(4)
             expect(toggle).not_to_be_checked()
-            expect(cards.locator('h4').last).to_contain_text('Supplement' if lang == 'en' else 'Нэмэлт')
+            expect(cards.locator('h4').last).to_have_text('Unmapped extra' if lang == 'en' else 'Нэмэлт жишээ')
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-            if width <= 700:
-                page.locator('.tutorial-mobile-filter-panel>summary').click()
-                page.locator('.tutorial-mobile-help>summary').click()
-            assert toggle.locator('..').evaluate('el=>el.getBoundingClientRect().height>=44')
+            def change(field, value):
+                if width<=700:
+                    page.locator('.tutorial-filter-button').click()
+                    sheet=page.locator('#tutorial-filter-sheet')
+                    if field=='supplements':
+                        sheet.get_by_role('checkbox',name=expected_label).set_checked(value)
+                    else:
+                        sheet.locator('select').nth(['level','category','priority-filter','priority-sort'].index(field)).select_option(value)
+                    sheet.locator('.primary').click()
+                elif field=='supplements':
+                    toggle.set_checked(value)
+                else:
+                    page.locator('#tutorial-'+field).select_option(value)
 
-            # The prerequisite graph remains independent and usable.
-            page.locator('#tutorial-prerequisite-map summary').first.click()
-            map_select = page.locator('#prerequisite-map-lesson')
-            expect(map_select.locator('option')).to_have_count(4)
-            toggle.focus()
-            page.keyboard.press('Space')
+            expect(page.locator('#tutorial-prerequisite-map')).to_have_count(0)
+            change('supplements',True)
             expect(toggle).to_be_checked()
             expect(cards).to_have_count(2)
             expect(total).to_contain_text('2 / 4')
-            expect(map_select.locator('option[value="binary-search"]')).to_have_count(1)
-            expect(map_select.locator('option[value="constructor"]')).to_have_count(1)
-
-            # Priority order, priority filter, search and level/category compose.
-            page.locator('#tutorial-priority-sort').select_option('priority')
-            expect(cards.first).to_have_attribute('href', '#tutorial/complexity')
-            page.locator('#tutorial-priority-filter').select_option('high')
-            page.locator('#tutorial-level').select_option('intermediate')
+            change('priority-sort','priority')
+            expect(cards.first).to_have_attribute('href','#tutorial/complexity')
+            change('priority-filter','high')
+            change('level','intermediate')
             page.locator('#tutorial-search').fill('Reviewmarker')
             expect(cards).to_have_count(1)
-            page.locator('#tutorial-category').select_option('Searching')
+            change('category','Searching')
             expect(cards).to_have_count(0)
             expect(total).to_contain_text('0 / 4')
-            expect(page.locator('#tutorial-grid')).to_contain_text(
-                'Show supplementary lessons' if lang == 'en' else 'Нэмэлт хичээлээ харуулах')
-            toggle.uncheck()
+            expect(page.locator('.tutorial-result-empty button')).to_have_count(2)
+            change('supplements',False)
             expect(cards).to_have_count(1)
             expect(cards.first).to_have_attribute('href', '#tutorial/binary-search')
-            toggle.check()
+            change('supplements',True)
             page.reload(wait_until='domcontentloaded')
             expect(toggle).to_be_checked()
             expect(cards).to_have_count(2)
@@ -115,18 +115,12 @@ def run(base):
             expect(page.locator('#tutorial-reader')).to_be_visible()
             expect(page.locator('#tutorial-binary-search-0')).to_be_visible()
             expect(toggle).to_be_hidden()
+            expect(page.locator('#tutorial-prerequisite-links a')).to_have_attribute('href','#tutorial/complexity')
             page.goto(base + '/index.html#tutorials', wait_until='domcontentloaded')
             expect(cards).to_have_count(2)
             expect(toggle).to_be_checked()
 
-            page.locator('#tutorial-language').select_option('en' if lang == 'mn' else 'mn')
-            # Lesson language does not change the language of library controls.
-            label = expected_label
-            changed = page.get_by_role('checkbox', name=label, include_hidden=True)
-            if width <= 700 and page.locator('.tutorial-mobile-filter-panel').get_attribute('open') is None:
-                page.locator('.tutorial-mobile-filter-panel>summary').click()
-            expect(changed).to_be_checked()
-            changed.uncheck()
+            change('supplements',False)
             expect(cards).to_have_count(4)
             assert page.evaluate(f"localStorage.getItem('{PREF}')") == 'false'
             page.reload(wait_until='domcontentloaded')
@@ -135,7 +129,7 @@ def run(base):
             assert not errors, errors
             page.close()
         browser.close()
-    print('PASS: native library preference on desktop/mobile; MN/EN; filters; persistence; direct links and prerequisite graph')
+    print('PASS: native library preference on desktop/mobile; MN/EN; filters; persistence; direct links and reader prerequisites')
 
 
 server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=ROOT))

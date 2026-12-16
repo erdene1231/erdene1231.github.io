@@ -1,3 +1,4 @@
+import {uiIcon} from './ui-icons.js?v=1';
 import {bindProblemLink} from './problem-links.js?v=5';
 
 const families = ['IOI', 'APIO', 'EGOI', 'JOI', 'JOIG', 'ICPC', 'BOI', 'CEOI', 'COCI', 'USACO'];
@@ -101,7 +102,7 @@ export function renderOlympiads({root, tree, hash, loading, siteText:t, openProb
     if(leaf) el.setAttribute('aria-current','page');
     else {
       el.href=href(trail.slice(0,i+1));
-      if(i===trail.length-2&&!missing)el.classList.add('olympiad-parent');
+      if(i===trail.length-2&&!missing){el.classList.add('olympiad-parent');el.prepend(uiIcon('arrow-left'));}
     }
     crumbs.append(el);
   }

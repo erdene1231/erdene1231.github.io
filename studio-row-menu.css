@@ -1,0 +1,35 @@
+:is(#ps-catalog, #ps-library-sheet, #tutorial-library-list) .studio-row-menu {display:inline-flex;flex:none;align-items:center;justify-content:center}
+:is(#ps-catalog, #ps-library-sheet, #tutorial-library-list) .studio-row-menu > button.studio-row-trigger {
+  display:inline-grid;place-items:center;flex:none;
+  margin:0;padding:0;width:40px;height:40px;min-width:40px;min-height:40px;
+  color:var(--ui-ink);background:transparent;border:1px solid var(--ui-line);
+  border-radius:var(--ui-radius-control);
+}
+:is(#ps-catalog, #ps-library-sheet, #tutorial-library-list) .studio-row-menu > button.studio-row-trigger:is(:hover,:focus-visible,[aria-expanded=true]) {
+  background:var(--ui-selected);border-color:var(--ui-action);color:var(--ui-action);
+}
+:is(#ps-catalog, #ps-library-sheet, #tutorial-library-list) .studio-row-menu .studio-row-actions {
+  position:fixed;inset:auto;box-sizing:border-box;margin:0;padding:5px;
+  width:min(258px,calc(100vw - 20px));max-height:calc(100dvh - 16px);
+  overflow:auto;overscroll-behavior:contain;
+  background:var(--ui-surface);color:var(--ui-ink);
+  border:1px solid var(--ui-line);border-radius:10px;
+  box-shadow:0 7px 25px rgb(8 24 44 / 15%);
+}
+:is(#ps-catalog, #ps-library-sheet, #tutorial-library-list) .studio-row-menu .studio-row-actions > [role=menuitem] {
+  display:flex;align-items:center;justify-content:flex-start;gap:12px;
+  min-block-size:40px;block-size:auto;margin:0;padding:8px 10px;width:100%;
+  font:500 .875rem/1.35 var(--ui-font);text-align:left;white-space:normal;
+  overflow-wrap:anywhere;text-decoration:none;cursor:pointer;
+  border:0;border-radius:6px;color:inherit;background:transparent;
+}
+:is(#ps-catalog, #ps-library-sheet, #tutorial-library-list) .studio-row-menu .studio-row-actions > [role=menuitem]:is(:hover,:focus-visible):not(:disabled) {
+  background:var(--ui-hover);outline-offset:-2px;
+}
+:is(#ps-catalog, #ps-library-sheet, #tutorial-library-list) .studio-row-menu :is(.studio-row-trigger,[role=menuitem]):disabled {
+  opacity:var(--ui-disabled);cursor:not-allowed;
+}
+@media(max-width:700px),(pointer:coarse) {
+  :is(#ps-catalog, #ps-library-sheet, #tutorial-library-list) .studio-row-menu > button.studio-row-trigger {width:44px;height:44px}
+  :is(#ps-catalog, #ps-library-sheet, #tutorial-library-list) .studio-row-menu .studio-row-actions > [role=menuitem] {min-block-size:44px}
+}

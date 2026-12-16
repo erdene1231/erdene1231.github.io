@@ -54,9 +54,77 @@ def action(page, key):
     page.locator('#ps-'+key).click()
 
 
+def library_actions(page, width, height):
+    row=page.locator('#problems .problem').first
+    trigger=row.locator('.studio-row-trigger')
+    assert trigger.get_attribute('aria-label') and row.locator('.open .studio-row-trigger').count()==0
+    assert row.locator('.open').get_attribute('href').startswith('/?studio=problem&edit=')
+    assert min(trigger.bounding_box()[key] for key in ('height','width'))>=(44 if width<700 else 40)
+    if width<700:trigger.tap()
+    else:trigger.hover();trigger.click()
+    menu=row.locator('[role=menu]')
+    expect(menu).to_be_visible()
+    items=menu.locator('[role=menuitem]')
+    expect(items.first).to_be_focused()
+    expect(items.last).to_have_attribute('target','_blank')
+    assert 'noopener' in items.last.get_attribute('rel')
+    box=menu.bounding_box()
+    assert box['x']>=0 and box['y']>=0 and box['x']+box['width']<=width and box['y']+box['height']<=height,box
+    page.keyboard.press('Escape')
+    expect(trigger).to_be_focused()
+    expect(menu).to_be_hidden()
+    expect(page.locator('#ps-catalog')).to_be_visible()
+    trigger.press('ArrowDown')
+    expect(items.first).to_be_focused()
+    page.keyboard.press('ArrowDown');page.keyboard.press('Enter')
+    form=page.locator('#ps-dialog .ps-name-form')
+    title=form.locator('input')
+    submit=form.locator('[type=submit]')
+    expect(title).to_be_focused()
+    assert title.evaluate('e=>e.selectionStart===0&&e.selectionEnd===e.value.length')
+    expect(submit).to_be_disabled()
+    title.fill('   ')
+    expect(submit).to_be_disabled();expect(form.locator('[role=alert]')).to_be_visible()
+    title.fill('  APARTMENTS  ')
+    expect(submit).to_be_disabled();expect(form.locator('[role=alert]')).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(trigger).to_be_focused()
+    trigger.click();items.nth(1).click()
+    title.fill('  Review title  ');submit.click()
+    expect(page.locator('#admin-title')).to_have_value('Review title')
+    expect(page.locator('#admin-title')).to_be_focused()
+    expect(page.locator('#admin-ref')).to_have_value(catalog['problems'][0]['ref'])
+    assert page.evaluate('saveWrites.length')==0
+    page.once('dialog',lambda d:d.accept())
+    page.locator('#ps-tabs .ts-tab-close').click()
+    expect(row.locator('h3')).to_have_text('Breadth First Search')
+    trigger.click();items.nth(2).click()
+    expect(title).to_be_focused()
+    title.fill('Independent draft');submit.click()
+    expect(page.locator('#admin-title')).to_have_value('Independent draft')
+    expect(page.locator('#admin-ref')).to_be_focused()
+    expect(page.locator('#admin-ref')).to_have_value('')
+    expect(page.locator('#admin-url')).to_have_value('')
+    action(page,'save-as')
+    with page.expect_download() as export:
+        page.locator('#ps-dialog form button[type=submit]').click()
+    draft=json.loads(Path(export.value.path()).read_text())
+    assert not set(draft).intersection({'id','number','revision','archived','progress','score'})
+    assert draft['statement']['id']!=statement['id'] and draft['editorial']['id']!=editorial['id']
+    assert draft['statement']['translations']['en']['title']=='English statement'
+    assert draft['statementProvenance']['rightsBasis']==provenance['rightsBasis']
+    assert draft['statementProvenance']['sourceSha256']==provenance['sourceSha256']
+    assert not any(draft['statementProvenance']['checks'].values())
+    assert page.evaluate('saveWrites.length')==0
+    page.once('dialog',lambda d:d.accept())
+    page.locator('#ps-tabs .ts-tab-close').click()
+    expect(page.locator('#ps-catalog')).to_be_visible()
+    assert page.evaluate('document.documentElement.scrollWidth===innerWidth')
+
+
 with sync_playwright() as pw, golden.serve(ROOT) as origin:
     browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH', '/tmp/gs-chromium'), args=['--no-sandbox'])
-    for width,height,theme,language in [(320,568,'dark','en'),(568,320,'light','mn'),(834,1000,'light','en'),(1440,900,'dark','mn')]:
+    for width,height,theme,language in [(320,568,'dark','en'),(390,844,'light','mn'),(568,320,'light','mn'),(834,1000,'light','en'),(1440,900,'dark','mn')]:
         context = browser.new_context(viewport={'width': width,'height': height}, color_scheme=theme, has_touch=width<650)
         context.route('**/*',lambda r:r.fulfill(content_type='text/javascript',body=sdk) if '@supabase/supabase-js' in r.request.url else r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
         context.add_init_script('window.designFixture='+json.dumps(data)+';window.saveWrites=[];window.sourceWrites=[];window.adminReads=0; window.designDenied=location.search.includes("denied");try{localStorage.setItem("erdene:site-language",'+json.dumps(language)+');}catch{}')
@@ -73,14 +141,28 @@ with sync_playwright() as pw, golden.serve(ROOT) as origin:
         expect(page.locator('.ps-actions #site-language-toggle')).to_be_visible()
         expect(page.locator('#problems .problem')).to_have_count(len(catalog['problems']))
         expect(page.locator('#ps-tabs')).to_be_hidden()
+        if width in (320,390,1440):library_actions(page,width,height)
         if width<=600:
             page.locator('#ps-file-label').click();page.locator('.ps-mobile-file-action').first.click()
         else:page.locator('#ps-library').click()
         library=page.locator('#ps-library-sheet');expect(library).to_be_visible()
         expect(library.locator('.studio-ref-row')).to_have_count(len(catalog['problems'])+1)
+        for control in [library.locator('header button'),library.locator('.studio-ref-sort')]:
+            box=control.bounding_box()
+            assert min(box['width'],box['height'])>=44,box
+            assert control.get_attribute('aria-label')
+            expect(control.locator('svg')).to_have_attribute('aria-hidden','true')
+        page.keyboard.press('ArrowDown')
+        expect(library.locator('.studio-ref-row').first).to_be_focused()
         library.locator('[data-scope=archived]').click()
         expect(library.locator('.studio-ref-row')).to_have_count(1)
         assert library.locator('.studio-ref-row').inner_text().startswith('Archived fixture')
+        trigger=library.locator('.studio-row-trigger')
+        trigger.click()
+        expect(library.locator('[role=menuitem]').first).to_be_focused()
+        expect(library.locator('[role=menuitem]:disabled')).to_have_count(3)
+        page.keyboard.press('Escape')
+        expect(trigger).to_be_focused();expect(library).to_be_visible()
         library.locator('input[type=search]').fill('no results')
         expect(library.locator('.studio-ref-empty')).to_be_visible()
         page.keyboard.press('Escape');expect(library).to_be_hidden()
@@ -96,13 +178,22 @@ with sync_playwright() as pw, golden.serve(ROOT) as origin:
         expect(page.locator('#problems .problem')).to_have_count(1)
         page.locator('#problems .open').click()
         expect(page.locator('#admin-title')).to_have_value('Breadth First Search')
+        panel_width=page.locator('#ps-panels').bounding_box()['width']
+        if width<=600:
+            assert abs(panel_width-page.locator('#admin-title').bounding_box()['width'])<=1
+        expect(page.locator('.ps-source-link')).to_have_attribute('target','_blank')
         page.locator('#admin-title').fill('Changed BFS')
         page.locator('[data-panel=statement]').click()
         expect(page.locator('#admin-statement-document .editor-section')).to_have_count(5)
+        assert abs(panel_width-page.locator('#ps-panels').bounding_box()['width'])<=1
+        toolbar=page.locator('#admin-statement-document .block-editor-actions').bounding_box()
+        assert 44<=toolbar['height']<=48,toolbar
         expect(page.locator('#admin-statement-document input[type=checkbox]')).to_have_count(0)
         source_review=page.locator('#admin-statement-document .ps-source-review')
         expect(source_review).to_be_visible();expect(source_review.locator('fieldset')).to_be_hidden()
         source_review.locator('summary').click();expect(source_review.locator('input[maxlength="64"]')).to_have_value('a'*64)
+        expect(source_review.locator('a.ps-review-field-action').first).to_have_attribute('target','_blank')
+        expect(source_review.locator('button.ps-review-field-action svg')).to_have_attribute('data-icon','copy')
         source_review.locator('summary').click();expect(source_review.locator('fieldset')).to_be_hidden()
         statement_title=page.locator('#admin-statement-document input[maxlength="200"]')
         statement_title.fill('Adjusted fixture statement')
@@ -144,6 +235,7 @@ with sync_playwright() as pw, golden.serve(ROOT) as origin:
         assert (written if language=='en' else written['translations']['en'])['title']==('Fixture statement' if language=='en' else 'English statement')
         assert 'editorial' not in saved['p_body']
         page.locator('[data-panel=editorial]').click()
+        assert abs(panel_width-page.locator('#ps-panels').bounding_box()['width'])<=1
         editorial_title=page.locator('#admin-editorial-document input[maxlength="200"]')
         expect(editorial_title).to_have_value('' if language=='en' else 'Fixture editorial')
         if language=='en':page.locator('#site-language-toggle').click()

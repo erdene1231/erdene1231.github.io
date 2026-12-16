@@ -1,6 +1,7 @@
+import {uiIcon} from './ui-icons.js?v=1';
 import {translateUI,siteText,siteLanguage,setSiteLanguage,onSiteLanguage} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-tutorials')));
-import {mountTutorialStudio} from './tutorial-studio.js?v=167';
+import {mountTutorialStudio} from './tutorial-studio.js?v=168';
 import {priorityLevel} from './priority.js?v=52';
 import {mountTutorialReset} from './tutorial-reset.js?v=52';
 import {sameEditorBody} from './tutorial-workflow.js?v=146';
@@ -12,14 +13,14 @@ import {mountTutorialLifecycle} from './tutorial-lifecycle.js?v=53';
 import {createBlock} from './tutorial-blocks.js?v=168';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=168';
 import {mountPublication} from './tutorial-publication.js?v=168';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=183';
+import {mountBlockEditor} from './tutorial-block-editor.js?v=191';
 import {mountDraftRecovery} from './tutorial-draft-recovery.js?v=156';
 import {createDraftSession} from './tutorial-drafts.js?v=156';
 import {editableVersion} from './tutorial-editor-compat.js?v=52';
 import {validateRelations} from './learning-model.js?v=146';
 import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=168';
-import {node,drawArticle,typeset} from './tutorials.js?v=184';
-import {openGraphLibraryPicker} from './graph-library-picker.js?v=180';
+import {node,drawArticle,typeset} from './tutorials.js?v=198';
+import {openGraphLibraryPicker} from './graph-library-picker.js?v=182';
 const $=id=>document.getElementById(id);
 export function setupTutorialEditor(ctx){
  let allowed=false,token=0,draft=null,revision=0,lang='mn',busy=false,accountId,blockEditor,workspace=[],catalogCurrent=null;
@@ -88,7 +89,8 @@ export function setupTutorialEditor(ctx){
  const session=createDraftSession({graphWriterProtocol:152,client:ctx.client,user:ctx.user,message,error:()=>{failedDraftSave=session.snapshot()?.id||null;queueMicrotask(updateSave);},stateChanged:()=>queueMicrotask(updateSave),autoSave:()=>!isPublished(),persistUnsaved:()=>!isPublished()});
  const form=$('tutorial-admin-form');form.noValidate=true;
  const priorityLabel=node('label','Priority'),prioritySelect=node('select'),priorityReasonLabel=node('label','Priority үндэслэл'),priorityReason=node('textarea');prioritySelect.id='tutorial-admin-priority';for(const value of ['low','medium','high']){const o=node('option',value[0].toUpperCase()+value.slice(1)+' priority');o.value=value;prioritySelect.append(o);}priorityReason.id='tutorial-admin-priority-reason';priorityReason.maxLength=1000;priorityReason.rows=2;priorityLabel.append(prioritySelect);priorityReasonLabel.append(priorityReason);form.querySelector('.admin-fields').append(priorityLabel,priorityReasonLabel);prioritySelect.onchange=()=>{if(draft&&!busy&&allowed){draft.priorityLevel=prioritySelect.value;changed();}};
- $('tutorial-admin-save').textContent='Ноорог хадгалах';
+ const saveLabel=node('span','Ноорог хадгалах');
+ $('tutorial-admin-save').replaceChildren(uiIcon('save',16),saveLabel);
  const backup=node('button','JSON export');backup.id='tutorial-backup-export';backup.type='button';
  let recovery=null;
  function downloadBody(body){if(!body){message('Backup олдсонгүй.');return;}const url=URL.createObjectURL(new Blob([JSON.stringify(body,null,2)],{type:'application/json'}));const a=node('a');a.href=url;a.download=body.id+'-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -107,7 +109,7 @@ export function setupTutorialEditor(ctx){
    lang=siteLanguage();$('tutorial-admin-language').value=lang;$('tutorial-admin-choose').value=id;$('tutorial-admin-level').value=draft.levelKey;$('tutorial-admin-order').value=draft.order;$('tutorial-admin-category').value=draft.category;paint();}
  });
  resumeRecovery.onclick=compareConflict.onclick=()=>void comparison.open();
- const publicationRoot=node('section');publicationRoot.id='tutorial-publication';form.after(publicationRoot);
+ const publicationRoot=node('section');publicationRoot.id='tutorial-publication';form.before(publicationRoot);
  const publication=mountPublication(publicationRoot,{graphWriterProtocol:152,client:ctx.client,user:ctx.user,allowed:()=>allowed,session,lock:setBusy,message,topics:ctx.topics,problems:availableProblems,
   capture(){session.changed(collect(false));},published:row=>{rememberCatalog(row);ctx.saved?.(row);},
   accept(result,actor,id){draft=structuredClone(result.draft?.body||result.body);recovery=null;revision=result.revision;catalogCurrent={...result,published:true};
@@ -151,7 +153,26 @@ export function setupTutorialEditor(ctx){
  });
  const reset=node('button','Reset');reset.type='button';reset.id='tutorial-reset';reset.onclick=()=>void resetter.open();form.append(reset);
  const saveFeedback=node('span');saveFeedback.id='tutorial-save-feedback';saveFeedback.hidden=true;$('tutorial-admin-message').after(saveFeedback);
- const studio=mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPractice,lifecycleActions,onWindow:openWindow,onOpen:openTab,onClose:closeTab});
+ const studio=mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPractice,lifecycleActions,onWindow:openWindow,onOpen:openTab,onClose:closeTab,onReview:reviewLesson});
+ // Only an unpublished catalog item can be republished without its draft.
+ function libraryLessons(){
+  const english=siteLanguage()==='en';
+  const unpublished=new Set(workspace.filter(item=>item.published===false).map(item=>item.id));
+  if(catalogCurrent?.published===false)unpublished.add(catalogCurrent.body.id);
+  return choices().map(({id,title,translations,category,published})=>({
+   id,category,title:english&&translations?.en?.title||title,
+   alternateTitle:english?title:translations?.en?.title,
+   status:published===true?'published':unpublished.has(id)?'unpublished':'draft'
+  }));
+ }
+ function reviewLesson(id,status){
+  if(!allowed||busy||!onStudioRoute()||session.saving()||draft?.id!==id||session.snapshot()?.actor!==ctx.user()?.id)return;
+  // Recheck the fetched document. A library entry may be stale.
+  if(status==='published'&&isPublished()&&!visibility.disabled)return void lifecycle.open('hide');
+  if(status==='unpublished'&&catalogCurrent?.published===false)return void lifecycle.open('restore');
+  if(status==='draft'&&!catalogCurrent&&!publish.disabled)return void publication.open();
+  message(siteText('Хичээлийн төлөв өөрчлөгдсөн байна. Санг дахин нээнэ үү.','The tutorial status changed. Reopen the library to review it.'));
+ }
  function showDefaultLibrary(){
   if(!workspaceReady||!allowed||busy||draft||recovery||!onStudioRoute()||librarySeen||linkedLesson())return;
   librarySeen=true;studio.showLibrary();
@@ -284,9 +305,9 @@ export function setupTutorialEditor(ctx){
   const active=draft?.id||recovery?.id;
   if(allowed&&active){tabIds.set(active,draft?.title||recovery?.body?.title||tabRow(active)?.title||active);if(draft)editions.set(active,lang);}
   $('admin-tutorials').classList.toggle('ts-empty-workspace',intentionallyEmpty&&!draft&&!recovery);
-  studio.documents({tabs:[...tabIds].map(([id,title])=>({id,title})),active,dirty:session.dirty(),locked:busy||!allowed||saving,lessons:allowed?choices():[]});
+  studio.documents({tabs:[...tabIds].map(([id,title])=>({id,title})),active,dirty:session.dirty(),locked:busy||!allowed||saving,lessons:allowed?libraryLessons():[]});
   compareConflict.hidden=!allowed||!draft||!session.conflicted();compareConflict.disabled=busy||saving;
-  button.textContent=saving?'Хадгалж байна…':published?'Түр хадгалах':saved?'Хадгалагдсан':'Хадгалах';button.disabled=busy||!allowed||!draft||!ctx.ready()||saving||(published?!session.dirty():saved);
+  saveLabel.textContent=saving?'Хадгалж байна…':published?'Түр хадгалах':saved?'Хадгалагдсан':'Хадгалах';button.disabled=busy||!allowed||!draft||!ctx.ready()||saving||(published?!session.dirty():saved);
   for(const id of ['tutorial-admin-choose','tutorial-admin-reload','tutorial-admin-new'])$(id).disabled=busy||!allowed||saving;reset.hidden=!published;reset.disabled=busy||!allowed||!published||saving||(!differsFromPublished()&&!(snapshot?.draftRevision&&!sameEditorBody(session.savedBody(),catalogCurrent.body,availableProblems())));
   $('tutorial-admin-preview').disabled=busy||!allowed||!draft;
   publish.disabled=busy||!allowed||!draft||saving||(published&&!differsFromPublished());

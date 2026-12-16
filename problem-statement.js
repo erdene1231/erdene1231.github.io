@@ -3,9 +3,10 @@ import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-statement')));
 import {assertProblemStatementReady,STATEMENT_CHECKS,PROTOCOL_EXAMPLE_MODE,GRADER_API_EXAMPLE_MODE,allowsProtocolExample} from './problem-statement-policy.js?v=167';
 import {validateTutorial} from './tutorial-model.js?v=167';
-import {drawArticle,typeset} from './tutorials.js?v=182';
-import {openGraphLibraryPicker} from './graph-library-picker.js?v=180';
-import {mountBlockEditor,attachProblemPreview} from './tutorial-block-editor.js?v=184';
+import {drawArticle,typeset} from './tutorials.js?v=198';
+import {openGraphLibraryPicker} from './graph-library-picker.js?v=182';
+import {mountBlockEditor,attachProblemPreview} from './tutorial-block-editor.js?v=191';
+import {uiIcon} from './ui-icons.js?v=1';
 import {normalizeStatementIO,statementSampleView} from './problem-statement-samples.js?v=143';
 import {readProblemStatement,problemBackend} from './problem-backend.js?v=86';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=167';
@@ -87,7 +88,7 @@ export function setupProblemStatementEditor(root,ctx){
  if(ctx.studio){
   controls.classList.add('ps-document-command');message.classList.add('ps-document-note');
   for(const el of [summary,create,remove,titleLabel])el.dataset.siteNoTranslate='';
-  const sync=()=>{summary.textContent=siteText('Өгүүлбэр','Statement');create.textContent=siteText('Өгүүлбэр үүсгэх','Create statement');remove.textContent=siteText('Өгүүлбэр салгах','Detach statement');titleLabel.firstChild.textContent=siteText('Гарчиг','Title');remove.title=remove.textContent;remove.classList.add('danger');};
+  const sync=()=>{summary.textContent=siteText('Өгүүлбэр','Statement');create.textContent=siteText('Өгүүлбэр үүсгэх','Create statement');remove.textContent=siteText('Өгүүлбэр салгах','Detach statement');titleLabel.firstChild.textContent=siteText('Гарчиг','Title');remove.title=remove.textContent;remove.setAttribute('aria-label',remove.title);remove.replaceChildren(uiIcon('trash-2'));remove.classList.add('danger');};
   sync();onSiteLanguage(sync);
  }
  const metadata=node('fieldset'),metaLegend=node('legend','Statement эх сурвалж ба review'),sourceInput=node('input'),hashInput=node('input'),rights=node('select'),rightsReference=node('input'),reviewDate=node('input'),reviewed=node('input'),exampleMode=node('select'),modeLabel=node('label'),modeHelp=node('p',undefined,'muted');metadata.append(metaLegend);
@@ -96,15 +97,10 @@ export function setupProblemStatementEditor(root,ctx){
  for(const[text,input]of[['Authoritative source URL',sourceInput],['Source SHA-256',hashInput],['Rights basis',rights],['License/permission reference',rightsReference],['Reviewed date',reviewDate]]){const label=node('label',text);label.append(input);metadata.append(label);input.addEventListener('input',()=>{touched=true;if(input!==reviewed)reviewed.checked=false;describeReview();});}details.insertBefore(metadata,body);
  const sourceReview=ctx.studio?node('details',undefined,'ps-source-review'):null,reviewBadge=node('span',undefined,'ps-review-badge');
  let updateReviewActions=()=>{};
- function reviewIcon(path){
-  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),stroke=document.createElementNS(ns,'path');
-  for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(key,value);
-  stroke.setAttribute('d',path);svg.append(stroke);return svg;
- }
  if(sourceReview){
   const sourceSummary=node('summary'),sourceCaption=node('span'),reviewNotice=node('p',undefined,'ps-source-action-notice');
   sourceCaption.dataset.siteNoTranslate=reviewNotice.dataset.siteNoTranslate='';reviewNotice.role='status';
-  sourceSummary.append(sourceCaption,reviewBadge);metadata.append(reviewNotice);
+  sourceSummary.append(uiIcon('chevron-right',15),sourceCaption,reviewBadge);metadata.append(reviewNotice);
   const labels=[
    [sourceInput,'Эх сурвалжийн URL','Authoritative source URL'],
    [hashInput,'Эх файлын SHA-256','Source SHA-256'],
@@ -117,12 +113,12 @@ export function setupProblemStatementEditor(root,ctx){
   }
   const links=[sourceInput,rightsReference].map(input=>{
    const anchor=node('a',undefined,'ps-review-field-action');anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.dataset.siteNoTranslate='';
-   anchor.append(reviewIcon('M13 5h6v6m0-6-9 9m7 0v5H5V7h5'));
+   anchor.append(uiIcon('external-link',17));
    attachReviewAction(input,anchor);
    anchor.onclick=event=>event.stopPropagation();return {input,anchor};
   });
   const copy=node('button',undefined,'ps-review-field-action');copy.type='button';copy.dataset.siteNoTranslate='';
-  copy.append(reviewIcon('M8 8h12v12H8zM16 5V4H4v12h1'));attachReviewAction(hashInput,copy);
+  copy.append(uiIcon('copy',17));attachReviewAction(hashInput,copy);
   copy.onclick=async event=>{
    event.preventDefault();event.stopPropagation();
    try{await navigator.clipboard.writeText(hashInput.value);if(sourceReview.open)reviewNotice.textContent=siteText('Хууллаа','Copied');}

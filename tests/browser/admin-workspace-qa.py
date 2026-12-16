@@ -34,7 +34,7 @@ with sync_playwright() as pw, golden.serve(ROOT) as origin:
         expect(target).to_contain_text('Контентын чанар ба импорт' if lang=='mn' else 'Content quality and imports')
         expect(hub.locator('#private-course-nav')).to_have_attribute('href','#plan')
         cols = hub.locator('.admin-hub-grid').evaluate("(e)=>getComputedStyle(e).gridTemplateColumns.split(' ').length")
-        assert cols == (1 if width<600 else 2),cols
+        assert cols == (1 if width<=680 else 2 if width<=1100 else 3),cols
         for href in ('#learning-admin','#admin-section'):
             assert page.locator('main').evaluate("m=>m.lastElementChild.id==='site-footer'")
             if href=='#admin-section':
