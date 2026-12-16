@@ -31,6 +31,8 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      const canSubmit=ready&&!busy&&!savingPreference&&catalogReady();
      f.form.dataset.judgeState=!ready?'loading':phase?'importing':busy?'working':challenge?'challenge':row?'linked':'unlinked';
      f.name.textContent=judges[provider];
+     f.unlinkClose.title=t('Хаах','Close');
+     f.unlinkClose.setAttribute('aria-label',f.unlinkClose.title);
      f.state.textContent=!ready?t('Ачаалж байна…','Loading…'):phase?t('Импорт хийж байна…','Importing…'):busy?t('Шалгаж байна…','Checking…'):challenge?t('Баталгаажуулалт хүлээж байна','Verification pending'):row?t('Холбогдсон','Connected'):t('Холбогдоогүй','Not connected');
      f.label.hidden=!!row&&!challenge;
      f.handle.hidden=!row;
@@ -195,10 +197,13 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    const actions=el('div');actions.className='external-judge-actions';actions.append(go,clear);msg.setAttribute('role','status');
    input.oninput=render;
    form.onsubmit=e=>{e.preventDefault();if(!go.disabled&&!go.hidden)void operate(provider);};
-   const unlink=el('dialog'),unlinkTitle=el('h2'),unlinkCopy=el('p'),unlinkActions=el('div'),abort=el('button'),accept=el('button');
-   unlink.className='account-unlink';unlinkTitle.id='account-unlink-title';unlink.setAttribute('aria-labelledby',unlinkTitle.id);
+   const unlink=el('dialog'),unlinkHead=el('div'),unlinkTitle=el('h2'),unlinkCopy=el('p'),unlinkActions=el('div'),abort=el('button'),accept=el('button'),unlinkClose=el('button');
+   unlink.className='account-unlink';unlinkTitle.id='account-unlink-title';unlinkCopy.id='account-unlink-message';
+   unlink.setAttribute('aria-labelledby',unlinkTitle.id);unlink.setAttribute('aria-describedby',unlinkCopy.id);
+   unlinkHead.className='account-unlink-head';unlinkClose.className='account-icon account-unlink-close';unlinkClose.type='button';unlinkClose.append(accountIcon('close'));
+   unlinkHead.append(unlinkTitle,unlinkClose);
    unlinkActions.className='account-unlink-actions';abort.type=accept.type='button';accept.className='primary';
-   unlinkActions.append(abort,accept);unlink.append(unlinkTitle,unlinkCopy,unlinkActions);root.append(unlink);
+   unlinkActions.append(abort,accept);unlink.append(unlinkHead,unlinkCopy,unlinkActions);root.append(unlink);
    let target=null;
    clear.onclick=()=>{
      if(!rows[provider]||clear.disabled)return;
@@ -207,7 +212,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      unlinkCopy.textContent=t('@'+target.handle+' бүртгэлийг салгах уу?','Disconnect @'+target.handle+'?');
      abort.textContent=t('Болих','Cancel');accept.textContent=t('Салгах','Disconnect');unlink.showModal();abort.focus();
    };
-   abort.onclick=()=>unlink.close();
+   unlinkClose.onclick=abort.onclick=()=>unlink.close();
    accept.onclick=()=>{const expected=target;unlink.close();if(expected?.generation===generation&&expected.handle===rows[provider]?.handle)void operate(provider,true);};
    unlink.addEventListener('close',()=>{target=null;if(clear.isConnected&&!clear.hidden)clear.focus();});
    const challenge=el('div'),instructions=el('p'),open=el('a'),check=el('button'),change=el('button');
@@ -220,7 +225,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    preferenceLabel.className='judge-leaderboard-opt-in';
    preference.type='checkbox';preference.onchange=()=>void setLeaderboardPreference(provider,preference.checked);
    preferenceLabel.append(preference,preferenceText);
-   form.append(head,label,handle,actions,challenge,saved,msg,preferenceLabel);root.append(form);forms[provider]={form,label,name:platform,state,handle,input,go,clear,saved,msg,challenge,instructions,open,check,change,preferenceLabel,preference,preferenceText,unlink};
+   form.append(head,label,handle,actions,challenge,saved,msg,preferenceLabel);root.append(form);forms[provider]={form,label,name:platform,state,handle,input,go,clear,saved,msg,challenge,instructions,open,check,change,preferenceLabel,preference,preferenceText,unlink,unlinkClose};
  }
  for(const f of Object.values(forms))f.form.append(note);render();
  return {accountChanged,imported,render};

@@ -72,12 +72,20 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
 }
 #learning-profile-body .activity-total {font-size:15px;margin:5px 0}
 #learning-profile-body .activity-bounds {margin:10px 0 17px}
-#learning-profile-body .activity-grid {
+#learning-profile-body .activity-timeline {
  --activity-cell-size:clamp(14px,calc((100cqw - 42px - var(--activity-weeks)*3px) / var(--activity-weeks)),18px);
- grid-template-columns:36px repeat(var(--activity-weeks),var(--activity-cell-size));padding:5px 3px 10px;scrollbar-width:thin;
+ --activity-gap:3px;
+ display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:var(--activity-gap);min-width:0;
 }
+#learning-profile-body :is(.activity-grid,.activity-weekdays) {
+ display:grid;grid-template-rows:18px repeat(7,var(--activity-cell-size));gap:var(--activity-gap);
+ padding:5px 0 10px;min-width:0;
+}
+#learning-profile-body .activity-grid {grid-template-columns:repeat(var(--activity-weeks),var(--activity-cell-size));scrollbar-width:thin}
+#learning-profile-body .activity-weekdays {grid-template-columns:minmax(0,1fr)}
+#learning-profile-body .activity-month[data-activity-clipped] {visibility:hidden}
 #learning-profile-body .activity-grid .activity-cell.intensity-0:not(.activity-future) {background:var(--pf-soft);border-color:var(--pf-line)}
-#learning-profile-body .activity-weekday {background:var(--pf-surface);color:var(--pf-muted);padding-inline-end:3px}
+#learning-profile-body .activity-weekday {position:static;background:var(--pf-surface);color:var(--pf-muted);padding-inline-end:3px}
 #learning-profile-body .activity-month {color:var(--pf-muted)}
 #learning-profile-body .activity-date {font-size:13px;margin-block:7px}
 #learning-profile-body .activity-legend {font-size:12px;gap:5px 10px;margin:7px 0}
@@ -147,7 +155,7 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
  #learning-profile-body .activity-total {margin-top:13px;font-size:17px}
  #learning-profile-body .activity-bounds {font-size:13px;margin-bottom:12px}
  #learning-profile-body .profile-calendar-card {padding:12px 13px;border:1px solid var(--pf-line);border-radius:13px;min-width:0}
- #learning-profile-body .activity-grid {--activity-cell-size:14px;grid-template-columns:35px repeat(var(--activity-weeks),var(--activity-cell-size));column-gap:4px;row-gap:4px}
+ #learning-profile-body .activity-timeline {--activity-cell-size:14px;--activity-gap:4px;grid-template-columns:35px minmax(0,1fr)}
  #learning-profile-body .activity-date {margin:8px 0;padding:7px 0;font-size:13px;font-weight:650}
  #learning-profile-body .activity-legend {border-top:1px solid var(--pf-line);padding-top:10px;column-gap:8px;font-size:11px}
  #learning-profile-body .profile-calendar-hint {display:block;font-size:12px;margin:8px 0 0}
@@ -167,11 +175,6 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
  #learning-profile-body .profile-week-zone {display:flex;align-items:center;gap:6px;font-size:13px}
  #learning-profile-body .profile-week-method p {font-size:13px}
 }
-/* Keep the weekday gutter opaque while the timeline slides beneath it. */
-#learning-profile-body .activity-grid::before {
- content:"";position:sticky;inset-inline-start:0;grid-area:1/1/9/2;z-index:1;background:var(--pf-surface);pointer-events:none;
-}
-#learning-profile-body .activity-weekday {z-index:2}
 @media(max-width:700px) {
  #profile #learning-profile-body .profile-stat-label {align-items:flex-start}
  #profile #learning-profile-body .profile-summary-stats .profile-stat-label svg {display:none}
