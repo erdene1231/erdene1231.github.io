@@ -29,7 +29,7 @@ with sync_playwright() as p,golden['serve'](ROOT) as origin:
         title=page.locator('#tutorial-title')
         expect(title).to_be_focused(timeout=15000)
         expect(hero).to_be_hidden()
-        expect(page.locator('#tutorial-reader .tutorial-reader-actions #tutorial-language')).to_be_visible()
+        expect(page.locator('#site-language-toggle')).to_be_visible()
         expect(page.locator('#tutorial-language')).to_have_count(1)
         gap=title.evaluate("e=>e.getBoundingClientRect().top-document.querySelector('body > .top').getBoundingClientRect().bottom")
         assert 0<gap<245,(width,gap)

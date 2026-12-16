@@ -144,3 +144,95 @@
   gap:6px;
   align-items:end;
 }
+
+/* Keep the live editing controls in one group; on a phone only the selected
+   cell (or the editable mixed-state range controls) occupies the quick row. */
+.gs-data-editor .gs-data-selection {
+  display:grid;
+  min-inline-size:0;
+  gap:8px;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-areas:
+    "title title" "range range" "help help" "merge merge" "value value"
+    "format format" "size size" "align align" "color color";
+}
+.gs-data-editor .gs-data-selection > .gs-data-heading {grid-area:title}
+.gs-data-editor .gs-data-selection-help {grid-area:help}
+.gs-data-editor .gs-table-range-actions {grid-area:range}
+.gs-data-editor .gs-table-merge-actions {grid-area:merge}
+.gs-data-editor .gs-data-cell-value {grid-area:value}
+.gs-data-editor .gs-data-cell-format {display:contents}
+.gs-data-editor .gs-data-cell-format > h4 {
+  grid-area:format;
+  border-block-end:1px solid var(--gs-line);
+}
+.gs-data-editor .gs-cell-font-row {grid-area:size}
+.gs-data-editor .gs-cell-align {grid-area:align}
+.gs-data-editor .gs-table-color-row {grid-area:color;min-inline-size:0}
+.gs-data-editor :is(.gs-data-heading h4,.gs-data-section-label) {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.gs-data-editor :is(.gs-data-heading h4,.gs-data-section-label) > svg {flex:none;color:var(--gs-muted)}
+.gs-data-editor .gs-data-long,
+.gs-data-editor .gs-data-heading .gs-data-phone-name {display:none}
+.gs-data-editor .gs-table-paint-settings summary {gap:8px}
+.gs-data-editor .gs-table-paint-settings summary span {margin-inline-end:auto}
+.gs-data-editor .gs-table-paint-actions {padding:6px}
+
+/* Equal-height fields and menu affordance; detail lives below its own row. */
+.gs-data-editor[data-graph-data=chart] {gap:8px}
+.gs-data-editor .gs-series-row,
+.gs-data-editor .gs-series-legend {
+  grid-template-columns:36px minmax(0,1.65fr) minmax(0,1fr) 34px;
+  column-gap:6px;
+}
+.gs-data-editor .gs-series-row > input,
+.gs-data-editor .gs-series-more > summary {block-size:38px;min-block-size:38px}
+.gs-data-editor .gs-series-row > input[type=color] {padding:5px}
+.gs-data-editor .gs-series-more[open] > summary {
+  color:var(--gs-accent);
+  background:var(--gs-hover);
+  border-color:var(--gs-accent);
+}
+.gs-data-editor .gs-series-more::details-content {grid-column:1/-1;min-inline-size:0}
+.gs-data-editor .gs-series-detail {padding:7px 0 0;background:transparent;border:0}
+.gs-data-editor .gs-series-actions button {block-size:34px;min-block-size:34px}
+.gs-data-editor .gs-series-add {display:flex;align-items:center;justify-content:center;gap:8px}
+.gs-data-editor .gs-series-add::before {content:none}
+.gs-data-editor .gs-series-hint {display:grid;gap:2px}
+@media (max-width:720px) {
+  .gs-data-editor .gs-data-selection {
+    grid-template-areas:"title title" "range range" "help help" "value size"
+      "align align" "merge merge" "color color";
+  }
+  .gs-data-editor[data-table-state=range] .gs-data-selection {
+    grid-template-areas:"title title" "range range" "help help" "size color"
+      "align align" "merge merge";
+  }
+  .gs-data-editor .gs-data-heading > h4:first-child,
+  .gs-data-editor .gs-data-short,
+  .gs-data-editor .gs-data-selection > .gs-data-range-note,
+  .gs-data-editor .gs-data-cell-format > h4 {display:none}
+  .gs-data-editor .gs-data-long {display:inline}
+  .gs-data-editor .gs-data-heading .gs-data-phone-name {display:inline;font-size:1rem}
+  .gs-data-editor .gs-data-selection > .gs-data-heading {justify-content:start;gap:5px}
+  .gs-data-editor .gs-data-selection > .gs-data-heading output::before {content:'· ';color:var(--gs-muted)}
+  .gs-data-editor .gs-data-heading output {font-size:1rem}
+  .gs-data-editor .gs-cell-font-row {
+    align-self:end;
+    grid-template-columns:minmax(0,1fr) auto;
+    column-gap:4px;
+  }
+  .gs-data-editor .gs-cell-font-row > label.gs-field {grid-column:1;grid-row:2}
+  .gs-data-editor .gs-cell-font-row > button {grid-column:2;grid-row:2}
+  .gs-data-editor .gs-cell-font-row > input[type="range"] {display:none}
+  .gs-data-editor .gs-table-range-actions button,
+  .gs-data-editor .gs-table-merge-actions button {min-block-size:44px}
+  .gs-data-editor .gs-data-selection input:not([type="range"]),
+  .gs-data-editor .gs-cell-font-row > button {min-block-size:42px}
+  .gs-data-editor .gs-series-row > input,
+  .gs-data-editor .gs-series-more > summary,
+  .gs-data-editor .gs-series-actions button {min-block-size:44px}
+}

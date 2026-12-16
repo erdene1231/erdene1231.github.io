@@ -56,6 +56,11 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
   const area=tag('div','gs-data-editor');container.append(area);
   const copy=(mn,en)=>siteText(mn,en);
   const heading=(mn,en)=>tag('h4','gs-data-section-label',copy(mn,en));
+  const decorativeIcon=(d,strokeWidth=1.7)=>{
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+    for(const [k,v] of Object.entries({width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':strokeWidth,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);
+    path.setAttribute('d',d);svg.append(path);return svg;
+  };
   const apply=(s,input)=>{
     if(!s||!validDataShape(s,minHeight)){say('Өгөгдөл буруу байна.');return false;}
     replace(s,input);return true;
@@ -63,9 +68,11 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
   const field=(name,input,into)=>{const lab=tag('label','gs-field',name);lab.append(input);into.append(lab);return input;};
   if(read().type!=='table'){
     const draw=(focusIndex=null,action=null)=>{
-      const panel=area.closest('.gs-inspector'),scrollTop=panel?.scrollTop;
+      const panel=area.closest('.gs-properties-content')??area.closest('.gs-inspector'),scrollTop=panel?.scrollTop;
       const contents=document.createDocumentFragment();
-      contents.append(heading('Диаграммын өгөгдөл','Chart data'));
+      const title=heading('Диаграммын өгөгдөл','Chart data');
+      title.prepend(decorativeIcon('M3 3v18h18M7 17v-4m5 4V8m5 9V5'));
+      contents.append(title);
       const shape=read(),pie=shape.type==='pie';
       const legend=tag('div','gs-series-legend');
       for(const names of [['Өнгө','Color'],['Ангилал','Category'],['Утга','Value']])legend.append(tag('span','',copy(...names)));contents.append(legend);
@@ -108,16 +115,24 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
         };
         value.addEventListener('change',()=>{custom.placeholder=String(read().series[i].value);});
         const lab=tag('label','gs-series-display');lab.append(tag('span','',copy('Утгын бичвэр','Value text')),custom);
-        const details=tag('details','gs-series-more'),summary=tag('summary','', '⋯'),body=tag('div','gs-series-detail');
+        const details=tag('details','gs-series-more'),summary=tag('summary'),body=tag('div','gs-series-detail');
+        summary.append(decorativeIcon('M4 12h.01M12 12h.01M20 12h.01',3));
+        // A keyboard user can dismiss the current row without tabbing past it.
+        details.onkeydown=e=>{if(e.key==='Escape'&&details.open){e.stopPropagation();e.preventDefault();details.open=false;summary.focus();}};
         summary.setAttribute('aria-label',siteText('Ангиллын тохиргоо','Category options')+' '+(i+1));summary.title=summary.getAttribute('aria-label');
         details.open=focusIndex===i&&action!==null;
         details.ontoggle=()=>{if(details.open&&details.isConnected)for(const other of area.querySelectorAll('.gs-series-more[open]'))if(other!==details)other.open=false;};
+        custom.title=copy('Томьёог $...$ хооронд бичнэ.','Write formulas between $...$.');
         body.append(lab,actions);details.append(summary,body);row.append(details);contents.append(row);
       }
       const add=button(copy('Ангилал нэмэх','Add category'),()=>{const s=read(),count=s.series.length;
         if(apply({...s,series:[...s.series,{label:String.fromCharCode(65+count),value:1,color:seriesColor(count)}]}))draw(count);});
-      add.classList.add('gs-series-add');add.disabled=shape.series.length>=SERIES_LIMIT;contents.append(add,
-        tag('small','gs-muted gs-series-hint',copy('Тоон утгаар хэмжээг тооцно. Бичвэрийг мөрийн цэсээс засна. $...$ томьёо бичиж болно.','Sizes use numeric values. Edit display text in the row menu. $...$ formulas are supported.')));
+      add.classList.add('gs-series-add');add.disabled=shape.series.length>=SERIES_LIMIT;
+      add.prepend(decorativeIcon('M12 5v14M5 12h14'));
+      const hint=tag('small','gs-muted gs-series-hint');
+      hint.append(tag('span','',copy('Тоон утгаар хэмжээг тооцно.','Sizes use numeric values.')),
+        tag('span','',copy('Бичвэрийг мөрийн цэсээс засна.','Edit display text in the row menu.')));
+      contents.append(add,hint);
       area.replaceChildren(contents);
       if(panel)panel.scrollTop=scrollTop;
       // Validity of removing a segment can change when an author types a value.
@@ -144,10 +159,12 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
     });
     function brief(btn,mn,en){
       const name=btn.textContent;btn.title=name;btn.setAttribute('aria-label',name);
-      btn.textContent=copy(mn,en);return btn;
+      const desktop=tag('span','gs-data-short',copy(mn,en)),mobile=tag('span','gs-data-long',name);
+      desktop.setAttribute('aria-hidden','true');mobile.setAttribute('aria-hidden','true');
+      btn.replaceChildren(desktop,mobile);return btn;
     }
     brief(rangeButton,'Муж','Range');rangeButton.dataset.field='range';rangeButton.disabled=!hasRange;
-    rangeButton.setAttribute('aria-pressed',String(state.picking));group.append(rangeButton);
+    rangeButton.setAttribute('aria-pressed',String(state.picking||hasRange&&!single&&!state.axisSelection));group.append(rangeButton);
     const merge=button(copy('Нүд нэгтгэх','Merge cells'),()=>{const next=mergeRange(read(),range);if(apply(next)){selectTableCell(state,rr,cc);draw(labelCell(rr,cc));}});
     const split=button(copy('Нүд салгах','Unmerge cells'),()=>{
       const next=unmergeTableRange(read(),range);
@@ -170,10 +187,12 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
       if([...input.value].length>CELL_TEXT_LIMIT){say('Нүдний бичвэр 160 тэмдэгтээс урт байж болохгүй.');input.value=now.rows[r][c];return;}
       const rows=now.rows.map((a,y)=>y===r?a.map((v,x)=>x===c?input.value:v):a);
       if(!apply({...now,rows},input))input.value=now.rows[r][c];};
-    const cellValue=tag('div','gs-data-value');
+    const cellValue=tag('div','gs-data-value gs-data-cell-value');
     if(single)field(copy('Нүдний утга','Cell value'),input,cellValue);
     const fields=tag('div','gs-data-value gs-data-cell-format');
-    fields.append(heading('Бичвэр ба өнгө','Text and color'));
+    const formatTitle=heading('Бичвэр ба өнгө','Text and color');
+    formatTitle.prepend(decorativeIcon('M4 5h16M12 5v14m-4 0h8'));
+    fields.append(formatTitle);
     // Recolor/toggle the complete selected range, including cells under merges.
     const keys=new Set(),seen=new Set();let allHigh=true;
     for(let r=rr;r<rr+rh;r++)for(let c=cc;c<cc+cw;c++){
@@ -255,7 +274,13 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
       if(hi.size)next.cellHighlights=[...hi];else delete next.cellHighlights;
       if(apply(next))draw();
     });highButton.setAttribute('aria-pressed',String(allHigh));format.append(highButton);
-    fields.append(format);
+    const paintSettings=tag('details','gs-properties gs-table-paint-settings');
+    paintSettings.open=!!state.paintOpen;
+    paintSettings.ontoggle=()=>{if(paintSettings.isConnected)state.paintOpen=paintSettings.open;};
+    const paintSummary=tag('summary','gs-property-summary');
+    paintSummary.append(decorativeIcon('M19 11a7 7 0 1 0-8 8h2a1 1 0 0 0 .7-1.7 1 1 0 0 1 .7-1.7h1.5c2 0 3.1-2 3.1-4.6zM8 11h.01M10 8h.01M14 8h.01M16 11h.01'),tag('span','',copy('Өнгө ба хэмжээ','Color and size')));
+    format.classList.add('gs-properties-body');
+    paintSettings.append(paintSummary,format);
     const shapeActions=tag('div','gs-data-actions gs-data-size'),resize=(h,w)=>{const next=sizedTable(read(),h,w);if(apply(next)){state.picking=false;draw();}};
     for(const [axis,caption,plus,minus,limit] of [
       ['row',copy('Мөр','Row'),copy('Мөр нэмэх','Add row'),copy('Сүүлийн мөр хасах','Remove last row'),TABLE_MAX_ROWS],
@@ -314,7 +339,10 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
       siteText('Нүд сонгоно уу.','Select a cell.'));
     status.dataset.tableSelection='';status.dataset.siteNoTranslate='';status.setAttribute('aria-live','polite');
     const selectionHeader=tag('div','gs-data-heading');
-    selectionHeader.append(tag('h4','',single?siteText('Сонгосон нүд','Selected cell'):hasRange?siteText('Сонгосон муж','Selected range'):siteText('Хүснэгтийн өгөгдөл','Table data')),status);
+    const title=tag('h4','',single?copy('Сонгосон нүд','Selected cell'):hasRange?copy('Сонгосон муж','Selected range'):copy('Хүснэгтийн өгөгдөл','Table data'));
+    title.prepend(decorativeIcon(single?'M4 4h16v16H4zM4 10h16M10 4v16':'M3 7V3h4m10 0h4v4m0 10v4h-4M7 21H3v-4m5-8h8v6H8z'));
+    const mobileName=tag('h4','gs-data-phone-name',single?copy('Нүд','Cell'):copy('Муж','Range'));
+    selectionHeader.append(title,mobileName,status);
     if(hasRange&&!single){
       cellValue.classList.add('gs-data-range-note');
       cellValue.append(tag('strong','',copy(keys.size+' нүд сонгосон',keys.size+' cells selected')),
@@ -363,7 +391,12 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
     const help=tag('small','gs-muted',state.picking?siteText('Мужийн нөгөө захын нүдийг сонгоно уу.','Select the other corner of the range.'):
         siteText('Самбар дээр нүд сонгоно. Муж сонгохдоо чирэх эсвэл Shift ашиглана. Хүснэгтийг дээрх бариулаар зөөнө.','Select a cell on the canvas. Drag or Shift-click to select a range. Move the table with its top handle.'));
     area.dataset.tableState=single?'cell':hasRange?'range':'table';
-    area.replaceChildren(...(hasRange?[selectionHeader,group,mergeActions,...(state.picking?[help]:[]),cellValue,fields,tracks,tableSettings]:[tableControls]),
+    const selected=tag('div','gs-data-selection');
+    if(hasRange){
+      if(state.picking)help.classList.add('gs-data-selection-help');
+      selected.append(selectionHeader,group,...(state.picking?[help]:[]),cellValue,fields,mergeActions);
+    }
+    area.replaceChildren(...(hasRange?[selected,paintSettings,tracks,tableSettings]:[tableControls]),
       ...(presets?[presets]:[]),...(!hasRange?[help]:[]));
     onTableSelection?.();
 

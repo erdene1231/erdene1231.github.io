@@ -171,7 +171,7 @@ export function createTypographyControls({tag,button,targets,apply,editText,edit
 
     const compactGraph=!sharedSize&&latest.length>0&&latest.every(t=>['edge','node'].includes(t.object?.type));
     sizesPanel.hidden=!compactGraph;element.toggleAttribute('data-compact-graph',compactGraph);
-    const next=JSON.stringify([sharedSize,...latest.map(t=>[t.key,t.kind,t.position,t.editLabel,!!t.textField])]);
+    const next=JSON.stringify([sharedSize,shapesOnly,...latest.map(t=>[t.key,t.kind,t.position,t.editLabel,!!t.textField])]);
     // Preserve edits, focus and checkboxes while rerendering the board on a commit.
     const changed=next!==signature;
     if(changed){
@@ -212,6 +212,8 @@ export function createTypographyControls({tag,button,targets,apply,editText,edit
         row.append(check,parts.text??parts.preview);
         if(parts.size&&compactGraph){
           const one=tag('label','gs-field',t.kind);one.append(parts.size);individual.append(one);
+        }else if(parts.size&&shapesOnly){
+          const field=tag('label','gs-flow-row-size');field.append(parts.size);row.append(field);
         }else if(parts.size)row.append(parts.size);
         rows.set(t.key,parts);fill(t,parts);return row;
       }));

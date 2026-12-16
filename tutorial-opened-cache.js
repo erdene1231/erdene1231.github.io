@@ -63,7 +63,7 @@ export async function readAnonymousTutorial(config,id,fetcher=fetch){
   return {body:row.body,revision:row.revision};
 }
 export async function loadOpenedTutorial({
-  id, valid, show, unavailable, validate,
+  id, valid, show, unavailable, validate, failed,
   config=globalThis.window?.THINK_CP_CONFIG, cache=storage, fetcher=fetch,
 }){
   if (!config?.supabaseUrl || !config?.supabaseKey || !ID.test(id)) return;
@@ -78,10 +78,11 @@ export async function loadOpenedTutorial({
     local.then(() => null),
     remote.then(x => x),
   ]);
-  if (result !== null && result.row === undefined) { await local; return; }
+  if (result !== null && result.row === undefined) { await local; if(valid()&&cached)failed?.(); return; }
   // If the network won, ensure it wins over any late stale local record.
   const freshResult = result ?? await remote;
-  if (!valid() || freshResult.row === undefined) return;
+  if (!valid()) return;
+  if (freshResult.row === undefined) {if(cached)failed?.(); return;}
   suppressLocal = result !== null;
   if (freshResult.row === null) {
     void cache.remove(id);

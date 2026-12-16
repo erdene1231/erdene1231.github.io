@@ -1,5 +1,5 @@
-@import url('./graph-studio-single-reference.css?v=1');
-@import url('./graph-studio-data-reference.css?v=1');
+@import url('./graph-studio-single-reference.css?v=2');
+@import url('./graph-studio-data-reference.css?v=2');
 @import url('./graph-studio-shapes-reference.css?v=1');
 @import url("./graph-studio-insert.css?v=137");
 
@@ -854,7 +854,7 @@ html[data-theme=dark] .gs-properties-window[data-multi-vertices] {
 
 /* Flow diagrams show the first three live labels, with an explicit route to
    all other editable values and their original sizing controls. */
-.gs-typography[data-shape-text-set] .gs-typography-list:not([data-flow-expanded])>.gs-typography-row:nth-child(n+4){display:none}
+.gs-typography[data-shape-text-set] .gs-typography-list:not([data-flow-expanded])>.gs-typography-row:nth-child(n+4 of .gs-typography-row){display:none}
 .gs-typography[data-shape-text-set] .gs-typography-row {
  grid-template-columns:22px minmax(0,1fr) 3.6em;align-items:center;gap:5px;
 }
@@ -893,3 +893,23 @@ html[data-theme=dark] .gs-properties-window[data-multi-vertices] {
  justify-self:stretch;min-height:35px;margin:6px 0 9px;background:transparent;
 }
 .gs-properties-window .gs-typography[data-shape-text-set]:has(.gs-flow-more[hidden]) .gs-typography-list :is(input[type=number],.gs-size-slider){display:revert}
+
+/* Flow controls follow the visible text, then geometry and grouping. These
+   are the existing selection/resize actions, not separate canvas modes. */
+.gs-properties-window[data-flow-selection] .gs-flow-size{
+ border-block-start:1px solid var(--gs-line);display:grid;gap:6px;padding-block-start:9px;
+}
+.gs-properties-window[data-flow-selection] .gs-flow-size .gs-inspector-group-label{margin:0}
+.gs-properties-window[data-flow-selection] .gs-flow-size .gs-object-resize-mode>select{width:100%}
+.gs-properties-window[data-flow-selection] .gs-group-actions{width:100%}
+.gs-properties-window[data-flow-selection] .gs-group-actions .gs-flow-group-button{
+ display:flex;justify-content:center;align-items:center;gap:6px;inline-size:100%;min-height:38px;
+}
+@media(max-width:700px){
+ .gs-properties-window[data-flow-selection] .gs-group-actions .gs-flow-group-button{min-height:44px}
+}
+
+.gs-typography[data-shape-text-set] .gs-flow-row-size{display:block;min-width:0}
+.gs-typography[data-shape-text-set] .gs-flow-row-size input{width:100%;min-width:0}
+.gs-typography[data-shape-text-set] .gs-typography-list[data-flow-expanded] .gs-typography-row>.gs-size-slider{grid-column:2/-1;margin:0}
+.gs-typography[data-shape-text-set] .gs-typography-list:not([data-flow-expanded]) .gs-flow-row-size{display:none}
