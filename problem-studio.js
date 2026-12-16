@@ -59,7 +59,9 @@ export function mountProblemStudio(api){
  if(additional.children.length)more(additional,'Нэмэлт тохиргоо','More settings');else additional.remove();
  $('admin-rating-fix').addEventListener('click',()=>{const detail=provenance?.closest('details');if(detail)detail.open=true;},true);
  form.addEventListener('invalid',event=>{const detail=event.target.closest('.ps-metadata-disclosure');if(detail)detail.open=true;},true);
- doc.append($('admin-problem-id'),$('admin-backend-status'),form);
+ const documentInfo=document.createElement('div'),visibility=document.createElement('span');
+ documentInfo.className='ps-document-info';visibility.className='ps-document-visibility';visibility.dataset.siteNoTranslate='';
+ documentInfo.append($('admin-problem-id'),visibility);doc.append(documentInfo,$('admin-backend-status'),form);
  catalog.append(archived.closest('label'),$('admin-catalog-status'),listing);archived.onchange=()=>api.filterChanged();
  $('admin-section').classList.add('ps-workspace');
  $('admin-section').querySelector('.ps-header').hidden=false;
@@ -121,6 +123,8 @@ export function mountProblemStudio(api){
   form.dataset.studioPanel=panel;
   for(const [key,element] of Object.entries(docPanels))element.hidden=key!==panel||!api.supports(key);
   for(const b of panels.children){const key=b.dataset.panel;b.hidden=!api.supports(key);b.textContent=t(key);b.setAttribute('aria-pressed',String(key===panel));}
+  visibility.dataset.visibility=active?.row?(active.row.archived?'archived':'active'):'draft';
+  visibility.textContent=active?.row?(active.row.archived?siteText('Идэвхгүй','Inactive'):siteText('Идэвхтэй','Active')):siteText('Ноорог','Draft');
  }
  for(const key of Object.keys(labels).filter(key=>key in docPanels)){
   const b=button('',()=>selectPanel(key));b.dataset.panel=key;panels.append(b);
@@ -168,7 +172,7 @@ export function mountProblemStudio(api){
   else if(!tabs.length)showLibrary();else render();
   (tabsRoot.querySelector('.ts-tab-active .ts-tab-label')||tabsRoot.querySelector('.ts-tab-label')||buttons.library).focus({preventScroll:true});
  }
- function saved(row){if(!active)return;active.row=row;active.state=null;syncURL(row.id);tabsPaint();paintSave();}
+ function saved(row){if(!active)return;active.row=row;active.state=null;syncURL(row.id);tabsPaint();paintSave();panelPaint();}
  function resolveRequest(rows){
   libraryRows=rows;if(librarySheet.open)drawLibrarySheet();
   if(!requested)return;
