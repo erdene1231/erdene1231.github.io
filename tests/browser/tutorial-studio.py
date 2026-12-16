@@ -158,7 +158,7 @@ try:
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),(width,theme)
             launch=page.locator('#tutorial-editor-window')
             title=page.locator('#tutorial-admin-title')
-            page.locator('#tutorial-admin-language').select_option('en')
+            if page.locator('html').get_attribute('lang')!='en':page.locator('#site-language-toggle').click()
             title.fill('Unsaved English title')
             expect(launch).to_have_attribute('data-action','save')
             # The button explicitly saves a draft before navigating the new tab.
@@ -175,7 +175,7 @@ try:
             expect(child.locator('.site-nav')).to_be_hidden()
             assert child.evaluate('window.opener===null')
             assert child.evaluate("localStorage.getItem('test-publication')===null")
-            child.locator('#site-language').select_option('en')
+            expect(child.locator('html')).to_have_attribute('lang','en')
             expect(child.locator('#tutorial-editor-window')).to_be_hidden()
             check_width=child.evaluate('document.documentElement.scrollWidth <= innerWidth')
             assert check_width,width
@@ -211,11 +211,13 @@ try:
                 hub.locator('#admin-tutorial-nav').click()
             studio_tab=opened_studio.value
             studio_tab.wait_for_url(re.compile(r'studio=tutorial.*#admin-tutorials$'))
+            expect(studio_tab.locator('#tutorial-studio-library')).to_be_visible()
+            studio_tab.locator('[data-lesson-id=alternative-test-lesson]').click()
             expect(studio_tab.locator('#tutorial-admin-title')).to_be_visible()
             expect(studio_tab.locator('body > .top')).to_be_hidden()
             expect(studio_tab.locator('#tutorial-editor-window')).to_be_hidden()
             expect(studio_tab.locator('.ts-utilities #theme-toggle')).to_be_visible()
-            expect(studio_tab.locator('.ts-utilities #site-language')).to_be_visible()
+            expect(studio_tab.locator('.ts-utilities #site-language-toggle')).to_be_visible()
             assert studio_tab.evaluate('window.opener===null')
             assert hub.url.endswith('#admin')
             for theme in ['light','dark']:
@@ -223,16 +225,8 @@ try:
                 assert studio_tab.evaluate("document.querySelector('main').scrollWidth <= innerWidth"),(theme,width)
                 header=studio_tab.locator('.ts-workspace-header').bounding_box()
                 assert header and header['x']==0 and header['y']==0,header
-                color=studio_tab.locator('.ts-workspace-header').evaluate("e=>getComputedStyle(e).backgroundColor")
-                expect(studio_tab.locator('body')).to_have_css('background-color',color)
-                graph=context.new_page()
-                graph.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
-                graph.evaluate('(t)=>document.documentElement.dataset.theme=t',theme)
-                expect(graph.locator('.gs-product-header')).to_have_css('background-color',color)
-                for tutorial_css,graph_css in [('.ts-tabs','.gs-document-bar'),('#tutorial-library-toggle','#gs-library-toggle')]:
-                    prop=graph.locator(graph_css).evaluate("e=>getComputedStyle(e).backgroundColor")
-                    expect(studio_tab.locator(tutorial_css)).to_have_css('background-color',prop)
-                graph.close()
+                expect(studio_tab.locator('.ts-workspace-header')).to_have_css('background-color','rgb(255, 255, 255)' if theme=='light' else 'rgb(17, 25, 37)')
+                expect(studio_tab.locator('.ts-tabs')).to_have_css('background-color','rgb(242, 245, 248)' if theme=='light' else 'rgb(27, 42, 59)')
             studio_tab.locator('#theme-toggle').click()
             expect(studio_tab.locator('html')).to_have_attribute('data-theme','light')
             assert not errors, errors

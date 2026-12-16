@@ -292,7 +292,7 @@ export function setupTutorialEditor(ctx){
   lifecycleState.textContent=published?(session.dirty()?'Нийтлэл · Хадгалаагүй өөрчлөлттэй':differsFromPublished()?'Нийтлэл · Түр хадгалсан засвар байна — нийтлэлд ороогүй':'Нийтлэл · Хадгалагдсан'):'Ноорог · Зөвхөн танд харагдана';
  }
 
- function choices(){const rows=new Map(ctx.topics().map(t=>[t.id,t]));for(const t of workspace)rows.set(t.id,{...rows.get(t.id),...t});
+ function choices(){const rows=new Map(ctx.topics().map(t=>[t.id,{...t,published:t.published!==false}]));for(const t of workspace){const previous=rows.get(t.id);rows.set(t.id,{...previous,...t,published:t.published??previous?.published??false});}
   if(draft)rows.set(draft.id,{...rows.get(draft.id),...draft,published:catalogCurrent?.published===true});if(recovery)rows.set(recovery.id,{...rows.get(recovery.id),...recovery.body});return [...rows.values()].filter(t=>!removedIds.has(t.id));
  }
  async function loadWorkspace(){const actor=ctx.user()?.id,turn=token;try{const {data,error}=await ctx.client().rpc('admin_tutorial_workspace');if(error)throw error;
