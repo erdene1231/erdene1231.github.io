@@ -1,6 +1,6 @@
 import {translateUI,siteText,siteLanguage,setSiteLanguage,onSiteLanguage} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-tutorials')));
-import {mountTutorialStudio} from './tutorial-studio.js?v=166';
+import {mountTutorialStudio} from './tutorial-studio.js?v=167';
 import {priorityLevel} from './priority.js?v=52';
 import {mountTutorialReset} from './tutorial-reset.js?v=52';
 import {sameEditorBody} from './tutorial-workflow.js?v=146';

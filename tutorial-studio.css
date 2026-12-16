@@ -620,15 +620,144 @@ body.ts-window #admin-tutorials .tutorial-lifecycle-actions{
 }
 
 /* Approved #16: Graph block properties belong to the block, not lesson settings. */
-#tutorial-admin-form .ts-graph-properties .editor-visual-caption{margin:0;gap:4px}
-#tutorial-admin-form .ts-graph-properties .editor-visual-caption textarea{min-height:36px;padding:6px 8px}
-#tutorial-admin-form .ts-graph-properties .editor-visual-content{align-items:center}
-#tutorial-admin-form .ts-graph-properties .editor-visual-preview{
- width:100%;max-width:none;margin:0;padding:8px;box-sizing:border-box;
- background:color-mix(in srgb,var(--studio-control) 78%,var(--studio-panel));border-color:var(--studio-line);
+
+/* Approved 16: the native Graph block uses the source SVG's component metrics
+   at both 390 and 1240. Flow remains intrinsic for longer captions/more blocks. */
+#admin-tutorials .ts-canvas:has(.ts-graph-properties) {
+ --ts16-bg:#fff;--ts16-field:#f2f5f8;--ts16-line:#d2dbe4;
+ --ts16-ink:#152438;--ts16-icon:#56677a;--ts16-accent:#23598e;
+ font-family:Inter,Arial,sans-serif;
 }
-#tutorial-admin-form .ts-graph-properties .editor-visual-actions{display:flex;justify-content:flex-start;align-items:center;gap:6px;position:static;margin:1px 0 0}
-#tutorial-admin-form .ts-graph-properties .ts-graph-properties-edit{width:auto;min-width:0;padding:0 9px;display:inline-flex;align-items:center;gap:6px;white-space:normal}
-#tutorial-admin-form .ts-graph-properties>.block-actions{margin:0 0 4px;padding:0;border:0;flex-wrap:nowrap}
-#tutorial-admin-form .ts-graph-properties>.block-actions strong{flex:1 1 auto;min-width:0;color:var(--studio-dim)}
-#tutorial-admin-form .ts-graph-properties-edit{margin-inline-end:auto;border:1px solid var(--studio-line);background:transparent}
+html[data-theme=dark] #admin-tutorials .ts-canvas:has(.ts-graph-properties) {
+ --ts16-bg:#111925;--ts16-field:#1b2a3b;--ts16-line:#35495e;
+ --ts16-ink:#eff5fa;--ts16-icon:#a7b9ca;--ts16-accent:#a1efca;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) .ts-canvas:has(.ts-graph-properties){
+ padding-inline:16px;
+}
+@media(min-width:850px){
+ #admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) .ts-canvas:has(.ts-graph-properties) > :is(.ts-canvas-head,.ts-intro,#tutorial-admin-sections,.ts-writing-help){
+  width:min(100%,932px);margin-inline:auto;box-sizing:border-box;
+ }
+}
+#admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) .ts-canvas:has(.ts-graph-properties) .ts-canvas-head{
+ height:40px;min-height:40px;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) .ts-canvas:has(.ts-graph-properties) .ts-intro{
+ padding:11px 0 0;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) .ts-canvas:has(.ts-graph-properties) .ts-field-caption{
+ display:block;font:600 13px/16px Inter,Arial,sans-serif;color:var(--ts16-ink);
+}
+#admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) .ts-canvas:has(.ts-graph-properties) #tutorial-admin-title{
+ height:42px;min-height:42px;margin:4px 0 16px;box-sizing:border-box;font:400 14px/20px Inter,Arial,sans-serif;font-weight:400!important;
+ background:var(--ts16-field);border:1px solid var(--ts16-line);border-radius:7px;color:var(--ts16-ink);
+}
+#admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) .ts-canvas:has(.ts-graph-properties) .ts-optional-writing > summary{
+ height:39px;min-height:39px;box-sizing:border-box;font:550 14px/20px Inter,Arial,sans-serif;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .ts-canvas:has(.ts-graph-properties) .block-editor-actions{
+ height:46px;min-height:46px;padding-block:0;margin-block:0 14px;box-sizing:border-box;
+ background:var(--ts16-field);border-radius:9px;
+}
+#admin-tutorials .studio-editor-section:has(.ts-graph-properties) {
+ border:1px solid var(--ts16-line);border-radius:9px;background:var(--ts16-bg);box-sizing:border-box;
+}
+#admin-tutorials .studio-editor-section>.editor-section:has(.ts-graph-properties){border:0}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .editor-section[open]:has(.ts-graph-properties)>summary {
+ height:42px;min-height:42px;padding-block:0;box-sizing:border-box;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .editor-section[open]:has(.ts-graph-properties)>.editor-section-body {
+ border-color:var(--ts16-line);padding:4px 12px 14px;
+}
+#admin-tutorials .ts-graph-properties {margin:0; padding:0;border:0;border-radius:0;background:transparent;box-sizing:border-box;min-width:0}
+#admin-tutorials .ts-graph-properties>.block-actions{
+ display:flex;align-items:center;gap:0;margin:0;padding:0 4px;border:0;min-height:40px;flex-wrap:nowrap;
+}
+#admin-tutorials .ts-graph-properties>.block-actions strong{
+ flex:1 1 auto;min-width:0;padding:0;font:600 14px/20px Inter,Arial,sans-serif;color:var(--ts16-icon);
+}
+#admin-tutorials .ts-graph-properties>.block-actions .tutorial-editor-action{
+ width:28px;min-width:28px;height:40px;min-height:40px;padding:0;border:0;background:transparent;
+}
+#admin-tutorials .ts-graph-properties button:not(:focus-visible) {box-shadow:none}
+#admin-tutorials .ts-graph-properties .tutorial-editor-action svg{display:block;width:17px;height:17px;stroke:var(--ts16-icon)}
+#admin-tutorials .ts-graph-properties .editor-visual-caption {
+ display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin:0;
+ font:600 13px/20px Inter,Arial,sans-serif;color:var(--ts16-ink);
+}
+#admin-tutorials .ts-graph-properties .editor-visual-caption textarea{
+ box-sizing:border-box;width:100%;height:42px;min-height:42px;max-width:100%;overflow:auto;
+ margin:0;padding:10px 11px;font:400 14px/20px Inter,Arial,sans-serif;color:var(--ts16-ink);resize:vertical;
+ border:1px solid var(--ts16-line);border-radius:7px;background:var(--ts16-field);
+}
+#admin-tutorials .ts-graph-properties .editor-visual-content{display:grid;grid-template-columns:minmax(0,1fr);margin:10px 0 0}
+#admin-tutorials .ts-graph-properties .editor-visual-preview{
+ width:100%;max-width:none;height:174px;min-height:174px;max-height:174px;margin:0;padding:0 12px;box-sizing:border-box;
+ background:var(--ts16-field);border:1px solid var(--ts16-line);border-radius:9px;
+}
+#admin-tutorials .ts-graph-properties .editor-visual-preview.is-expanded{
+ height:auto;max-height:min(65dvh,450px);overflow:auto;
+}
+#admin-tutorials .ts-graph-properties .editor-visual-actions{
+ display:flex;align-items:center;justify-content:flex-end;gap:2px;margin:15px 0 11px;padding:0;flex-wrap:nowrap;
+}
+#admin-tutorials .ts-graph-properties .editor-visual-actions .tutorial-editor-action{
+ position:static;display:grid;place-items:center;box-sizing:border-box;width:40px;min-width:40px;height:40px;min-height:40px;
+ padding:0;border:0;background:transparent;border-radius:9px;color:var(--ts16-ink);
+}
+#admin-tutorials .ts-graph-properties .editor-visual-actions .ts-graph-properties-edit{
+ display:grid;place-items:center;text-align:center;width:min(208px,calc(100% - 84px));min-width:0;margin-inline-end:auto;
+ padding:0 4px;border:1px solid var(--ts16-line);background:var(--ts16-bg);
+ font:600 14px/17px Inter,Arial,sans-serif;white-space:normal;
+}
+#admin-tutorials .ts-graph-properties .tutorial-editor-action:enabled:hover{
+ background:color-mix(in srgb,var(--ts16-line) 40%,transparent);
+}
+#admin-tutorials .editor-section:has(.ts-graph-properties) .studio-editor-insert{
+ margin:17px 0 0;padding:0;border:0;background:none;
+}
+#admin-tutorials .editor-section:has(.ts-graph-properties) .studio-editor-insert button{
+ height:40px;min-height:40px;font:600 14px/20px Inter,Arial,sans-serif;
+ border:1px solid var(--ts16-line);border-radius:9px;background:var(--ts16-bg);color:var(--ts16-ink);
+}
+
+@media(max-width:600px){
+ #admin-tutorials:has(.ts-graph-properties) .ts-tabs{height:42px;box-sizing:border-box}
+ #admin-tutorials:has(.ts-graph-properties) .ts-tabs button{min-height:0}
+}
+/* Preview only: give undecorated, short legacy arrays the mockup's tile
+   proportions. Explicit colors, custom tracks, merges and artboards are not styled. */
+#admin-tutorials .ts-graph-properties .ts-plain-array-thumbnail .diagram-grid-wrap{padding:0;overflow:auto;translate:-2px -9px}
+#admin-tutorials .ts-graph-properties .ts-plain-array-thumbnail table{
+ width:calc(100% - 22px)!important;table-layout:fixed;margin-inline:auto;border-collapse:separate;
+ border-spacing:4px 0;border:0;background:transparent;
+}
+#admin-tutorials .ts-graph-properties .ts-plain-array-thumbnail td{
+ box-sizing:border-box;height:44px;min-width:0;padding:0 2px;border:1px solid var(--ts16-line);border-radius:6px;
+ background:var(--ts16-bg)!important;color:var(--ts16-ink)!important;font:600 15px/20px Inter,Arial,sans-serif;
+}
+#admin-tutorials .ts-graph-properties .ts-plain-array-thumbnail td.highlight{
+ background:var(--ts16-accent)!important;color:var(--studio-accent-ink)!important;border-color:transparent;
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .editor-section[open]:has(.ts-graph-properties)>summary{
+ display:flex;align-items:center;gap:8px;inline-size:calc(100% - 146px);padding-inline:12px 4px;
+ font:650 15px/19px Inter,Arial,sans-serif;color:var(--ts16-ink);
+}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .editor-section[open]:has(.ts-graph-properties)>summary::before{
+ inline-size:16px;block-size:16px;margin:0;border:none;rotate:none;background:var(--ts16-icon);
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#admin-tutorials .studio-editor-section:has(.ts-graph-properties)>.tutorial-editor-section-actions{
+ inset:1px 17px auto auto;gap:0;padding:0;border:0;background:transparent;
+}
+#admin-tutorials .studio-editor-section:has(.ts-graph-properties)>.tutorial-editor-section-actions .tutorial-editor-action{
+ display:grid;place-items:center;inline-size:31px;min-width:31px;height:41px;min-height:41px;padding:0;
+}
+#admin-tutorials .studio-editor-section:has(.ts-graph-properties)>.tutorial-editor-section-actions svg{
+ width:17px;height:17px;stroke:var(--ts16-icon);
+}
+#admin-tutorials .ts-graph-properties .editor-visual-caption textarea:not(:hover,:focus){resize:none}
+#admin-tutorials .ts-graph-properties .ts-plain-array-thumbnail :is(.tutorial-diagram,.diagram-grid-wrap,tr){
+ background:transparent;
+}
