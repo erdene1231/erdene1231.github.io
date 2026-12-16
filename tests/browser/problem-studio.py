@@ -98,6 +98,10 @@ with sync_playwright() as pw, golden.serve(ROOT) as origin:
         page.locator('[data-panel=statement]').click()
         expect(page.locator('#admin-statement-document .editor-section')).to_have_count(5)
         expect(page.locator('#admin-statement-document input[type=checkbox]')).to_have_count(0)
+        source_review=page.locator('#admin-statement-document .ps-source-review')
+        expect(source_review).to_be_visible();expect(source_review.locator('fieldset')).to_be_hidden()
+        source_review.locator('summary').click();expect(source_review.locator('input[maxlength="64"]')).to_have_value('a'*64)
+        source_review.locator('summary').click();expect(source_review.locator('fieldset')).to_be_hidden()
         statement_title=page.locator('#admin-statement-document input[maxlength="200"]')
         statement_title.fill('Adjusted fixture statement')
         if language=='en':

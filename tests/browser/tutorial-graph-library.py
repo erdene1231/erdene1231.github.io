@@ -262,6 +262,8 @@ def run():
         # Restore this mobile document's own saved revision from the fixture.
         edit.evaluate("localStorage.setItem('saved-studio-fixture', JSON.stringify({body:saved,base_revision:1,revision:1}))")
         edit.reload()
+        expect(edit.locator('#tutorial-admin-title')).not_to_have_value('',timeout=18000)
+        if edit.locator('html').get_attribute('lang')!='mn':edit.locator('#site-language-toggle').click()
         expect(edit.locator('#tutorial-admin-title')).to_have_value('Studio sample',timeout=18000)
         section=edit.locator('.editor-section').nth(1)
         section.locator('summary').click()
