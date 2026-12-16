@@ -52,7 +52,7 @@ export function dataTypographyTargets(shape,shapeIndex){
   return result;
 }
 
-export function dataInspector(container,{tag,button,read,replace,say,minHeight=1,tableSelection,renderTablePresets,onTableSelection}){
+export function dataInspector(container,{tag,button,read,replace,preview,say,minHeight=1,tableSelection,renderTablePresets,onTableSelection}){
   const area=tag('div','gs-data-editor');container.append(area);
   const copy=(mn,en)=>siteText(mn,en);
   const heading=(mn,en)=>tag('h4','gs-data-section-label',copy(mn,en));
@@ -61,6 +61,21 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
     for(const [k,v] of Object.entries({width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':strokeWidth,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);
     path.setAttribute('d',d);svg.append(path);return svg;
   };
+  // Render drafts without publishing partial numbers or pushing history.
+  function draft(input,candidate){
+    let initial;
+    input.onfocus=()=>{initial=input.value;};
+    input.oninput=e=>{
+      if(e.isComposing||!input.isConnected)return;
+      const next=candidate(read());
+      preview?.(validDataShape(next,minHeight)?next:null);
+    };
+    input.onkeydown=e=>{
+      if(e.isComposing)return;
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();input.value=initial;preview?.(null);}
+      else if(e.key==='Enter')input.blur();
+    };
+  }
   const apply=(s,input)=>{
     if(!s||!validDataShape(s,minHeight)){say('Өгөгдөл буруу байна.');return false;}
     replace(s,input);return true;
@@ -81,7 +96,7 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
         const update=(key,v,input)=>{const s=read(),entry={...s.series[i]};
           if(v===undefined)delete entry[key];else entry[key]=v;
           const next={...s,series:s.series.map((p,j)=>i===j?entry:p)};
-          if(!validDataShape(next,minHeight)){say(pie?'Дугуй диаграммын утга сөрөг байж болохгүй, ядаж нэг нь эерэг байна. Нэр хоосон байж болохгүй.':'Ангиллын нэр ба тоон утга оруулна уу.');return false;}
+          if(!validDataShape(next,minHeight)){say(pie?'Дугуй диаграммын утга сөрөг байж болохгүй. Нэр хоосон байж болохгүй.':'Ангиллын нэр ба тоон утга оруулна уу.');return false;}
           return apply(next,input);};
         color.type='color';color.value=entry.color;color.setAttribute('aria-label',copy('Өнгө','Color')+' '+(i+1));color.onchange=()=>update('color',color.value,color);
         // Native maxLength counts UTF-16 code units. Leave room for astral characters; the model checks actual Unicode code points.
@@ -92,7 +107,7 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
         const remove=button(copy('Ангилал хасах','Remove category'),()=>{const s=read(),next={...s,series:s.series.filter((_,j)=>j!==i)};
           if(apply(next))draw(Math.min(i,next.series.length-1));});
         remove.dataset.removeSeries='';propertyIcon(remove,'trash',copy('Ангилал хасах','Remove category')+' '+(i+1));
-        remove.disabled=shape.series.length===1||(pie&&entry.value>0&&shape.series.filter(e=>e.value>0).length===1);
+        remove.disabled=shape.series.length===1;
         const actions=tag('div','gs-series-actions');
         for(const [delta,symbol,title] of [[-1,'up',copy('Ангиллыг дээш зөөх','Move category up')],[1,'down',copy('Ангиллыг доош зөөх','Move category down')]]){
           const dest=i+delta;
@@ -113,6 +128,14 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
           if(text!==(read().series[i].valueText??''))update('valueText',text||undefined,custom);
           custom.value=read().series[i].valueText??'';
         };
+        for(const [field,control] of [['label',name],['value',value],['valueText',custom]]){
+          draft(control,s=>{
+            const item={...s.series[i]};
+            if(field==='valueText'&&!control.value.trim())delete item.valueText;
+            else item[field]=field==='value'?control.valueAsNumber:control.value.trim();
+            return {...s,series:s.series.map((entry,j)=>i===j?item:entry)};
+          });
+        }
         value.addEventListener('change',()=>{custom.placeholder=String(read().series[i].value);});
         const lab=tag('label','gs-series-display');lab.append(tag('span','',copy('Утгын бичвэр','Value text')),custom);
         const details=tag('details','gs-series-more'),summary=tag('summary'),body=tag('div','gs-series-detail');
@@ -135,9 +158,7 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
       contents.append(add,hint);
       area.replaceChildren(contents);
       if(panel)panel.scrollTop=scrollTop;
-      // Validity of removing a segment can change when an author types a value.
-      area.onchange=()=>{const s=read(),positive=s.series.filter(e=>e.value>0).length;
-        area.querySelectorAll('[data-remove-series]').forEach((b,j)=>b.disabled=s.series.length===1||(s.type==='pie'&&positive===1&&s.series[j].value>0));};
+
       if(focusIndex!==null){
         const row=area.querySelectorAll('.gs-series-row')[focusIndex];
         const next=row.querySelector('[data-move-series="'+action+'"]:enabled')??row.querySelector('input[type=text]');
@@ -188,7 +209,10 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
       const rows=now.rows.map((a,y)=>y===r?a.map((v,x)=>x===c?input.value:v):a);
       if(!apply({...now,rows},input))input.value=now.rows[r][c];};
     const cellValue=tag('div','gs-data-value gs-data-cell-value');
-    if(single)field(copy('Нүдний утга','Cell value'),input,cellValue);
+    if(single){
+      field(copy('Нүдний утга','Cell value'),input,cellValue);
+      draft(input,s=>({...s,rows:s.rows.map((row,r)=>r===rr?row.map((v,c)=>c===cc?input.value:v):row)}));
+    }
     const fields=tag('div','gs-data-value gs-data-cell-format');
     const formatTitle=heading('Бичвэр ба өнгө','Text and color');
     formatTitle.prepend(decorativeIcon('M4 5h16M12 5v14m-4 0h8'));
@@ -204,7 +228,7 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
     if(hasRange){
       const size=tag('input');size.type='number';size.min='8';size.max='96';size.step='any';size.dataset.tableCellFont='';
       const values=new Set([...seen].map(key=>s.cellFontSizes?.[key]));
-      size.value=values.size===1?([...values][0]??''):'';size.placeholder=values.size>1?siteText('Ялгаатай','Mixed'):siteText('Автомат','Auto');
+      size.value=values.size===1?([...values][0]??''):'';size.placeholder=values.size>1?siteText('Холимог','Mixed'):siteText('Автомат','Auto');
       const writeSize=reset=>{
         if(!reset&&(size.value===''||!size.checkValidity()))return;
         const next={...read()},map={...next.cellFontSizes};
@@ -281,7 +305,11 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
     paintSummary.append(decorativeIcon('M19 11a7 7 0 1 0-8 8h2a1 1 0 0 0 .7-1.7 1 1 0 0 1 .7-1.7h1.5c2 0 3.1-2 3.1-4.6zM8 11h.01M10 8h.01M14 8h.01M16 11h.01'),tag('span','',copy('Өнгө ба хэмжээ','Color and size')));
     format.classList.add('gs-properties-body');
     paintSettings.append(paintSummary,format);
-    const shapeActions=tag('div','gs-data-actions gs-data-size'),resize=(h,w)=>{const next=sizedTable(read(),h,w);if(apply(next)){state.picking=false;draw();}};
+    function allowShrink(h,w,row=null,column=null){
+      const lost=read().rows.reduce((n,cells,r)=>n+cells.filter((v,c)=>v&&(r>=h||c>=w||r===row||c===column)).length,0);
+      return !lost||window.confirm(siteText(lost+' нүдний өгөгдөл устах болно. Үргэлжлүүлэх үү?',lost+' populated cells will be removed. Continue?'));
+    }
+    const shapeActions=tag('div','gs-data-actions gs-data-size'),resize=(h,w)=>{if(!allowShrink(h,w))return;const next=sizedTable(read(),h,w);if(apply(next)){state.picking=false;draw();}};
     for(const [axis,caption,plus,minus,limit] of [
       ['row',copy('Мөр','Row'),copy('Мөр нэмэх','Add row'),copy('Сүүлийн мөр хасах','Remove last row'),TABLE_MAX_ROWS],
       ['column',copy('Багана','Column'),copy('Багана нэмэх','Add column'),copy('Сүүлийн багана хасах','Remove last column'),TABLE_MAX_COLS]
@@ -301,6 +329,7 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
       ['column',1,'Зүүн талд багана оруулах'],['column',-1,'Сонгосон баганыг хасах']]){
       const row=axis==='row',size=row?H:W,index=primary[row?0:1];
       const btn=button(label,()=>{
+        if(delta<0&&!allowShrink(H,W,axis==='row'?index:null,axis==='column'?index:null))return;
         const next=editTableTrack(read(),axis,index,delta);
         if(!apply(next))return;
         const [r,c]=primary;
@@ -362,6 +391,7 @@ export function dataInspector(container,{tag,button,read,replace,say,minHeight=1
         }
         const h=axis==='rows'?count:live.rows.length,w=axis==='columns'?count:live.rows[0].length;
         if(h===live.rows.length&&w===live.rows[0].length)return;
+        if(!allowShrink(h,w)){input.value=current;return;}
         const next=sizedTable(live,h,w);
         if(apply(next,input)){
           for(const key of ['start','end'])if(state[key])state[key]=[Math.min(state[key][0],h-1),Math.min(state[key][1],w-1)];

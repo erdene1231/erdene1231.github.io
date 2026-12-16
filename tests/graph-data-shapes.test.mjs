@@ -17,9 +17,9 @@ test('chart and table are native single shapes; the canonical tutorial/library f
 test('bounded chart data: reject unsafe keys, invalid input, sparse data; accept zero/negative bars and single nonzero pies',()=>{
   const pie=box('pie'),bar=box('bar'),base=pie.series[0];const item=(type,series)=>({...box(type),series});
   for(const c of [new Date(),{...pie,extra:1},{...pie,y:-.1},{...bar,w:100, x:.1},{...pie,series:[]},{...pie,series:Array(13).fill(base)},{...pie,series:Array(2)},
-    item('pie',[{...base,value:-1}]),item('pie',[{...base,value:0}]),item('bar',[{...base,value:1e9+1}]),item('bar',[{...base,value:NaN}]),
+    item('pie',[{...base,value:-1}]),item('bar',[{...base,value:1e9+1}]),item('bar',[{...base,value:NaN}]),
     item('pie',[{...base,label:' '}]),item('pie',[{...base,label:'🙂'.repeat(97)}]),item('pie',[{...base,bad:'key'}]),item('pie',[{...base,color:'url(#x)'}])])assert.throws(()=>validateGraphShapes(graph([c])));
-  for(const c of [item('pie',[{...base,label:'🙂'.repeat(96),value:1e-20}]),item('bar',[{...base,value:0}]),item('bar',[{...base,value:-1e9}])])assert(validDataShape(c));
+  for(const c of [item('pie',[{...base,value:0}]),item('pie',[{...base,label:'🙂'.repeat(96),value:1e-20}]),item('bar',[{...base,value:0}]),item('bar',[{...base,value:-1e9}])])assert(validDataShape(c));
 });
 test('strict table bounds; only rectangular nonempty matrices and fully contained nonoverlapping spans',()=>{
   const table=box('table');

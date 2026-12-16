@@ -25,7 +25,7 @@ export function installStudioSizeSliders(properties){
    sync();
    number.addEventListener('studio-size-sync',sync);number.addEventListener('input',sync);number.addEventListener('change',()=>queueMicrotask(sync));
    range.addEventListener('focus',sync);
-   range.addEventListener('input',()=>{number.value=range.value;});
+   range.addEventListener('input',()=>{number.value=range.value;if(number.hasAttribute('data-typography-bulk-size'))number.dispatchEvent(new Event('input'));});
    range.addEventListener('change',()=>{
     if(!number.isConnected)return;
     const focused=forceLength&&document.activeElement===range;

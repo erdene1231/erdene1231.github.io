@@ -53,7 +53,7 @@ test('156 agrees with native models; older data, anonymous ACL and owner CAS sta
   const invalid=[
    d=>d.shapes[0].points[0].ox=101,d=>delete d.shapes[0].points[0].oy,d=>d.shapes[0].points[0].html='<b>',
    d=>d.shapes[0].stroke='url(#bad)',d=>d.shapes[0].points=Array(129).fill({x:0,y:0}),
-   d=>d.shapes[1].series[0].value=0,d=>d.shapes[1].series[0].label=' \t\u00a0',d=>d.shapes[2].series[0].value=-1e9-1,
+   d=>d.shapes[1].series[0].value=-1,d=>d.shapes[1].series[0].label=' \t\u00a0',d=>d.shapes[2].series[0].value=-1e9-1,
    d=>delete d.shapes[3].merges,d=>d.shapes[3].merges.push([0,1,2,1]),d=>d.shapes[3].rows[0].pop(),
    d=>d.shapes[3].w=80,d=>d.connectors[0].to=99,d=>d.connectors[0].to=0,d=>d.connectors[0].from='0',
    d=>d.connectors[0].width=13,d=>d.connectors[0].label='🙂'.repeat(51),d=>d.edgeStyles[0].arrowSize=37,

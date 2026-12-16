@@ -36,7 +36,7 @@ export function validSeries(type,list){
     &&optional(v,'labelSize',validSize)&&optional(v,'valueSize',validSize)
     &&optional(v,'valueText',s=>short(s,CHART_TEXT_LIMIT)&&!!s.trim())
     &&typeof v.color==='string'&&v.color.length===7&&/^#[a-f\d]{6}$/i.test(v.color)
-    &&finite(v.value,type==='pie'?0:-1e9,1e9))&&(type!=='pie'||list.some(v=>v.value>0));
+    &&finite(v.value,type==='pie'?0:-1e9,1e9));
 }
 export function validTable(rows,merges){
   if(!fullArray(rows,1,TABLE_MAX_ROWS,row=>fullArray(row,1,TABLE_MAX_COLS,c=>short(c,CELL_TEXT_LIMIT)))||!rows.every(row=>row.length===rows[0].length))return false;
@@ -224,6 +224,7 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
     const labelX=legendX+sz,right=x+w*.985,available=right-labelX,gap=Math.min(sz*.5,available*.07);
     const wanted=Math.max(...s.series.map(p=>(p.valueText?.includes('$')?4:Math.max(1,[...(p.valueText??numberLabel(p.value))].length)*.75)*(p.valueSize===undefined?sz:p.valueSize*k)));
     const valueW=Math.min(available*.48,Math.max(sz,wanted)),labelW=available-valueW-gap;
+    if(total===0)g.append(svg('circle',{cx,cy,r:radius,fill:'none',stroke:'currentColor','stroke-dasharray':'4 3','data-empty-pie':''}));
     let a=-Math.PI/2;
     s.series.forEach((item,i)=>{
       const {label,value,color}=item;

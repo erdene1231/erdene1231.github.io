@@ -29,15 +29,18 @@ with sync_playwright() as pw:
             select=lambda i:w.locator('[data-selection-key="'+i+'"]')
             panel=w.locator('.gs-typography')
             select(a).check()
-            expect(panel.locator('[data-typography-size]')).to_have_count(1 if key=='edgeStyles' else 2)
+            expect(w.locator('.gs-properties-window [data-typography-size]')).to_have_count(1 if key=='edgeStyles' else 2)
             select(d).check()
-            expect(panel.locator('[data-typography-text]')).to_have_count(2)
+            expect(w.locator('.gs-properties-window [data-typography-text]')).to_have_count(4 if key=='nodes' else 2)
             expect(panel.locator('input[type=number]')).to_have_count(1)
             expect(panel.locator('input[type=range]')).to_have_count(1)
             size=panel.locator('[data-typography-bulk-size]')
             expect(size).to_have_value('')
-            expect(size).to_have_attribute('placeholder','')
-            checkbox=panel.locator('input[type=checkbox]').first
+            expect(size).to_have_attribute('placeholder','Холимог')
+            if key=='nodes':
+                w.locator('details[data-properties=node] > summary').click()
+                w.locator('.gs-per-target > summary').click()
+            checkbox=w.locator('.gs-properties-window [data-typography-key]').first
             checkbox.uncheck()
             expect(size).to_have_value(str(DOC[key][1]['labelSize']))
             checkbox.check()
@@ -46,6 +49,7 @@ with sync_playwright() as pw:
             expect(size).to_have_value('38')
             draft=lambda:p.evaluate('(k)=>JSON.parse(localStorage.getItem(k))',KEY)
             assert [x['labelSize'] for x in draft()[key][:2]]==[38,38]
+            if width<700:w.locator('.gs-mobile-close-properties').click()
             w.get_by_role('button',name='Буцаах',exact=True).click()
             assert [x['labelSize'] for x in draft()[key][:2]]==[x['labelSize'] for x in DOC[key][:2]]
             p.close()

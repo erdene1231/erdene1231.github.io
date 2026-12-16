@@ -12,6 +12,7 @@ const validProperties={
   arrowSize:v=>inRange(v,4,36),
   arrowhead:includes('open','solid'),
   direction:includes('none','forward','reverse','both'),
+  route:includes('auto','elbow'),
   dash:includes('solid','dash','dot'),
   labelSize:v=>inRange(v,8,96),
   label:v=>typeof v==='string'&&v.length<=100,
@@ -147,6 +148,14 @@ export function connectorRoutes(graph,frame,nodeBounds){
     const vx=b.x-a.x,vy=b.y-a.y,distance=Math.hypot(vx,vy);
     const offset=(group.indexOf(i)-(group.length-1)/2)*24*(forward?1:-1)*(frame.scale??1);
     const center={x:(a.x+b.x)/2-offset*vy/(distance||1),y:(a.y+b.y)/2+offset*(distance?vx/distance:1)};
+    if(c.route==='elbow'){
+      const horizontal=Math.abs(vx)>=Math.abs(vy),turn=horizontal?(a.x+b.x)/2+offset:(a.y+b.y)/2+offset;
+      const first=horizontal?{x:turn,y:a.y}:{x:a.x,y:turn};
+      const last=horizontal?{x:turn,y:b.y}:{x:b.x,y:turn};
+      const start=port(a,first,1),end=port(b,last,-1);
+      return {start,end,first,last,x:(first.x+last.x)/2,y:(first.y+last.y)/2,
+        startAngle:Math.atan2(start.y-first.y,start.x-first.x),endAngle:Math.atan2(end.y-last.y,end.x-last.x)};
+    }
     const start=port(a,center,1),end=port(b,center,-1);
     return {start,end,center,x:(start.x+2*center.x+end.x)/4,y:(start.y+2*center.y+end.y)/4,
       startAngle:Math.atan2(start.y-center.y,start.x-center.x),endAngle:Math.atan2(end.y-center.y,end.x-center.x)};
@@ -175,7 +184,7 @@ export function renderConnectors(graph,frame,{selected=null,editor=false,ink='cu
   connectorRoutes(graph,frame,nodeBounds).forEach((r,i)=>{
     if(!r)return;
     const s=graph.connectors[i],w=(s.width??1.6)*k,color=resolveColor(s.stroke),open=s.arrowhead==='open';
-    const d=`M ${r.start.x} ${r.start.y} Q ${r.center.x} ${r.center.y} ${r.end.x} ${r.end.y}`;
+    const d=r.first?`M ${r.start.x} ${r.start.y} L ${r.first.x} ${r.first.y} L ${r.last.x} ${r.last.y} L ${r.end.x} ${r.end.y}`:`M ${r.start.x} ${r.start.y} Q ${r.center.x} ${r.center.y} ${r.end.x} ${r.end.y}`;
     const g=svg('g',{'data-connector':i,class:'graph-connector'+(editor?' gs-edge':'')+(selected===i?' gs-active':'')});
     if(editor)g.append(svg('path',{d,class:'gs-edge-hit','vector-effect':'non-scaling-stroke'}));
     const body=svg('path',{d,class:'graph-connector-body',fill:'none',stroke:color,'stroke-width':w+(selected===i?1.6:0)});

@@ -189,7 +189,7 @@ export function renderGraphArtboard(graph,options={}){
       d:artboardArrowPath(tip,angle,weight,arrowhead,s.arrowSize),fill:arrowhead==='open'?'none':color,
       stroke:arrowhead==='open'?color:'none','stroke-width':weight,'stroke-linejoin':'round','stroke-linecap':'round'}));
     if(mode.start)head(r.startTip,r.startAngle,'start');if(mode.end)head(r.tip,r.angle,'end');
-    if(s.label){
+    if(s.label&&!s.hideLabel){
       const [from,to]=graph.edges[i].map(id=>nodesById.get(id));
       const {size,dy}=edgeWeightMetrics(s,from,to,fontSize);
       labels.append(textAt(r.x+(s.labelDx??0),r.y+dy,color,s.label,{'data-edge-label':i,'font-size':size}));

@@ -94,7 +94,7 @@ export function rasterSourceInfo(src){
     return info;
   }catch{return null;}
 }
-const fields=['type','x','y','w','h','src','lockAspect','alt'];
+const fields=['type','x','y','w','h','src','lockAspect','alt','fit'];
 const object=s=>s&&(Object.getPrototypeOf(s)===Object.prototype||Object.getPrototypeOf(s)===null);
 const range=(n,lo,hi)=>Number.isFinite(n)&&n>=lo&&n<=hi;
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -104,6 +104,7 @@ export function validateRasterShape(s,minHeight=1,minWidth=1){
     &&['x','y','w','h','src','lockAspect'].every(k=>Object.hasOwn(s,k))
     &&range(s.x,0,100)&&range(s.y,0,100)&&range(s.w,minWidth-1e-8,100)&&range(s.h,minHeight<1?minHeight-1e-6:1,100)
     &&s.x+s.w<=100.000001&&s.y+s.h<=100.000001
+    &&(!Object.hasOwn(s,'fit')||['contain','cover','stretch'].includes(s.fit))
     &&typeof s.lockAspect==='boolean'&&(!Object.hasOwn(s,'alt')||(typeof s.alt==='string'&&[...s.alt].length<=100))
     &&!!rasterSourceInfo(s.src);
 }

@@ -8,7 +8,7 @@ import {validPathGeometry,pathHandles,movePath,movePathHandle,pathPreset,pathDat
 export const MAX_SHAPES = 60;
 
 const keys = {
-  path: new Set(['type','points','closed','stroke','fill','width','dash']),
+  path: new Set(['type','points','closed','stroke','fill','width','dash','join','cap']),
   line: new Set(['type','x1','y1','x2','y2','stroke','width','dash','arrow']),
   brace: new Set(['type','x1','y1','x2','y2','stroke','width','depth']),
   rect: new Set(['type','x','y','w','h','radius','stroke','width','dash','fill','text','textColor','labelSize']),
@@ -33,7 +33,7 @@ function validShape(s,minHeight,minWidth) {
   if (!coords.every(key => Object.hasOwn(s,key) && inRange(s[key],0,100))) return false;
   if (!optional(s,'textColor',color) || !optional(s,'text',label)) return false;
   if (s.type === 'text') return Object.hasOwn(s,'text') && !!s.text.trim() && optional(s,'size',v=>inRange(v,8,96)) && optional(s,'italic',v=>typeof v==='boolean');
-  if(s.type==='path')return validPathGeometry(s)&&optional(s,'stroke',paint)&&optional(s,'fill',paint)&&optional(s,'width',v=>inRange(v,1,12))&&optional(s,'dash',anyOf('solid','dash','dot'));
+  if(s.type==='path')return validPathGeometry(s)&&optional(s,'join',anyOf('round','miter','bevel'))&&optional(s,'cap',anyOf('round','square','butt'))&&optional(s,'stroke',paint)&&optional(s,'fill',paint)&&optional(s,'width',v=>inRange(v,1,12))&&optional(s,'dash',anyOf('solid','dash','dot'));
   if (!optional(s,'width',v=>inRange(v,1,12)) || !optional(s,'dash',anyOf('solid','dash','dot')) || !optional(s,'stroke',paint)) return false;
   if (s.type === 'line') return optional(s,'arrow',anyOf('none','end','both'));
   if (s.type === 'brace') return optional(s,'depth',v=>inRange(v,1,30));
@@ -137,7 +137,7 @@ export function shapeElement(s,frame,defaultStroke='currentColor') {
     const box={x:px(s.x),y:py(s.y),width:s.w*frame.w/100,height:s.h*frame.h/100};
     el.append(svg('rect',{...box,class:'graph-shape-body',fill:'none',stroke:'none'}));
     // Fail closed even for a direct reader/render call without prior validation.
-    if(rasterSourceInfo(s.src))el.append(svg('image',{...box,href:s.src,preserveAspectRatio:'none',
+    if(rasterSourceInfo(s.src))el.append(svg('image',{...box,href:s.src,preserveAspectRatio:s.fit==='contain'?'xMidYMid meet':s.fit==='cover'?'xMidYMid slice':'none',
       'pointer-events':'none',role:'img','aria-label':imageDescription(s,document.documentElement?.lang==='en')}));
     return el;
   }
@@ -154,7 +154,7 @@ export function shapeElement(s,frame,defaultStroke='currentColor') {
   if(s.dash==='dot')attrs['stroke-dasharray']=`0 ${weight*2.5}`;
   attrs['stroke-linecap']=s.dash==='dot'?'round':'butt';
   if(s.type==='path'){
-    el.append(svg('path',{...attrs,d:pathData(s,px,py),'stroke-linejoin':'round'}));
+    el.append(svg('path',{...attrs,d:pathData(s,px,py),'stroke-linejoin':s.join??'round','stroke-linecap':s.dash==='dot'?'round':s.cap??'butt'}));
     return el;
   }
   if(s.type==='rect'){

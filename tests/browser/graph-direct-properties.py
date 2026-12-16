@@ -59,6 +59,7 @@ try:
    check=w.locator('[data-selection-key="'+k+'"]')
    if check.is_checked()!=(k!='n0'):check.click()
   properties=w.locator('.gs-properties-window')
+  w.locator('details[data-properties=edge]>summary').click()
   width=w.get_by_label('Ирмэгийн зузаан (px)',exact=True);width.fill('5');width.press('Tab')
   w.get_by_label('Ирмэгийн өнгө HEX',exact=True).fill('#335577');w.get_by_label('Ирмэгийн өнгө HEX',exact=True).press('Tab')
   w.locator('[data-edge-dir]').select_option('both')
@@ -66,6 +67,7 @@ try:
   for k in ('e0','e1','n0','n1'):
    check=w.locator('[data-selection-key="'+k+'"]')
    if check.is_checked()!=(k.startswith('n')):check.click()
+  w.locator('details[data-properties=node]>summary').click()
   w.get_by_label('Оройн хүрээний зузаан (px)',exact=True).fill('3')
   w.get_by_label('Оройн хүрээний зузаан (px)',exact=True).press('Tab')
   doc=saved();assert all(x['strokeWidth']==3 for x in doc['nodes'][:2]) and 'strokeWidth' not in doc['nodes'][2]
