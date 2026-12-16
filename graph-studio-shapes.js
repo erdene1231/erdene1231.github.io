@@ -163,10 +163,7 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
       validateGraphShapes({shapes:[candidate],artboard:{heightUnits:storedHeightUnits??undefined}});
       if(draft){preview?.(candidate);return;}
       if(proportional){if(candidate.w!==current.w||candidate.h!==current.h)replace(candidate,input);}
-      else{
-        const defaults={fit:'stretch',join:'round',cap:'butt'};
-        change(key,defaults[key]===val?undefined:val,input);
-      }
+      else change(key,val,input);
     }
     catch(err){if(draft)preview?.(null);else say(err.message);}
   }
@@ -229,10 +226,6 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     const lock=tag('label','gs-switch'),check=tag('input');check.type='checkbox';check.checked=read().lockAspect;
     check.onchange=()=>validChange('lockAspect',check.checked,check);
     lock.append(check,tag('span','','Зургийн харьцааг түгжих'));ins.append(lock);
-    choice('fit',siteText('Багтаах горим','Image fit'),[
-      ['stretch',siteText('Сунгах','Stretch')],['contain',siteText('Бүтнээр багтаах','Contain')],
-      ['cover',siteText('Хүрээг дүүргэх','Cover')]
-    ],read().fit??'stretch');
     const label=tag('label','gs-field','Зургийн тайлбар'),alt=tag('input');
     alt.maxLength=200;alt.value=read().alt??'';
     alt.onchange=()=>{validChange('alt',[...alt.value.trim()].slice(0,100).join(''),alt);alt.value=read().alt??'';};
@@ -287,10 +280,6 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     for(const args of fields[shape.type].filter(([key])=>key==='radius'||key==='depth'))num(advanced,...args);
     num(advanced,'width','Зураасны зузаан (px)',1,12,2);
     if(shape.type!=='brace')choice('dash','Зураасны хэлбэр',[['solid','Үргэлжилсэн'],['dash','Тасархай'],['dot','Цэгэн']],shape.dash??'solid',advanced);
-    if(shape.type==='path'){
-      choice('join',siteText('Залгаа','Line join'),[['round',siteText('Дугуй','Round')],['miter',siteText('Хурц','Miter')],['bevel',siteText('Тайрсан','Bevel')]],shape.join??'round',advanced);
-      choice('cap',siteText('Үзүүр','Line cap'),[['butt',siteText('Хавтгай','Butt')],['round',siteText('Дугуй','Round')],['square',siteText('Дөрвөлжин','Square')]],shape.cap??'butt',advanced);
-    }
     if(shape.type==='line'||shape.type==='brace'){
       advanced.append(button('Эхлэл ба төгсгөлийг солих',()=>{
         const s=read();

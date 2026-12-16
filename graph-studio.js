@@ -429,10 +429,6 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   }
   const typography=createTypographyControls({tag,button,targets:typographyTargets,
     previewSize,
-    showWeight(i,on){
-      if(!selectedEdges.has(i)||!editable('edge',i))return;
-      record();setKey(edgeStyle(i),'hideLabel',on?undefined:true);commit();
-    },
     cancelEdit(input){
       if(pendingText?.input!==input)return;
       const {original,redo}=pendingText;pendingText=null;
@@ -2455,7 +2451,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       const choice=(key,name,values,value)=>{const row=tag('label','gs-field',name),control=tag('select');
         control.setAttribute('aria-label',name);
         for(const [k,text] of values)control.add(new Option(text,k));
-        control.value=value;control.onchange=()=>update(key,key==='route'&&control.value==='auto'?undefined:control.value,control);row.append(control);ins.append(row);};
+        control.value=value;control.onchange=()=>update(key,control.value,control);row.append(control);ins.append(row);};
       for(const key of ['from','to']){
         const name=key==='from'?siteText('Эхлэл','Start'):siteText('Төгсгөл','End');
         const label=tag('label','gs-field',name),control=tag('select');
@@ -2478,7 +2474,6 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
         };
         label.append(control);ins.append(label);
       }
-      choice('route',siteText('Зам','Route'),[['auto',siteText('Автомат','Auto')],['elbow',siteText('Өнцөгт','Elbow')]],c.route??'auto');
       choice('direction','Ирмэгийн чиглэл',Object.entries(edgeModes).map(([k,v])=>[k,v.label]),c.direction??'none');
       choice('dash','Зураасны хэлбэр',[['solid','Үргэлжилсэн'],['dash','Тасархай'],['dot','Цэгэн']],c.dash??'solid');
       color('Ирмэгийн өнгө',c.stroke,'#91a8be',v=>setKey(c,'stroke',v));
@@ -2686,8 +2681,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const feature=localGraphFeature(graph);
     if(feature&&localNotice.parentNode!==ins)ins.prepend(localNotice);
     if(!feature)localNotice.remove();
-    const message=feature?siteText('Дансанд хадгалах боломжгүй. JSON татах эсвэл өөрчлөлтөө буцаана уу.',
-      'Cannot save to account. Download JSON or undo this change.')+' ('+feature+')':'';
+    const message=feature?siteText('Энэ файлын зарим тохиргоог дансанд хадгалах боломжгүй. JSON хуулбар татна уу.',
+      'This file includes settings the account cannot save. Download a JSON copy.')+' ('+feature+')':'';
     if(localNotice.textContent!==message)localNotice.textContent=message;
     toolOptions.update(mode,!!graph.artboard);
     if(mode==='select')toolOptions.selectionAvailable(selectableLayerMembers(graph,activeLayerRef()).length>0,

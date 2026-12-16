@@ -935,12 +935,7 @@ html[data-theme=light] .gs-workspace .gs-properties-window {
 .gs-single-group[open]>summary::after,.gs-note-disclosure[open]>summary::after {transform:rotate(45deg)}
 .gs-single-group:has([data-force-pin])>summary {padding-inline-end:40px}
 .gs-note-disclosure>summary {display:flex;align-items:center;cursor:pointer;min-height:30px;font-size:13px}
-.gs-properties-window .gs-typography-row:has(.gs-weight-visible)>.gs-check:not(.gs-weight-visible) {
-  position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)
-}
-.gs-properties-window .gs-typography-row:has(.gs-weight-visible)>.gs-check:focus-within {
-  position:static;inline-size:auto;block-size:auto;clip-path:none
-}
+
 .gs-workspace .gs-properties-window textarea.gs-typography-text {
   width:100%;resize:vertical;min-height:75px;padding:8px 10px;
   background:var(--gs-control);color:var(--gs-ink);border:1px solid var(--gs-line);border-radius:6px;
@@ -994,11 +989,11 @@ html[data-theme=light] .gs-workspace .gs-properties-window {
     & .gs-single-group[data-single-group=appearance]::details-content {gap:7px}
     & .gs-single-group[data-single-group=position] {padding-block-start:6px}
     & .gs-single-paint>.gs-check {display:flex;align-items:center;gap:6px;font-size:12px}
-    & .gs-typography .gs-weight-visible {line-height:18px}
     & .gs-single-group .gs-inspector-group-label {margin-bottom:0}
     & .gs-typography>summary {min-height:45px}
     & .gs-typography>.gs-properties-body {gap:10px}
     & .gs-typography .gs-typography-row {row-gap:8px}
+    &[data-single-reference=edge] .gs-typography-row>.gs-check {line-height:18px}
     & .gs-single-group {padding-block:8px;row-gap:9px}
     & .gs-single-group::details-content {display:grid;gap:9px}
     & .gs-single-group:not([open])::details-content {display:none}

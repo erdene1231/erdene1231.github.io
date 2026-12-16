@@ -30,7 +30,7 @@ function useSharedSize(items){
 }
 
 
-export function createTypographyControls({tag,button,targets,apply,editText,editTexts,previewSize,showWeight,cancelEdit}){
+export function createTypographyControls({tag,button,targets,apply,editText,editTexts,previewSize,cancelEdit}){
   const element=tag('details','gs-properties gs-typography');
   const summary=tag('summary','','Бичвэр ба хэмжээ');summary.dataset.siteNoTranslate='';
   const body=tag('div','gs-properties-body');
@@ -236,13 +236,6 @@ export function createTypographyControls({tag,button,targets,apply,editText,edit
           note.open=!!t.text||checkbox.checked;
           note.append(tag('summary','',siteText('Оройн тайлбар','Vertex note')),row);
           return note;
-        }
-        if(compactGraph&&t.object.type==='edge'){
-          const visible=tag('label','gs-check gs-weight-visible'),toggle=tag('input');
-          toggle.type='checkbox';toggle.checked=!t.item.hideLabel;
-          toggle.onchange=()=>{if(toggle.isConnected)showWeight(t.object.i,toggle.checked);};
-          visible.append(toggle,tag('span','',siteText('Жин харуулах','Show weight')));
-          row.prepend(visible);check.hidden=true;
         }
         return row;
       }));

@@ -70,6 +70,18 @@ def exercise(browser, base, width):
         button('Remove category 4').click()
         expect(field('Category 3')).to_be_focused()
         assert shapes()[index]['series'] == original['series'][:3]
+        if chart=='pie':
+            set_field('Value 1','0')
+            set_field('Value 2','0')
+            prior=shapes()[index]
+            assert [v['value'] for v in prior['series'][:2]]==[0,0]
+            assert prior['series'][2]['value']>0
+            set_field('Value 3','0')
+            assert shapes()[index]==prior
+            if not button('Remove category 3').is_visible():field('Category options 3').click()
+            button('Remove category 3').click()
+            assert shapes()[index]==prior
+            expect(work.locator('.gs-local-notice')).to_have_count(0)
     for category, item in [('diagrams','array'),('diagrams','matrix'),('table','table')]:
         insert(category,item)
         expect(canvas.locator('g[data-cell]').first).to_be_visible()

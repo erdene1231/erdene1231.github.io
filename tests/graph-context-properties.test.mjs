@@ -19,14 +19,19 @@ test('current account validator and writer compatibility',async()=>{
   const path={type:'path',points:[{x:10,y:12},{x:45,y:55}],closed:false,join:'bevel',cap:'square'};
   const basic={...graph,edgeStyles:[{direction:'forward',label:'0'}],shapes:[]};
   const line={type:'path',points:path.points,closed:false};
+  const raster={...image};delete raster.fit;
+  const pie={...graph.shapes[0],series:[...graph.shapes[0].series,{label:'B',value:1,color:'#115599'}]};
+  const ordinary={...basic,nodes:basic.nodes.map(n=>({...n,labelSize:20})),
+   shapes:[line,raster,pie],connectors:[{from:0,to:'b'}]};
   const cases={
+   ordinary,
    weight:basic, hidden:{...basic,edgeStyles:graph.edgeStyles},pie:{...basic,shapes:graph.shapes},
    image:{...basic,shapes:[image]},join:{...basic,shapes:[{...line,join:'bevel'}]},
    cap:{...basic,shapes:[{...line,cap:'square'}]},
    route:{...basic,shapes:[line],connectors:[{from:0,to:'b',route:'elbow'}]},
   };
   for(const [key,doc] of Object.entries(cases)){
-   if(['weight','hidden'].includes(key))await validate(doc);
+   if(['ordinary','weight','hidden'].includes(key))await validate(doc);
    else await assert.rejects(validate(doc),{code:'22023'});
   }
   const owner='00000000-0000-4000-8000-000000000001';
@@ -35,7 +40,7 @@ test('current account validator and writer compatibility',async()=>{
   await db.exec('set role authenticated');
   for(const [key,doc] of Object.entries(cases)){
    const save=()=>db.query("select public.save_my_studio_graph(null,$1,$2,0) as d",[key,doc]);
-   if(key==='weight'){
+   if(key==='weight'||key==='ordinary'){
     assertGraphAccountSupport(doc);
     const result=await save();
     const saved=await db.query('select public.get_my_studio_graph($1) as d',[result.rows[0].d.id]);

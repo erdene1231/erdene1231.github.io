@@ -76,18 +76,17 @@ for(const [id,s] of [['42-Pen','s0'],['43-Connector','c0'],['51-Image','s1'],['6
  await p.waitForTimeout(240);await p.screenshot({path:resolve(out,'fields',id+'.png')});
 }
 await picker.selectOption('c0');
-await w.getByLabel('Зам',{exact:true}).selectOption('elbow');
-const path=w.locator('.graph-connector-body');
-if(!(await path.getAttribute('d')).includes(' L '))throw Error('Missing elbow route');
+if(await w.getByLabel('Зам',{exact:true}).count())throw Error('Unsupported route control');
 await w.getByLabel('Төгсгөл',{exact:true}).selectOption(JSON.stringify('B'));
 await picker.selectOption('s0');
 const details=w.locator('details[data-properties=shape]');
 if(!await details.evaluate(e=>e.open))await details.locator('summary').click();
-await w.getByLabel('Залгаа',{exact:true}).selectOption('bevel');
-await w.getByLabel('Үзүүр',{exact:true}).selectOption('square');
+for(const title of ['Залгаа','Үзүүр']){
+ if(await w.getByLabel(title,{exact:true}).count())throw Error('Unsupported pen option '+title);
+}
 const result=await p.evaluate(()=>JSON.parse(localStorage.getItem('erdene.graph-studio.v2')));
-if(result.shapes[0].join!=='bevel'||result.shapes[0].cap!=='square'||result.connectors[0].to!=='B'||result.connectors[0].route!=='elbow')throw Error('Path or endpoint edit was lost');
-console.log('PASS supplemental controls, elbow route, endpoint, join and cap');
+if('join' in result.shapes[0]||'cap' in result.shapes[0]||result.connectors[0].to!=='B'||'route' in result.connectors[0])throw Error('Unexpected pen or connector data');
+console.log('PASS supplemental controls and account-compatible endpoint edit');
 await p.close();
 }
 

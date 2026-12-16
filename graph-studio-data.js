@@ -61,6 +61,9 @@ export function dataInspector(container,{tag,button,read,replace,preview,say,min
     for(const [k,v] of Object.entries({width:16,height:16,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':strokeWidth,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))svg.setAttribute(k,v);
     path.setAttribute('d',d);svg.append(path);return svg;
   };
+  // Preserve imported empty pies, but never turn a saveable chart into one.
+  const emptiesPie=next=>next.type==='pie'&&!next.series.some(item=>item.value>0)
+    &&read().series.some(item=>item.value>0);
   // Render drafts without publishing partial numbers or pushing history.
   function draft(input,candidate){
     let initial;
@@ -68,7 +71,7 @@ export function dataInspector(container,{tag,button,read,replace,preview,say,min
     input.oninput=e=>{
       if(e.isComposing||!input.isConnected)return;
       const next=candidate(read());
-      preview?.(validDataShape(next,minHeight)?next:null);
+      preview?.(validDataShape(next,minHeight)&&!emptiesPie(next)?next:null);
     };
     input.onkeydown=e=>{
       if(e.isComposing)return;
@@ -78,6 +81,11 @@ export function dataInspector(container,{tag,button,read,replace,preview,say,min
   }
   const apply=(s,input)=>{
     if(!s||!validDataShape(s,minHeight)){say('Өгөгдөл буруу байна.');return false;}
+    if(emptiesPie(s)){
+      preview?.(null);
+      say(copy('Дугуй диаграммд ядаж нэг эерэг утга хэрэгтэй.','A pie chart needs at least one positive value.'));
+      return false;
+    }
     replace(s,input);return true;
   };
   const field=(name,input,into)=>{const lab=tag('label','gs-field',name);lab.append(input);into.append(lab);return input;};

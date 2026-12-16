@@ -69,25 +69,8 @@ def standalone(browser,origin):
     panel.get_by_role('button',name='Автомат хэмжээнд буцаах',exact=True).click()
     assert not {'annotationSize','labelSize'} & saved()['nodes'][0].keys()
     pick.select_option('e0')
-    visible=panel.locator('.gs-weight-visible input')
-    visible.uncheck()
-    expect(w.locator('[data-edge-label]')).to_have_count(0)
-    assert saved()['edgeStyles']==[dict(graph['edgeStyles'][0],hideLabel=True)]
-    expect(w.locator('.gs-local-notice')).to_be_visible()
-    if not page.locator('#gs-library').is_visible():page.locator('#gs-library-toggle').click()
-    page.locator('#gs-save-new-graph').click()
-    page.locator('#gs-save-as-name').fill('Hidden zero')
-    page.locator('#gs-save-as-name').press('Enter')
-    expect(page.locator('#gs-save-as-feedback')).to_contain_text('JSON')
-    assert page.evaluate('graphWrites.length')==0
-    page.locator('#gs-save-as-cancel').click()
-    if page.locator('#gs-library').is_visible():page.locator('#gs-library-toggle').click()
-    with page.expect_download() as dl:
-        page.locator('#gs-file-menu-toggle').click()
-        page.locator('#gs-export').click()
-    assert json.loads(Path(dl.value.path()).read_bytes())==saved()
-    visible.check()
-    expect(w.locator('.gs-local-notice')).to_be_hidden()
+    expect(panel.locator('.gs-weight-visible')).to_have_count(0)
+    expect(w.locator('.gs-local-notice')).to_have_count(0)
     assert w.locator('[data-edge-label]').evaluate('(el)=>el.firstChild.textContent')=='0'
     panel.locator('[data-edge-dir]').select_option('none')
     expect(panel.get_by_label('Сумны үзүүр',exact=True)).to_be_disabled()
@@ -112,24 +95,66 @@ def standalone(browser,origin):
     images=runpy.run_path(str(here/'graph-raster-images.py'))
     images['chooser'](page,w)
     expect(w.locator('.gs-canvas image')).to_have_count(1)
-    panel.get_by_label('Багтаах горим',exact=True).select_option('contain')
+    expect(panel.get_by_label('Багтаах горим',exact=True)).to_have_count(0)
     image=w.locator('.gs-canvas image')
-    expect(image).to_have_attribute('preserveAspectRatio','xMidYMid meet')
+    expect(image).to_have_attribute('preserveAspectRatio','none')
     before=image.get_attribute('href')
     with page.expect_file_chooser() as event:
         panel.get_by_role('button',name='Зураг солих').click()
     event.value.set_files({'name':'new.jpg','mimeType':'image/jpeg','buffer':images['sample']('JPEG')})
     expect(image).not_to_have_attribute('href',before)
-    expect(image).to_have_attribute('preserveAspectRatio','xMidYMid meet')
-    expect(w.locator('.gs-local-notice')).to_contain_text('fit')
-    panel.get_by_label('Багтаах горим',exact=True).select_option('stretch')
-    expect(w.locator('.gs-local-notice')).to_be_hidden()
+    expect(image).to_have_attribute('preserveAspectRatio','none')
+    expect(w.locator('.gs-local-notice')).to_have_count(0)
     for width,height in [(320,568),(390,844),(768,1024),(844,390)]:
         page.set_viewport_size({'width':width,'height':height})
+        # Wait for the matchMedia handler to apply the new inspector mode.
+        page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r())))')
         if not panel.is_visible():w.locator('.gs-inspector-toggle').click()
         expect(panel).to_be_visible()
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert panel.evaluate('e=>e.scrollWidth<=e.clientWidth+1'),(width,height)
+    page.set_viewport_size({'width':1363,'height':936})
+    def download():
+        with page.expect_download() as dl:
+            page.locator('#gs-file-menu-toggle').click()
+            page.locator('#gs-export').click()
+        return json.loads(Path(dl.value.path()).read_bytes())
+    def submit(name):
+        if not page.locator('#gs-library').is_visible():page.locator('#gs-library-toggle').click()
+        page.locator('#gs-save-new-graph').click()
+        page.locator('#gs-save-as-name').fill(name)
+        page.locator('#gs-save-as-name').press('Enter')
+    compatible=download()
+    assert 'fit' not in compatible['shapes'][-1]
+    assert compatible['edgeStyles']==graph['edgeStyles']
+    submit('Ordinary edit')
+    expect(page.locator('#gs-saved-graphs option:checked')).to_have_text('Ordinary edit')
+    assert page.evaluate('graphWrites.map(w=>w.args.p_document)')==[compatible]
+    if page.locator('#gs-library').is_visible():page.locator('#gs-library-toggle').click()
+    # Import every deferred extension together. Editing another field must
+    # neither discard the extensions nor allow overwriting an account graph.
+    imported=json.loads(json.dumps(compatible))
+    imported['edgeStyles'][0]['hideLabel']=True
+    imported['shapes'][-1]['fit']='contain'
+    imported['shapes'].extend([
+        dict(type='path',points=[dict(x=10,y=10),dict(x=40,y=50)],closed=False,join='bevel',cap='square'),
+        dict(type='pie',x=10,y=10,w=20,h=20,series=[dict(label='A',value=0,color='#112233')])])
+    imported['connectors']=[{'from':len(imported['shapes'])-2,'to':'b','route':'elbow'}]
+    page.locator('#gs-file').set_input_files({'name':'extended.json','mimeType':'application/json','buffer':json.dumps(imported).encode()})
+    expect(w.locator('.gs-local-notice')).to_be_visible()
+    expect(w.locator('[data-edge-label]')).to_have_count(0)
+    expect(w.locator('.gs-canvas image')).to_have_attribute('preserveAspectRatio','xMidYMid meet')
+    assert download()==imported
+    pick.select_option('n0')
+    control=panel.locator('[data-typography-text]').first
+    control.fill('Edited');control.press('Tab')
+    imported['nodes'][0]['label']='Edited'
+    assert download()==imported
+    submit('Imported file')
+    expect(page.locator('#gs-save-as-feedback')).to_contain_text('JSON')
+    assert page.evaluate('graphWrites.length')==1
+    page.locator('#gs-save-as-cancel').click()
+    print('PASS ordinary account save, six imported extensions preserved, incompatible save prevented',flush=True)
     assert not errors,errors
     ctx.close()
     library['server'].shutdown()
