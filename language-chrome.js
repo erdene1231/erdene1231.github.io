@@ -1,3 +1,4 @@
+import {uiIcon} from './ui-icons.js?v=1';
 import {onSiteLanguage,setSiteLanguage,siteLanguage,siteText} from './site-i18n.js?v=165';
 import {preserveReaderPosition} from './reader-position.js?v=1';
 
@@ -9,8 +10,7 @@ function init(){
  picker.hidden=true;picker.tabIndex=-1;
  const button=document.createElement('button');
  button.type='button';button.id='site-language-toggle';button.className='site-language-toggle';
- // Lucide Languages glyph used in the approved artwork (see LUCIDE-LICENSE.txt).
- button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>';
+ button.append(uiIcon('languages',20));
  const label=()=>{const target=siteText('Англи хэл рүү шилжих','Switch to Mongolian');button.title=target;button.setAttribute('aria-label',target);button.dataset.language=siteLanguage();};
  button.onclick=()=>setSiteLanguage(siteLanguage()==='mn'?'en':'mn');
  control.append(button);

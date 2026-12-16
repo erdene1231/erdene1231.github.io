@@ -1,10 +1,40 @@
-/* Keep the dashboard compact without changing the public catalog. */
+/* Each destination is one native link. Allow the role gate to hide any subset. */
+#admin .section-head {margin-block:0 16px}
+#admin #public-admin-title {margin:0 0 6px}
+#admin #public-admin-intro {margin:0;color:var(--ui-muted)}
 #admin .admin-hub-grid {
-  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;margin-block:0 20px;
 }
-@media(max-width:760px) {
-  #admin .admin-hub-grid {grid-template-columns:minmax(0,1fr)}
+#admin .admin-hub-card:not([hidden]) {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-content:start;gap:4px 12px;padding:18px 16px;
 }
+#admin .public-admin-icon {
+  grid-area:1 / 1 / 3;align-self:start;box-sizing:content-box;
+  padding:9px;border-radius:var(--ui-radius-control);
+  color:var(--ui-action);background:var(--ui-selected);
+}
+#admin .admin-hub-chevron {
+  grid-area:1 / 3 / 3;align-self:center;color:var(--ui-muted);
+}
+#admin .admin-hub-card h3 {
+  grid-area:1 / 2;margin:0;font-size:1rem;line-height:1.35;
+}
+#admin .admin-hub-card p {
+  grid-area:2 / 2;margin:0;color:var(--ui-muted);font-size:.84375rem;line-height:1.45;
+}
+#admin .admin-hub-card:is(:hover,:focus-visible) {border-color:var(--ui-action)}
+#admin .admin-hub-card:is(:hover,:focus-visible) .admin-hub-chevron {color:var(--ui-action)}
+@media(max-width:1100px) {
+  #admin .admin-hub-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px) {
+  #admin .admin-hub-grid {grid-template-columns:minmax(0,1fr);gap:8px}
+  #admin .admin-hub-card:not([hidden]) {padding:14px 12px;column-gap:10px}
+  #admin .public-admin-icon {padding:7px}
+}
+
 #admin-section .admin-extra-tools {
   margin-block:var(--ui-space-3);
   border:var(--ui-border) solid var(--ui-line);
@@ -43,8 +73,6 @@
 .owner-user-dialog .auth-actions {flex-wrap:wrap}
 .owner-user-dialog img {object-fit:cover;border-radius:50%}
 @media(max-width:700px){
- #admin .admin-hub-grid{gap:8px;margin-block:12px}
- #admin .admin-hub-card{min-inline-size:0;padding:12px;overflow-wrap:anywhere}
  #admin-section:not(.ps-workspace){padding:12px}
  #admin-section :is(.admin-picker,.admin-fields,.admin-hints,.admin-tools){grid-template-columns:minmax(0,1fr);gap:10px}
  #admin-section .admin-fields{margin-block:12px}

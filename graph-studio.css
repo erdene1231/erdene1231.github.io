@@ -1,7 +1,7 @@
 @import url('./graph-studio-single-reference.css?v=2');
 @import url('./graph-studio-data-reference.css?v=2');
 @import url('./graph-studio-shapes-reference.css?v=1');
-@import url("./graph-studio-insert.css?v=137");
+@import url("./graph-studio-insert.css?v=138");
 
 /* Isolated design system shared by the public board and tutorial modal. */
 .gs-page,.gs-dialog {
@@ -1020,6 +1020,7 @@ html[data-theme=light] .gs-workspace .gs-properties-window {
 }
 @media(max-width:700px) {
   .gs-workspace .gs-properties-window[data-single-reference=vertex] .gs-ins-header {padding-bottom:3px}
+  .gs-properties-window[data-single-reference=vertex] .gs-single-paint > .gs-check {grid-column:1 / -1}
   .gs-workspace .gs-properties-window:has(.gs-data-selection) {
     & .gs-ins-body {padding:19px 15px}
     & .gs-ins-body>.gs-reference-shape-title,& .gs-data-selection>.gs-data-heading {display:none}

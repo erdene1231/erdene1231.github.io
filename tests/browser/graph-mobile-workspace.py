@@ -198,7 +198,7 @@ def library(context, base, width, height):
     assert cards.first.locator("strong").inner_text() == "Alpha graph"
     card_menu=cards.first.locator("summary")
     card_menu.tap()
-    expect(cards.first.locator(".gs-library-card-actions button")).to_have_count(4)
+    expect(cards.first.locator(".gs-library-card-actions button")).to_have_count(5)
     cards.first.locator(".gs-library-card-actions button").nth(1).tap()
     expect(page.locator("#gs-rename-dialog")).to_be_visible()
     expect(page.locator("#gs-rename-name")).to_have_value("Alpha graph")
@@ -209,7 +209,7 @@ def library(context, base, width, height):
         cards.first.locator(".gs-library-card-actions button").last.tap()
     assert event.value.suggested_filename == "Alpha graph.json"
     card_menu.tap()
-    cards.first.locator(".gs-library-card-actions button").nth(2).tap()
+    cards.first.locator('[data-library-action="file-pen-line"]').tap()
     expect(page.locator(".gs-document:visible .gs-canvas")).to_be_visible()
     expect(page.locator("#gs-tabs [aria-selected=true]")).to_contain_text("Alpha graph")
     page.locator("#gs-library-toggle").tap()

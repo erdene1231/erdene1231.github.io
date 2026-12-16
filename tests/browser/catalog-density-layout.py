@@ -29,14 +29,15 @@ with sync_playwright() as playwright, serve(ROOT) as origin:
                 assert rows.nth(1).bounding_box()["y"]+rows.nth(1).bounding_box()["height"]<=690
                 assert search.bounding_box()["y"]>panel.bounding_box()["y"]
                 assert abs(search.bounding_box()["y"]-page.locator("#shuffle-catalog").bounding_box()["y"])<3, (search.bounding_box(),page.locator("#shuffle-catalog").bounding_box(),page.locator(".catalog-search-row").bounding_box())
-                expect(page.locator("#site-navigation #site-language")).to_have_count(1)
+                expect(page.locator(".top-actions #site-language-toggle")).to_have_count(1)
                 page.locator("#site-menu > summary").click()
                 expect(page.locator("#site-navigation #site-refresh")).to_be_visible()
             else:
-                assert page.locator(".top-actions #site-language").count()==1
-            page.locator("#site-language").select_option("en")
+                assert page.locator(".top-actions #site-language-toggle").count()==1
             if width<=480:
                 page.locator("#site-menu > summary").click()
+            page.locator("#site-language-toggle").click()
+            expect(page.locator("html")).to_have_attribute("lang","en")
             info = toggles.locator(".catalog-rating-info")
             assert info.locator("svg").is_visible()
             info.get_by_label("About ratings").click()
@@ -76,7 +77,7 @@ with sync_playwright() as playwright, serve(ROOT) as origin:
                 assert page.evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth")
             if width==480:
                 page.set_viewport_size({"width":1100,"height":690})
-                expect(page.locator(".top-actions #site-language")).to_have_count(1)
+                expect(page.locator(".top-actions #site-language-toggle")).to_have_count(1)
                 expect(page.locator(".progress-stat #progress")).to_have_count(1)
                 expect(rows.first.locator(".number")).to_be_visible()
             if width == 390:
@@ -87,10 +88,10 @@ with sync_playwright() as playwright, serve(ROOT) as origin:
                 page.locator("#reset-filters").click()
                 expect(rows).to_have_count(len(data["problems"]))
                 page.evaluate("location.hash='#home'")
-                expect(page.locator(".top-actions #site-language")).to_have_count(1)
-                expect(page.locator(".top-actions #site-refresh")).to_have_count(1)
+                expect(page.locator(".top-actions #site-language-toggle")).to_have_count(1)
+                expect(page.locator("#site-navigation #site-refresh")).to_have_count(1)
                 page.evaluate("location.hash='#library'")
-                expect(page.locator("#site-navigation #site-language")).to_have_count(1)
+                expect(page.locator(".top-actions #site-language-toggle")).to_have_count(1)
             assert not errors, errors
             page.close()
             print(f"{width}px {theme}: three catalog densities passed")

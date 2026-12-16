@@ -33,6 +33,18 @@ def standalone(browser,origin):
     panel.locator('.gs-board-options').click()
     panel.locator('.gs-board-options').click()
     expect(pick).to_have_value('n0')
+    # The vertex color toggle needs its own row on phones. Otherwise
+    # the HEX field ends up in the 40 px reset column with its swatch.
+    for width in (320,390):
+        page.set_viewport_size({'width':width,'height':844})
+        page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r())))')
+        if not panel.is_visible():w.locator('.gs-inspector-toggle').click()
+        field=panel.locator('.gs-single-paint-field input[type=text]').first
+        expect(field).to_be_visible()
+        assert field.bounding_box()['width'] >= 100, width
+    page.set_viewport_size({'width':1363,'height':936})
+    page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r())))')
+    if not panel.is_visible():w.locator('.gs-inspector-toggle').click()
     x=panel.locator('.gs-coordinates input').first
     x.focus()
     page.keyboard.press('Tab')

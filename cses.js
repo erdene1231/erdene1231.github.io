@@ -1,3 +1,4 @@
+import {uiIcon} from './ui-icons.js?v=1';
 import {csesSections} from './cses-index.js?v=1';
 import {bindProblemLink} from './problem-links.js?v=5';
 
@@ -57,7 +58,7 @@ export function createCsesView(root,{siteText:t,openProblem,getStatus}){
   const header=make('header','cses-header');
   const title=make('h1','','CSES');title.id='cses-title';
   const note=make('p','muted',t('18 ангилал · 400 бодлого','18 categories · 400 problems'));
-  const source=make('a','','CSES');source.href='https://cses.fi/problemset/';
+  const source=make('a','','CSES');source.href='https://cses.fi/problemset/';source.append(uiIcon('external-link',15));
   const stats=make('p','muted cses-source-stats');
   stats.append(t('Бодсон / оролдсон хүний тоо','People who solved / attempted'),source,t('· 2026-12-15-ны мэдээлэл','· Snapshot from 2026-12-15'));
   const jump=make('select','cses-jump');jump.setAttribute('aria-label',t('Ангилал руу очих','Jump to category'));

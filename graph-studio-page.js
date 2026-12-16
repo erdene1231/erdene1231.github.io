@@ -3,10 +3,11 @@ import {graphWorkspaceScope,readGraphDraft,writeGraphDraft,draftRecovery,createG
 import {validateExtendedBlock} from './tutorial-blocks.js?v=168';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=164';
 import {defaultCanvasBoard,fitGraphHeight,graphHeightUnits,validCanvasHeight} from './graph-height.js?v=164';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=199';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=200';
 import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=169';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=151';
 import {renderGraphArtboard} from './graph-artboard.js?v=176';
+import {uiIcon} from './ui-icons.js?v=1';
 
 
 const $=id=>document.getElementById(id);
@@ -19,7 +20,8 @@ const saveDialog=$('gs-save-as-dialog'),newName=$('gs-save-as-name'),newStatus=$
 const newSubmit=$('gs-save-as-submit'),newCancel=$('gs-save-as-cancel');
 const rename=$('gs-rename-graph'),renameDialog=$('gs-rename-dialog'),renameName=$('gs-rename-name');
 const renameStatus=$('gs-rename-feedback'),renameSubmit=$('gs-rename-submit'),renameCancel=$('gs-rename-cancel');
-let renameTarget=null,listedRows=[];
+const renameIdentity=$('gs-rename-target'),renameClose=$('gs-rename-close');
+let renameTarget=null,listedRows=[],lastLibraryCopy='';
 const file=$('gs-file'),fileMenu=$('gs-file-menu'),fileToggle=$('gs-file-menu-toggle');
 const blank=$('gs-blank-canvas'),saveExisting=$('gs-save-existing'),overwriteDialog=$('gs-save-existing-dialog');
 const overwriteChoice=$('gs-save-existing-choice'),overwriteStatus=$('gs-save-existing-status');
@@ -172,7 +174,8 @@ function updateControls(){
  select.disabled=!select.options.length||listing||!!job;
  open.disabled=rename.disabled=select.disabled||!selectedGraphId;refresh.disabled=libraryRefresh.disabled=listing||!!job;
  for(const action of library.querySelectorAll('[data-library-action],.gs-library-card[data-graph-id]'))action.disabled=listing||!!job;
- for(const input of [create,home,newSubmit,newCancel,renameSubmit,renameCancel])input.disabled=!!job;
+ for(const input of [create,home,newSubmit,newCancel,renameClose,renameCancel])input.disabled=!!job;
+ renameSubmit.disabled=!!job||renameName.hasAttribute('aria-invalid')||!validLibraryName();
  save.disabled=remove.disabled=!record||!!job;
  newName.readOnly=renameName.readOnly=!!job;
  $('gs-app').inert=job?.kind==='delete';
@@ -443,8 +446,9 @@ function begin(kind){if(job||!actor)return null;const turn={epoch,actor,kind};jo
 const current=turn=>job===turn&&turn.epoch===epoch&&turn.actor===actor;
 function finish(turn){if(current(turn)){job=null;updateControls();}}
 refresh.onclick=libraryRefresh.onclick=()=>void loadList();
-open.onclick=async()=>{
- const id=select.value;if(!id)return;
+open.onclick=()=>openLibraryGraph(select.value);
+async function openLibraryGraph(id){
+ if(!id||job)return;
  const existing=tabs.find(t=>(t===activeTab?record:t.record)?.id===id);
  if(existing){switchTab(existing);return;}
  const turn=begin();if(!turn)return;msg('Графыг ачаалж байна…');
@@ -453,7 +457,7 @@ open.onclick=async()=>{
   openAccount(row.document,row);msg('«'+row.name+'» графыг нээлээ.');
  }catch(e){if(current(turn))msg(e.message);}
  finally{finish(turn);}
-};
+}
 function showNew(event){
  if(job||templateDialog.open)return;
  closeFiles(event?.currentTarget===blank);templateStatus.textContent='';
@@ -563,54 +567,132 @@ if(saveExisting&&overwriteDialog){
   finally{if(current(turn))finish(turn);}
  };
 }
-// Rename the selected library entry, not necessarily the open document. Keep the
-// revision captured for this operation: fetching the latest revision of the
-// *open* graph here would let a subsequent Save overwrite remote canvas edits.
-rename.onclick=async()=>{
- const id=select.value;if(!id||renameDialog.open)return;
+function libraryNameTaken(title,exceptId){
+ const key=comparableName(title);
+ return listedRows.some(row=>row.id!==exceptId&&comparableName(row.name)===key);
+}
+function copyName(title){
+ let candidate,index=1;
+ do{
+  const suffix=tr(' · Хуулбар',' · Copy')+(index===1?'':' '+index);
+  candidate=[...title].slice(0,100-suffix.length).join('').trimEnd()+suffix;
+  index++;
+ }while(libraryNameTaken(candidate));
+ return candidate;
+}
+function validLibraryName(report=false){
+ const title=renameName.value.trim(),target=renameTarget;
+ if(!target)return false;
+ const unchanged=!target.copy&&title===target.name;
+ let error='';
+ if(!title)error=tr('Нэр оруулна уу.','Enter a name.');
+ else if([...title].length>100)error=tr('Графын нэр 1–100 тэмдэгттэй байна.','Use up to 100 characters.');
+ else if(!unchanged&&libraryNameTaken(title,target.copy?null:target.id))
+  error=tr('Таны санд ийм нэртэй граф байна. Графтаа өөр нэр өгнө үү.','You already have a graph with this name. Choose a different name.');
+ if(report){
+  renameStatus.textContent=error;
+  if(error)renameName.setAttribute('aria-invalid','true');else renameName.removeAttribute('aria-invalid');
+ }
+ return !unchanged&&!error;
+}
+function describeGraphTarget(target){
+ const label=document.createElement('strong'),detail=document.createElement('small');
+ label.textContent=target.name;detail.textContent=target.id+' · '+tr('Хувийн','Private');
+ renameIdentity.replaceChildren(uiIcon('network',20),label,detail);
+ if(target.copy){
+  const raw=target.document;
+  const preview=renderGraphArtboard(raw.artboard?raw:{...raw,artboard:defaultCanvasBoard()},{lang:siteLanguage(),label:target.name});
+  preview.classList.add('gs-library-copy-preview');renameIdentity.append(preview);
+ }
+}
+renameClose.append(uiIcon('x',20));
+rename.onclick=()=>showGraphNameDialog(select.value);
+async function showGraphNameDialog(id,copy=false){
+ if(!id||renameDialog.open)return;
  const turn=begin('rename-prepare');if(!turn)return;
  try{
-  const target=record?.id===id?record:await getGraph(client,id);
+  // Renaming an open graph must retain the editor's revision. Duplicate always
+  // previews the saved version, never the active canvas or an unrelated draft.
+  const target=!copy&&record?.id===id?record:await getGraph(client,id);
   if(!current(turn))return;
-  renameTarget=target;renameName.value=target.name;renameName.removeAttribute('aria-invalid');
-  renameStatus.textContent='';renameDialog.showModal();
- }catch(e){if(current(turn))msg(e.message);}
+  renameTarget={...target,copy};describeGraphTarget(renameTarget);
+  $('gs-rename-title').textContent=copy?tr('Граф хувилах','Duplicate graph'):tr('Графын нэр өөрчлөх','Rename graph');
+  $('gs-rename-help').textContent=copy?
+   tr('Хадгалсан хувилбарыг шинэ ID-тайгаар хувийн санд хуулна. Эх граф хэвээр үлдэнэ.','Save an independent copy of the saved version with a new ID to your private library. The original stays intact.'):
+   tr('Зөвхөн нэр өөрчлөгдөнө. ID болон холбоос хэвээр үлдэнэ. Самбар дээрх засвар хадгалагдахгүй.','Only the name changes. The ID and links stay the same. Canvas edits are not saved.');
+  renameDialog.querySelector('label').textContent=copy?tr('Хуулбарын нэр','Copy name'):tr('Шинэ нэр','New name');
+  renameClose.setAttribute('aria-label',tr('Хаах','Close'));
+  renameSubmit.textContent=copy?tr('Хувилах','Duplicate'):tr('Хадгалах','Save');
+  renameName.value=copy?copyName(target.name):target.name;
+  renameStatus.textContent='';renameName.removeAttribute('aria-invalid');
+  renameDialog.showModal();
+ }catch(e){if(current(turn)){renameTarget=null;msg(e.message);}}
  finally{if(current(turn)){finish(turn);if(renameDialog.open){renameName.focus();renameName.select();}}}
+}
+renameName.oninput=()=>{renameSubmit.disabled=!!job||!validLibraryName(true);};
+function closeGraphNameDialog(){
+ renameTarget=null;renameIdentity.replaceChildren();renameDialog.close();
+}
+renameClose.onclick=renameCancel.onclick=()=>{
+ if(job)return;
+ const id=renameTarget?.id;closeGraphNameDialog();focusLibraryRename(id);
 };
-renameName.oninput=()=>{renameStatus.textContent='';renameName.removeAttribute('aria-invalid');};
-renameCancel.onclick=()=>{if(!job){const id=renameTarget?.id;renameTarget=null;renameDialog.close();focusLibraryRename(id);}};
-renameDialog.oncancel=event=>{if(job)event.preventDefault();else renameTarget=null;};
+renameDialog.oncancel=event=>{event.preventDefault();renameCancel.click();};
+async function duplicateSavedGraph(target,title,turn){
+ const latest=await getGraph(client,target.id);
+ if(!current(turn))return;
+ if(latest.revision!==target.revision)
+  throw Error(tr('Граф өөр газраас шинэчлэгдсэн байна. Дахин нээж оролдоно уу.','This graph changed elsewhere. Reopen it before duplicating.'));
+ // The session can change during the writer capability probe, before the
+ // scheduled account UI refresh. Check the owner again at the RPC boundary.
+ const ownerClient={async rpc(method,args){
+  const {data,error}=await client.auth.getSession();
+  if(error||!current(turn)||data?.session?.user?.id!==turn.actor)
+   throw Error(tr('Бүртгэл өөрчлөгдсөн тул хуулбарыг хадгалсангүй.','Account changed. The copy was not saved.'));
+  return client.rpc(method,args);
+ }};
+ const row=await saveGraph(ownerClient,{name:title,document:latest.document,graphWriterProtocol:152},()=>current(turn));
+ if(!current(turn))return;
+ if(row.id===target.id||listedRows.some(r=>r.id===row.id)||row.name!==title||row.revision!==1)
+  throw Error(tr('Хуулбарыг баталгаажуулж чадсангүй. Жагсаалтаа шинэчилнэ үү.','Could not confirm the copy. Refresh the library.'));
+ return row;
+}
 $('gs-rename-form').onsubmit=async event=>{
  event.preventDefault();
  const target=renameTarget;
- if(!target||!renameDialog.open)return;
- const turn=begin('rename');if(!turn)return;
- let badName=false;
+ if(job||!target||!renameDialog.open||renameName.hasAttribute('aria-invalid')||!validLibraryName(true))return;
+ const title=graphName(renameName.value);
+ const turn=begin(target.copy?'duplicate-saved':'rename');if(!turn)return;
+ let resultId='';
  try{
-  let title;try{title=graphName(renameName.value);}catch(e){badName=true;throw e;}
-  if(title===target.name){renameDialog.close();renameTarget=null;msg('Графын нэр өөрчлөгдсөнгүй.');return;}
-  renameStatus.textContent='Нэрийг өөрчилж байна…';
-  const row=await renameGraph(client,{id:target.id,revision:target.revision,name:title});
+  renameStatus.textContent=target.copy?tr('Хуулбарыг хадгалж байна…','Saving copy…'):tr('Нэрийг өөрчилж байна…','Renaming…');
+  const row=target.copy?await duplicateSavedGraph(target,title,turn):await renameGraph(client,{id:target.id,revision:target.revision,name:title});
   if(!current(turn))return;
-  if(record?.id===row.id){
-   if(name.value.trim()===record.name)name.value=row.name; // preserve unrelated draft title changes
-   record=row;updateStorage(); // don't reset savedVersion, canvas, or undo history
+  if(target.copy){
+   lastLibraryCopy=row.id;
+   renderList([row,...listedRows],row.id);
+  }else{
+   if(record?.id===row.id){
+    if(name.value.trim()===record.name)name.value=row.name; // preserve unrelated draft title changes
+    record=row;updateStorage(); // don't reset savedVersion, canvas, or undo history
+   }
+   renderList(listedRows.map(r=>r.id===row.id?row:r),row.id);
+   for(const tab of tabs)if(tab!==activeTab&&tab.record?.id===row.id){
+    if(tab.title===tab.record.name)tab.title=row.name;
+    tab.record={...tab.record,name:row.name,revision:row.revision};
+   }
+   renderTabs();queueSession();
   }
-  // Preserve the committed title even when the independent list refresh fails.
-  renderList(listedRows.map(r=>r.id===row.id?{id:row.id,name:row.name}:r),row.id);
-  for(const tab of tabs)if(tab!==activeTab&&tab.record?.id===row.id){
-   if(tab.title===tab.record.name)tab.title=row.name;
-   tab.record={...tab.record,name:row.name,revision:row.revision};
-  }
-  renderTabs();queueSession();renameTarget=null;renameDialog.close();msg('Графын нэрийг өөрчиллөө.');void loadList(row.id,true);
+  resultId=row.id;closeGraphNameDialog();
+  msg(target.copy?tr('Хуулбарыг хувийн санд хадгаллаа.','Copy saved to your private library.'):tr('Графын нэрийг өөрчиллөө.','Graph renamed.'));
+  await loadList(row.id,true);
  }catch(e){if(current(turn)){
-  badName=badName||e.code==='GRAPH_NAME_TAKEN';
-  if(badName)renameName.setAttribute('aria-invalid','true');
+  if(e.code==='GRAPH_NAME_TAKEN')renameName.setAttribute('aria-invalid','true');
   renameStatus.textContent=e.message;msg(e.message);
  }}finally{if(current(turn)){
   finish(turn);
-  if(badName)renameName.focus();
-  else if(!renameDialog.open)focusLibraryRename(target.id);
+  if(renameDialog.open)renameName.focus();
+  else focusLibraryRename(resultId);
  }}
 };
 remove.onclick=async()=>{
@@ -629,12 +711,13 @@ remove.onclick=async()=>{
 let selectedTemplate='',libraryObserver=null;
 const previews=new Map(),pendingPreviews=new Map();
 function focusLibraryRename(id){
- const summary=[...library.querySelectorAll('.gs-library-entry')].find(el=>el.dataset.graphId===id)?.querySelector('summary');
+ const summary=[...library.querySelectorAll('.gs-library-entry')].find(el=>el.dataset.graphId===id)?.querySelector('summary')||
+  $('gs-library-results').querySelector('button')||libraryQuery;
  (summary?.getClientRects().length&&!library.hidden?summary:rename.disabled||!rename.getClientRects().length?libraryToggle:rename).focus({preventScroll:true});
 }
 function localizeLibrary(){
  const search=tr('Нэрээр хайх','Search by name'),sort=tr('Граф эрэмбэлэх','Sort graphs'),refreshLabel=tr('Графын жагсаалт шинэчлэх','Refresh graphs');
- libraryRefresh.textContent=refreshLabel;libraryQuery.placeholder=search;libraryQuery.setAttribute('aria-label',search);
+ libraryRefresh.replaceChildren(uiIcon('rotate-cw'));libraryQuery.placeholder=search;libraryQuery.setAttribute('aria-label',search);
  libraryOrder.setAttribute('aria-label',sort);libraryRefresh.setAttribute('aria-label',refreshLabel);libraryRefresh.title=refreshLabel;
  const choices=[tr('Сүүлд шинэчилсэн','Recently updated'),tr('Нэр (А–Я)','Name (A–Z)'),tr('Нэр (Я–А)','Name (Z–A)')];
  [...libraryOrder.options].forEach((option,i)=>option.textContent=choices[i]);
@@ -667,6 +750,10 @@ function fitLibraryFilter(){libraryFilter.open=!smallLibrary.matches||!!libraryQ
 smallLibrary.addEventListener('change',fitLibraryFilter);fitLibraryFilter();
 libraryQuery.oninput=libraryOrder.onchange=paintLibrary;
 select.onchange=()=>selectLibraryGraph(select.value);
+// The language service translates each existing text node in place.
+for(const [button,glyph] of [[open,'folder-open'],[rename,'pencil'],[saveNew,'save']]){
+ button.prepend(uiIcon(glyph,17));
+}
 onSiteLanguage(localizeLibrary);
 localizeLibrary();
 function selectLibraryGraph(id){
@@ -682,7 +769,11 @@ function selectLibraryGraph(id){
  const selectedEntry=selected?.closest('.gs-library-entry');
  selectedPanel.hidden=!selectedEntry;
  if(selectedEntry){
-  selectedTitle.textContent=row.name;selectedEntry.insertBefore(selectedPanel,selectedEntry.querySelector('details'));
+  const titleButton=document.createElement('button');
+  titleButton.type='button';titleButton.textContent=row.name;titleButton.dataset.libraryAction='open-title';
+  titleButton.title=tr('Нээх','Open')+' · '+row.name;
+  titleButton.onclick=()=>openLibraryGraph(row.id);
+  selectedTitle.replaceChildren(titleButton);selectedEntry.insertBefore(selectedPanel,selectedEntry.querySelector('details'));
  }else{
   selectedTitle.textContent='';result.after(selectedPanel);
  }
@@ -704,6 +795,51 @@ async function graphPreview(row){
  }
  return pendingPreviews.get(key);
 }
+function positionLibraryMenu(menu){
+ const actions=menu.querySelector('.gs-library-card-actions');
+ const rect=menu.getBoundingClientRect(),bounds=library.getBoundingClientRect();
+ const above=rect.top-Math.max(bounds.top,0)-10;
+ const below=Math.min(bounds.bottom,innerHeight)-rect.bottom-10;
+ const up=above>below&&below<actions.scrollHeight+2;
+ menu.toggleAttribute('data-open-above',up);
+ actions.style.maxHeight=Math.max(44,Math.floor(up?above:below))+'px';
+}
+function bindLibraryMenu(menu,summary,actions){
+ let fromEnd=false;
+ menu.addEventListener('toggle',()=>{
+  if(!menu.open)return;
+  for(const other of library.querySelectorAll('.gs-library-card-menu[open]'))if(other!==menu)other.open=false;
+  positionLibraryMenu(menu);
+  const items=actions.querySelectorAll('button:enabled');
+  items[fromEnd?items.length-1:0]?.focus({preventScroll:true});
+  actions.scrollTop=fromEnd?actions.scrollHeight:0;
+  fromEnd=false;
+ });
+ menu.addEventListener('focusout',event=>{
+  if(event.relatedTarget&&!menu.contains(event.relatedTarget))menu.open=false;
+ });
+ menu.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&menu.open){
+   event.preventDefault();event.stopPropagation();menu.open=false;summary.focus({preventScroll:true});return;
+  }
+  if(!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+  event.preventDefault();
+  const last=event.key==='ArrowUp'||event.key==='End';
+  if(!menu.open){fromEnd=last;menu.open=true;return;}
+  const items=[...actions.querySelectorAll('button:enabled')],index=items.indexOf(event.target);
+  if(!items.length)return;
+  const next=index<0||event.key==='Home'||event.key==='End'?(last?items.length-1:0):(index+items.length+(last?-1:1))%items.length;
+  items[next].focus();
+ });
+}
+document.addEventListener('pointerdown',event=>{
+ const menu=library.querySelector('.gs-library-card-menu[open]');
+ if(menu&&!menu.contains(event.target))menu.open=false;
+},true);
+window.addEventListener('resize',()=>{
+ const menu=library.querySelector('.gs-library-card-menu[open]');
+ if(menu)positionLibraryMenu(menu);
+});
 function paintLibrary(){
  libraryObserver?.disconnect();
  const target=$('gs-library-grid');if(!target)return;
@@ -721,6 +857,12 @@ function paintLibrary(){
  }
  $('gs-library-count').textContent=tr(rows.length+' граф',rows.length===1?'1 graph':rows.length+' graphs');
  if(query)status.textContent=rows.length?tr(rows.length+' граф олдлоо.',rows.length+' matching graphs.'):tr('Тохирох граф олдсонгүй.','No matching graphs.');
+ if(query&&lastLibraryCopy&&!rows.some(row=>row.id===lastLibraryCopy)&&listedRows.some(row=>row.id===lastLibraryCopy)){
+  const link=document.createElement('button');
+  link.type='button';link.textContent=tr('Хуулбарыг нээх','Open copy');link.dataset.libraryAction='open-copy';
+  link.onclick=()=>openLibraryGraph(lastLibraryCopy);
+  status.append(' ',link);
+ }
  const generation=epoch;
  const paint=async card=>{
   const id=card.dataset.graphId,row=listedRows.find(i=>i.id===id),art=card.firstElementChild;
@@ -740,19 +882,18 @@ function paintLibrary(){
   const card=document.createElement('button'),art=document.createElement('div'),title=document.createElement('strong'),metadata=document.createElement('div');
   entry.className='gs-library-entry';entry.dataset.graphId=row.id;
   menu.className='gs-library-card-menu';menu.dataset.siteNoTranslate='';
-  summary.textContent='⋯';summary.title=tr('Графын үйлдлүүд','Graph actions')+': '+row.name;summary.setAttribute('aria-label',summary.title);
+  summary.append(uiIcon('ellipsis',22));summary.title=tr('Графын үйлдлүүд','Graph actions')+': '+row.name;summary.setAttribute('aria-label',summary.title);
   menu.append(summary);
-  menu.addEventListener('toggle',()=>{if(menu.open)for(const other of target.querySelectorAll('details[open]'))if(other!==menu)other.open=false;});
-  menu.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){e.stopPropagation();menu.open=false;summary.focus();}});
   const actions=document.createElement('div');actions.className='gs-library-card-actions';
-  for(const [label,run] of [[tr('Нээх','Open'),()=>{selectLibraryGraph(row.id);open.click();}],
-    [tr('Нэр өөрчлөх','Rename'),()=>{selectLibraryGraph(row.id);rename.click();}],
-    [tr('Ноорог хуулбар үүсгэх','Duplicate to draft'),()=>void useLibraryGraph(row,'duplicate')],
-    [tr('JSON татах','Download JSON'),()=>void useLibraryGraph(row,'export')]]){
-    const control=document.createElement('button');control.type='button';control.textContent=label;control.dataset.libraryAction='';
+  for(const [icon,label,run] of [['folder-open',tr('Нээх','Open'),()=>{selectLibraryGraph(row.id);open.click();}],
+    ['pencil',tr('Нэр өөрчлөх','Rename'),()=>{selectLibraryGraph(row.id);rename.click();}],
+    ['copy',tr('Хувилах','Duplicate'),()=>void showGraphNameDialog(row.id,true)],
+    ['file-pen-line',tr('Ноорог хуулбар үүсгэх','Duplicate to draft'),()=>void useLibraryGraph(row,'duplicate')],
+    ['download',tr('JSON татах','Download JSON'),()=>void useLibraryGraph(row,'export')]]){
+    const control=document.createElement('button');control.type='button';control.append(uiIcon(icon),label);control.dataset.libraryAction=icon;
     control.disabled=listing||!!job;control.onclick=()=>{menu.open=false;summary.focus({preventScroll:true});run();};actions.append(control);
   }
-  menu.append(actions);
+  menu.append(actions);bindLibraryMenu(menu,summary,actions);
   card.type='button';card.className='gs-library-card';card.dataset.graphId=row.id;card.dataset.siteNoTranslate='';
   art.className='gs-card-art';art.setAttribute('aria-hidden','true');title.textContent=row.name;
   metadata.append(title);
@@ -761,9 +902,14 @@ function paintLibrary(){
    stamp.textContent=new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeZone:'Asia/Ulaanbaatar'}).format(new Date(row.updatedAt));metadata.append(stamp);
   }
   card.append(art,metadata);
-  card.onclick=()=>{if(!job)selectLibraryGraph(row.id);};
+  card.onclick=event=>{
+   if(job)return;
+   selectLibraryGraph(row.id);
+   if(event.target===title)open.click();
+  };
   card.ondblclick=()=>{if(!job){selectLibraryGraph(row.id);open.click();}};
   card.onkeydown=event=>{
+   if(event.key==='Enter'){event.preventDefault();selectLibraryGraph(row.id);open.click();return;}
    const delta=event.key==='ArrowDown'?1:event.key==='ArrowUp'?-1:0;
    if(delta){event.preventDefault();entry[delta<0?'previousElementSibling':'nextElementSibling']?.querySelector('.gs-library-card')?.focus();}
   };
@@ -992,9 +1138,9 @@ function authChanged(session){
  const previousDirty=dirty();
  if(authKnown){saveSession();restoring=true;for(const tab of [...tabs])if(tab.owner)removeTab(tab);restoring=false;}
  authKnown=true;previews.clear();
- actor=uid;epoch++;job=null;listTurn++;listing=false;select.replaceChildren();listedRows=[];renameTarget=null;libraryQuery.value='';selectLibraryGraph('');
+ actor=uid;epoch++;job=null;listTurn++;listing=false;select.replaceChildren();listedRows=[];renameTarget=null;lastLibraryCopy='';libraryQuery.value='';selectLibraryGraph('');
  $('gs-library-grid').replaceChildren();$('gs-library-results').textContent='';
- if(renameDialog.open)renameDialog.close();renameName.value='';renameStatus.textContent='';
+ if(renameDialog.open)closeGraphNameDialog();renameName.value='';renameStatus.textContent='';
  if(overwriteDialog?.open)overwriteDialog.close();
  if(saveDialog.open)saveDialog.close();newName.value='';newStatus.textContent='';
  if(mode==='account'&&!activeTab.base)openLocal();

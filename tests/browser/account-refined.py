@@ -44,11 +44,20 @@ try:
    p.locator('#account').click()
    expect(p.locator('#email')).to_be_focused()
    assert p.locator('#auth').evaluate('(e)=>e.getBoundingClientRect().right<=innerWidth&&e.getBoundingClientRect().left>=0')
-   p.locator('#auth .account-password-toggle').first.click();expect(p.locator('#password')).to_have_attribute('type','text')
+   eye=p.locator('#auth .account-password-toggle').first
+   expect(eye.locator('svg[data-icon=eye]')).to_have_attribute('aria-hidden','true')
+   eye.hover();eye.click()
+   expect(p.locator('#password')).to_have_attribute('type','text')
+   expect(eye.locator('svg[data-icon=eye-off]')).to_be_visible()
    name=p.locator('#account-register-username')
    expect(name).to_be_disabled()
    p.locator('#signup').click()
    expect(name).to_have_attribute('required','')
+   for field,icon in [('#email','mail'),('#account-register-username','at-sign')]:
+    box=p.locator(field).bounding_box()
+    mark=p.locator(f'{field} + svg[data-icon="{icon}"]').bounding_box()
+    assert abs(box['x']+box['width']-mark['x']-mark['width']-12)<=1
+    assert abs(box['y']+box['height']/2-mark['y']-mark['height']/2)<=1
    p.locator('#email').fill('fixture@example.invalid');p.locator('#password').fill('fixture-password');p.locator('#account-confirm-password').fill('fixture-password')
    for invalid in ('','ab','space name','invalid-hyphen','кирилл','Kelvin','x'*25):
     name.evaluate('(input,value)=>{input.value=value; input.dispatchEvent(new Event("input",{bubbles:true}));}',invalid)
@@ -97,6 +106,12 @@ try:
   assert p.evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth")
   p.locator('.profile-head-actions button').first.click()
   expect(p.locator('#account-bio')).to_have_value('Saved bio')
+  saved=p.locator('#username + svg[data-icon=check]')
+  expect(saved).to_be_visible()
+  p.locator('#username').fill('another_name')
+  expect(saved).to_be_hidden()
+  p.locator('#username').fill('sample_user')
+  expect(saved).to_be_visible()
   p.locator('#account-bio').fill('discard this')
   p.keyboard.press('Escape');p.locator('.profile-head-actions button').first.click()
   expect(p.locator('#account-bio')).to_have_value('Saved bio')
@@ -106,6 +121,8 @@ try:
   p.locator('.profile-head-actions button').last.click()
   expect(p.locator('#account-tab-settings')).to_have_attribute('aria-selected','true')
   expect(p.locator('.external-judge-handle')).to_have_attribute('href','https://codeforces.com/profile/sample_cf')
+  pair=p.locator('.external-judge-actions button').evaluate_all('els=>els.map(e=>e.getBoundingClientRect())')
+  assert len(pair)==2 and all(abs(pair[0][key]-pair[1][key])<=1 for key in ('top','bottom')),pair
   p.locator('.external-judge-form button').nth(1).click()
   expect(p.locator('.account-unlink')).to_be_visible()
   assert '@sample_cf' in p.locator('.account-unlink').inner_text()
@@ -159,6 +176,22 @@ try:
        return 'rgb('+', '.join(str(int(hexcolor[i:i+2],16)) for i in (1,3,5))+')'
       assert g['surface']==rgb(modal['fill']) and g['line']==rgb(modal['stroke']),row
       assert all(abs(g[k]-float(modal[k]))<=1 for k in ('width','height','x','y')),row
+      # Check form controls as well as the outer shell, excluding decorative SVG rects.
+      controls={
+       1:['#email','#password','#auth-form [type=submit]'],
+       2:['#email','#account-register-username','#password','#account-confirm-password','#auth-form [type=submit]'],
+       3:['#recovery-email','#send-recovery-link'],
+       4:['.account-tabs','#account-tab-profile','#own-avatar-fallback','#last-name','#first-name','#school','#username','#account-bio','.account-profile-footer button:first-child','#save-username'],
+       5:['.account-tabs','#account-tab-settings','.external-judge-form','.external-judge-form input[type=text]','.external-judge-actions .primary'],
+       6:['.account-tabs','#account-tab-settings',None,'.external-judge-actions button:last-child'],
+       77:['.account-unlink-actions button:first-child','.account-unlink-actions .primary'],
+      }[num]
+      targets=[e for e in rectangles[rectangles.index(modal)+1:] if float(e['height'])>=36]
+      assert len(targets)>=len(controls),row['screen']
+      for css,target in zip(controls,targets):
+       if css is None:continue  # Linked card grows for the synced count and leaderboard preference.
+       bounds=p.locator(css).bounding_box()
+       assert all(abs(bounds[k]-float(target[k]))<=2 for k in bounds),(row['screen'],css,bounds,target)
      guest.locator('#account').click();capture(1,guest,'#auth')
      guest.locator('#signup').click();capture(2,guest,'#auth')
      guest.locator('#signup').click();guest.locator('#forgot-password').click();capture(3,guest,'#recovery')

@@ -1,7 +1,7 @@
+import {uiIcon} from './ui-icons.js?v=1';
 // The lesson reader's presentation-only utilities. Editor/Problem renderers
 // keep their own controls and still use the original text and graph payloads.
 const paths={
- link:'M10 13a4 4 0 0 0 6 .5l4-4a4 4 0 0 0-5.7-5.7l-2 2m1.7 5.2a4 4 0 0 0-6-.5l-4 4a4 4 0 0 0 5.7 5.7l2-2',
  copy:'M9 9h11v11H9zM15 9V4H4v11h5',
  check:'m5 12 4 4L19 6',
  play:'m9 5 11 7-11 7z',
@@ -10,6 +10,7 @@ const paths={
  restart:'M3 12a9 9 0 1 1 3 6.7M3 5v7h7',
 };
 function icon(key){
+ if(key==='link')return uiIcon(key);
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');
  for(const [attr,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(attr,value);
  p.setAttribute('d',paths[key]);svg.append(p);return svg;

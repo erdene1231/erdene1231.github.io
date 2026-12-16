@@ -1,4 +1,4 @@
-import {accountIcon} from './account-ui.js?v=2';
+import {uiIcon} from './ui-icons.js?v=1';
 import {fetchAccepted,judges,judgeOverlay,matchJudgeSolves,validJudgeHandle} from './external-judges.js?v=1';
 
 const preferenceRpc='external_judge_leaderboard_preferences';
@@ -36,14 +36,14 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      f.state.textContent=!ready?t('Ачаалж байна…','Loading…'):phase?t('Импорт хийж байна…','Importing…'):busy?t('Шалгаж байна…','Checking…'):challenge?t('Баталгаажуулалт хүлээж байна','Verification pending'):row?t('Холбогдсон','Connected'):t('Холбогдоогүй','Not connected');
      f.label.hidden=!!row&&!challenge;
      f.handle.hidden=!row;
-     if(row&&validJudgeHandle(row.handle)){f.handle.replaceChildren('@'+row.handle,accountIcon('external'));f.handle.href='https://codeforces.com/profile/'+encodeURIComponent(row.handle);}
+     if(row&&validJudgeHandle(row.handle)){f.handle.replaceChildren('@'+row.handle,uiIcon('external-link',16));f.handle.href='https://codeforces.com/profile/'+encodeURIComponent(row.handle);}
      f.go.hidden=!!challenge;f.go.classList.toggle('primary',!row);
      f.form.hidden=!owner;
      f.input.disabled=!canSubmit||!!challenge||!!row;f.go.disabled=!canSubmit||(!row&&!f.input.value.trim());
      f.clear.disabled=!ready||busy||savingPreference;f.clear.hidden=!row;
      const actionLabel=busy?t('Уншиж байна…','Fetching…'):row?t('Шинэчлэх','Sync'):t('Холбох','Link');
      f.go.title=actionLabel;f.go.setAttribute('aria-label',actionLabel);
-     if(row)f.go.replaceChildren(accountIcon('refresh'));else f.go.textContent=actionLabel;
+     if(row)f.go.replaceChildren(uiIcon('refresh-cw'));else f.go.textContent=actionLabel;
      f.clear.textContent=t('Салгах','Disconnect');
      f.challenge.hidden=!challenge;
      f.open.textContent=t('Шалгах бодлого нээх','Open verification problem');
@@ -200,7 +200,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    const unlink=el('dialog'),unlinkHead=el('div'),unlinkTitle=el('h2'),unlinkCopy=el('p'),unlinkActions=el('div'),abort=el('button'),accept=el('button'),unlinkClose=el('button');
    unlink.className='account-unlink';unlinkTitle.id='account-unlink-title';unlinkCopy.id='account-unlink-message';
    unlink.setAttribute('aria-labelledby',unlinkTitle.id);unlink.setAttribute('aria-describedby',unlinkCopy.id);
-   unlinkHead.className='account-unlink-head';unlinkClose.className='account-icon account-unlink-close';unlinkClose.type='button';unlinkClose.append(accountIcon('close'));
+   unlinkHead.className='account-unlink-head';unlinkClose.className='account-icon account-unlink-close';unlinkClose.type='button';unlinkClose.append(uiIcon('x',19));
    unlinkHead.append(unlinkTitle,unlinkClose);
    unlinkActions.className='account-unlink-actions';abort.type=accept.type='button';accept.className='primary';
    unlinkActions.append(abort,accept);unlink.append(unlinkHead,unlinkCopy,unlinkActions);root.append(unlink);

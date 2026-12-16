@@ -1,6 +1,7 @@
+import {uiIcon} from './ui-icons.js?v=1';
 import {createGroupSummaryCache} from './group-summary-cache.js?v=1';
 import {readGroupRoute,isGroupRouteUuid,groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=3';
-import {setupGroupPractice} from './group-practice.js?v=17';
+import {setupGroupPractice} from './group-practice.js?v=19';
 import {groupProfileLink} from './group-profile-link.js?v=1';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {translateUI,siteText,onSiteLanguage} from './site-i18n.js?v=165';
@@ -10,26 +11,26 @@ import {createReportLatex, createReportPdf} from './group-document.js?v=53';
 import {rpc} from './accounts.js?v=52';
 import {createReportWorkbook, todayInMongolia, validDate, weekday, shiftDate, dateRange, filterWeekdays, selectReportRows} from './group-export.js?v=53';
 
-function directoryIcon(path,cls=''){
-    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');svg.setAttribute('class',cls);
-    const line=document.createElementNS(svg.namespaceURI,'path');line.setAttribute('d',path);svg.append(line);return svg;
+function directoryIcon(name,cls){
+    const icon=uiIcon(name,20);
+    if(cls)icon.classList.add(cls);
+    return icon;
 }
 const GROUP_HEADER_ACTIONS = [
- ['group-share','Группийн линк хуулах','Copy group link','M10 13.5l4-4m-6 .5-2 2a3.5 3.5 0 0 0 5 5l2-2m-2-7 2-2a3.5 3.5 0 0 1 5 5l-2 2'],
- ['group-join-open','Нэгдэх хүсэлтүүд','Join requests','M3.5 19v-1.5a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4V19M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6m9-1v6m-3-3h6',true],
- ['group-members-open','Гишүүд','Members','M3 19v-2a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3v2m2-5a3 3 0 0 1 4 3v2M8.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M16 4a3 3 0 1 1 0 6'],
- ['group-settings','Групп засах','Edit group','m4 16-.5 4 4-.5L19 8l-4-4L4 16Zm9-10 4 4m-5 10h8',true],
- ['group-export-open','Тайлан татах','Export reports','M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4'],
+ ['group-share','Группийн линк хуулах','Copy group link','link'],
+ ['group-join-open','Нэгдэх хүсэлтүүд','Join requests','user-plus',true],
+ ['group-members-open','Гишүүд','Members','users'],
+ ['group-settings','Групп засах','Edit group','edit-3',true],
+ ['group-export-open','Тайлан татах','Export reports','download'],
 ];
-const groupHeaderIcons=GROUP_HEADER_ACTIONS.map(([id,mn,_en,path,hidden]) =>
- `<button id="${id}" class="group-header-icon" type="button" aria-label="${mn}" title="${mn}" data-site-no-translate${hidden?' hidden':''}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></button>`).join('');
+const groupHeaderIcons=GROUP_HEADER_ACTIONS.map(([id,mn,_en,_icon,hidden]) =>
+ `<button id="${id}" class="group-header-icon" type="button" aria-label="${mn}" title="${mn}" data-site-no-translate${hidden?' hidden':''}></button>`).join('');
 
 const MARKUP = `
 <div class="group-directory-heading"><div id="group-list-heading" class="section-head"><h2>Групп ба өдрийн тэмдэглэл</h2></div><div id="group-directory-controls" hidden></div></div>
 <p id="group-message" class="muted" role="status" aria-live="polite"></p>
 <button id="group-login" type="button" hidden>Account-аар нэвтрэх</button>
-<div id="group-list-view" hidden><div class="group-toolbar"><label id="group-filter-label">Харуулах<select id="group-filter"><option value="all" data-site-no-translate>Бүх групп</option><option value="mine">Миний группүүд</option></select></label><button id="group-reload" type="button">Шинэчлэх</button><button id="group-create" class="primary" type="button" hidden>+ Групп үүсгэх</button></div><div id="group-list" class="group-grid"></div></div>
+<div id="group-list-view" hidden><div class="group-toolbar"><label id="group-filter-label">Харуулах<select id="group-filter"><option value="all" data-site-no-translate>Бүх групп</option><option value="mine">Миний группүүд</option></select></label><button id="group-reload" type="button">Шинэчлэх</button><button id="group-create" class="primary" type="button" data-site-no-translate hidden></button></div><div id="group-list" class="group-grid"></div></div>
 <div id="group-join-view" hidden data-site-no-translate>
  <a id="group-join-back" href="#groups"></a>
  <div class="section-head"><h3 id="group-join-title"></h3></div>
@@ -40,7 +41,7 @@ const MARKUP = `
 </div>
 <div id="group-preview" hidden><div class="section-head group-detail-heading"><h2 id="group-preview-title" data-site-no-translate></h2></div><p id="group-preview-description" class="group-text" data-site-no-translate></p></div>
 <div id="group-detail-view" hidden>
- <div class="section-head group-detail-heading"><h2 id="group-title" data-site-no-translate></h2><div class="group-actions group-header-actions"><a id="group-back" class="group-header-icon group-back-link" href="#groups" aria-label="Группүүд" title="Группүүд" data-site-no-translate><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg></a>${groupHeaderIcons}</div></div>
+ <div class="section-head group-detail-heading"><h2 id="group-title" data-site-no-translate></h2><div class="group-actions group-header-actions"><a id="group-back" class="group-header-icon group-back-link" href="#groups" aria-label="Группүүд" title="Группүүд" data-site-no-translate></a>${groupHeaderIcons}</div></div>
  <div id="group-public-join" hidden data-site-no-translate><button id="group-public-join-send" class="primary" type="button"></button><span id="group-public-join-status" role="status"></span></div>
  <p id="group-description" class="group-text"></p><p id="group-access-note" class="muted"></p>
  <div class="group-practice-tabs" aria-label="Группийн хэсгүүд">
@@ -75,6 +76,10 @@ export function setupGroups(ctx) {
     const root = document.getElementById('groups');
     root.innerHTML = MARKUP; // Static template only. User content always uses textContent.
     const $ = id => root.querySelector('#' + id);
+    $('group-back').append(uiIcon('arrow-left',20));
+    for(const [id,,,icon] of GROUP_HEADER_ACTIONS)$(id).append(uiIcon(icon,20));
+    root.querySelector('[data-group-close="group-editor"]').replaceChildren(uiIcon('x',20));
+    $('group-editor-save').prepend(uiIcon('check'));
     const summaryCache=createGroupSummaryCache();
     function hidePreview(){
         $('group-preview').hidden=true;
@@ -130,6 +135,8 @@ export function setupGroups(ctx) {
     let joinState = '', joinName = '', joinBusy = false, queueVersion = 0;
     const groupAdmin = () => detail?.members.some(m => m.user_id === ctx.user()?.id && m.role === 'admin');
     function joinText() {
+        $('group-create').setAttribute('aria-label',siteText('+ Групп үүсгэх','+ Create group'));
+        $('group-create').replaceChildren(uiIcon('plus'),siteText('Групп үүсгэх','Create group'));
         const t = siteText;
         $('group-back').title=t('Группүүд','Groups');
         $('group-back').setAttribute('aria-label',$('group-back').title);
@@ -240,7 +247,7 @@ export function setupGroups(ctx) {
         for (const group of visible) {
             const card = node('a', 'group-card'); card.href = groupShareUrl(listingKey(group));
             const privateGroup=group.visibility==='private',badge=node('span','muted group-visibility-indicator',privateGroup?siteText('Хувийн','Private'):siteText('Нийтийн','Public'));
-            if(privateGroup)badge.prepend(directoryIcon('M6 11h12v9H6zm2 0V7a4 4 0 0 1 8 0v4'));
+            if(privateGroup)badge.prepend(directoryIcon('lock'));
             badge.setAttribute('data-site-no-translate','');const name=node('h3','',group.name);name.setAttribute('data-site-no-translate','');
             const identity=node('div','group-card-identity');identity.append(name);
             if(group.description){const description=node('p','group-text',group.description);description.dataset.siteNoTranslate='';identity.append(description);}
@@ -251,7 +258,7 @@ export function setupGroups(ctx) {
                 const memberCount=node('span','muted',siteText(count+' гишүүн',count+(count===1?' member':' members'))+(role?' · '+role:''));
                 memberCount.dataset.siteNoTranslate='';meta.append(memberCount);
             }
-            card.append(directoryIcon('M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-3.87M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm6-4a4 4 0 0 1 0 8','group-directory-user-icon'),identity,meta,directoryIcon('m9 6 6 6-6 6','group-directory-chevron'));
+            card.append(directoryIcon('users','group-directory-user-icon'),identity,meta,directoryIcon('chevron-right','group-directory-chevron'));
             $('group-list').append(card);
         }
         if(!visible.length)$('group-list').append(node('p','muted',siteText('Харуулах групп алга.','No groups to display.')));
