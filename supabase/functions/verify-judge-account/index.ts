@@ -1,4 +1,5 @@
 import {tasks,findProof,verificationDeadline,verificationSubmissionLimit} from './proof.mjs';
+import {syncVerifiedCodeforces} from './codeforces-sync.mjs';
 const url=Deno.env.get('SUPABASE_URL')!, anon=Deno.env.get('SUPABASE_ANON_KEY')!, service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const origins=new Set(['https://erdeneclub.com','https://www.erdeneclub.com']);
 const validHandle=/^[a-zA-Z0-9_.-]{1,40}$/;
@@ -23,12 +24,13 @@ Deno.serve(async req=>{
   let input;
   try {const s=await req.text();if(s.length>1000)return send(400,{status:'invalid'});input=JSON.parse(s);} catch {return send(400,{status:'invalid'});}
   const {provider,action}=input||{};
-  if((provider!=='codeforces'&&provider!=='atcoder')||!['start','check','status','unlink'].includes(action))return send(400,{status:'invalid'});
+  if((provider!=='codeforces'&&provider!=='atcoder')||!['start','check','status','unlink','sync'].includes(action))return send(400,{status:'invalid'});
   if(action==='unlink'){
    await db('rpc/unlink_external_judge','POST',{p_owner:uid,p_provider:provider});
    return send(200,{status:'unlinked'});
   }
   if(provider!=='codeforces')return send(400,{status:'invalid'});
+  if(action==='sync')return send(200,await syncVerifiedCodeforces(db,uid,{ifStale:input.ifStale===true}));
   const filter='user_id=eq.'+uid+'&provider=eq.'+provider;
   const query='external_judge_claims?'+filter;
   const now=Date.now();

@@ -34,11 +34,11 @@ export function setupSocial(ctx) {
    mismatch ||= row?.userId===ctx.user()?.id&&Number.isFinite(total)&&total>row.publicCount;
   }
   $('leaderboard-import-note').hidden=!mismatch;
-  $('leaderboard-import-note-text').textContent=siteText('Импортолсон бүх бодлого нийтийн эрэмбэд хараахан ороогүй байна. Холбосон бүртгэлээ баталгаажуулж, тоогоо нийтэд оруулахыг асаана уу.','Some imported solves are not in the public ranking yet. Verify the linked accounts and enable sharing of your solved count.');
+  $('leaderboard-import-note-text').textContent=siteText('Зарим хувийн бодолт нийтийн эрэмбэд хараахан ороогүй байна. Баталгаажсан Codeforces бодолт автоматаар нэмэгдэнэ.','Some private solves are not in the public ranking yet. Verified Codeforces solves are included automatically.');
   $('leaderboard-import-action').textContent=siteText('Account холбох','Connect accounts');
  }
  $('leaderboard-import-action').onclick=()=>{
-  ctx.openAccount?.();
+  ctx.openAccount?.('settings');
   const section=$('external-judge-progress');
   requestAnimationFrame(()=>{section?.scrollIntoView({block:'start'});section?.querySelector('input')?.focus({preventScroll:true});});
  };
@@ -96,7 +96,7 @@ export function setupSocial(ctx) {
    addActions($('public-profile-actions'),relation,id);addFollow($('public-profile-actions'),id,following);
    if(relation==='self'){const b=node('button','','Profile засах');b.onclick=()=>{$('public-profile').close();ctx.openAccount();};$('public-profile-actions').append(b);}
    if(relation==='guest')$('public-profile-actions').append(node('p','muted','Найзын хүсэлт илгээхийн тулд нэвтэрнэ үү.'));
-   $('public-profile-message').textContent='Онлайнаар хадгалсан progress. “Бодсон” төлөвийг хэрэглэгч өөрөө тэмдэглэдэг.';
+   $('public-profile-message').textContent='Онлайнаар хадгалсан ахиц болон баталгаажсан Codeforces бодолтууд.';
   }catch(e){if(token===profileToken&&uid===ctx.user()?.id)$('public-profile-message').textContent=accountError(e);}
  }
  async function byUsername(name){if(!online())return;const token=++profileToken;try{const id=await rpc(ctx.client(),'get_profile_id',{p_username:name});if(token!==profileToken)return;if(id){$('auth').close();if(ctx.viewProfile)ctx.viewProfile(id);else await openProfile(id);}else ctx.notice('Profile олдсонгүй.');}catch(e){ctx.notice(accountError(e));}}
