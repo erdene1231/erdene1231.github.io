@@ -25,7 +25,7 @@ def exercise(browser, width):
     page = ctx.new_page()
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
-    page.set_default_timeout(7000)
+    page.set_default_timeout(18000)
     page.goto(base + '/graph-studio.html?studio=graph', wait_until='domcontentloaded')
     work = page.locator('.gs-document:visible .gs-workspace')
     data = lambda: page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v2'))")
@@ -84,9 +84,20 @@ def exercise(browser, width):
     assert len(doc['edges'])==len(diagram['edges'])+1
     doc['groups'].append({'kind':'graph','members':[['node',n['id']] for n in doc['nodes'][-2:]]+[['edge',len(doc['edges'])-1]]})
     def load_draft(doc):
+        nonlocal page,work,properties
+        # Keep each gallery case independent even in constrained headless Chrome.
+        page.close()
+        page=ctx.new_page()
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.set_default_timeout(18000)
+        page.goto(base+'/graph-studio.css',wait_until='domcontentloaded')
         page.evaluate("g=>localStorage.setItem('erdene.graph-studio.v2',JSON.stringify(g))",doc)
-        page.reload()
+        page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
+        work=page.locator('.gs-document:visible .gs-workspace')
+        properties=work.locator('.gs-graph-object-properties')
+
         expect(work.locator('.gs-canvas')).to_be_visible()
+        return page,work
     load_draft(doc)
     select_group(1)
     expect(properties.get_by_label('Хувилах хэсэг', exact=True)).to_have_count(0)
@@ -123,7 +134,7 @@ def exercise(browser, width):
 def topology_tools(page, work, insert, data, load_draft):
     fixture = {'type':'diagram','kind':'graph','nodes':[{'id':'a','label':'A','x':15,'y':20}],
                'edges':[],'shapes':[{'type':'rect','x':50,'y':50,'w':25,'h':25}]}
-    load_draft(fixture)
+    page,work=load_draft(fixture)
     canvas = work.locator('.gs-canvas')
     expect(canvas.locator('[data-node]')).to_have_count(1)
     insert('graph','vertex')
@@ -171,7 +182,8 @@ def gallery_parts(page, work, insert, data, load_draft):
                'edges': [], 'edgeStyles': []}
     for category, items in groups.items():
         for item in items:
-            load_draft(fixture)
+            page,work=load_draft(fixture)
+            print('Testing',category,item,flush=True)
             insert(category, item)
             if item in ['rect', 'ellipse', 'triangle', 'line', 'brace', 'text']:
                 work.locator('.gs-canvas').press('Enter')
@@ -220,7 +232,7 @@ def gallery_parts(page, work, insert, data, load_draft):
 if __name__ == '__main__':
     try:
         with sync_playwright() as pw:
-            browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'), args=['--no-sandbox'])
+            browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'), args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--disable-background-networking'])
             for width in (390, 1280):
                 exercise(browser, width)
             browser.close()
