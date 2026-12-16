@@ -47,7 +47,7 @@ try:
    elif '/config.js' in r.request.url:r.fulfill(status=200,content_type='text/javascript',body='window.THINK_CP_CONFIG={supabaseUrl:"https://fixture.invalid",supabaseKey:"public-test-fixture"};')
    else:r.continue_()
   page.route('**/*',app_route);page.goto(base+'/index.html#home',wait_until='networkidle');page.wait_for_function('typeof authCallback==="function"')
-  page.locator('#account').click();page.locator('#email').fill('local-signup@example.invalid');page.locator('#password').fill('test-only-password');page.locator('#signup').click();page.locator('#account-confirm-password').fill('test-only-password');page.locator('#auth-form [type=submit]').click()
+  page.locator('#account').click();page.locator('#email').fill('local-signup@example.invalid');page.locator('#password').fill('test-only-password');page.locator('#signup').click();page.locator('#account-register-username').fill('new_user');page.locator('#account-confirm-password').fill('test-only-password');page.locator('#auth-form [type=submit]').click()
   page.wait_for_function('signupCalls.length===1');assert 'холбоос дээр дарна уу' in page.locator('#auth-feedback').inner_text();assert page.locator('#password').input_value()==''
   assert page.evaluate('signupCalls[0].redirect')==base+'/'
   page.evaluate("authCallback('SIGNED_IN',{user:{id:'signup-fixture',email:'local-signup@example.invalid'}})");page.wait_for_timeout(100);assert page.locator('#recovery-password-form').is_hidden()

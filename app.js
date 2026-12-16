@@ -1,4 +1,4 @@
-import {setupAccountUI,rememberSignupUsername,signupUsernameFor,clearSignupUsername} from './account-ui.js?v=2';
+import {setupAccountUI,rememberSignupUsername,signupUsernameFor,clearSignupUsername} from './account-ui.js?v=3';
 import {setupCatalogResponsive} from './catalog-responsive.js?v=4';
 import {setupExternalProgress} from './external-progress.js?v=9';
 import {combineSolved,judges} from './external-judges.js?v=1';
@@ -15,7 +15,7 @@ import {setupProblemEditorial} from './problem-editorial.js?v=192';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
-import {setupLearning} from './learning.js?v=179';
+import {setupLearning} from './learning.js?v=180';
 import {setupTutorials,typeset} from './tutorials.js?v=196';
 import {setupGroups} from './groups.js?v=208';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
@@ -455,12 +455,14 @@ async function loadSolvers(append=false) {
   finally {if(request===solverRequest&&turn===epoch)$('refresh-solvers').disabled=false;}
 }
 async function authAction(signup) {
-  if(authBusy||!client||!accountUI.validate()||!$('auth-form').reportValidity())return;authBusy=true;accountUI.busy(true);$('auth-feedback').textContent='Түр хүлээнэ үү…';
+  if(authBusy||!client||!accountUI.validate())return;
+  const proposed=signup?accountUI.signupUsername():'';
+  if((signup&&!proposed)||!$('auth-form').reportValidity())return;
+  authBusy=true;accountUI.busy(true);$('auth-feedback').textContent='Түр хүлээнэ үү…';
   try {
     const entry=$('email').value.trim(),password=$('password').value;
     const emailCheck=document.createElement('input');
     emailCheck.type='email';emailCheck.required=true;emailCheck.value=entry;
-    const proposed=signup?accountUI.signupUsername():'';
     let result;
     if (emailCheck.checkValidity()) {
       const credentials={email:entry,password};
@@ -476,7 +478,12 @@ async function authAction(signup) {
       }
       result=await client.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
     }
-    if(result.error)throw result.error; if(proposed)rememberSignupUsername(result.data.user?.id,proposed);accountUI.clearSecrets();$('auth-feedback').textContent=result.data.session?'Амжилттай нэвтэрлээ.':'Баталгаажуулах email дээрх холбоос дээр дарна уу.';await switchUser(result.data.session?.user || null);
+    if(result.error)throw result.error;
+    const suggested=signup&&rememberSignupUsername(result.data.user?.id,proposed);
+    accountUI.clearSecrets();
+    const baseMessage=result.data.session?siteText('Амжилттай нэвтэрлээ.','Signed in.'):siteText('Баталгаажуулах email дээрх холбоос дээр дарна уу.','Open the confirmation link in your email.');
+    $('auth-feedback').textContent=baseMessage+(suggested?' '+siteText('Имэйлээ баталгаажуулсны дараа хэрэглэгчийн нэрээ Профайл хэсгээс хадгална уу.','After confirming your email, save your username in Profile.'):signup?' '+siteText('Хэрэглэгчийн нэрээ Профайл хэсгээс хадгална уу.','Save your username in Profile.'):'' );
+    await switchUser(result.data.session?.user || null);
   } catch(error){$('auth-feedback').textContent=error.message;}finally{authBusy=false;accountUI.busy(false);}
 }
 function populateSources(){
