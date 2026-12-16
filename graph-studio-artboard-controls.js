@@ -46,7 +46,7 @@ function boardSection(parent,key,title,icon,open=false){
 export function artboardControls(parent,board,apply,shapesToggle){
   if(!document.querySelector('link[data-graph-studio-board-reference-css]')){
     const css=text('link');css.rel='stylesheet';
-    css.href=new URL('./graph-studio-board-reference.css?v=1',import.meta.url).href;
+    css.href=new URL('./graph-studio-board-reference.css?v=2',import.meta.url).href;
     css.dataset.graphStudioBoardReferenceCss='';document.head.append(css);
   }
   const panel=text('div','gs-board-reference');parent.append(panel);

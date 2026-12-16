@@ -29,7 +29,7 @@ with sync_playwright() as p,golden['serve'](ROOT) as origin:
         title=page.locator('#tutorial-title')
         expect(title).to_be_focused(timeout=15000)
         expect(hero).to_be_hidden()
-        expect(page.locator('#tutorial-reader .tutorial-reader-actions #tutorial-language')).to_be_visible()
+        expect(page.locator('#site-language-toggle')).to_be_visible()
         expect(page.locator('#tutorial-language')).to_have_count(1)
         gap=title.evaluate("e=>e.getBoundingClientRect().top-document.querySelector('body > .top').getBoundingClientRect().bottom")
         assert 0<gap<245,(width,gap)
@@ -50,7 +50,7 @@ with sync_playwright() as p,golden['serve'](ROOT) as origin:
             assert 70<=offset<=90,(width,i,offset)
         page.locator('.tutorial-reader-actions .tutorial-back').click()
         expect(hero).to_be_visible()
-        expect(page.locator('#tutorials > .tutorial-options #tutorial-language')).to_be_visible()
+        expect(page.locator('#site-language-toggle')).to_be_visible()
         assert not errors,errors
         print(f'PASS {width}px {theme} {lang}: compact header, returning to library, exact TOC route/selection/focus',flush=True)
         page.close()

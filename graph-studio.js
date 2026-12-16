@@ -7,7 +7,7 @@ import {graphLayerTopology,setGraphLayerIndex,inheritedVertexStyle,readGraphLaye
 import {installLayerDock} from './graph-studio-pane-dock.js?v=167';
 import {installPaneSplitter} from './graph-studio-pane-splitter.js?v=166';
 import {installStudioSizeSliders} from './graph-studio-size-sliders.js?v=168';
-import {createTypographyControls,setTypographySize,setTypographyText} from './graph-studio-typography.js?v=179';
+import {createTypographyControls,setTypographySize,setTypographyText} from './graph-studio-typography.js?v=180';
 import {mountToolOptions} from './graph-studio-tool-options.js?v=177';
 import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,layerFolderIndices,layerFolderName,renameLayerFolder,moveGraphLayerRows,groupGraphLayers,ungroupGraphLayers,mergeTopologyLayers,pruneVacantGraphLayers,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=165';
 import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=160';
@@ -22,10 +22,10 @@ import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.j
 import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=176';
 import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=165';
 import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=164';
-import {dataModes,dataHelp,dataTypographyTargets,selectTableCell,tableSelectionRange} from './graph-studio-data.js?v=188';
+import {dataModes,dataHelp,dataTypographyTargets,selectTableCell,tableSelectionRange} from './graph-studio-data.js?v=189';
 import {MAX_GRAPH_NODES,maxGraphNodes} from './graph-limits.js?v=130';
 import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=176';
-import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=179';
+import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=180';
 // The public workspace and the tutorial dialog edit the same diagram document.
 import {createEdgeCurveTools} from './graph-studio-edge-curves.js?v=176';
 import {scaleEdgeCurve,validEdgeCurve} from './graph-edge-curves.js?v=164';
@@ -36,7 +36,7 @@ import {translateUI,siteText} from './site-i18n.js?v=165';
 import {objectBox,freePlacement} from './graph-studio-placement.js?v=177';
 import {validateExtendedBlock} from './tutorial-blocks.js?v=168';
 import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=165';
-import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=188';
+import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=189';
 
 import {nearestPathSegment,splitPathSegment,removePathPoint,togglePathHandles,MAX_PATH_POINTS} from './graph-vector-path.js?v=156';
 import {createPenDraft,drawPenDraft} from './graph-studio-pen.js?v=176';
@@ -596,7 +596,18 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     aside.hidden=!show;root.toggleAttribute('data-inspector-closed',!show);
     inspectorToggle.setAttribute('aria-expanded',String(show));
   }
-  const onInspectorMedia=()=>{inspectorOverride=null;syncObjectPicker();updateInspector();};
+  const onInspectorMedia=()=>{
+    inspectorOverride=null;syncObjectPicker();updateInspector();
+    const appearance=ins.querySelector(':scope > [data-single-group=appearance]');
+    const position=ins.querySelector(':scope > [data-single-group=position]');
+    if(appearance&&position){
+      const first=smallInspector.matches?position:appearance,second=smallInspector.matches?appearance:position;
+      if(first.nextElementSibling!==second){
+        const focused=first.contains(document.activeElement)?document.activeElement:null;
+        second.before(first);focused?.focus({preventScroll:true});
+      }
+    }
+  };
   smallInspector.addEventListener('change',onInspectorMedia);
   const board=tag('div','gs-board'),viewBar=tag('div','gs-viewbar'),world=svg('g',{class:'gs-world'});
   const bounds=svg('g',{class:'gs-coordinate-bounds','aria-hidden':'true'}),figure=svg('g',{class:'gs-figure'});
@@ -2229,7 +2240,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     // Do not replace typography controls: their focus, check state, input
     // transactions and undo are shared by single and multi-selection.
     const textHeading=typography.element.querySelector(':scope > summary');
-    if(textHeading)textHeading.textContent=singleReference==='vertex'?siteText('Бичвэр','Text'):singleReference==='edge'?siteText('Ирмэгийн жин','Edge weight'):'Бичвэр ба хэмжээ';
+    if(textHeading&&singleReference)textHeading.textContent=singleReference==='vertex'?siteText('Бичвэр','Text'):siteText('Ирмэгийн жин','Edge weight');
     const singleGroup=(kind,label)=>{
       const group=tag('section','gs-single-group');
       group.dataset.singleGroup=kind;
@@ -2264,14 +2275,31 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       showGraphTopology(topology);
     }else if(total()>1){
       const groupControls=tag('div','gs-group-actions'),create=button('Бүлэг болгох',makeGroup);
-      create.dataset.groupSelection='';groupControls.append(propertyIcon(create,'group'));if(multiVertex)groupActions=groupControls;else ins.append(groupControls);
+      create.dataset.groupSelection='';groupControls.append(propertyIcon(create,'group'));
+      if(flowSelection){
+        create.classList.add('gs-flow-group-button');
+        create.append(tag('span','',siteText('Бүлэглэх','Group')));
+      }
+      if(multiVertex||flowSelection)groupActions=groupControls;
+      else ins.append(groupControls);
     }
     const color=(title,value,defaultColor,set,parent=ins,isMixed=false)=>{
       const row=tag('div','gs-color'),lab=tag('label','gs-field',title),swatch=tag('input');
       swatch.type='color';swatch.value=value&&value!=='none'?value:defaultColor;const hex=tag('input');hex.type='text';hex.maxLength=7;hex.value=isMixed?'':swatch.value;hex.placeholder=isMixed?siteText('Холимог','Mixed'):'';hex.setAttribute('aria-label',title+' HEX');
       const apply=v=>{record(hex);set(v);swatch.value=v||defaultColor;hex.value=swatch.value;hex.placeholder='';hex.setCustomValidity('');commit();};
       swatch.oninput=()=>apply(swatch.value);hex.onchange=()=>{if(/^#[a-f\d]{6}$/i.test(hex.value))apply(hex.value);else {hex.value=swatch.value;say('Өнгөө #RRGGBB хэлбэрээр оруулна уу.');}};
-      const reset=button('↺',()=>apply(undefined));if(multiVertex&&parent===ins)propertyIcon(reset,'reset',title+' анхны өнгө');else reset.setAttribute('aria-label',title+' анхны өнгө');lab.append(swatch);row.append(lab,hex,reset);parent.append(row);return row;
+      const reset=button('↺',()=>apply(undefined));
+      if(singleReference&&parent.classList.contains('gs-single-group')){
+        const caption=tag('span','gs-single-paint-caption',title),field=tag('div','gs-single-paint-field');
+        swatch.setAttribute('aria-label',title);hex.setAttribute('aria-label',title+' HEX');
+        propertyIcon(reset,'reset',title+' анхны өнгө');
+        field.append(swatch,hex);row.classList.add('gs-single-paint');
+        row.append(caption,field,reset);
+      }else{
+        if(multiVertex&&parent===ins)propertyIcon(reset,'reset',title+' анхны өнгө');else reset.setAttribute('aria-label',title+' анхны өнгө');
+        lab.append(swatch);row.append(lab,hex,reset);
+      }
+      parent.append(row);return row;
     };
     const more=(key,label='Нарийвчилсан тохиргоо')=>{
       const box=tag('details','gs-properties'),body=tag('div','gs-properties-body');
@@ -2394,6 +2422,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       const positionParent=singleReference==='vertex'?singleGroup('position',positionLabel):ins;
       const positionTitle=tag('h4','gs-inspector-group-label',positionLabel);
       if(positionParent===ins)ins.append(positionTitle);
+      // Keep the phone's visual and keyboard navigation order the same.
+      if(singleReference==='vertex'&&smallInspector.matches)paintParent.before(positionParent);
       coordinateFields(nodes,positionParent);
       const extra=more('node');
       if(multiVertex){
@@ -2451,8 +2481,12 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       },shared(styles,'arrowSize'),thickness??extra,key=>differ(styles,key),siteText('Холимог','Mixed'));
       if(mode==='select'&&total()===1&&!multi)edgeCurves.inspector(extra,edges[0],styles[0].curve);
     }
-    if(resizeRow)ins.append(resizeRow);
+    if(resizeRow&&flowSelection){
+      const size=tag('section','gs-flow-size'),heading=tag('h4','gs-inspector-group-label',siteText('Сонголтын хэмжээ','Selection size'));
+      size.append(heading,resizeRow);ins.append(size);
+    }else if(resizeRow)ins.append(resizeRow);
     if(flowSelection){
+      if(groupActions)ins.append(groupActions);
       const detail=list.closest('.gs-flow-selection-details');
       detail.hidden=!multi;ins.append(detail);
     }
@@ -3389,7 +3423,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
 export function openTutorialGraph(block, apply, opener, {onChange,restoreFocus=true}={}) {
   validate(block);
   if(!document.querySelector('link[data-graph-studio-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=192',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./graph-studio.css?v=193',import.meta.url).href;css.dataset.graphStudioCss='';document.head.append(css);
   }
   const dialog=tag('dialog','gs-dialog gs-lesson-dialog');dialog.setAttribute('aria-label','Graph Visualizer Studio');
   const head=tag('header','gs-lesson-header'),brand=tag('div','gs-product-brand'),logo=tag('span','gs-product-home','e.');

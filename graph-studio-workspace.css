@@ -658,3 +658,124 @@ dialog.gs-lesson-dialog {
   position:fixed;inset:auto 0 0;height:min(501px,65dvh);min-height:0;z-index:9;
  }
 }
+
+/* New Graph reference: template list and board controls on desktop, then
+   dimensions, template tiles and preview in the full-width phone sheet. */
+.gs-page #gs-template-dialog {
+  --gs-create-surface:var(--gs-panel);
+  --gs-create-preview:var(--gs-control);
+  --gs-create-control:var(--gs-control);
+  --gs-create-border:var(--gs-line);
+  background:var(--gs-create-surface);
+}
+html[data-theme=light] .gs-page #gs-template-dialog {
+  --gs-create-surface:#fff;
+  --gs-create-preview:#f6f8fb;
+  --gs-create-control:#eff4f9;
+  --gs-create-border:#d3dce6;
+}
+.gs-template-header {position:relative}
+.gs-page #gs-template-dialog .gs-new-dismiss {
+  position:absolute;inset-block-start:16px;inset-inline-end:16px;display:grid;place-items:center;
+  width:40px;height:40px;min-height:0;padding:0;border:1px solid var(--gs-create-border);
+  border-radius:7px;background:var(--gs-create-surface);color:var(--gs-ink);
+}
+.gs-new-dismiss svg {width:18px;height:18px}
+.gs-template-body {align-content:start}
+.gs-template-settings {display:contents}
+.gs-new-canvas-title,.gs-new-multiply {display:none}
+.gs-new-canvas-title {margin:0;font-size:14px}
+.gs-new-controls input {height:39px;border:1px solid var(--gs-create-border);background:var(--gs-create-control)}
+#gs-template-grid .gs-library-card {background:var(--gs-create-surface);border-color:var(--gs-create-border);text-align:start}
+#gs-template-grid .gs-library-card[aria-pressed=true] {color:var(--gs-accent);background:color-mix(in srgb,var(--gs-accent) 12%,var(--gs-create-surface));border-color:var(--gs-accent)}
+#gs-template-grid .gs-card-art {background:none}
+#gs-template-preview {background:var(--gs-create-preview);border-color:var(--gs-create-border)}
+.gs-template-footer {background:var(--gs-create-surface)}
+#gs-template-status:empty {display:none}
+.gs-page #gs-template-close:first-child:not(:disabled) {background:var(--gs-create-surface);border-color:var(--gs-create-border)}
+@media (min-width:950px) and (min-height:700px) and (orientation:landscape) {
+  .gs-page #gs-template-dialog {height:min(790px,calc(100dvh - 32px));border-radius:12px}
+  .gs-template-header {box-sizing:border-box;min-height:98px;padding:19px 28px}
+  .gs-page #gs-template-dialog .gs-new-dismiss {inset:24px 24px auto auto}
+  .gs-template-body {
+    flex:1 1 auto;grid-template-columns:minmax(0,443fr) minmax(0,383fr);
+    grid-template-rows:auto auto 1fr;column-gap:28px;row-gap:12px;padding:16px 28px 9px;
+  }
+  #gs-template-options {grid-area:1/1/4/2}
+  #gs-template-label {height:21px;margin-block-end:12px}
+  #gs-template-grid {gap:8px}
+  #gs-template-grid .gs-library-card {position:relative;min-height:68px;grid-template-columns:78px minmax(0,1fr);padding:9px 38px 9px 12px}
+  #gs-template-grid .gs-library-card::after {
+    content:'';position:absolute;inset-inline-end:16px;top:50%;translate:0 -50%;width:16px;height:16px;
+    border:1px solid var(--gs-create-border);border-radius:50%;
+  }
+  #gs-template-grid .gs-library-card[aria-pressed=true]::after {border-color:var(--gs-accent);background:var(--gs-accent);box-shadow:inset 0 0 0 5px var(--gs-accent),inset 0 0 0 7px var(--gs-accent-ink)}
+  #gs-template-grid .gs-card-art {height:46px}
+  .gs-template-preview-panel {grid-area:1/2/2/3;gap:9px}
+  .gs-template-preview-heading {height:24px}
+  #gs-template-preview {--gs-fitted-preview-height:246px;height:288px;padding:20px}
+  #gs-template-preview-name {margin-top:5px}
+  #gs-template-desc {min-height:42px;max-width:300px}
+  .gs-new-controls {grid-area:2/2/3/3;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:7px}
+  .gs-new-canvas-title {display:block;grid-column:1/-1}
+  .gs-new-multiply {display:block;align-self:end;padding-block-end:8px}
+  .gs-new-document-name {grid-area:3/2/4/3}
+  .gs-template-footer {box-sizing:border-box;min-height:85px;padding:22px 28px 21px}
+  #gs-template-form .graph-library-picker-actions {gap:10px}
+  #gs-template-form .graph-library-picker-actions > button {min-height:39px}
+  #gs-template-close {width:96px}
+  #gs-template-apply {width:110px}
+}
+@media (max-width:739px) and (orientation:portrait) {
+  .gs-page #gs-template-dialog {
+    width:100%;height:calc(100dvh - 60px);max-height:calc(100dvh - 60px);
+    margin: auto 0 0;max-width:none;border:0;border-radius:0;
+  }
+  .gs-page #gs-template-dialog::backdrop {background:transparent}
+  .gs-template-header {min-height:64px;box-sizing:border-box;border:0;padding:14px 16px 8px}
+  .gs-template-header h2 {font-size:22px;max-width:calc(100% - 38px)}
+  .gs-template-header p {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .gs-page #gs-template-dialog .gs-new-dismiss {border:0;inset-block-start:12px;inset-inline-end:14px}
+  .gs-template-body {flex:1 1 auto;display:flex;flex-direction:column;align-items:stretch;padding:0 16px 12px;gap:21px}
+  .gs-new-controls {flex:none;gap:8px}
+  .gs-new-controls input {height:44px}
+  #gs-template-options {flex:none}
+  #gs-template-label {margin-block-end:12px}
+  #gs-template-grid {gap:8px}
+  #gs-template-grid .gs-library-card {min-height:54px;grid-template-columns:20px minmax(0,1fr);padding:8px;gap:7px;font-size:.83rem}
+  #gs-template-grid .gs-card-art {height:20px}
+  .gs-template-preview-panel {
+    position:relative;flex:none;box-sizing:border-box;min-height:239px;grid-template-rows:152px minmax(19px,auto);
+    gap:8px;padding:41px 12px 14px;justify-items:stretch;
+    background:var(--gs-create-surface);border:1px solid var(--gs-create-border);border-radius:10px;
+  }
+  .gs-template-preview-heading {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #gs-template-preview-name {position:absolute;inset:14px 14px auto;color:var(--gs-accent);font-size:14px}
+  #gs-template-preview-name::before {content:'✓';margin-inline-end:8px}
+  #gs-template-preview {--gs-fitted-preview-height:152px;height:152px;padding:0;border:0;background:transparent;border-radius:0;overflow:visible}
+  #gs-template-desc {text-align:center;font-size:13px}
+  .gs-template-footer {padding:16px 16px 17px}
+  #gs-template-form .graph-library-picker-actions {gap:8px}
+}
+
+.gs-new-template-icon,.gs-new-control-hint {display:none}
+.gs-page #gs-template-dialog .gs-new-controls input {
+  background:var(--gs-create-control);border-color:var(--gs-create-border);
+}
+.gs-page #gs-template-dialog .gs-new-controls input[readonly] {
+  padding-inline-end:30px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%23647a93' stroke-width='1.7'%3E%3Crect x='4' y='11' width='16' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 1 1 8 0v4'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;
+}
+@media (min-width:950px) and (min-height:700px) and (orientation:landscape) {
+  .gs-new-controls {margin-block-start:21px}
+  .gs-new-control-hint {display:block;color:var(--gs-muted);font-size:.78rem}
+  .gs-new-multiply {align-self:center;padding-block-end:0}
+}
+@media (max-width:739px) and (orientation:portrait) {
+  #gs-template-grid .gs-card-art {display:none}
+  .gs-new-template-icon {display:block;width:18px;color:var(--gs-muted);line-height:0}
+  .gs-new-template-icon svg {display:block;width:100%;height:auto}
+  #gs-template-grid .gs-library-card[aria-pressed=true] .gs-new-template-icon {color:var(--gs-accent)}
+  #gs-template-desc {line-height:19px}
+}

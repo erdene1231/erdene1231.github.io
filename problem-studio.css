@@ -361,3 +361,66 @@ body.ps-window[data-site-page=admin-section] > main > #admin-section.ps-workspac
  .ps-workspace .ps-header{padding-inline:clamp(7px,calc(12.86vw - 34px),16px)}
  .ps-workspace .ps-document-command .danger{background:transparent;border-color:transparent}
 }
+
+/* Metadata geometry from the four Problem Studio SVG Check Kit targets.
+   Native controls, the short-screen fixed actions and the other editors stay intact. */
+.ps-workspace:has(#ps-document:not([hidden]) #admin-form[data-studio-panel=metadata]) {
+ background:var(--studio-panel);
+}
+.ps-workspace #ps-document:has(#admin-form[data-studio-panel=metadata]) .ps-document-top {
+ margin-block-end:28px;
+}
+.ps-workspace #ps-document:has(#admin-form[data-studio-panel=metadata]) #ps-panels {
+ padding:0 3px;
+}
+.ps-workspace #ps-document:has(#admin-form[data-studio-panel=metadata]) #ps-panels button {
+ min-block-size:40px;
+}
+.ps-workspace #ps-document #admin-form[data-studio-panel=metadata] .admin-fields > label > :is(input,select) {
+ min-block-size:42px;
+ block-size:42px;
+}
+.ps-workspace #ps-document #admin-form[data-studio-panel=metadata] .ps-source-link {
+ block-size:42px;
+}
+.ps-workspace #ps-document #admin-form[data-studio-panel=metadata] #admin-url:not(:focus) {
+ text-overflow:ellipsis;
+}
+.ps-workspace #ps-document #admin-form[data-studio-panel=metadata] > .friend-actions {
+ --ps-metadata-action-lift:clamp(0px,calc(100dvh - 804px),24px);
+ inset-block-end:var(--ps-metadata-action-lift);
+}
+.ps-workspace #ps-document:has(#admin-form[data-studio-panel=metadata]) {
+ --ps-save-room:99px;
+ padding-block-start:19px;
+}
+.ps-workspace #ps-document #admin-form[data-studio-panel=metadata] #admin-save {
+ min-inline-size:134px;
+ min-block-size:44px;
+}
+@media(max-width:700px) {
+ .ps-workspace #ps-document #admin-form[data-studio-panel=metadata] > .friend-actions {
+  --ps-metadata-action-lift:clamp(0px,calc(100dvh - 819px),33px);
+ }
+}
+@media(max-width:600px) {
+ .ps-workspace #ps-document:has(#admin-form[data-studio-panel=metadata]) {padding-block-start:13px}
+ .ps-workspace #ps-document:has(#admin-form[data-studio-panel=metadata]) .ps-document-top {
+  display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;justify-items:stretch;
+  margin-block-end:13px;
+ }
+ .ps-workspace #ps-document:has(#admin-form[data-studio-panel=metadata]) #ps-panels {
+  inline-size:100%;min-inline-size:0;
+ }
+ .ps-workspace #ps-document #admin-form[data-studio-panel=metadata] .admin-fields {
+  gap:10.5px 14px;
+ }
+ .ps-workspace #ps-document #admin-form[data-studio-panel=metadata] > .friend-actions {
+  padding-inline:max(12px,var(--ts-gutter),env(safe-area-inset-left,0px)) max(12px,var(--ts-gutter),env(safe-area-inset-right,0px));
+ }
+}
+@media(pointer:coarse) {
+ .ps-workspace #ps-document:has(#admin-form[data-studio-panel=metadata]) #ps-panels button {
+  min-block-size:44px;
+ }
+}

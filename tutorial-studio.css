@@ -761,3 +761,64 @@ html[data-theme=dark] #admin-tutorials .ts-canvas:has(.ts-graph-properties) {
 #admin-tutorials .ts-graph-properties .ts-plain-array-thumbnail :is(.tutorial-diagram,.diagram-grid-wrap,tr){
  background:transparent;
 }
+
+/* Tutorial SVG #14/#17: match the dedicated authoring shell, without
+   resetting pane widths or touching the shared Problem Studio picker. */
+body.ts-window #admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) {
+ --ts-reference-top-trim:3px;
+}
+body.ts-window #admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) .ts-canvas {
+ padding-block-start:calc(20px - var(--ts-reference-top-trim));
+}
+body.ts-window #admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) #tutorial-admin-title {
+ height:42px;min-height:42px;margin-block-end:10px;
+}
+body.ts-window #admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) .block-editor-actions {
+ margin-block-end:14px;
+}
+body.ts-window #admin-tutorials dialog.studio-block-picker::backdrop {
+ background:linear-gradient(transparent 0 min(101px,30dvh),rgb(9 24 44 / .25) min(101px,30dvh));
+}
+body.ts-window #admin-tutorials dialog.studio-block-picker {
+ --ts-picker-travel:min(106px,max(0px,calc((100dvh - 636px)/2)));
+ max-block-size:min(403px,calc(100dvh - 24px));
+}
+@media (min-width:850px) and (min-height:700px){
+ body.ts-window #admin-tutorials dialog.studio-block-picker{translate:-26px var(--ts-picker-travel)}
+}
+@media (max-width:849px) and (min-height:700px){
+ body.ts-window #admin-tutorials dialog.studio-block-picker{translate:0 calc(var(--ts-picker-travel) + 4px)}
+}
+@media(min-width:1101px){
+ body.ts-window #admin-tutorials .ts-workspace-header .ts-file-menu > summary{
+  box-sizing:border-box;min-inline-size:88px;min-block-size:36px;justify-content:center;
+ }
+ body.ts-window #admin-tutorials #tutorial-library-toggle{
+  box-sizing:border-box;min-inline-size:143px;min-block-size:36px;
+ }
+}
+@media(max-width:600px){
+ body.ts-window #admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused){--ts-reference-top-trim:10px}
+ body.ts-window #admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) .ts-intro{padding-block-start:9px}
+ body.ts-window #admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) .block-editor-actions{
+  min-height:46px;padding-block:1px;margin-block-end:10px;
+ }
+ body.ts-window #admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) .studio-editor-section>.editor-section>summary{
+  box-sizing:border-box;min-height:46px;padding-block:8px;
+ }
+ body.ts-window #admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) .editor-section[open]>.editor-section-body{
+  padding-block-start:3px;
+ }
+ body.ts-window #admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) .studio-rich-sheet .block-rich-input{
+  min-block-size:72px;
+ }
+}
+html[data-theme=dark] body.ts-window #admin-tutorials dialog.studio-block-picker {
+ background:var(--studio-panel);
+}
+@media(min-width:1101px){
+ body.ts-window #admin-tutorials .ts-workspace-header .ts-library{padding-inline-end:15px;gap:10px}
+}
+@media(min-width:850px) and (pointer:fine){
+ body.ts-window #admin-tutorials .ts-layout:not([data-ts-preview],.ts-focused) .editor-section .editor-section-body>.editor-block:has(>.studio-rich-sheet){margin-block-end:17px}
+}

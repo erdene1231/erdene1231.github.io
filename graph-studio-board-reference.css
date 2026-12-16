@@ -84,3 +84,15 @@
 .gs-board-reference {flex:1}
 .gs-board-reference .gs-board-empty {margin-bottom:16px}
 .gs-board-reference .gs-board-dimensions {display:block}
+
+/* The standalone desktop shell was tightened to 74px. Keep the Board
+   panel's original SVG control grid aligned without changing small layouts. */
+@media(min-width:1101px) {
+ .gs-page .gs-inspector[data-layer-dock=right][data-object-focus=board] .gs-properties-window .gs-ins-header{
+  padding-block-start:18px;padding-inline-end:14px;
+ }
+ .gs-page .gs-inspector[data-layer-dock=right][data-object-focus=board] .gs-properties-window .gs-ins-body{
+  padding-inline-end:14px;
+ }
+ .gs-page .gs-inspector[data-layer-dock=right][data-object-focus=board] .gs-board-empty{margin-top:26px}
+}

@@ -3,7 +3,7 @@ import {graphWorkspaceScope,readGraphDraft,writeGraphDraft,draftRecovery,createG
 import {validateExtendedBlock} from './tutorial-blocks.js?v=168';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=164';
 import {defaultCanvasBoard,fitGraphHeight,graphHeightUnits,validCanvasHeight} from './graph-height.js?v=164';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=197';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=198';
 import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=169';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=151';
 import {renderGraphArtboard} from './graph-artboard.js?v=176';
@@ -773,6 +773,35 @@ function paintLibrary(){
  drain();
  selectLibraryGraph(rows.some(row=>row.id===selectedGraphId)?selectedGraphId:rows[0]?.id??'');
 }
+const createHeader=templateDialog.querySelector('.gs-template-header');
+const createDismiss=document.createElement('button');
+createDismiss.type='button';createDismiss.className='gs-new-dismiss';
+createDismiss.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+createDismiss.onclick=()=>templateDialog.close();
+createHeader.append(createDismiss);
+const createControls=templateDialog.querySelector('.gs-new-controls');
+const createCanvasTitle=document.createElement('h3');
+createCanvasTitle.className='gs-new-canvas-title';
+createControls.prepend(createCanvasTitle);
+const createMultiply=document.createElement('span');
+createMultiply.className='gs-new-multiply';createMultiply.textContent='×';createMultiply.setAttribute('aria-hidden','true');
+createControls.children[1].after(createMultiply);
+const newControlHints=['gs-new-width-hint','gs-new-height-hint'].map((id,i)=>{
+ const hint=document.createElement('small');hint.id=id;hint.className='gs-new-control-hint';
+ const input=createControls.querySelectorAll('input')[i];input.parentElement.append(hint);
+ input.setAttribute('aria-describedby',id);return hint;
+});
+const createTemplateIcons={
+ '':'<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="2 2"/>',
+ 'range-array':'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M9 5v14m6-14v14"/>',
+ 'prefix-rectangle':'<rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v18m6-18v18"/>',
+ 'segment-tree':'<path d="M12 7v4m-6 5v-5h12v5"/><rect x="10" y="3" width="4" height="4" rx="1"/><rect x="4" y="16" width="4" height="4" rx="1"/><rect x="16" y="16" width="4" height="4" rx="1"/>',
+ 'weighted-route':'<circle cx="6" cy="7" r="3"/><circle cx="18" cy="17" r="3"/><path d="m8.5 9 7 6m-2-1h3v-3"/>',
+ 'flowchart':'<circle cx="6" cy="5" r="2"/><circle cx="17" cy="11" r="2"/><circle cx="7" cy="19" r="2"/><path d="M6 7v4h9m2 2v6H9"/>',
+ 'coordinate-triangle':'<path d="m12 3 9 16H3z"/>'
+};
+const newNameOptions=$('gs-new-name').closest('details');
+templateDialog.querySelector('.gs-template-body').append(newNameOptions);
 function newDocument(){
  const height=$('gs-new-height').valueAsNumber;
  if(!validCanvasHeight(height))return null;
@@ -799,7 +828,7 @@ function previewTemplate(){
  const entry=graphTemplates.find(t=>t.id===selectedTemplate);
  $('gs-template-preview-name').textContent=entry?tr(entry.mn,entry.en):tr('Хоосон самбар','Blank canvas');
  preview.toggleAttribute('data-empty-preview',!entry);
- $('gs-template-desc').textContent=entry?tr(entry.descriptionMn,entry.descriptionEn):tr('100 нэгж өргөнтэй хоосон самбар.','An empty canvas, 100 units wide.');
+ $('gs-template-desc').textContent=entry?.id==='weighted-route'?tr('Сонгосон замыг цэнхэр өнгөөр ялгана.','The chosen route is highlighted in blue.'):entry?tr(entry.descriptionMn,entry.descriptionEn):tr('Өргөн нь 100 нэгж. Өндрийг тохируулж, хоосон самбараас эхэлнэ.','The width is 100 units. Adjust the height and start from a blank canvas.');
 }
 function localizeTemplatePicker(){
  const labels={
@@ -808,7 +837,7 @@ function localizeTemplatePicker(){
   'gs-new-graph':['+ Шинэ граф','+ New Graph'],'gs-local-graph':['Хөтчийн ноорог руу','Open browser draft'],
   'gs-blank-canvas':['Шинээр үүсгэх…','New…'],'gs-file-open':['Нээх…','Open…'],'gs-file-save':['Хадгалах','Save'],
   'gs-file-save-as':['Өөр нэрээр хадгалах…','Save As…'],'gs-template-title':['Шинэ граф үүсгэх','Create New'],
-  'gs-template-intro':['Хоосон самбар эсвэл загвар сонгоно уу.','Start with a blank canvas or choose a template.'],
+  'gs-template-intro':['Хоосон самбар эсвэл бэлэн загвараас сонгоно уу.','Start with a blank canvas or choose a template.'],
   'gs-library-open-title':['Нээлттэй самбарыг хадгалах','Save current drawing'],
   'gs-library-saved-title':['Хадгалсан графууд','Saved graphs'],
   'gs-library-filter-label':['Хайлт, эрэмбэ','Search and sort'],
@@ -818,6 +847,10 @@ function localizeTemplatePicker(){
   'gs-template-close':['Болих','Cancel'],'gs-new-name-label':['Графын нэр (заавал биш)','Graph name (optional)'],'gs-new-height-label':['Өндөр · 10–1000','Height · 10–1000'],'gs-new-width-label':['Өргөн · тогтмол','Width · fixed']
  };
  for(const [id,words] of Object.entries(labels))$(id).textContent=tr(...words);
+ createDismiss.setAttribute('aria-label',tr('Хаах','Close'));createDismiss.title=createDismiss.getAttribute('aria-label');
+ createCanvasTitle.textContent=tr('Самбарын хэмжээ','Canvas size');
+ newControlHints[0].textContent=tr('Тогтмол','Fixed');
+ newControlHints[1].textContent=tr('10–1000 нэгж','10–1000 units');
  $('gs-tab-new').setAttribute('aria-label',tr('Шинэ таб','New tab'));
  tabBar.setAttribute('aria-label',tr('Нээлттэй графууд','Open graphs'));renderTabs();
 
@@ -828,7 +861,9 @@ function localizeTemplatePicker(){
   art.className='gs-card-art';art.setAttribute('aria-hidden','true');
   const doc=entry.id?makeGraphTemplate(entry.id,siteLanguage()):blankWorkspace();
   art.append(renderGraphArtboard(doc,{lang:siteLanguage(),label:tr(entry.mn,entry.en)}));
-  title.textContent=tr(entry.mn,entry.en);button.append(art,title);
+  const icon=document.createElement('span');icon.className='gs-new-template-icon';icon.setAttribute('aria-hidden','true');
+  icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+createTemplateIcons[entry.id]+'</svg>';
+  title.textContent=tr(entry.mn,entry.en);button.append(art,icon,title);
   button.onclick=()=>{selectedTemplate=entry.id;for(const control of grid.children)control.setAttribute('aria-pressed',String(control===button));previewTemplate();};
   grid.append(button);
  }
