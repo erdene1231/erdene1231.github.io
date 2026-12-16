@@ -24,6 +24,7 @@ const iconPaths={
   focus:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5',
   formula:'M19 4H5l7 8-7 8h14',
   text:'M4 7V4h16v3M9 20h6M12 4v16',
+  eye:'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Zm13 0a3 3 0 1 0-6 0 3 3 0 0 0 6 0Z',
   table:'M4 4h16v16H4zM4 9h16M4 14h16M10 4v16',
   image:'M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 4M16 8h.01',
   info:'M12 11v5m0-9h.01M22 12a10 10 0 1 0-20 0 10 10 0 0 0 20 0Z',
@@ -37,6 +38,11 @@ function editorIcon(name){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
  for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(key,value);
  path.setAttribute('d',iconPaths[name]);svg.append(path);return svg;
+}
+export function attachProblemPreview(actions){
+ const control=document.createElement('button');control.type='button';control.className='ps-preview-trigger tutorial-editor-action';
+ const label=document.documentElement.lang==='en'?'Preview draft':'Ноорог урьдчилан харах';
+ control.dataset.problemPreview=control.dataset.siteNoTranslate='';control.title=label;control.setAttribute('aria-label',label);control.setAttribute('aria-haspopup','dialog');control.append(editorIcon('eye'));actions.append(control);
 }
 const visualSlot='graph-studio';
 const boxPresets=[['observation','Ажиглалт','Observation'],['proof','Баталгаа','Proof'],['complexity','Хугацааны үнэлгээ','Complexity'],['example','Жишээ','Example'],['mistake','Түгээмэл алдаа','Common mistake'],['important','Хэрэгжүүлэлтийн тайлбар','Implementation note']];
@@ -126,7 +132,43 @@ export function mountBlockEditor(root,sections,options={}){
    insertAtSelection(editable,data.getData('text/plain'));
   }
   editable.onpaste=e=>{e.preventDefault();transfer(e.clipboardData);};editable.ondragover=e=>e.preventDefault();editable.ondrop=e=>{e.preventDefault();transfer(e.dataTransfer,true);};
-  container.append(toolbar,editable,make('small','Текстээ сонгоод formatting хийнэ. $…$ — inline math, $$…$$ — block math. Хувьсагч: $L$, $R$, $n$, $m$. Code/URL-г томьёонд оруулахгүй. Paste нь гаднын HTML-ийг оруулахгүй.','muted'));
+  const help=make('small',t('Текстээ сонгоод хэлбэржүүлнэ. $…$ мөр доторх томьёо, $$…$$ тусдаа мөрийн томьёо. Код болон холбоосыг томьёо болгохгүй. Хуулсан текстийг HTML-гүй оруулна.','Select text to format it. Use $…$ for inline math and $$…$$ on a separate line. Code and links stay literal. Pasting strips HTML.'),'muted');
+  if(!compact){container.append(toolbar,editable,help);return;}
+  const sheet=make('div',undefined,'studio-rich-sheet');help.hidden=true;help.dataset.siteNoTranslate='';
+  const info=action('',()=>{help.hidden=!help.hidden;info.setAttribute('aria-expanded',String(!help.hidden));},'info',t('Бичих тусламж','Writing help'));
+  info.classList.add('studio-rich-help');info.setAttribute('aria-expanded','false');
+  help.id='studio-rich-help-'+(++nextLinkPanel);info.setAttribute('aria-controls',help.id);
+  const formulaPanel=make('div',undefined,'studio-formula-quick'),formulaInput=make('input'),feedback=make('p',undefined,'muted');
+  formulaPanel.hidden=true;formulaPanel.id='studio-formula-'+(++nextLinkPanel);
+  formulaInput.type='text';formulaInput.maxLength=2000;formulaInput.placeholder='\\sqrt{x}';formulaInput.setAttribute('aria-label',t('TeX томьёо','TeX formula'));
+  feedback.setAttribute('role','status');feedback.id=formulaPanel.id+'-feedback';formulaInput.setAttribute('aria-describedby',feedback.id);
+  let formulaRange=null;
+  const resetFormula=()=>{formulaPanel.hidden=true;formula.setAttribute('aria-expanded','false');};
+  const formula=action('',()=>{
+   if(destroyed||options.locked?.())return;
+   if(!formulaPanel.hidden){resetFormula();return;}
+   capture();const selection=window.getSelection();
+   formulaRange=selection.rangeCount&&editable.contains(selection.getRangeAt(0).commonAncestorContainer)?selectedRange?.cloneRange():null;
+   if(!formulaRange){formulaRange=document.createRange();formulaRange.selectNodeContents(editable);formulaRange.collapse(false);}
+   formulaInput.value=formulaRange.toString();feedback.textContent='';formulaPanel.hidden=false;formula.setAttribute('aria-expanded','true');formulaInput.focus();
+  },'formula',t('Мөр дотор томьёо оруулах','Insert inline formula'));
+  formula.onmousedown=event=>{event.preventDefault();capture();};
+  formula.setAttribute('aria-controls',formulaPanel.id);formula.setAttribute('aria-expanded','false');
+  const putFormula=()=>{
+   if(!formulaRange||destroyed||options.locked?.()||!editable.contains(formulaRange.commonAncestorContainer))return;
+   if([...editable.querySelectorAll('a,code')].some(node=>formulaRange.intersectsNode(node))){
+    feedback.textContent=t('Код эсвэл холбоосыг томьёо болгож болохгүй.','Code or links cannot be converted into a formula.');return;
+   }
+   const tex=formulaInput.value.trim().replace(/^\$(.*?)\$$/,'$1');
+   if(!tex||tex.includes('$')){feedback.textContent=t('TeX томьёог $ тэмдэггүй бичнэ үү.','Enter the TeX formula without dollar signs.');return;}
+   resetFormula();editable.focus({preventScroll:true});selectedRange=formulaRange;
+   insertAtSelection(editable,'$'+tex+'$');
+  };
+  formulaInput.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();putFormula();}};
+  formulaPanel.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();resetFormula();formula.focus({preventScroll:true});}});
+  formulaPanel.append(formulaInput,button(t('Оруулах','Insert'),putFormula),feedback);
+  toolbar.append(formula,info);
+  sheet.append(toolbar,formulaPanel,editable,help);container.append(sheet);
  }
  async function addImage(si,index,file){if(destroyed||options.locked?.())return;if(sections[si].blocks.length>=100){note('Нэг хэсэгт 100 хүртэл block нэмнэ. Шинэ хэсэг үүсгэнэ үү.');return;}if(!options.uploadImage){note('Image upload холболт шаардлагатай.');return;}const block=createBlock('image');change(()=>sections[si].blocks.splice(index,0,block),'insert-image',true);await upload(block,file);}
  async function upload(b,file){
@@ -445,7 +487,7 @@ export function mountBlockEditor(root,sections,options={}){
    if(compact){titleInput.parentNode.hidden=!!s.title;titleInput.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key==='Escape'){event.preventDefault();if(s.title)titleInput.parentNode.hidden=true;summary.focus({preventScroll:true});}});}
    if(options.openGraphLibrary&&!slotMode)body.append(graphEntry(s,detail));
    s.blocks.forEach((b,bi)=>{const card=make('article',undefined,'editor-block'),bar=make('div',undefined,'block-actions');if(b.key)card.dataset.editorBlockKey=b.key;card.tabIndex=-1;if(compact)bar.classList.add('tutorial-editor-block-actions');bar.append(make('strong',(bi+1)+'. '+(slotMode&&isVisual(b)?'Graph Studio':names[b.type]||b.type)),action('↑',()=>{if(bi>0)change(()=>[s.blocks[bi-1],s.blocks[bi]]=[s.blocks[bi],s.blocks[bi-1]],b,true);},'up','Block дээш зөөх'),action('↓',()=>{if(bi<s.blocks.length-1)change(()=>[s.blocks[bi+1],s.blocks[bi]]=[s.blocks[bi],s.blocks[bi+1]],b,true);},'down','Block доош зөөх'),action('Хувилах',()=>{if(s.blocks.length<100)change(()=>s.blocks.splice(bi+1,0,{...structuredClone(b),key:crypto.randomUUID(),...(b.type==='quiz'?{quizId:'q-'+crypto.randomUUID()}: {})}),b,true);},'duplicate'),action('Хасах',()=>{change(()=>s.blocks.splice(bi,1),b,true);},'remove'));boundary(bar.children[1],bi===0);boundary(bar.children[2],bi===s.blocks.length-1);boundary(bar.children[3],s.blocks.length>=100);bar.children[1].setAttribute('aria-label','Block дээш зөөх');bar.children[2].setAttribute('aria-label','Block доош зөөх');card.append(bar);blockFields(card,b,si,bi);body.append(card);});
-   if(compact){const insert=make('div',undefined,'editor-insert studio-editor-insert'),add=button(t('+ Блок нэмэх','+ Add block'),()=>blockPicker(s,add));add.setAttribute('aria-haspopup','dialog');add.dataset.openBlockPicker='';add.dataset.siteNoTranslate='';boundary(add,s.blocks.length>=100);insert.append(add);body.append(insert);refreshControls();return;}
+   if(compact){const insert=make('div',undefined,'editor-insert studio-editor-insert'),add=button(t('+ Блок нэмэх ▾','+ Add block ▾'),()=>blockPicker(s,add));add.setAttribute('aria-haspopup','dialog');add.dataset.openBlockPicker='';add.dataset.siteNoTranslate='';boundary(add,s.blocks.length>=100);insert.append(add);body.append(insert);refreshControls();return;}
    const insert=make('div',undefined,'editor-insert'),type=make('select');type.setAttribute('aria-label','Нэмэх block төрөл');for(const kind of availableTypes()){const o=make('option',kind==='diagram'?'Шинэ зураглал (Diagram)':names[kind]);o.value=kind;type.append(o);}if(slotMode)type.append(new Option('Graph Studio',visualSlot));insert.append(type,button('+ Block нэмэх',()=>{
     if(s.blocks.length>=100)return;
     const b=type.value===visualSlot?emptyVisual():createBlock(type.value);

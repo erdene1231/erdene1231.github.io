@@ -194,3 +194,78 @@ html[data-theme=dark] .ps-workspace :is(.ps-document-visibility[data-visibility=
  .ps-workspace .admin-fields,.ps-workspace .ps-source-review > fieldset{grid-template-columns:minmax(0,1fr)}
  .ps-workspace #ps-document{padding-block-start:12px}
 }
+
+/* SVG 09–13: a single identity next to the segmented control. */
+.ps-workspace #ps-document{--ps-save-room:75px;padding-block-end:var(--ps-save-room)}
+.ps-workspace .ps-document-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-block-end:17px}
+.ps-workspace .ps-document-top :is(#ps-panels,.ps-document-info){margin:0}
+.ps-workspace .ps-document-info{white-space:nowrap;color:var(--studio-dim);font-size:.9rem;font-weight:650}
+.ps-workspace .ps-header{min-height:59px;background:var(--studio-panel)}
+.ps-workspace .ts-tabs{top:59px;padding-inline:0}
+.ps-workspace .ps-document-visibility{padding-inline:11px}
+.ps-workspace #ps-document :is(.admin-fields input,.admin-fields select,#admin-statement-document input,#admin-editorial-document input){font-weight:500}
+.ps-workspace .ps-document-note:empty{display:none}
+.ps-workspace :is(#admin-statement-document,#admin-editorial-document)>details{position:relative}
+.ps-workspace :is(#admin-statement-document,#admin-editorial-document)>details>summary{font-size:1.21rem;font-weight:700}
+.ps-workspace :is(#admin-statement-document,#admin-editorial-document)>details:not(.ps-doc-empty) .ps-document-command{position:absolute;inset-block-start:0;inset-inline-end:0;margin:0}
+.ps-workspace .ps-preview-trigger{margin-inline-start:auto}
+.ps-workspace #ps-document .ps-document-actions,.ps-workspace #ps-document #admin-form>.friend-actions{
+ position:fixed;bottom:0;left:0;right:0;z-index:7;margin:0;padding:7px max(12px,env(safe-area-inset-left)) calc(7px + env(safe-area-inset-bottom));
+ display:flex;align-items:center;justify-content:flex-end;gap:8px;background:var(--studio-panel);border-block-start:1px solid var(--studio-line);
+}
+.ps-workspace #ps-document :is(.ps-document-actions,#admin-form>.friend-actions)>button{
+ margin:0;min-block-size:44px;white-space:normal
+}
+.ps-workspace #ps-document #admin-archive{order:-1;margin-inline-end:auto}
+.ps-workspace #ps-document :is(#admin-save,#admin-save-statement,#admin-save-editorial){min-inline-size:132px;color:var(--studio-accent-ink);background:var(--studio-accent)}
+.ps-workspace #ps-document :is(#admin-save,#admin-save-statement,#admin-save-editorial):disabled{opacity:.6}
+.ps-workspace #ps-document #admin-form:not([data-studio-panel=metadata])>.friend-actions{display:none}
+.ps-workspace #ps-document-preview{
+ width:min(650px,calc(100% - 26px));max-height:calc(100dvh - 24px);padding:0;overflow:auto;
+ border:1px solid var(--studio-line);border-radius:15px;background:var(--studio-panel);color:var(--studio-ink);
+}
+.ps-workspace #ps-document-preview::backdrop{background:rgba(9,24,44,.34)}
+.ps-workspace .ps-preview-heading{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:9px;
+ padding:8px 16px;background:var(--studio-panel);border-bottom:1px solid var(--studio-line);}
+.ps-workspace .ps-preview-heading h2{font-size:1.08rem;margin:0;overflow-wrap:anywhere}
+.ps-workspace .ps-preview-heading button{margin:0;width:44px;min-width:44px;height:44px;padding:0;background:transparent}
+.ps-workspace #ps-document-preview article{padding:16px;max-width:100%;overflow-wrap:anywhere}
+.ps-workspace #ps-document-preview :is(pre,.diagram-grid-wrap){max-width:100%;overflow:auto}
+@media(max-width:600px){
+ .ps-workspace .ps-document-top{display:grid;gap:8px}
+ .ps-workspace .ps-document-top #ps-panels{inline-size:100%}
+ .ps-workspace #ps-document .admin-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;align-items:end}
+ .ps-workspace #ps-document .admin-fields .wide-field{grid-column:1/-1}
+ .ps-workspace #ps-document :is(.admin-fields input,.admin-fields select){min-width:0}
+}
+@media(max-width:380px){
+ .ps-workspace #ps-document .ps-document-command button{min-height:40px;font-size:.82rem;padding:5px 8px}
+}
+.ps-workspace :is(.ps-mobile-preview,.ps-mobile-file-action){display:none}
+@media(max-width:600px){
+ .ps-workspace .ps-header{padding:6px 7px;gap:2px;min-height:59px;height:auto}
+ .ps-workspace .ts-tabs{top:59px}
+ .ps-workspace .ps-header .ps-brand{display:flex;align-items:center;min-width:0;gap:6px}
+ .ps-workspace .ps-header .ps-brand .ps-logo{display:grid;flex:0 0 36px;width:36px;height:34px;border-radius:10px}
+ .ps-workspace .ps-header .ps-brand h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(.89rem,4.2vw,1.12rem)}
+ .ps-workspace .ps-save-indicator:not([hidden]){position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+ .ps-workspace .ps-actions{gap:0}
+ .ps-workspace .ps-actions #ps-menu{order:4}
+ .ps-workspace .ps-actions .site-language{order:1}
+ .ps-workspace .ps-actions .ps-fullscreen{order:3}
+ .ps-workspace .ps-actions .ps-mobile-preview{display:grid;order:2;place-items:center;width:44px;height:44px;min-width:44px;padding:0}
+ .ps-workspace .ps-actions .ps-mobile-preview svg{width:18px;height:18px}
+ .ps-workspace .ps-actions :is(#ps-library,#theme-toggle){display:none}
+ .ps-workspace .ps-mobile-file-action{display:block}
+ .ps-workspace .ps-header :is(.ps-mobile-preview,.ps-fullscreen,#site-language-toggle){border-color:transparent;background:transparent}
+ .ps-workspace .ps-header #ps-file-label{font-size:0;display:grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0;border-color:transparent;background:none}
+ .ps-workspace .ps-header #ps-file-label::after{
+  content:"···";transform:none;border:0;width:auto;height:auto;font:700 20px/1 system-ui;letter-spacing:1px
+ }
+}
+@media(max-width:600px){.ps-workspace .ps-file-actions{inset-block-start:59px}}
+.ps-workspace .ps-source-field {position:relative}
+.ps-workspace .ps-source-field:has(.ps-source-link:not([hidden])) input{padding-inline-end:46px}
+.ps-workspace .ps-source-link{position:absolute;inset-inline-end:0;inset-block-end:0;
+ display:grid;place-items:center;min-width:44px;height:44px;color:var(--studio-dim)}
+.ps-workspace .ps-source-link svg,.ps-workspace .ps-fullscreen svg{width:18px;height:18px}

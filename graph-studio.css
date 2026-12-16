@@ -1,4 +1,4 @@
-@import url("./graph-studio-insert.css?v=136");
+@import url("./graph-studio-insert.css?v=137");
 
 /* Isolated design system shared by the public board and tutorial modal. */
 .gs-page,.gs-dialog {
@@ -701,3 +701,18 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
 .gs-canvas[data-canvas-height-resizing] .gs-canvas-height-handle {stroke-width:2;stroke-opacity:1}
 .gs-canvas-height-guide {fill:none;stroke:var(--gs-accent);stroke-width:1.5;stroke-dasharray:4 3;pointer-events:none}
 .gs-canvas[data-canvas-height-resizing] {cursor:ns-resize}
+
+/* Selection first; keep the existing layer tools and extended settings reachable. */
+.gs-mobile-layers {display:none}
+.gs-cell-font-row,.gs-table-color-samples {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px}
+.gs-cell-font-row {grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr) auto}
+.gs-cell-font-row > .gs-size-slider {min-width:0;margin:0;align-self:end}
+.gs-table-color-samples {grid-template-columns:36px minmax(0,1fr)}
+.gs-table-color-samples input[type=color] {width:100%;height:34px;padding:2px;align-self:center}
+.gs-cell-align {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.gs-cell-align button {min-width:0;width:100%;padding-inline:0}
+.gs-typography-individual,.gs-typography-tips {border-block-start:1px solid var(--gs-line);padding-block-start:6px}
+.gs-typography-individual > summary,.gs-typography-tips > summary {color:var(--gs-muted)}
+.gs-typography-individual-fields {display:grid;gap:6px;padding-top:6px}
+.gs-typography-selection {display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.gs-typography-selection .gs-muted {line-height:1.35}

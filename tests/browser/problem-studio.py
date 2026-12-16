@@ -73,7 +73,9 @@ with sync_playwright() as pw, golden.serve(ROOT) as origin:
         expect(page.locator('.ps-actions #site-language-toggle')).to_be_visible()
         expect(page.locator('#problems .problem')).to_have_count(len(catalog['problems']))
         expect(page.locator('#ps-tabs')).to_be_hidden()
-        page.locator('#ps-library').click()
+        if width<=600:
+            page.locator('#ps-file-label').click();page.locator('.ps-mobile-file-action').first.click()
+        else:page.locator('#ps-library').click()
         library=page.locator('#ps-library-sheet');expect(library).to_be_visible()
         expect(library.locator('.studio-ref-row')).to_have_count(len(catalog['problems'])+1)
         library.locator('[data-scope=archived]').click()
@@ -104,6 +106,15 @@ with sync_playwright() as pw, golden.serve(ROOT) as origin:
         source_review.locator('summary').click();expect(source_review.locator('fieldset')).to_be_hidden()
         statement_title=page.locator('#admin-statement-document input[maxlength="200"]')
         statement_title.fill('Adjusted fixture statement')
+        sticky=page.locator('#admin-save-statement')
+        rect=sticky.bounding_box();assert rect['y']>=0 and rect['y']+rect['height']<=height+1 and rect['height']>=44,rect
+        page.locator('#admin-statement-document [data-problem-preview]').click()
+        preview=page.locator('#ps-document-preview')
+        expect(preview).to_be_visible()
+        expect(preview.locator('article > h2').first).to_have_text('Adjusted fixture statement')
+        assert page.evaluate('window.saveWrites.length')==0
+        page.keyboard.press('Escape');expect(preview).to_be_hidden()
+        expect(statement_title).to_have_value('Adjusted fixture statement')
         if language=='en':
             page.locator('#site-language-toggle').click()
             expect(statement_title).to_have_value('Fixture statement')

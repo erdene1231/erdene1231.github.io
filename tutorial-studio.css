@@ -447,3 +447,38 @@ html[data-theme=dark] :is(#admin-tutorials,#admin-section.ps-workspace){
 @media(max-width:849px){
  #admin-tutorials .ts-layout[data-ts-preview]{padding-block-start:0}
 }
+
+/* Approved mobile Studio chrome: language, preview, focus, overflow. */
+#admin-tutorials .ts-mobile-preview,#admin-tutorials .ts-mobile-theme-action {display:none}
+@media(max-width:600px){
+ #admin-tutorials .ts-workspace-header{display:flex;flex-wrap:nowrap;align-items:center;padding:6px 7px;min-height:59px}
+ #admin-tutorials .ts-workspace-header .ts-header{flex:1 1 auto;min-width:0;gap:6px}
+ #admin-tutorials .ts-workspace-header .ts-header h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(.89rem,4.2vw,1.12rem)}
+ #admin-tutorials .ts-workspace-header .ts-save-indicator:not([hidden]){
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;
+ }
+ #admin-tutorials .ts-workspace-header .ts-library{display:flex;flex:none;flex-wrap:nowrap;align-items:center;justify-content:end;gap:0;width:auto}
+ #admin-tutorials .ts-workspace-header .ts-utilities{display:contents}
+ #admin-tutorials .ts-workspace-header .site-language{order:1}
+ #admin-tutorials .ts-workspace-header #tutorial-focus-toggle{order:3}
+ #admin-tutorials .ts-workspace-header .ts-file-menu{order:4}
+ #admin-tutorials .ts-mobile-preview{display:grid;order:2;place-items:center;background:transparent;border-color:transparent}
+ #admin-tutorials .ts-mobile-theme-action{display:block}
+ #admin-tutorials .ts-workspace-header :is(#theme-toggle,#tutorial-library-toggle){display:none}
+ #admin-tutorials .ts-file-menu>summary{
+  font-size:0;inline-size:44px;min-inline-size:44px;min-block-size:44px;display:grid;place-items:center;
+  color:var(--studio-ink);background:transparent;border-color:transparent;padding:0;
+ }
+ #admin-tutorials .ts-file-menu>summary::after{
+  content:"···";transform:none;border:0;width:auto;height:auto;font:700 20px/1 system-ui;letter-spacing:1px
+ }
+ #admin-tutorials #tutorial-studio-library.studio-ref-library{max-block-size:min(702px,calc(100dvh - 24px));overflow:hidden}
+ #admin-tutorials .ts-tabs{top:59px}
+}
+#admin-tutorials .ts-layout.ts-focused {max-inline-size:932px}
+@media(min-width:601px){#admin-tutorials .ts-workspace-header .ts-mobile-preview{display:none}}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .ts-canvas{padding-block-start:18px}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .ts-intro{padding-block-start:6px}
+#admin-tutorials .ts-layout:not([data-ts-preview]) .ts-optional-writing>summary{padding-block:6px;line-height:1.35;min-block-size:36px;box-sizing:border-box}
+#admin-tutorials .ts-canvas:has(.studio-rich-help) > .ts-writing-help{display:none}
+#admin-tutorials .ts-inspector-body > details{margin-block:0}

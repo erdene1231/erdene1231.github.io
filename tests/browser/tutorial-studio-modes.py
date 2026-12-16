@@ -61,6 +61,18 @@ def exercise(browser,origin,width,theme,lang):
         page.keyboard.press('Escape');expect(settings).to_be_hidden();expect(settings_toggle).to_be_focused()
         outline_toggle.click();expect(outline).to_be_visible()
         outline.locator('.ts-outline-list button').first.click();expect(outline).to_be_hidden()
+    rich=form.locator('.block-rich-input').first
+    original=rich.text_content()
+    rich.click();rich.evaluate("e=>{const r=document.createRange();r.selectNodeContents(e);r.collapse(false);const s=getSelection();s.removeAllRanges();s.addRange(r);e.dispatchEvent(new MouseEvent('mouseup'));}")
+    form.locator('[data-editor-icon=formula]').first.click()
+    formula=form.get_by_role('textbox',name='TeX formula' if lang=='en' else 'TeX томьёо')
+    formula.fill('2+2');formula.press('Enter')
+    assert rich.text_content()==original+'$2+2$'
+    form.locator('[data-undo]').click()
+    assert rich.text_content()==original
+    if width<=600:
+        header=page.locator('#admin-tutorials .ts-workspace-header').bounding_box()
+        assert header['height']<=60,header
     field.fill('Edited title preserved');field.evaluate("e=>e.setSelectionRange(2,8,'forward')")
     expect(status).to_have_attribute('data-state','dirty')
     toggle.click()

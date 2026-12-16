@@ -1,11 +1,11 @@
 import {loadPublicProblemDocument} from './problem-public-cache.js?v=1';
-import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
+import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-statement')));
 import {assertProblemStatementReady,STATEMENT_CHECKS,PROTOCOL_EXAMPLE_MODE,GRADER_API_EXAMPLE_MODE,allowsProtocolExample} from './problem-statement-policy.js?v=167';
 import {validateTutorial} from './tutorial-model.js?v=167';
 import {drawArticle,typeset} from './tutorials.js?v=182';
 import {openGraphLibraryPicker} from './graph-library-picker.js?v=180';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=184';
+import {mountBlockEditor,attachProblemPreview} from './tutorial-block-editor.js?v=184';
 import {normalizeStatementIO,statementSampleView} from './problem-statement-samples.js?v=143';
 import {readProblemStatement,problemBackend} from './problem-backend.js?v=86';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=167';
@@ -37,28 +37,43 @@ export function setupProblemStatement(root,ctx){
  function render(problem,scope=null){
   const next=[problem.id,problem.revision,problem.priorityLevel,!!problem.hasStatement,!!problem.statement,scope?.groupId,scope?.setId].join('|');if(next===key)return;
   clear();key=next;if(!problem.hasStatement&&!problem.statement)return;
-  root.hidden=false;const generation=turn,details=node('details'),summary=node('summary','Бодлогын нөхцөл / Statement'),message=node('p','Бодлогын нөхцөл, оролт/гаралт, хязгаарлалт, жишээ.','muted'),article=node('article',undefined,'tutorial-content'),language=node('select'),label=node('label','Statement-ийн хэл');
+  root.hidden=false;const generation=turn,details=node('details'),summary=node('summary',siteText('Бодлогын нөхцөл','Problem statement')),message=node('p','Бодлогын нөхцөл, оролт/гаралт, хязгаарлалт, жишээ.','muted'),article=node('article',undefined,'tutorial-content'),language=node('select'),label=node('label','Statement-ийн хэл');
   for(const [value,text]of [['mn','Монгол'],['en','English']]){const o=node('option',text);o.value=value;language.append(o);}language.value=siteLanguage();message.setAttribute('role','status');label.append(language);label.classList.add('internal-edition-selector');label.hidden=true;details.append(summary,label,message,article);root.append(details);
-  let doc=null,sampleCaptions=null,pending=false;const attribution=node('p',undefined,'muted');details.insertBefore(attribution,article);const valid=()=>turn===generation&&details.isConnected&&ctx.active(problem.id);
+  summary.dataset.siteNoTranslate='';
+  let doc=null,sampleCaptions=null,pending=false,rights=null;const attribution=node('p',undefined,'muted public-statement-attribution');attribution.dataset.siteNoTranslate='';details.insertBefore(attribution,article);
+  function labelStatement(){
+   summary.textContent=siteText('Бодлогын нөхцөл','Problem statement');
+   if(!rights){attribution.replaceChildren();return;}
+   const source=node('a',siteText('Эх сурвалж','Source'));source.href=rights.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';
+   const label={
+    licensed:siteText('Зөвшөөрөлтэй','Licensed'),
+    'public-domain':siteText('Нийтийн өмч','Public domain'),
+    'original-functional-restatement':siteText('Бие даан найруулсан нөхцөл','Original functional restatement'),
+   }[rights.rightsBasis]||rights.rightsBasis;
+   attribution.replaceChildren(source,document.createTextNode(' · '+label));
+  }
+ const valid=()=>turn===generation&&details.isConnected&&ctx.active(problem.id);
   async function paint(){if(!valid()||!doc)return;clearMath(article);article.replaceChildren();const requested=language.value,fallback=requested==='en'&&!doc.translations?.en,lang=fallback?'mn':requested;article.lang=lang;
    const target=node('div');article.append(target);
    message.textContent=(fallback?'English unavailable. Showing the Mongolian statement. ':'')+(doc.exampleMode===PROTOCOL_EXAMPLE_MODE?protocolNote[requested]:doc.exampleMode===GRADER_API_EXAMPLE_MODE?apiNote[requested]:'');article.lang=lang;
    // Draw readable prose and literal samples now, even if a previous formula's runtime is still loading.
    const current=()=>valid()&&language.value===requested&&target.isConnected;
    try{drawArticle(doc,target,lang,{client:ctx.client(),viewerId:ctx.user?.()?.id||'public',sampleCaptions});
+    const first=target.querySelector(':scope > section:first-child > h3:first-child');
+    if(first&&['бодлогын нөхцөл','даалгавар','problem statement','statement','task'].includes(first.textContent.trim().toLowerCase()))first.hidden=true;
     await typeset([target],undefined,current);
    }catch{if(current())message.textContent='Томьёог дүрсэлж чадсангүй; эх бичвэрийг харуулж байна.';}
   }
-  const unavailable=()=>{doc=null;sampleCaptions=null;clearMath(article);article.replaceChildren();attribution.replaceChildren();label.hidden=true;message.textContent='Монгол/English statement хараахан бүрдээгүй. Эх бодлогын холбоосоор бүрэн нөхцөлийг үзнэ үү.';};
+  const unavailable=()=>{doc=null;sampleCaptions=null;rights=null;clearMath(article);article.replaceChildren();attribution.replaceChildren();label.hidden=true;message.textContent='Монгол/English statement хараахан бүрдээгүй. Эх бодлогын холбоосоор бүрэн нөхцөлийг үзнэ үү.';};
   function display({body,provenance}){
-   assertProblemStatementReady({...problem,statement:body,statementProvenance:provenance});const source=node('a','Эх сурвалж / Source');source.href=provenance.sourceUrl;source.target='_blank';source.rel='noopener noreferrer';attribution.replaceChildren(source,document.createTextNode(provenance.rightsBasis==='original-functional-restatement'?' · Original functional restatement':' · '+provenance.rightsBasis));({document:doc,captions:sampleCaptions}=statementSampleView(body));label.hidden=false;void paint();
+   assertProblemStatementReady({...problem,statement:body,statementProvenance:provenance});rights=provenance;labelStatement();({document:doc,captions:sampleCaptions}=statementSampleView(body));label.hidden=false;void paint();
   }
   async function load(){if(pending)return;if(doc){await paint();return;}pending=true;message.textContent='Statement ачаалж байна…';
    try{await loadPublicProblemDocument({kind:'statement',id:problem.id,revision:problem.revision??0,enabled:!scope&&!!problem.hasStatement&&!problem.statement,valid,display,unavailable,fallback:async()=>{
     if(problem.statement)return {body:problem.statement,provenance:problem.statementProvenance};if(!ctx.client())throw Error('Онлайн statement холболт шаардлагатай.');return readProblemStatement(ctx.client(),problem.id);
    }});}catch{if(valid()&&!doc)message.textContent='Statement ачаалсангүй. Дахин нээж оролдоно уу.';}finally{pending=false;}
   }
-  details.addEventListener('toggle',()=>{if(details.open)void load();});language.onchange=()=>void paint();updateLanguage=next=>{language.value=next;void paint();};details.open=true;
+  details.addEventListener('toggle',()=>{if(details.open)void load();});language.onchange=()=>void paint();updateLanguage=next=>{language.value=next;labelStatement();void paint();};details.open=true;
  }
  return{render,clear};
 }
@@ -69,6 +84,12 @@ export function setupProblemStatementEditor(root,ctx){
  let turn=0,doc=null,editor=null,loading=false,failed=false,lang='mn',target=null,touched=false,stages=new Map(),baseProvenance={};
  const details=node('details'),summary=node('summary','Tutorial бүтэцтэй statement'),message=node('p','', 'muted'),controls=node('div',undefined,'auth-actions'),create=node('button','Statement үүсгэх'),remove=node('button','Statement салгах'),language=node('select'),label=node('label','Хэл'),title=node('input'),titleLabel=node('label','Statement гарчиг'),body=node('div');
  create.type=remove.type='button';for(const [value,text]of[['mn','Монгол'],['en','English']]){const o=node('option',text);o.value=value;language.append(o);}label.append(language);title.maxLength=200;titleLabel.append(title);label.classList.add('internal-edition-selector');controls.append(create,remove,label);details.append(summary,message,controls,titleLabel,body);root.append(details);
+ if(ctx.studio){
+  controls.classList.add('ps-document-command');message.classList.add('ps-document-note');
+  for(const el of [summary,create,remove,titleLabel])el.dataset.siteNoTranslate='';
+  const sync=()=>{summary.textContent=siteText('Өгүүлбэр','Statement');create.textContent=siteText('Өгүүлбэр үүсгэх','Create statement');remove.textContent=siteText('Өгүүлбэр салгах','Detach statement');titleLabel.firstChild.textContent=siteText('Гарчиг','Title');remove.classList.add('danger');};
+  sync();onSiteLanguage(sync);
+ }
  const metadata=node('fieldset'),metaLegend=node('legend','Statement эх сурвалж ба review'),sourceInput=node('input'),hashInput=node('input'),rights=node('select'),rightsReference=node('input'),reviewDate=node('input'),reviewed=node('input'),exampleMode=node('select'),modeLabel=node('label'),modeHelp=node('p',undefined,'muted');metadata.append(metaLegend);
  for(const[value,text]of[['original-functional-restatement','Өөрийн functional restatement'],['licensed','License / permission'],['public-domain','Public domain']]){const option=node('option',text);option.value=value;rights.append(option);}
  sourceInput.type=rightsReference.type='url';sourceInput.maxLength=rightsReference.maxLength=1000;hashInput.maxLength=64;reviewDate.type='date';reviewed.type='checkbox';
@@ -109,7 +130,7 @@ export function setupProblemStatementEditor(root,ctx){
  let pendingEdition;
  function version(){if(lang==='mn')return doc;return doc.translations?.en??(pendingEdition??={title:'',sections:['Task','Input','Output','Constraints','Samples'].map(title=>({title,blocks:[]}))});}
  function paint(){pendingEdition=null;metadata.hidden=!doc;for(const input of metadata.querySelectorAll('input,select'))input.disabled=locked();editor?.destroy();editor=null;body.replaceChildren();titleLabel.hidden=remove.hidden=label.hidden=!doc;create.hidden=!!doc;create.disabled=locked();remove.disabled=locked();language.disabled=locked();title.disabled=locked();exampleMode.value=doc?.exampleMode||'';refreshExampleMode();if(!doc)return;const v=version();title.value=v.title||'';const generation=turn,actor=ctx.user()?.id,id=doc.id;
-  editor=mountBlockEditor(body,v.sections,{typeset,locked,compact:!!ctx.studio,visualStages:stages,
+  editor=mountBlockEditor(body,v.sections,{typeset,locked,compact:!!ctx.studio,visualStages:stages,attachPreview:ctx.studio?attachProblemPreview:null,
    ...(ctx.studio?{openGraphLibrary:(opener,sectionLabel,onChoose,actions)=>{
     const client=ctx.client(),activeEditor=editor;
     const valid=()=>generation===turn&&actor===ctx.user()?.id&&activeEditor===editor&&!locked()&&root.getClientRects().length>0&&actions.destinationValid?.()!==false;
@@ -119,12 +140,12 @@ export function setupProblemStatementEditor(root,ctx){
    uploadImage:async(file,current)=>{if(problemBackend().inlineStatement)throw Error('Энэ statement хадгалалтад зураг дэмжигдээгүй.');await ctx.requireBackend?.();return uploadTutorialImage(ctx.client(),id,file,actor,()=>generation===turn&&!locked()&&ctx.user()?.id===actor&&doc?.id===id&&current());},
    imageUrl:path=>tutorialImageUrl(ctx.client(),path,ctx.user()?.id,true)});
  }
- async function edit(problem){const generation=++turn;editor?.destroy();doc=null;target=problem;setProvenance(problem?.statementProvenance);stages=new Map();lang=siteLanguage();language.value=lang;touched=false;failed=false;loading=!!problem?.hasStatement&&!problem.statement;message.textContent=loading?'Statement ачаалж байна…':'Priority-гаас үл хамааран statement нь Монгол/English task, I/O, constraints, samples-тай байна.';details.open=false;paint();
+ async function edit(problem){const generation=++turn;editor?.destroy();doc=null;target=problem;setProvenance(problem?.statementProvenance);stages=new Map();lang=siteLanguage();language.value=lang;touched=false;failed=false;loading=!!problem?.hasStatement&&!problem.statement;message.textContent=loading?siteText('Өгүүлбэр ачаалж байна…','Loading statement…'):ctx.studio?'':'Priority-гаас үл хамааран statement нь Монгол/English task, I/O, constraints, samples-тай байна.';details.open=false;paint();
   if(problem?.statement){doc=normalizeStatementIO(structuredClone(problem.statement));paint();return;}
   if(!loading)return;
   const actor=ctx.user()?.id;
   try{const result=await readProblemStatement(ctx.client(),problem.id);if(generation!==turn||actor!==ctx.user()?.id)return;
-   if(result?.problemRevision!==problem.revision)throw Error('REVISION_CONFLICT');validateTutorial(result?.body);doc=normalizeStatementIO(structuredClone(result.body));setProvenance(result.provenance);message.textContent='Statement-ийн өөрчлөлтийг тусдаа товчоор хадгална.';
+   if(result?.problemRevision!==problem.revision)throw Error('REVISION_CONFLICT');validateTutorial(result?.body);doc=normalizeStatementIO(structuredClone(result.body));setProvenance(result.provenance);message.textContent=ctx.studio?'':siteText('Өгүүлбэрийг тусдаа хадгална.','The statement is saved separately.');
   }catch{if(generation===turn){failed=true;message.textContent='Statement ачаалсангүй. Энэ document-ийг хадгалах боломжгүй; дахин ачаална уу.';}}
   finally{if(generation===turn){loading=false;lang=siteLanguage();language.value=lang;paint();}}
  }

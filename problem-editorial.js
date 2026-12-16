@@ -1,12 +1,12 @@
 import {loadPublicProblemDocument} from './problem-public-cache.js?v=1';
 import {rpc} from './accounts.js?v=52';
-import {siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
+import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-editorial')));
 import {priorityLevel} from './priority.js?v=52';
 import {validateTutorial} from './tutorial-model.js?v=167';
 import {drawArticle,typeset} from './tutorials.js?v=182';
 import {openGraphLibraryPicker} from './graph-library-picker.js?v=180';
-import {mountBlockEditor} from './tutorial-block-editor.js?v=184';
+import {mountBlockEditor,attachProblemPreview} from './tutorial-block-editor.js?v=184';
 import {readProblemEditorial,problemBackend} from './problem-backend.js?v=86';
 import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=167';
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -63,11 +63,17 @@ export function setupProblemEditorialEditor(root,ctx){
  let turn=0,doc=null,editor=null,loading=false,failed=false,lang='mn',target=null,touched=false,stages=new Map();
  const details=node('details'),summary=node('summary','Tutorial бүтэцтэй editorial'),message=node('p','', 'muted'),controls=node('div',undefined,'auth-actions'),create=node('button','Editorial үүсгэх'),remove=node('button','Editorial салгах'),language=node('select'),label=node('label','Хэл'),title=node('input'),titleLabel=node('label','Editorial гарчиг'),body=node('div');
  create.type=remove.type='button';if(ctx.studio)create.classList.add('primary');for(const [value,text]of[['mn','Монгол'],['en','English']]){const o=node('option',text);o.value=value;language.append(o);}label.append(language);title.maxLength=200;titleLabel.append(title);label.classList.add('internal-edition-selector');controls.append(create,remove,label);details.append(summary,message,controls,titleLabel,body);root.append(details);
+ if(ctx.studio){
+  controls.classList.add('ps-document-command');message.classList.add('ps-document-note');
+  for(const el of [summary,create,remove,titleLabel])el.dataset.siteNoTranslate='';
+  const sync=()=>{summary.textContent=siteText('Бодолт','Editorial');create.textContent=siteText('Бодолт үүсгэх','Create editorial');remove.textContent=siteText('Бодолт салгах','Detach editorial');titleLabel.firstChild.textContent=siteText('Гарчиг','Title');remove.classList.add('danger');};
+  sync();onSiteLanguage(sync);
+ }
  const locked=()=>loading||ctx.locked();
  let pendingEdition;
  function version(){if(lang==='mn')return doc;return doc.translations?.en??(pendingEdition??={title:'',sections:[]});}
  function paint(){if(ctx.studio){details.classList.toggle('ps-doc-empty',!doc);details.dataset.pendingRemoval=String(!doc&&touched);}pendingEdition=null;editor?.destroy();editor=null;body.replaceChildren();titleLabel.hidden=remove.hidden=label.hidden=!doc;create.hidden=!!doc;create.disabled=locked();remove.disabled=locked();language.disabled=locked();title.disabled=locked();if(!doc)return;const v=version();title.value=v.title||'';const generation=turn,actor=ctx.user()?.id,id=doc.id;
-  editor=mountBlockEditor(body,v.sections,{typeset,locked,compact:!!ctx.studio,visualStages:stages,
+  editor=mountBlockEditor(body,v.sections,{typeset,locked,compact:!!ctx.studio,visualStages:stages,attachPreview:ctx.studio?attachProblemPreview:null,
    ...(ctx.studio?{openGraphLibrary:(opener,sectionLabel,onChoose,actions)=>{
     const client=ctx.client(),activeEditor=editor;
     const valid=()=>generation===turn&&actor===ctx.user()?.id&&activeEditor===editor&&!locked()&&root.getClientRects().length>0&&actions.destinationValid?.()!==false;
@@ -77,12 +83,12 @@ export function setupProblemEditorialEditor(root,ctx){
    uploadImage:async(file,current)=>{if(problemBackend().inlineEditorial)throw Error('Энэ editorial хадгалалтад зураг дэмжигдээгүй.');await ctx.requireBackend?.();return uploadTutorialImage(ctx.client(),id,file,actor,()=>generation===turn&&!locked()&&ctx.user()?.id===actor&&doc?.id===id&&current());},
    imageUrl:path=>tutorialImageUrl(ctx.client(),path,ctx.user()?.id,true)});
  }
- async function edit(problem){const generation=++turn;editor?.destroy();doc=null;target=problem;stages=new Map();lang=siteLanguage();language.value=lang;touched=false;failed=false;loading=!!problem?.hasEditorial&&!problem.editorial;message.textContent=loading?'Editorial ачаалж байна…':'Tutorial бүтэцтэй Монгол/English бодолт, баталгаа, complexity болон код.';details.open=false;paint();
+ async function edit(problem){const generation=++turn;editor?.destroy();doc=null;target=problem;stages=new Map();lang=siteLanguage();language.value=lang;touched=false;failed=false;loading=!!problem?.hasEditorial&&!problem.editorial;message.textContent=loading?siteText('Бодолт ачаалж байна…','Loading editorial…'):ctx.studio?(problem?.editorial?'':siteText('Энэ бодлогод одоогоор бодолт байхгүй.','There is no editorial for this problem yet.')):'Tutorial бүтэцтэй Монгол/English бодолт, баталгаа, complexity болон код.';details.open=false;paint();
   if(problem?.editorial){doc=structuredClone(problem.editorial);paint();return;}
   if(!loading)return;
   const actor=ctx.user()?.id;
   try{const result=await readProblemEditorial(ctx.client(),problem.id);if(generation!==turn||actor!==ctx.user()?.id)return;
-   if(result?.problemRevision!==problem.revision)throw Error('REVISION_CONFLICT');validateTutorial(result?.body);doc=structuredClone(result.body);message.textContent='Editorial-ийн өөрчлөлтийг тусад нь хадгалж болно.';
+   if(result?.problemRevision!==problem.revision)throw Error('REVISION_CONFLICT');validateTutorial(result?.body);doc=structuredClone(result.body);message.textContent=ctx.studio?'':siteText('Бодолтыг тусдаа хадгална.','The editorial is saved separately.');
   }catch{if(generation===turn){failed=true;message.textContent='Editorial ачаалсангүй. Энэ document-ийг хадгалах боломжгүй; дахин ачаална уу.';}}
   finally{if(generation===turn){loading=false;lang=siteLanguage();language.value=lang;paint();}}
  }

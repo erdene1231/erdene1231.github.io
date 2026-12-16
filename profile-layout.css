@@ -39,8 +39,9 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
  border:1px solid var(--pf-line);border-radius:var(--pf-radius);background:var(--pf-surface);
 }
 #learning-profile-body .profile-summary-stats>.learning-stat {
- min-inline-size:0;padding:0 20px;border:0;border-radius:0;background:none;
+ display:flex;flex-direction:column;min-inline-size:0;padding:0 20px;border:0;border-radius:0;background:none;
 }
+#learning-profile-body .profile-summary-stats>.learning-stat>strong {margin-block-start:auto;white-space:nowrap}
 #learning-profile-body .profile-summary-stats>.learning-stat+.learning-stat {border-inline-start:1px solid var(--pf-line)}
 #learning-profile-body .profile-stat-label {display:flex;align-items:center;gap:7px;margin:0 0 8px;color:var(--pf-muted);font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 #learning-profile-body .profile-stat-label svg {width:17px;height:17px;color:inherit}
@@ -142,6 +143,7 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
  #profile #learning-profile-body .profile-summary-stats .profile-stat-label {font-size:11px;gap:4px}
  #profile #learning-profile-body .profile-summary-stats .profile-stat-label svg {width:13px;height:13px}
  #profile #learning-profile-body .profile-summary-stats strong {font-size:19px}
+ #profile #learning-profile-body .profile-summary-stats:has(>.learning-stat:nth-child(4)) strong {font-size:clamp(13px,4.1vw,19px)}
  #learning-profile-body .profile-bio-form {gap:8px;grid-template-columns:minmax(0,1fr);margin-bottom:15px}
  #learning-profile-body .profile-bio-form button {justify-self:end;font-size:13px}
  #learning-profile-body .profile-section-jumps {display:flex;gap:8px;flex-wrap:wrap}

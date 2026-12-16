@@ -161,8 +161,10 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  }
  const preview=byId('tutorial-admin-preview');
  const previewShort=button('',()=>{if(!preview.disabled)preview.click();});
+ const compactPreview=button('',()=>{if(!preview.disabled)preview.click();});compactPreview.className='ts-mobile-preview ts-icon-button';compactPreview.dataset.siteNoTranslate='';
  previewShort.className='ts-icon-button';previewShort.dataset.siteNoTranslate='';previewShort.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
- function refreshPreviewShort(){const title=siteText('Урьдчилан харах','Preview');previewShort.title=title;previewShort.setAttribute('aria-label',title);previewShort.disabled=preview.disabled;}
+ compactPreview.innerHTML=previewShort.innerHTML;
+ function refreshPreviewShort(){const title=siteText('Урьдчилан харах','Preview');for(const item of [previewShort,compactPreview]){item.title=title;item.setAttribute('aria-label',title);item.disabled=preview.disabled;}}
  onSiteLanguage(refreshPreviewShort);new MutationObserver(refreshPreviewShort).observe(preview,{attributes:true,attributeFilter:['disabled']});refreshPreviewShort();previewShort.classList.add('ts-preview-trigger');
  preview.setAttribute('aria-keyshortcuts','Control+Enter Meta+Enter');preview.title='Ctrl/⌘ + Enter';
  form.addEventListener('keydown',event=>{
@@ -173,7 +175,7 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  const utilities=document.querySelector('.ts-utilities'),siteActions=document.querySelector('body > .top .top-actions');
  const header=document.querySelector('#admin-tutorials .ts-workspace-header'),headerActions=header.querySelector('.ts-library');
  const saveIndicator=el('span','ts-save-indicator');saveIndicator.setAttribute('role','status');saveIndicator.dataset.siteNoTranslate='';
- headerActions.insertBefore(toggle,utilities);
+ headerActions.insertBefore(compactPreview,utilities);headerActions.insertBefore(toggle,utilities);
  header.querySelector('.ts-header').append(saveIndicator);
  let saveState='idle';
  const statuses={idle:['',''],saving:['Хадгалж байна…','Saving…'],saved:['Хадгалагдсан','Saved'],dirty:['Хадгалаагүй','Unsaved'],error:['Хадгалалт амжилтгүй','Sync failed']};
@@ -278,7 +280,12 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  const save=byId('tutorial-admin-save'),publish=byId('tutorial-publish-review'),unpublish=byId('tutorial-visibility-review'),oldActions=preview.parentElement;
  // Keep each original control and its workflow; there is no duplicate footer.
  save.setAttribute('form',form.id);
- const fileActions=menu.querySelector('.ts-file-actions'),transfer=[...toolbar.querySelectorAll('button')],fileInput=toolbar.querySelector('input[type=file]');
+ const fileActions=menu.querySelector('.ts-file-actions');
+ const compactTheme=button('',()=>{menu.open=false;byId('theme-toggle')?.click();menuSummary.focus({preventScroll:true});});
+ compactTheme.className='ts-mobile-theme-action';compactTheme.dataset.siteNoTranslate='';
+ function compactMenuLabels(){compactTheme.textContent=siteText('Өнгөний горим солих','Change appearance');byId('tutorial-file-open').textContent=siteText('Хичээлийн сан','Tutorial Library');menuSummary.setAttribute('aria-label',siteText('Файл','File'));}
+ compactMenuLabels();onSiteLanguage(compactMenuLabels);fileActions.append(compactTheme);
+ const transfer=[...toolbar.querySelectorAll('button')],fileInput=toolbar.querySelector('input[type=file]');
  function fitFileActions(){
   if(!menu.open)return;
   const viewport=window.visualViewport,trigger=menuSummary.getBoundingClientRect();
