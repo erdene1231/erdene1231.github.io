@@ -18,6 +18,20 @@ const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;};
 const button=(text,action,cls)=>{const x=el('button',text,cls);x.type='button';x.onclick=action;return x;};
 const profileIconButton=(icon,mn,en,action)=>{const x=button('',action,'profile-icon-button');x.title=siteText(mn,en);x.setAttribute('aria-label',x.title);x.append(accountIcon(icon));return x;};
+// Decorative outline icons from the reference; the control labels remain real text.
+const profileGlyphs={school:'M3 10h18M5 10v9m5-9v9m4-9v9m5-9v9M3 20h18M3 7l9-4 9 4',calendar:'M7 3v4m10-4v4M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z',solved:'M20 11v1a8 8 0 1 1-4-7m-7 6 3 3 8-8',time:'M12 7v5l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',bookmark:'M6 4h12v16l-6-4-6 4V4Z',retry:'M4 11a8 8 0 1 1 2 7M4 4v7h7',rating:'M4 4v16h16M9 16v-4m5 4V8m5 8v-6',tag:'M3 4h8l9 9-7 7-9-9V4Zm5 4h.01',save:'M5 3h12l3 3v14H4V4a1 1 0 0 1 1-1Zm2 0v6h9V3M8 20v-7h8v7'};
+function profileGlyph(key){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
+ for(const [name,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.7','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false',class:'profile-glyph'}))svg.setAttribute(name,value);
+ path.setAttribute('d',profileGlyphs[key]);svg.append(path);return svg;
+}
+function profileLabeledButton(key,mn,en,action){
+ const control=profileIconButton(key,mn,en,action);control.append(el('span',siteText(mn,en)));return control;
+}
+function profileJump(id){
+ const target=$(id);if(!target)return;target.focus({preventScroll:true});(target.closest('.profile-panel')||target).scrollIntoView({block:'start'});
+}
+function profileBack(){const target=button('',()=>profileJump('profile-identity'),'profile-section-back');target.append(accountIcon('left'),siteText('Профайл','Profile'));return target;}
 const link=(text,href)=>{const x=el('a',text);x.href=href;return x;};
 const checkMN=['Яагаад хэрэгтэйг тайлбарлаж чадна.','Зөв ажиллах шалтгааныг баталж чадна.','Хугацаа ба санах ойн зардлыг тооцоолж чадна.','Бэлэн код харалгүй хэрэгжүүлж чадна.','Түгээмэл алдааг эсрэг жишээгээр тайлбарлаж чадна.'];
 const checkEN=['I can explain why it is useful.','I can justify its correctness.','I can derive time and space complexity.','I can implement it without the reference.','I can identify common mistakes with counterexamples.'];
@@ -25,7 +39,7 @@ const stageMN={'Warm-up':'Халаалт','Standard':'Үндсэн дасгал'
 const statusText=(status,en=false)=>status==='solved'?(en?'✓ Solved':'✓ Бодсон'):status==='trying'?(en?'◷ Attempting':'◷ Оролдож байгаа'):(en?'○ Not started':'○ Эхлээгүй');
 export async function setupLearning(ctx) {
  const content={...await loadLearningContent(),plan:null};let planLang=defaultReadingLanguage('erdene:plan-language');let topics=[],admin=ctx.isAdmin?.()===true,scheduled=false,importBusy=false,accountId,profileToken=0,profileData=null,viewed=null,profileLoading=false,weekOffset=0,tutorialStatusRefresh,lastTutorial;
- let activityYear=null,activityProfile=null;const activityScroll=new Map();
+ let activityYear=null,activityProfile=null;const activityScroll=new Map(),activitySelection=new Map();
  let planOwner=null,planLoad='idle',planTurn=0,roadmapLoad='idle',roadmapData=null;
  function syncPrivatePlan(){
   const owner=admin&&ctx.client()?ctx.user()?.id||null:null;
@@ -224,14 +238,19 @@ export async function setupLearning(ctx) {
    if(turn!==profileToken||uid!==ctx.user()?.id)return;if(!result.data?.profile)throw new Error('Profile олдсонгүй.');profileData=result.data;weekOffset=0;
   }catch{if(turn===profileToken)profileData={error:'Profile ачаалсангүй эсвэл хэрэглэгч олдсонгүй.'};}finally{if(turn===profileToken){profileLoading=false;renderProfile();}}
  }
- function tile(label,value){const x=el('div',undefined,'learning-stat');x.append(el('strong',String(value)),el('span',label));return x;}
+ function tile(label,value,icon){
+  const x=el('div',undefined,'learning-stat'),name=el('span',undefined,'profile-stat-label');
+  if(icon)name.append(profileGlyph(icon));name.append(label);x.append(name,el('strong',String(value)));return x;
+ }
  function heatmap(stats,parent){
   const box=el('section',undefined,'profile-panel profile-activity'),heading=el('h3','Бодлого бодсон идэвх'),
     header=el('div',undefined,'activity-header'),
-    yearLabel=el('label','Харах он'),year=el('select'),body=el('div'),today=dateKey(new Date());
+    yearLabel=el('label'),year=el('select'),body=el('div'),today=dateKey(new Date());
   const profile=viewed||ctx.user()?.id||'guest';
   if(profile!==activityProfile){activityProfile=profile;activityYear=null;}
-  yearLabel.append(year);header.append(heading,yearLabel);box.append(header,body);
+  heading.id='profile-activity-heading';heading.tabIndex=-1;box.setAttribute('aria-labelledby',heading.id);
+  year.setAttribute('aria-label',siteText('Харах он','Display year'));
+  yearLabel.append(el('span',siteText('Харах он','Display year'),'profile-year-wide'),el('span',siteText('Хугацаа','Period'),'profile-year-narrow'),year);header.append(heading,yearLabel);box.append(profileBack(),header,body);
   const intensity=count=>count===0?0:count===1?1:count<4?2:count<7?3:4;
   const dateLabel=({date,count,future})=>date+' · '+(future?'Ирээдүйн өдөр':count+' бодлого');
   function renderWindow(){
@@ -249,8 +268,10 @@ export async function setupLearning(ctx) {
    const weeks=Math.ceil((startOffset+range.days.length)/7);
    grid.style.setProperty('--activity-weeks',weeks);
    const months=[];
-   const todayIndex=range.days.findIndex(day=>day.date===today);
-   let active=todayIndex===-1?range.days.length-1:todayIndex;
+   const scrollKey=profile+':'+(range.selectedYear||'recent');
+   const chosen=activitySelection.get(scrollKey);
+   const preferred=range.days.findIndex(day=>day.date===(chosen||today));
+   let active=preferred===-1?range.days.length-1:preferred;
    const details=el('p',dateLabel(range.days[active]),'activity-date');details.setAttribute('role','status');
    const cells=range.days.map((day,i)=>{
     const index=startOffset+i,column=2+Math.floor(index/7),row=2+index%7;
@@ -266,7 +287,7 @@ export async function setupLearning(ctx) {
    });
    function selectDay(i,focus=false){
     i=Math.min(Math.max(0,i),cells.length-1);
-    cells[active].tabIndex=-1;active=i;const cell=cells[i];cell.tabIndex=0;details.textContent=dateLabel(range.days[i]);
+    cells[active].tabIndex=-1;active=i;const cell=cells[i];cell.tabIndex=0;activitySelection.set(scrollKey,range.days[i].date);details.textContent=dateLabel(range.days[i]);
     if(focus){cell.focus({preventScroll:true});cell.scrollIntoView({block:'nearest',inline:'nearest'});}
    }
    grid.addEventListener('keydown',e=>{
@@ -293,12 +314,13 @@ export async function setupLearning(ctx) {
     item.append(sample,el('span',label));legend.append(item);
    });
    if(range.end>today){const item=el('li'),sample=el('span',undefined,'activity-cell activity-future');sample.setAttribute('aria-hidden','true');item.append(sample,el('span','Ирээдүйн өдөр'));legend.append(item);}
-   body.replaceChildren(status,bounds,grid,details,legend);
-   const scrollKey=profile+':'+(range.selectedYear||'recent');
+   const card=el('div',undefined,'profile-calendar-card');
+   card.append(grid,details,legend,el('p',siteText('↔ Өмнөх сарууд руу гүйлгэнэ үү.','↔ Scroll to earlier months.'),'muted profile-calendar-hint'));
+   body.replaceChildren(status,bounds,card);
    requestAnimationFrame(()=>{
     if(!grid.isConnected)return;
     const target=cells[active];
-    grid.scrollLeft=activityScroll.get(scrollKey)??(target.offsetLeft+target.offsetWidth-grid.firstElementChild.offsetLeft-grid.clientWidth+16);
+    grid.scrollLeft=activityScroll.get(scrollKey)??Math.max(0,target.getBoundingClientRect().right-grid.getBoundingClientRect().right+8);
     grid.addEventListener('scroll',()=>{if(grid.isConnected&&grid.clientWidth>0)activityScroll.set(scrollKey,grid.scrollLeft);},{passive:true});
    });
   }
@@ -306,10 +328,10 @@ export async function setupLearning(ctx) {
   renderWindow();
   box.append(el('p','Одоогоор бодсон гэж тэмдэглэсэн бодлого анх бодсон огноондоо нэг удаа тоологдоно.','muted'));
   box.append(el('p','Баталгаатай огноогүй бодолт: '+stats.unknownDate+'.','muted'));
-  const row=el('div',undefined,'learning-stats');row.append(tile('Одоогийн streak',stats.current),tile('Хамгийн урт streak',stats.longest));box.append(row);parent.append(box);
+  const row=el('div',undefined,'learning-stats profile-streaks');row.append(tile(siteText('Дараалан бодсон хоног','Current streak'),stats.current),tile(siteText('Дараалан бодсон хамгийн олон хоног','Longest streak'),stats.longest));box.append(row);parent.append(box);
  }
  function ratingChart(stats,parent){
-  const box=el('section',undefined,'profile-panel profile-rating-panel'),chart=ratingColumns(stats);box.append(el('h3','Бодсон бодлогын rating'));
+  const box=el('section',undefined,'profile-panel profile-rating-panel'),chart=ratingColumns(stats);const heading=el('h3',undefined,'profile-card-heading');heading.append(profileGlyph('rating'),siteText('Бодсон бодлогын үнэлгээ','Solved problem ratings'));box.append(heading);
   if(chart.columns.length){const scroll=el('div',undefined,'rating-chart-scroll'),plot=el('div',undefined,'rating-columns');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Бодсон бодлогын тоо rating-ийн 100 онооны муж бүрээр; хөндлөн гүйлгэж болно');plot.style.setProperty('--rating-columns',chart.columns.length);
    for(const row of chart.columns){const column=el('div',undefined,'rating-column'),bar=el('div',undefined,'rating-column-bar');column.dataset.rating=row.rating;column.dataset.color=row.color;column.setAttribute('role','img');column.setAttribute('aria-label',row.range+': '+row.total+' бодлого; official '+row.official+', estimate '+row.estimated);column.title=column.getAttribute('aria-label');const count=el('span',row.total,'rating-column-count');bar.style.height=100*row.total/chart.max+'%';const track=el('div',undefined,'rating-column-track');track.append(bar);column.append(count,track,el('span',row.label,'rating-column-label'));plot.append(column);}
    scroll.append(plot);box.append(scroll,el('p','Багана бүр 100 онооны муж. Тоо нь бодсон бодлогын тоо; өнгө нь rating-ийн муж.','muted'));
@@ -317,10 +339,10 @@ export async function setupLearning(ctx) {
   const official=chart.columns.reduce((sum,r)=>sum+r.official,0),estimated=chart.columns.reduce((sum,r)=>sum+r.estimated,0);box.append(el('p','Official: '+official+' · ≈ Estimate: '+estimated+' · Rating / metadata тодорхойгүй: '+chart.unknown,'muted'));parent.append(box);
  }
  function tagChart(stats,parent){
-  const box=el('section',undefined,'profile-panel');box.append(el('h3','Solved tag distribution'));
+  const box=el('section',undefined,'profile-panel');const heading=el('h3',undefined,'profile-card-heading');heading.append(profileGlyph('tag'),siteText('Бодсон бодлогын шошго','Solved tags'));box.append(heading);
   const rows=[...stats.tags].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),
    total=rows.reduce((sum,[,count])=>sum+count,0),palette=['#285e41','#4b8670','#73a78a','#9bc49d','#ad9a54','#6d86a3','#9b789e','#bf8c72'];
-  if(!total){box.append(el('p','Бодсон tag байхгүй','muted'));parent.append(box);return;}
+  if(!total){box.append(el('p',siteText('Одоогоор харуулах шошго алга.','No tags to show yet.'),'muted'),el('p',siteText('Шошготой бодлого бодоход тархалт энд харагдана.','The distribution appears after you solve tagged problems.'),'muted profile-chart-foot'));parent.append(box);return;}
   const tagged=stats.solved.filter(p=>p.tags?.length).length,
    body=el('div',undefined,'tag-chart'),plot=el('div',undefined,'tag-chart-plot'),donut=el('div',undefined,'tag-donut'),list=el('ul'),
    tooltip=el('div',undefined,'tag-chart-tooltip'),tooltipSwatch=el('span',undefined,'tag-chart-swatch'),tooltipText=el('span');
@@ -360,18 +382,67 @@ export async function setupLearning(ctx) {
   parent.append(box);
  }
  function weekly(stats,dates,parent,self){
-  const start=addDays(monday(dateKey(new Date())),weekOffset*7),week=weekStatistics(stats,dates,start),previous=weekStatistics(stats,dates,addDays(start,-7)),box=el('section',undefined,'profile-panel weekly-progress'),nav=el('div',undefined,'learning-nav');nav.append(profileIconButton('left','Өмнөх 7 хоног','Previous week',()=>{weekOffset--;renderProfile();}),el('strong',start+' — '+addDays(start,6)));const next=profileIconButton('right','Дараагийн 7 хоног','Next week',()=>{weekOffset++;renderProfile();});next.disabled=weekOffset>=0;nav.append(next);box.append(el('h3','Долоо хоногийн ахиц'),nav);
+  const start=addDays(monday(dateKey(new Date())),weekOffset*7),week=weekStatistics(stats,dates,start),previous=weekStatistics(stats,dates,addDays(start,-7)),box=el('section',undefined,'profile-panel weekly-progress'),nav=el('div',undefined,'learning-nav'),header=el('div',undefined,'profile-week-heading'),heading=el('h3',siteText('Долоо хоногийн ахиц','Weekly progress')),period=el('strong');
+  heading.id='profile-week-heading';heading.tabIndex=-1;box.setAttribute('aria-labelledby',heading.id);period.setAttribute('aria-live','polite');period.append(profileGlyph('calendar'),start+' — '+addDays(start,6));
+  function step(delta,key){weekOffset+=delta;renderProfile();const target=$('profile-week-'+key);(target.disabled?$('profile-week-prev'):target).focus({preventScroll:true});}
+  const prev=profileLabeledButton('left','Өмнөх 7 хоног','Previous week',()=>step(-1,'prev')),next=profileLabeledButton('right','Дараагийн 7 хоног','Next week',()=>step(1,'next'));
+  prev.id='profile-week-prev';next.id='profile-week-next';prev.querySelector('span').textContent=siteText('Өмнөх','Previous');next.querySelector('span').textContent=siteText('Дараагийн','Next');next.disabled=weekOffset>=0;
+  nav.append(prev,period,next);header.append(heading,nav);box.append(profileBack(),header);
   const metrics=el('dl',undefined,'weekly-metrics');function metric(label,value){const row=el('div');row.append(el('dt',label));const cell=el('dd');cell.append(value instanceof Node?value:document.createTextNode(String(value)));row.append(cell);metrics.append(row);}
   metric('Шинээр оролдсон',week.attempted.length);metric('Бодсон',week.solved.length);const change=week.solved.length-previous.solved.length;metric('Өмнөх 7 хоногоос',(change>=0?'+':'')+change);const highest=highestSolvedProblem(week);if(highest){const a=bindProblemLink(el('a',highest.title+' · '+ratingLabel(highest),'weekly-highest'),highest,open);metric('Хамгийн өндөр rating-тай бодсон',a);}else metric('Хамгийн өндөр rating-тай бодсон','—');metric('Бодсон бодлогуудын дундаж rating',averageSolvedRating(week)??'—');
-  const activity=self?weeklyTutorialActivity(store.all('tutorial'),start,addDays(start,7),dateKey):null;metric('Үзсэн хичээл · давхардалгүй',activity?activity.viewed.length:'Хувийн мэдээлэл');metric('Бүрэн уншиж дуусгасан хичээл',activity?activity.completed.length:'Хувийн мэдээлэл');if(self&&content.plan)metric('100 хоног · нийт дууссан өдөр',planSummary().completed+'/100');box.append(metrics,el('p',siteText('Улаанбаатарын цагаар. Бодлого: анх оролдсон/бодсон огноо, хичээл: хадгалсан үзсэн/дууссан огноо. Огноогүй хуучин тэмдэглэлийг 7 хоногт нөхөж тооцохгүй.','Times are in Ulaanbaatar. Problems count on their first attempt or solve date; lessons on their recorded view or finish date. Older undated entries do not count toward the week.'),'muted'));
-  if(activity?.unknownRead)box.append(el('p','Огноо тодорхойгүй өмнөх уншилтын тэмдэглэл: '+activity.unknownRead+'.','muted'));box.append(el('p','Сайтын “Бодсон” тэмдэглэгээнд үндэслэнэ. Judge submission, AC/WA/TLE өгөгдөл энд хадгалагддаггүй.','muted'));for(const p of week.solved)box.append(p.archived?el('p',p.title,'learning-inline'):bindProblemLink(el('a',p.title+' · '+ratingLabel(p)),p,open));parent.append(box);
+  const activity=self?weeklyTutorialActivity(store.all('tutorial'),start,addDays(start,7),dateKey):null;metric('Үзсэн хичээл · давхардалгүй',activity?activity.viewed.length:'Хувийн мэдээлэл');metric('Бүрэн уншиж дуусгасан хичээл',activity?activity.completed.length:'Хувийн мэдээлэл');if(self&&content.plan)metric('100 хоног · нийт дууссан өдөр',planSummary().completed+'/100');const methods=el('div',undefined,'profile-week-method');
+  if(weekOffset===0)box.append(el('p',siteText('Энэ долоо хоног','This week'),'muted profile-week-current'));
+  box.append(metrics,methods);const time=el('strong',undefined,'profile-week-zone');time.append(profileGlyph('time'),siteText('Улаанбаатарын цагаар','Ulaanbaatar time'));methods.append(time,el('p',siteText('Улаанбаатарын цагаар. Бодлого: анх оролдсон/бодсон огноо, хичээл: хадгалсан үзсэн/дууссан огноо. Огноогүй хуучин тэмдэглэлийг 7 хоногт нөхөж тооцохгүй.','Times are in Ulaanbaatar. Problems count on their first attempt or solve date; lessons on their recorded view or finish date. Older undated entries do not count toward the week.'),'muted'));
+  if(activity?.unknownRead)methods.append(el('p','Огноо тодорхойгүй өмнөх уншилтын тэмдэглэл: '+activity.unknownRead+'.','muted'));
+  methods.append(el('p','Сайтын “Бодсон” тэмдэглэгээнд үндэслэнэ. Judge submission, AC/WA/TLE өгөгдөл энд хадгалагддаггүй.','muted'));
+  if(week.solved.length){const list=el('div',undefined,'profile-week-solves');list.append(el('h4',siteText('Бодсон бодлого','Solved problems')));for(const p of week.solved)list.append(profileProblemRow(p));box.append(list);}parent.append(box);
+ }
+ function profileProblemRow(p){
+  const item=p.archived?el('div',undefined,'profile-problem-row'):bindProblemLink(el('a',undefined,'profile-problem-row'),p,open);
+  const title=el('span',p.title,'profile-problem-title');title.dataset.siteNoTranslate='';
+  item.append(title,el('span',ratingLabel(p),'profile-problem-rating'));
+  if(!p.archived)item.append(accountIcon('right'));return item;
  }
  function renderProfile(){const root=$('learning-profile-body');if(!root)return;root.replaceChildren();const self=!viewed||viewed===ctx.user()?.id,profile=profileData?.profile||(self?ctx.profile():null)||{full_name:siteText('Миний progress','My progress')},recordedProgress=self?ctx.progress():publicProgress(profileData?.progress),progress=self&&ctx.profileProgress?ctx.profileProgress():recordedProgress,dates=dateMap(profileData?.progress);if(self)for(const[id,value]of Object.entries(store.dates())){const remote=dates[id]||{};dates[id]={first_solved_at:remote.first_solved_at||value.first_solved_at,first_attempted_at:remote.first_attempted_at||value.first_attempted_at};}
   if(profileData?.error){root.append(el('p',profileData.error),button('Дахин ачаалах',()=>void loadProfile()));return;}
-  const head=el('div',undefined,'profile-page-head'),url=avatarUrl(ctx.client(),profile);if(url){const img=el('img');img.src=url;img.alt=siteText('Профайлын зураг','Profile picture');img.className='profile-page-avatar';head.append(img);}else{const initials=el('span',[...(profile.full_name||profile.username||'?').trim()].slice(0,1).join('').toLocaleUpperCase(),'profile-page-avatar profile-page-initial');initials.setAttribute('aria-hidden','true');head.append(initials);}const info=el('div',undefined,'profile-page-identity'),school=el('p',profile.school||'Сургууль оруулаагүй');if(profile.school)school.dataset.siteNoTranslate='';info.append(el('h2',profile.full_name||profile.username||'Profile'),el('p',profile.username?'@'+profile.username:ctx.user()?'Username тохируулаагүй':'Зочны progress','muted'),school);if(profile.bio){const bio=el('p',profile.bio);bio.dataset.siteNoTranslate='';info.append(bio);}if(profile.joined_at)info.append(el('small','Бүртгүүлсэн: '+dateKey(profile.joined_at)));head.append(info);if(self&&ctx.user()){const actions=el('aside',undefined,'profile-head-actions');actions.append(profileIconButton('edit','Профайл засах','Edit profile',()=>ctx.openAccount('profile')),profileIconButton('settings','Тохиргоо','Settings',()=>ctx.openAccount('settings')));head.append(actions);}else if(self)head.append(button(siteText('Нэвтрэх','Sign in'),()=>ctx.openAccount()));else if(viewed)head.append(button('Friends / Following',()=>ctx.socialProfile?.(viewed)));root.append(head);if(profileLoading)root.append(el('p','Онлайн profile ачаалж байна…','muted'));
-  const stats=buildStatistics(withArchivedProblems(ctx.problems(),progress),progress,dates),datedStats=progress===recordedProgress?stats:buildStatistics(withArchivedProblems(ctx.problems(),recordedProgress),recordedProgress,dates),priority=ctx.problems().filter(p=>p.priority),row=el('div',undefined,'learning-stats');row.append(tile('Нийт бодсон',stats.solved.length),tile('Оролдож байгаа',stats.trying.length),tile('Priority',priority.filter(p=>progress[p.id]?.status==='solved').length+'/'+priority.length));if(self&&content.plan)row.append(tile('100 хоног',planSummary().completed+'/100'));root.append(row);const inactive=stats.solved.concat(stats.trying).filter(p=>p.archived).length;if(inactive)root.append(el('p','Идэвхгүй '+inactive+' бодлогын progress хадгалагдсан. Rating/tag metadata нь одоогийн санд байхгүй тул зохиож нөхөөгүй.','muted'));
-  if(self&&ctx.user()){const form=el('form',undefined,'profile-bio-form'),label=el('label','Богино танилцуулга'),input=el('textarea');input.maxLength=300;input.rows=2;input.value=profile.bio||'';label.append(input);const save=el('button','Танилцуулга хадгалах');save.type='submit';const msg=el('p',undefined,'muted');form.append(label,save,msg);form.onsubmit=async e=>{e.preventDefault();const uid=ctx.user()?.id;save.disabled=true;try{const{error}=await ctx.client().from('profiles').update({bio:input.value.trim()}).eq('user_id',uid);if(error)throw error;if(uid!==ctx.user()?.id)return;ctx.bioUpdated?.(input.value.trim());void loadProfile();}catch{msg.textContent='Хадгалж чадсангүй. Дахин оролдоорой.';}finally{save.disabled=false;}};root.append(form);}
-  heatmap(datedStats,root);if(self)root.append(el('p',siteText('Нийт бодсонд импортолсон бодлого давхардахгүй орно. Хуанли болон долоо хоногийн ахицад зөвхөн огноо нь баталгаатай бодолт орно.','Imported solves count once toward the total. The calendar and weekly activity count only solves with a confirmed date.'),'muted profile-count-note'));weekly(datedStats,dates,root,self);const charts=el('div',undefined,'profile-charts profile-stat-charts');ratingChart(stats,charts);tagChart(stats,charts);root.append(charts);const lists=el('div',undefined,'profile-charts profile-problem-lists');for(const[title,items]of[['Бодсон бодлогууд',stats.solved],['Оролдож байгаа',stats.trying],...(self?[['Дараа бодох',ctx.problems().filter(p=>store.get('bookmark',p.id).saved)],['Дахин бодох',ctx.problems().filter(p=>progress[p.id]?.status==='trying')]]:[])]){const panel=el('section',undefined,'profile-panel');panel.append(el('h3',title+' · '+items.length));for(const p of items.slice(0,100))panel.append(p.archived?el('p',p.title,'learning-inline'):bindProblemLink(el('a',p.title+' · '+ratingLabel(p),'learning-inline'),p,open));if(items.length>100)panel.append(el('p','Эхний 100 бодлого. Бүх жагсаалтыг Бодлогууд хэсгийн шүүлтүүрээр харна уу.','muted'));if(!items.length)panel.append(el('p','Одоогоор байхгүй.','muted'));lists.append(panel);}root.append(lists);
+  const head=el('header',undefined,'profile-page-head'),url=avatarUrl(ctx.client(),profile);
+  if(url){const img=el('img');img.src=url;img.alt=siteText('Профайлын зураг','Profile picture');img.className='profile-page-avatar';head.append(img);}
+  else{const initials=el('span',([...(profile.full_name||profile.username||'?').trim()][0]||'?').toLocaleUpperCase(),'profile-page-avatar profile-page-initial');initials.setAttribute('aria-hidden','true');head.append(initials);}
+  const info=el('div',undefined,'profile-page-identity'),name=el('h2',profile.full_name||profile.username||siteText('Профайл','Profile'));
+  name.id='profile-identity';name.tabIndex=-1;if(profile.full_name||profile.username)name.dataset.siteNoTranslate='';
+  const handle=el('p',profile.username?'@'+profile.username:ctx.user()?siteText('Username тохируулаагүй','Username not set'):siteText('Зочны ахиц','Guest progress'),'muted');
+  if(profile.username)handle.dataset.siteNoTranslate='';
+  const meta=el('div',undefined,'profile-identity-meta'),school=el('span',profile.school||siteText('Сургууль оруулаагүй','School not set'));
+  if(profile.school)school.dataset.siteNoTranslate='';
+  const affiliation=el('span');affiliation.append(profileGlyph('school'),school);meta.append(affiliation);
+  if(profile.joined_at){const joined=el('span');joined.append(profileGlyph('calendar'),siteText('Бүртгүүлсэн өдөр','Joined')+' · '+dateKey(profile.joined_at));meta.append(joined);}
+  info.append(name,handle,meta);
+  if(profile.bio&&!(self&&ctx.user())){const bio=el('p',profile.bio,'profile-public-bio');bio.dataset.siteNoTranslate='';info.append(bio);}
+  head.append(info);
+  if(self&&ctx.user()){
+   const actions=el('div',undefined,'profile-head-actions');
+   actions.append(profileLabeledButton('edit','Профайл засах','Edit profile',()=>ctx.openAccount('profile')),profileLabeledButton('settings','Тохиргоо','Settings',()=>ctx.openAccount('settings')));head.append(actions);
+  }else if(self)head.append(button(siteText('Нэвтрэх','Sign in'),()=>ctx.openAccount()));
+  else if(viewed)head.append(button(siteText('Найзууд / Дагаж буй','Friends / Following'),()=>ctx.socialProfile?.(viewed)));
+  root.append(head);if(profileLoading)root.append(el('p','Онлайн profile ачаалж байна…','muted'));
+  const stats=buildStatistics(withArchivedProblems(ctx.problems(),progress),progress,dates),datedStats=progress===recordedProgress?stats:buildStatistics(withArchivedProblems(ctx.problems(),recordedProgress),recordedProgress,dates),priority=ctx.problems().filter(p=>p.priority),row=el('div',undefined,'learning-stats profile-summary-stats');row.append(tile(siteText('Нийт бодсон','Total solved'),stats.solved.length,'solved'),tile(siteText('Оролдож байгаа','Attempting'),stats.trying.length,'time'),tile(siteText('Ач холбогдолтой бодлого','Priority problems'),priority.filter(p=>progress[p.id]?.status==='solved').length+' / '+priority.length,'bookmark'));if(self&&content.plan)row.append(tile('100 хоног',planSummary().completed+'/100'));root.append(row);const inactive=stats.solved.concat(stats.trying).filter(p=>p.archived).length;if(inactive)root.append(el('p','Идэвхгүй '+inactive+' бодлогын progress хадгалагдсан. Rating/tag metadata нь одоогийн санд байхгүй тул зохиож нөхөөгүй.','muted'));
+  if(self&&ctx.user()){const form=el('form',undefined,'profile-bio-form'),label=el('label','Богино танилцуулга'),input=el('textarea');input.maxLength=300;input.rows=1;input.value=profile.bio||'';input.placeholder=siteText('Өөрийнхөө тухай товч бичнэ үү.','Write a short note about yourself.');label.append(input);const save=el('button',undefined,'primary');save.append(profileGlyph('save'),siteText('Танилцуулга хадгалах','Save bio'));save.type='submit';const msg=el('p',undefined,'muted');form.append(label,save,msg);form.onsubmit=async e=>{e.preventDefault();const uid=ctx.user()?.id;save.disabled=true;try{const{error}=await ctx.client().from('profiles').update({bio:input.value.trim()}).eq('user_id',uid);if(error)throw error;if(uid!==ctx.user()?.id)return;ctx.bioUpdated?.(input.value.trim());void loadProfile();}catch{msg.textContent='Хадгалж чадсангүй. Дахин оролдоорой.';}finally{save.disabled=false;}};root.append(form);}
+  const jumps=el('div',undefined,'profile-section-jumps');
+  jumps.append(button(siteText('Бодолтын идэвх','Solving activity'),()=>profileJump('profile-activity-heading')),button(siteText('Долоо хоногийн ахиц','Weekly progress'),()=>profileJump('profile-week-heading')));root.append(jumps);
+  heatmap(datedStats,root);
+  if(self)root.querySelector('.profile-activity').insertBefore(el('p',siteText('Нийт бодсонд импортолсон бодлого давхардахгүй орно. Хуанли болон долоо хоногийн ахицад зөвхөн огноо нь баталгаатай бодолт орно.','Imported solves count once toward the total. The calendar and weekly activity count only solves with a confirmed date.'),'muted profile-count-note'),root.querySelector('.profile-streaks'));
+  const charts=el('div',undefined,'profile-charts profile-stat-charts');ratingChart(stats,charts);tagChart(stats,charts);root.append(charts);
+  weekly(datedStats,dates,root,self);
+  const lists=el('div',undefined,'profile-charts profile-problem-lists'),short=el('div',undefined,'profile-list-column'),wide=el('div',undefined,'profile-list-column');
+  const sections=[['solved',siteText('Бодсон бодлогууд','Solved problems'),stats.solved,short],['time',siteText('Оролдож байгаа','Attempting'),stats.trying,wide]];
+  if(self){sections.push(['bookmark',siteText('Дараа бодох','Solve later'),ctx.problems().filter(p=>store.get('bookmark',p.id).saved),short],['retry',siteText('Дахин бодох','Retry'),ctx.problems().filter(p=>progress[p.id]?.status==='trying'),wide]);}
+  for(const[icon,title,items,column]of sections){
+   const panel=el('section',undefined,'profile-panel profile-list-panel'),heading=el('h3',undefined,'profile-card-heading'),count=el('span',String(items.length),'profile-list-count');
+   heading.append(profileGlyph(icon),el('span',title),count);panel.append(heading);
+   for(const p of items.slice(0,100))panel.append(profileProblemRow(p));
+   if(items.length>100)panel.append(el('p','Эхний 100 бодлого. Бүх жагсаалтыг Бодлогууд хэсгийн шүүлтүүрээр харна уу.','muted'));
+   if(!items.length)panel.append(el('p',siteText('Одоогоор бодлого алга.','No problems yet.'),'muted'));column.append(panel);
+  }lists.append(short,wide);root.append(lists);
  }
  function renderAdmin(){const root=$('learning-admin-body');if(!root)return;root.replaceChildren();if(!admin){root.append(el('p','Admin эрх шаардлагатай.'));return;}const idx=index(),missing=content.catalog.problems.filter(p=>!idx.has(canonicalKey(p))),rels=allRelations(),unlinked=ctx.problems().filter(p=>!rels.some(([,r])=>r.practice.some(i=>(i.key===canonicalKey(p)||String(i.key)===String(p.number)))));root.append(el('h3',siteText('Контентын чанар ба импорт','Content quality and imports')));
   const metrics=el('dl',undefined,'quality-metrics');

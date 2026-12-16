@@ -1,14 +1,16 @@
 const usernameDraftKey='erdene:signup-username-draft';
-const validName=/^[a-z0-9_]{3,24}$/;
+const signupUsernamePattern='[A-Za-z0-9_]{3,24}';
+const validName=new RegExp('^(?:'+signupUsernamePattern+')(?![\\s\\S])');
+export const normalizeSignupUsername=value=>typeof value==='string'&&validName.test(value)?value.toLowerCase():'';
 export function rememberSignupUsername(id,value){
- const name=value.trim().toLowerCase();
- if(!id||!validName.test(name))return false;
+ const name=normalizeSignupUsername(value);
+ if(!id||!name)return false;
  try{localStorage.setItem(usernameDraftKey,JSON.stringify({id,name,expires:Date.now()+86400000}));return true;}catch{return false;}
 }
 export function signupUsernameFor(id){
  try{const draft=JSON.parse(localStorage.getItem(usernameDraftKey));if(!draft)return '';
   if(draft.expires<=Date.now()){localStorage.removeItem(usernameDraftKey);return '';}
-  return id&&draft.id===id&&validName.test(draft.name)?draft.name:'';
+  return id&&draft.id===id?normalizeSignupUsername(draft.name):'';
  }catch{return '';}
 }
 export function clearSignupUsername(id){
@@ -54,8 +56,23 @@ export function setupAccountUI({siteText:t,onSiteLanguage,user,online,discardPro
   button.onclick=()=>{input.type=input.type==='password'?'text':'password';paint();};chooseLang.push(paint);
   return ()=>{input.type='password';paint();};
  }
- const email=$('email'),registerName=Object.assign(node('input'),{id:'account-register-username',type:'text',autocomplete:'username',minLength:3,maxLength:24,pattern:'[A-Za-z0-9_]{3,24}',placeholder:'username',spellcheck:false});
- const registerNameLabel=node('label'),registerNameText=local(node('span'),'Хэрэглэгчийн нэр · сонголтоор','Username · optional');registerNameLabel.append(registerNameText,registerName);passwordLabel.before(registerNameLabel);
+ const email=$('email'),registerName=Object.assign(node('input'),{id:'account-register-username',type:'text',autocomplete:'username',minLength:3,maxLength:24,pattern:signupUsernamePattern,placeholder:'username',spellcheck:false});
+ const registerNameLabel=node('label'),registerNameText=local(node('span'),'Хэрэглэгчийн нэр','Username'),registerNameError=node('small','account-field-error');
+ registerNameError.id='account-register-username-error';registerNameError.hidden=true;registerNameError.setAttribute('aria-live','polite');registerName.setAttribute('aria-describedby',registerNameError.id);
+ registerNameLabel.append(registerNameText,registerName,registerNameError);passwordLabel.before(registerNameLabel);
+ function validateUsername(show=false){
+  const value=normalizeSignupUsername(registerName.value),invalid=registering&&!value;
+  registerNameError.hidden=!invalid||!show;
+  if(registerNameError.hidden){registerNameError.textContent='';registerName.removeAttribute('aria-invalid');}
+  else{
+   text(registerNameError,registerName.value?'3–24 латин үсэг, тоо эсвэл доогуур зураас (_) ашиглана уу.':'Хэрэглэгчийн нэрээ оруулна уу.',
+    registerName.value?'Use 3–24 letters (A–Z), numbers, or underscores.':'Enter a username.');
+   registerName.setAttribute('aria-invalid','true');
+  }
+  return value;
+ }
+ registerName.addEventListener('invalid',()=>validateUsername(true));
+ registerName.addEventListener('input',()=>validateUsername());
  function leadingIcon(input,name){const wrap=node('span','account-input-with-icon');input.before(wrap);wrap.append(accountIcon(name),input);}
  leadingIcon(email,'mail');leadingIcon($('recovery-email'),'mail');leadingIcon(registerName,'user');
  const hidePassword=reveal(password);
@@ -126,6 +143,7 @@ export function setupAccountUI({siteText:t,onSiteLanguage,user,online,discardPro
  function setTab(next){section=next;for(const [key,tab] of Object.entries(tabButtons)){tab.setAttribute('aria-selected',String(key===next));tab.tabIndex=key===next?0:-1;panels[key].hidden=!user()||key!==next;}auth.dataset.accountTab=next;authBody.scrollTop=0;}
  function locales(){
   for(const paint of chooseLang)paint();
+  if(!registerNameError.hidden)validateUsername(true);
   text(save,'Хадгалах','Save');
   if(user()){if(!forgot.contains(recoveryShortcut))shortcut(forgot,'lock',recoveryShortcut,'right');}
   else text(forgot,'Нууц үгээ мартсан уу?','Forgot password?');
@@ -138,7 +156,7 @@ export function setupAccountUI({siteText:t,onSiteLanguage,user,online,discardPro
 
  }
  function setRegistration(next){
-  registering=next;auth.dataset.accountMode=next?'register':'login';registerNameLabel.hidden=!next;registerName.disabled=!next;registerName.value='';email.placeholder=next?'name@example.com':t('Имэйл эсвэл хэрэглэгчийн нэр','Email or username');confirmWrap.hidden=!next;confirm.required=next;confirm.value='';validateConfirm();
+  registering=next;auth.dataset.accountMode=next?'register':'login';registerNameLabel.hidden=!next;registerName.disabled=!next;registerName.required=next;registerName.value='';validateUsername();email.placeholder=next?'name@example.com':t('Имэйл эсвэл хэрэглэгчийн нэр','Email or username');confirmWrap.hidden=!next;confirm.required=next;confirm.value='';validateConfirm();
   $('email').type=next?'email':'text';$('email').autocomplete=next?'email':'username';password.autocomplete=next?'new-password':'current-password';
   forgot.hidden=next||!online();hidePassword();hideConfirm();locales();
  }
@@ -164,7 +182,9 @@ export function setupAccountUI({siteText:t,onSiteLanguage,user,online,discardPro
  auth.addEventListener('close',()=>{if(!auth.open){hidePassword();hideConfirm();password.value='';confirm.value='';discardProfile();if(!recovery.open&&opener?.isConnected)opener.focus();}});
  onSiteLanguage(locales);
  render();
- return {open,render,signupUsername:()=>registerName.value,isRegistration:()=>registering,validate(){
-  if(!registering||validateConfirm(true))return true;confirm.focus();return false;
+ return {open,render,signupUsername:()=>normalizeSignupUsername(registerName.value),isRegistration:()=>registering,validate(){
+  if(!registering)return true;
+  if(!validateUsername(true)){registerName.focus();return false;}
+  if(validateConfirm(true))return true;confirm.focus();return false;
  },busy(value){busy=value;signup.disabled=submit.disabled=value;form.setAttribute('aria-busy',String(value));},clearSecrets(){password.value='';confirm.value='';validateConfirm();hidePassword();hideConfirm();}};
 }

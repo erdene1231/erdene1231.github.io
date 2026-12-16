@@ -27,13 +27,13 @@ fixture={'alice':A,'bob':B,'rows':rows,'catalog':catalog}
 sdk="""
 const {alice,bob,rows,catalog}=window.fixture;
 const makeProfile=id=>({user_id:id,full_name:id===alice?'Номин Эрдэнэ':'Бат Дорж',
- username:id===alice?'alice':'bob',school:id===alice?'МУИС':'ШУТИС',bio:id===alice?'Бие даан бэлддэг.':''});
+ username:id===alice?'alice':'bob',school:id===alice?'МУИС':'ШУТИС',joined_at:'2026-10-05T00:00:00Z',bio:id===alice?'Бие даан бэлддэг.':''});
 export const createClient=()=>({
  auth:{onAuthStateChange(){},getSession:async()=>({data:{session:{user:{id:alice,email:'sample@example.invalid'}}}})},
  from(table){return {select(){return {eq(_,id){
   if(table==='learning_records')window.privateReads.push(id);
   return Object.assign(Promise.resolve({data:table==='progress'?Object.entries(rows).filter(([k])=>k!=='bob').map(([,row])=>row):[]}),
-   {maybeSingle:async()=>({data:makeProfile(id)})});
+   {maybeSingle:async()=>({data:makeProfile(id)}),order(){return this},range(){return this}});
  }}},upsert(){window.writes++;throw Error('unexpected write');},update(){window.writes++;throw Error('unexpected write');}};},
  async rpc(name,args={}){
   window.calls.push(name);
@@ -55,12 +55,13 @@ base=f'http://127.0.0.1:{server.server_port}'
 try:
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
-        for width,theme in [(375,'dark'),(1360,'light'),(1360,'dark')]:
-            page=browser.new_page(viewport={'width':width,'height':900},color_scheme=theme,has_touch=width<700,reduced_motion='reduce')
+        for width,theme in [(320,'light'),(390,'light'),(390,'dark'),(1348,'light'),(1348,'dark')]:
+            page=browser.new_page(viewport={'width':width,'height':844 if width<700 else 926},color_scheme=theme,has_touch=width<700,reduced_motion='reduce')
             errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
             def route(r):
                 url=r.request.url
                 if '@supabase/supabase-js' in url:r.fulfill(content_type='text/javascript',body=sdk)
+                elif url.startswith(base) and '/config.js' in url:r.fulfill(content_type='text/javascript',body='window.THINK_CP_CONFIG={supabaseUrl:"https://fixture.invalid",supabaseKey:"browser-fixture"};')
                 elif url.startswith(base):r.continue_()
                 else:r.abort()
             page.route('**/*',route)
@@ -79,6 +80,33 @@ try:
             expect(cells).to_have_count(365)
             expect(year).to_be_visible()
             expect(activity).to_contain_text('Баталгаатай огноогүй бодолт: 1.')
+            head=page.locator('.profile-page-head')
+            expect(head.get_by_role('button',name='Профайл засах')).to_be_visible()
+            expect(head.get_by_role('button',name='Тохиргоо')).to_be_visible()
+            expect(head.locator('.profile-identity-meta')).to_contain_text('2026-10-05')
+            assert page.locator('.profile-summary-stats .learning-stat').count()==3
+            assert head.locator('.profile-head-actions button').first.bounding_box()['height']==44
+            out=os.environ.get('PROFILE_SCREENSHOTS')
+            if out:
+                dest=Path(out);dest.mkdir(parents=True,exist_ok=True)
+                page.evaluate('window.scrollTo(0,0)');page.screenshot(path=str(dest/f'profile-{width}-{theme}.png'))
+                activity.evaluate("e=>e.scrollIntoView({block:'start',behavior:'instant'})")
+                page.screenshot(path=str(dest/f'activity-{width}-{theme}.png'))
+                page.locator('.weekly-progress').evaluate("e=>e.scrollIntoView({block:'start',behavior:'instant'})")
+                page.screenshot(path=str(dest/f'week-{width}-{theme}.png'))
+            week=page.locator('.weekly-progress')
+            if width<700:
+                page.locator('.profile-section-jumps button').last.click()
+                expect(week.locator('h3')).to_be_focused()
+                week.locator('.profile-section-back').click()
+                expect(head.locator('h2')).to_be_focused()
+            before=week.locator('.learning-nav strong').text_content()
+            week.get_by_role('button',name='Өмнөх 7 хоног').click()
+            expect(week.get_by_role('button',name='Өмнөх 7 хоног')).to_be_focused()
+            expect(week.locator('.learning-nav strong')).not_to_have_text(before)
+            week.get_by_role('button',name='Дараагийн 7 хоног').click()
+            expect(week.locator('.learning-nav strong')).to_have_text(before)
+            expect(week.get_by_role('button',name='Дараагийн 7 хоног')).to_be_disabled()
             tags=page.locator('.tag-chart')
             expect(tags.locator('li')).to_have_count(3)
             assert tags.locator('li strong').all_text_contents()==['2','2','1']
@@ -111,12 +139,14 @@ try:
                 page.mouse.move(size['x']+size['width']+8,cy);expect(tip).to_be_hidden()
 
             expect(page.locator('.tag-chart-total')).to_have_text('Нийт 10 бодсон бодлогоос 3 нь шошготой. Нийт шошгоны тэмдэглэгээ: 5.')
-            assert activity.locator('.learning-stat').first.inner_text()=='2\nОдоогийн streak'
-            assert activity.locator('.learning-stat').nth(1).inner_text()=='2\nХамгийн урт streak'
+            expect(activity.locator('.learning-stat strong')).to_have_text(['2','2'])
+            expect(activity.locator('.profile-stat-label')).to_have_text(['Дараалан бодсон хоног','Дараалан бодсон хамгийн олон хоног'])
             panels=page.locator('.profile-stat-charts > .profile-panel')
             expect(panels).to_have_count(2)
             first,second=[x.bounding_box() for x in panels.all()]
-            assert second['y']>=first['y']+first['height'] and abs(first['width']-second['width'])<1
+            if width>=700:assert abs(first['y']-second['y'])<1 and second['x']>=first['x']+first['width']
+            else:assert second['y']>=first['y']+first['height']
+            assert abs(first['width']-second['width'])<1
             assert cells.first.get_attribute('data-date')=='2025-12-09'
             assert cells.last.get_attribute('data-date')=='2026-12-08'
             expect(cells.nth(334)).to_have_attribute('data-today','')
@@ -146,7 +176,7 @@ try:
             else:leap.click()
             expect(activity.locator('.activity-date')).to_have_text('2020-02-29 · 1 бодлого')
             assert page.evaluate('document.documentElement.scrollWidth<=document.documentElement.clientWidth')
-            page.locator('#site-language').select_option('en')
+            page.locator('#site-language-toggle').click()
             expect(page.locator('.tag-chart-total')).to_have_text('3 of 10 solved problems are tagged. Total tag assignments: 5.')
             expect(activity.get_by_role('combobox',name='Display year',exact=True)).to_have_value('2020')
             assert activity.locator('.activity-weekday').all_text_contents()==['Mon','Wed','Fri']
@@ -162,7 +192,7 @@ try:
             page.evaluate("(uid)=>location.hash='#profile/'+uid",B)
             expect(page.locator('.profile-page-head h2')).to_have_text('Бат Дорж')
             expect(summary).to_have_text('Displayed period: 0 recorded solves')
-            expect(page.get_by_text('No tags from solved problems',exact=True)).to_be_visible()
+            expect(page.get_by_text('No tags to show yet.',exact=True)).to_be_visible()
             expect(page.locator('.tag-chart')).to_have_count(0)
             selector=activity.get_by_role('combobox',name='Display year',exact=True)
             expect(selector).to_have_value('')
@@ -174,7 +204,7 @@ try:
             expect(activity.locator('.activity-grid [data-date="2023-07-13"]')).to_have_attribute('data-solved','1')
             assert page.evaluate('privateReads.every(x=>x===fixture.alice)&&writes===0')
             assert not errors,errors
-            print(f'{width}px {theme} PASS: native account/profile isolation, 335+30, exact years, stacked charts, dated totals, leap/day boundaries, keyboard/touch and MN/EN',flush=True)
+            print(f'{width}px {theme} PASS: native account/profile isolation, 335+30, exact years, responsive charts, dated totals, leap/day boundaries, keyboard/touch and MN/EN',flush=True)
             page.close()
         browser.close()
 finally:
