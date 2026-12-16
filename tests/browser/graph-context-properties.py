@@ -16,6 +16,8 @@ graph = {'type':'diagram','kind':'graph','artboard':{'width':400,'height':400,'h
 
 def standalone(browser,origin):
     ctx=fixture['new_context'](browser,1363,936,'mn','light',False)
+    library=runpy.run_path(str(here/'graph-library.py'))
+    ctx.route('**/@supabase/supabase-js@2/+esm',lambda r:r.fulfill(content_type='text/javascript',body=library['sdk']))
     page=ctx.new_page()
     page.set_default_timeout(5500)
     errors=[]
@@ -71,7 +73,21 @@ def standalone(browser,origin):
     visible.uncheck()
     expect(w.locator('[data-edge-label]')).to_have_count(0)
     assert saved()['edgeStyles']==[dict(graph['edgeStyles'][0],hideLabel=True)]
+    expect(w.locator('.gs-local-notice')).to_be_visible()
+    if not page.locator('#gs-library').is_visible():page.locator('#gs-library-toggle').click()
+    page.locator('#gs-save-new-graph').click()
+    page.locator('#gs-save-as-name').fill('Hidden zero')
+    page.locator('#gs-save-as-name').press('Enter')
+    expect(page.locator('#gs-save-as-feedback')).to_contain_text('JSON')
+    assert page.evaluate('graphWrites.length')==0
+    page.locator('#gs-save-as-cancel').click()
+    if page.locator('#gs-library').is_visible():page.locator('#gs-library-toggle').click()
+    with page.expect_download() as dl:
+        page.locator('#gs-file-menu-toggle').click()
+        page.locator('#gs-export').click()
+    assert json.loads(Path(dl.value.path()).read_bytes())==saved()
     visible.check()
+    expect(w.locator('.gs-local-notice')).to_be_hidden()
     assert w.locator('[data-edge-label]').evaluate('(el)=>el.firstChild.textContent')=='0'
     panel.locator('[data-edge-dir]').select_option('none')
     expect(panel.get_by_label('Сумны үзүүр',exact=True)).to_be_disabled()
@@ -105,6 +121,9 @@ def standalone(browser,origin):
     event.value.set_files({'name':'new.jpg','mimeType':'image/jpeg','buffer':images['sample']('JPEG')})
     expect(image).not_to_have_attribute('href',before)
     expect(image).to_have_attribute('preserveAspectRatio','xMidYMid meet')
+    expect(w.locator('.gs-local-notice')).to_contain_text('fit')
+    panel.get_by_label('Багтаах горим',exact=True).select_option('stretch')
+    expect(w.locator('.gs-local-notice')).to_be_hidden()
     for width,height in [(320,568),(390,844),(768,1024),(844,390)]:
         page.set_viewport_size({'width':width,'height':height})
         if not panel.is_visible():w.locator('.gs-inspector-toggle').click()
@@ -113,6 +132,7 @@ def standalone(browser,origin):
         assert panel.evaluate('e=>e.scrollWidth<=e.clientWidth+1'),(width,height)
     assert not errors,errors
     ctx.close()
+    library['server'].shutdown()
     print('PASS live edits, Escape, precision, mixed size, Undo/Redo, Auto, zero weight, JSON, reload and image replacement',flush=True)
 
 def problem(browser,origin):

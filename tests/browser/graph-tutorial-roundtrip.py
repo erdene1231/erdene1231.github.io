@@ -154,15 +154,17 @@ def run(browser, width, managed=False):
             'name': 'mixed.json', 'mimeType': 'application/json',
             'buffer': json.dumps(initial).encode(),
         })
-        canvas = studio.locator('.gs-canvas')
+        active = studio.locator('.gs-document:visible')
+        canvas = active.locator('.gs-canvas')
         expect(canvas.locator('[data-shape-type=table]')).to_have_count(1)
-        inspector(studio)
-        expand(studio, '.gs-layers')
+        inspector(active)
+        if mobile:active.locator('.gs-mobile-layers').click()
+        else:expand(active, '.gs-layers')
         row = (studio.get_by_role('button',name='Topology',exact=True) if managed else
-               studio.locator('.gs-layer-select[data-layer-type=graph]')).locator('..')
+               active.locator('.gs-layer-select[data-layer-type=graph]')).locator('..')
         row.locator('.gs-layer-select').press('Alt+ArrowDown')
         for lang in ('en', 'mn'):
-            studio.locator('#site-language').select_option(lang)
+            studio.locator('#site-language').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}",lang)
             expect(studio.locator('html')).to_have_attribute('lang', lang)
             check_scene(canvas, managed)
         assert export_document(studio) == expected
@@ -172,12 +174,16 @@ def run(browser, width, managed=False):
             studio.locator('#gs-library-toggle').click()
         studio.locator('#gs-graph-name').fill('Mixed scene')
         studio.locator('#gs-save-new-graph').click()
+        studio.locator('#gs-save-as-name').fill('Mixed scene')
+        studio.locator('#gs-save-as-name').press('Enter')
         expect(studio.locator('#gs-saved-graphs option:checked')).to_have_text('Mixed scene')
         editor = author.new_page()
-        editor.goto(BASE+'/index.html#admin-tutorials', wait_until='domcontentloaded')
+        editor.goto(BASE+'/index.html?studio=tutorial&tutorial-editor='+LESSON['id']+'#admin-tutorials', wait_until='domcontentloaded')
         expect(editor.locator('#tutorial-admin-title')).to_have_value(LESSON['title'])
         for lang in ('mn', 'en'):
-            editor.locator('#tutorial-admin-language').select_option(lang)
+            editor.locator('#tutorial-admin-language').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}",lang)
+            editor.locator('[data-open-block-picker]').first.click()
+            editor.locator('dialog[open] [data-block-option=graph-studio]').click()
             editor.locator('[data-insert-graph]').click()
             picker = editor.locator('dialog.graph-library-picker')
             expect(picker.locator('[data-saved-graph-name]:checked')).to_have_text('Mixed scene')
@@ -185,10 +191,10 @@ def run(browser, width, managed=False):
             expect(picker).to_have_count(0)
             expect(editor.locator('.editor-section .editor-block')).to_have_count(1)
         click_tutorial_file_action(editor, '#tutorial-admin-preview')
-        preview = editor.locator('#tutorial-preview svg.graph-artboard-view')
+        preview = editor.locator('#tutorial-preview-content svg.graph-artboard-view')
         expect(preview).to_have_attribute('viewBox', '0 0 840 460')
         check_scene(preview, managed)
-        editor.locator('[data-close="tutorial-preview"]').click()
+        editor.keyboard.press('Escape')
         click_tutorial_file_action(editor, '#tutorial-admin-save')
         editor.wait_for_function('window.savedDraft?.body?.translations?.en?.sections[0]?.blocks.length===1')
         click_tutorial_file_action(editor, '#tutorial-publish-review')
@@ -197,7 +203,7 @@ def run(browser, width, managed=False):
         for version in (published['body'], published['body']['translations']['en']):
             assert version.get('prerequisites', '') == ''
             block, = version['sections'][0]['blocks']
-            assert block['key'] and {k: v for k, v in block.items() if k != 'key'} == expected
+            assert block['key'] and block['studioVisual'] and {k:v for k,v in block.items() if k not in ('key','studioVisual')} == expected,block
         check_width(editor)
 
         guest.add_init_script('window.publication='+json.dumps(published))
@@ -205,7 +211,7 @@ def run(browser, width, managed=False):
         reader.goto(BASE+'/#tutorial/'+SLUG, wait_until='domcontentloaded')
         article = reader.locator('#tutorial-content')
         for lang in ('mn', 'en'):
-            reader.locator('#site-language').select_option(lang)
+            reader.locator('#site-language').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}",lang)
             expect(article).to_have_attribute('lang', lang)
             expect(reader.locator('#tutorial-title')).to_have_text(
                 LESSON['title'] if lang == 'mn' else LESSON['translations']['en']['title'])
@@ -215,16 +221,19 @@ def run(browser, width, managed=False):
             check_width(reader)
         reopened = workspace_popup(reader, article.get_by_role('button', name='View in Graph Studio'))
         check_scene(reopened.locator('.gs-canvas'), managed)
-        assert export_document(reopened) == expected
-        reopened.locator('#site-language').select_option('mn')
+        # The reader copies the rendered table palette to its detached workspace.
+        copy=reader.evaluate("async g=>(await import('./graph-table-presets.js')).lessonTableArtboard(g)",expected)
+        actual=export_document(reopened)
+        assert actual==copy,(actual,copy)
+        reopened.locator('#site-language').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}",'mn')
         node = reopened.locator('.gs-canvas [data-node="b"]')
         if mobile:
             node.tap()
         else:
             node.click()
         inspector(reopened)
-        reopened.get_by_label('Оройн текст', exact=True).fill('Copy only')
-        edited = deepcopy(expected)
+        reopened.get_by_role('textbox',name='Оройн текст', exact=True).fill('Copy only')
+        edited = deepcopy(copy)
         edited['nodes'][1]['label'] = 'Copy only'
         assert export_document(reopened) == edited
         assert editor.evaluate('publication') == published
@@ -253,7 +262,7 @@ def check_grouped_reader(browser, width):
         reader.goto(BASE+'/#tutorial/'+SLUG, wait_until='domcontentloaded')
         article = reader.locator('#tutorial-content')
         studio = workspace_popup(reader, article.get_by_role('button', name='Graph Studio-д харах'))
-        for scene in (article, studio.locator('.gs-canvas')):
+        for scene in (article, studio.locator('.gs-document:visible .gs-canvas')):
             expect(scene.locator('[data-scene-layer]')).to_have_count(3)
             order = scene.locator('[data-scene-layer]').evaluate_all('nodes=>nodes.map(n=>n.dataset.sceneLayer)')
             assert order == ['shape:1', 'graph:0', 'group:0'], order

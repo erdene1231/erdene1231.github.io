@@ -13,6 +13,36 @@ function incompatible(kind){
  const english=globalThis.document?.documentElement?.lang==='en';
  return Object.assign(Error(texts[kind][english?1:0]),{code:'GRAPH_WRITER_COMPATIBILITY'});
 }
+// These JSON features have no representation in the current account schema.
+// Check the whole payload, including translated tutorials and problem statements.
+export function localGraphFeature(block){
+ if(block?.type!=='diagram'||!['graph','tree'].includes(block.kind))return '';
+ if(Array.isArray(block.edgeStyles)&&block.edgeStyles.some(e=>object(e)&&Object.hasOwn(e,'hideLabel')))return 'hideLabel';
+ if(Array.isArray(block.connectors)&&block.connectors.some(c=>object(c)&&Object.hasOwn(c,'route')))return 'route';
+ for(const shape of Array.isArray(block.shapes)?block.shapes:[]){
+  if(shape?.type==='image'&&Object.hasOwn(shape,'fit'))return 'fit';
+  if(shape?.type==='path'){
+   if(Object.hasOwn(shape,'join'))return 'join';
+   if(Object.hasOwn(shape,'cap'))return 'cap';
+  }
+  if(shape?.type==='pie'&&Array.isArray(shape.series)&&!shape.series.some(item=>item?.value>0))return 'pie';
+ }
+ return '';
+}
+export function assertGraphAccountSupport(body){
+ const pending=[body];
+ while(pending.length){
+  const value=pending.pop();
+  if(!value||typeof value!=='object')continue;
+  const feature=localGraphFeature(value);
+  if(feature){
+   const error=incompatible('backend');
+   error.message+=' ('+feature+')';
+   throw error;
+  }
+  for(const child of Object.values(value))if(child&&typeof child==='object')pending.push(child);
+ }
+}
 function protectedGraph(block){
  if(block?.type!=='diagram'||!['graph','tree'].includes(block.kind))return false;
  const height=block.artboard?.heightUnits;
@@ -45,6 +75,7 @@ async function checkLegacyTarget(client,graph,id,upgrade){
 export async function writeGraphPayload(client,name,args,{graphWriterProtocol,current=()=>true}={}){
  const graph=name==='save_my_studio_graph',key=graph?'p_document':'p_body',body=args[key];
  if(!object(body)||Object.hasOwn(body,marker))throw incompatible('client');
+ assertGraphAccountSupport(body);
  const probe=await client.rpc('get_my_studio_graph',{p_id:null});
  if(!current())throw Error('Хэрэглэгч эсвэл засварлаж буй баримт өөрчлөгдсөн байна.');
  const backendReady=!probe.error&&probe.data?.graphWriterProtocol===version;

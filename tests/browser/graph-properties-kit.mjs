@@ -19,10 +19,11 @@ for(const id of Object.keys(JSON.parse(readFileSync(resolve(kit,'targets.json'))
  nodes:[...[...'ABCDEF'].map((label,i)=>({id:label,label,x:[12,39,39,68,68,89][i],y:[39.72973,13.8,47,13.8,47,29.4][i],stroke:'#2563a6',fill:'#dcfce7',labelSize:18}))],
  edges:['AB','AC','BD','BE','CE','DF','EF'].map(e=>[...e]),edgeStyles:[3,7,2,6,1,4,3].map(v=>({label:String(v),labelSize:18,color:'#2563a6',direction:'forward'}))};
  if(['cell','range'].includes(key))Object.assign(graph,{nodes:[],edges:[],edgeStyles:[],shapes:[{type:'table',x:12,y:10,w:76,h:50,rows:[['A','B','C','D','E'],['1','2','3','4','5']],merges:[]}]});
- await page.addInitScript(g=>Object.assign(localStorage,{'erdene-club:theme':'light','erdene:site-language':'mn','erdene.graph-studio.v2':JSON.stringify(g)}),graph);
+ await page.addInitScript(({g,theme})=>Object.assign(localStorage,{'erdene-club:theme':theme,'erdene:site-language':'mn','erdene.graph-studio.v2':JSON.stringify(g)}),{g:graph,theme:process.env.GRAPH_THEME||'light'});
  await page.goto(origin+'/graph-studio.html?studio=graph');
  const w=page.locator('.gs-document:visible .gs-workspace'),canvas=w.locator('.gs-canvas'),panel=w.locator('.gs-properties-window');
  await canvas.waitFor();
+ if(await page.locator('html').getAttribute('data-theme')!==(process.env.GRAPH_THEME||'light'))throw Error('Wrong theme');
  if(['vertex','multi'].includes(key)){
  await canvas.locator('[data-node=A]').click();
  if(key==='multi')await canvas.locator('[data-node=B]').click({modifiers:['Shift']});

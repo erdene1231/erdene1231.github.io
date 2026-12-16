@@ -50,8 +50,17 @@ test('156 agrees with native models; older data, anonymous ACL and owner CAS sta
   assert.deepEqual(await identity(),before);assert.deepEqual(await db.query('select * from tutorial_catalog order by id'),published);
   const valid=sample(),document=splitGraphForLibrary(valid).document;
   await native(valid);await native({...valid,artboard:{width:800,height:480}});await native(old);
+  // The historical 156 validator predates both pasteboard handles and
+  // local empty pies. Keep its rejection cases separate from shared limits.
+  const outside=sample(),empty=sample();
+  outside.shapes[0].points[0].ox=101;
+  empty.shapes[1].series[0].value=0;
+  for(const doc of [outside,empty]){
+   validateExtendedBlock(doc);
+   await assert.rejects(native(doc),{code:'22023'});
+  }
   const invalid=[
-   d=>d.shapes[0].points[0].ox=101,d=>delete d.shapes[0].points[0].oy,d=>d.shapes[0].points[0].html='<b>',
+   d=>d.shapes[0].points[0].ox=501,d=>delete d.shapes[0].points[0].oy,d=>d.shapes[0].points[0].html='<b>',
    d=>d.shapes[0].stroke='url(#bad)',d=>d.shapes[0].points=Array(129).fill({x:0,y:0}),
    d=>d.shapes[1].series[0].value=-1,d=>d.shapes[1].series[0].label=' \t\u00a0',d=>d.shapes[2].series[0].value=-1e9-1,
    d=>delete d.shapes[3].merges,d=>d.shapes[3].merges.push([0,1,2,1]),d=>d.shapes[3].rows[0].pop(),
@@ -65,7 +74,7 @@ test('156 agrees with native models; older data, anonymous ACL and owner CAS sta
   for(const d of invalid){assert.throws(()=>validateExtendedBlock(d));await assert.rejects(native(d),{code:'22023'});}
   await user(owner,'authenticated');
   assert.deepEqual(await get(original.id),original);
-  for(const d of invalid)await assert.rejects(save(d),{code:'22023'});
+  for(const d of [...invalid,outside,empty])await assert.rejects(save(d),{code:'22023'});
   const edited=await save(document,original.id,1);assert.deepEqual(edited.document,document);assert.equal(edited.revision,2);
   await assert.rejects(save(document,original.id,1),{code:'40001'});
   await user(other,'authenticated');await assert.rejects(get(original.id),{code:'P0002'});await assert.rejects(save(document,original.id,2),{code:'P0002'});

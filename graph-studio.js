@@ -1,3 +1,4 @@
+import {localGraphFeature} from './graph-write-protocol.js?v=217';
 import {renderTablePresets} from './graph-studio-table-presets.js?v=1';
 import {resizeTableBoundary,resizeTableOuterEdge} from './graph-table-structure.js?v=213';
 import {propertyIcon} from './graph-studio-property-icons.js?v=1';
@@ -694,6 +695,8 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   propertiesWindow.append(rail,ins);aside.append(layersWindow,splitter,propertiesWindow);drawing.append(stage,count);board.append(drawing,viewBar);grid.append(board,aside);
   const status=tag('p','gs-status');status.setAttribute('role','status');
   const foot=tag('div','gs-foot');foot.append(status);if(footer)foot.append(footer);
+  const localNotice=tag('strong','gs-local-notice');
+  localNotice.setAttribute('role','alert');
   root.append(bar,grid,foot);
   stage.setAttribute('aria-description','Зай товчийг дарж байгаад самбарыг чирнэ. Хулганы дугуйгаар заагчийн байрлалд томруулж, жижигрүүлнэ.');
   const buttons={};
@@ -2452,7 +2455,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       const choice=(key,name,values,value)=>{const row=tag('label','gs-field',name),control=tag('select');
         control.setAttribute('aria-label',name);
         for(const [k,text] of values)control.add(new Option(text,k));
-        control.value=value;control.onchange=()=>update(key,control.value,control);row.append(control);ins.append(row);};
+        control.value=value;control.onchange=()=>update(key,key==='route'&&control.value==='auto'?undefined:control.value,control);row.append(control);ins.append(row);};
       for(const key of ['from','to']){
         const name=key==='from'?siteText('Эхлэл','Start'):siteText('Төгсгөл','End');
         const label=tag('label','gs-field',name),control=tag('select');
@@ -2680,6 +2683,12 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   }
   function paint(){
     if(disposed)return;
+    const feature=localGraphFeature(graph);
+    if(feature&&localNotice.parentNode!==ins)ins.prepend(localNotice);
+    if(!feature)localNotice.remove();
+    const message=feature?siteText('Дансанд хадгалах боломжгүй. JSON татах эсвэл өөрчлөлтөө буцаана уу.',
+      'Cannot save to account. Download JSON or undo this change.')+' ('+feature+')':'';
+    if(localNotice.textContent!==message)localNotice.textContent=message;
     toolOptions.update(mode,!!graph.artboard);
     if(mode==='select')toolOptions.selectionAvailable(selectableLayerMembers(graph,activeLayerRef()).length>0,
       multi||total()>0||selectedShape!==null||selectedConnector!==null);

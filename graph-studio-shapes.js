@@ -163,7 +163,10 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
       validateGraphShapes({shapes:[candidate],artboard:{heightUnits:storedHeightUnits??undefined}});
       if(draft){preview?.(candidate);return;}
       if(proportional){if(candidate.w!==current.w||candidate.h!==current.h)replace(candidate,input);}
-      else change(key,val,input);
+      else{
+        const defaults={fit:'stretch',join:'round',cap:'butt'};
+        change(key,defaults[key]===val?undefined:val,input);
+      }
     }
     catch(err){if(draft)preview?.(null);else say(err.message);}
   }

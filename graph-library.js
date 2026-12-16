@@ -1,4 +1,4 @@
-import {writeGraphPayload} from './graph-write-protocol.js?v=157';
+import {writeGraphPayload} from './graph-write-protocol.js?v=217';
 import {splitGraphForLibrary} from './graph-format.js?v=168';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
