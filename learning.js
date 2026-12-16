@@ -260,13 +260,14 @@ export async function setupLearning(ctx) {
    const status=el('p','Харагдаж буй хугацаанд: '+range.total+' огноотой бодолт','activity-total');
    status.setAttribute('role','status');
    const bounds=el('p','Харагдаж буй огноо: '+range.start+' – '+range.end,'muted activity-bounds');
-   const grid=el('div',undefined,'activity-grid');
+   const timeline=el('div',undefined,'activity-timeline'),weekdays=el('div',undefined,'activity-weekdays'),grid=el('div',undefined,'activity-grid');
+   weekdays.setAttribute('aria-hidden','true');timeline.append(weekdays,grid);
    if(!range.selectedYear)bounds.textContent+=' · Ирэх 30 хоног багтсан';
    grid.setAttribute('role','group');grid.setAttribute('aria-label','Өдөр бүрийн анх бодсон бодлогын тоо, Улаанбаатарын цагаар');
    grid.setAttribute('aria-description','Сумтай товчоор өдөр, долоо хоногоор шилжинэ. Home болон End нь харагдаж буй хугацааны эхлэл, төгсгөлд очно.');
    const startOffset=(new Date(range.start+'T12:00:00Z').getUTCDay()+6)%7;
    const weeks=Math.ceil((startOffset+range.days.length)/7);
-   grid.style.setProperty('--activity-weeks',weeks);
+   timeline.style.setProperty('--activity-weeks',weeks);
    const months=[];
    const scrollKey=profile+':'+(range.selectedYear||'recent');
    const chosen=activitySelection.get(scrollKey);
@@ -274,7 +275,7 @@ export async function setupLearning(ctx) {
    let active=preferred===-1?range.days.length-1:preferred;
    const details=el('p',dateLabel(range.days[active]),'activity-date');details.setAttribute('role','status');
    const cells=range.days.map((day,i)=>{
-    const index=startOffset+i,column=2+Math.floor(index/7),row=2+index%7;
+    const index=startOffset+i,column=1+Math.floor(index/7),row=2+index%7;
     const cell=el('span',undefined,'activity-cell intensity-'+intensity(day.count));
     cell.style.gridColumn=String(column);cell.style.gridRow=String(row);
     if(i===0||day.date.endsWith('-01'))months.push({month:day.date.slice(0,7),column});
@@ -297,7 +298,7 @@ export async function setupLearning(ctx) {
    });
    for(const [day,text] of [[0,'Дав'],[2,'Лха'],[4,'Баа']]){
     const label=el('span',text,'activity-weekday');label.dataset.weekday=String(day);
-    label.setAttribute('aria-hidden','true');label.style.gridColumn='1';label.style.gridRow=String(day+2);grid.append(label);
+    label.setAttribute('aria-hidden','true');label.style.gridColumn='1';label.style.gridRow=String(day+2);weekdays.append(label);
    }
    // If the initial partial month occupies only one or two weeks, leave its label
    // off so the next full month's label has room.
@@ -305,7 +306,7 @@ export async function setupLearning(ctx) {
    for(const {month,column} of months){
     const text=Number(month.slice(5))+' сар',label=el('span',text,'activity-month');
     label.dataset.activityMonth=month;label.setAttribute('aria-hidden','true');
-    label.style.gridColumn=column+' / span '+Math.min(3,weeks-column+2);label.style.gridRow='1';grid.append(label);
+    label.style.gridColumn=column+' / span '+Math.min(3,weeks-column+1);label.style.gridRow='1';grid.append(label);
    }
    grid.append(...cells);
    const legend=el('ul',undefined,'activity-legend');legend.setAttribute('aria-label','Өнгөний тайлбар');
@@ -315,13 +316,25 @@ export async function setupLearning(ctx) {
    });
    if(range.end>today){const item=el('li'),sample=el('span',undefined,'activity-cell activity-future');sample.setAttribute('aria-hidden','true');item.append(sample,el('span','Ирээдүйн өдөр'));legend.append(item);}
    const card=el('div',undefined,'profile-calendar-card');
-   card.append(grid,details,legend,el('p',siteText('↔ Өмнөх сарууд руу гүйлгэнэ үү.','↔ Scroll to earlier months.'),'muted profile-calendar-hint'));
+   card.append(timeline,details,legend,el('p',siteText('↔ Өмнөх сарууд руу гүйлгэнэ үү.','↔ Scroll to earlier months.'),'muted profile-calendar-hint'));
    body.replaceChildren(status,bounds,card);
    requestAnimationFrame(()=>{
     if(!grid.isConnected)return;
     const target=cells[active];
     grid.scrollLeft=activityScroll.get(scrollKey)??Math.max(0,target.getBoundingClientRect().right-grid.getBoundingClientRect().right+8);
-    grid.addEventListener('scroll',()=>{if(grid.isConnected&&grid.clientWidth>0)activityScroll.set(scrollKey,grid.scrollLeft);},{passive:true});
+    const monthLabels=grid.querySelectorAll('.activity-month');
+    function updateMonthLabels(){
+     const viewport=grid.getBoundingClientRect();
+     for(const month of monthLabels){
+      const rect=month.getBoundingClientRect();
+      // A partially scrolled month should not leave a fragment next to the weekday gutter.
+      month.toggleAttribute('data-activity-clipped',rect.left<viewport.left-.5);
+     }
+    }
+    updateMonthLabels();
+    grid.addEventListener('scroll',()=>{
+     if(grid.isConnected&&grid.clientWidth>0){activityScroll.set(scrollKey,grid.scrollLeft);updateMonthLabels();}
+    },{passive:true});
    });
   }
   year.onchange=()=>{activityYear=year.value;renderWindow();};

@@ -1,6 +1,6 @@
-import {setupAccountUI,rememberSignupUsername,signupUsernameFor,clearSignupUsername} from './account-ui.js?v=3';
+import {setupAccountUI,rememberSignupUsername,signupUsernameFor,clearSignupUsername} from './account-ui.js?v=4';
 import {setupCatalogResponsive} from './catalog-responsive.js?v=4';
-import {setupExternalProgress} from './external-progress.js?v=9';
+import {setupExternalProgress} from './external-progress.js?v=10';
 import {combineSolved,judges} from './external-judges.js?v=1';
 import {createCsesView} from './cses.js?v=3';
 import {olympiadTree,renderOlympiads} from './olympiads.js?v=2';
@@ -15,7 +15,7 @@ import {setupProblemEditorial} from './problem-editorial.js?v=192';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
-import {setupLearning} from './learning.js?v=180';
+import {setupLearning} from './learning.js?v=181';
 import {setupTutorials,typeset} from './tutorials.js?v=196';
 import {setupGroups} from './groups.js?v=208';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;

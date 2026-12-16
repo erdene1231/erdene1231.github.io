@@ -74,7 +74,9 @@ export function setupAccountUI({siteText:t,onSiteLanguage,user,online,discardPro
  registerName.addEventListener('invalid',()=>validateUsername(true));
  registerName.addEventListener('input',()=>validateUsername());
  function leadingIcon(input,name){const wrap=node('span','account-input-with-icon');input.before(wrap);wrap.append(accountIcon(name),input);}
- leadingIcon(email,'mail');leadingIcon($('recovery-email'),'mail');leadingIcon(registerName,'user');
+ const recoveryEmail=$('recovery-email');
+ recoveryEmail.closest('label').replaceChildren(local(node('span'),'Имэйл','Email'),recoveryEmail);
+ leadingIcon(email,'mail');leadingIcon(recoveryEmail,'mail');leadingIcon(registerName,'user');
  const hidePassword=reveal(password);
  const confirmWrap=node('label','account-confirm'),confirmText=local(node('span'),'Нууц үг давтах','Confirm password'),confirm=node('input');confirm.id='account-confirm-password';confirm.type='password';confirm.autocomplete='new-password';confirm.minLength=8;confirmWrap.append(confirmText,confirm);passwordLabel.after(confirmWrap);
  const hideConfirm=reveal(confirm);

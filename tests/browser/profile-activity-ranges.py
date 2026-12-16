@@ -153,6 +153,19 @@ try:
             expect(cells.nth(334)).to_have_attribute('data-solved','1')
             expect(activity.locator('.activity-grid [data-date].activity-future')).to_have_count(30)
             expect(cells.last).to_have_attribute('title','2026-12-08 · Ирээдүйн өдөр')
+            gutter=activity.locator('.activity-weekdays')
+            grid=activity.locator('.activity-grid')
+            expect(grid.locator('.activity-weekday')).to_have_count(0)
+            assert gutter.bounding_box()['x']+gutter.bounding_box()['width']<=grid.bounding_box()['x']
+            row2_y=grid.evaluate("e=>[...e.querySelectorAll('[data-date]')].find(x=>x.style.gridRow==='2').getBoundingClientRect().y")
+            assert abs(activity.locator('.activity-weekday').first.bounding_box()['y']-row2_y)<=5
+            if width<700:
+                before=gutter.bounding_box()['x']
+                grid.evaluate("e=>e.scrollLeft=63")
+                assert gutter.bounding_box()['x']==before
+                assert grid.evaluate("e=>e.scrollLeft")>0
+                partial=grid.locator('.activity-month[data-activity-clipped]').last
+                expect(partial).to_be_hidden()
             assert activity.locator('.activity-weekday').all_text_contents()==['Дав','Лха','Баа']
             assert activity.locator('[data-activity-month="2026-01"]').text_content()=='1 сар'
             assert cells.nth(334).evaluate("(e)=>getComputedStyle(e).gridRowStart")=='8'
