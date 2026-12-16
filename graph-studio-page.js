@@ -455,11 +455,11 @@ open.onclick=async()=>{
  }catch(e){if(current(turn))msg(e.message);}
  finally{finish(turn);}
 };
-function showNew(){
+function showNew(event){
  if(job||templateDialog.open)return;
- closeFiles();templateStatus.textContent='';
+ closeFiles(event?.currentTarget===blank);templateStatus.textContent='';
  $('gs-new-height').value='100';$('gs-new-name').value='';$('gs-new-name').closest('details').open=false;selectedTemplate='';localizeTemplatePicker();
- templateDialog.showModal();templateDialog.scrollTop=0;
+ templateDialog.showModal();templateDialog.querySelector('.gs-template-body').scrollTop=0;
  $('gs-template-grid').querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
 }
 blank.onclick=create.onclick=$('gs-tab-new').onclick=showNew;
@@ -781,7 +781,18 @@ function newDocument(){
 }
 function previewTemplate(){
  const doc=newDocument();const preview=$('gs-template-preview');preview.replaceChildren();
- if(doc)preview.append(renderGraphArtboard(doc,{lang:siteLanguage(),label:tr('Урьдчилсан харагдац','Preview')}));
+ const lang=siteLanguage(),dimensions=$('gs-template-dimensions');
+ if(doc){
+  const height=graphHeightUnits(doc),svg=renderGraphArtboard(doc,{lang,label:tr('Урьдчилсан харагдац','Preview')});
+  svg.style.setProperty('--gs-canvas-ratio',String(100/height));
+  preview.append(svg);
+  dimensions.textContent='100 × '+new Intl.NumberFormat(lang,{maximumSignificantDigits:15}).format(height);
+ }else{
+  dimensions.textContent='';
+  const hint=document.createElement('span');
+  hint.textContent=tr('Өндрийг 10–1000 нэгжээр оруулна уу.','Enter a height from 10 to 1000 units.');
+  preview.append(hint);
+ }
  const entry=graphTemplates.find(t=>t.id===selectedTemplate);
  $('gs-template-preview-name').textContent=entry?tr(entry.mn,entry.en):tr('Хоосон самбар','Blank canvas');
  preview.toggleAttribute('data-empty-preview',!entry);
