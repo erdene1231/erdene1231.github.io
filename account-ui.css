@@ -1,0 +1,86 @@
+/* Account dialogs own their scroll and never restyle the problem catalog. */
+dialog[data-account-refined]{--account-height:var(--ui-control-size,44px);padding:0!important;overflow:hidden!important;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ui-ink);background:var(--ui-surface)}
+#auth[data-account-refined]:has(#account-tab-profile[aria-selected=true]):not(:has(#account-tab-profile[hidden])):has(#profile-form:not([hidden])){width:min(590px,calc(100vw - 24px))}
+#auth[data-account-refined]:has(#account-settings:not([hidden])){width:min(535px,calc(100vw - 24px))}
+dialog[data-account-refined][open]{display:flex;flex-direction:column}
+dialog[data-account-refined]>.dialog-head{position:static!important;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;margin:0;border-bottom:1px solid var(--ui-line)}
+dialog[data-account-refined]>.dialog-head h2{margin:0;font-size:1.25rem;line-height:1.3}
+dialog[data-account-refined] .account-body{min-height:0;padding:14px 16px;overflow:auto;overscroll-behavior:contain}
+dialog[data-account-refined] :is(input:not([type=checkbox],[type=file]),button){min-block-size:var(--account-height);margin:0}
+dialog[data-account-refined] .account-body form:not([hidden]){display:grid;gap:10px}
+dialog[data-account-refined] .account-body form label:not([hidden]){margin:0}
+dialog[data-account-refined] :is(form,input,textarea,button,span){min-inline-size:0}
+dialog[data-account-refined] .account-icon{inline-size:var(--account-height);flex:0 0 var(--account-height);display:grid;place-items:center;padding:0;border:0;background:none}
+dialog[data-account-refined] .account-password{display:block;position:relative}
+dialog[data-account-refined] .account-password input{padding-inline-end:calc(var(--account-height) + 4px)}
+dialog[data-account-refined] .account-password-toggle{position:absolute;inset-inline-end:2px;inset-block-start:50%;transform:translateY(-50%)}
+dialog[data-account-refined] .account-link{display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--ui-action);padding:0 3px;font-weight:650;white-space:normal}
+dialog[data-account-refined] .account-link:hover{text-decoration:underline}
+#auth[data-account-refined] #auth-form #forgot-password{justify-self:end}
+#auth[data-account-refined] #auth-form [type=submit],#recovery[data-account-refined] :is(#send-recovery-link,#save-recovery-password){width:100%}
+dialog[data-account-refined] .account-auth-switch{margin:0;text-align:center}
+dialog[data-account-refined] .account-help{background:var(--ui-control);border-radius:var(--ui-radius-control);padding:8px 10px;margin-top:8px;font-size:.85rem}
+dialog[data-account-refined] .account-help p{margin:0}
+dialog[data-account-refined] .account-help-actions{display:flex;flex-wrap:wrap;gap:8px}
+dialog[data-account-refined] .account-tabs:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px;margin-bottom:14px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-control);background:var(--ui-control)}
+dialog[data-account-refined] .account-tabs button{width:100%;padding:2px 6px;border:1px solid transparent;background:none}
+dialog[data-account-refined] .account-tabs [aria-selected=true]{border-color:var(--ui-line);background:var(--ui-surface);color:var(--ui-action);font-weight:650}
+dialog[data-account-refined] .account-avatar-row{display:flex;align-items:center;gap:14px;min-width:0}
+dialog[data-account-refined] .account-avatar-row .own-avatar-preview{margin:0;flex:none}
+dialog[data-account-refined] .account-avatar-row p{margin:0}
+dialog[data-account-refined] .account-avatar-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+dialog[data-account-refined] .account-avatar-actions .check-label{min-height:var(--account-height);align-items:center;display:inline-flex;gap:4px}
+dialog[data-account-refined] .account-avatar-actions input[type=checkbox]{width:auto;min-height:0;margin:0}
+dialog[data-account-refined] .account-name-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+dialog[data-account-refined] :is(#current-username,#legacy-name-note,#auth-feedback,#profile-feedback):empty{display:none}
+dialog[data-account-refined] .account-profile-footer{display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:-14px;background:var(--ui-surface);border-top:1px solid var(--ui-line);padding-block:8px}
+dialog[data-account-refined][data-account-tab=settings] #reload-profile{display:none}
+dialog[data-account-refined] .account-shortcuts{display:grid;gap:0;margin:0}
+dialog[data-account-refined] .account-settings-row,dialog[data-account-refined] .account-shortcuts>button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 2px;min-height:var(--account-height);border:0;border-bottom:1px solid var(--ui-line);background:none;text-align:start}
+dialog[data-account-refined] .account-settings-row b{overflow-wrap:anywhere;text-align:end;font-weight:500}
+dialog[data-account-refined] .account-signout{margin-top:14px;border-color:var(--ui-line);background:none;color:var(--ui-ink)}
+dialog[data-account-refined] #recovery-link-panel button{white-space:normal}
+@media(max-width:540px){
+ dialog[data-account-refined]{max-height:calc(100dvh - 12px);--account-height:44px}
+ dialog[data-account-refined]>.dialog-head{padding:4px 12px}
+ dialog[data-account-refined] .account-body{padding:10px 12px}
+ dialog[data-account-refined] .account-name-row{grid-template-columns:1fr}
+ dialog[data-account-refined] .account-profile-footer{bottom:-10px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+}
+#auth[data-account-refined] .external-account-panel{margin-top:12px;padding-top:10px}
+#auth[data-account-refined] .external-account-panel>h3{font-size:1rem}
+#auth[data-account-refined] .external-account-panel>.muted{margin-block:4px}
+#auth[data-account-refined] .external-judge-form:not([hidden]){grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:9px;gap:8px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-control)}
+#auth[data-account-refined] .external-judge-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#auth[data-account-refined] .external-judge-state{font-size:.8rem;color:var(--ui-muted);text-align:end}
+#auth[data-account-refined] [data-judge-state=linked] .external-judge-state{color:var(--ui-action)}
+#auth[data-account-refined] .external-judge-handle{overflow-wrap:anywhere}
+#auth[data-account-refined] .external-judge-form>.judge-challenge{display:block}
+#auth[data-account-refined] .judge-challenge>a{display:inline-flex;align-items:center;min-height:var(--account-height)}
+#auth[data-account-refined] .account-unlink{inline-size:min(440px,calc(100vw - 22px));padding:16px;color:var(--ui-ink);background:var(--ui-surface);border-color:var(--ui-line)}
+#auth[data-account-refined] .account-unlink h2{margin:0}
+#auth[data-account-refined] .account-unlink-actions{display:flex;justify-content:flex-end;gap:8px}
+@media(max-width:440px){
+ #auth[data-account-refined] .external-judge-form:not([hidden]){grid-template-columns:minmax(0,1fr)}
+}
+
+/* The profile preserves its analytics/data, while aligning controls with the account dialog. */
+#learning-profile-body .profile-page-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:12px}
+#learning-profile-body .profile-page-head .profile-page-identity{min-width:0;overflow-wrap:anywhere}
+#learning-profile-body .profile-page-avatar{inline-size:clamp(42px,9vw,68px);block-size:clamp(42px,9vw,68px);border-radius:50%;object-fit:cover}
+#learning-profile-body .profile-page-initial{display:grid;place-items:center;border:1px solid var(--ds-border,var(--line));background:var(--ds-surface,var(--panel));font-size:1.2rem;font-weight:650}
+#learning-profile-body .profile-head-actions{display:flex;align-items:center;gap:4px}
+#learning-profile-body .profile-icon-button{min-inline-size:44px;min-block-size:44px;display:inline-grid;place-items:center;padding:0}
+#learning-profile-body .profile-head-actions .profile-icon-button{border-color:transparent;background:transparent}
+#learning-profile-body .profile-head-actions .profile-icon-button:hover{border-color:var(--ds-border,var(--line))}
+#learning-profile-body .weekly-progress .learning-nav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center;text-align:center}
+#learning-profile-body .profile-problem-lists{align-items:start}
+#learning-profile-body .profile-count-note{font-size:.875rem}
+@media(max-width:480px){
+ #learning-profile-body .profile-page-head{gap:8px}
+ #learning-profile-body .profile-head-actions{gap:1px}
+ #learning-profile-body .profile-head-actions .profile-icon-button{min-inline-size:36px}
+ #learning-profile-body .learning-stats:has(>.learning-stat:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ #learning-profile-body .learning-stats .learning-stat{min-width:0;padding:8px 4px;overflow-wrap:anywhere}
+}
+dialog[data-account-refined] .account-field-error:not([hidden]){display:block;margin-top:4px;color:var(--theme-danger,var(--ui-ink))}

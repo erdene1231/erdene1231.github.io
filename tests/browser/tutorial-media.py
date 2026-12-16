@@ -104,13 +104,13 @@ try:
     if(name==='is_admin')return {data:true};if(name==='admin_tutorial_document')return {data:{current:{body:lesson,revision:7},draft:null}};
     if(name==='admin_save_tutorial_draft'){window.savedBody=structuredClone(args.p_body);return {data:{body:args.p_body,revision:args.p_draft_revision+1,base_revision:7}};}throw Error('Unexpected RPC '+name);
    }};
-   window.editor=setupTutorialEditor({client:()=>client,user:()=>actor?{id:actor}:null,topics:()=>[lesson],learning:()=>null,ready:()=>true,saved:()=>{}});await editor.accountChanged();
+   window.editor=setupTutorialEditor({client:()=>client,user:()=>actor?{id:actor}:null,topics:()=>[lesson],learning:()=>null,ready:()=>true,saved:()=>{}});await editor.accountChanged();const choose=document.getElementById('tutorial-admin-choose');choose.value=lesson.id;choose.dispatchEvent(new Event('change'));
   }''')
   # Existing enclosing sections can be hidden by the app shell; reveal only ancestors.
   page.locator('#tutorial-admin-form').evaluate("e=>{for(let p=e;p;p=p.parentElement){p.hidden=false;if(p.tagName==='DETAILS')p.open=true;} }")
   form=page.locator('#tutorial-admin-form')
-  form.locator('.editor-insert select').first.select_option('graph-studio')
-  form.locator('.editor-insert button').first.click()
+  form.locator('[data-open-block-picker]').first.click()
+  page.locator('dialog[open] [data-block-option=graph-studio]').click()
   form.locator('[data-insert-graph]').click()
   picker=page.get_by_role('dialog',name='Graph Studio-оос оруулах')
   png=page.evaluate("async()=>{const c=document.createElement('canvas');c.width=20;c.height=10;return Array.from(new Uint8Array(await (await new Promise(r=>c.toBlob(r,'image/png'))).arrayBuffer()));}")

@@ -103,3 +103,50 @@ body.ps-window[data-site-page=admin-section] main > .ps-workspace{
  .ps-workspace #ps-dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
  .ps-workspace #ps-dialog-body :is(input,button){max-inline-size:100%}
 }
+.ps-workspace .ps-brand {gap:8px;flex-wrap:nowrap;min-inline-size:0}
+.ps-workspace .ps-save-indicator {min-inline-size:0;font-size:.72rem}
+.ps-workspace .ps-fullscreen {padding:0;width:40px;min-width:40px;height:40px}
+.ps-workspace:fullscreen {overflow:auto;background:var(--studio-chrome,var(--paper))}
+.ps-workspace .ps-metadata-disclosure {
+ margin:8px 0;border:1px solid var(--line);border-radius:8px;min-inline-size:0;
+}
+.ps-workspace .ps-metadata-disclosure:has(>.admin-rating-provenance[hidden]) {display:none}
+.ps-workspace .ps-metadata-disclosure > summary {padding:10px 12px;min-height:40px;cursor:pointer}
+.ps-workspace .ps-metadata-disclosure > :not(summary) {margin:0;padding:4px 12px 12px;border:0}
+.ps-workspace .ps-metadata-disclosure > fieldset > legend {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ps-workspace #admin-form:not([data-studio-panel=metadata]) > .friend-actions {display:none}
+.ps-workspace #admin-form:not([data-studio-panel=metadata]) > .admin-submit-feedback:has(#admin-message:not([data-error])) {display:none}
+.ps-workspace #admin-form .auth-actions > :is(button,a) {min-block-size:var(--ui-control-size,44px);margin-block:0}
+@media(max-width:700px){
+ .ps-workspace .ps-fullscreen {width:44px;min-width:44px;height:44px}
+ .ps-workspace .ps-header .ps-brand {align-items:start}
+ .ps-workspace .ps-save-indicator {position:absolute;z-index:2;inset:calc(100% + 4px) auto auto var(--ts-gutter);background:var(--studio-panel,var(--paper));border:1px solid var(--line);border-radius:5px;padding:2px 5px}
+}
+@media(max-width:700px){
+ .ps-workspace .ps-header .ps-brand {
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+  gap:0 6px;flex:1 1 auto;
+ }
+ .ps-workspace .ps-brand .ps-logo {grid-row:1 / span 2}
+ .ps-workspace .ps-brand h2 {margin:0;line-height:1.15;overflow-wrap:anywhere}
+ .ps-workspace .ps-save-indicator {
+  position:static;margin:0;padding:0;background:none;border:0;
+  font-size:.625rem;line-height:1.15;overflow:hidden;text-overflow:ellipsis;
+ }
+ .ps-workspace .ps-actions {flex:none;gap:3px}
+}
+@media(max-width:480px){
+ .ps-workspace .ps-header .ps-brand .ps-logo{display:none}
+ .ps-workspace .ps-header .ps-brand{grid-template-columns:minmax(0,1fr)}
+ .ps-workspace .ps-header .ps-brand h2{font-size:.8rem}
+}
+
+.ps-workspace #ps-library svg{display:none}
+@media(max-width:700px){
+ .ps-workspace #ps-library{display:inline-grid;place-items:center;padding:0;width:44px;min-width:44px;height:44px}
+ .ps-workspace #ps-library svg{display:block;width:20px;height:20px}
+ .ps-workspace .ps-library-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .ps-workspace .ps-actions #theme-toggle svg{display:none}
+ html[data-theme=dark] .ps-workspace .ps-actions #theme-toggle .site-theme-sun,
+ html:not([data-theme=dark]) .ps-workspace .ps-actions #theme-toggle .site-theme-moon{display:block}
+}

@@ -5,13 +5,13 @@ const table='external_judge_progress';
 export function setupExternalProgress({root,client,user,problems,catalogReady,siteText:t,changed,leaderboardChanged=()=>{}}){
  let owner=null,generation=0,rows={},overlay=new Map(),lastCatalog=null,ready=false,loadFailed=false;
  let preferences=new Map(),preferencesReady=false,savingPreference=false;
- const active=new Map(), pending=new Map(), forms={};
+ const active=new Map(), pending=new Map(), importing=new Set(), forms={};
  const el=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
  const title=el('h3'),note=el('p'),availability=el('p'),retry=el('button');
  title.id='external-account-title';
  note.className='muted';availability.className='muted';
  retry.type='button';retry.onclick=()=>void accountChanged(true);
- root.append(title,note,availability,retry);
+ root.append(title,availability,retry);
  function resetOverlay(){lastCatalog=null;}
  function imported(){
    const catalog=problems();
@@ -21,20 +21,28 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
  function publish(){resetOverlay();render();changed();}
  function render(){
    root.hidden=!owner;
-   title.textContent=t('Account холбох','Connect accounts');
+   title.textContent=t('Холбогдсон бүртгэлүүд','Connected accounts');
    note.textContent=t('Татсан бодлого нийт бодсон тоонд нэмэгдэнэ. Өдрийн ахиц болон группийн оноо өөрчлөгдөхгүй.','Imported solves count toward your total, but not daily activity or group standings.');
    availability.textContent=loadFailed?t('Хадгалсан холбоос ачаалагдсангүй.','Saved judge links could not be loaded.'):!ready?t('Хадгалсан холбоосыг ачаалж байна…','Loading saved judge links…'):'';
    retry.textContent=t('Дахин ачаалах','Retry');retry.hidden=!loadFailed;
    for(const [provider,f] of Object.entries(forms)){
-     const busy=active.has(provider);
+     const busy=active.has(provider), row=rows[provider], phase=importing.has(provider), challenge=pending.get(provider);
+     const canSubmit=ready&&!busy&&!savingPreference&&catalogReady();
+     f.form.dataset.judgeState=!ready?'loading':phase?'importing':busy?'working':challenge?'challenge':row?'linked':'unlinked';
+     f.name.textContent=judges[provider];
+     f.state.textContent=!ready?t('Ачаалж байна…','Loading…'):phase?t('Импорт хийж байна…','Importing…'):busy?t('Шалгаж байна…','Checking…'):challenge?t('Баталгаажуулалт хүлээж байна','Verification pending'):row?t('Холбогдсон','Connected'):t('Холбогдоогүй','Not connected');
+     f.label.hidden=!!row&&!challenge;
+     f.handle.hidden=!row;
+     if(row&&validJudgeHandle(row.handle)){f.handle.textContent='@'+row.handle;f.handle.href='https://codeforces.com/profile/'+encodeURIComponent(row.handle);}
+     f.go.hidden=!!challenge;
      f.form.hidden=!owner;
-     f.input.disabled=f.go.disabled=!ready||busy||savingPreference||!catalogReady();
-     f.clear.disabled=!ready||busy||savingPreference;f.clear.hidden=false;
+     f.input.disabled=!canSubmit||!!challenge||!!row;f.go.disabled=!canSubmit||(!row&&!f.input.value.trim());
+     f.clear.disabled=!ready||busy||savingPreference;f.clear.hidden=!row;
      f.go.textContent=busy?t('Уншиж байна…','Fetching…'):rows[provider]?t('Шинэчлэх','Sync'):t('Холбох','Link');
      f.clear.textContent=t('Салгах','Disconnect');
-     const challenge=pending.get(provider);
      f.challenge.hidden=!challenge;
      f.open.textContent=t('Шалгах бодлого нээх','Open verification problem');
+     f.change.textContent=t('Өөр нэр оруулах','Use another username');f.change.disabled=busy;
      f.check.textContent=t('Шалгах','Check');f.check.disabled=busy||!ready||savingPreference||!catalogReady();
      const deadline=challenge?new Date(challenge.expires).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
      f.instructions.textContent=challenge?t(
@@ -86,7 +94,8 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    const next=user()?.id||null;
    if(!force&&next===owner)return;
    for(const op of active.values())op.abort();
-   active.clear();pending.clear();
+   active.clear();pending.clear();importing.clear();
+   for(const f of Object.values(forms))if(f.unlink.open)f.unlink.close();
    owner=next;const turn=++generation;
    rows={};preferences=new Map();preferencesReady=savingPreference=false;ready=false;loadFailed=false;setInputs();publish();
    if(!next||!client())return;
@@ -141,7 +150,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
        delete rows[provider];pending.delete(provider);preferences.delete(provider);f.input.value='';publish();leaderboardChanged();return;
      }
      const challenge=pending.get(provider);
-     const handle=check?challenge?.handle:f.input.value.trim();
+     const handle=check?challenge?.handle:(rows[provider]?.handle||f.input.value.trim());
      if(!validJudgeHandle(handle))throw new Error('invalid-handle');
      const {data:verification,error:verificationError}=await db.functions.invoke('verify-judge-account',{
        body:check?{provider,action:'check',challenge:challenge.challenge}:{provider,action:'start',handle}
@@ -154,7 +163,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      }
      if(verification.status==='expired')pending.delete(provider);
      if(verification.status!=='verified')throw new Error(verification.status);
-     pending.delete(provider);render();
+     pending.delete(provider);importing.add(provider);render();
      const accepted=await fetchAccepted(provider,handle,{signal:op.signal,onPage:n=>{
        if(current())f.msg.textContent=t(`${n} илгээлт шалгасан…`,`Checked ${n} submissions…`);
      }});
@@ -166,28 +175,49 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      if(error)throw new Error('save');
      rows[provider]=row;f.input.value=handle;f.msg.textContent=t('Хадгаллаа.','Synced.');publish();await refreshLeaderboardPreferences(id,turn);if(current())leaderboardChanged();
    }catch(e){if(current())f.msg.textContent=reason(e);}
-   finally{if(turn===generation){active.delete(provider);render();}}
+   finally{if(turn===generation){active.delete(provider);importing.delete(provider);render();}}
  }
  // Keep saved AtCoder solves readable, but only offer Codeforces linking.
  for(const provider of ['codeforces']){
    const name=judges[provider];
-   const form=el('form'),label=el('label',name),input=el('input'),go=el('button'),clear=el('button'),saved=el('small'),msg=el('small');
+   const form=el('form'),label=el('label'),input=el('input'),go=el('button'),clear=el('button'),saved=el('small'),msg=el('small');
+   const head=el('div'),platform=el('strong',name),state=el('span'),handle=el('a');
+   head.className='external-judge-heading';state.className='external-judge-state';state.setAttribute('role','status');
+   handle.className='external-judge-handle';handle.target='_blank';handle.rel='noopener noreferrer';
+   head.append(platform,state);
    form.className='external-judge-form';input.type='text';input.required=true;input.maxLength=40;
    input.autocomplete='off';input.spellcheck=false;input.setAttribute('autocapitalize','none');
    input.setAttribute('aria-label',name+' username');label.append(input);go.type='submit';clear.type='button';
    const actions=el('div');actions.append(go,clear);msg.setAttribute('role','status');
-   form.onsubmit=e=>{e.preventDefault();void operate(provider);};clear.onclick=()=>void operate(provider,true);
-   const challenge=el('div'),instructions=el('p'),open=el('a'),check=el('button');
+   input.oninput=render;
+   form.onsubmit=e=>{e.preventDefault();if(!go.disabled&&!go.hidden)void operate(provider);};
+   const unlink=el('dialog'),unlinkTitle=el('h2'),unlinkCopy=el('p'),unlinkActions=el('div'),abort=el('button'),accept=el('button');
+   unlink.className='account-unlink';unlinkTitle.id='account-unlink-title';unlink.setAttribute('aria-labelledby',unlinkTitle.id);
+   unlinkActions.className='account-unlink-actions';abort.type=accept.type='button';accept.className='danger';
+   unlinkActions.append(abort,accept);unlink.append(unlinkTitle,unlinkCopy,unlinkActions);root.append(unlink);
+   let target=null;
+   clear.onclick=()=>{
+     if(!rows[provider]||clear.disabled)return;
+     target={generation,handle:rows[provider].handle};
+     unlinkTitle.textContent=t('Codeforces бүртгэл салгах','Disconnect Codeforces');
+     unlinkCopy.textContent=t('@'+target.handle+' бүртгэлийг салгах уу?','Disconnect @'+target.handle+'?');
+     abort.textContent=t('Болих','Cancel');accept.textContent=t('Салгах','Disconnect');unlink.showModal();abort.focus();
+   };
+   abort.onclick=()=>unlink.close();
+   accept.onclick=()=>{const expected=target;unlink.close();if(expected?.generation===generation&&expected.handle===rows[provider]?.handle)void operate(provider,true);};
+   unlink.addEventListener('close',()=>{target=null;if(clear.isConnected&&!clear.hidden)clear.focus();});
+   const challenge=el('div'),instructions=el('p'),open=el('a'),check=el('button'),change=el('button');
    challenge.className='judge-challenge';instructions.className='muted';
    open.target='_blank';open.rel='noopener noreferrer';check.type='button';
    check.onclick=()=>void operate(provider,false,true);
-   challenge.append(instructions,open,check);
+   change.type='button';change.onclick=()=>{if(active.has(provider))return;pending.delete(provider);msg.textContent='';render();input.focus();};
+   challenge.append(instructions,open,check,change);
    const preferenceLabel=el('label'),preference=el('input'),preferenceText=el('span');
    preferenceLabel.className='judge-leaderboard-opt-in';
    preference.type='checkbox';preference.onchange=()=>void setLeaderboardPreference(provider,preference.checked);
    preferenceLabel.append(preference,preferenceText);
-   form.append(label,actions,challenge,saved,msg,preferenceLabel);root.append(form);forms[provider]={form,input,go,clear,saved,msg,challenge,instructions,open,check,preferenceLabel,preference,preferenceText};
+   form.append(head,label,handle,actions,challenge,saved,msg,preferenceLabel);root.append(form);forms[provider]={form,label,name:platform,state,handle,input,go,clear,saved,msg,challenge,instructions,open,check,change,preferenceLabel,preference,preferenceText,unlink};
  }
- render();
+ root.append(note);render();
  return {accountChanged,imported,render};
 }

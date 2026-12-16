@@ -172,7 +172,7 @@ def run(browser,width):
     protected().click();expect(picker).to_have_count(0);expect(first.locator('.editor-block')).to_have_count(5);save()
     assert stored()['sections'][0]['blocks'][1]['alt']=='Delayed alt'
     # Direct blank Studio creation is recoverable after a lesson switch too.
-    first.locator('.editor-insert select').first.select_option('graph-studio');first.locator('.editor-insert button').first.click()
+    first.locator('[data-open-block-picker]').first.click();page.locator('dialog[open] [data-block-option=graph-studio]').click()
     first.locator('.editor-visual-block').last.locator('[data-insert-graph]').click();picker.get_by_role('button',name='Graph Studio-д шинэ дүрс үүсгэх',exact=True).click()
     expect(studio.locator('.gs-canvas')).to_be_visible();studio.locator('.gs-insert-launch').click()
     gallery=page.locator('dialog.gs-insert-dialog');gallery.locator('[data-insert-category=table]').click();gallery.locator('.gs-insert-footer .gs-primary').click()
@@ -188,7 +188,7 @@ def run(browser,width):
     second=form.locator('.editor-section').nth(1);second.locator('summary').click()
     transfer('drop','deleted-section.png',field=second.locator('.block-rich-input').first)
     expect(picker).to_be_visible();metadata('Relocated','Relocated caption')
-    second.get_by_role('button',name='Хэсэг хасах',exact=True).evaluate('e=>e.click()')
+    second.locator('..').get_by_role('button',name='Хэсэг хасах',exact=True).evaluate('e=>e.click()')
     expect(picker).to_have_count(0);expect(pending.locator('[data-visual-stage]')).to_have_count(1)
     expect(pending.get_by_role('button',name='Үргэлжлүүлэх',exact=True)).to_be_disabled()
     pending.get_by_label('Оруулах хэсэг').select_option('0');recover()

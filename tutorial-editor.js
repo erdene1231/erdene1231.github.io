@@ -1,6 +1,6 @@
-import {translateUI} from './site-i18n.js?v=165';
+import {translateUI,siteLanguage,setSiteLanguage,onSiteLanguage} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-tutorials')));
-import {mountTutorialStudio} from './tutorial-studio.js?v=162';
+import {mountTutorialStudio} from './tutorial-studio.js?v=163';
 import {priorityLevel} from './priority.js?v=52';
 import {mountTutorialReset} from './tutorial-reset.js?v=52';
 import {sameEditorBody} from './tutorial-workflow.js?v=146';
@@ -104,7 +104,7 @@ export function setupTutorialEditor(ctx){
   capture(){if(draft&&!sameEditorBody(collect(false),session.snapshot()?.body,availableProblems()))session.changed(collect(false));},candidate:()=>recovery||session.snapshot(),
   accept(result,actor,id){draft=structuredClone(result.body);recovery=null;revision=result.base_revision;
    session.open({actor,id,body:draft,baseRevision:result.base_revision,draftRevision:result.revision});session.checkpoint();
-   lang='mn';$('tutorial-admin-language').value=lang;$('tutorial-admin-choose').value=id;$('tutorial-admin-level').value=draft.levelKey;$('tutorial-admin-order').value=draft.order;$('tutorial-admin-category').value=draft.category;paint();}
+   lang=siteLanguage();$('tutorial-admin-language').value=lang;$('tutorial-admin-choose').value=id;$('tutorial-admin-level').value=draft.levelKey;$('tutorial-admin-order').value=draft.order;$('tutorial-admin-category').value=draft.category;paint();}
  });
  resumeRecovery.onclick=compareConflict.onclick=()=>void comparison.open();
  const publicationRoot=node('section');publicationRoot.id='tutorial-publication';form.after(publicationRoot);
@@ -145,7 +145,7 @@ export function setupTutorialEditor(ctx){
  $('tutorial-admin-sections').after(lifecycleActions);
  const resetRoot=node('section');resetRoot.id='tutorial-reset-review';form.before(resetRoot);
  const resetter=mountTutorialReset(resetRoot,{client:ctx.client,user:ctx.user,allowed:()=>allowed,session,lock:setBusy,message,
-  accept(result,actor,id){draft=normalizeProblemReferences(result.body,availableProblems());recovery=null;revision=result.revision;catalogCurrent=result;session.open({actor,id,body:draft,baseRevision:revision,draftRevision:0});session.checkpoint();try{localStorage.removeItem('erdene:tutorial-draft:v3:'+actor+':'+id+':before-rebase');}catch{}lang='mn';$('tutorial-admin-language').value=lang;$('tutorial-admin-level').value=draft.levelKey;$('tutorial-admin-order').value=draft.order;$('tutorial-admin-category').value=draft.category;paint();rememberCatalog(result);ctx.saved?.(result);}
+  accept(result,actor,id){draft=normalizeProblemReferences(result.body,availableProblems());recovery=null;revision=result.revision;catalogCurrent=result;session.open({actor,id,body:draft,baseRevision:revision,draftRevision:0});session.checkpoint();try{localStorage.removeItem('erdene:tutorial-draft:v3:'+actor+':'+id+':before-rebase');}catch{}lang=siteLanguage();$('tutorial-admin-language').value=lang;$('tutorial-admin-level').value=draft.levelKey;$('tutorial-admin-order').value=draft.order;$('tutorial-admin-category').value=draft.category;paint();rememberCatalog(result);ctx.saved?.(result);}
  });
  const reset=node('button','Reset');reset.type='button';reset.id='tutorial-reset';reset.onclick=()=>void resetter.open();form.append(reset);
  const saveFeedback=node('span');saveFeedback.id='tutorial-save-feedback';saveFeedback.hidden=true;$('tutorial-admin-message').after(saveFeedback);
@@ -223,15 +223,18 @@ export function setupTutorialEditor(ctx){
    session.open({actor:uid,id:row.id,body:draft,baseRevision:base,draftRevision:rev,unsynced:!!recovery});
    const route=new URLSearchParams(location.search);
    const preferred=editions.get(row.id)||(dedicated&&row.id===route.get('tutorial-editor')?route.get('edition'):null);
-   lang=preferred==='en'&&draft.translations?.en?'en':'mn';
+   if(preferred&&dedicated&&row.id===route.get('tutorial-editor')&&!editions.has(row.id))setSiteLanguage(preferred);
+   lang=siteLanguage();
    $('tutorial-admin-language').value=lang;$('tutorial-admin-choose').value=row.id;$('tutorial-admin-level').value=draft.levelKey;$('tutorial-admin-order').value=draft.order;$('tutorial-admin-category').value=draft.category;paint();message(recovery?'Local ноорог сэргээгдлээ.':server?'Онлайн ноорог ачааллаа.':'Нийтлэгдсэн хувилбараас ноорог үүсгэнэ.');
   }catch(e){if(turn===token){clearDocument();message(e.message);}}finally{if(turn===token)setBusy(false);}
  }
- function paint(){if(!draft)return;
+ let pendingEnglish;
+ const edition=()=>lang==='en'&&!draft.translations?.en?(pendingEnglish??={title:'',summary:'',prerequisites:'',sections:[]}):editableVersion(draft,lang);
+ function paint(){if(!draft)return;pendingEnglish=null;
   if(dedicated&&location.hash==='#admin-tutorials'){
    const href=editorURL(draft.id,lang).href;if(href!==location.href)history.replaceState(history.state,'',href);
   }
-  prioritySelect.value=priorityLevel(draft);priorityReason.value=draft.priorityReason||'';draft=normalizeProblemReferences(draft,availableProblems());$('tutorial-admin-id').value=draft.id;$('tutorial-admin-aliases').value=draft.aliases||'';$('tutorial-admin-related').value=(draft.related||[]).join(', ');const v=editableVersion(draft,lang);$('tutorial-admin-title').value=v.title;$('tutorial-admin-summary').value=v.summary??'';$('tutorial-admin-prerequisites').value=v.prerequisites??'';$('tutorial-admin-prerequisite-ids').value=(draft.prerequisiteIds||[]).join(', ');const rel=draft.learningRelations;relationsInput.disabled=busy||!allowed;relationsInput.value=draft._draftRelationsText??JSON.stringify(rel?{variants:rel.variants,next:rel.next,practice:rel.practice}:{variants:[],next:null,practice:[]},null,2);$('tutorial-admin-sections').replaceChildren();
+  prioritySelect.value=priorityLevel(draft);priorityReason.value=draft.priorityReason||'';draft=normalizeProblemReferences(draft,availableProblems());$('tutorial-admin-id').value=draft.id;$('tutorial-admin-aliases').value=draft.aliases||'';$('tutorial-admin-related').value=(draft.related||[]).join(', ');const v=edition();$('tutorial-admin-title').value=v.title;$('tutorial-admin-summary').value=v.summary??'';$('tutorial-admin-prerequisites').value=v.prerequisites??'';$('tutorial-admin-prerequisite-ids').value=(draft.prerequisiteIds||[]).join(', ');const rel=draft.learningRelations;relationsInput.disabled=busy||!allowed;relationsInput.value=draft._draftRelationsText??JSON.stringify(rel?{variants:rel.variants,next:rel.next,practice:rel.practice}:{variants:[],next:null,practice:[]},null,2);$('tutorial-admin-sections').replaceChildren();
   blockEditor?.destroy();blockEditor=mountBlockEditor($('tutorial-admin-sections'),v.sections,{typeset,changed,message,outlineChanged:studio.outlineChanged,locked:()=>busy||!allowed,visualStages:visualStages(),
    openGraphLibrary:(opener,sectionLabel,onChoose,actions)=>{
     const actor=ctx.user()?.id,turn=token,client=ctx.client(),activeEditor=blockEditor,route=location.hash;
@@ -242,7 +245,7 @@ export function setupTutorialEditor(ctx){
    uploadImage:(file,blockCurrent)=>{const actor=ctx.user()?.id,turn=token,id=draft.id;return uploadTutorialImage(ctx.client(),id,file,actor,()=>turn===token&&actor===ctx.user()?.id&&draft?.id===id&&allowed&&!busy&&blockCurrent());},
    imageUrl:path=>tutorialImageUrl(ctx.client(),path,ctx.user()?.id,true),topics:ctx.topics,problems:availableProblems,progress:currentProgress});
  }
- function collect(validate=true){if(!draft)return;if(draft.priorityLevel!==undefined||prioritySelect.value!==priorityLevel(draft))draft.priorityLevel=prioritySelect.value;if(draft.priorityReason!==undefined||priorityReason.value.trim())draft.priorityReason=priorityReason.value.trim();draft.aliases=$('tutorial-admin-aliases').value.trim();draft.related=$('tutorial-admin-related').value.split(',').map(x=>x.trim()).filter(Boolean);editableVersion(draft,lang);draft.levelKey=$('tutorial-admin-level').value;draft.level=levelNames.mn[levels.indexOf(draft.levelKey)];draft.order=Number($('tutorial-admin-order').value||1);draft.category=$('tutorial-admin-category').value.trim();draft.prerequisiteIds=$('tutorial-admin-prerequisite-ids').value.split(',').map(x=>x.trim()).filter(Boolean);const v=editableVersion(draft,lang);v.title=$('tutorial-admin-title').value.trim();v.summary=$('tutorial-admin-summary').value.trim();v.prerequisites=$('tutorial-admin-prerequisites').value.trim();
+ function collect(validate=true){if(!draft)return;if(draft.priorityLevel!==undefined||prioritySelect.value!==priorityLevel(draft))draft.priorityLevel=prioritySelect.value;if(draft.priorityReason!==undefined||priorityReason.value.trim())draft.priorityReason=priorityReason.value.trim();draft.aliases=$('tutorial-admin-aliases').value.trim();draft.related=$('tutorial-admin-related').value.split(',').map(x=>x.trim()).filter(Boolean);draft.levelKey=$('tutorial-admin-level').value;draft.level=levelNames.mn[levels.indexOf(draft.levelKey)];draft.order=Number($('tutorial-admin-order').value||1);draft.category=$('tutorial-admin-category').value.trim();draft.prerequisiteIds=$('tutorial-admin-prerequisite-ids').value.split(',').map(x=>x.trim()).filter(Boolean);const v=edition();v.title=$('tutorial-admin-title').value.trim();v.summary=$('tutorial-admin-summary').value.trim();v.prerequisites=$('tutorial-admin-prerequisites').value.trim();if(lang==='en'&&!draft.translations?.en&&(v.title||v.summary||v.prerequisites||v.sections.length)){draft.translations??={};draft.translations.en=v;}
   if(!validate){draft._draftRelationsText=relationsInput.value;return draft;}
   const published=ctx.topics(),ids=new Set(published.map(t=>t.id));for(const id of draft.prerequisiteIds)if(!ids.has(id)||id===draft.id)throw new Error('Урьдчилсан хичээлийн ID байхгүй эсвэл өөрийгөө заасан: '+id);
   const graph=new Map(published.map(t=>[t.id,t.id===draft.id?draft.prerequisiteIds:t.prerequisiteIds||[]])),visiting=new Set(),done=new Set();
@@ -268,6 +271,7 @@ export function setupTutorialEditor(ctx){
   lifecycleState.textContent=!existing?'Шинэ хувийн ноорог — хараахан нийтлэгдээгүй.':catalogCurrent.published===false?'Ноорог төлөв. Нийтлэх эсвэл нооргийг бүрмөсөн устгах боломжтой.':'Нийтлэгдсэн хичээл. Үүрд устгахын өмнө нийтэлснийг болиулна.';
   updateSave();
   blockEditor?.refreshControls();
+  if(!busy&&queuedLocale){const locale=queuedLocale;queuedLocale=null;queueMicrotask(()=>applyEdition(locale));}
   $('tutorial-admin-choose').disabled=busy||!allowed;$('tutorial-admin-reload').disabled=busy||!allowed;$('tutorial-admin-new').disabled=busy||!allowed;for(const el of $('tutorial-new-form').querySelectorAll('input,button'))el.disabled=busy||!allowed;
  }
  function updateSave(){const snapshot=session.snapshot(),saving=session.saving?.(),saved=!!snapshot?.draftRevision&&!session.dirty(),published=isPublished(),button=$('tutorial-admin-save');
@@ -316,7 +320,7 @@ export function setupTutorialEditor(ctx){
    if(data?.current||data?.draft)throw Error('Энэ ID аль хэдийн ашиглагдсан байна. Өөр ID сонгоно уу.');
    publication.invalidate();comparison.invalidate();lifecycle.invalidate();importer.invalidate();resetter.invalidate();
    draft={id,title,summary:'',prerequisites:'',aliases:'',category:'',levelKey:'beginner',level:levelNames.mn[0],order:Math.min(1000,Math.max(0,...ctx.topics().map(t=>t.order))+1),related:[],prerequisiteIds:[],sections:[]};
-   recovery=null;removedIds.delete(id);catalogCurrent=null;revision=0;lang='mn';$('tutorial-admin-language').value=lang;session.open({actor,id,body:draft,baseRevision:0,draftRevision:0});
+   recovery=null;removedIds.delete(id);catalogCurrent=null;revision=0;lang=siteLanguage();$('tutorial-admin-language').value=lang;session.open({actor,id,body:draft,baseRevision:0,draftRevision:0});
    $('tutorial-admin-level').value=draft.levelKey;$('tutorial-admin-order').value=draft.order;$('tutorial-admin-category').value=draft.category;
    paint();await refresh();if(turn!==token||actor!==ctx.user()?.id)return;session.changed(collect(false));$('tutorial-new-form').hidden=true;$('tutorial-new-id').value='';message('Шинэ хувийн ноорог үүслээ. Гарчиг, тайлбар, бүлэг болон агуулгаа бөглөөрэй.');
   }catch(e){if(turn===token)message(e.message);}finally{if(turn===token){setBusy(false);$('tutorial-admin-title').focus();}}
@@ -324,10 +328,16 @@ export function setupTutorialEditor(ctx){
  async function accountChanged(force=false){const id=ctx.user()?.id||null;if(!force&&id===accountId)return;blockEditor?.destroy();publication.invalidate();comparison.invalidate();lifecycle.invalidate();importer.invalidate();resetter.invalidate();session.invalidate();recovery=null;recoveryNotice.hidden=true;workspace=[];tabIds.clear();editions.clear();intentionallyEmpty=true;librarySeen=false;workspaceReady=false;studio.closeLibrary();$('tutorial-new-form').hidden=true;accountId=id;const turn=++token;allowed=false;clearDocument();$('tutorial-admin-choose').replaceChildren();setBusy(false);$('tutorial-admin-form').hidden=true;$('tutorial-admin-save').disabled=true;if($('tutorial-preview').open)$('tutorial-preview').close();$('tutorial-preview-content').replaceChildren();if(!ctx.client()||!ctx.user())return;
   try{const {data,error}=await ctx.client().rpc('is_admin');if(error)throw error;if(turn!==token)return;allowed=data===true;$('tutorial-admin-form').hidden=!allowed;if(allowed){setBusy(false);await loadWorkspace();if(turn!==token)return;workspaceReady=true;await refresh();}}catch{if(turn===token)message('Админ эрхийг шалгаж чадсангүй. Дахин нэвтэрч оролдоорой.');}
  }
- $('tutorial-admin-language').onchange=()=>{if(!draft||busy||!allowed)return;try{collect(false);const nextLang=$('tutorial-admin-language').value;if(nextLang==='en'&&!draft.translations?.en){draft.translations??={};draft.translations.en={title:'',summary:'',prerequisites:'',sections:[]};}lang=nextLang;paint();changed();setBusy(false);message('');}catch(e){$('tutorial-admin-language').value=lang;message(e.message);}};
+ let queuedLocale;
+ function applyEdition(next){if(!draft||!allowed||next===lang)return;if(busy){queuedLocale=next;return;}queuedLocale=null;
+  try{collect(false);lang=next;$('tutorial-admin-language').value=lang;paint();updateSave();message('');}
+  catch(e){$('tutorial-admin-language').value=lang;message(e.message);}
+ }
+ onSiteLanguage(applyEdition);
+ $('tutorial-admin-language').onchange=()=>applyEdition($('tutorial-admin-language').value);
  $('tutorial-admin-choose').onchange=()=>{edit($('tutorial-admin-choose').value);};
  $('tutorial-admin-reload').onclick=async()=>{if(!allowed||busy)return;await loadWorkspace();await edit($('tutorial-admin-choose').value);};
- $('tutorial-admin-preview').onclick=()=>{try{if(!allowed||busy||!draft)return;collect(false);const snapshot=structuredClone(draft),selectedLang=lang,turn=token,actor=ctx.user()?.id;$('tutorial-preview-content').replaceChildren();$('tutorial-preview').showModal();void typeset([$ ('tutorial-preview-content')],()=>{if(turn!==token||!allowed||actor!==ctx.user()?.id||!$('tutorial-preview').open)return false;const target=$('tutorial-preview-content'),v=view(snapshot,selectedLang);drawArticle(snapshot,target,selectedLang,{client:ctx.client(),viewerId:ctx.user()?.id||'public',adminPreview:true,draftPreview:true,learning:ctx.learning()});target.prepend(node('p','Урьдчилан харах — нийтлэл өөрчлөгдөхгүй.'),node('h2',v.title||'Гарчиггүй хичээл'),node('p',v.summary||''));}).catch(e=>message(e.message));}catch(e){message(e.message);}};
+ $('tutorial-admin-preview').onclick=()=>{try{if(!allowed||busy||!draft)return;collect(false);const snapshot=structuredClone(draft),selectedLang=lang,turn=token,actor=ctx.user()?.id;$('tutorial-preview-content').replaceChildren();$('tutorial-preview').showModal();void typeset([$ ('tutorial-preview-content')],()=>{if(turn!==token||!allowed||actor!==ctx.user()?.id||!$('tutorial-preview').open)return false;const target=$('tutorial-preview-content'),v=selectedLang==='en'&&!snapshot.translations?.en?{title:'',summary:'',sections:[]}:view(snapshot,selectedLang);drawArticle(selectedLang==='en'&&!snapshot.translations?.en?{...snapshot,sections:[]}:snapshot,target,selectedLang,{client:ctx.client(),viewerId:ctx.user()?.id||'public',adminPreview:true,draftPreview:true,learning:ctx.learning()});target.prepend(node('p','Урьдчилан харах — нийтлэл өөрчлөгдөхгүй.'),node('h2',v.title||'Гарчиггүй хичээл'),node('p',v.summary||''));}).catch(e=>message(e.message));}catch(e){message(e.message);}};
  $('tutorial-admin-form').onsubmit=async event=>{event.preventDefault();if(!allowed||busy||!draft)return;if(!session.dirty()&&!session.snapshot()?.draftRevision)session.changed(collect(false));updateSave();await session.flush();updateSave();};
  refresh();return {refresh,accountChanged};
 }

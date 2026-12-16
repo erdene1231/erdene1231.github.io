@@ -98,7 +98,7 @@ try:
             assert page.evaluate("submits") == 0
 
             section = page.locator(".editor-section").first
-            section_toolbar = section.locator(".tutorial-editor-section-actions")
+            section_toolbar = section.locator("..").locator(".tutorial-editor-section-actions")
             expect(section_toolbar.locator("svg")).to_have_count(4)
             expect(section_toolbar.get_by_role("button", name="↑ Хэсэг", exact=True)).to_be_disabled()
             first = section.locator(".editor-block").first
@@ -110,9 +110,18 @@ try:
             first.get_by_role("button", name="Хасах", exact=True).click()
             assert page.evaluate("sections[0].blocks.length") == 2
             expect(section.locator("[data-insert-graph]")).to_have_count(0)
-            picker = section.locator(".editor-insert")
-            picker.locator("select").first.select_option("graph-studio")
-            picker.locator("button").first.click()
+            opener = section.locator("[data-open-block-picker]")
+            opener.click()
+            picker = page.locator("dialog[open]")
+            expect(picker).to_be_visible()
+            expect(picker.locator('[data-block-option="rich"]')).to_be_focused()
+            page.keyboard.press("ArrowDown")
+            assert not picker.locator('[data-block-option="rich"]').evaluate("e => e === document.activeElement")
+            page.keyboard.press("Escape")
+            expect(picker).to_be_hidden()
+            expect(opener).to_be_focused()
+            opener.click()
+            picker.locator('[data-block-option="graph-studio"]').press("Enter")
             graph = section.get_by_role("button", name="Graph Studio-оос оруулах", exact=True)
             expect(graph.locator("svg")).to_have_count(1)
             graph.click()

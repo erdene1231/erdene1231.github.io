@@ -13,7 +13,7 @@ export function avatarUrl(client,profile) {
  return client.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 export async function ownProfile(client,id) {
- const {data,error}=await client.from('profiles').select('user_id,username,full_name,first_name,last_name,school,avatar_path').eq('user_id',id).maybeSingle();
+ const {data,error}=await client.from('profiles').select('user_id,username,full_name,first_name,last_name,school,avatar_path,bio').eq('user_id',id).maybeSingle();
  if(error)throw error;return data||{user_id:id,username:null,full_name:'',first_name:'',last_name:'',school:'',avatar_path:null};
 }
 export function validateAvatar(file) {

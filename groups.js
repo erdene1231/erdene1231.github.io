@@ -1,6 +1,6 @@
 import {createGroupSummaryCache} from './group-summary-cache.js?v=1';
 import {readGroupRoute,isGroupRouteUuid,groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=3';
-import {setupGroupPractice} from './group-practice.js?v=16';
+import {setupGroupPractice} from './group-practice.js?v=17';
 import {groupProfileLink} from './group-profile-link.js?v=1';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {translateUI,siteText,onSiteLanguage} from './site-i18n.js?v=165';
@@ -21,10 +21,10 @@ const groupHeaderIcons=GROUP_HEADER_ACTIONS.map(([id,mn,_en,path,hidden]) =>
  `<button id="${id}" class="group-header-icon" type="button" aria-label="${mn}" title="${mn}" data-site-no-translate${hidden?' hidden':''}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg></button>`).join('');
 
 const MARKUP = `
-<div id="group-list-heading" class="section-head"><div><p class="eyebrow">ХАМТДАА СУРЪЯ</p><h2>Групп ба өдрийн тэмдэглэл</h2></div><button id="group-create" class="primary" type="button" hidden>+ Групп үүсгэх</button></div>
+<div id="group-list-heading" class="section-head"><div><p class="eyebrow">ХАМТДАА СУРЪЯ</p><h2>Групп ба өдрийн тэмдэглэл</h2></div></div>
 <p id="group-message" class="muted" role="status" aria-live="polite"></p>
 <button id="group-login" type="button" hidden>Account-аар нэвтрэх</button>
-<div id="group-list-view" hidden><div class="group-toolbar"><label id="group-filter-label">Харуулах<select id="group-filter"><option value="all" data-site-no-translate>Бүх групп</option><option value="mine">Миний группүүд</option></select></label><button id="group-reload" type="button">Шинэчлэх</button></div><div id="group-list" class="group-grid"></div></div>
+<div id="group-list-view" hidden><div class="group-toolbar"><label id="group-filter-label">Харуулах<select id="group-filter"><option value="all" data-site-no-translate>Бүх групп</option><option value="mine">Миний группүүд</option></select></label><button id="group-reload" type="button">Шинэчлэх</button><button id="group-create" class="primary" type="button" hidden>+ Групп үүсгэх</button></div><div id="group-list" class="group-grid"></div></div>
 <div id="group-join-view" hidden data-site-no-translate>
  <a id="group-join-back" href="#groups"></a>
  <div class="section-head"><h3 id="group-join-title"></h3></div>
@@ -49,7 +49,7 @@ const MARKUP = `
  <div id="group-reports" class="group-reports"></div>
  </div>
 </div>
-<dialog id="group-editor" aria-labelledby="group-editor-title"><div class="dialog-head"><h2 id="group-editor-title">Групп үүсгэх</h2><button data-group-close="group-editor" type="button" aria-label="Хаах">✕</button></div><form id="group-editor-form"><label>Группын нэр<input id="group-name" maxlength="100" required></label><label>Тайлбар<textarea id="group-description-input" maxlength="2000" rows="3"></textarea></label><label>Харагдах хүрээ<select id="group-visibility"><option value="private">Private — гишүүд болон сайтын админ</option><option value="public">Public — нэвтэрсэн хүн бүр уншина</option></select></label><p class="muted">Гишүүд бусдыг username-аар нэмж чадна. Public сонговол тэмдэглэлүүд нэвтэрсэн бүх хэрэглэгчид харагдана.</p><button id="group-editor-save" class="primary" type="submit">Хадгалах</button><p id="group-editor-message" role="status" aria-live="polite"></p></form></dialog>
+<dialog id="group-editor" aria-labelledby="group-editor-title"><div class="dialog-head"><h2 id="group-editor-title">Групп үүсгэх</h2><button data-group-close="group-editor" type="button" aria-label="Хаах">✕</button></div><form id="group-editor-form"><label>Группын нэр<input id="group-name" maxlength="100" required></label><label>Тайлбар<textarea id="group-description-input" maxlength="2000" rows="3"></textarea></label><label>Харагдах хүрээ<select id="group-visibility"><option value="private">Хувийн · гишүүд болон сайтын админ</option><option value="public">Нийтийн · нэвтэрсэн хүн бүр уншина</option></select></label><p class="muted">Гишүүд бусдыг username-аар нэмж чадна. Нийтийн группийн тэмдэглэлийг нэвтэрсэн бүх хэрэглэгч харж болно.</p><button id="group-editor-save" class="primary" type="submit">Хадгалах</button><p id="group-editor-message" role="status" aria-live="polite"></p></form></dialog>
 <dialog id="group-members-dialog" aria-labelledby="group-members-title"><div class="dialog-head"><h2 id="group-members-title">Группын гишүүд</h2><button data-group-close="group-members-dialog" type="button" aria-label="Хаах">✕</button></div><form id="group-add-form"><label>Нэмэх хэрэглэгчийн username<input id="group-add-username" minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" placeholder="username" required></label><button id="group-add-submit" class="primary" type="submit">Гишүүн нэмэх</button></form><p id="group-members-message" class="muted" role="status" aria-live="polite"></p><ul id="group-members-list" class="group-member-list"></ul></dialog>
 <dialog id="group-join-dialog" aria-labelledby="group-join-heading" data-site-no-translate><div class="dialog-head"><h2 id="group-join-heading"></h2><button id="group-join-close" data-group-close="group-join-dialog" type="button">✕</button></div><p id="group-join-queue-message" class="muted" role="status"></p><ul id="group-join-queue" class="group-member-list"></ul></dialog>
 <dialog id="group-report-editor" aria-labelledby="group-report-title"><div class="dialog-head"><h2 id="group-report-title">Өдрийн тэмдэглэл</h2><button data-group-close="group-report-editor" type="button" aria-label="Хаах">✕</button></div><p id="group-report-person"></p><p id="group-report-date" class="muted"></p><p class="muted">Бүх талбар сонголттой. Бодлогын нэр, ID эсвэл холбоосыг мөр бүрт нэгээр бичээрэй. Энэ тэмдэглэл бодлогын сан дахь progress-ийг автоматаар өөрчлөхгүй.</p><div id="group-report-today" class="group-today-actions" hidden><p id="group-report-today-date" class="muted"></p><button id="group-report-add-problems" type="button">Өнөөдөр бодсон бодлогуудыг нэмэх үү?</button><button id="group-report-add-tutorials" type="button">Өнөөдөр үзсэн хичээлүүдийг нэмэх үү?</button><p id="group-report-today-message" role="status" aria-live="polite"></p></div><form id="group-report-form"><label>Бодсон бодлогууд<textarea id="group-report-problems" maxlength="12000" rows="5" placeholder="CSES — Counting Rooms\nCF 1661B — Getting Zero"></textarea></label><div class="group-count-field"><label>Нийт бодлогын тоо<input id="group-report-count" type="number" min="0" max="100000" step="1" placeholder="Бөглөөгүй"></label><button id="group-count-lines" type="button">Жагсаалтын мөрөөр тоолох</button></div><label>Хэр хэцүү бодлогууд бодсон бэ?<textarea id="group-report-difficulty" maxlength="1200" rows="2" placeholder="Жишээ: CF 1400–1700; хоёр нь бие даан, нэг нь hint-тэй"></textarea></label><label>Судалсан сэдвүүд<textarea id="group-report-topics" maxlength="2000" rows="2" placeholder="BFS, grid, path сэргээх"></textarea></label><label>Нэмэлт тэмдэглэл<textarea id="group-report-notes" maxlength="8000" rows="3" placeholder="Хаана гацсан, юу ойлгосон, дараа юу үргэлжлүүлэх вэ?"></textarea></label><button id="group-report-save" class="primary" type="submit">Тэмдэглэл хадгалах</button><p id="group-report-message" role="status" aria-live="polite"></p></form></dialog>
@@ -92,6 +92,16 @@ export function setupGroups(ctx) {
     const updatePracticeTabs=()=>{
         $('group-notes-tab').textContent=siteText('Өдрийн тэмдэглэл','Daily reports');
         $('group-practice-tab').textContent=siteText('Бодлогын сан','Practice sets');
+        const privacy=$('group-visibility');
+        for(const [option,mn,en] of [
+            [privacy.options[0],'Хувийн · гишүүд болон сайтын админ','Private · members and site admins'],
+            [privacy.options[1],'Нийтийн · нэвтэрсэн хүн бүр уншина','Public · all signed-in users'],
+        ]){
+            option.dataset.siteNoTranslate='';option.textContent=siteText(mn,en);
+        }
+        const privacyHelp=privacy.closest('label').nextElementSibling;
+        privacyHelp.dataset.siteNoTranslate='';
+        privacyHelp.textContent=siteText('Гишүүд бусдыг хэрэглэгчийн нэрээр нэмж чадна. Нийтийн группийн тэмдэглэлийг нэвтэрсэн бүх хэрэглэгч харж болно.','Members can add others by username. All signed-in users can read public group reports.');
     };
     updatePracticeTabs();onSiteLanguage(updatePracticeTabs);
     $('group-notes-tab').onclick=()=>{if(showingPractice){history.pushState(null,'',groupHash(detail?.group.link_slug||currentId));setPracticeTab(false);void loadDay();}};
@@ -224,7 +234,7 @@ export function setupGroups(ctx) {
             const card = node('a', 'group-card'); card.href = groupShareUrl(listingKey(group));
             const badge=node('span','muted',group.visibility==='private'?siteText('Хувийн','Private'):siteText('Нийтийн','Public'));
             badge.setAttribute('data-site-no-translate','');const name=node('h3','',group.name);name.setAttribute('data-site-no-translate','');
-            card.append(badge,name);
+            const identity=node('div','group-card-identity');identity.append(name,badge);card.append(identity);
             // Only authorized responses from study_list_groups include metadata.
             if(Number.isInteger(group.member_count))card.append(node('p','muted',`${group.member_count} гишүүн${group.my_role==='admin'?' · Админ':group.my_role?' · Гишүүн':''}`));
             if(group.description)card.append(node('p','group-text',group.description));

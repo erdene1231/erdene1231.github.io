@@ -12,3 +12,23 @@
  .top .brand{font-size:16px;gap:0}
  .top .logo{font-size:22px;margin-right:4px;padding-inline:6px}
 }
+/* A single header language toggle, including phone and workspace headers. */
+.site-language-toggle {
+ display:inline-grid;place-items:center;box-sizing:border-box;flex:none;
+ width:var(--top-icon-width,40px);height:var(--top-icon-height,40px);min-height:var(--top-icon-height,40px);
+ padding:0;margin:0;border:1px solid var(--line);border-radius:8px;
+ color:var(--ink);background:var(--home-surface);
+}
+.site-language-toggle svg{width:20px;height:20px;pointer-events:none}
+.site-language-toggle:is(:hover,:focus-visible){border-color:var(--ui-action,var(--green))}
+.site-language-toggle:focus-visible{outline:2px solid var(--ui-action,var(--green));outline-offset:2px}
+.gs-product-actions .site-language-toggle{height:var(--gs-header-control,38px);min-height:var(--gs-header-control,38px);width:var(--gs-header-control,38px);border-color:var(--gs-line);background:var(--gs-control);color:var(--gs-ink)}
+.ps-header :is(.site-language-toggle,#theme-toggle){height:36px;min-height:36px;width:36px;padding:0;display:inline-grid;place-items:center}
+.ps-header #theme-toggle svg{width:19px;height:19px}
+@media(max-width:700px){
+ .site-language-toggle,.gs-product-actions .site-language-toggle,.ps-header :is(.site-language-toggle,#theme-toggle){height:44px;min-height:44px;width:44px}
+ body>.top .top-actions{--top-icon-width:44px;--top-icon-height:44px}
+ body>.top .top-actions #theme-toggle{min-width:44px;min-height:44px}
+}
+
+.internal-edition-selector{display:none!important}

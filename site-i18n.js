@@ -130,6 +130,7 @@ function refresh(){
 }
 export function setSiteLanguage(value,{persist=true}={}){
  if(!['mn','en'].includes(value)||value===locale)return;
+ window.dispatchEvent(new Event('erdene:before-language'));
  locale=value;
  if(persist)try{localStorage.setItem(key,value);}catch{}
  refresh();

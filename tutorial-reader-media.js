@@ -39,6 +39,41 @@ export function lessonCopyControl(button,text,label,lang,status=document.createE
  return status;
 }
 
+const tableObservers=new WeakMap();
+function describeLessonTables(root,ui){
+ tableObservers.get(root)?.disconnect();tableObservers.delete(root);
+ const wrappers=[...root.querySelectorAll('.tutorial-table-wrap,.diagram-grid-wrap')],sections=new Map();
+ const update=()=>{
+  for(const wrap of wrappers){
+   const scrollable=wrap.clientWidth>0&&wrap.scrollWidth-wrap.clientWidth>1;
+   if(scrollable){
+    wrap.tabIndex=0;wrap.setAttribute('role','region');
+    const table=wrap.querySelector('table'),name=table?.caption?.textContent.trim()||table?.getAttribute('aria-label');
+    wrap.setAttribute('aria-label',name?(ui==='en'?'Scrollable table: ':'Гүйлгэж харах хүснэгт: ')+name:(ui==='en'?'Scrollable table':'Гүйлгэж харах хүснэгт'));
+   }else{
+    wrap.removeAttribute('tabindex');wrap.removeAttribute('role');wrap.removeAttribute('aria-label');
+   }
+  }
+ };
+ for(const wrap of wrappers){
+  const table=wrap.querySelector('table');
+  if(!table)continue;
+  const section=wrap.closest('section'),number=(sections.get(section)||0)+1;
+  sections.set(section,number);
+  const figure=wrap.closest('figure.tutorial-diagram'),caption=figure?.querySelector(':scope > figcaption')?.textContent?.trim();
+  const heading=section?.querySelector(':scope > h3')?.textContent?.trim();
+  if(!table.caption&&!table.hasAttribute('aria-label')&&!table.hasAttribute('aria-labelledby')){
+   table.setAttribute('aria-label',caption||(heading?heading+' · ':'')+(ui==='en'?'Table ':'Хүснэгт ')+number);
+  }
+ }
+ update();
+ if(wrappers.length&&typeof ResizeObserver==='function'){
+  const observer=new ResizeObserver(update);
+  tableObservers.set(root,observer);
+  for(const wrap of wrappers){observer.observe(wrap);const table=wrap.querySelector('table');if(table)observer.observe(table);}
+ }
+}
+
 export function decorateLessonVisualizations(root,ui='mn'){
  // Move a control into a reserved footer; its canvas and data stay untouched.
  for(const row of root.querySelectorAll('.tutorial-graph-action')){
@@ -58,4 +93,5 @@ export function decorateLessonVisualizations(root,ui='mn'){
    const key=['previous','restart','next'][i];if(key)decorate(button,key,(ui==='en'?['Back','Reset','Next']:['Өмнөх','Дахин эхлэх','Дараах'])[i]);
   });
  }
+ describeLessonTables(root,ui);
 }

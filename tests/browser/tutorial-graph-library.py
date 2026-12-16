@@ -109,14 +109,12 @@ def run():
         edit.goto(base+'/index.html?tutorial-editor=studio-sample#admin-tutorials')
         expect(edit.locator('#tutorial-admin-title')).to_have_value('Studio sample',timeout=18000)
         def add_slot(section):
-            controls=section.locator('.editor-insert')
-            controls.locator('select').first.select_option('graph-studio')
-            controls.locator('button').first.click()
+            section.locator('[data-open-block-picker]').click()
+            section.page.locator('dialog[open] [data-block-option=graph-studio]').click()
             return section.locator('.editor-visual-block [data-insert-graph]').last
         def assert_insert_layout(section,rows):
-            boxes=section.locator('.editor-insert').evaluate("e=>[...e.children].map(x=>[Math.round(x.getBoundingClientRect().top),Math.round(x.getBoundingClientRect().height)])")
-            assert len(set(b[0] for b in boxes))==rows, boxes
-            assert len(set(b[1] for b in boxes))==1, boxes
+            expect(section.locator('[data-open-block-picker]')).to_have_count(1)
+            expect(section.locator('.editor-insert select')).to_have_count(0)
         # Select the second section in the real Studio shell.
         section=edit.locator('.editor-section').nth(1)
         section.locator('summary').click()
@@ -130,8 +128,11 @@ def run():
         below.fill('Дүрсний доор бичсэн тайлбар')
         assert add.evaluate("b=>b.closest('.editor-visual-block').previousElementSibling.matches('.editor-block')")
         assert section.locator('.editor-insert [data-insert-graph]').count()==0
-        assert section.locator('.editor-insert option:is([value=diagram],[value=image],[value=table])').count()==0
-        assert section.locator('.editor-insert option[value=rich], .editor-insert option[value=math], .editor-insert option[value=code]').count()==3
+        section.locator('[data-open-block-picker]').click()
+        menu=edit.locator('dialog[open]')
+        expect(menu.locator('[data-block-option]:is([data-block-option=diagram],[data-block-option=image],[data-block-option=table])')).to_have_count(0)
+        expect(menu.locator('[data-block-option]:is([data-block-option=rich],[data-block-option=math],[data-block-option=code])')).to_have_count(3)
+        edit.keyboard.press('Escape')
         picker=edit.get_by_role('dialog',name='Graph Studio-оос оруулах')
         original=edit.evaluate("localStorage.getItem('fixture-cloud-user-A')")
         add.click()
@@ -145,7 +146,7 @@ def run():
         picker.get_by_role('button',name='Хичээлд хуулж оруулах').click()
         expect(picker).to_have_count(0);expect(section.locator('.editor-block')).to_have_count(2)
         expect(section.locator('.editor-visual-block .editor-visual-preview')).to_be_visible()
-        expect(section.locator('.editor-visual-block .editor-visual-preview')).to_have_css('height','96px')
+        assert section.locator('.editor-visual-block .editor-visual-preview').bounding_box()['height'] >= 120
         expect(above).to_have_value('Дүрсний дээр бичсэн тайлбар')
         expect(below).to_have_value('Дүрсний доор бичсэн тайлбар')
         expect(add).to_be_focused()

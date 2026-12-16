@@ -8,7 +8,7 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
  const density=$('problem-density'),input=$('search');
  const preferences=document.createElement('div');preferences.className='catalog-phone-preferences';preferences.hidden=true;nav.prepend(preferences);
  const origins=new Map();
- const detailActions=['problem-hints-button','problem-solvers-button','problem-editorial-button','problem-share','problem-share-message','problem-share-url'].map($).filter(Boolean);
+ const detailActions=['problem-link','problem-hints-button','problem-solvers-button','problem-editorial-button','problem-share','problem-share-message','problem-share-url'].map($).filter(Boolean);
  const detailToolbar=document.createElement('div');
  detailToolbar.className='phone-problem-actions';
  detailToolbar.hidden=true;
@@ -39,10 +39,8 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
    else restore(node);
   }
   document.body.classList.toggle('catalog-phone',phone);
-  const language=$('site-language')?.closest('label');
-  if(language?.parentNode===top)bind(language);
   preferences.hidden=!shell;
-  for(const control of [language,$('site-refresh')]){
+  for(const control of [$('site-refresh')]){
    if(shell&&origins.has(control)&&(control.parentNode===top||control.parentNode===preferences)){
     if(control.parentNode!==preferences)preferences.append(control);
    }else if(!shell&&control?.parentNode===preferences)restore(control);

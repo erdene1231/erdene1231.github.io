@@ -95,7 +95,7 @@ export function setupAdmin(ctx) {
    $('admin-message').textContent=siteText('Бодлого #'+saved.number+' хадгалагдлаа.','Problem #'+saved.number+' saved.');
   }catch(e){if(uid===ctx.user()?.id&&turn===documentTurn)submitError(accountError(e));}finally{if(uid===ctx.user()?.id&&turn===documentTurn)setBusy(false);}
  }
- $('admin-form').onsubmit=event=>{event.preventDefault();void saveMain(!!studio);};
+ $('admin-form').onsubmit=event=>{event.preventDefault();void saveMain(false);};
  $('admin-archive').onclick=async()=>{if(!selected||!admin||busy)return;const p=selected,wasArchived=p.archived,uid=ctx.user()?.id;if(!wasArchived&&!confirmUI('#'+p.number+' · '+p.title+' бодлогыг жагсаалтаас хасах уу? Сэргээж болно; progress хадгалагдана.'))return;setBusy(true);
   try{await rpc(ctx.client(),'admin_archive_problem',{p_number:p.number,p_revision:p.revision,p_archived:!wasArchived});if(uid!==ctx.user()?.id)return;if(studio){const saved={...p,archived:!wasArchived,revision:p.revision+1};keepSavedMetadata('metadata',saved);studio.saved(saved);$('admin-archive').textContent=saved.archived?'Бодлогыг сэргээх':'Бодлогыг хасах';}
    await ctx.refreshCatalog();setBusy(false);await load();$('admin-message').textContent=wasArchived?'Бодлого сэргээгдлээ.':'Бодлогыг жагсаалтаас хаслаа. Progress хадгалагдсан.';}
