@@ -913,3 +913,129 @@ html[data-theme=dark] .gs-properties-window[data-multi-vertices] {
 .gs-typography[data-shape-text-set] .gs-flow-row-size input{width:100%;min-width:0}
 .gs-typography[data-shape-text-set] .gs-typography-list[data-flow-expanded] .gs-typography-row>.gs-size-slider{grid-column:2/-1;margin:0}
 .gs-typography[data-shape-text-set] .gs-typography-list:not([data-flow-expanded]) .gs-flow-row-size{display:none}
+
+@media(min-height:580px) {
+  .gs-workspace .gs-properties-window:not(:has(.gs-selection-list:not([hidden]))) {
+    scroll-padding-top:135px;
+    & .gs-ins-header {position:sticky;top:0;z-index:2;background:var(--studio-panel,var(--gs-panel))}
+  }
+}
+.gs-image-source {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+/* Selection inspector. Keep inherited dark tokens and let the dock control available width. */
+html[data-theme=light] .gs-workspace .gs-properties-window {
+  --gs-line:#cfdae4;--gs-control:#f2f5f8;--gs-ink:#172334;--gs-muted:#506177;
+  --gs-single-ink:#172334;--gs-single-field:#f2f5f8;--gs-single-line:#cfdae4;
+  --gs-single-muted:#506177;--gs-single-choice:#e6f0fa;--gs-single-accent:#23598e;
+}
+.gs-workspace .gs-properties-window .gs-single-group>summary {cursor:pointer;font-size:13px}
+.gs-single-group>summary::after,.gs-note-disclosure>summary::after {
+  content:"";margin-inline-start:auto;width:6px;height:6px;border:solid currentColor;
+  border-width:0 1px 1px 0;transform:rotate(-45deg)
+}
+.gs-single-group[open]>summary::after,.gs-note-disclosure[open]>summary::after {transform:rotate(45deg)}
+.gs-single-group:has([data-force-pin])>summary {padding-inline-end:40px}
+.gs-note-disclosure>summary {display:flex;align-items:center;cursor:pointer;min-height:30px;font-size:13px}
+
+.gs-workspace .gs-properties-window textarea.gs-typography-text {
+  width:100%;resize:vertical;min-height:75px;padding:8px 10px;
+  background:var(--gs-control);color:var(--gs-ink);border:1px solid var(--gs-line);border-radius:6px;
+  font:500 13px/1.4 Inter,Arial,sans-serif
+}
+@media(min-width:701px) and (pointer:fine) {
+  .gs-workspace .gs-properties-window:not([data-multi-vertices]):has(.gs-ins-body :is(.gs-typography:not([hidden]),.gs-data-editor,.gs-reference-shape-selected)) {
+    --gs-single-height:34px;
+    & .gs-ins-header {padding:9px 14px 13px;border:0}
+    & .gs-ins-title {margin-bottom:11px}
+    & .gs-ins-title h2 {font:700 14px/1.2 Inter,Arial,sans-serif}
+    & .gs-ins-title .gs-board-options {min-height:32px;min-width:75px;background:transparent;border-radius:6px}
+    & .gs-ins-header>select:not([hidden]) {min-height:38px;border-radius:6px;background:color-mix(in srgb,var(--gs-accent) 10%,var(--gs-panel));color:var(--gs-accent)}
+    & .gs-ins-header .gs-selection {margin-top:8px}
+    & .gs-ins-body {padding:0 14px 12px 15px}
+    & .gs-ins-body :is(button,select,input:not([type=checkbox],[type=color],[type=range],[type=file])) {
+      min-block-size:34px;border-radius:6px;font:500 13px/1.3 Inter,Arial,sans-serif
+    }
+    & .gs-ins-body :is(input[type=text],input[type=number],select) {background-color:var(--gs-control)}
+    & .gs-ins-body .gs-coordinates {column-gap:10px}
+    & .gs-ins-body .gs-field {font:500 12.3px/17px Inter,Arial,sans-serif}
+    & .gs-ins-body .gs-properties {border:0;border-top:1px solid var(--gs-line);border-radius:0}
+    & .gs-ins-body .gs-properties>summary {min-height:40px;align-content:center}
+    & .gs-reference-shape-heading {font-size:13px}
+    & .gs-reference-shape-section-heading {min-height:43px;padding-block:12px}
+    & .gs-reference-shape-selected {padding-block:0 4px}
+    & .gs-reference-path-points .gs-coordinates {padding-block-start:7px}
+    & .gs-reference-path-points .gs-reference-shape-section-heading {min-height:41px}
+    & .gs-reference-shape-typography[data-single-shape=text] textarea.gs-typography-text {min-height:75px}
+    & .gs-reference-shape-typography .gs-reference-formula-hint {margin-bottom:9px}
+    & .gs-typography[data-shape-text-set]>.gs-properties-body {padding-top:4px}
+    & .gs-typography[data-shape-text-set]:has(.gs-flow-more[hidden]) .gs-typography-list .gs-size-slider {display:none}
+    & .gs-reference-coordinates {row-gap:17px}
+    & .gs-reference-coordinates>[data-shape-number]:is([data-shape-number=w],[data-shape-number=h]) {grid-column:auto}
+    & .gs-reference-coordinates>[data-shape-number=w]+.gs-size-slider {grid-column:1;grid-row:3}
+    & .gs-reference-coordinates>[data-shape-number=h]+.gs-size-slider {grid-column:2;grid-row:3}
+    & .gs-reference-path-buttons {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    & .gs-reference-path-buttons>button {padding-inline:3px;font-size:12px}
+    & .gs-reference-shape-typography .gs-typography-list {grid-template-columns:minmax(0,1fr) 81px}
+    & .gs-reference-shape-typography .gs-typography-row>.gs-check {grid-row:3}
+    & .gs-reference-shape-typography .gs-typography-row>.gs-typography-text {grid-row:1}
+    & .gs-reference-shape-typography .gs-reference-formula-hint {grid-row:2}
+    & .gs-reference-shape-typography .gs-typography-row>input[data-typography-size] {min-height:34px;height:34px}
+    & .gs-typography[data-shape-text-set] .gs-typography-list {gap:6px}
+    & .gs-typography[data-shape-text-set] .gs-typography-row {column-gap:7px}
+  }
+  .gs-workspace .gs-properties-window[data-multi-vertices] .gs-typography-sizing {padding-top:1px;margin-bottom:-1px}
+  .gs-workspace .gs-properties-window[data-single-reference] {
+    & .gs-typography-list {padding-inline:0}
+    & .gs-single-group[data-single-group=appearance] {padding-block:6px 5px}
+    & .gs-single-group[data-single-group=appearance]::details-content {gap:7px}
+    & .gs-single-group[data-single-group=position] {padding-block-start:6px}
+    & .gs-single-paint>.gs-check {display:flex;align-items:center;gap:6px;font-size:12px}
+    & .gs-single-group .gs-inspector-group-label {margin-bottom:0}
+    & .gs-typography>summary {min-height:45px}
+    & .gs-typography>.gs-properties-body {gap:10px}
+    & .gs-typography .gs-typography-row {row-gap:8px}
+    &[data-single-reference=edge] .gs-typography-row>.gs-check {line-height:18px}
+    & .gs-single-group {padding-block:8px;row-gap:9px}
+    & .gs-single-group::details-content {display:grid;gap:9px}
+    & .gs-single-group:not([open])::details-content {display:none}
+  }
+  .gs-workspace .gs-properties-window:has(.gs-data-editor) {
+    & .gs-ins-body>.gs-reference-shape-title {display:none}
+    & .gs-data-editor {margin:0;border-top:1px solid var(--gs-line);gap:8px}
+    & .gs-data-editor :is(.gs-data-heading,.gs-data-section-label) {border:0;min-height:36px}
+    & .gs-data-editor .gs-data-counts {column-gap:10px}
+    & .gs-data-editor .gs-table-range-actions {gap:6px}
+    & .gs-data-editor :is(.gs-series-row,.gs-series-legend) {grid-template-columns:34px minmax(0,1fr) 26% 34px;gap:8px}
+    & .gs-data-editor .gs-series-row>input,& .gs-data-editor .gs-series-more>summary {min-height:34px;height:34px}
+    & .gs-data-editor .gs-series-row {min-height:34px;padding-block:0;row-gap:4px}
+    & .gs-data-editor .gs-series-legend {line-height:15px}
+    & .gs-data-editor .gs-series-detail {padding-bottom:5px}
+    & .gs-data-editor .gs-data-cell-value {grid-template-columns:1fr}
+    & .gs-data-editor .gs-data-selection>.gs-data-heading {min-height:33px}
+    & .gs-data-editor .gs-data-selection>.gs-data-cell-value {padding-top:9px}
+    & .gs-data-editor .gs-data-selection:not(:has(.gs-data-selection-help)) {
+      grid-template-areas:"title title" "range range" "merge merge" "value value" "format format" "size size" "align align" "color color";
+      row-gap:11px
+    }
+  }
+}
+@media(max-width:700px) {
+  .gs-workspace .gs-properties-window[data-single-reference=vertex] .gs-ins-header {padding-bottom:3px}
+  .gs-workspace .gs-properties-window:has(.gs-data-selection) {
+    & .gs-ins-body {padding:19px 15px}
+    & .gs-ins-body>.gs-reference-shape-title,& .gs-data-selection>.gs-data-heading {display:none}
+    & .gs-data-selection {grid-template-areas:"range range" "help help" "value size" "align align" "merge merge" "color color"}
+    & [data-table-state=range] .gs-data-selection {grid-template-areas:"range range" "help help" "size color" "align align" "merge merge"}
+    & .gs-data-editor .gs-data-selection .gs-table-range-actions button {min-height:42px;font-size:12px}
+    & .gs-data-cell-value {grid-template-columns:minmax(0,1fr);padding-top:5px}
+    & .gs-data-selection input:not([type=range],[type=checkbox]) {min-height:42px}
+  }
+}
+
+.gs-local-notice {
+  display:block;
+  grid-column:1/-1;
+  font-size:12px;
+  line-height:1.4;
+  overflow-wrap:anywhere;
+  color:var(--gs-text);
+}

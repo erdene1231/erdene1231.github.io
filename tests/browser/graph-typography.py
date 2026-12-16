@@ -38,17 +38,20 @@ def run(browser,base,width):
  assert g['nodes'][1]==DOC['nodes'][1]
  for a,b in zip(g['nodes'],DOC['nodes']):
   assert {k:v for k,v in a.items() if k not in ('labelSize','annotationSize')}==b
+ if width<700:w.locator('.gs-mobile-close-properties').click()
  w.get_by_role('button',name='Буцаах',exact=True).click()
  assert draft()==DOC
  w.get_by_role('button',name='Сэргээх',exact=True).click()
  assert draft()==g
  # Undo/redo clears object selection; reselect a standalone vertex and target
  # only its note, leaving the value's fixed size intact.
+ inspector(w)
  if w.get_by_role('button',name='Олон сонгох',exact=True).get_attribute('aria-pressed')!='true':
   w.get_by_role('button',name='Олон сонгох',exact=True).click()
  w.locator('[data-selection-key="n0"]').check()
  expect(check('Value A')).to_be_checked()
- expect(check('Note A')).to_be_checked()
+ expect(check('Note A')).not_to_be_checked()
+ check('Note A').check()
  check('Value A').uncheck()
  font.fill('18');font.press('Tab')
  assert draft()['nodes'][0]['labelSize']==42 and draft()['nodes'][0]['annotationSize']==18

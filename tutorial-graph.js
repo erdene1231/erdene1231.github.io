@@ -16,7 +16,7 @@ export function validateGraphStyle(b) {
  const offset=v=>v===undefined||(Number.isFinite(v)&&Math.abs(v)<=100);
  if(b.directed!==undefined&&typeof b.directed!=='boolean')throw Error('Чиглэлийн тохиргоо буруу.');
  for(const n of b.nodes){if(!color(n.color)||!color(n.textColor)||!color(n.annotationColor)||!label(n.annotation)||!offset(n.annotationDx)||!offset(n.annotationDy))throw Error('Оройн өнгө эсвэл тэмдэглэгээний тохиргоо буруу.');}
- if(b.edgeStyles!==undefined){if(!Array.isArray(b.edgeStyles)||b.edgeStyles.length>b.edges.length)throw Error('Ирмэгийн тохиргоо буруу.');for(const e of b.edgeStyles){if(!e||typeof e!=='object'||Array.isArray(e)||!color(e.color)||!label(e.label)||!offset(e.labelDx)||!offset(e.labelDy)||(e.direction!==undefined&&(typeof e.direction!=='string'||!Object.hasOwn(edgeModes,e.direction))))throw Error('Ирмэгийн өнгө эсвэл шошгоны тохиргоо буруу.');}}
+ if(b.edgeStyles!==undefined){if(!Array.isArray(b.edgeStyles)||b.edgeStyles.length>b.edges.length)throw Error('Ирмэгийн тохиргоо буруу.');for(const e of b.edgeStyles){if(!e||typeof e!=='object'||Array.isArray(e)||!color(e.color)||!label(e.label)||(e.hideLabel!==undefined&&typeof e.hideLabel!=='boolean')||!offset(e.labelDx)||!offset(e.labelDy)||(e.direction!==undefined&&(typeof e.direction!=='string'||!Object.hasOwn(edgeModes,e.direction))))throw Error('Ирмэгийн өнгө эсвэл шошгоны тохиргоо буруу.');}}
  validateArtboardStyle(b);
 }
 const expanded=new WeakSet();

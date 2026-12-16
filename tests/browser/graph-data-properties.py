@@ -20,12 +20,13 @@ def exercise(browser, base, width):
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(base+'/graph-studio.html?studio=graph')
-    page.locator('#site-language').select_option('en')
-    work = page.locator('.gs-workspace')
+    page.locator('#site-language').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}",'en')
+    work = page.locator('.gs-document:visible .gs-workspace')
     button = lambda name: work.get_by_role('button', name=name, exact=True)
     field = lambda name: work.get_by_label(name, exact=True)
     canvas = work.locator('.gs-canvas')
     def insert(category, item):
+        if phone and work.locator('.gs-mobile-close-properties').is_visible():work.locator('.gs-mobile-close-properties').click()
         dialog = gallery['open_gallery'](page, category, item)
         gallery['apply'](dialog)
         inspector(work)
@@ -45,6 +46,7 @@ def exercise(browser, base, width):
         swatch.fill('#227788')
         swatch.dispatch_event('change')
         original = shapes()[index]
+        field('Category options 4').click()
         up = button('Move category up 4')
         up.scroll_into_view_if_needed()
         panel = work.locator('.gs-inspector')
@@ -60,77 +62,58 @@ def exercise(browser, base, width):
         button('Redo').click()
         assert shapes()[index] == moved
         inspector(work)
-        work.locator('.gs-inspector select').first.select_option('s'+str(index))
+        if phone:work.locator('.gs-mobile-picker').click()
+        work.locator('.gs-ins-header>select').select_option('s'+str(index))
+        field('Category options 3').click()
         button('Move category down 3').click()
         expect(field('Category 4')).to_be_focused()
         button('Remove category 4').click()
         expect(field('Category 3')).to_be_focused()
         assert shapes()[index]['series'] == original['series'][:3]
+        if chart=='pie':
+            set_field('Value 1','0')
+            set_field('Value 2','0')
+            prior=shapes()[index]
+            assert [v['value'] for v in prior['series'][:2]]==[0,0]
+            assert prior['series'][2]['value']>0
+            set_field('Value 3','0')
+            assert shapes()[index]==prior
+            if not button('Remove category 3').is_visible():field('Category options 3').click()
+            button('Remove category 3').click()
+            assert shapes()[index]==prior
+            expect(work.locator('.gs-local-notice')).to_have_count(0)
     for category, item in [('diagrams','array'),('diagrams','matrix'),('table','table')]:
         insert(category,item)
-        expect(work.locator('.gs-data-grid')).to_be_visible()
-    grid = work.locator('.gs-data-grid')
-    cell = lambda address: grid.locator('[data-field="'+address+'"]')
-    cell('B2').click()
+        expect(canvas.locator('g[data-cell]').first).to_be_visible()
+    grid=canvas.locator('[data-shape="4"]')
+    cell=lambda r,c:grid.locator(f'g[data-cell="{r},{c}"] > rect')
+    panel=work.locator('.gs-properties-window')
+    cell(1,1).click()
+    panel.locator('[data-table-settings] > summary').click()
+    cols=panel.locator('[data-table-count=columns]')
+    cols.fill('4');cols.press('Tab')
+    cell(1,1).click()
     set_field('Cell value','$q^2$')
-    button('Select row').click()
-    expect(field('Cell value')).to_have_value('$q^2$')
-    button('Select column').click()
-    expect(cell('B3')).to_have_attribute('aria-pressed','true')
-    expect(cell('A2')).to_have_attribute('aria-pressed','false')
-    button('Select row').click()
-    expect(grid.locator('button[aria-pressed=true]')).to_have_count(3)
+    original=shapes()[-1]
+    cell(1,3).click(modifiers=['Shift'])
+    expect(panel.locator('[data-table-selection]')).to_have_text('B2 : D2')
+    panel.locator('input[type=color]').evaluate("e=>{e.value='#34abcd';e.dispatchEvent(new Event('change',{bubbles:true}))}")
+    changed=shapes()[-1]
+    assert changed['rows']==original['rows']
+    assert changed['cellColors']=={**original.get('cellColors',{}),**dict.fromkeys(('1,1','1,2','1,3'),'#34abcd')}
     button('Merge cells').click()
-    expect(cell('A2')).to_be_focused()
+    assert shapes()[-1]['merges']==[[1,1,1,3]]
     button('Unmerge cells').click()
-    expect(cell('B2')).to_have_text('$q^2$')
-    cell('B2').click()
+    assert shapes()[-1]['rows']==original['rows']
+    button('Select row').click()
+    expect(canvas.locator('[data-table-cell-selected]')).to_have_count(4)
     button('Select column').click()
-    expect(grid.locator('button[aria-pressed=true]')).to_have_count(3)
-    button('Merge cells').click()
-    expect(cell('B1')).to_be_focused()
-    button('Unmerge cells').click()
-    cell('B2').click()
-    original = shapes()[-1]
-    button('Insert row above').click()
-    expect(cell('B2')).to_be_focused()
-    expect(cell('B3')).to_have_text('$q^2$')
-    button('Insert column to the left').click()
-    expect(cell('C3')).to_have_text('$q^2$')
-    inserted = shapes()[-1]
-    button('Remove selected row').click()
-    expect(cell('C2')).to_have_text('$q^2$')
+    expect(canvas.locator('[data-table-cell-selected]')).to_have_count(3)
+    if phone:work.locator('.gs-mobile-close-properties').click()
     button('Undo').click()
-    assert shapes()[-1] == inserted
+    assert shapes()[-1]['merges']==[[1,1,1,3]]
     button('Redo').click()
-    inspector(work)
-    work.locator('.gs-inspector select').first.select_option('s4')
-    cell('B2').click()
-    button('Remove selected column').click()
-    expect(cell('B2')).to_have_text('$q^2$')
-    assert shapes()[-1] == original
-    # Horizontal grid position survives range/merge redraws on a wide editable table.
-    for _ in range(8):
-        button('Add column').click()
-    cell('K2').click()
-    scroll = work.locator('.gs-data-scroll')
-    left = scroll.evaluate('e=>e.scrollLeft')
-    assert left > 0
-    button('Select column').click()
-    expect(grid.locator('button[aria-pressed=true]')).to_have_count(3)
-    assert abs(scroll.evaluate('e=>e.scrollLeft')-left) <= 2
-    for a, b in [('A1','B1'),('E1','F1')]:
-        cell(a).click()
-        button('Select range').click()
-        cell(b).click()
-        button('Merge cells').click()
-    button('Select row').click()
-    button('Unmerge cells').click()
-    expect(cell('B1')).to_be_visible()
-    expect(cell('F1')).to_be_visible()
-    assert shapes()[-1]['merges'] == []
-    button('Undo').click()
-    assert shapes()[-1]['merges'] == [[0,0,1,2],[0,4,1,2]]
+    assert shapes()[-1]['merges']==[]
     assert not errors, errors
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     context.close()

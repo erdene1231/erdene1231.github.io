@@ -49,20 +49,25 @@ def exercise(browser, base, width, mac=False):
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(base + '/graph-studio.html?studio=graph', wait_until='domcontentloaded')
-    stage = page.locator('.gs-canvas')
+    work = page.locator('.gs-document:visible')
+    stage = work.locator('.gs-canvas')
     expect(stage).to_be_visible()
-    page.locator('#site-language').select_option('en')
+    page.locator('#site-language').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}",'en')
 
     def upload(doc):
+        count=page.locator('.gs-document').count()
         page.locator('#gs-file').set_input_files({
             'name': 'synthetic.json', 'mimeType': 'application/json',
             'buffer': json.dumps(doc).encode(),
         })
         expect(stage.locator('[data-node=a]')).to_have_count(1)
-        page.wait_for_function('key => localStorage.getItem(key) !== null', arg=DRAFT)
+        expect(page.locator('.gs-document')).to_have_count(count+1)
 
     def stored():
-        return page.evaluate('key => JSON.parse(localStorage.getItem(key))', DRAFT)
+        with page.expect_download() as download:
+            page.locator('#gs-file-menu-toggle').click()
+            page.locator('#gs-export').click()
+        return json.loads(Path(download.value.path()).read_text())
 
     def selected():
         return set(stage.locator('[data-node].gs-active,[data-edge].gs-active,'
@@ -82,17 +87,18 @@ def exercise(browser, base, width, mac=False):
         assert selected() == {'node:a','node:b'}, selected()
 
     upload({**SCENE, 'layers': LAYERS})
-    page.wait_for_function('k=>JSON.parse(localStorage[k]).layers?.length===5', arg=DRAFT)
+    assert len(stored()['layers'])==5
     baseline = stored()
-    if not page.locator('.gs-inspector').is_visible():
-        page.locator('.gs-inspector-toggle').click()
-    layers = page.locator('.gs-layers')
+    if not work.locator('.gs-inspector').is_visible():
+        work.locator('.gs-inspector-toggle').click()
+    layers = work.locator('.gs-layers')
     if not layers.evaluate('e=>e.open'):
-        layers.locator('summary').click()
+        if width<600:work.locator('.gs-mobile-layers').click()
+        else:layers.locator('summary').click()
 
     def click_layer(index):
-        if not page.locator('.gs-inspector').is_visible():
-            page.locator('.gs-inspector-toggle').click()
+        if not work.locator('.gs-inspector').is_visible():
+            work.locator('.gs-inspector-toggle').click()
         layers.locator(f'[data-layer-type=layer][data-layer-id="{index}"]').click()
 
     # Choose one object, then include all and only its editable siblings.
@@ -101,11 +107,18 @@ def exercise(browser, base, width, mac=False):
     stage.press('h')
     expect(stage).to_have_attribute('data-mode', 'pan')
     stage.press('ArrowRight')
-    transform = stage.locator('.gs-world').get_attribute('transform')
+    page.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r())))')
+    # Tool changes resize the view bar. Compare the camera in viewport units.
+    def camera():
+        return stage.evaluate('''e=>{
+          const m=e.querySelector('.gs-world').transform.baseVal.consolidate().matrix;
+          return [m.a,m.e/e.clientWidth,m.f/e.clientHeight].map(v=>v.toFixed(6))
+        }''')
+    transform=camera()
     stage.press('Meta+a')
     mixed = {'node:a', 'node:b', 'edge:0', 'shape:0', 'connector:0'}
     assert selected() == mixed, selected()
-    assert stage.locator('.gs-world').get_attribute('transform') == transform
+    assert camera()==transform,(transform,camera())
     assert stored() == baseline
     # Undo and redo affect a real nudge and skip the selection operation.
     stage.press('ArrowRight')

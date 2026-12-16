@@ -50,7 +50,7 @@ def json_upload(page,doc):
 
 def test_studio(page,base):
     page.goto(base+'/graph-studio.html?studio=graph')
-    work=page.locator('.gs-workspace')
+    work=page.locator('.gs-document:visible .gs-workspace')
     root=work.locator('.gs-canvas')
     images=root.locator('[data-shape-type=image] image')
     chooser(page,work)
@@ -93,7 +93,7 @@ def test_studio(page,base):
 
     for width in (390,320):
         page.set_viewport_size({'width':width,'height':850})
-        page.locator('#site-language').select_option('en')
+        page.locator('#site-language').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}",'en')
         fmt='JPEG' if width==390 else 'WEBP'
         chooser(page,work,'en',raw=sample(fmt),name='sample.'+fmt.lower(),expected_mime='image/'+fmt.lower())
         expect(images).to_have_count(2 if width==390 else 3)
@@ -133,7 +133,7 @@ def test_reader(page,base,doc):
         expect(page.locator('#'+id+' image')).to_have_attribute('aria-label','Curve & <tag>')
         expect(page.locator('#'+id+' image')).to_have_attribute('href',re.compile('^data:image/'))
     expect(page.locator('#fixed desc')).to_contain_text('Curve & <tag>')
-    expect(page.locator('#normal .graph-accessible-summary')).to_contain_text('Curve & <tag>')
+    expect(page.locator('#normal :is(.graph-accessible-summary,desc)')).to_contain_text('Curve & <tag>')
     expect(page.locator('#invalid image')).to_have_count(0)
 
 def run():

@@ -1,3 +1,4 @@
+import os
 import functools,http.server,threading,json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -6,7 +7,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
 s=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Q,directory=str(R)));threading.Thread(target=s.serve_forever,daemon=True).start();base=f'http://127.0.0.1:{s.server_port}';cases=[]
 with sync_playwright()as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox']);page=b.new_page(accept_downloads=True)
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox']);page=b.new_page(accept_downloads=True)
  page.route('**/*',lambda x:x.abort()if not x.request.url.startswith(base)or'/app.js?'in x.request.url else x.continue_());page.goto(base+'/index.html',wait_until='networkidle')
  page.evaluate('''async()=>{const{mountBlockEditor}=await import('/tutorial-block-editor.js?v=57');window.block={key:'stable-block',type:'diagram',kind:'graph',nodes:[{id:'a',label:'A',x:25,y:50,color:'#ccddaa',annotation:'size=4',annotationColor:'#112233',annotationDx:14,annotationDy:-40},{id:'b',label:'B',x:75,y:50}],edges:[['a','b']],edgeStyles:[{label:'12',color:'#aa4455',labelDx:4,labelDy:-8}],directed:true,customLegacy:{keep:42}};window.sections=[{key:'g',title:'Graph',blocks:[block]}];const root=document.createElement('div');root.style.maxWidth='calc(100vw - 60px)';root.style.margin='auto';document.body.replaceChildren(root);window.editor=mountBlockEditor(root,sections,{changed:()=>{},locked:()=>false});root.querySelector('.graph-controls').open=true;}''')
  page.get_by_label('Чиглэлтэй',exact=True).uncheck();assert not page.evaluate('block.directed')

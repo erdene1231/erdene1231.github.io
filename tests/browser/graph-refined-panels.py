@@ -68,7 +68,7 @@ with fixture['serve']() as base,sync_playwright() as p:
             if phone:expect(picker).to_be_hidden()
         for pick,expected in [("s1","Unique text"),("s2","Unique rectangle")]:
             select_object(pick)
-            edits=pane.locator("input[data-typography-text]")
+            edits=pane.locator("[data-typography-text]")
             expect(edits).to_have_count(1)
             expect(edits).to_have_value(expected)
             edits.fill(expected+" edited");edits.press('Tab')

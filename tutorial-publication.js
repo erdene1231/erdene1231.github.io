@@ -1,4 +1,4 @@
-import {writeGraphPayload} from './graph-write-protocol.js?v=157';
+import {writeGraphPayload} from './graph-write-protocol.js?v=217';
 import {validateTutorial} from './tutorial-model.js?v=168';
 import {validateRelations} from './learning-model.js?v=146';
 import {siteLanguage} from './site-i18n.js?v=165';

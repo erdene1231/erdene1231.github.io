@@ -1,3 +1,4 @@
+import {assertGraphAccountSupport} from './graph-write-protocol.js?v=217';
 import {mountProblemStudio,isProblemStudio,problemStudioUrl} from './problem-studio.js?v=2';
 import {validateTutorial} from './tutorial-model.js?v=167';
 import {drawArticle,typeset} from './tutorials.js?v=182';
@@ -68,6 +69,7 @@ export function setupAdmin(ctx) {
   try{const doc=editor.dirty()?editor.collect():undefined;if(doc===undefined){view.status.textContent='Хадгалах өөрчлөлт алга.';return;}payload=prepareProblemSave(validateProblem(documentSavePayload(target,kind,doc,kind==='statement'&&doc?statementEditor.provenance():undefined)),target,capabilities);}catch(e){view.status.textContent=e.message;return;}
   setBusy(true);view.status.textContent='Хадгалж байна…';
   try{if(kind==='statement')await requireStatementBackend();else await requireEditorialBackend();if(uid!==ctx.user()?.id||turn!==documentTurn||selected?.id!==id)return;
+   assertGraphAccountSupport(payload);
    const saved=await rpc(ctx.client(),'admin_save_problem',{p_body:payload,p_number:target.number,p_revision:target.revision});if(uid!==ctx.user()?.id||turn!==documentTurn||selected?.id!==id)return;
    keepSavedMetadata(kind,saved);editor.markSaved();await ctx.refreshCatalog();if(uid!==ctx.user()?.id||turn!==documentTurn)return;view.status.textContent=(kind==='statement'?'Statement':'Editorial')+' хадгалагдлаа · хувилбар '+saved.revision+'.';
   }catch(e){if(uid===ctx.user()?.id&&turn===documentTurn)view.status.textContent=accountError(e);}finally{if(uid===ctx.user()?.id&&turn===documentTurn)setBusy(false);}
@@ -116,6 +118,7 @@ export function setupAdmin(ctx) {
   }catch(e){submitError(e.message);return;}
   resetRatingError();delete submitFeedback.dataset.error;setBusy(true);submitFeedback.textContent='Хадгалж байна…';
   try{if(capabilities.priority)await requireProblemMetadataBackend(ctx.client(),payload);if(Object.hasOwn(payload,'editorial'))await requireEditorialBackend();if(Object.hasOwn(payload,'statement'))await requireStatementBackend();if(uid!==ctx.user()?.id||turn!==documentTurn)return;
+   assertGraphAccountSupport(payload);
    const saved=await rpc(ctx.client(),'admin_save_problem',{p_body:payload,p_number:selected?.number||null,p_revision:selected?.revision||null});if(uid!==ctx.user()?.id||turn!==documentTurn)return;
    keepSavedMetadata('metadata',saved);metadataDirty=false;for(const kind of ['statement','editorial'])if(creating||Object.hasOwn(payload,kind))documentEditors[kind].markSaved();studio?.saved(saved);await ctx.refreshCatalog();if(creating&&!studio){setBusy(false);await load();}if(uid!==ctx.user()?.id)return;$('admin-problem-id').textContent='#'+saved.number+' · '+saved.title;$('admin-archive').hidden=false;
    $('admin-message').textContent=siteText('Бодлого #'+saved.number+' хадгалагдлаа.','Problem #'+saved.number+' saved.');

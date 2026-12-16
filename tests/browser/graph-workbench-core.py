@@ -25,12 +25,12 @@ def exercise(page,base,language,width,theme):
     for key,name in zip(('edit','draw','view'),names):
         expect(work.get_by_role('group',name=name,exact=True)).to_have_attribute('data-toolgroup',key)
     expect(work.locator('[data-mode-tool=select]')).to_have_attribute('aria-pressed','true')
-    expect(work.locator('.gs-layout-menu')).not_to_have_attribute('open','')
-    layout(work)
-    expect(work.locator('.gs-layout-menu')).to_have_attribute('open','')
-    work.locator('.gs-layout-menu button').first.press('Escape')
-    expect(work.locator('.gs-layout-menu')).not_to_have_attribute('open','')
-    expect(work.locator('.gs-layout-menu summary')).to_be_focused()
+    expect(work.locator('.gs-shape-menu')).not_to_have_attribute('open','')
+    work.locator('.gs-shape-menu summary').click()
+    expect(work.locator('.gs-shape-menu')).to_have_attribute('open','')
+    work.locator('.gs-shape-menu button').first.press('Escape')
+    expect(work.locator('.gs-shape-menu')).not_to_have_attribute('open','')
+    expect(work.locator('.gs-shape-menu summary')).to_be_focused()
 
     aside=work.locator('.gs-inspector');toggle=work.locator('.gs-inspector-toggle')
     canvas=work.locator('.gs-canvas')
@@ -45,8 +45,7 @@ def exercise(page,base,language,width,theme):
         assert options['y']+options['height']<=scene['y']+1
         assert aside.bounding_box()['x']>=scene['x']+scene['width']-1
         # Keyboard and mouse reach the same panels without altering the drawing.
-        links=work.locator('.gs-panel-links')
-        links.get_by_role('button',name='Layers' if language=='en' else 'Давхарга').click()
+        canvas.press('F6')
         layer=aside.locator('.gs-layers')
         expect(layer.locator('summary')).to_be_focused()
         expect(layer).to_have_attribute('open','')
@@ -58,25 +57,29 @@ def exercise(page,base,language,width,theme):
         expect(canvas).to_be_focused()
         page.keyboard.press('Shift+F6')
         expect(work.locator('[data-mode-tool=select]')).to_be_focused()
-        links.locator('button').last.click()
+        page.keyboard.press('Shift+F6')
         expect(aside.locator('.gs-ins-title h2')).to_be_focused()
     before=canvas.bounding_box()['width']
-    target=canvas.locator('[data-node="1"] > :is(.gs-artboard-node,.gs-responsive-node,rect)')
+    target=canvas.locator('[data-node="1"]')
     target.tap() if width<700 else target.click()
+    if width<700:toggle.click()
     expect(toggle).to_have_attribute('aria-expanded','true')
     expect(aside).to_be_visible()
     layers=aside.locator('.gs-layers')
-    if not layers.evaluate('e=>e.open'):layers.locator('summary').click()
+    if not layers.evaluate('e=>e.open'):
+        if width<700:work.locator('.gs-mobile-layers').click()
+        else:layers.locator('summary').click()
     rename=layers.locator('.gs-layer-name')
     expect(rename).to_have_value('')
-    expect(rename).to_have_attribute('placeholder','Main graph' if language=='en' else 'Үндсэн граф')
+    expect(rename).to_have_attribute('placeholder','Layer 1')
     if width>=700:
-        page.locator('#site-language').select_option('mn' if language=='en' else 'en')
-        expect(rename).to_have_attribute('placeholder','Үндсэн граф' if language=='en' else 'Main graph')
+        page.locator('#site-language').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}",'mn' if language=='en' else 'en')
+        expect(rename).to_have_attribute('placeholder','Layer 1')
         expect(rename).to_have_value('')
-        page.locator('#site-language').select_option(language)
+        page.locator('#site-language').evaluate("(e,v)=>{e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))}",language)
     rename.press('Enter')
     expect(rename).to_have_value('')
+    if width<700:work.locator('.gs-mobile-layers').click()
     expect(work.locator('[data-properties=node]')).not_to_have_attribute('open','')
     advanced(work,'node')
     expect(work.locator('[data-properties=node]')).to_have_attribute('open','')
@@ -85,20 +88,15 @@ def exercise(page,base,language,width,theme):
     expect(work.locator('[data-node="1"]')).to_have_class('gs-node gs-active')
     board(work)
     expect(work.locator('[data-properties=node]')).to_have_count(0)
-    expect(work.locator('.gs-artboard-fields')).not_to_have_attribute('open','')
+    expect(work.locator('.gs-board-reference [data-canvas-height-input]')).to_be_visible()
     toggle.click()
     expect(toggle).to_have_attribute('aria-expanded','false')
     expect(aside).to_be_hidden()
     if width>=700: assert canvas.bounding_box()['width']>before
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert page.evaluate("localStorage.getItem('erdene.graph-studio.v2')===null")
-    fullscreen=work.locator('.gs-fullscreen')
-    fullscreen.click()
-    expect(work).to_have_attribute('data-fullscreen','')
-    expect(fullscreen).to_have_attribute('aria-pressed','true')
-    fullscreen.press('Escape')
-    expect(work).not_to_have_attribute('data-fullscreen','')
-    expect(fullscreen).to_be_focused()
+    # Standalone Studio already fills the window. Fullscreen is embed-only.
+    expect(work.locator('.gs-fullscreen')).to_be_hidden()
 
     style=page.locator('.gs-drawing').evaluate("node=>[getComputedStyle(node).backgroundColor,getComputedStyle(node).color]")
     if out:=os.getenv('WORKBENCH_SCREENSHOTS'):
@@ -133,7 +131,7 @@ def main():
                     page.close()
             b.close()
         assert palettes['dark']!=palettes['light'],palettes
-        print('PASS: Edit/Draw/View, focus/disclosure, collaborative controls, contextual inspector, fullscreen, bilingual palettes and non-mutating layout.')
+        print('PASS: Edit/Draw/View, focus/disclosure, collaborative controls, contextual inspector, standalone fullscreen visibility, bilingual palettes and non-mutating layout.')
     finally:
         server.shutdown();server.server_close()
 

@@ -6,10 +6,10 @@ import {validDataShape} from '../graph-data-shapes.js';
 const grid=()=>({type:'table',x:0,y:0,w:60,h:65,rows:[['a','$x$','c'],['d','e','f'],['g','h','i']],
  merges:[[0,0,1,2]],colLabels:['A','B','C'],rowHeights:[1,2,3],columnWidths:[2,1,1],cellHighlights:['0,1'],
  cellFontSizes:{'1,1':25}});
-test('all 21 designs round-trip through the existing graph model without new fields',()=>{
+test('all 22 designs round-trip through the existing graph model without new fields',()=>{
  const original=grid(),serialized=JSON.stringify(original);
- assert.equal(TABLE_DESIGNS.length,21);
- assert.equal(new Set(TABLE_DESIGNS.map(v=>v.id)).size,21);
+ assert.equal(TABLE_DESIGNS.length,22);
+ assert.equal(new Set(TABLE_DESIGNS.map(v=>v.id)).size,22);
  for(const {id} of TABLE_DESIGNS){
   const styled=applyTableDesign(original,id),roundTrip=JSON.parse(JSON.stringify(styled));
   assert.ok(validDataShape(roundTrip),id);
