@@ -48,6 +48,7 @@ def exercise(page,base):
     page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     page.locator('.gs-document:visible g[data-node="1"]').click()
     saved=lambda:page.evaluate("JSON.parse(localStorage.getItem('erdene.graph-studio.v2'))")
+    page.locator('.gs-document:visible [data-graph-topology] > summary').click()
     edges=page.locator('.gs-document:visible [data-topology-list=edges]')
     expect(edges).to_have_value('1 2')
     committed=saved()
@@ -113,6 +114,8 @@ def additional_regressions(page,base):
     work.locator('.gs-canvas').press('Control+z')
     expect(work.locator('g[data-node]')).to_have_count(4)
     work.locator('g[data-node="1"]').click()
+    if work.locator('[data-graph-topology]').get_attribute('open') is None:
+        work.locator('[data-graph-topology] > summary').click()
     work.locator('[data-layer-direction]').select_option('directed')
     work.locator('[data-mode-tool=edge]').click()
     work.locator('g[data-node="2"]').click()
@@ -166,8 +169,10 @@ def mobile_layer_drag(page,base):
     page.goto(base+'/graph-studio.html?studio=graph',wait_until='domcontentloaded')
     work=page.locator('.gs-document:visible')
     layers=work.locator('.gs-layers')
-    if not layers.is_visible():
+    if not work.locator('.gs-inspector').is_visible():
         work.locator('.gs-inspector-toggle').tap()
+    if not layers.is_visible():
+        work.locator('.gs-mobile-layers').tap()
     expect(layers).to_be_visible()
     if not layers.evaluate('node=>node.open'):
         layers.locator('summary').tap()

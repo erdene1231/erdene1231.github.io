@@ -184,6 +184,8 @@ def library(context, base, width, height):
     expect(page.locator('#gs-library-count')).to_have_text("2 graphs")
     assert cards.first.locator("strong").inner_text() == "Zeta graph"
     search=page.locator("#gs-library-search")
+    expect(search).to_be_hidden()
+    page.locator("#gs-library-filter > summary").tap()
     inside(search,width,height)
     search.fill("ALPHA")
     expect(cards).to_have_count(1)

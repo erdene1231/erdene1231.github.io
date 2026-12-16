@@ -716,3 +716,22 @@ html[data-theme=light] .gs-unpainted-path-guide {filter:drop-shadow(0 0 1px #253
 .gs-typography-individual-fields {display:grid;gap:6px;padding-top:6px}
 .gs-typography-selection {display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .gs-typography-selection .gs-muted {line-height:1.35}
+
+/* Keep object selection available without making it an extra mobile form row. */
+.gs-mobile-picker,.gs-ins-header > select[hidden] {display:none}
+.gs-property-summary {display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:32px}
+.gs-property-summary::-webkit-details-marker {display:none}
+.gs-property-summary::after {content:'›';font-size:15px;color:var(--gs-muted)}
+.gs-properties[open] > .gs-property-summary::after {transform:rotate(90deg)}
+.gs-property-count {white-space:nowrap;color:var(--gs-muted);margin-inline-start:auto;font-size:.75rem}
+.gs-topology-panel .gs-graph-topology {margin:0;padding:6px 0 3px;border:0}
+.gs-typography-sizing {display:grid;grid-template-columns:minmax(0,1fr) minmax(52px,4.8em);gap:4px 7px;align-items:center}
+.gs-typography-sizing > span {grid-column:1/-1}
+.gs-typography-sizing > label {grid-column:2;grid-row:2}
+.gs-typography-sizing > .gs-size-slider {grid-column:1;grid-row:2;margin:0;min-width:0}
+.gs-typography-sizing .gs-field {font-weight:400}
+.gs-typography-selection .gs-muted {order:-1}
+
+.gs-typography[data-compact-graph] .gs-typography-row {grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);column-gap:6px}
+.gs-typography[data-compact-graph] .gs-typography-row > .gs-check {grid-column:1;min-width:0;justify-content:flex-start;align-items:center}
+.gs-typography[data-compact-graph] .gs-typography-row > .gs-typography-text {grid-column:2}

@@ -141,14 +141,27 @@ def run():
         expect(picker).to_contain_text('Оруулах хэсэг: 2. Graphs')
         expect(picker.locator('[data-insert-position]')).to_have_count(0)
         expect(picker.locator('[data-saved-graph-list] option')).to_have_text('Дейкстра')
+        art=picker.locator('.graph-picker-art svg[role=img]')
+        expect(art).to_be_visible()
+        expect(art.locator('title')).to_have_text('Дейкстра')
         assert picker.evaluate('d=>d.scrollWidth<=d.clientWidth')
-        picker.get_by_role('button',name='Болих').click()
+        assert picker.get_by_role('button',name='Жагсаалт шинэчлэх').bounding_box()['height']==44
+        assert edit.evaluate("!calls.includes('admin_save_tutorial_draft')&&!calls.includes('save_my_studio_graph')")
+        if os.getenv('STUDIO_GRAPH_PICKER_SHOTS'):
+            output=Path(os.environ['STUDIO_GRAPH_PICKER_SHOTS']);output.mkdir(parents=True,exist_ok=True)
+            edit.screenshot(path=str(output/'picker-mobile.png'),animations='disabled')
+        picker.get_by_role('button',name='Хаах',exact=True).click()
         expect(add).to_be_focused();expect(section.locator('.editor-block')).to_have_count(2)
         add.click()
         picker.get_by_role('button',name='Хичээлд хуулж оруулах').click()
         expect(picker).to_have_count(0);expect(section.locator('.editor-block')).to_have_count(2)
         expect(section.locator('.editor-visual-block .editor-visual-preview')).to_be_visible()
         assert section.locator('.editor-visual-block .editor-visual-preview').bounding_box()['height'] >= 120
+        properties=section.locator('.ts-graph-properties')
+        expect(properties.get_by_role('button',name='Graph Studio-д засах')).to_have_text('Graph Studio-д засах')
+        assert properties.evaluate("""e=>[...e.children].slice(-4).map(node=>
+          node.querySelector('[data-visual-caption]')?.dataset.visualCaption||node.className).join('|')
+        """)=='captionAbove|editor-visual-content|editor-visual-actions|caption'
         expect(above).to_have_value('Дүрсний дээр бичсэн тайлбар')
         expect(below).to_have_value('Дүрсний доор бичсэн тайлбар')
         expect(add).to_be_focused()
@@ -232,6 +245,9 @@ def run():
         desktop.evaluate("location.hash='#admin-tutorials'")
         expect(en_add).to_be_visible()
         en_add.click();expect(en_picker).to_contain_text(re.compile(r'Оруулах хэсэг: 1. English graphs|Insert into section: 1. English graphs'))
+        expect(en_picker.locator('.graph-picker-art svg[role=img]')).to_be_visible()
+        if os.getenv('STUDIO_GRAPH_PICKER_SHOTS'):
+            desktop.screenshot(path=str(output/'picker-desktop.png'),animations='disabled')
         en_choose.click();expect(english.locator('.editor-block')).to_have_count(1)
         click_tutorial_file_action(desktop, '#tutorial-admin-save')
         desktop.wait_for_function("saved?.translations.en.sections[0].blocks[0]?.nodes[0].label==='Хувийн граф'")

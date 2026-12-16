@@ -52,6 +52,7 @@ def main():
             expect(counter).to_have_text(eng)
             work.locator('[data-node="2"]').click()
             page.evaluate('counterWrites.length=0')
+            work.locator('[data-graph-topology] > summary').click()
             work.locator('[data-layer-force]').click()
             expect(work).to_have_attribute('data-force-running','true')
             page.evaluate("""async ()=>{

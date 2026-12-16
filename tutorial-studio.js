@@ -10,7 +10,10 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  const sections=byId('tutorial-admin-sections'),fields=form.querySelector('.admin-fields');
  const label=id=>byId('tutorial-admin-'+id).closest('label');
  const lang=label('language');lang.className='ts-language';
- const previewBody=byId('tutorial-preview-content'),previewPane=el('section','ts-preview-pane'),
+ const previewBody=byId('tutorial-preview-content'),readerDialog=byId('tutorial-preview'),
+       readerBody=el('article','tutorial-content'),readerHeader=readerDialog.querySelector('.dialog-head'),
+       readerTitle=readerHeader.querySelector('strong'),readerClose=readerHeader.querySelector('button'),
+       previewPane=el('section','ts-preview-pane'),
        previewHead=el('header','ts-preview-heading'),previewLabel=el('h3'),splitTools=el('div','ts-split-tools');
  const desktopSplit=matchMedia('(min-width: 850px)');
  const layout=el('div','ts-layout'),outline=el('details','ts-outline'),outlineHeader=el('summary',null,'Агуулгын бүтэц'),
@@ -30,8 +33,11 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  }
  inspectorBody.append(fields,disclosure('Ач холбогдол ба үндэслэл','Priority and rationale',label('priority'),label('priority-reason')),
   disclosure('Өмнөх хичээлүүд','Prerequisite tutorials',label('prerequisite-ids')),
-  disclosure('Дасгал ба сургалтын холбоос','Practice and learning links',selectPractice,relationsBox),advanced,toolbar);
+  disclosure('Дасгал бодлогууд','Practice problems',selectPractice),
+  disclosure('Дараагийн хичээл ба хувилбарууд','Next lesson and variants',relationsBox),advanced,toolbar);
  inspector.append(inspectorHeader,inspectorBody);
+ readerBody.id='tutorial-reader-preview-content';readerTitle.id='tutorial-reader-preview-title';
+ readerDialog.setAttribute('aria-labelledby',readerTitle.id);readerDialog.dataset.siteNoTranslate='';readerClose.onclick=()=>readerDialog.close();readerDialog.append(readerBody);
  const canvasTitle=el('h3',null,'Хичээл бичих'),canvasHead=el('div','ts-canvas-head');
  canvasTitle.id='tutorial-studio-canvas-title';canvas.setAttribute('role','region');canvas.setAttribute('aria-labelledby',canvasTitle.id);
  let editing=null,previousOptional=[];
@@ -138,8 +144,17 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  // writing/preview/save actions. They're still inside the original form.
  byId('tutorial-admin-save').setAttribute('aria-keyshortcuts','Control+S Meta+S');byId('tutorial-admin-save').title='Ctrl/⌘ + S';
  const docActions=el('div','ts-document-actions');
- docActions.append(byId('tutorial-reset'),byId('tutorial-delete-review'));
- inspectorBody.append(disclosure('Ноорог ба нийтлэл','Draft and publication',docActions));
+ docActions.append(byId('tutorial-reset'));
+ const visibilityCommands=[
+  [byId('tutorial-publish-review'),'Нийтлэх','Publish'],
+  [byId('tutorial-visibility-review'),'Нийтэлснийг болиулах','Unpublish']
+ ];
+ for(const [original,mn,en] of visibilityCommands){
+  const proxy=button('',()=>original.click());proxy.dataset.siteNoTranslate='';
+  const sync=()=>{proxy.textContent=siteText(mn,en);proxy.hidden=original.hidden;proxy.disabled=original.disabled;};
+  onSiteLanguage(sync);new MutationObserver(sync).observe(original,{attributes:true,attributeFilter:['hidden','disabled']});sync();docActions.append(proxy);
+ }
+ inspectorBody.append(disclosure('Нийтлэх тохиргоо','Publication settings',docActions),byId('tutorial-delete-review'));
  form.append(splitTools,layout,lifecycleActions);
  const panes=mountTutorialStudioPanes({layout,outline,inspector,canvasHead,settingsJump});
  function jump(index){
@@ -159,17 +174,43 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   outlineList.replaceChildren(...rows.map((s,i)=>{const li=el('li');li.append(button(sectionLabel(s,i),()=>jump(i)));return li;}));
   count.textContent=String(rows.length);empty.hidden=!!rows.length;outlineAdd.disabled=rows.length>=80;current=-1;if(rows.length)mark(0);
  }
- const preview=byId('tutorial-admin-preview');
- const previewShort=button('',()=>{if(!preview.disabled)preview.click();});
- const compactPreview=button('',()=>{if(!preview.disabled)preview.click();});compactPreview.className='ts-mobile-preview ts-icon-button';compactPreview.dataset.siteNoTranslate='';
+ const preview=byId('tutorial-admin-preview'),readerPreview=button('',()=>{});
+ readerPreview.className='ts-reader-preview-command';readerPreview.id='tutorial-reader-preview-command';readerPreview.dataset.siteNoTranslate='';
+ const previewShort=button('',()=>{if(!readerPreview.disabled)readerPreview.click();});
+ const compactPreview=button('',()=>{if(!readerPreview.disabled)readerPreview.click();});compactPreview.className='ts-mobile-preview ts-icon-button';compactPreview.dataset.siteNoTranslate='';
  previewShort.className='ts-icon-button';previewShort.dataset.siteNoTranslate='';previewShort.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>';
  compactPreview.innerHTML=previewShort.innerHTML;
- function refreshPreviewShort(){const title=siteText('Урьдчилан харах','Preview');for(const item of [previewShort,compactPreview]){item.title=title;item.setAttribute('aria-label',title);item.disabled=preview.disabled;}}
+ let readerOpener=null;
+ function resetReader(focus){
+  try{window.MathJax?.typesetClear?.([readerBody]);}catch{}readerBody.replaceChildren();
+  if(focus&&readerOpener)(readerOpener.getClientRects().length?readerOpener:previewShort)?.focus({preventScroll:true});readerOpener=null;
+ }
+ function readerModal(){
+  if(readerDialog.open)return readerBody;
+  readerOpener=document.activeElement;readerDialog.showModal();readerClose.focus({preventScroll:true});return readerBody;
+ }
+ function closeReader(){if(readerDialog.open){readerDialog.close();resetReader(false);}}
+ readerDialog.addEventListener('close',()=>resetReader(true));
+ readerDialog.addEventListener('click',event=>{
+  if(event.target!==readerDialog)return;const rect=readerDialog.getBoundingClientRect();
+  if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)readerDialog.close();
+ });
+ function refreshPreviewShort(){
+  const title=siteText('Урьдчилан харах','Preview');
+  readerTitle.textContent=readerPreview.textContent=title;readerClose.setAttribute('aria-label',siteText('Хаах','Close'));
+  preview.textContent=siteText('Зэрэгцүүлж харах','Split preview');preview.dataset.siteNoTranslate='';
+  for(const item of [previewShort,compactPreview,readerPreview]){
+   item.setAttribute('aria-haspopup','dialog');item.setAttribute('aria-controls',readerDialog.id);
+   item.title=title;item.setAttribute('aria-label',title);item.disabled=preview.disabled;
+  }
+ }
  onSiteLanguage(refreshPreviewShort);new MutationObserver(refreshPreviewShort).observe(preview,{attributes:true,attributeFilter:['disabled']});refreshPreviewShort();previewShort.classList.add('ts-preview-trigger');
  preview.setAttribute('aria-keyshortcuts','Control+Enter Meta+Enter');preview.title='Ctrl/⌘ + Enter';
+ readerPreview.setAttribute('aria-keyshortcuts','Control+Shift+Enter Meta+Shift+Enter');
  form.addEventListener('keydown',event=>{
-  if(event.defaultPrevented||event.isComposing||event.altKey||event.shiftKey||!(event.ctrlKey||event.metaKey)||event.target.closest('dialog'))return;
-  if(event.key==='Enter'){event.preventDefault();if(!preview.disabled)preview.click();return;}
+  if(event.defaultPrevented||event.isComposing||event.altKey||!(event.ctrlKey||event.metaKey)||event.target.closest('dialog'))return;
+  if(event.key==='Enter'){event.preventDefault();const action=event.shiftKey?readerPreview:preview;if(!action.disabled)action.click();return;}
+  if(event.shiftKey)return;
   if(event.key.toLowerCase()==='s'){event.preventDefault();const save=byId('tutorial-admin-save');if(!save.disabled)form.requestSubmit(save);}
  });
  const utilities=document.querySelector('.ts-utilities'),siteActions=document.querySelector('body > .top .top-actions');
@@ -302,12 +343,12 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  window.addEventListener('resize',fitFileActions);
  window.visualViewport?.addEventListener('resize',fitFileActions);
 
- fileActions.append(preview,save,publish,unpublish,el('hr'),...transfer);
+ fileActions.append(readerPreview,preview,save,publish,unpublish,el('hr'),...transfer);
  if(fileInput)form.prepend(fileInput);
  toolbar.remove();oldActions.remove();
  for(const entry of transfer)entry.addEventListener('click',()=>{menu.open=false;});
- for(const action of [preview,save,publish,unpublish])action.addEventListener('click',event=>{
-  menu.open=false;menuSummary.focus({preventScroll:true});
+ for(const action of [readerPreview,preview,save,publish,unpublish])action.addEventListener('click',event=>{
+  if(menu.open){menu.open=false;menuSummary.focus({preventScroll:true});}
   if(action===save){event.preventDefault();form.requestSubmit(save);}
  },true);
  byId('tutorial-admin-new').addEventListener('click',()=>{menu.open=false;});
@@ -329,5 +370,5 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
   }
   windowButton.disabled=disabled;panes.measure();
  }
- return {attachPreview:actions=>actions.append(previewShort),openPreview,closePreview,previewOpen:()=>!!layout.dataset.tsPreview,outlineChanged,windowState,documents,showLibrary,closeLibrary(){if(library.open)library.close();},saveState:drawSaveState,clear(){closePreview();editing=null;outlineChanged([]);setFocusMode(false);drawSaveState('idle');}};
+ return {attachPreview:actions=>actions.append(previewShort),openPreview,closePreview,readerModal,closeReader,readerOpen:()=>readerDialog.open,previewOpen:()=>!!layout.dataset.tsPreview,outlineChanged,windowState,documents,showLibrary,closeLibrary(){if(library.open)library.close();},saveState:drawSaveState,clear(){closeReader();closePreview();editing=null;outlineChanged([]);setFocusMode(false);drawSaveState('idle');}};
 }

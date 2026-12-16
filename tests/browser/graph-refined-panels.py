@@ -59,14 +59,21 @@ with fixture['serve']() as base,sync_playwright() as p:
         code.fill("#255fa6");code.press("Enter")
         assert saved()["shapes"][0]["cellColors"]=={f"1,{i}":"#255fa6" for i in range(1,4)}
         expect(pane.locator("[data-table-color-code]")).to_have_value("#255fa6")
+        def select_object(key):
+            if phone:
+                expect(picker).to_be_hidden()
+                pane.locator(".gs-mobile-picker").click()
+                expect(picker).to_be_visible()
+            picker.select_option(key)
+            if phone:expect(picker).to_be_hidden()
         for pick,expected in [("s1","Unique text"),("s2","Unique rectangle")]:
-            picker.select_option(pick)
+            select_object(pick)
             edits=pane.locator("input[data-typography-text]")
             expect(edits).to_have_count(1)
             expect(edits).to_have_value(expected)
             edits.fill(expected+" edited");edits.press('Tab')
             assert saved()["shapes"][int(pick[1])]["text"]==expected+" edited"
-        picker.select_option("s3")
+        select_object("s3")
         data=pane.locator(".gs-data-editor")
         expect(data.locator(".gs-series-row")).to_have_count(2)
         assert data.bounding_box()["y"]<pane.locator(".gs-typography").bounding_box()["y"]
@@ -76,6 +83,12 @@ with fixture['serve']() as base,sync_playwright() as p:
         menu.locator(".gs-series-display input").fill("4 points");menu.locator(".gs-series-display input").press("Tab")
         assert saved()["shapes"][3]["series"][0]["valueText"]=="4 points"
         assert saved()["shapes"][3]["series"][0]["value"]==4
+        select_object("n0")
+        topology=pane.locator("[data-graph-topology]")
+        expect(topology.locator("summary .gs-property-count")).to_have_text("2 · 1")
+        expect(topology.locator("textarea").first).to_be_hidden()
+        topology.locator("summary").click()
+        expect(topology.locator("[data-topology-list=edges]")).to_have_value("1 2 3")
         if phone:toggle.click()
         workspace.locator(".gs-insert-launch").click()
         gallery=workspace.locator(".gs-insert-dialog")

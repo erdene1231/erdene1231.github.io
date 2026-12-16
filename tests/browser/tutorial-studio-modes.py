@@ -95,6 +95,18 @@ def exercise(browser,origin,width,theme,lang):
     expect(page.locator('.ts-file-actions #tutorial-backup-export')).to_be_visible()
     expect(page.locator('.ts-file-actions #tutorial-backup-import')).to_be_visible()
     page.keyboard.press('Escape')
+    reader_trigger=page.locator('.ts-mobile-preview' if width<=600 else '.ts-preview-trigger')
+    revision=page.evaluate('window.draftRevision')
+    reader_trigger.click()
+    overlay=page.locator('#tutorial-preview')
+    expect(overlay).to_be_visible()
+    expect(overlay.locator('#tutorial-reader-preview-content > h2')).to_have_text('Edited title preserved')
+    expect(overlay.get_by_text('Example content for section 1.')).to_be_visible()
+    expect(page.locator('#tutorial-studio-preview')).to_be_hidden()
+    box=overlay.bounding_box()
+    assert box['x']>=0 and box['x']+box['width']<=width and box['y']+box['height']<=850,box
+    page.keyboard.press('Escape');expect(overlay).to_be_hidden();expect(reader_trigger).to_be_focused()
+    assert page.evaluate('window.draftRevision')==revision
     field.focus();page.keyboard.press('Control+Enter')
     reader=page.locator('#tutorial-studio-preview');expect(reader).to_be_visible()
     expect(reader.locator('#tutorial-preview-content > h2')).to_have_text('Edited title preserved')

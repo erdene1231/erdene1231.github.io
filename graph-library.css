@@ -57,11 +57,65 @@
   .gs-product-actions .gs-file-menu >summary::after {display:none}
   .gs-product-actions #site-language {width:60px}
 }
-.graph-library-picker {color:var(--ink);background:var(--block-surface);width:min(530px,94vw);max-height:90dvh;overflow:auto;border:1px solid var(--line);border-radius:16px;padding:clamp(12px,4vw,24px)}
-.graph-library-picker::backdrop {background:#0a1718b9}
-.graph-library-picker h2 {margin:0;font-size:1.4rem;letter-spacing:-.025em}
-.graph-library-picker p {color:var(--muted);overflow-wrap:anywhere}
+/* Main reference #45: the saved item chooser shared by both authoring Studios. */
+dialog.graph-library-picker {
+ box-sizing:border-box;width:min(650px,calc(100vw - 32px));max-width:100%;
+ max-height:calc(100dvh - 24px);margin:auto;padding:0;overflow:hidden;
+ color:var(--studio-ink,var(--ink));background:var(--studio-panel,var(--block-surface));
+ border:1px solid var(--studio-line,var(--line));border-radius:14px;box-shadow:0 14px 50px #07142433;
+}
+dialog.graph-library-picker[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+dialog.graph-library-picker:has(.graph-picker-art:not([hidden])) {min-height:min(552px,calc(100dvh - 24px))}
+.graph-library-picker::backdrop {background:rgb(8 16 29 / 56%)}
+.graph-library-picker [hidden] {display:none!important}
+.graph-picker-header,.graph-picker-body,.graph-picker-footer {padding-inline:27px;min-width:0}
+.graph-picker-header {display:flex;align-items:start;justify-content:space-between;gap:12px;padding-block:22px 16px;border-bottom:1px solid var(--studio-line,var(--line))}
+.graph-picker-header h2 {margin:0;font-size:21px;line-height:1.25;letter-spacing:-.02em;overflow-wrap:anywhere}
+.graph-picker-header p {margin:7px 0 0}
+.graph-library-picker p {font-size:13px;line-height:1.45;color:var(--studio-dim,var(--muted));overflow-wrap:anywhere}
 .graph-library-picker p:empty {display:none}
+.graph-picker-body {overflow:auto;overscroll-behavior:contain;padding-block:14px 18px}
+.graph-picker-record {display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:end;gap:8px;margin:0 0 14px}
+.graph-picker-record label {margin:0;min-width:0;font-size:13px;color:var(--studio-dim,var(--muted))}
+.graph-picker-record select {width:100%;max-width:100%;min-width:0;min-height:44px;margin:5px 0 0}
+.graph-picker-art {box-sizing:border-box;min-width:0;height:164px;
+ display:grid;place-items:center;overflow:hidden;padding:8px;border:1px solid var(--studio-line,var(--line));
+ border-radius:8px;background:color-mix(in srgb,var(--studio-panel,var(--block-surface)) 64%,var(--studio-control,var(--block-surface)));
+}
+.graph-picker-art p {margin:0;text-align:center}
+.graph-library-picker .graph-picker-art svg {display:block;width:auto;height:auto;max-width:100%;max-height:146px}
+.graph-picker-copy-note {margin:10px 0 13px}
+.graph-picker-footer,.graph-picker-utilities {display:flex;flex-wrap:wrap;gap:8px}
+.graph-picker-footer {align-items:center;justify-content:flex-end;padding-block:14px;border-top:1px solid var(--studio-line,var(--line))}
+.graph-picker-utilities {margin-top:12px}
+.graph-library-picker :is(.graph-picker-header,.graph-picker-record,.graph-picker-utilities,.graph-picker-footer) button {
+ box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+ margin:0;padding:6px 11px;border:1px solid var(--studio-line,var(--line));border-radius:8px;
+ background:var(--studio-panel,var(--block-surface));color:var(--studio-ink,var(--ink));font:600 13px/1.3 system-ui,sans-serif;
+}
+.graph-library-picker :is(.graph-picker-header,.graph-picker-record) .graph-picker-icon {min-width:44px;width:44px;padding:0;flex:none}
+.graph-library-picker .graph-picker-icon svg,.graph-library-picker .graph-picker-utilities svg {width:18px;height:18px;flex:none}
+.graph-library-picker button:not(:disabled):hover {border-color:var(--studio-accent,var(--green))}
+.graph-library-picker button:focus-visible {outline:2px solid var(--studio-accent,var(--green));outline-offset:2px}
+.graph-library-picker .graph-picker-utilities button {flex:1 1 180px}
+.graph-library-picker .graph-picker-footer .graph-picker-primary {color:var(--studio-accent-ink,#fff);background:var(--studio-accent,var(--green));border-color:transparent;padding-inline:16px}
+.graph-library-picker button:disabled {opacity:.55;cursor:default}
+@media(max-width:600px) {
+ dialog.graph-library-picker {width:calc(100vw - 20px);max-height:calc(100dvh - 16px)}
+ .graph-picker-header,.graph-picker-body,.graph-picker-footer {padding-inline:14px}
+ .graph-picker-header {padding-block:12px}
+ .graph-picker-header h2 {font-size:18px}
+ .graph-picker-body {padding-block:10px}
+ .graph-picker-footer {padding-block:9px}
+ .graph-library-picker .graph-picker-utilities button {flex-basis:140px}
+}
+@media(max-height:490px) and (orientation:landscape) {
+ .graph-picker-header {padding-block:6px}
+ .graph-picker-header h2 {font-size:17px}
+ .graph-picker-footer {padding-block:5px}
+ .graph-picker-art {height:120px}
+ .graph-library-picker .graph-picker-art svg {max-height:102px}
+}
 .graph-library-picker-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px}
 .graph-library-picker-actions :first-child:not(:disabled) {border-color:var(--green)}
 @media(max-width:600px){.gs-library-toolbar button,.graph-library-picker button {min-height:44px}}

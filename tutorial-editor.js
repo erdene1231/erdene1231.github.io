@@ -1,6 +1,6 @@
 import {translateUI,siteText,siteLanguage,setSiteLanguage,onSiteLanguage} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-tutorials')));
-import {mountTutorialStudio} from './tutorial-studio.js?v=165';
+import {mountTutorialStudio} from './tutorial-studio.js?v=166';
 import {priorityLevel} from './priority.js?v=52';
 import {mountTutorialReset} from './tutorial-reset.js?v=52';
 import {sameEditorBody} from './tutorial-workflow.js?v=146';
@@ -134,7 +134,9 @@ export function setupTutorialEditor(ctx){
  const visibility=node('button','Нийтэлснийг болиулах'),permanentDelete=node('button','Ноорог устгах');visibility.type=permanentDelete.type='button';
  visibility.id='tutorial-visibility-review';visibility.hidden=true;visibility.onclick=()=>void lifecycle.open('hide');
  permanentDelete.id='tutorial-delete-review';permanentDelete.className='tutorial-danger';permanentDelete.onclick=()=>void lifecycle.open('delete');
- const lifecycleState=node('p');lifecycleState.id='tutorial-lifecycle-state';lifecycleActions.append(lifecycleState,visibility,permanentDelete);publish.after(lifecycleActions);
+ const lifecycleState=node('p'),lifecycleBadge=node('strong');lifecycleState.id='tutorial-lifecycle-state';lifecycleBadge.className='ts-lifecycle-badge';
+ lifecycleState.dataset.siteNoTranslate=lifecycleBadge.dataset.siteNoTranslate='';
+ lifecycleActions.append(lifecycleBadge,lifecycleState,visibility,permanentDelete);publish.after(lifecycleActions);
  const toolbar=node('div');toolbar.className='tutorial-editor-toolbar';toolbar.append(backup);form.prepend(toolbar);
  const importInput=node('input');importInput.type='file';importInput.accept='.json,application/json';importInput.hidden=true;importInput.id='tutorial-backup-file';const importButton=node('button','JSON import');importButton.type='button';importButton.id='tutorial-backup-import';importButton.onclick=()=>importInput.click();toolbar.append(importButton,importInput);
  const importRoot=node('section');importRoot.id='tutorial-import-review';form.before(importRoot);
@@ -155,7 +157,7 @@ export function setupTutorialEditor(ctx){
   librarySeen=true;studio.showLibrary();
  }
  window.addEventListener('hashchange',()=>{
-  if(!onStudioRoute()){librarySeen=false;studio.closeLibrary();}
+  if(!onStudioRoute()){librarySeen=false;studio.closeLibrary();studio.closeReader();}
   else if(workspaceReady&&!draft&&!recovery)void refresh();
  });
  function rememberCatalog(row){catalogCurrent=row;workspace=workspace.filter(t=>t.id!==row.body.id);workspace.push({id:row.body.id,title:row.body.title,revision:row.revision,published:row.published});void refresh();}
@@ -289,7 +291,8 @@ export function setupTutorialEditor(ctx){
   $('tutorial-admin-preview').disabled=busy||!allowed||!draft;
   publish.disabled=busy||!allowed||!draft||saving||(published&&!differsFromPublished());
   visibility.hidden=!allowed||!draft||!published;visibility.disabled=visibility.hidden||busy||!!saving;
-  lifecycleState.textContent=published?(session.dirty()?'Нийтлэл · Хадгалаагүй өөрчлөлттэй':differsFromPublished()?'Нийтлэл · Түр хадгалсан засвар байна — нийтлэлд ороогүй':'Нийтлэл · Хадгалагдсан'):'Ноорог · Зөвхөн танд харагдана';
+  lifecycleBadge.textContent=published?siteText('Нийтэлсэн','Published'):siteText('Ноорог','Draft');
+  lifecycleState.textContent=published?(session.dirty()?siteText('Хадгалаагүй өөрчлөлттэй','Unsaved changes'):differsFromPublished()?siteText('Түр хадгалсан засвар нийтлэгдээгүй','Saved changes are not published'):siteText('Хадгалагдсан','Saved')):siteText('Зөвхөн танд харагдана','Only you can see this');
  }
 
  function choices(){const rows=new Map(ctx.topics().map(t=>[t.id,{...t,published:t.published!==false}]));for(const t of workspace){const previous=rows.get(t.id);rows.set(t.id,{...previous,...t,published:t.published??previous?.published??false});}
@@ -338,27 +341,35 @@ export function setupTutorialEditor(ctx){
  $('tutorial-admin-language').onchange=()=>applyEdition($('tutorial-admin-language').value);
  $('tutorial-admin-choose').onchange=()=>{edit($('tutorial-admin-choose').value);};
  $('tutorial-admin-reload').onclick=async()=>{if(!allowed||busy)return;await loadWorkspace();await edit($('tutorial-admin-choose').value);};
- let previewTimer=0,previewGeneration=0;
+ let previewTimer=0,previewGeneration=0,readerGeneration=0;
  function refreshPreviewSoon(){
   clearTimeout(previewTimer);previewGeneration++;
   if(studio.previewOpen())previewTimer=setTimeout(drawPreview,220);
  }
+ function drawDraftPreview(target,open,request){
+  if(!allowed||!draft||!open())return;
+  const snapshot=structuredClone(collect(false)),selectedLang=lang,turn=token,actor=ctx.user()?.id;
+  const missing=selectedLang==='en'&&!snapshot.translations?.en;
+  const current=()=>request()&&turn===token&&allowed&&actor===ctx.user()?.id&&open();
+  if(!current())return;
+  const scroller=target.closest('.ts-preview-pane')||target,previousScroll=scroller.scrollTop;
+  try{window.MathJax?.typesetClear?.([target]);}catch{}
+  const v=missing?{title:'',summary:'',sections:[]}:view(snapshot,selectedLang);
+  drawArticle(missing?{...snapshot,sections:[]}:snapshot,target,selectedLang,{client:ctx.client(),viewerId:actor||'public',adminPreview:true,draftPreview:true,learning:ctx.learning()});
+  target.prepend(node('h2',v.title||siteText('Гарчиггүй хичээл','Untitled tutorial')), ...(v.summary?[node('p',v.summary)]:[]));
+  scroller.scrollTop=previousScroll;
+  void typeset([target],undefined,current).catch(e=>{if(current())message(e.message);});
+ }
  function drawPreview(){
-  if(!allowed||!draft||!studio.previewOpen())return;
-  const snapshot=structuredClone(collect(false)),selectedLang=lang,turn=token,actor=ctx.user()?.id,request=++previewGeneration;
-  const target=$('tutorial-preview-content'),missing=selectedLang==='en'&&!snapshot.translations?.en;
-  const current=()=>request===previewGeneration&&turn===token&&allowed&&actor===ctx.user()?.id&&studio.previewOpen();
-  void typeset([target],()=>{
-   if(!current())return false;
-   const scroll=target.closest('.ts-preview-pane').scrollTop,v=missing?{title:'',summary:'',sections:[]}:view(snapshot,selectedLang);
-   target.replaceChildren();
-   drawArticle(missing?{...snapshot,sections:[]}:snapshot,target,selectedLang,{client:ctx.client(),viewerId:actor||'public',adminPreview:true,draftPreview:true,learning:ctx.learning()});
-   target.prepend(node('h2',v.title||siteText('Гарчиггүй хичээл','Untitled tutorial')), ...(v.summary?[node('p',v.summary)]:[]));
-   target.closest('.ts-preview-pane').scrollTop=scroll;
-   return true;
-  }).catch(e=>{if(current())message(e.message);});
+  const request=++previewGeneration;
+  drawDraftPreview($('tutorial-preview-content'),studio.previewOpen,()=>request===previewGeneration);
  }
  $('tutorial-admin-preview').onclick=()=>{if(!allowed||busy||!draft)return;try{if(studio.previewOpen())studio.closePreview({restore:true});else {studio.openPreview();drawPreview();}}catch(e){message(e.message);}};
+ $('tutorial-reader-preview-command').onclick=()=>{
+  if(!allowed||busy||!draft)return;
+  try{const target=studio.readerModal(),request=++readerGeneration;drawDraftPreview(target,studio.readerOpen,()=>request===readerGeneration&&target.isConnected);}
+  catch(e){studio.closeReader();message(e.message);}
+ };
  $('tutorial-admin-form').onsubmit=async event=>{event.preventDefault();if(!allowed||busy||!draft)return;if(!session.dirty()&&!session.snapshot()?.draftRevision)session.changed(collect(false));updateSave();await session.flush();updateSave();};
  refresh();return {refresh,accountChanged};
 }

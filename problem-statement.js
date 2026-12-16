@@ -87,7 +87,7 @@ export function setupProblemStatementEditor(root,ctx){
  if(ctx.studio){
   controls.classList.add('ps-document-command');message.classList.add('ps-document-note');
   for(const el of [summary,create,remove,titleLabel])el.dataset.siteNoTranslate='';
-  const sync=()=>{summary.textContent=siteText('Өгүүлбэр','Statement');create.textContent=siteText('Өгүүлбэр үүсгэх','Create statement');remove.textContent=siteText('Өгүүлбэр салгах','Detach statement');titleLabel.firstChild.textContent=siteText('Гарчиг','Title');remove.classList.add('danger');};
+  const sync=()=>{summary.textContent=siteText('Өгүүлбэр','Statement');create.textContent=siteText('Өгүүлбэр үүсгэх','Create statement');remove.textContent=siteText('Өгүүлбэр салгах','Detach statement');titleLabel.firstChild.textContent=siteText('Гарчиг','Title');remove.title=remove.textContent;remove.classList.add('danger');};
   sync();onSiteLanguage(sync);
  }
  const metadata=node('fieldset'),metaLegend=node('legend','Statement эх сурвалж ба review'),sourceInput=node('input'),hashInput=node('input'),rights=node('select'),rightsReference=node('input'),reviewDate=node('input'),reviewed=node('input'),exampleMode=node('select'),modeLabel=node('label'),modeHelp=node('p',undefined,'muted');metadata.append(metaLegend);
@@ -95,15 +95,57 @@ export function setupProblemStatementEditor(root,ctx){
  sourceInput.type=rightsReference.type='url';sourceInput.maxLength=rightsReference.maxLength=1000;hashInput.maxLength=64;reviewDate.type='date';reviewed.type='checkbox';
  for(const[text,input]of[['Authoritative source URL',sourceInput],['Source SHA-256',hashInput],['Rights basis',rights],['License/permission reference',rightsReference],['Reviewed date',reviewDate]]){const label=node('label',text);label.append(input);metadata.append(label);input.addEventListener('input',()=>{touched=true;if(input!==reviewed)reviewed.checked=false;describeReview();});}details.insertBefore(metadata,body);
  const sourceReview=ctx.studio?node('details',undefined,'ps-source-review'):null,reviewBadge=node('span',undefined,'ps-review-badge');
+ let updateReviewActions=()=>{};
+ function reviewIcon(path){
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),stroke=document.createElementNS(ns,'path');
+  for(const [key,value] of Object.entries({viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}))svg.setAttribute(key,value);
+  stroke.setAttribute('d',path);svg.append(stroke);return svg;
+ }
  if(sourceReview){
-  const sourceSummary=node('summary');sourceSummary.append(node('span','Эх сурвалж ба хяналт'),reviewBadge);
+  const sourceSummary=node('summary'),sourceCaption=node('span'),reviewNotice=node('p',undefined,'ps-source-action-notice');
+  sourceCaption.dataset.siteNoTranslate=reviewNotice.dataset.siteNoTranslate='';reviewNotice.role='status';
+  sourceSummary.append(sourceCaption,reviewBadge);metadata.append(reviewNotice);
+  const labels=[
+   [sourceInput,'Эх сурвалжийн URL','Authoritative source URL'],
+   [hashInput,'Эх файлын SHA-256','Source SHA-256'],
+   [rights,'Ашиглах эрх','Rights basis'],
+   [rightsReference,'Зөвшөөрлийн холбоос','License or permission URL'],
+   [reviewDate,'Хянасан огноо','Reviewed date'],
+  ];
+  function attachReviewAction(input,action){
+   const field=input.closest('label'),wrap=node('div',undefined,'ps-review-action-field');field.before(wrap);wrap.append(field,action);
+  }
+  const links=[sourceInput,rightsReference].map(input=>{
+   const anchor=node('a',undefined,'ps-review-field-action');anchor.target='_blank';anchor.rel='noopener noreferrer';anchor.dataset.siteNoTranslate='';
+   anchor.append(reviewIcon('M13 5h6v6m0-6-9 9m7 0v5H5V7h5'));
+   attachReviewAction(input,anchor);
+   anchor.onclick=event=>event.stopPropagation();return {input,anchor};
+  });
+  const copy=node('button',undefined,'ps-review-field-action');copy.type='button';copy.dataset.siteNoTranslate='';
+  copy.append(reviewIcon('M8 8h12v12H8zM16 5V4H4v12h1'));attachReviewAction(hashInput,copy);
+  copy.onclick=async event=>{
+   event.preventDefault();event.stopPropagation();
+   try{await navigator.clipboard.writeText(hashInput.value);if(sourceReview.open)reviewNotice.textContent=siteText('Хууллаа','Copied');}
+   catch{hashInput.focus();hashInput.select();reviewNotice.textContent=siteText('Утгыг тэмдэглэлээ. Хуулж авна уу.','Hash selected. Copy it with your keyboard.');}
+  };
+  updateReviewActions=()=>{
+   sourceCaption.textContent=siteText('Эх сурвалж ба хяналт','Source and review');
+   for(const [input,mn,en] of labels){const field=input.closest('label');field.dataset.siteNoTranslate='';field.firstChild.textContent=siteText(mn,en);}
+   ['Бие даан найруулсан нөхцөл','Лиценз / зөвшөөрөл','Нийтийн өмч'].forEach((mn,i)=>rights.options[i].textContent=siteText(mn,['Original functional restatement','License / permission','Public domain'][i]));
+   for(const {input,anchor} of links){
+    anchor.title=siteText('Холбоосыг шинэ табд нээх','Open link in a new tab');anchor.setAttribute('aria-label',anchor.title);
+    try{const url=new URL(input.value);if(url.protocol!=='https:')throw Error('invalid');anchor.href=url.href;anchor.hidden=false;}
+    catch{anchor.removeAttribute('href');anchor.hidden=true;}
+   }
+   copy.title=siteText('SHA-256 хуулах','Copy SHA-256');copy.setAttribute('aria-label',copy.title);copy.hidden=!hashInput.value.trim();
+  };
   metadata.before(sourceReview);sourceReview.append(sourceSummary,metadata);
   metadata.addEventListener('invalid',()=>{sourceReview.open=true;},true);
  }
  const batchOption=node('option'),protocolOption=node('option'),apiOption=node('option');batchOption.value='';protocolOption.value=PROTOCOL_EXAMPLE_MODE;apiOption.value=GRADER_API_EXAMPLE_MODE;exampleMode.append(batchOption,protocolOption,apiOption);
  modeLabel.append(document.createTextNode(''),exampleMode);modeHelp.id='admin-statement-example-mode-help';exampleMode.setAttribute('aria-describedby',modeHelp.id);metadata.append(modeLabel,modeHelp);
  const reviewNote=node('p',undefined,'muted');reviewNote.dataset.siteNoTranslate='';metadata.append(reviewNote);
- const describeReview=()=>{reviewBadge.dataset.siteNoTranslate='';reviewBadge.textContent=reviewed.checked?(siteLanguage()==='en'?'Reviewed':'Шалгасан'):'';reviewNote.textContent=siteLanguage()==='en'?'Review confirmation is requested only when saving a changed statement.':'Өгүүлбэрийг өөрчилсөн бол хадгалах үед л хяналтыг баталгаажуулна.';};
+ const describeReview=()=>{updateReviewActions();reviewBadge.dataset.siteNoTranslate='';reviewBadge.textContent=reviewed.checked?(siteLanguage()==='en'?'Reviewed':'Шалгасан'):'';reviewNote.textContent=siteLanguage()==='en'?'Review confirmation is requested only when saving a changed statement.':'Өгүүлбэрийг өөрчилсөн бол хадгалах үед л хяналтыг баталгаажуулна.';};
  onSiteLanguage(describeReview);describeReview();
  const problemContext=()=>ctx.statementProblem?.()||target||{};
  function refreshExampleMode(){
@@ -120,7 +162,7 @@ export function setupProblemStatementEditor(root,ctx){
    doc.exampleMode=PROTOCOL_EXAMPLE_MODE;
   }else if(exampleMode.value===GRADER_API_EXAMPLE_MODE)doc.exampleMode=GRADER_API_EXAMPLE_MODE;
   else delete doc.exampleMode;
-  touched=true;reviewed.checked=false;refreshExampleMode();editor?.refresh();
+  touched=true;reviewed.checked=false;describeReview();refreshExampleMode();editor?.refresh();
  };
  onSiteLanguage(refreshExampleMode);
 
@@ -136,7 +178,7 @@ export function setupProblemStatementEditor(root,ctx){
     const valid=()=>generation===turn&&actor===ctx.user()?.id&&activeEditor===editor&&!locked()&&root.getClientRects().length>0&&actions.destinationValid?.()!==false;
     if(!client||!actor||!valid())return;
     return openGraphLibraryPicker({client,opener,sectionLabel,onChoose,...actions,valid});
-   }}:{}),gridPresentationAllowed:si=>doc?.exampleMode!==GRADER_API_EXAMPLE_MODE||si!==4,changed:()=>{promoteEdition();touched=true;reviewed.checked=false;},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,
+   }}:{}),gridPresentationAllowed:si=>doc?.exampleMode!==GRADER_API_EXAMPLE_MODE||si!==4,changed:()=>{promoteEdition();touched=true;reviewed.checked=false;describeReview();},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,
    uploadImage:async(file,current)=>{if(problemBackend().inlineStatement)throw Error('Энэ statement хадгалалтад зураг дэмжигдээгүй.');await ctx.requireBackend?.();return uploadTutorialImage(ctx.client(),id,file,actor,()=>generation===turn&&!locked()&&ctx.user()?.id===actor&&doc?.id===id&&current());},
    imageUrl:path=>tutorialImageUrl(ctx.client(),path,ctx.user()?.id,true)});
  }
@@ -154,7 +196,7 @@ export function setupProblemStatementEditor(root,ctx){
  function promoteEdition(){if(lang==='en'&&pendingEdition&&!doc.translations?.en){doc.translations??={};doc.translations.en=pendingEdition;}}
  function applyEdition(next){if(locked()||!doc||next===lang)return;lang=next;language.value=next;paint();}
  onSiteLanguage(applyEdition);
- language.onchange=()=>applyEdition(language.value);title.oninput=()=>{if(locked()||!doc)return;version().title=title.value;promoteEdition();touched=true;reviewed.checked=false;};
+ language.onchange=()=>applyEdition(language.value);title.oninput=()=>{if(locked()||!doc)return;version().title=title.value;promoteEdition();touched=true;reviewed.checked=false;describeReview();};
  window.addEventListener('beforeunload',e=>{if(touched||stages.size){e.preventDefault();e.returnValue='';}});
  return{edit,snapshot(){return {doc:structuredClone(doc),target,lang,touched,loading,failed,open:details.open,stages,provenance:collectProvenance()};},
   restore(snapshot){if(!snapshot||snapshot.loading)return edit(snapshot?.target||null);turn++;doc=structuredClone(snapshot.doc);target=snapshot.target;lang=siteLanguage();language.value=lang;touched=snapshot.touched;failed=snapshot.failed;loading=false;details.open=snapshot.open;stages=snapshot.stages||new Map();setProvenance(snapshot.provenance);message.textContent=failed?'Statement ачаалсангүй. Дахин ачаална уу.':'';paint();},

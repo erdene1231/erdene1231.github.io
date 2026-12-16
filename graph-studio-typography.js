@@ -40,21 +40,24 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
   const list=tag('div','gs-typography-list');
   list.setAttribute('role','group');list.setAttribute('aria-label','Хэмжээг нь өөрчлөх бичвэрүүд');
   const actions=tag('div','gs-tools gs-typography-actions');
-  const label=tag('label','gs-field','Сонгосон бичвэрийн хэмжээ (px)'),count=tag('small','gs-muted');
+  const sizeTitle='Сонгосон бичвэрийн хэмжээ (px)';
+  const label=tag('label','gs-field'),count=tag('small','gs-muted');
   count.setAttribute('aria-live','polite');
   const sizesPanel=tag('details','gs-typography-individual');
   sizesPanel.append(tag('summary','',siteText('Бичвэр тус бүрийн хэмжээ','Individual text sizes')));
   const individual=tag('div','gs-typography-individual-fields');sizesPanel.append(individual);
   const size=tag('input');
   size.type='number';size.min='8';size.max='96';size.step='any';size.dataset.typographyBulkSize='';
-  label.append(size);
+  size.setAttribute('aria-label',sizeTitle);label.append(size);
+  const sizing=tag('div','gs-typography-sizing');
+  sizing.append(tag('span','gs-muted',sizeTitle),label);
   const selectAll=button('Бүх бичвэрийг сонгох',()=>mark(true));
   const selectNone=button('Бичвэрийн сонголтыг арилгах',()=>mark(false));
   const reset=button('Автомат хэмжээнд буцаах',()=>change(undefined));
   actions.append(propertyIcon(selectAll,'all'),propertyIcon(selectNone,'clear'),propertyIcon(reset,'reset'));
   const tips=tag('details','gs-typography-tips');tips.append(tag('summary','',siteText('Тусламж ба товчлол','Help and shortcuts')),tag('small','gs-muted','Shift + бичвэр дээр дарах: олон бичвэр сонгоно. Давхар дарах: шууд засна. Томьёо: $...$.'));
   const selection=tag('div','gs-typography-selection');selection.append(actions,count);
-  body.append(list,label,selection,sizesPanel,tips);element.append(summary,body);
+  body.append(list,sizing,selection,sizesPanel,tips);element.append(summary,body);
   element.hidden=true;element.open=true;
   let source=[],signature='',sharedSize=false,chosen=new Set(),rows=new Map();
   const current=key=>source.find(t=>t.key===key);
@@ -105,7 +108,7 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
   function refresh(){
     const latest=targets();sharedSize=useSharedSize(latest);
     const compactGraph=!sharedSize&&latest.length>0&&latest.every(t=>['edge','node'].includes(t.object?.type));
-    sizesPanel.hidden=!compactGraph;
+    sizesPanel.hidden=!compactGraph;element.toggleAttribute('data-compact-graph',compactGraph);
     const next=JSON.stringify([sharedSize,...latest.map(t=>[t.key,t.kind,t.position,t.editLabel,!!t.textField])]);
     // Preserve edits, focus and checkboxes while rerendering the board on a commit.
     const changed=next!==signature;

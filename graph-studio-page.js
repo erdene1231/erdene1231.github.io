@@ -3,7 +3,7 @@ import {graphWorkspaceScope,readGraphDraft,writeGraphDraft,draftRecovery,createG
 import {validateExtendedBlock} from './tutorial-blocks.js?v=168';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=164';
 import {defaultCanvasBoard,fitGraphHeight,graphHeightUnits,validCanvasHeight} from './graph-height.js?v=164';
-import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=195';
+import {mountGraphStudio,sampleGraph} from './graph-studio.js?v=196';
 import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,renameGraph,saveGraph} from './graph-library.js?v=169';
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=151';
 import {renderGraphArtboard} from './graph-artboard.js?v=176';
@@ -32,7 +32,7 @@ let selectedGraphId='';
 const theme=$('theme-toggle'),themeKey='erdene-club:theme';
 function placeLanguageControl(){
  const actions=document.querySelector('.gs-product-actions'),control=actions?.querySelector('[data-site-language-control]');
- if(control&&actions.lastElementChild!==control)actions.append(control);
+ if(control&&control.nextElementSibling!==theme)actions.insertBefore(control,theme);
 }
 // The shared language initializer can run before DOMContentLoaded or in its
 // listener. Move the generated control so visual reading and tab order agree.
@@ -42,7 +42,6 @@ document.addEventListener('DOMContentLoaded',placeLanguageControl,{once:true});
 function setTheme(value){
  const dark=value!=='light';
  document.documentElement.dataset.theme=dark?'dark':'light';
- theme.firstElementChild.textContent=dark?'☀':'☾';
  const label=dark?'Гэрэлтэй горимд шилжих':'Бараан горимд шилжих';
  theme.title=label;theme.setAttribute('aria-label',label);theme.setAttribute('aria-pressed',String(dark));
 }
@@ -662,6 +661,10 @@ async function useLibraryGraph(row,action){
  }catch(e){if(current(turn))msg(e.message);}
  finally{finish(turn);}
 }
+const smallLibrary=matchMedia('(max-width:700px)');
+const libraryFilter=$('gs-library-filter');
+function fitLibraryFilter(){libraryFilter.open=!smallLibrary.matches||!!libraryQuery.value.trim();}
+smallLibrary.addEventListener('change',fitLibraryFilter);fitLibraryFilter();
 libraryQuery.oninput=libraryOrder.onchange=paintLibrary;
 select.onchange=()=>selectLibraryGraph(select.value);
 onSiteLanguage(localizeLibrary);
@@ -808,6 +811,7 @@ function localizeTemplatePicker(){
   'gs-template-intro':['Хоосон самбар эсвэл загвар сонгоно уу.','Start with a blank canvas or choose a template.'],
   'gs-library-open-title':['Нээлттэй самбарыг хадгалах','Save current drawing'],
   'gs-library-saved-title':['Хадгалсан графууд','Saved graphs'],
+  'gs-library-filter-label':['Хайлт, эрэмбэ','Search and sort'],
   'gs-library-selected-label':['Сонгосон граф','Selected graph'],
   'gs-template-preview-title':['Урьдчилан харах','Preview'],
   'gs-template-label':['Загвар сонгох','Choose a template'],'gs-template-apply':['Үүсгэх','Create'],
