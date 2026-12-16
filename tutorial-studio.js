@@ -93,9 +93,9 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  });
  intro.append(titleField,...optional);
  setFocusMode(false);
- const writingHelp=el('details','ts-writing-help');writingHelp.append(el('summary',null,'Томьёо ба код бичих'),el('p',null,'Өгүүлбэр доторх томьёог $…$, тусдаа мөрийн томьёог $$…$$ дотор бичнэ. C++ кодоо кодын блокт оруулаарай.'));intro.append(writingHelp);
+ const writingHelp=el('details','ts-writing-help');writingHelp.append(el('summary',null,'Томьёо ба код бичих'),el('p',null,'Өгүүлбэр доторх томьёог $…$, тусдаа мөрийн томьёог $$…$$ дотор бичнэ. C++ кодоо кодын блокт оруулаарай.'));
  const contentHead=el('div','ts-content-head');contentHead.append(el('h4',null,'Хичээлийн агуулга'),lang);
- canvas.append(canvasHead,intro,contentHead,sections);layout.append(outline,canvas,inspector);
+ canvas.append(canvasHead,intro,contentHead,sections,writingHelp);layout.append(outline,canvas,inspector);
  previewPane.hidden=true;previewPane.id='tutorial-studio-preview';previewLabel.id='tutorial-studio-preview-title';
  previewPane.setAttribute('aria-labelledby',previewLabel.id);previewPane.setAttribute('role','region');
  const editMode=button('',()=>showPreviewMode('edit')),readMode=button('',()=>showPreviewMode('preview')),

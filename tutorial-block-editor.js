@@ -33,6 +33,19 @@ const iconPaths={
   settings:'M4 7h16M4 17h16M8 4v6m8 4v6',
  graph:'M7 8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm10 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm-10 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm0-12v7m2-8 6 8.5'
 };
+// SVG 16 uses this outline set for the Graph block, not the shared editor glyphs.
+const graphBlockIconPaths={
+ up:'m5 12 7-7 7 7 M12 19V5',
+ down:'M12 5v14 m7-7-7 7-7-7',
+ duplicate:'M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2ZM4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2',
+ remove:'M10 11v6 M14 11v6 M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6 M3 6h18 M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
+ replace:'M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8 M21 3v5h-5 M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16 M8 16H3v5',
+ focus:'M8 3H5a2 2 0 0 0-2 2v3 M21 8V5a2 2 0 0 0-2-2h-3 M3 16v3a2 2 0 0 0 2 2h3 M16 21h3a2 2 0 0 0 2-2v-3'
+};
+function graphBlockIcon(name){
+ const svg=editorIcon(name==='replace'?'redo':name);
+ svg.firstChild.setAttribute('d',graphBlockIconPaths[name]);return svg;
+}
 let nextLinkPanel=0;
 function editorIcon(name){
  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
@@ -350,10 +363,21 @@ export function mountBlockEditor(root,sections,options={}){
   if(b.type==='diagram'){
    const editLabel=t('Graph Studio-д засах','Edit in Graph Studio');
    const tutorial=root.id==='tutorial-admin-sections';
-   if(tutorial)card.classList.add('ts-graph-properties');
+   if(tutorial){
+    card.classList.add('ts-graph-properties');
+    if(b.kind==='array'&&!b.artboard&&b.rows?.length===1&&b.rows[0].length<=7&&!b.gridPresentation){
+     preview.classList.add('ts-plain-array-thumbnail');
+    }
+    for(const [index,name] of ['up','down','duplicate','remove'].entries()){
+     const button=card.firstElementChild.children[index+1];
+     button.querySelector('svg')?.replaceWith(graphBlockIcon(name));
+    }
+    if(!empty)control.querySelector('svg')?.replaceWith(graphBlockIcon('replace'));
+    zoom.replaceChildren(graphBlockIcon('focus'));
+   }
    const edit=button(tutorial?editLabel:'',()=>openVisualSlot(s,b,edit,{edit:true}),tutorial?'tutorial-editor-action ts-graph-properties-edit':'tutorial-editor-action');
    edit.title=editLabel;edit.setAttribute('aria-label',editLabel);edit.dataset.siteNoTranslate='';
-   edit.setAttribute('aria-haspopup','dialog');edit.prepend(editorIcon('graph'));visualActions.prepend(edit);
+   edit.setAttribute('aria-haspopup','dialog');if(!tutorial)edit.prepend(editorIcon('graph'));visualActions.prepend(edit);
    if(tutorial)card.insertBefore(visualActions,card.querySelector('[data-visual-caption=caption]').parentElement);
   }else{
    const settings=make('details',undefined,'editor-visual-image-settings');
@@ -485,7 +509,14 @@ export function mountBlockEditor(root,sections,options={}){
   const wrapper=compact?make('section',undefined,'studio-editor-section'):detail;
   const focusSection=(key,what)=>{const next=root.querySelector('[data-editor-section-key="'+CSS.escape(key)+'"]');(next?.parentElement.querySelector('[data-editor-icon="'+what+'"]:not(:disabled)')||next?.querySelector('summary')||addSection).focus({preventScroll:true});};
   summary.append(title);detail.append(summary,body);if(compact)wrapper.append(detail);
-  const bar=make('div',undefined,'block-actions');if(compact)bar.classList.add('tutorial-editor-section-actions');bar.append(action('↑ Хэсэг',()=>{if(si>0){change(()=>[sections[si-1],sections[si]]=[sections[si],sections[si-1]],s,true);if(compact)focusSection(sectionKey,'up');}},'up'),action('↓ Хэсэг',()=>{if(si<sections.length-1){change(()=>[sections[si+1],sections[si]]=[sections[si],sections[si+1]],s,true);if(compact)focusSection(sectionKey,'down');}},'down'),action('Хэсэг хувилах',()=>{if(sections.length>=80)return;const key=crypto.randomUUID();change(()=>{const copy={...structuredClone(s),key};for(const block of copy.blocks){if(block.key)block.key=crypto.randomUUID();if(block.type==='quiz')block.quizId='q-'+crypto.randomUUID();}sections.splice(si+1,0,copy);opened.add(copy.key);},s,true);if(compact)focusSection(key,'summary');},'duplicate'),action('Хэсэг хасах',()=>{const next=sections[si+1]?.key||sections[si-1]?.key;change(()=>sections.splice(si,1),s,true);if(compact)focusSection(next||'','summary');},'remove'));boundary(bar.children[0],si===0);boundary(bar.children[1],si===sections.length-1);boundary(bar.children[2],sections.length>=80);if(compact)wrapper.append(bar);
+  const bar=make('div',undefined,'block-actions');if(compact)bar.classList.add('tutorial-editor-section-actions');bar.append(action('↑ Хэсэг',()=>{if(si>0){change(()=>[sections[si-1],sections[si]]=[sections[si],sections[si-1]],s,true);if(compact)focusSection(sectionKey,'up');}},'up'),action('↓ Хэсэг',()=>{if(si<sections.length-1){change(()=>[sections[si+1],sections[si]]=[sections[si],sections[si+1]],s,true);if(compact)focusSection(sectionKey,'down');}},'down'),action('Хэсэг хувилах',()=>{if(sections.length>=80)return;const key=crypto.randomUUID();change(()=>{const copy={...structuredClone(s),key};for(const block of copy.blocks){if(block.key)block.key=crypto.randomUUID();if(block.type==='quiz')block.quizId='q-'+crypto.randomUUID();}sections.splice(si+1,0,copy);opened.add(copy.key);},s,true);if(compact)focusSection(key,'summary');},'duplicate'),action('Хэсэг хасах',()=>{const next=sections[si+1]?.key||sections[si-1]?.key;change(()=>sections.splice(si,1),s,true);if(compact)focusSection(next||'','summary');},'remove'));boundary(bar.children[0],si===0);boundary(bar.children[1],si===sections.length-1);boundary(bar.children[2],sections.length>=80);if(compact){
+    if(root.id==='tutorial-admin-sections'&&s.blocks.some(b=>b.type==='diagram')){
+     for(const [index,name] of ['up','down','duplicate','remove'].entries()){
+      bar.children[index].querySelector('svg')?.replaceWith(graphBlockIcon(name));
+     }
+    }
+    wrapper.append(bar);
+   }
    let mounted=false,titleInput;function mount(){if(mounted)return;mounted=true;if(!compact)body.append(bar);titleInput=field(body,'Хэсгийн гарчиг',s.title,v=>{s.title=v;title.textContent=(si+1)+'. '+(v||'Шинэ хэсэг');options.outlineChanged?.(sections,si);},{rows:0});
    if(compact){titleInput.parentNode.hidden=!!s.title;titleInput.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key==='Escape'){event.preventDefault();if(s.title)titleInput.parentNode.hidden=true;summary.focus({preventScroll:true});}});}
    if(options.openGraphLibrary&&!slotMode)body.append(graphEntry(s,detail));
