@@ -36,7 +36,7 @@ with workbench['serve']() as base,sync_playwright() as p:
         expect(edit).to_be_visible()
         edit.click()
         library_picker=page.locator("dialog.graph-library-picker[open]").first
-        continue_edit=library_picker.get_by_role("button",name="Graph Studio-ийн засварыг үргэлжлүүлэх" if lang=="mn" else "Continue editing in Graph Studio",exact=True)
+        continue_edit=library_picker.get_by_role("button",name="Graph Studio-ийн засварыг үргэлжлүүлэх" if lang=="mn" else "Resume in Graph Studio",exact=True)
         expect(continue_edit).to_be_visible()
         continue_edit.click()
         modal=page.locator(".gs-lesson-dialog")
