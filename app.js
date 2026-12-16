@@ -1,7 +1,7 @@
 import {uiIcon} from './ui-icons.js?v=1';
 import {setupAccountUI,rememberSignupUsername,signupUsernameFor,clearSignupUsername} from './account-ui.js?v=5';
 import {setupCatalogResponsive} from './catalog-responsive.js?v=4';
-import {setupExternalProgress} from './external-progress.js?v=11';
+import {setupExternalProgress} from './external-progress.js?v=12';
 import {combineSolved,judges} from './external-judges.js?v=1';
 import {createCsesView} from './cses.js?v=4';
 import {olympiadTree,renderOlympiads} from './olympiads.js?v=3';
@@ -27,7 +27,7 @@ import {isProblemStudio,problemStudioUrl} from './problem-studio.js?v=7';
 const problemStudioWindow=isProblemStudio();
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=168';
 import {rpc,ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=53';
-import {setupSocial} from './social.js?v=181';
+import {setupSocial} from './social.js?v=182';
 import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=103';
 import {createCatalogFacet} from './catalog-facet.js?v=112';
 let sourceFacet,tagFacet,statusFacet,priorityFacet,externalProgress;

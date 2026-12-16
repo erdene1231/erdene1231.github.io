@@ -1,11 +1,9 @@
 import {uiIcon} from './ui-icons.js?v=1';
-import {fetchAccepted,judges,judgeOverlay,matchJudgeSolves,validJudgeHandle} from './external-judges.js?v=1';
+import {judges,judgeOverlay,validJudgeHandle} from './external-judges.js?v=1';
 
-const preferenceRpc='external_judge_leaderboard_preferences';
 const table='external_judge_progress';
 export function setupExternalProgress({root,client,user,problems,catalogReady,siteText:t,changed,leaderboardChanged=()=>{}}){
  let owner=null,generation=0,rows={},overlay=new Map(),lastCatalog=null,ready=false,loadFailed=false;
- let preferences=new Map(),preferencesReady=false,savingPreference=false;
  const active=new Map(), pending=new Map(), importing=new Set(), forms={};
  const el=(tag,text='')=>Object.assign(document.createElement(tag),{textContent:text});
  const title=el('h3'),note=el('p'),availability=el('p'),retry=el('button');
@@ -23,12 +21,12 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
  function render(){
    root.hidden=!owner;
    title.textContent=t('Холбогдсон бүртгэлүүд','Connected accounts');
-   note.textContent=t('Татсан бодлого нийт бодсон тоонд нэмэгдэнэ. Өдрийн ахиц болон группийн оноо өөрчлөгдөхгүй.','Imported solves count toward your total, but not daily activity or group standings.');
+   note.textContent=t('Баталгаажсан Codeforces бодлого нийт бодсон тоо болон профайлд орно. Өдрийн ахиц, группийн оноо өөрчлөгдөхгүй.','Verified Codeforces solves count in your profile, but not daily activity or group standings.');
    availability.textContent=loadFailed?t('Хадгалсан холбоос ачаалагдсангүй.','Saved judge links could not be loaded.'):!ready?t('Хадгалсан холбоосыг ачаалж байна…','Loading saved judge links…'):'';
    retry.textContent=t('Дахин ачаалах','Retry');retry.hidden=!loadFailed;
    for(const [provider,f] of Object.entries(forms)){
      const busy=active.has(provider), row=rows[provider], phase=importing.has(provider), challenge=pending.get(provider);
-     const canSubmit=ready&&!busy&&!savingPreference&&catalogReady();
+     const canSubmit=ready&&!busy&&catalogReady();
      f.form.dataset.judgeState=!ready?'loading':phase?'importing':busy?'working':challenge?'challenge':row?'linked':'unlinked';
      f.name.textContent=judges[provider];
      f.unlinkClose.title=t('Хаах','Close');
@@ -40,7 +38,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      f.go.hidden=!!challenge;f.go.classList.toggle('primary',!row);
      f.form.hidden=!owner;
      f.input.disabled=!canSubmit||!!challenge||!!row;f.go.disabled=!canSubmit||(!row&&!f.input.value.trim());
-     f.clear.disabled=!ready||busy||savingPreference;f.clear.hidden=!row;
+     f.clear.disabled=!ready||busy;f.clear.hidden=!row;
      const actionLabel=busy?t('Уншиж байна…','Fetching…'):row?t('Шинэчлэх','Sync'):t('Холбох','Link');
      f.go.title=actionLabel;f.go.setAttribute('aria-label',actionLabel);
      if(row)f.go.replaceChildren(uiIcon('refresh-cw'));else f.go.textContent=actionLabel;
@@ -48,7 +46,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      f.challenge.hidden=!challenge;
      f.open.textContent=t('Шалгах бодлого нээх','Open verification problem');
      f.change.textContent=t('Өөр нэр оруулах','Use another username');f.change.disabled=busy;
-     f.check.textContent=t('Шалгах','Check');f.check.disabled=busy||!ready||savingPreference||!catalogReady();
+     f.check.textContent=t('Шалгах','Check');f.check.disabled=busy||!ready||!catalogReady();
      const deadline=challenge?new Date(challenge.expires).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
      f.instructions.textContent=challenge?t(
        challenge.handle+' бүртгэлээс энэ бодлогод Compilation Error илгээгээд '+deadline+'-аас өмнө «Шалгах» дарна уу. Сүүлийн 50 илгээлтийг шалгана.',
@@ -57,40 +55,9 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      if(challenge)f.open.href=challenge.url;
      else f.open.removeAttribute('href');
      f.input.placeholder=t('Хэрэглэгчийн нэр','Username');
-     f.preferenceLabel.hidden=!preferencesReady||!rows[provider]||!preferences.has(provider);
-     f.preference.checked=preferences.get(provider)===true;
-     f.preference.disabled=savingPreference||active.size>0;
-     f.preferenceText.textContent=t('Нийтийн хэрэглэгчдийн жагсаалтад бодсон тоогоо оруулах','Include my solved count in the public Users leaderboard');
      const count=Object.keys(rows[provider]?.solves||{}).length;
      f.saved.textContent=rows[provider]?t(`${count} бодлого холбогдсон.`,`${count} matched solves.`):'';
    }
- }
- function setPreferences(data){
-   if(!Array.isArray(data))throw new Error('preferences');
-   preferences=new Map(data.filter(r=>Object.hasOwn(judges,r.provider)).map(r=>[r.provider,r.enabled===true]));
-   preferencesReady=true;
- }
- async function refreshLeaderboardPreferences(id,turn){
-   try{
-     const {data,error}=await client().rpc(preferenceRpc);
-     if(turn!==generation||owner!==id||user()?.id!==id)return;
-     if(error)throw error;
-     setPreferences(data);
-   }catch{if(turn===generation)preferencesReady=false;}
-   finally{if(turn===generation)render();}
- }
- async function setLeaderboardPreference(provider,enabled){
-   if(savingPreference||!preferencesReady||!preferences.has(provider)||!rows[provider]||!owner||active.size){render();return;}
-   const id=owner,turn=generation,f=forms[provider];
-   const current=()=>turn===generation&&owner===id&&user()?.id===id;
-   savingPreference=true;f.msg.textContent='';render();
-   try{
-     const {data,error}=await client().rpc(preferenceRpc,{p_provider:provider,p_enabled:enabled});
-     if(!current())return;
-     if(error)throw error;
-     setPreferences(data);leaderboardChanged();
-   }catch{if(current())f.msg.textContent=t('Жагсаалтын тохиргоог хадгалж чадсангүй.','Could not save the leaderboard preference.');}
-   finally{if(current()){savingPreference=false;render();}}
  }
  function setInputs(){
    for(const [provider,f] of Object.entries(forms)){f.input.value=rows[provider]?.handle||'';f.msg.textContent='';}
@@ -102,7 +69,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    active.clear();pending.clear();importing.clear();
    for(const f of Object.values(forms))if(f.unlink.open)f.unlink.close();
    owner=next;const turn=++generation;
-   rows={};preferences=new Map();preferencesReady=savingPreference=false;ready=false;loadFailed=false;setInputs();publish();
+   rows={};ready=false;loadFailed=false;setInputs();publish();
    if(!next||!client())return;
    try{
      const {data,error}=await client().from(table).select('provider,handle,solves').eq('user_id',next);
@@ -118,8 +85,30 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
        }catch { /* Start is still available and reuses any server-side challenge. */ }
      }));
      if(turn!==generation||user()?.id!==next)return;
-     ready=true;render();void refreshLeaderboardPreferences(next,turn);
+     ready=true;render();
+     // Re-check historical imports automatically the next time the owner signs in.
+     // A failed upstream read leaves the last verified data unchanged.
+     if(rows.codeforces)void syncAutomatically(next,turn);
    } catch {if(turn===generation){loadFailed=true;render();}}
+ }
+ async function fetchVerified(db,ifStale=false){
+   const {data,error}=await db.functions.invoke('verify-judge-account',{body:{provider:'codeforces',action:'sync',ifStale}});
+   if(error||!data)throw new Error('unavailable');
+   return data;
+ }
+ async function syncAutomatically(id,turn){
+   const provider='codeforces',op=new AbortController(),f=forms[provider];
+   const current=()=>turn===generation&&!op.signal.aborted&&user()?.id===id;
+   if(active.has(provider))return;
+   active.set(provider,op);importing.add(provider);render();
+   try{
+     const result=await fetchVerified(client(),true);
+     if(!current())return;
+     if(result.status==='synced'&&result.solves&&typeof result.solves==='object'){
+       rows[provider]={...rows[provider],solves:result.solves};publish();leaderboardChanged();
+     }
+   }catch { /* Do not disturb a saved import if automatic refresh fails. */ }
+   finally{if(current()){active.delete(provider);importing.delete(provider);render();}}
  }
  function reason(e){
    switch(e?.message){
@@ -143,7 +132,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    forms[provider].input.value=data.handle;
  }
  async function operate(provider,remove=false,check=false){
-   if(!ready||!owner||savingPreference||active.has(provider)||(!remove&&!catalogReady()))return;
+   if(!ready||!owner||active.has(provider)||(!remove&&!catalogReady()))return;
    const f=forms[provider], id=owner, turn=generation, db=client();
    const op=new AbortController();active.set(provider,op);f.msg.textContent='';render();
    const current=()=>turn===generation&&!op.signal.aborted&&user()?.id===id;
@@ -152,7 +141,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
        const {data,error}=await db.functions.invoke('verify-judge-account',{body:{provider,action:'unlink'}});
        if(!current())return;
        if(error||data?.status!=='unlinked')throw new Error('save');
-       delete rows[provider];pending.delete(provider);preferences.delete(provider);f.input.value='';publish();leaderboardChanged();return;
+       delete rows[provider];pending.delete(provider);f.input.value='';publish();leaderboardChanged();return;
      }
      const challenge=pending.get(provider);
      const handle=check?challenge?.handle:(rows[provider]?.handle||f.input.value.trim());
@@ -169,16 +158,10 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
      if(verification.status==='expired')pending.delete(provider);
      if(verification.status!=='verified')throw new Error(verification.status);
      pending.delete(provider);importing.add(provider);render();
-     const accepted=await fetchAccepted(provider,handle,{signal:op.signal,onPage:n=>{
-       if(current())f.msg.textContent=t(`${n} илгээлт шалгасан…`,`Checked ${n} submissions…`);
-     }});
+     const result=await fetchVerified(db);
      if(!current())return;
-     const solves=matchJudgeSolves(provider,accepted,problems());
-     const row={provider,handle,solves};
-     const {error}=await db.from(table).upsert({...row,user_id:id,updated_at:new Date().toISOString()},{onConflict:'user_id,provider'});
-     if(!current())return;
-     if(error)throw new Error('save');
-     rows[provider]=row;f.input.value=handle;f.msg.textContent=t('Хадгаллаа.','Synced.');publish();await refreshLeaderboardPreferences(id,turn);if(current())leaderboardChanged();
+     if(result.status!=='synced'||!result.solves||typeof result.solves!=='object')throw new Error(result.status);
+     rows[provider]={provider,handle,solves:result.solves};f.input.value=handle;f.msg.textContent=t('Хадгаллаа.','Synced.');publish();leaderboardChanged();
    }catch(e){if(current())f.msg.textContent=reason(e);}
    finally{if(turn===generation){active.delete(provider);importing.delete(provider);render();}}
  }
@@ -221,11 +204,7 @@ export function setupExternalProgress({root,client,user,problems,catalogReady,si
    check.onclick=()=>void operate(provider,false,true);
    change.type='button';change.onclick=()=>{if(active.has(provider))return;pending.delete(provider);msg.textContent='';render();input.focus();};
    challenge.append(instructions,open,check,change);
-   const preferenceLabel=el('label'),preference=el('input'),preferenceText=el('span');
-   preferenceLabel.className='judge-leaderboard-opt-in';
-   preference.type='checkbox';preference.onchange=()=>void setLeaderboardPreference(provider,preference.checked);
-   preferenceLabel.append(preference,preferenceText);
-   form.append(head,label,handle,actions,challenge,saved,msg,preferenceLabel);root.append(form);forms[provider]={form,label,name:platform,state,handle,input,go,clear,saved,msg,challenge,instructions,open,check,change,preferenceLabel,preference,preferenceText,unlink,unlinkClose};
+   form.append(head,label,handle,actions,challenge,saved,msg);root.append(form);forms[provider]={form,label,name:platform,state,handle,input,go,clear,saved,msg,challenge,instructions,open,check,change,unlink,unlinkClose};
  }
  for(const f of Object.values(forms))f.form.append(note);render();
  return {accountChanged,imported,render};
