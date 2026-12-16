@@ -33,9 +33,9 @@ function effectiveTypographySize(target){
   return Number.isFinite(size)?Math.round(size*10)/10:undefined;
 }
 
-export function createTypographyControls({tag,button,targets,apply,editText}){
+export function createTypographyControls({tag,button,targets,apply,editText,editTexts}){
   const element=tag('details','gs-properties gs-typography');
-  const summary=tag('summary','','Бичвэр ба хэмжээ');
+  const summary=tag('summary','','Бичвэр ба хэмжээ');summary.dataset.siteNoTranslate='';
   const body=tag('div','gs-properties-body');
   const list=tag('div','gs-typography-list');
   list.setAttribute('role','group');list.setAttribute('aria-label','Хэмжээг нь өөрчлөх бичвэрүүд');
@@ -58,10 +58,46 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
   const tips=tag('details','gs-typography-tips');tips.append(tag('summary','',siteText('Тусламж ба товчлол','Help and shortcuts')),tag('small','gs-muted','Shift + бичвэр дээр дарах: олон бичвэр сонгоно. Давхар дарах: шууд засна. Томьёо: $...$.'));
   const selection=tag('div','gs-typography-selection');selection.append(actions,count);
   body.append(list,sizing,selection,sizesPanel,tips);element.append(summary,body);
+  const bulk=tag('div','gs-vertex-bulk-text'),bulkLabel=tag('label','gs-check'),bulkCheck=tag('input');
+  const bulkText=tag('input','gs-typography-text'),noteInput=tag('input','gs-typography-text');
+  bulkCheck.type='checkbox';bulkText.type=noteInput.type='text';bulkText.maxLength=1000;noteInput.maxLength=200;
+  bulkText.setAttribute('aria-label','Оройн утга');bulkText.dataset.bulkVertexLabel='';
+  bulkLabel.append(bulkCheck,tag('span','',siteText('Оройн утга','Vertex label')));
+  bulk.append(bulkLabel,bulkText);body.prepend(bulk);
+  const noteField=tag('label','gs-vertex-note'),noteSwitch=tag('input');
+  noteSwitch.type='checkbox';noteSwitch.setAttribute('role','switch');noteSwitch.dataset.bulkVertexNotes='';
+  noteInput.setAttribute('aria-label','Оройн тайлбар');
+  noteField.append(tag('span','',siteText('Оройн тайлбар','Vertex note')),noteSwitch);
+  const notes=tag('div','gs-vertex-notes');notes.append(noteField,noteInput);
+  const perText=tag('details','gs-typography-individual gs-per-target');
+  perText.append(tag('summary','',siteText('Бичвэр тус бүрийг засах','Edit individual text')));
+  const flowMore=button('',()=>setFlowExpanded(!flowExpanded));
+  flowMore.className='gs-flow-more';flowMore.hidden=true;
+  function setFlowExpanded(on){
+    flowExpanded=on;flowMore.setAttribute('aria-expanded',String(on));
+    flowMore.textContent=on?siteText('Бичвэрүүдийг хураах','Show fewer texts'):siteText('Бусад бичвэрийг харах','Show remaining texts');
+    list.toggleAttribute('data-flow-expanded',on);
+  }
+  body.append(notes,perText,flowMore);
+  let groupedVertices=false,vertexSet='',allowNotes=false,flowExpanded=false;
+  const labels=()=>source.filter(t=>t.object?.type==='node'&&t.textField==='label');
+  function syncMixed(input, items){
+    const distinct=new Set(items.map(t=>t.text??''));
+    if(document.activeElement!==input){input.value=distinct.size===1?[...distinct][0]:'';input.placeholder=distinct.size>1?siteText('Холимог','Mixed'):'';}
+    input.disabled=!items.length;
+  }
+  bulkCheck.onchange=()=>{
+    const active=new Set(labels().map(t=>t.key));
+    choose(t=>active.has(t.key)?bulkCheck.checked:chosen.has(t.key));
+  };
+  bulkText.onchange=()=>{if(bulkText.value!==''||!bulkText.placeholder)editTexts?.(labels().filter(t=>chosen.has(t.key)),bulkText.value,bulkText);};
+  noteSwitch.onchange=()=>{allowNotes=noteSwitch.checked;sync();};
+  noteInput.onchange=()=>{if(noteInput.value!==''||!noteInput.placeholder)editTexts?.(source.filter(t=>t.object?.type==='node'&&t.textField==='annotation'),noteInput.value,noteInput);};
   element.hidden=true;element.open=true;
   let source=[],signature='',sharedSize=false,chosen=new Set(),rows=new Map();
   const current=key=>source.find(t=>t.key===key);
-  function marked(){return source.filter(t=>chosen.has(t.key));}
+  const available=t=>!groupedVertices||t.textField!=='annotation'||allowNotes||t.text;
+  function marked(){return source.filter(t=>chosen.has(t.key)&&available(t));}
   function sync(){
     const sizes=marked().map(sharedSize?effectiveTypographySize:typographySize),distinct=new Set(sizes);
     size.disabled=reset.disabled=!sizes.length;
@@ -70,15 +106,24 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
     if(sharedSize&&distinct.size>1)size.setAttribute('aria-description','Сонгосон бичвэрийн хэмжээнүүд ялгаатай байна');
     else size.removeAttribute('aria-description');
     size.dispatchEvent(new Event('studio-size-sync'));
-    selectAll.disabled=!!source.length&&sizes.length===source.length;
-    selectNone.disabled=!sizes.length;count.textContent=chosen.size+' / '+source.length+' бичвэр сонгосон';
+    const visibleText=source.filter(available);
+    selectAll.disabled=!!visibleText.length&&sizes.length===visibleText.length;
+    selectNone.disabled=!sizes.length;
+    const picked=visibleText.filter(t=>chosen.has(t.key));
+    count.textContent=siteText(picked.length+' / '+visibleText.length+' бичвэр сонгосон',picked.length+' / '+visibleText.length+' texts selected');
+    if(groupedVertices){
+      const values=labels(),active=values.filter(t=>chosen.has(t.key));
+      bulkCheck.checked=active.length===values.length;bulkCheck.indeterminate=active.length>0&&!bulkCheck.checked;
+      syncMixed(bulkText,active);noteSwitch.checked=allowNotes;noteInput.hidden=!allowNotes;
+      syncMixed(noteInput,source.filter(t=>t.textField==='annotation'));
+    }
   }
   function choose(predicate){
     chosen=new Set(source.filter(predicate).map(t=>t.key));
     for(const input of list.querySelectorAll('input[type=checkbox]'))input.checked=chosen.has(input.dataset.typographyKey);
     sync();
   }
-  function mark(on){choose(()=>on);}
+  function mark(on){choose(t=>on&&available(t));}
   function editTargets(predicate){
     choose(predicate);
     if(chosen.size){element.open=true;size.focus();size.select();}
@@ -93,7 +138,7 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
   size.onchange=()=>{
     if(size.value!==''&&size.checkValidity())change(size.valueAsNumber);
   };
-  blurOnEnter(size);
+  blurOnEnter(size);blurOnEnter(bulkText);blurOnEnter(noteInput);
   function fill(t,row){
     const own=typographySize(t);
     if(row.size&&document.activeElement!==row.size){
@@ -106,7 +151,24 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
     row.checkbox.setAttribute('aria-label',t.kind+(t.position?' '+t.position:'')+(t.text?' · '+t.text:''));
   }
   function refresh(){
-    const latest=targets();sharedSize=useSharedSize(latest);
+    const candidates=targets(true);
+    const grouped=useSharedSize(candidates)&&candidates.every(t=>t.object?.type==='node');
+    const setKey=grouped?candidates.filter(t=>t.textField==='label').map(t=>t.key).join('|'):'';
+    if(setKey!==vertexSet){vertexSet=setKey;allowNotes=grouped&&candidates.some(t=>t.textField==='annotation'&&t.text);perText.open=false;}
+    groupedVertices=grouped;
+    const latest=grouped?candidates:targets();sharedSize=useSharedSize(latest);
+    element.toggleAttribute('data-multi-vertices',grouped);
+    const shapesOnly=latest.filter(t=>t.object?.type==='shape'&&['text','rect'].includes(t.item?.type)).length>1&&latest.every(t=>t.object?.type==='connector'||t.object?.type==='shape'&&['text','rect'].includes(t.item?.type));
+    element.toggleAttribute('data-shape-text-set',shapesOnly);
+    flowMore.hidden=!shapesOnly||latest.length<=3;
+    const singleType=latest.length===1?latest[0].item?.type:null;
+    summary.textContent=grouped||singleType==='text'?siteText('Бичвэр','Text'):singleType==='rect'?siteText('Дүрсний текст','Shape text'):shapesOnly?siteText('Дүрсний бичвэрүүд','Shape texts'):siteText('Бичвэр ба хэмжээ','Text and size');
+    const chart=latest.length>0&&latest.every(t=>['bar','pie'].includes(t.item?.type));
+    element.toggleAttribute('data-chart-text',chart);
+    bulk.hidden=notes.hidden=!grouped;perText.hidden=!(grouped||chart);
+    if(grouped||chart){perText.append(list,tips);if(chart)body.append(perText);}
+    else {sizing.before(list,flowMore);body.append(perText,tips);}
+
     const compactGraph=!sharedSize&&latest.length>0&&latest.every(t=>['edge','node'].includes(t.object?.type));
     sizesPanel.hidden=!compactGraph;element.toggleAttribute('data-compact-graph',compactGraph);
     const next=JSON.stringify([sharedSize,...latest.map(t=>[t.key,t.kind,t.position,t.editLabel,!!t.textField])]);
@@ -114,10 +176,11 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
     const changed=next!==signature;
     if(changed){
       const oldKeys=new Set(source.map(t=>t.key));
-      chosen=new Set(latest.filter(t=>!oldKeys.has(t.key)||chosen.has(t.key)).map(t=>t.key));
+      chosen=new Set(latest.filter(t=>oldKeys.has(t.key)?chosen.has(t.key):!groupedVertices||t.textField!=='annotation'||t.text).map(t=>t.key));
     }
     source=latest;element.hidden=!source.length;
     if(changed){
+      setFlowExpanded(false);
       rows=new Map();individual.replaceChildren();
       list.replaceChildren(...source.map(t=>{
         const row=tag('div','gs-typography-row'),check=tag('label','gs-check'),checkbox=tag('input');
@@ -127,7 +190,7 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
         const parts={checkbox};
         if(!sharedSize){
           parts.size=sizeInput();
-          parts.size.dataset.typographySize=t.key;parts.size.setAttribute('aria-label',t.kind+' · үсгийн хэмжээ');
+          parts.size.dataset.typographySize=t.key;parts.size.setAttribute('aria-label',t.item?.type==='text'?siteText('Бичгийн хэмжээ (px)','Font size (px)'):t.kind+' · үсгийн хэмжээ');
           parts.size.onchange=()=>{
             const target=current(t.key);if(!target)return;
             if(parts.size.value==='')change(undefined,[target]);
@@ -156,11 +219,11 @@ export function createTypographyControls({tag,button,targets,apply,editText}){
     }else for(const t of source)fill(t,rows.get(t.key));
     if(document.activeElement!==size)sync();
   }
-  return {element,refresh,editTargets,checked:()=>new Set(chosen),
+  return {element,individualPanel:perText,refresh,editTargets,checked:()=>new Set(chosen),
     canvasPick(key,previous,toggle=false){
       if(!source.some(t=>t.key===key))return;
       const next=new Set(toggle?previous:[]);
       if(toggle&&next.has(key))next.delete(key);else next.add(key);
       choose(t=>next.has(t.key));element.open=true;
-    },focusText(key){const input=rows.get(key)?.text;if(input){element.open=true;input.focus();input.select();}}};
+    },focusText(key){const input=rows.get(key)?.text;if(input){element.open=true;if(element.hasAttribute('data-shape-text-set')&&[...rows.keys()].indexOf(key)>=3)setFlowExpanded(true);if(groupedVertices){const outer=perText.parentElement?.closest("details");if(outer)outer.open=true;perText.open=true;}input.focus();input.select();}}};
 }

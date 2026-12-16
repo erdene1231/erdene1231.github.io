@@ -1,0 +1,86 @@
+/* Board inspector layout from the Graph Studio Board reference. Object
+   inspectors use their own layout, including when mounted in a lesson. */
+.gs-inspector[data-object-focus=board] {
+  --gs-board-field: #f2f5f8;
+  --gs-board-ink: #172334;
+  --gs-board-muted: #506177;
+  --gs-board-line: #cfdae4;
+  --gs-board-accent: #23598e;
+  --gs-board-selected: #e6f0fa;
+  --gs-board-selected-line: #c9dced;
+}
+:is([data-theme=dark],.dark) .gs-inspector[data-object-focus=board] {
+  --gs-board-field: var(--gs-panel);
+  --gs-board-ink: var(--gs-ink);
+  --gs-board-muted: var(--gs-muted,var(--gs-dim));
+  --gs-board-line: var(--gs-line);
+  --gs-board-accent: var(--gs-accent);
+  --gs-board-selected: color-mix(in srgb,var(--gs-accent) 14%,transparent);
+  --gs-board-selected-line: var(--gs-line);
+}
+.gs-inspector[data-object-focus=board] .gs-properties-window .gs-ins-header {
+  padding:14px 10px 0 14px;
+  border:0;
+}
+.gs-inspector[data-object-focus=board] .gs-properties-window .gs-ins-title {margin-bottom:14px}
+.gs-inspector[data-object-focus=board] .gs-ins-title h2 {
+  color:var(--gs-board-ink);font-weight:700;font-size:14px;line-height:20px;
+}
+.gs-inspector[data-object-focus=board] .gs-properties-window .gs-ins-header > select:not([hidden]) {
+  appearance:none;color:var(--gs-board-accent);background-color:var(--gs-board-selected);
+  border:1px solid var(--gs-board-selected-line);border-radius:6px;font-size:13px;font-weight:650;
+  height:38px;width:100%;padding:0 34px 0 36px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%236887a5' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%236887a5' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position:10px center,right 8px center;background-repeat:no-repeat;
+}
+.gs-inspector[data-object-focus=board] .gs-ins-header .gs-selection {margin:8px 0 14px;color:var(--gs-board-muted)}
+.gs-inspector[data-object-focus=board] .gs-properties-window .gs-ins-body {padding:0 10px 12px 14px;gap:0}
+.gs-ins-body:has(>.gs-board-reference) > p.gs-muted:first-child {display:none}
+.gs-board-reference {min-width:0;display:flex;flex-direction:column;color:var(--gs-board-ink);min-height:0}
+.gs-board-reference .gs-board-section {min-width:0;border-block-start:1px solid var(--gs-board-line)}
+.gs-board-section-title,.gs-board-footer-title {display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none}
+.gs-board-section-title::-webkit-details-marker,.gs-board-footer-title::-webkit-details-marker {display:none}
+.gs-board-section-title {min-height:40px;font-size:13px;font-weight:650}
+.gs-board-section-title > .gs-board-icon:first-child,.gs-board-empty > .gs-board-icon {color:var(--gs-board-accent)}
+.gs-board-section-title > .gs-board-icon:last-child {margin-inline-start:auto;color:var(--gs-board-muted);width:15px}
+.gs-board-section[open] > .gs-board-section-title > .gs-board-icon:last-child {transform:rotate(90deg)}
+.gs-board-icon {flex:none;display:inline-grid;place-items:center;width:16px}
+.gs-board-icon svg {display:block;width:100%;height:auto}
+.gs-board-dimension-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:0;padding-inline:1px}
+.gs-board-reference .gs-board-dimension-row .gs-field {position:relative;min-width:0;display:grid;gap:4px;font-size:12.3px;font-weight:550;color:var(--gs-board-muted)}
+.gs-board-dimension-row .gs-field > .gs-board-icon {position:absolute;bottom:10px;inset-inline-end:10px;width:14px}
+.gs-properties-window .gs-board-reference :is(.gs-board-dimension-row,.gs-board-tuning) input:not([type=range]) {
+  box-sizing:border-box;width:100%;min-width:0;height:34px;min-height:34px;
+  padding:0 9px;border:1px solid var(--gs-board-line);border-radius:6px;
+  background:var(--gs-board-field);color:var(--gs-board-ink);font-size:13px;font-weight:500;
+}
+.gs-board-reference input:is([readonly],[type=number]) {appearance:textfield}
+.gs-board-reference input::-webkit-inner-spin-button {appearance:none}
+.gs-board-reference .gs-board-range-label {margin:17px 1px 5px;font-size:12.3px;font-weight:550;color:var(--gs-board-muted)}
+.gs-board-tuning {display:grid;grid-template-columns:minmax(0,1fr) minmax(45px,31%);align-items:center;gap:10px;padding-inline:1px}
+.gs-board-tuning .gs-field {min-width:0;font-size:0}
+.gs-board-reference .gs-board-tuning input[type=range] {
+  appearance:none;min-width:0;width:100%;height:34px;margin:0;background:transparent;border:0;
+  accent-color:var(--gs-board-accent);padding:0;
+}
+.gs-board-tuning input::-webkit-slider-runnable-track {height:4px;border-radius:3px;background:linear-gradient(to right,var(--gs-board-accent) var(--gs-board-range-fill),var(--gs-board-line) var(--gs-board-range-fill))}
+.gs-board-tuning input::-webkit-slider-thumb {appearance:none;border:1px solid white;background:var(--gs-board-accent);width:14px;height:14px;border-radius:50%;margin-top:-5px}
+.gs-board-tuning input::-moz-range-track {height:4px;border-radius:3px;background:var(--gs-board-line)}
+.gs-board-tuning input::-moz-range-progress {height:4px;background:var(--gs-board-accent)}
+.gs-board-tuning input::-moz-range-thumb {border:1px solid white;background:var(--gs-board-accent);width:12px;height:12px;border-radius:50%}
+.gs-board-reference .gs-switch {display:flex;justify-content:space-between;margin:21px 1px 19px;min-height:32px;color:var(--gs-board-ink);font-size:12.5px;font-weight:500;cursor:pointer}
+.gs-board-reference .gs-switch input {order:1;appearance:none;width:35px;height:19px;border:0;border-radius:12px;background:var(--gs-board-line);margin:0;flex:none}
+.gs-board-reference .gs-switch input::before {content:'';display:block;width:15px;height:15px;margin:2px;border-radius:50%;background:white}
+.gs-board-reference .gs-switch input:checked {background:var(--gs-board-accent)}
+.gs-board-reference .gs-switch input:checked::before {transform:translateX(16px)}
+.gs-board-reference .gs-board-empty {display:flex;align-items:flex-start;gap:10px;margin:24px 1px 0;padding:13px 12px;min-height:80px;box-sizing:border-box;border-radius:8px;background:var(--gs-board-field);color:var(--gs-board-muted);font-size:12px;line-height:20px}
+.gs-board-empty .gs-board-icon {width:18px}
+.gs-board-footer {border-block-start:1px solid var(--gs-board-line);margin-top:auto;color:var(--gs-board-muted);font-size:12px}
+.gs-board-footer-title {justify-content:space-between;min-height:44px}
+.gs-board-footer-title .gs-board-icon {box-sizing:border-box;width:34px;height:34px;padding:8px;border:1px solid var(--gs-board-line);border-radius:6px;color:var(--gs-board-ink)}
+.gs-board-footer > p {padding-block:2px 8px}
+.gs-inspector[data-object-focus=board] .gs-properties-window {min-height:100%;display:flex;flex-direction:column}
+.gs-properties-window:has(.gs-board-reference) .gs-ins-body {flex:1;display:flex;flex-direction:column}
+.gs-board-reference {flex:1}
+.gs-board-reference .gs-board-empty {margin-bottom:16px}
+.gs-board-reference .gs-board-dimensions {display:block}

@@ -6,7 +6,7 @@ export function installStudioSizeSliders(properties){
  const known=new WeakSet();
  const present=()=>{
   for(const number of properties.querySelectorAll('input[type=number][min][max]')){
-   if(known.has(number))continue;
+   if(known.has(number)||number.hasAttribute("data-native-size-slider"))continue;
    known.add(number);
    const forceLength=number.hasAttribute('data-force-edge-length');
    const label=number.closest('label')??number.parentElement;

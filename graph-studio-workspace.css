@@ -645,3 +645,16 @@ dialog.gs-lesson-dialog {
 .gs-page #theme-toggle > svg {width:16px;height:16px}
 .gs-page #theme-toggle[aria-pressed=false] .gs-theme-sun,
 .gs-page #theme-toggle[aria-pressed=true] .gs-theme-moon {display:none}
+
+@media(min-width:1101px){
+ .gs-page .gs-shell>header.gs-product-header{height:43px;box-sizing:border-box;padding-block:0}
+ .gs-page .gs-document-bar{height:31px;box-sizing:border-box;padding-block:0}
+ .gs-page .gs-document .gs-inspector[data-layer-dock=right]:not([hidden]){
+  grid-template-columns:minmax(212px,3fr) 1px minmax(174px,var(--gs-layer-width,174px));
+ }
+}
+@media(max-width:700px) and (min-height:650px) {
+ .gs-page .gs-document .gs-workspace .gs-inspector:is([data-object-focus=graph],[data-object-focus=table]):not([hidden]):not(:has(.gs-layers[open])){
+  position:fixed;inset:auto 0 0;height:min(501px,65dvh);min-height:0;z-index:9;
+ }
+}
