@@ -157,8 +157,6 @@ body[data-site-page=detail] #problem-bookmark-action:empty {display:none}
  }
 }
 @media(max-width:480px) {
- #cses .cses-jump-field {flex:1 1 9rem}
- #cses .cses-sort-field {flex:0 1 8rem}
  #groups #group-filter-label {flex:1 1 9rem}
 }
 #cses {max-inline-size:min(100%,57.25rem)}
@@ -176,10 +174,11 @@ body[data-site-page=detail] #problem-bookmark-action:empty {display:none}
 #cses .cses-progress-meter {min-inline-size:0;inline-size:5.5rem;block-size:6px;accent-color:var(--ui-action)}
 @media(max-width:480px) {
  #cses .cses-header h1 {font-size:1.65rem}
- #cses .cses-jump-field {flex-basis:9rem}
+ #cses .cses-jump-field {flex:1 1 10.5rem}
  #cses .cses-source-stats a {margin-inline-start:0}
- #cses .cses-sort-field {flex-basis:8rem}
- #cses .cses-progress-row {align-self:center;padding-block:0}
+ #cses .cses-category-bar h2 {min-inline-size:0;overflow-wrap:anywhere;padding-block-end:0}
+ #cses .cses-sort-field {flex:1 1 100%}
+ #cses .cses-progress-row {align-self:center;flex:none;padding-block:0}
  #cses .cses-progress-meter {inline-size:3rem}
 }
 #tutorial-reader .tutorial-prerequisite-panel > summary {display:none}

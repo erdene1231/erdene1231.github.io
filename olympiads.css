@@ -1,7 +1,8 @@
 .olympiad-page { margin-block: 28px 48px; }
-.olympiad-header h1 { margin: 14px 0 0; font-size: clamp(1.8rem,5vw,2.75rem); line-height: 1.18; }
+.olympiad-header h1 { margin: 14px 0 0; font-size: clamp(1.8rem,5vw,2.75rem); line-height: 1.18; letter-spacing: normal; overflow-wrap:anywhere; }
 .olympiad-header p { margin: 6px 0 0; }
 .olympiad-crumbs { display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; font-size:.86rem; }
+.olympiad-crumbs:not(:has(a)) { display:none; }
 .olympiad-crumbs > * + *::before { content:'/'; color:var(--muted); margin-inline-end:10px; }
 .olympiad-grid,.olympiad-tasks { list-style:none; padding:0; margin:20px 0 0; }
 .olympiad-grid { border-block-start:1px solid var(--line); }
@@ -17,5 +18,7 @@
 .olympiad-status.solved { color:var(--green); }
 .olympiad-status.trying { color:var(--muted); }
 @media (max-width:520px) {
+ .olympiad-title-row h1 { min-inline-size:0; }
+ .olympiad-title-row .olympiad-title-count { flex:none; white-space:nowrap; }
  .olympiad-tasks > li { grid-template-columns:2.4em minmax(0,1fr) max-content 1em; gap:6px; }
 }
