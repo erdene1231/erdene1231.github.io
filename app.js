@@ -19,7 +19,7 @@ import {setupProblemEditorial} from './problem-editorial.js?v=199';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
-import {setupLearning} from './learning.js?v=188';
+import {profileHash,setupLearning} from './learning.js?v=189';
 import {setupTutorials,typeset} from './tutorials.js?v=199';
 import {setupGroups} from './groups.js?v=209';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
@@ -494,6 +494,7 @@ function renderAccountBadge() {
     button.removeAttribute('aria-controls');
     button.removeAttribute('aria-expanded');
   }
+  $('account-view-profile').setAttribute('href',profileHash(profile?.username)||'#profile');
   $('account-view-profile').lastElementChild.textContent=siteText('Миний профайл','My profile');
   $('account-edit-profile').lastElementChild.textContent=siteText('Профайл засах','Edit profile');
   $('account-menu-settings').lastElementChild.textContent=siteText('Тохиргоо','Settings');
@@ -537,7 +538,7 @@ async function loadProfile() {
 async function saveProfile(event) {
   event.preventDefault();if(!user||!client||!myProfile||profileLoading||profileSaving||!$('profile-form').reportValidity())return;
   const turn=epoch, uid=user.id;profileSaving=true;updateAccount();$('profile-feedback').textContent='Profile хадгалж байна…';
-  let profileSaved=false;
+  let profileSaved=false;const previousUsername=myProfile.username;
   const bio=$('account-bio').value.trim();
   try {
     const previousBio=myProfile.bio||'';
@@ -553,7 +554,7 @@ async function saveProfile(event) {
     }
     $('profile-feedback').textContent=siteText('Профайл хадгалагдлаа.','Profile saved.');
   } catch(error){if(turn===epoch)$('profile-feedback').textContent=profileSaved?siteText('Профайл хадгалагдсан. Танилцуулгыг хадгалж чадсангүй. Дахин оролдоно уу.','Profile saved, but the bio could not be saved. Try again.'):accountError(error);}
-  finally {if(turn===epoch){profileSaving=false;updateAccount();if(profileSaved){social?.connected();groupUI?.connected();learningUI?.profileUpdated();}}}
+  finally {if(turn===epoch){profileSaving=false;updateAccount();if(profileSaved){social?.connected();groupUI?.connected();learningUI?.profileUpdated(previousUsername);}}}
 }
 async function loadSolvers(append=false) {
   if(!selectedProblem || !problemPageActive())return;

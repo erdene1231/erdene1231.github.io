@@ -243,7 +243,18 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
 
 @media(min-width:701px){
  #learning-profile-body .profile-stat-charts>.profile-panel {min-block-size:186px}
- #learning-profile-body .profile-summary-stats {min-block-size:105px}
+ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:20px 32px}
+ #learning-profile-body .profile-page-head {grid-template-columns:64px minmax(0,1fr) auto;gap:16px;margin-block-end:16px}
+ #learning-profile-body .profile-page-head>div {min-inline-size:0}
+ #learning-profile-body .profile-page-avatar {inline-size:64px;block-size:64px}
+ #learning-profile-body .profile-page-identity h2 {margin-block-end:4px}
+ #learning-profile-body .profile-identity-meta {margin-block-start:7px}
+ #learning-profile-body .profile-head-actions {margin-block-start:0}
+ #learning-profile-body .profile-summary-stats {min-block-size:0;padding-block:12px;margin-block-end:16px}
+ #learning-profile-body .profile-summary-stats .profile-stat-label {margin-block-end:5px}
+ #learning-profile-body .profile-bio-form {margin-block-end:16px}
+ #learning-profile-body .profile-activity {padding:14px 18px;margin-block:16px 0}
+ #learning-profile-body .activity-header,#learning-profile-body .activity-toolbar {margin-block-end:3px}
  #learning-profile-body .profile-week-heading #profile-week-prev {min-inline-size:136px}
  #learning-profile-body .profile-week-heading #profile-week-next {min-inline-size:146px}
  #learning-profile-body .weekly-progress .learning-nav {width:min(564px,100%)}

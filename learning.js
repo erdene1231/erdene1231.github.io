@@ -33,6 +33,9 @@ const checkMN=['Яагаад хэрэгтэйг тайлбарлаж чадна.
 const checkEN=['I can explain why it is useful.','I can justify its correctness.','I can derive time and space complexity.','I can implement it without the reference.','I can identify common mistakes with counterexamples.'];
 const stageMN={'Warm-up':'Халаалт','Standard':'Үндсэн дасгал','Observation':'Ажиглалтаа өөрчлөх','Application':'Хэрэглээ','Challenge':'Сорилт','Olympiad extension':'Олимпиадын өргөтгөл'};
 const statusText=(status,en=false)=>status==='solved'?(en?'✓ Solved':'✓ Бодсон'):status==='trying'?(en?'◷ Attempting':'◷ Оролдож байгаа'):(en?'○ Not started':'○ Эхлээгүй');
+export function profileHash(username){
+ return typeof username==='string'&&/^[a-z0-9_]{3,24}$/i.test(username)?'#profile/'+username.toLowerCase():'';
+}
 export async function setupLearning(ctx) {
  document.addEventListener('pointerdown',event=>{
   for(const disclosure of document.querySelectorAll('#learning-profile-body .activity-disclosure[open]')){
@@ -233,10 +236,14 @@ export async function setupLearning(ctx) {
  }
  const publicProgress=rows=>Object.fromEntries((rows||[]).map(r=>[r.problem_id,{status:r.status,notes:''}]));
  const dateMap=rows=>Object.fromEntries((rows||[]).map(r=>[r.problem_id,{first_solved_at:r.first_solved_at,first_attempted_at:r.first_attempted_at}]));
- async function loadProfile(){const turn=++profileToken,uid=ctx.user()?.id,route=location.hash.match(/^#profile(?:\/([^/]+))?$/);if(!route)return;let id=route[1]||uid||null;profileLoading=true;profileData=null;viewed=id;renderProfile();if(!id){profileLoading=false;renderProfile();return;}
+ async function loadProfile(){const turn=++profileToken,uid=ctx.user()?.id,requestedHash=location.hash,route=requestedHash.match(/^#profile(?:\/([^/]+))?$/);if(!route)return;let id=route[1]||uid||null;profileLoading=true;profileData=null;viewed=id;renderProfile();if(!id){profileLoading=false;renderProfile();return;}
   try{if(!ctx.client())throw new Error('Онлайн холболт шаардлагатай.');if(!/^[a-f0-9-]{36}$/i.test(id)){const result=await ctx.client().rpc('get_profile_id',{p_username:decodeURIComponent(id)});if(result.error)throw result.error;id=result.data;}if(turn!==profileToken)return;if(!id)throw new Error('Profile олдсонгүй.');viewed=id;
    let result=await ctx.client().rpc('get_learning_profile',{p_user_id:id});if(result.error){const [p,q]=await Promise.all([ctx.client().rpc('get_public_profile',{p_user_id:id}),ctx.client().rpc('get_public_progress',{p_user_id:id})]);if(p.error||q.error)throw p.error||q.error;result={data:{profile:p.data?.[0],progress:q.data,plan:{}}};}
-   if(turn!==profileToken||uid!==ctx.user()?.id)return;if(!result.data?.profile)throw new Error('Profile олдсонгүй.');profileData=result.data;weekOffset=0;
+   if(turn!==profileToken||uid!==ctx.user()?.id||location.hash!==requestedHash)return;
+   if(!result.data?.profile)throw new Error('Profile олдсонгүй.');
+   profileData=result.data;weekOffset=0;
+   const canonical=profileHash(result.data.profile.username);
+   if(canonical&&canonical!==requestedHash)history.replaceState(history.state,'',canonical);
   }catch{if(turn===profileToken)profileData={error:'Profile ачаалсангүй эсвэл хэрэглэгч олдсонгүй.'};}finally{if(turn===profileToken){profileLoading=false;renderProfile();}}
  }
  function tile(label,value,icon,shortLabel){
@@ -564,7 +571,14 @@ export async function setupLearning(ctx) {
   planDaysFor,
   linksForProblem:p=>{ensureRelations();const links=problemLessons.get(canonicalKey(p))||[];return siteLanguage()==='en'?links.map(x=>({...x,title:x.titleEn})):links;},
   renderProblemLinks(p,parent,actions=parent){for(const day of planDaysFor(p)){const a=link('Өдөр '+day,'#plan/'+day);parent.append(a);}if(actions!==parent)actions.replaceChildren();const bookmark=button(store.get('bookmark',p.id).saved?siteText('Хадгалсан ✓','Bookmarked ✓'):siteText('Дараа бодох','Bookmark for later'),()=>{store.set('bookmark',p.id,toggleLaterBookmark(store.get('bookmark',p.id)));ctx.refreshDetail?.();});bookmark.prepend(uiIcon('bookmark'));actions.append(bookmark);},
-  progressChanged(id,before,after){store.recordTransition(id,before,after);schedule();},profileUpdated(){if(location.hash.startsWith('#profile'))void loadProfile();},
+  progressChanged(id,before,after){store.recordTransition(id,before,after);schedule();},profileUpdated(previousUsername){
+   if(!location.hash.startsWith('#profile'))return;
+   const own=ctx.profile(),current=profileHash(own?.username);
+   if(current&&viewed===ctx.user()?.id&&location.hash===profileHash(previousUsername)&&location.hash!==current){
+    history.replaceState(history.state,'',current);
+   }
+   void loadProfile();
+  },
   mastery:t=>tutorialMastery(t.id,recordFor(t.id),resolvePractice(relationsFor(t.id)?.practice||[],ctx.problems(),index()),ctx.progress())
  };
 }
