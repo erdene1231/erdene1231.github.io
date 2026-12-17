@@ -36,9 +36,57 @@ test('reader caches explicitly anonymous public documents, recovers offline, rev
    assert.deepEqual(events,expected);
   }
   await run(['fetch','First']);
-  next='offline';await run(['First','fetch']);
-  next={document:{title:'Second'},revision:2};await run(['First','fetch','Second']);
-  next=null;await run(['Second','fetch','missing']);assert.equal(records.size,0);
+  next='offline';await run(['fetch','First']);
+  next={document:{title:'Second'},revision:2};await run(['fetch','Second']);
+  next=null;await run(['fetch','fallback','missing']);assert.equal(records.size,0);
   await run(['fallback','missing'],{enabled:false});
  }finally{globalThis.fetch=savedFetch;delete globalThis.indexedDB;}
+});
+
+test('cached content and network run concurrently; a late disk read cannot overwrite a definitive result', async()=>{
+ const original=globalThis.fetch;
+ const config={supabaseUrl:'https://project.example',supabaseKey:'public'};
+ const id='task-race';
+ let completeDisk;
+ globalThis.indexedDB={open(){
+  const store={
+   get(){const req={result:{key:'statement:'+id,saved:Date.now(),revision:1,body:{title:'old'}}};
+    completeDisk=()=>req.onsuccess();return req;},
+   getAll:()=>request([]),put(){},delete(){}
+  };
+  return request({transaction:()=>({objectStore:()=>store})});
+ }};
+ // A fresh module instance has its own cached database connection.
+ const {loadPublicProblemDocument:load}=await import('../problem-public-cache.js?race');
+ try{
+  for(const [response,expected] of [
+   [{ok:true,json:async()=>[{document:{title:'new'},revision:2}]},['network start','new']],
+   [{status:403},['network start','fallback','unavailable']]
+  ]){
+   completeDisk=undefined;
+   const events=[];
+   globalThis.fetch=async()=>{events.push('network start');return response;};
+   await load({kind:'statement',id,revision:1,enabled:true,config,valid:()=>true,
+    display:({body})=>events.push(body.title),unavailable:()=>events.push('unavailable'),
+    fallback:async()=>{events.push('fallback');return null;}});
+   assert.ok(completeDisk,'disk was started but did not delay the result');
+   assert.deepEqual(events,expected);
+   completeDisk();
+   await new Promise(resolve=>setImmediate(resolve));
+   assert.deepEqual(events,expected);
+  }
+  const events=[];
+  let finishNetwork;
+  globalThis.fetch=()=>{events.push('network start');return new Promise(resolve=>{finishNetwork=resolve;});};
+  const pending=load({kind:'statement',id,revision:1,enabled:true,config,valid:()=>true,
+   display:({body})=>events.push(body.title),unavailable:()=>events.push('unavailable'),
+   fallback:async()=>assert.fail('anonymous hit must not use the signed-in fallback')});
+  await new Promise(resolve=>setImmediate(resolve));
+  completeDisk();
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.deepEqual(events,['network start','old']);
+  finishNetwork({status:403});
+  await pending;
+  assert.deepEqual(events,['network start','old','unavailable']);
+ }finally{globalThis.fetch=original;delete globalThis.indexedDB;}
 });

@@ -1,3 +1,4 @@
+import {problemIntent,toggleLaterBookmark} from './problem-intent.js?v=1';
 import {uiIcon} from './ui-icons.js?v=1';
 import {bindProblemLink} from './problem-links.js?v=1';
 import {readPrivateCourse,readPrivateRoadmap} from './private-course.js?v=170';
@@ -109,7 +110,7 @@ export async function setupLearning(ctx) {
   card.dataset.problemId=p.id;card.dataset.lang=lang;
   const title=bindProblemLink(el('a',undefined,'learning-problem-open'),p,open);title.append(el('strong',(item.priority?'★ ':'')+p.title),el('small',p.source+' · '+ratingLabel(p)+' · '+difficultyLabel(p,lang)+(item.stage?' · '+(en?item.stage:(stageMN[item.stage]||item.stage)):'')));card.append(title,el('span',en?priorityLabel(p):'Ач холбогдол: '+({low:'бага',medium:'дунд',high:'өндөр'}[priorityLevel(p)]),'priority-badge priority-'+priorityLevel(p)));
   const status=ctx.progress()[p.id]?.status||'new';card.append(el('span',statusText(status,en),'badge '+status));
-  const save=button('',()=>{const saved=!store.get('bookmark',p.id).saved;store.set('bookmark',p.id,{saved});updateBookmark();});save.dataset.bookmark=p.id;
+  const save=button('',()=>{store.set('bookmark',p.id,toggleLaterBookmark(store.get('bookmark',p.id)));updateBookmark();});save.dataset.bookmark=p.id;
   function updateBookmark(){save.textContent=store.get('bookmark',p.id).saved?(en?'Saved ✓':'Хадгалсан ✓'):(en?'Save for later':'Дараа бодох');}updateBookmark();card.append(save);return card;
  }
  function renderTutorial(t,lang,parent) {lastTutorial={t,lang,parent,catalog:ctx.problems()};tutorialStatusRefresh=null;
@@ -483,7 +484,7 @@ export async function setupLearning(ctx) {
   const charts=el('div',undefined,'profile-charts profile-stat-charts');ratingChart(stats,charts);tagChart(stats,charts);root.append(charts);
   weekly(datedStats,dates,root,self);
   const sections=[['circle-check',siteText('Бодсон бодлогууд','Solved problems'),stats.solved],['clock-3',siteText('Оролдож байгаа','Attempting'),stats.trying]];
-  if(self)sections.push(['bookmark',siteText('Дараа бодох','Solve later'),ctx.problems().filter(p=>store.get('bookmark',p.id).saved)],['refresh-cw',siteText('Дахин бодох','Retry'),ctx.problems().filter(p=>progress[p.id]?.status==='trying')]);
+  if(self)sections.push(['bookmark',siteText('Дараа бодох','Solve later'),ctx.problems().filter(p=>store.get('bookmark',p.id).saved)],['refresh-cw',siteText('Дахин бодох','Retry'),ctx.problems().filter(p=>problemIntent(store.get('bookmark',p.id),progress[p.id]?.status)==='retry')]);
   renderProblemCollections(root,sections);
  }
  function renderAdmin(){const root=$('learning-admin-body');if(!root)return;root.replaceChildren();if(!admin){root.append(el('p','Admin эрх шаардлагатай.'));return;}const idx=index(),missing=content.catalog.problems.filter(p=>!idx.has(canonicalKey(p))),rels=allRelations(),unlinked=ctx.problems().filter(p=>!rels.some(([,r])=>r.practice.some(i=>(i.key===canonicalKey(p)||String(i.key)===String(p.number)))));root.append(el('h3',siteText('Контентын чанар ба импорт','Content quality and imports')));
@@ -532,7 +533,7 @@ export async function setupLearning(ctx) {
   setTopics(value){topics=value;render();ctx.redraw?.();},
   planDaysFor,
   linksForProblem:p=>{ensureRelations();const links=problemLessons.get(canonicalKey(p))||[];return siteLanguage()==='en'?links.map(x=>({...x,title:x.titleEn})):links;},
-  renderProblemLinks(p,parent,actions=parent){for(const day of planDaysFor(p)){const a=link('Өдөр '+day,'#plan/'+day);parent.append(a);}if(actions!==parent)actions.replaceChildren();const bookmark=button(store.get('bookmark',p.id).saved?siteText('Хадгалсан ✓','Bookmarked ✓'):siteText('Дараа бодох','Bookmark for later'),()=>{store.set('bookmark',p.id,{saved:!store.get('bookmark',p.id).saved});ctx.refreshDetail?.();});bookmark.prepend(uiIcon('bookmark'));actions.append(bookmark);},
+  renderProblemLinks(p,parent,actions=parent){for(const day of planDaysFor(p)){const a=link('Өдөр '+day,'#plan/'+day);parent.append(a);}if(actions!==parent)actions.replaceChildren();const bookmark=button(store.get('bookmark',p.id).saved?siteText('Хадгалсан ✓','Bookmarked ✓'):siteText('Дараа бодох','Bookmark for later'),()=>{store.set('bookmark',p.id,toggleLaterBookmark(store.get('bookmark',p.id)));ctx.refreshDetail?.();});bookmark.prepend(uiIcon('bookmark'));actions.append(bookmark);},
   progressChanged(id,before,after){store.recordTransition(id,before,after);schedule();},profileUpdated(){if(location.hash.startsWith('#profile'))void loadProfile();},
   mastery:t=>tutorialMastery(t.id,recordFor(t.id),resolvePractice(relationsFor(t.id)?.practice||[],ctx.problems(),index()),ctx.progress())
  };

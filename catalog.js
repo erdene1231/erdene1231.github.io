@@ -11,7 +11,7 @@ export function difficultyLabel(problem,lang='mn') {
 export function getTags(problems) {
   return [...new Set(problems.flatMap(p=>p.tags))].sort((a,b)=>a.localeCompare(b));
 }
-export function filterProblems(problems, progress, filters) {
+export function filterProblems(problems, progress, filters, personalStatus) {
   // OR within a facet, AND between facets. Scalars support older callers.
   const choices=v=>(Array.isArray(v)?v:[v]).filter(x=>typeof x==='string'&&x);
   const sources=new Set(choices(filters.sources??filters.source).map(s=>s.toLowerCase()));
@@ -40,7 +40,7 @@ export function filterProblems(problems, progress, filters) {
       &&(!filters.priorityOnly||isHighPriority(p))
       &&(!band||(Number.isFinite(p.rating)&&p.rating>=band[0]&&p.rating<=band[1]))
       &&(min===null||(Number.isFinite(p.rating)&&p.rating>=min))&&(max===null||(Number.isFinite(p.rating)&&p.rating<=max))
-      &&(!statuses.size||statuses.has(e.status))
+      &&(!statuses.size||statuses.has(personalStatus?.(p.id,e.status)??e.status)||e.status==='solved'&&statuses.has('solved'))
       &&matchesQuery(p);
   });
   return result.sort((a,b)=>{

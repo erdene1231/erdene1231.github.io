@@ -392,3 +392,12 @@ html:not([data-theme=dark]) .catalog-status-menu {background:var(--ui-surface)}
  margin-block-start:4px;color:var(--ui-muted);font-size:12px;line-height:1.4;
  overflow-wrap:anywhere;
 }
+
+#library #problems .catalog-status-trigger[data-status=retry],
+.catalog-status-option[data-status=retry] {--catalog-status-color:#3777d4}
+#library #problems .catalog-status-trigger[data-status=later],
+.catalog-status-option[data-status=later] {--catalog-status-color:#8758bd}
+#library #problems .catalog-status-trigger[data-status=skipped],
+.catalog-status-option[data-status=skipped] {--catalog-status-color:#c6474d}
+.catalog-status-option:is([data-status=retry],[data-status=later],[data-status=skipped]) .catalog-status-dot {color:white}
+.catalog-status-menu .catalog-status-option:disabled {opacity:.5;cursor:not-allowed}

@@ -86,8 +86,9 @@ function attachPopup(trigger,panel) {
   }
   return schedule;
 }
-export function createCatalogFacet(container,kind,onChange,localize=(mn)=>mn){
-  const {label,all,help,en,choices}=fieldText[kind],isTag=kind==='tag';
+export function createCatalogFacet(container,kind,onChange,localize=(mn)=>mn,extraChoices={}){
+  const {label,all,help,en,choices:defaults}=fieldText[kind],isTag=kind==='tag';
+  const choices=defaults?{...defaults,...extraChoices}:null;
   const caption=(mn,index)=>en?localize(mn,en[index]):mn;
   const optionName=value=>choices?.[value]?localize(...choices[value]):value;
   if(en)container.dataset.siteNoTranslate='';
