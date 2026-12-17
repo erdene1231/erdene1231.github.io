@@ -98,6 +98,17 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
 #learning-profile-body .profile-streaks strong {font-size:21px}
 #learning-profile-body .profile-charts.profile-stat-charts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-block:18px}
 #learning-profile-body .profile-stat-charts>.profile-panel {margin:0}
+/* Let the panel surface show through the scrollbar track in either theme. */
+#learning-profile-body :is(.rating-chart-scroll,.tag-chart ul) {
+ --profile-scroll-thumb:color-mix(in srgb,var(--pf-muted) 62%,var(--pf-surface));
+ scrollbar-color:var(--profile-scroll-thumb) transparent;
+ scrollbar-width:thin;
+}
+@supports not (scrollbar-color: auto) {
+ #learning-profile-body :is(.rating-chart-scroll,.tag-chart ul)::-webkit-scrollbar {width:8px;height:8px}
+ #learning-profile-body :is(.rating-chart-scroll,.tag-chart ul)::-webkit-scrollbar-track {background:transparent}
+ #learning-profile-body :is(.rating-chart-scroll,.tag-chart ul)::-webkit-scrollbar-thumb {background:var(--profile-scroll-thumb,var(--pf-muted));border-radius:999px}
+}
 #learning-profile-body .profile-card-heading {display:flex;align-items:center;gap:8px}
 #learning-profile-body .profile-stat-charts>.profile-panel>p:last-child {padding-top:12px;border-top:1px solid var(--pf-line);margin-bottom:0}
 #learning-profile-body .profile-week-heading {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding-bottom:18px}
