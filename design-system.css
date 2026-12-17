@@ -45,6 +45,25 @@
 
 html[data-theme=dark] {--ui-backdrop:rgb(8 16 23 / 72%)}
 
+/* Show the surrounding surface through native scrollbar tracks.
+ * Keep the thumb visible and leave opt-in hidden scrollbars alone. */
+:root {
+  --ui-scroll-ink:#617184;
+  --ui-scroll-thumb:var(--ui-scroll-ink);
+  --ui-scroll-thumb:color-mix(in srgb,var(--ui-muted,var(--ui-scroll-ink)) 72%,transparent);
+}
+:root[data-theme=dark] {--ui-scroll-ink:#aabac9}
+@media (forced-colors:none) {
+  :root {scrollbar-color:var(--ui-scroll-thumb) transparent}
+  :where(*) {scrollbar-width:thin}
+  @supports not (scrollbar-color:auto) {
+    :where(*)::-webkit-scrollbar {width:8px;height:8px}
+    :where(*)::-webkit-scrollbar-track,:where(*)::-webkit-scrollbar-corner {background:transparent}
+    :where(*)::-webkit-scrollbar-thumb {background:var(--ui-scroll-thumb);border-radius:999px}
+    :where(*)::-webkit-scrollbar-button {display:none}
+  }
+}
+
 /* Public and admin page shells. Keep the common header, sidebar and gutters
    in their existing styles so their layout is identical to Problems. */
 body[data-site-page]:not([data-site-page=library],.ts-window) main > :is(#profile,#detail,#plan,#tutorials,#community,#groups,#olympiads,#cses,#admin,#admin-users,#admin-section,#admin-tutorials,#learning-admin) {
