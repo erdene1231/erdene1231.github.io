@@ -149,13 +149,25 @@ html body>.top .top-actions :is(#site-refresh,#site-language-toggle,#theme-toggl
 .catalog-status-menu .catalog-status-option:hover {background:var(--ui-hover)}
 .catalog-status-menu .catalog-status-option:focus-visible {outline:2px solid var(--ui-action);outline-offset:-2px}
 .catalog-status-option>svg {color:var(--ui-action)}
+:root {
+ --catalog-status-new:#d4dce5;
+ --catalog-status-trying:#e8c442;
+ --catalog-status-solved:#237a41;
+}
+html[data-theme=dark] {--catalog-status-new:#496280}
+#library #problems :is(.catalog-status-trigger)::before,
+.catalog-status-menu .catalog-status-dot {
+ background:var(--catalog-status-color,var(--catalog-status-new));border:0;
+}
+#library #problems .catalog-status-trigger[data-status=trying],
+.catalog-status-option[data-status=trying] {--catalog-status-color:var(--catalog-status-trying)}
+#library #problems .catalog-status-trigger[data-status=solved],
+.catalog-status-option[data-status=solved] {--catalog-status-color:var(--catalog-status-solved)}
 .catalog-status-dot {
  display:grid;place-items:center;width:21px;height:21px;box-sizing:border-box;border-radius:50%;
- border:1px solid #76899e;background:#e3e7ec;
 }
-html[data-theme=dark] .catalog-status-dot {background:#253b59}
-.catalog-status-option[data-status=trying] .catalog-status-dot {background:#59421f;border-color:#dab059;color:#ffe09b}
-.catalog-status-option[data-status=solved] .catalog-status-dot {background:#237a41;border-color:#70ae87;color:white}
+.catalog-status-option[data-status=trying] .catalog-status-dot {color:#3b2c07}
+.catalog-status-option[data-status=solved] .catalog-status-dot {color:white}
 
 #library #problems.catalog-reference-cards {gap:10px}
 body:not(.ps-window) #library #problems.catalog-reference-cards .problem {
@@ -304,9 +316,6 @@ body:not(.ps-window) #library #problems.catalog-reference-cards .problem-signals
 .catalog-list-all-tags li {padding:3px 8px;border-radius:6px;background:var(--ui-surface)}
 .catalog-status-menu {box-shadow:0 7px 0 rgb(0 0 0/.16)}
 html:not([data-theme=dark]) .catalog-status-menu {background:var(--ui-surface)}
-html:not([data-theme=dark]) .catalog-status-menu .catalog-status-dot {background:#ebf1f7;border-color:#a2b3c3}
-html:not([data-theme=dark]) .catalog-status-option[data-status=trying] .catalog-status-dot {background:#fff6db;border-color:#bb8523;color:#815207}
-html:not([data-theme=dark]) .catalog-status-option[data-status=solved] .catalog-status-dot {background:#daf3e8;border-color:#4d9b70;color:#216b44}
 
 @media(max-width:700px){
  body[data-site-page=library].catalog-phone .catalog-list-desktop-head {
