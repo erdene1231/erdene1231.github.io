@@ -19,7 +19,7 @@ import {setupProblemEditorial} from './problem-editorial.js?v=199';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
-import {setupLearning} from './learning.js?v=185';
+import {setupLearning} from './learning.js?v=186';
 import {setupTutorials,typeset} from './tutorials.js?v=199';
 import {setupGroups} from './groups.js?v=209';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
@@ -467,17 +467,36 @@ async function flushPracticeProgress(){
 function renderOwnAvatar() {
   const url=avatarPreviewUrl||avatarUrl(client,myProfile);$('own-avatar').hidden=!url;if(url)$('own-avatar').src=url;else $('own-avatar').removeAttribute('src');$('own-avatar-fallback').hidden=!!url;$('own-avatar-fallback').textContent=((myProfile?.full_name||myProfile?.username||'?')[0]||'?').toUpperCase();
 }
+function setAccountMenu(open,restoreFocus=false) {
+  const button=$('account');
+  $('account-menu').hidden=!open;
+  if(user)button.setAttribute('aria-expanded',String(open));
+  $('account-menu-feedback').textContent='';
+  if(restoreFocus)button.focus({preventScroll:true});
+}
 function renderAccountBadge() {
   const button=$('account'),image=$('account-avatar'),fallback=$('account-avatar-fallback'),
    initial=$('account-avatar-initial'),icon=$('account-avatar-icon'),label=$('account-label');
   const profile=user&&myProfile?.user_id===user.id?myProfile:null;
   const letter=Array.from((profile?.full_name||profile?.username||'').trim())[0]?.toUpperCase()||'';
   const url=avatarUrl(client,profile),signin=siteText('Нэвтрэх','Sign in');
-  const name=siteText('Миний профайл','My profile')+(profile?.username?' (@'+profile.username+')':'');
+  const name=siteText('Профайлын цэс','Profile menu')+(profile?.username?' (@'+profile.username+')':'');
   button.classList.toggle('account-with-avatar',!!user);
   button.setAttribute('aria-label',user?name:signin);
   button.title=user?name:signin;
-  if(user)button.removeAttribute('aria-haspopup');else button.setAttribute('aria-haspopup','dialog');
+  if(user){
+    button.removeAttribute('aria-haspopup');
+    button.setAttribute('aria-controls','account-menu');
+    button.setAttribute('aria-expanded',String(!$('account-menu').hidden));
+  }else{
+    setAccountMenu(false);
+    button.setAttribute('aria-haspopup','dialog');
+    button.removeAttribute('aria-controls');
+    button.removeAttribute('aria-expanded');
+  }
+  $('account-view-profile').lastElementChild.textContent=siteText('Профайл руу орох','View profile');
+  $('account-edit-profile').lastElementChild.textContent=siteText('Профайл засах','Edit profile');
+  $('account-menu-signout').lastElementChild.textContent=siteText('Гарах','Sign out');
   label.textContent=signin;label.hidden=!!user;
   initial.textContent=letter;initial.hidden=!letter;icon.toggleAttribute('hidden',!!letter);
   if(!url)image.removeAttribute('src');
@@ -741,7 +760,22 @@ async function init() {
   };
   labelAdminHome();onSiteLanguage(labelAdminHome);
   onSiteLanguage(renderAccountBadge);
-  $('account').onclick=()=>{if(user)location.hash='#profile';else openAccountDialog();};
+  $('account').onclick=()=>{
+    if(!user){openAccountDialog();return;}
+    const open=$('account-menu').hidden;
+    setAccountMenu(open);
+  };
+  $('account-edit-profile').onclick=()=>{setAccountMenu(false,true);openAccountDialog('profile');};
+  $('account-view-profile').onclick=()=>setAccountMenu(false,true);
+  const dismissAccountMenu=event=>{
+    if(!$('account-menu').hidden&&!$('account-nav').contains(event.target))setAccountMenu(false);
+  };
+  document.addEventListener('pointerdown',dismissAccountMenu);
+  document.addEventListener('focusin',dismissAccountMenu);
+  window.addEventListener('hashchange',()=>{if(!$('account-menu').hidden)setAccountMenu(false);});
+  $('account-nav').addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!$('account-menu').hidden){event.preventDefault();setAccountMenu(false,true);}
+  });
   groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,progress:()=>state,openProblem,onPracticeScore:reflectPracticeScore,flushPracticeProgress,openAccount:openAccountDialog});
   problemStatementUI=setupProblemStatement($('problem-statement'),{client:()=>client,user:()=>user,active:id=>selectedProblem?.id===id&&problemPageActive()});
   problemEditorialUI=setupProblemEditorial($('problem-editorial'),{client:()=>client,user:()=>user,active:id=>selectedProblem?.id===id&&problemPageActive()});
@@ -839,7 +873,20 @@ async function init() {
     finally{sectionRefresh.removeAttribute('aria-busy');sectionRefresh.disabled=false;}
   };
   $('auth-form').onsubmit=event=>{event.preventDefault();void authAction(accountUI.isRegistration());};
-  $('signout').onclick=async()=>{if(syncing){$('auth-feedback').textContent='Хадгалалт дуусахыг хүлээгээрэй.';return;}const {error}=await client.auth.signOut();if(error){$('auth-feedback').textContent=error.message;return;}await switchUser(null);$('auth-feedback').textContent='Account-аас гарлаа.';};
+  let signingOut=false;
+  async function signOutFrom(feedback,fromMenu=false){
+    if(!user||!client||signingOut)return;
+    if(syncing){feedback.textContent=siteText('Хадгалалт дуусахыг хүлээгээрэй.','Wait for saving to finish.');return;}
+    signingOut=true;
+    const result=await client.auth.signOut().catch(()=>({error:true}));
+    signingOut=false;
+    if(result.error){feedback.textContent=siteText('Гарч чадсангүй. Дахин оролдоно уу.','Could not sign out. Try again.');return;}
+    if(fromMenu&&!$('account-menu').hidden)setAccountMenu(false,true);
+    await switchUser(null);
+    $('auth-feedback').textContent=siteText('Бүртгэлээс гарлаа.','Signed out.');
+  }
+  $('signout').onclick=()=>void signOutFrom($('auth-feedback'));
+  $('account-menu-signout').onclick=()=>void signOutFrom($('account-menu-feedback'),true);
   $('retry-sync').onclick=()=>void sync();window.addEventListener('online',()=>void sync());
   // A cached ordinary problem can render even before the SDK is available.
   if(!catalogLoading&&data.problems.length&&!problemPracticeScope(location.hash,location.search,location.pathname))syncProblemRoute();

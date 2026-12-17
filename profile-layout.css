@@ -22,16 +22,20 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
 #learning-profile-body .profile-identity-meta>span {display:inline-flex;gap:6px;align-items:center;min-width:0;overflow-wrap:anywhere}
 #learning-profile-body .profile-identity-meta svg {width:17px;height:17px;color:inherit}
 #learning-profile-body .profile-public-bio {margin-block-start:8px!important;max-width:66ch}
-#learning-profile-body .profile-head-actions {gap:10px;margin-block-start:8px}
-#learning-profile-body .profile-head-actions .profile-icon-button,
-#learning-profile-body .profile-week-heading .profile-icon-button,
-#learning-profile-body .profile-section-jumps button {
+#learning-profile-body .profile-head-actions {gap:4px;margin-block-start:8px}
+#learning-profile-body .profile-head-actions .profile-icon-button {
+ display:inline-grid;place-items:center;inline-size:44px;min-inline-size:44px;block-size:44px;min-block-size:44px;
+ margin:0;padding:0;border:0;border-radius:8px;background:none;color:var(--pf-ink);
+}
+#learning-profile-body .profile-head-actions .profile-icon-button svg {width:20px;height:20px}
+#learning-profile-body .profile-head-actions .profile-icon-button:focus-visible {outline:2px solid var(--pf-accent);outline-offset:-2px}
+#learning-profile-body .profile-week-heading .profile-icon-button {
   display:inline-flex;justify-content:center;align-items:center;gap:8px;
   min-block-size:44px;min-inline-size:44px;margin:0;padding:0 14px;
   color:var(--pf-ink);background:var(--pf-surface);border:1px solid var(--pf-line);
   border-radius:8px;font-size:14px;font-weight:650;white-space:nowrap;
 }
-#learning-profile-body :is(.profile-head-actions,.profile-week-heading,.profile-section-jumps) button:not(:disabled):hover {border-color:var(--pf-accent);background:var(--pf-subtle)}
+#learning-profile-body :is(.profile-head-actions,.profile-week-heading) button:not(:disabled):hover {border-color:var(--pf-accent);background:var(--pf-subtle)}
 #learning-profile-body .profile-week-heading .profile-icon-button:disabled {background:var(--pf-subtle);opacity:.66}
 #learning-profile-body .profile-summary-stats {
  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;
@@ -59,7 +63,7 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
 #learning-profile-body .profile-bio-form .profile-glyph {color:inherit}
 #learning-profile-body .profile-bio-form p {grid-column:1/-1}
 #learning-profile-body .profile-bio-form p:empty {display:none}
-#learning-profile-body .profile-section-jumps,#learning-profile-body .profile-section-back,#learning-profile-body .profile-calendar-hint,#learning-profile-body .profile-week-current {display:none}
+#learning-profile-body .profile-calendar-hint,#learning-profile-body .profile-week-current {display:none}
 #learning-profile-body .profile-panel {
  padding:22px;margin:18px 0;min-width:0;border:1px solid var(--pf-line);border-radius:var(--pf-radius);
  color:var(--pf-ink);background:var(--pf-surface);
@@ -158,7 +162,6 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
  #profile #learning-profile-body .profile-page-identity h2 {font-size:23px;margin-block:0 4px}
  #learning-profile-body .profile-identity-meta {margin-top:7px;gap:5px 9px;font-size:12px}
  #profile #learning-profile-body .profile-head-actions {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin:0}
- #learning-profile-body .profile-head-actions .profile-icon-button {padding-inline:10px;font-size:13px}
  #profile #learning-profile-body .profile-summary-stats {padding:11px 0;margin-bottom:16px;grid-template-columns:none}
  #profile #learning-profile-body .profile-summary-stats .learning-stat {padding-inline:8px}
  #profile #learning-profile-body .profile-summary-stats .profile-stat-label {font-size:11px;gap:4px}
@@ -166,10 +169,6 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
  #profile #learning-profile-body .profile-summary-stats strong {font-size:19px}
  #profile #learning-profile-body .profile-summary-stats:has(>.learning-stat:nth-child(4)) strong {font-size:clamp(13px,4.1vw,19px)}
  #learning-profile-body .profile-bio-form {gap:8px;grid-template-columns:minmax(0,1fr) auto;margin-bottom:15px}
- #learning-profile-body .profile-section-jumps {display:flex;gap:8px;flex-wrap:wrap}
- #learning-profile-body .profile-section-jumps button {font-size:13px;padding-inline:10px;white-space:normal}
- #learning-profile-body .profile-section-back {display:inline-flex;gap:6px;align-items:center;min-height:44px;margin:0 0 5px;padding:0;color:var(--pf-accent);border:0;background:none;font-size:14px;font-weight:700}
- #learning-profile-body .profile-section-back svg {width:18px;height:18px}
  body[data-site-page=profile] #profile #learning-profile-body :is(.profile-activity,.weekly-progress) {padding:0;border:0;margin-block:24px}
  #learning-profile-body .activity-header {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
  #learning-profile-body .activity-header label {display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font-size:12px;color:var(--pf-muted)}
@@ -215,8 +214,6 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
 @media(min-width:701px){
  #learning-profile-body .profile-stat-charts>.profile-panel {min-block-size:186px}
  #learning-profile-body .profile-summary-stats {min-block-size:105px}
- #learning-profile-body .profile-head-actions .profile-icon-button:first-child {min-inline-size:189px}
- #learning-profile-body .profile-head-actions .profile-icon-button:last-child {min-inline-size:144px}
  #learning-profile-body .activity-header select {min-inline-size:270px}
  #learning-profile-body .profile-week-heading #profile-week-prev {min-inline-size:136px}
  #learning-profile-body .profile-week-heading #profile-week-next {min-inline-size:146px}

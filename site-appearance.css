@@ -122,6 +122,50 @@ html[data-theme=dark] .site-menu[open] .site-nav a:hover { color:var(--ink); bac
   border-radius:50%;
   flex:0 0 44px;
 }
+/* Keep the full touch target, but show only the photo or fallback. */
+html .top .top-actions #account.account-with-avatar {
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+.account-nav { position:relative; flex:none; }
+.top .top-actions .account-menu {
+  position:absolute;
+  z-index:3;
+  inset-block-start:calc(100% + 5px);
+  inset-inline-end:0;
+  width:min(200px,calc(100vw - 24px));
+  max-height:max(90px,calc(100dvh - 80px));
+  overflow:auto;
+  padding:4px;
+  border:1px solid var(--ui-line);
+  border-radius:10px;
+  background:var(--ui-surface);
+  color:var(--ui-ink);
+  box-shadow:0 4px 12px rgb(0 0 0 / 12%);
+}
+html .top .top-actions .account-menu :is(a,button) {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  width:100%;
+  min-height:44px;
+  margin:0;
+  padding:6px 9px;
+  border:0;
+  border-radius:6px;
+  background:transparent;
+  color:inherit;
+  font:inherit;
+  font-size:13px;
+  text-align:start;
+  text-decoration:none;
+}
+.top .top-actions .account-menu svg { flex:none; width:17px; height:17px; color:var(--ui-muted); }
+html .top .top-actions .account-menu :is(a,button):hover { background:var(--ui-hover); }
+.top .top-actions .account-menu :is(a,button):focus-visible { outline:2px solid var(--ui-action); outline-offset:-2px; }
+.top .top-actions #account-menu-feedback { margin:4px 9px 7px; font-size:12px; color:var(--ui-muted); }
+#account-menu-feedback:empty { display:none; }
 #account-avatar,#account-avatar-fallback {
   width:34px;
   height:34px;
