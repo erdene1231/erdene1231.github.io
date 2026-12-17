@@ -252,8 +252,6 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
     if(list||cards){
       const level=priorityLevel(p),title=el('span','catalog-list-title',p.title);
       title.dataset.siteNoTranslate='';title.title=p.title;
-      n.className='catalog-list-number';n.textContent=p.number+'. ';
-      if(list)title.prepend(n);
       heading.replaceChildren();
       const star=el('span','catalog-list-star '+level);
       if(level==='high'||level==='medium'){
@@ -273,7 +271,7 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
     if(!problemStudioWindow){const id=el('small','catalog-phone-label',n.textContent+' · '+p.source);meta.append(id);meta.querySelector('small').classList.add('catalog-wide-label');}
     b.dataset.problemId=p.id;
     if(list||cards){
-      const source=el('small','catalog-list-source',[p.source,p.ref,cards?'#'+p.number:''].filter(Boolean).join(' · '));
+      const source=el('small','catalog-list-source',['#'+p.number,p.source,p.ref].filter(Boolean).join(' · '));
       source.dataset.siteNoTranslate='';source.title=source.textContent;
       b.append(heading,source);
     }else b.append(heading,meta);
