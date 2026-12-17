@@ -174,7 +174,7 @@ export function setupProblemStatementEditor(root,ctx){
     const valid=()=>generation===turn&&actor===ctx.user()?.id&&activeEditor===editor&&!locked()&&root.getClientRects().length>0&&actions.destinationValid?.()!==false;
     if(!client||!actor||!valid())return;
     return openGraphLibraryPicker({client,opener,sectionLabel,onChoose,...actions,valid});
-   }}:{}),gridPresentationAllowed:si=>doc?.exampleMode!==GRADER_API_EXAMPLE_MODE||si!==4,changed:()=>{promoteEdition();touched=true;reviewed.checked=false;describeReview();},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,
+   }}:{}),gridPresentationAllowed:si=>doc?.exampleMode!==GRADER_API_EXAMPLE_MODE||si!==4,changed:()=>{promoteEdition();touched=true;reviewed.checked=false;describeReview();},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,personalStatus:ctx.personalStatus,
    uploadImage:async(file,current)=>{if(problemBackend().inlineStatement)throw Error('Энэ statement хадгалалтад зураг дэмжигдээгүй.');await ctx.requireBackend?.();return uploadTutorialImage(ctx.client(),id,file,actor,()=>generation===turn&&!locked()&&ctx.user()?.id===actor&&doc?.id===id&&current());},
    imageUrl:path=>tutorialImageUrl(ctx.client(),path,ctx.user()?.id,true)});
  }

@@ -205,7 +205,7 @@ export function setupGroupPractice(root,ctx){
    if(!ctx.problems().length){warnings.textContent=tr('Бодлогын сан хараахан ачаалагдаагүй байна.','The problem catalog is still loading.');return;}
    const previous=new Map(data.tasks.map(t=>[t.id,t]));
    picker=openProblemSelection({
-    problems:()=>ctx.problems(),progress:ctx.progress,selected:data.tasks.map(t=>t.id),allowShuffle:true,maxSelected:MAX_TASKS,
+    problems:()=>ctx.problems(),progress:ctx.pickerProgress||ctx.progress,personalStatus:ctx.personalStatus,selected:data.tasks.map(t=>t.id),allowShuffle:true,maxSelected:MAX_TASKS,
     valid:()=>live(data.token)&&editor===data&&setDialog.open,
     onSelect(rows,keys){
      // Keep the worksheet order and maxima; append new tasks in selection order.
