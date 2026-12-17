@@ -275,7 +275,19 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
       source.dataset.siteNoTranslate='';source.title=source.textContent;
       b.append(heading,source);
     }else b.append(heading,meta);
-    if(!list&&p.tags.length&&($('show-tags').checked||(!minimalist&&ownStatus(p.id)==='solved'))){const tags=el('div','tag-chips');if(minimalist)tags.classList.add('catalog-tag-strip');for(const tag of p.tags)tags.append(el('span','tag-chip',tag));tags.title=p.tags.join(' · ');b.append(tags);}
+    if(!list&&p.tags.length&&($('show-tags').checked||(!minimalist&&ownStatus(p.id)==='solved'))){
+      if(cards){
+        const tags=el('div','catalog-card-tags',p.tags.join(' · '));
+        tags.dataset.siteNoTranslate='';
+        b.append(tags);
+      }else{
+        const tags=el('div','tag-chips');
+        if(minimalist)tags.classList.add('catalog-tag-strip');
+        for(const tag of p.tags)tags.append(el('span','tag-chip',tag));
+        tags.title=p.tags.join(' · ');
+        b.append(tags);
+      }
+    }
     if(problemStudioWindow){
       const status=ownStatus(p.id),signals=el('div','problem-signals');const label=el('span','ps-solve-'+status,siteText(STATUS[status],{new:'Not started',trying:'In progress',solved:'Solved'}[status]));signals.append(label);
       const points=progressScore(entry(p.id),p.id);if(points!==null)signals.append(el('span','catalog-score',points+'/'+progressMaxScore(p.id)));
@@ -327,7 +339,8 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
   if(!filtered.length)rows.append(el('p','muted','Тохирох бодлого олдсонгүй. Шүүлтүүрээ өөрчлөөрэй.'));
   $('problems').replaceChildren(rows);
 }
-function renderCatalogKeepingAnchor(){
+function renderCatalogKeepingAnchor(preserveScroll=false){
+  const previousScroll=window.scrollY;
   const root=$('problems'),headerBottom=document.querySelector('body > .top')?.getBoundingClientRect().bottom??0;
   const currentPage=problemPage,previousPageSize=catalogPageSize;
   const first=[...root.querySelectorAll('a.open[data-problem-id]')].find(link=>{
@@ -335,6 +348,12 @@ function renderCatalogKeepingAnchor(){
   });
   const top=first?.getBoundingClientRect().top,id=first?.dataset.problemId;
   renderCatalog(currentPage,previousPageSize,id);
+  if(preserveScroll){
+    // Cards and List have different row headers. Switching with the toolbar
+    // should keep that toolbar in place, not align the first row to its old Y.
+    window.scrollTo({top:previousScroll,behavior:'instant'});
+    return;
+  }
   if(id){
     const next=root.querySelector('a.open[data-problem-id="'+CSS.escape(id)+'"]');
     if(next&&top!=null)window.scrollBy({top:next.getBoundingClientRect().top-top,behavior:'instant'});
@@ -603,7 +622,7 @@ async function init() {
   for(const button of document.querySelectorAll('[data-catalog-view]')){
     button.onclick=()=>{if(densityControl.value!==button.dataset.catalogView){densityControl.value=button.dataset.catalogView;densityControl.onchange();}};
   }
-  densityControl.onchange=()=>{try{if(!problemStudioWindow)localStorage.setItem('erdene:problem-density',densityControl.value);}catch{}renderCatalogKeepingAnchor();};
+  densityControl.onchange=()=>{try{if(!problemStudioWindow)localStorage.setItem('erdene:problem-density',densityControl.value);}catch{}renderCatalogKeepingAnchor(true);};
   data={problems:[],sources:[]};catalogLoading=configured;catalogFresh=!configured;loading=configured;
   // Configured clients use the authoritative catalog, without first downloading
   // a seed that cannot be used until that request completes.
