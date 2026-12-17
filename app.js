@@ -789,15 +789,15 @@ async function init() {
   $('account-nav').addEventListener('keydown',event=>{
     if(event.key==='Escape'&&!$('account-menu').hidden){event.preventDefault();setAccountMenu(false,true);}
   });
-  groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,progress:()=>state,openProblem,onPracticeScore:reflectPracticeScore,flushPracticeProgress,openAccount:openAccountDialog});
+  groupUI=setupGroups({client:()=>client,user:()=>user,problems:()=>data.problems,progress:()=>state,pickerProgress:visibleProgress,personalStatus:choiceFor,openProblem,onPracticeScore:reflectPracticeScore,flushPracticeProgress,openAccount:openAccountDialog});
   problemStatementUI=setupProblemStatement($('problem-statement'),{client:()=>client,user:()=>user,active:id=>selectedProblem?.id===id&&problemPageActive()});
   problemEditorialUI=setupProblemEditorial($('problem-editorial'),{client:()=>client,user:()=>user,active:id=>selectedProblem?.id===id&&problemPageActive()});
   social=setupSocial({client:()=>client,user:()=>user,problems:()=>data.problems,openProblem,viewProfile:id=>{if(learningUI)location.hash='#profile/'+id;else void social?.openProfile(id);},openAccount:openAccountDialog,notice});
-  adminUI=setupAdmin({progress:()=>problemStudioWindow?visibleProgress():state,client:()=>client,user:()=>user,refreshCatalog,filterChanged:()=>{populateTags();sourceFacet.setOptions(getSources(adminUI?.rows()||[],data.sources||[]));renderCatalog();},sources:()=>getSources(data.problems,data.sources||[])});
+  adminUI=setupAdmin({progress:visibleProgress,personalStatus:choiceFor,client:()=>client,user:()=>user,refreshCatalog,filterChanged:()=>{populateTags();sourceFacet.setOptions(getSources(adminUI?.rows()||[],data.sources||[]));renderCatalog();},sources:()=>getSources(data.problems,data.sources||[])});
   adminProfileUI=setupAdminProfiles($('admin-users'),{client:()=>client,user:()=>user,navigation:allowed=>{$('admin-users-link').hidden=!allowed;},saved:profile=>{if(profile.user_id===user?.id)void loadProfile();social?.connected();}});
   let studyStarted=false;
   function startStudy(){if(studyStarted)return;studyStarted=true;
-  tutorialUI=setupTutorials({requiresOnline:configured,problems:()=>data.problems,progress:()=>state,client:()=>client,user:()=>user,learning:()=>learningUI});
+  tutorialUI=setupTutorials({requiresOnline:configured,problems:()=>data.problems,progress:()=>state,pickerProgress:visibleProgress,personalStatus:choiceFor,client:()=>client,user:()=>user,learning:()=>learningUI});
   if(client)void tutorialUI.connected();
   void setupLearning({learningStore:learningProgressStore,isAdmin:()=>problemAdminAllowed,client:()=>client,user:()=>user,profile:()=>myProfile,problems:()=>data.problems,progress:()=>state,profileProgress:visibleProgress,openProblem,refreshCatalog,redraw:render,refreshDetail:renderDetail,refreshTutorialLibrary:()=>tutorialUI?.refreshStatus(),openAccount:openAccountDialog,bioUpdated(value){if(myProfile)myProfile.bio=value;if(!$('auth').open)$('account-bio').value=value;},socialProfile:id=>social.openProfile(id)}).then(ui=>{learningUI=ui;learningUI.accountChanged();tutorialUI.refreshLearning();render();if(selectedProblem)renderDetail();}).catch(()=>{for(const id of ['learning-profile-body','study-plan-body','learning-admin-body'])$(id).textContent='Сургалтын хэсэг түр ачаалсангүй. Хуудсаа дахин ачаална уу.';});
   }

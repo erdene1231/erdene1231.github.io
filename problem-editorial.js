@@ -83,7 +83,7 @@ export function setupProblemEditorialEditor(root,ctx){
     const valid=()=>generation===turn&&actor===ctx.user()?.id&&activeEditor===editor&&!locked()&&root.getClientRects().length>0&&actions.destinationValid?.()!==false;
     if(!client||!actor||!valid())return;
     return openGraphLibraryPicker({client,opener,sectionLabel,onChoose,...actions,valid});
-   }}:{}),changed:()=>{promoteEdition();touched=true;},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,
+   }}:{}),changed:()=>{promoteEdition();touched=true;},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,personalStatus:ctx.personalStatus,
    uploadImage:async(file,current)=>{if(problemBackend().inlineEditorial)throw Error('Энэ editorial хадгалалтад зураг дэмжигдээгүй.');await ctx.requireBackend?.();return uploadTutorialImage(ctx.client(),id,file,actor,()=>generation===turn&&!locked()&&ctx.user()?.id===actor&&doc?.id===id&&current());},
    imageUrl:path=>tutorialImageUrl(ctx.client(),path,ctx.user()?.id,true)});
  }

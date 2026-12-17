@@ -30,3 +30,14 @@ test('multiple status and priority choices combine with other facets',()=>{
  assert.deepEqual(ids({status:'trying',priorityLevel:'medium'}),['p3']);
  assert.deepEqual(ids({status:'hinted',priorities:[]}),problems.map(p=>p.id));
 });
+
+test('personal reminders filter independently without dropping underlying solves',()=>{
+ const progress={p0:{status:'solved'},p3:{status:'trying'}};
+ const status=(id,original)=>({p0:'retry',p1:'later',p2:'skipped'}[id]??original);
+ const pick=filters=>filterProblems(problems,progress,filters,status).map(p=>p.id);
+ assert.deepEqual(pick({statuses:['retry','skipped']}),['p0','p2']);
+ assert.deepEqual(pick({statuses:['later','skipped'],priorities:['medium','low'],sources:['CSES']}),['p1','p2']);
+ assert.deepEqual(pick({statuses:['solved']}),['p0']);
+ assert.deepEqual(pick({statuses:['new']}),['p4']);
+ assert.deepEqual(progress,{p0:{status:'solved'},p3:{status:'trying'}});
+});

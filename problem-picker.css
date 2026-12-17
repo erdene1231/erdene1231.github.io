@@ -31,7 +31,45 @@ html body dialog.problem-selection-dialog::backdrop {background:var(--ui-backdro
  gap:7px;padding:8px 0;border-block:1px solid var(--ui-line);
 }
 .problem-selection-dialog .problem-selection-filters>* {min-width:0}
-.problem-selection-dialog .problem-selection-filters :is(input,select) {min-height:38px;margin:0}
+.problem-selection-dialog .problem-selection-filters>label {gap:0;font-size:12px;font-weight:600}
+.problem-selection-dialog .problem-selection-filters>label input,
+.problem-selection-dialog .catalog-facet .facet-trigger {
+ box-sizing:border-box;height:40px;min-height:40px;margin:5px 0 0;padding:0 9px;
+ border:1px solid var(--ui-line);border-radius:7px;background:var(--ui-control);color:var(--ui-ink);
+ font-size:13px;font-weight:500;
+}
+.problem-selection-dialog .catalog-facet .facet-trigger::before {
+ width:6px;height:6px;margin-inline-end:3px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+ transform:translateY(-2px) rotate(45deg);
+}
+.problem-selection-dialog .catalog-facet .facet-trigger[aria-expanded=true]::before {transform:translateY(2px) rotate(225deg)}
+.problem-selection-dialog .catalog-facet .facet-trigger:is(:hover,[aria-expanded=true]) {
+ background:var(--ui-hover);border-color:var(--ui-line);
+}
+.problem-selection-dialog .catalog-facet .facet-body {
+ padding:6px;border:1px solid var(--ui-line);border-radius:8px;
+ background:var(--ui-surface);color:var(--ui-ink);box-shadow:none;
+}
+.problem-selection-dialog .facet-body .facet-hint {margin:3px 5px 6px;color:var(--ui-muted);font-size:11px}
+.problem-selection-dialog .facet-body input[type=search] {
+ box-sizing:border-box;height:36px;min-height:36px;padding:0 8px;margin:0 0 4px;font-size:13px;
+ border:1px solid var(--ui-line);border-radius:6px;background:var(--ui-control);color:var(--ui-ink);
+}
+.problem-selection-dialog .catalog-facet .facet-option {
+ flex-direction:row;justify-content:flex-start;align-items:center;gap:9px;
+ min-height:34px;margin:0;padding:4px 7px;border:0;border-radius:5px;color:var(--ui-ink);
+ text-align:start;font-size:13px;line-height:1.3;
+}
+.problem-selection-dialog .catalog-facet .facet-option[hidden] {display:none}
+.problem-selection-dialog .catalog-facet .facet-option:has(input:checked) {background:var(--ui-selected)}
+.problem-selection-dialog .catalog-facet .facet-option:hover {background:var(--ui-hover)}
+.problem-selection-dialog .catalog-facet .facet-option input {
+ appearance:auto;box-sizing:border-box;inline-size:15px;block-size:15px;
+ min-width:0;min-height:0;margin:0;padding:0;flex:none;accent-color:var(--ui-action);
+}
+@media (pointer:coarse) {
+ .problem-selection-dialog .catalog-facet .facet-option {min-height:44px}
+}
 .problem-selection-dialog .problem-selection-status {margin:8px 0 6px;color:var(--ui-muted);font-size:12px}
 html body dialog.problem-selection-dialog .problem-selection-columns {
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:8px;
@@ -79,6 +117,9 @@ html body dialog.problem-selection-dialog button.picker-icon:focus-visible {outl
 }
 .problem-selection-dialog .picker-status-dot[data-status=trying] {background:var(--catalog-status-trying)}
 .problem-selection-dialog .picker-status-dot[data-status=solved] {background:var(--catalog-status-solved)}
+.problem-selection-dialog .picker-status-dot[data-status=retry] {background:#3777d4}
+.problem-selection-dialog .picker-status-dot[data-status=later] {background:#8758bd}
+.problem-selection-dialog .picker-status-dot[data-status=skipped] {background:#c6474d}
 .problem-selection-dialog .picker-empty {margin:9px 4px;color:var(--ui-muted);font-size:12px}
 .problem-selection-dialog .problem-selection-footer {
  position:sticky;inset-block-end:0;z-index:1;display:flex;justify-content:end;gap:6px;
