@@ -4,7 +4,7 @@ import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-editorial')));
 import {priorityLevel} from './priority.js?v=52';
 import {validateTutorial} from './tutorial-model.js?v=167';
-import {drawArticle,typeset} from './tutorials.js?v=198';
+import {drawArticle,typeset} from './tutorials.js?v=199';
 import {openGraphLibraryPicker} from './graph-library-picker.js?v=182';
 import {mountBlockEditor,attachProblemPreview} from './tutorial-block-editor.js?v=191';
 import {uiIcon} from './ui-icons.js?v=1';

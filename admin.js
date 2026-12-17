@@ -1,7 +1,7 @@
 import {assertGraphAccountSupport} from './graph-write-protocol.js?v=217';
 import {mountProblemStudio,isProblemStudio,problemStudioUrl} from './problem-studio.js?v=2';
 import {validateTutorial} from './tutorial-model.js?v=167';
-import {drawArticle,typeset} from './tutorials.js?v=182';
+import {drawArticle,typeset} from './tutorials.js?v=199';
 import {statementSampleView} from './problem-statement-samples.js?v=143';
 import {siteText,siteLanguage,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-section')));
@@ -42,7 +42,7 @@ export function setupAdmin(ctx) {
   const body=documentEditors[kind]?.snapshot().doc,requested=siteLanguage(),actor=ctx.user()?.id;
   if(!body||!admin||!actor||!valid())return false;
   const locale=requested==='en'&&!body.translations?.en?'mn':requested;
-  const {document,sampleCaptions}=kind==='statement'?statementSampleView(body):{document:body};
+  const {document,captions:sampleCaptions}=kind==='statement'?statementSampleView(body):{document:body};
   const current=()=>valid()&&admin&&ctx.user()?.id===actor;
   if(!current())return false;
   drawArticle(document,host,locale,{client:ctx.client(),viewerId:actor,adminPreview:true,draftPreview:true,sampleCaptions});
