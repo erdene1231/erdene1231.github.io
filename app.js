@@ -241,16 +241,17 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
     if(list){
       const level=priorityLevel(p),title=el('span','catalog-list-title',p.title);
       title.dataset.siteNoTranslate='';title.title=p.title;
-      heading.replaceChildren();
+      n.className='catalog-list-number';
+      heading.replaceChildren(n);
+      const star=el('span','catalog-list-star '+level);
       if(level==='high'||level==='medium'){
-        const star=el('span','catalog-list-star '+level);
         const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
         svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
         const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d','m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1z');svg.append(path);
         const label=level==='high'?siteText('Өндөр ач холбогдол','High priority'):siteText('Дунд ач холбогдол','Medium priority');
-        star.append(svg);star.title=label;star.setAttribute('role','img');star.setAttribute('aria-label',label);heading.append(star);
-      }
-      heading.append(title);
+        star.append(svg);star.title=label;star.setAttribute('role','img');star.setAttribute('aria-label',label);
+      }else star.setAttribute('aria-hidden','true');
+      heading.append(star,title);
     }else if(isHighPriority(p)){const star=el('span','priority-star','★');star.title='Priority бодлого';star.setAttribute('aria-label','Priority');heading.prepend(star);}
     const meta=el('div','problem-meta');const rating=el('span','rating '+ratingClass(p),ratingLabel(p));rating.title=p.ratingKind==='unrated'?'Түвшин тогтоогоогүй':p.ratingKind==='official'?'Codeforces-ийн албан rating':(($('show-tags').checked||(!minimalist&&ownStatus(p.id)==='solved'))&&p.ratingBasis&&(siteLanguage()!=='en'||!/\p{Script=Cyrillic}/u.test(p.ratingBasis))?p.ratingBasis:'Зохиогчийн CF difficulty-ийн estimate; official биш');
     const priority=el('span','priority-badge priority-'+priorityLevel(p));
