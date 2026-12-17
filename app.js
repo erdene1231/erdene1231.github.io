@@ -339,7 +339,8 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
   if(!filtered.length)rows.append(el('p','muted','Тохирох бодлого олдсонгүй. Шүүлтүүрээ өөрчлөөрэй.'));
   $('problems').replaceChildren(rows);
 }
-function renderCatalogKeepingAnchor(){
+function renderCatalogKeepingAnchor(preserveScroll=false){
+  const previousScroll=window.scrollY;
   const root=$('problems'),headerBottom=document.querySelector('body > .top')?.getBoundingClientRect().bottom??0;
   const currentPage=problemPage,previousPageSize=catalogPageSize;
   const first=[...root.querySelectorAll('a.open[data-problem-id]')].find(link=>{
@@ -347,6 +348,12 @@ function renderCatalogKeepingAnchor(){
   });
   const top=first?.getBoundingClientRect().top,id=first?.dataset.problemId;
   renderCatalog(currentPage,previousPageSize,id);
+  if(preserveScroll){
+    // Cards and List have different row headers. Switching with the toolbar
+    // should keep that toolbar in place, not align the first row to its old Y.
+    window.scrollTo({top:previousScroll,behavior:'instant'});
+    return;
+  }
   if(id){
     const next=root.querySelector('a.open[data-problem-id="'+CSS.escape(id)+'"]');
     if(next&&top!=null)window.scrollBy({top:next.getBoundingClientRect().top-top,behavior:'instant'});
@@ -615,7 +622,7 @@ async function init() {
   for(const button of document.querySelectorAll('[data-catalog-view]')){
     button.onclick=()=>{if(densityControl.value!==button.dataset.catalogView){densityControl.value=button.dataset.catalogView;densityControl.onchange();}};
   }
-  densityControl.onchange=()=>{try{if(!problemStudioWindow)localStorage.setItem('erdene:problem-density',densityControl.value);}catch{}renderCatalogKeepingAnchor();};
+  densityControl.onchange=()=>{try{if(!problemStudioWindow)localStorage.setItem('erdene:problem-density',densityControl.value);}catch{}renderCatalogKeepingAnchor(true);};
   data={problems:[],sources:[]};catalogLoading=configured;catalogFresh=!configured;loading=configured;
   // Configured clients use the authoritative catalog, without first downloading
   // a seed that cannot be used until that request completes.
