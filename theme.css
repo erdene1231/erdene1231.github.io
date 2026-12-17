@@ -287,14 +287,14 @@ html:not([data-theme=dark]) .method.home-sections{background:#fff}
 #problems.minimalist .problem h3{font-size:18px;line-height:1.45}
 #problems.minimalist .problem .number{padding-top:4px;font-size:10px}
 #problems.minimalist .problem-meta small{font-size:10px}
-#problems.minimalist .minimal-status{width:44px;height:44px;position:relative;display:grid;place-items:center;margin:0;align-self:center}
-#problems.minimalist .minimal-status::before{content:'';box-sizing:border-box;width:28px;height:28px;border:1px solid transparent;border-radius:50%;background:var(--catalog-unstarted,#e3e7ec)}
-#problems.minimalist .minimal-status[data-status=solved]::before{background:#237a41}
-#problems.minimalist .minimal-status[data-status=trying]::before{background:#e8c442}
-#problems.minimalist .minimal-status-select{position:absolute;inset:0;width:44px;height:44px;margin:0;padding:0;opacity:0;cursor:pointer}
-#problems.minimalist .minimal-status:focus-within{outline:2px solid var(--green);outline-offset:2px;border-radius:50%}
-html[data-theme=dark] #problems.minimalist .minimal-status::before{border-color:#d1dfd5;--catalog-unstarted:#253b59}
-html[data-theme=dark] #problems.minimalist .minimal-status[data-status=new]::before{border-color:#7189a8}
+#problems:is(.minimalist,.catalog-list) .minimal-status{width:44px;height:44px;position:relative;display:grid;place-items:center;margin:0;align-self:center}
+#problems:is(.minimalist,.catalog-list) .minimal-status::before{content:'';box-sizing:border-box;width:28px;height:28px;border:1px solid transparent;border-radius:50%;background:var(--catalog-unstarted,#e3e7ec)}
+#problems:is(.minimalist,.catalog-list) .minimal-status[data-status=solved]::before{background:#237a41}
+#problems:is(.minimalist,.catalog-list) .minimal-status[data-status=trying]::before{background:#e8c442}
+#problems:is(.minimalist,.catalog-list) .minimal-status-select{position:absolute;inset:0;width:44px;height:44px;margin:0;padding:0;opacity:0;cursor:pointer}
+#problems:is(.minimalist,.catalog-list) .minimal-status:focus-within{outline:2px solid var(--green);outline-offset:2px;border-radius:50%}
+html[data-theme=dark] #problems:is(.minimalist,.catalog-list) .minimal-status::before{border-color:#d1dfd5;--catalog-unstarted:#253b59}
+html[data-theme=dark] #problems:is(.minimalist,.catalog-list) .minimal-status[data-status=new]::before{border-color:#7189a8}
 #problems.minimalist .problem-learning-links,#problems.minimalist .hint-meter{display:none}
 
 #problems.minimalist .catalog-tag-strip {min-width:0;max-width:100%;height:auto;min-height:0;max-height:none;flex-wrap:wrap;align-content:start;overflow:visible;white-space:normal;}

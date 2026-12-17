@@ -5,7 +5,7 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
  const stats=document.querySelector('main > .stats'),progress=$('progress');
  const nav=$('site-navigation'),top=document.querySelector('body > .top .top-actions');
  const rating=library.querySelector('.catalog-rating-info'),ratingTrigger=rating.querySelector('summary');
- const density=$('problem-density'),input=$('search');
+ const density=$('problem-density'),views=library.querySelector('.catalog-view-switch'),input=$('search');
  const preferences=document.createElement('div');preferences.className='catalog-phone-preferences';preferences.hidden=true;nav.prepend(preferences);
  const origins=new Map();
  const detailActions=['problem-link','problem-hints-button','problem-solvers-button','problem-editorial-button','problem-share','problem-share-message','problem-share-url'].map($).filter(Boolean);
@@ -59,8 +59,8 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
   if(phone){
    if(progress.parentNode!==stats)stats.append(progress);
    const count=$('results-count');
-   if(count.nextElementSibling!==density.parentNode)density.parentNode.before(count);
-   if(rating.previousElementSibling!==density.parentNode)density.parentNode.after(rating);
+   if(count.nextElementSibling!==views)views.before(count);
+   if(rating.previousElementSibling!==views)views.after(rating);
   }else{
    for(const node of [progress,rating,$('results-count')])restore(node);
   }

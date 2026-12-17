@@ -1,0 +1,89 @@
+/* Only the public catalog changes density. Problem Studio keeps its controls. */
+body:not(.ps-window) #library .catalog-toggles {border-bottom:0}
+body:not(.ps-window) #library .catalog-density-label,
+body.ps-window #library .catalog-view-switch {display:none}
+#library .catalog-view-switch {
+ display:inline-flex;align-items:center;flex:none;gap:2px;padding:2px;
+ border:1px solid var(--ui-line);border-radius:10px;color:var(--ui-muted);
+}
+html #library .catalog-view-switch button {
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-height:38px;min-width:40px;margin:0;padding:0 9px;
+ border:0;border-radius:7px;background:transparent;color:inherit;font-size:13px;
+}
+html #library .catalog-view-switch button[aria-pressed=true] {background:var(--ui-selected);color:var(--ui-action);font-weight:650}
+#library .catalog-view-switch button:hover {color:var(--ui-ink)}
+#library .catalog-view-switch svg {flex:none}
+#library #problems.catalog-list {
+ display:grid;grid-template-columns:minmax(0,1fr);gap:0;border:0;
+}
+#library #problems.catalog-list .problem {
+ display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto;
+ align-items:center;gap:0 12px;min-width:0;min-height:44px;padding:2px 9px;
+ border:0;border-radius:6px;background:transparent;
+}
+#library #problems.catalog-list .problem:nth-child(odd) {background:var(--ui-control)}
+#library #problems.catalog-list .problem:hover {background:var(--ui-hover)}
+#library #problems.catalog-list .problem .open {
+ display:block;grid-column:1;grid-row:1;min-width:0;color:var(--ui-ink);
+}
+#library #problems.catalog-list .problem .open:focus-visible {outline-offset:1px}
+#library #problems.catalog-list .problem h3 {
+ display:flex;align-items:center;gap:6px;min-width:0;margin:0;font-size:14px;line-height:1.3;
+}
+.catalog-list-title,.catalog-list-source {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catalog-list-source {display:block;color:var(--ui-muted);font-size:11px;line-height:1.3}
+.catalog-list-star {display:inline-flex;flex:none;color:#896300}
+html[data-theme=dark] .catalog-list-star {color:#f5ca62}
+.catalog-list-star svg {width:14px;height:14px;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;fill:none}
+.catalog-list-star.high svg {fill:currentColor}
+.catalog-list-tags {
+ display:flex;justify-content:flex-end;align-items:center;gap:2px;min-width:0;
+ color:var(--ui-muted);font-size:12px;line-height:1.25;
+}
+.catalog-list-tags>span {overflow:hidden;white-space:nowrap;min-width:0}
+.catalog-list-tag-more,.catalog-list-tag-dismiss {
+ display:inline-grid;place-items:center;flex:none;width:34px;height:30px;margin:0;padding:0;
+ border:0;border-radius:5px;background:transparent;color:inherit;
+}
+.catalog-list-tag-more[hidden],.catalog-list-tag-popup[hidden] {display:none}
+.catalog-list-tag-more:hover,.catalog-list-tag-dismiss:hover {background:var(--ui-hover);color:var(--ui-ink)}
+.catalog-list-tag-popup {
+ position:fixed;z-index:30;width:min(290px,calc(100vw - 16px));overflow:auto;
+ padding:7px 10px 10px;border:1px solid var(--ui-line);border-radius:9px;
+ background:var(--ui-surface);color:var(--ui-ink);font-size:13px;
+ box-shadow:0 4px 15px rgb(0 0 0 / 16%);
+}
+.catalog-list-tag-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.catalog-list-all-tags {display:flex;flex-wrap:wrap;gap:5px;list-style:none;padding:0;margin:3px 0 0}
+.catalog-list-all-tags li {
+ min-width:0;overflow-wrap:anywhere;border:1px solid var(--ui-line);
+ border-radius:5px;padding:2px 6px;color:var(--ui-muted);font-size:12px;
+}
+#library #problems.catalog-list .problem-signals {
+ grid-column:3;grid-row:1;align-self:center;align-items:center;justify-content:end;
+ flex-direction:row;gap:5px;
+}
+#library #problems.catalog-list .problem-signals .rating {
+ min-width:43px;justify-content:center;text-align:center;font-variant-numeric:tabular-nums;
+}
+#library #problems.catalog-list .minimal-status {width:40px;height:40px}
+#library #problems.catalog-list .minimal-status::before {width:22px;height:22px}
+#library #problems.catalog-list .minimal-status::after {width:9px;height:5px}
+#library #problems.catalog-list .minimal-status-select {width:100%;height:100%;min-height:0}
+#library #problems.catalog-list .catalog-score {min-width:43px;padding-inline:4px}
+#library #problems.catalog-list .problem>.problem-learning-links {grid-column:1/-1;margin-block:0 2px}
+@media(max-width:700px){
+ #library .catalog-view-switch button {min-height:42px;min-width:44px;padding-inline:6px}
+ #library .catalog-view-switch button span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #library #problems.catalog-list .problem {
+  grid-template-columns:minmax(0,1fr) auto;gap:0 5px;padding-inline:6px;
+ }
+ #library #problems.catalog-list .problem-signals {grid-column:2;grid-row:1/span 2;gap:3px}
+ #library #problems.catalog-list .minimal-status {width:44px;height:44px}
+ #library #problems.catalog-list .catalog-score {min-height:36px}
+ .catalog-list-tags {grid-column:1;grid-row:2;justify-content:flex-start}
+ .catalog-list-tags>span {padding-block-end:2px}
+ .catalog-list-tags-empty {display:none}
+ .catalog-list-tag-more {width:36px;height:25px}
+}
