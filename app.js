@@ -19,7 +19,7 @@ import {setupProblemEditorial} from './problem-editorial.js?v=199';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
-import {setupLearning} from './learning.js?v=186';
+import {setupLearning} from './learning.js?v=187';
 import {setupTutorials,typeset} from './tutorials.js?v=199';
 import {setupGroups} from './groups.js?v=209';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
@@ -494,8 +494,9 @@ function renderAccountBadge() {
     button.removeAttribute('aria-controls');
     button.removeAttribute('aria-expanded');
   }
-  $('account-view-profile').lastElementChild.textContent=siteText('Профайл руу орох','View profile');
+  $('account-view-profile').lastElementChild.textContent=siteText('Миний профайл','My profile');
   $('account-edit-profile').lastElementChild.textContent=siteText('Профайл засах','Edit profile');
+  $('account-menu-settings').lastElementChild.textContent=siteText('Тохиргоо','Settings');
   $('account-menu-signout').lastElementChild.textContent=siteText('Гарах','Sign out');
   label.textContent=signin;label.hidden=!!user;
   initial.textContent=letter;initial.hidden=!letter;icon.toggleAttribute('hidden',!!letter);
@@ -630,7 +631,8 @@ async function refreshCatalog(){
   try{localStorage.setItem('think-cp:online-catalog',JSON.stringify(document));}catch{}
   populateTags();populateSources();return true;
  }catch{
-  if(isCurrent())catalogStatus(data.problems.length?siteText('Шинэ жагсаалт татагдсангүй. Хадгалсан хувилбарыг харуулж байна.','Could not refresh the catalog. Showing the saved copy.'):siteText('Бодлогын сан ачаалагдсангүй. Дахин оролдоно уу.','Could not load the catalog. Please retry.'));
+  // A failed background refresh is silent while an existing catalog is usable.
+  if(isCurrent()&&!data.problems.length)catalogStatus(siteText('Бодлогын сан ачаалагдсангүй. Дахин оролдоно уу.','Could not load the catalog. Please retry.'));
   return false;
  }finally{
   if(isCurrent()){
@@ -766,6 +768,7 @@ async function init() {
     setAccountMenu(open);
   };
   $('account-edit-profile').onclick=()=>{setAccountMenu(false,true);openAccountDialog('profile');};
+  $('account-menu-settings').onclick=()=>{setAccountMenu(false,true);openAccountDialog('settings');};
   $('account-view-profile').onclick=()=>setAccountMenu(false,true);
   const dismissAccountMenu=event=>{
     if(!$('account-menu').hidden&&!$('account-nav').contains(event.target))setAccountMenu(false);
