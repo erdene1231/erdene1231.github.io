@@ -1,7 +1,7 @@
 /* File and Library use the same icon-only controls in all Studio headers. */
 .ps-workspace .ps-header .ps-actions :is(#ps-file-label,#ps-library),
 body #admin-tutorials .ts-workspace-header :is(.ts-file-menu>summary,#tutorial-library-toggle),
-body.gs-page .gs-product-header .gs-product-actions :is(#gs-file-menu-toggle,#gs-library-toggle) {
+body.gs-page .gs-product-header .gs-product-actions :is(#gs-file-menu-toggle,#gs-library-toggle,#site-language-toggle,#theme-toggle) {
  box-sizing:border-box;display:grid;place-items:center;flex:none;
  inline-size:44px;min-inline-size:44px;block-size:44px;min-block-size:44px;
  margin:0;padding:0;border:0;border-radius:7px;background:transparent;box-shadow:none;
@@ -9,7 +9,7 @@ body.gs-page .gs-product-header .gs-product-actions :is(#gs-file-menu-toggle,#gs
 }
 .ps-workspace .ps-header .ps-actions :is(#ps-file-label,#ps-library)>svg,
 body #admin-tutorials .ts-workspace-header :is(.ts-file-menu>summary,#tutorial-library-toggle)>svg,
-body.gs-page .gs-product-header .gs-product-actions :is(#gs-file-menu-toggle,#gs-library-toggle)>svg {
+body.gs-page .gs-product-header .gs-product-actions :is(#gs-file-menu-toggle,#gs-library-toggle,#site-language-toggle)>svg {
  display:block;width:20px;height:20px;pointer-events:none;
 }
 .ps-workspace .ps-header #ps-file-label::after,
@@ -17,12 +17,12 @@ body #admin-tutorials .ts-workspace-header .ts-file-menu>summary::after,
 body.gs-page .gs-product-header #gs-file-menu-toggle::after {content:none}
 .ps-workspace .ps-header .ps-actions :is(#ps-file-label,#ps-library):is(:hover,:focus-visible),
 body #admin-tutorials .ts-workspace-header :is(.ts-file-menu>summary,#tutorial-library-toggle):is(:hover,:focus-visible),
-body.gs-page .gs-product-header .gs-product-actions :is(#gs-file-menu-toggle,#gs-library-toggle):is(:hover,:focus-visible) {
+body.gs-page .gs-product-header .gs-product-actions :is(#gs-file-menu-toggle,#gs-library-toggle,#site-language-toggle,#theme-toggle):is(:hover,:focus-visible) {
  background:var(--studio-hover,var(--gs-control-hover,var(--ui-hover)));
 }
 .ps-workspace .ps-header .ps-actions :is(#ps-file-label,#ps-library):focus-visible,
 body #admin-tutorials .ts-workspace-header :is(.ts-file-menu>summary,#tutorial-library-toggle):focus-visible,
-body.gs-page .gs-product-header .gs-product-actions :is(#gs-file-menu-toggle,#gs-library-toggle):focus-visible {
+body.gs-page .gs-product-header .gs-product-actions :is(#gs-file-menu-toggle,#gs-library-toggle,#site-language-toggle,#theme-toggle):focus-visible {
  outline:2px solid var(--studio-accent,var(--gs-accent,var(--ui-action)));outline-offset:-2px;
 }
 @media(max-width:700px) {
@@ -34,3 +34,7 @@ body.gs-page .gs-product-header .gs-product-actions :is(#gs-file-menu-toggle,#gs
  }
  .ps-workspace .ps-header .ps-mobile-preview:disabled {display:none}
 }
+
+/* The standalone Graph Studio header fits the shared 44px controls at every breakpoint. */
+body.gs-page .gs-shell > header.gs-product-header {min-block-size:48px;padding-block:1px}
+body.gs-page .gs-product-header #theme-toggle>svg {width:20px;height:20px}
