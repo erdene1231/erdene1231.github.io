@@ -1,9 +1,9 @@
 import {problemIntent,problemIntentLabels,planProblemChoice} from './problem-intent.js?v=1';
 import {uiIcon} from './ui-icons.js?v=1';
-import {createCatalogListTags} from './catalog-list.js?v=3';
+import {createCatalogListTags} from './catalog-list.js?v=4';
 import {createCatalogStatusMenu} from './catalog-status-menu.js?v=3';
 import {setupAccountUI,rememberSignupUsername,signupUsernameFor,clearSignupUsername} from './account-ui.js?v=5';
-import {setupCatalogResponsive} from './catalog-responsive.js?v=8';
+import {setupCatalogResponsive} from './catalog-responsive.js?v=9';
 import {setupExternalProgress} from './external-progress.js?v=12';
 import {combineSolved,judges} from './external-judges.js?v=1';
 import {createCsesView} from './cses.js?v=4';
@@ -26,7 +26,7 @@ let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemState
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch} from './progress.js?v=200';
 import {getSolvers} from './community.js?v=52';
 import {setupAdmin} from './admin.js?v=181';
-import {isProblemStudio,problemStudioUrl} from './problem-studio.js?v=7';
+import {isProblemStudio,problemStudioUrl} from './problem-studio.js?v=8';
 const problemStudioWindow=isProblemStudio();
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=168';
 import {rpc,ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=53';
@@ -233,7 +233,7 @@ function renderCatalogView(){
 function renderCatalog(restorePage,restorePageSize,restoreId) {
   const filters={query:$('search').value,sources:sourceFacet.values(),statuses:statusFacet.values(),tags:tagFacet.values(),requireAllTags:tagFacet.requireAll,minRating:$('min-rating').value,maxRating:$('max-rating').value,priorities:priorityFacet.values(),sort:$('sort').value};
   const filterKey=JSON.stringify([filters,shuffleSeed]);if(filterKey!==lastFilterKey){problemPage=0;lastFilterKey=filterKey;}
-  const minimalist=$('problem-density').value==='minimalist',list=!minimalist&&!problemStudioWindow,cards=minimalist&&!problemStudioWindow;
+  const minimalist=$('problem-density').value==='minimalist',list=!minimalist,cards=minimalist;
   catalogListTags?.reset();catalogStatusMenu?.close();renderCatalogView();
   $('problems').classList.toggle('catalog-list',list);
   $('problems').classList.toggle('catalog-reference-cards',cards);
@@ -259,7 +259,9 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
   if(list&&filtered.length){
     const labels=el('div','catalog-list-columns');labels.setAttribute('aria-hidden','true');
     const signals=el('div','catalog-list-signal-labels');
-    signals.append(el('span','','Rating'),el('span','',siteText('Төлөв','Status')),el('span','',siteText('Оноо','Score')),el('span'));
+    signals.append(el('span','','Rating'),el('span','',siteText('Төлөв','Status')),el('span','',siteText('Оноо','Score')));
+    if(problemStudioWindow)signals.append(el('span','',siteText('Нийтлэл','Visibility')));
+    signals.append(el('span'));
     labels.append(el('span','',siteText('Бодлого','Problem')),el('span','','Tags'),signals);rows.append(labels);
   }
   for(const p of filtered.slice(start,end)) {
@@ -305,13 +307,20 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
       }
     }
     if(problemStudioWindow){
-      const status=ownStatus(p.id),signals=el('div','problem-signals');const label=el('span','ps-solve-'+status,siteText(STATUS[status],{new:'Not started',trying:'In progress',solved:'Solved'}[status]));signals.append(label);
-      const points=progressScore(entry(p.id),p.id);if(points!==null)signals.append(el('span','catalog-score',points+'/'+progressMaxScore(p.id)));
-      n.className='ps-number';meta.prepend(n);
-      const glyph=el('span','ps-item-icon');glyph.append(uiIcon('file-code',17));b.prepend(glyph);
+      const status=ownStatus(p.id),signals=el('div','problem-signals');
+      const dot=el('span','minimal-status ps-progress-dot');dot.dataset.status=status;
+      dot.title=siteText(STATUS[status],{new:'Not started',trying:'In progress',solved:'Solved'}[status]);
+      dot.setAttribute('role','img');dot.setAttribute('aria-label',dot.title);
+      const points=progressScore(entry(p.id),p.id);
+      const score=el('span','catalog-score',(points??'—')+'/'+progressMaxScore(p.id));score.dataset.scoreSet=String(points!==null);
       const visibility=el('span',p.archived?'ps-archived':'ps-active',p.archived?siteText('Хассан','Archived'):siteText('Идэвхтэй','Active'));
-      visibility.prepend(uiIcon(p.archived?'archive':'circle-check',15));
-      row.append(b,signals,visibility,adminUI.rowMenu(p));rows.append(row);continue;
+      const menu=adminUI.rowMenu(p);
+      if(list)signals.append(rating,dot,score,visibility,menu);
+      else signals.append(rating,visibility,score,dot);
+      row.append(b);
+      if(list&&p.tags.length&&($('show-tags').checked||status==='solved'))row.append(catalogListTags.make(p));
+      if(cards)row.append(menu);
+      row.append(signals);rows.append(row);continue;
     }
     const actual=ownStatus(p.id),value=choiceFor(p.id,actual),importOnly=importedOnly(p.id);
     const disabled=loading||catalogLoading;
@@ -650,11 +659,11 @@ async function init() {
   const densityControl=$('problem-density');
   catalogListTags=createCatalogListTags({siteText,el,icon:uiIcon});
   catalogStatusMenu=createCatalogStatusMenu({el,icon:uiIcon,siteText,labels:catalogStatusLabels});
-  try{densityControl.value=normalizeCatalogView(localStorage.getItem('erdene:problem-density'));}catch{}
+  try{densityControl.value=normalizeCatalogView(localStorage.getItem(problemStudioWindow?'erdene:studio-problem-density':'erdene:problem-density')||(problemStudioWindow?'compact':''));}catch{}
   for(const button of document.querySelectorAll('[data-catalog-view]')){
     button.onclick=()=>{if(densityControl.value!==button.dataset.catalogView){densityControl.value=button.dataset.catalogView;densityControl.onchange();}};
   }
-  densityControl.onchange=()=>{try{if(!problemStudioWindow)localStorage.setItem('erdene:problem-density',densityControl.value);}catch{}renderCatalogKeepingAnchor(true);};
+  densityControl.onchange=()=>{try{localStorage.setItem(problemStudioWindow?'erdene:studio-problem-density':'erdene:problem-density',densityControl.value);}catch{}renderCatalogKeepingAnchor(true);};
   data={problems:[],sources:[]};catalogLoading=configured;catalogFresh=!configured;loading=configured;
   // Configured clients use the authoritative catalog, without first downloading
   // a seed that cannot be used until that request completes.

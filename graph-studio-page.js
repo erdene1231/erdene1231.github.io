@@ -979,7 +979,7 @@ function previewTemplate(){
 function localizeTemplatePicker(){
  const labels={
   'gs-recovery-menu':['Ноорог сэргээх…','Recover draft…'],'gs-recovery-title':['Ноорог сэргээх','Recover draft'],'gs-recovery-dismiss':['Хаах','Close'],
-  'gs-library-toggle':['Графын сан','Graph Library'],'gs-library-title':['Графын сан','Graph Library'],
+  'gs-library-title':['Графын сан','Graph Library'],
   'gs-new-graph':['+ Шинэ граф','+ New Graph'],'gs-local-graph':['Хөтчийн ноорог руу','Open browser draft'],
   'gs-blank-canvas':['Шинээр үүсгэх…','New…'],'gs-file-open':['Нээх…','Open…'],'gs-file-save':['Хадгалах','Save'],
   'gs-file-save-as':['Өөр нэрээр хадгалах…','Save As…'],'gs-template-title':['Шинэ граф үүсгэх','Create New'],
@@ -993,6 +993,9 @@ function localizeTemplatePicker(){
   'gs-template-close':['Болих','Cancel'],'gs-new-name-label':['Графын нэр (заавал биш)','Graph name (optional)'],'gs-new-height-label':['Өндөр · 10–1000','Height · 10–1000'],'gs-new-width-label':['Өргөн · тогтмол','Width · fixed']
  };
  for(const [id,words] of Object.entries(labels))$(id).textContent=tr(...words);
+ for(const [control,icon,label] of [[fileToggle,'file-text',tr('Файл','File')],[libraryToggle,'book-open',tr('Графын сан','Graph Library')]]){
+  control.replaceChildren(uiIcon(icon,20));control.title=label;control.setAttribute('aria-label',label);control.dataset.siteNoTranslate='';
+ }
  createDismiss.setAttribute('aria-label',tr('Хаах','Close'));createDismiss.title=createDismiss.getAttribute('aria-label');
  createCanvasTitle.textContent=tr('Самбарын хэмжээ','Canvas size');
  newControlHints[0].textContent=tr('Тогтмол','Fixed');

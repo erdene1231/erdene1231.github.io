@@ -18,7 +18,7 @@ export function createCatalogListTags({siteText,el,icon}){
  function position(){
   const anchor=trigger.getBoundingClientRect(),pad=8,gap=4;
   const vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
-  const header=Math.max(0,document.querySelector('body > .top')?.getBoundingClientRect().bottom||0);
+  const header=Math.max(0,document.querySelector(document.body.classList.contains('ps-window')?'.ps-header':'body > .top')?.getBoundingClientRect().bottom||0);
   const top=header+pad;
   if(!anchor.height||anchor.bottom<=header||anchor.top>=vh){close();return;}
   const above=anchor.top-top-gap,below=vh-anchor.bottom-pad-gap;
@@ -42,7 +42,7 @@ export function createCatalogListTags({siteText,el,icon}){
    popup=el('section','catalog-list-tag-popup');
    popup.id='catalog-list-tag-popup';popup.hidden=true;
    popup.tabIndex=-1;popup.setAttribute('role','dialog');popup.setAttribute('aria-labelledby','catalog-list-tag-title');
-   document.body.append(popup);
+   (document.fullscreenElement||document.body).append(popup);
    document.addEventListener('pointerdown',event=>{
     if(trigger&&!popup.contains(event.target)&&!trigger.contains(event.target))close();
    });
@@ -55,6 +55,7 @@ export function createCatalogListTags({siteText,el,icon}){
    addEventListener('resize',()=>{if(trigger)position();});
    addEventListener('scroll',()=>{if(trigger)position();},{passive:true});
   }
+  const root=document.fullscreenElement||document.body;if(popup.parentElement!==root)root.append(popup);
   const heading=el('strong','',siteText('Бүх tag','All tags')+' · '+problem.tags.length);
   heading.dataset.siteNoTranslate='';
   heading.id='catalog-list-tag-title';

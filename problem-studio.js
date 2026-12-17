@@ -1,3 +1,4 @@
+import {setupCatalogFilters} from './catalog-responsive.js?v=9';
 import {onSiteLanguage,siteText} from './site-i18n.js?v=165';
 import {uiIcon} from './ui-icons.js?v=1';
 import {createRowMenu} from './studio-row-menu.js?v=1';
@@ -23,8 +24,7 @@ export function mountProblemStudio(api){
  const header=$('admin-section').querySelector('.ps-header'),brand=header.querySelector('.ps-brand');
  const indicator=document.createElement('span');indicator.className='ts-save-indicator ps-save-indicator';indicator.role='status';indicator.dataset.siteNoTranslate='';brand.append(indicator);
  const workspace=$('admin-section');
- const libraryLabel=document.createElement('span');libraryLabel.className='ps-library-label';
- buttons.library.replaceChildren(uiIcon('book-open',20),libraryLabel);
+ buttons.library.replaceChildren(uiIcon('book-open',20));
  buttons.library.dataset.siteNoTranslate='';
  const fullscreen=document.createElement('button');fullscreen.type='button';fullscreen.className='ts-icon-button ps-fullscreen';fullscreen.dataset.siteNoTranslate='';
  function syncFullscreen(){
@@ -40,11 +40,21 @@ export function mountProblemStudio(api){
  const form=$('admin-form'),legacy=$('ps-legacy'),listing=$('library'),archived=$('admin-show-archived');
  const sourceBox=$('admin-source-form').parentNode,sourceHome=sourceBox.parentNode;
  const docPanels={...api.documents,metadata:document.createElement('section')};
- // Keep the primary save control last in both the visual and keyboard order.
- for(const root of Object.values(api.documents)){
-  const save=root.querySelector('.ps-document-actions > .primary');
-  if(save)save.parentNode.append(save);
- }
+ // Save and archive remain wired to the original editor validation and handlers.
+ const fileActions=menu.querySelector('.ps-file-actions');
+ const scopedSaves=['statement','editorial'].map(kind=>{
+  const original=$('admin-save-'+kind);
+  const footer=original.closest('.ps-document-actions'),feedback=footer.nextElementSibling;
+  footer.hidden=true;feedback.classList.add('ps-file-feedback');
+  feedback.dataset.documentKind=kind;feedback.hidden=true;
+  const action=button('',()=>{menu.open=false;selectPanel(kind);original.click();});
+  action.id='ps-file-save-'+kind;action.dataset.siteNoTranslate='';
+  fileActions.insertBefore(action,buttons['save-as']);return {kind,original,action,feedback};
+ });
+ const originalArchive=$('admin-archive'),archive=button('',()=>{menu.open=false;originalArchive.click();});
+ archive.id='ps-file-archive';archive.dataset.siteNoTranslate='';
+ form.querySelector(':scope>.friend-actions').hidden=true;
+ const divider=document.createElement('hr');fileActions.append(divider,archive);
  const meta=docPanels.metadata;
  meta.className='ps-metadata';
  for(const child of [...form.children])if(!Object.values(api.documents).includes(child)&&!child.classList.contains('admin-submit-feedback')&&!child.classList.contains('friend-actions'))meta.append(child);
@@ -92,22 +102,19 @@ export function mountProblemStudio(api){
  documentInfo.className='ps-document-info';visibility.className='ps-document-visibility';visibility.dataset.siteNoTranslate='';
  documentTop.className='ps-document-top';identity.className='ps-document-number';identity.dataset.siteNoTranslate='';
  const legacyId=$('admin-problem-id');legacyId.hidden=true;
- documentInfo.append(identity,visibility);documentTop.append(panels,documentInfo);doc.prepend(documentTop);
+ documentInfo.append(identity,visibility);documentTop.append(panels,documentInfo);doc.prepend(documentTop,...scopedSaves.map(command=>command.feedback));
  doc.append(legacyId,$('admin-backend-status'),form);
  const catalogHead=document.createElement('header'),catalogTitle=document.createElement('h2'),catalogNew=button('',()=>buttons.new.click());
  catalogHead.className='ps-library-head';catalogHead.dataset.siteNoTranslate='';
  catalogTitle.id='ps-catalog-title';catalog.setAttribute('aria-labelledby',catalogTitle.id);
- catalogHead.append(catalogTitle,catalogNew);
- const filters=$('catalog-filter-panel');
- filters.open=false;
- // Keep every catalog filter, but reserve the first row for search in Studio.
- listing.prepend(listing.querySelector('.catalog-search-row'));
- const toggles=listing.querySelector('.catalog-toggles'),options=document.createElement('div');
- options.className='ps-list-options';
- options.append(toggles.querySelector('.catalog-tags-control'),toggles.querySelector('.catalog-density-label'),toggles.querySelector('.catalog-rating-info'));
- filters.append(options);
+ catalogHead.append(catalogTitle);
+ const toggles=listing.querySelector('.catalog-toggles'),actions=document.createElement('div');
+ actions.className='ps-library-head-actions';
+ actions.append(toggles.querySelector('.catalog-view-switch'),catalogNew);catalogHead.append(actions);
  toggles.prepend(archived.closest('label'));
- catalog.append(catalogHead,listing,$('admin-catalog-status'));archived.onchange=()=>api.filterChanged();
+ const catalogFilters=setupCatalogFilters({siteText,onSiteLanguage});
+ catalog.append(catalogHead,listing,$('admin-catalog-status'));workspace.append(catalogFilters.dialog);
+ archived.onchange=()=>api.filterChanged();
  $('admin-section').classList.add('ps-workspace');
  $('admin-section').querySelector('.ps-header').hidden=false;
  legacy.hidden=false;
@@ -218,7 +225,11 @@ export function mountProblemStudio(api){
   for(const key of ['new','source','import'])buttons[key].disabled=!allowed||busy||!api.supports('new');
   buttons.library.disabled=!allowed||busy;
   catalogNew.disabled=libraryNew.disabled=buttons.new.disabled;
-  const newTab=tabsRoot.querySelector('.ts-new-tab');if(newTab)newTab.disabled=buttons.new.disabled;compactLibrary.disabled=buttons.library.disabled;compactPreview.disabled=!editing||busy||panel==='metadata';
+  for(const {kind,original,action,feedback} of scopedSaves){feedback.hidden=!editing||panel!==kind;action.hidden=!editing||!active?.row||!api.supports(kind);action.disabled=busy||original.disabled;}
+  archive.hidden=divider.hidden=!editing||!active?.row;archive.disabled=busy||originalArchive.disabled;
+  const archived=!!active?.row?.archived;archive.dataset.danger=String(!archived);
+  archive.replaceChildren(uiIcon(archived?'rotate-ccw':'archive',17),archived?siteText('Бодлогыг сэргээх','Restore problem'):siteText('Бодлогыг хасах','Archive problem'));
+  const newTab=tabsRoot.querySelector('.ts-new-tab');if(newTab)newTab.disabled=buttons.new.disabled;compactPreview.disabled=!editing||busy||panel==='metadata';
   paintSave();
  }
  function paintSave(){
@@ -272,8 +283,8 @@ export function mountProblemStudio(api){
  compactPreview.className='ps-mobile-preview';compactPreview.setAttribute('aria-haspopup','dialog');
  compactPreview.append(uiIcon('eye',17));
  header.querySelector('.ps-actions').append(compactPreview);
- const compactLibrary=button('',()=>{menu.open=false;openLibrarySheet();}),compactTheme=button('',()=>{menu.open=false;$('theme-toggle')?.click();buttons.file.focus({preventScroll:true});});
- compactLibrary.className=compactTheme.className='ps-mobile-file-action';menu.querySelector('.ps-file-actions').prepend(compactLibrary,compactTheme);
+ const compactTheme=button('',()=>{menu.open=false;$('theme-toggle')?.click();buttons.file.focus({preventScroll:true});});
+ compactTheme.className='ps-mobile-file-action';fileActions.append(compactTheme);
  const librarySheet=document.createElement('dialog'),libraryHeader=document.createElement('header'),libraryTitle=document.createElement('h2'),
        librarySearch=document.createElement('input'),librarySearchWrap=document.createElement('label'),libraryScopes=document.createElement('fieldset'),
        libraryMeta=document.createElement('div'),libraryCount=document.createElement('p'),libraryList=document.createElement('ul');
@@ -282,7 +293,7 @@ export function mountProblemStudio(api){
  librarySearch.type='search';librarySearch.maxLength=160;librarySearchWrap.className='studio-ref-search';
  librarySearchWrap.append(uiIcon('search'),librarySearch);libraryScopes.className='studio-ref-filter';libraryMeta.className='studio-ref-meta';libraryCount.role='status';
  const libraryClose=button('',()=>librarySheet.close()),libraryNew=button('',()=>{librarySheet.close();buttons.new.click();}),
-       libraryAdvanced=button('',()=>{librarySheet.close();filters.open=true;showLibrary();});
+       libraryAdvanced=button('',()=>{librarySheet.close();showLibrary();requestAnimationFrame(()=>catalogFilters.open());});
  libraryNew.className='studio-ref-new';libraryAdvanced.className='studio-ref-sort';
  libraryClose.append(uiIcon('x'));libraryAdvanced.append(uiIcon('arrow-down-wide-narrow'));
  libraryHeader.append(libraryTitle,libraryClose);libraryMeta.append(libraryCount,libraryAdvanced);
@@ -292,7 +303,9 @@ export function mountProblemStudio(api){
  const scopes={all:['Бүгд','All'],active:['Идэвхтэй','Active'],archived:['Идэвхгүй','Inactive']};
  for(const key of Object.keys(scopes)){const scope=button('',()=>{libraryScope=key;libraryLimit=80;updateLibraryLabels();drawLibrarySheet();});scope.dataset.scope=key;libraryScopes.append(scope);}
  function updateLibraryLabels(){
-  catalogTitle.textContent=t('library');catalogNew.replaceChildren(uiIcon('plus'),siteText('Шинэ бодлого','New problem'));
+  catalogTitle.textContent=t('library');const newText=siteText('Шинэ бодлого','New problem');
+  const newLabel=document.createElement('span');newLabel.className='ps-new-label';newLabel.textContent=newText;
+  catalogNew.replaceChildren(uiIcon('plus'),newLabel);catalogNew.title=newText;
   search.dataset.siteNoTranslate='';search.placeholder=siteText('Нэр, ID, шошго…','Name, ID, tag…');
   libraryTitle.textContent=t('library');libraryClose.title=siteText('Хаах','Close');libraryClose.setAttribute('aria-label',libraryClose.title);
   librarySearch.placeholder=siteText('Нэр эсвэл ID-аар хайх…','Search by name or ID…');librarySearch.setAttribute('aria-label',librarySearch.placeholder);
@@ -315,7 +328,7 @@ export function mountProblemStudio(api){
    if(active?.row?.id===row.id)item.setAttribute('aria-current','true');
    const span=(text,cls)=>{const part=document.createElement('span');part.textContent=text;part.className=cls;return part;};
    const identity=span('','studio-ref-identity'),title=document.createElement('strong'),metadata=document.createElement('small');
-   title.textContent=row.title;metadata.textContent='#'+row.number+' · '+row.source;identity.append(title,metadata);item.append(identity);
+   title.textContent=row.title;metadata.textContent=['#'+row.number,row.source,row.ref].filter(Boolean).join(' · ');identity.append(title,metadata);item.append(identity);
    if(Number(row.rating)>0)item.append(span((row.ratingKind==='estimated'?'≈ ':'')+row.rating,'ps-library-rating'));
    item.append(span(siteText(...scopes[row.archived?'archived':'active']),row.archived?'ps-library-inactive':'ps-library-active'));
    li.append(item,rowMenu(row));return li;
@@ -460,11 +473,13 @@ export function mountProblemStudio(api){
   add(null,api.copyDraft());$('ps-feedback').textContent=siteText('Хуулбар ноорог нээгдлээ. Шинэ бодлогын ID, холбоосыг оруулаад хадгална уу.','Copy opened as a draft. Enter a distinct source problem ID and URL before saving.');
  }catch(error){$('ps-feedback').textContent=error.message;}});
  function language(){
-  for(const [key,element] of Object.entries(buttons))if(key!=='library')element.textContent=t(key);
+  const icons={save:'save','save-as':'file-down',copy:'copy',new:'file-plus',source:'folder-open',import:'file-up'};
+  for(const [key,icon] of Object.entries(icons))buttons[key].replaceChildren(uiIcon(icon,17),t(key));
+  for(const {kind,action} of scopedSaves)action.replaceChildren(uiIcon('save',17),kind==='statement'?siteText('Өгүүлбэр хадгалах','Save statement'):siteText('Бодолт хадгалах','Save editorial'));
   compactPreview.title=siteText('Ноорог урьдчилан харах','Preview draft');compactPreview.setAttribute('aria-label',compactPreview.title);
-  compactLibrary.textContent=t('library');compactTheme.textContent=siteText('Өнгөний горим солих','Change appearance');
-  buttons.file.setAttribute('aria-label',t('file'));buttons.file.append(uiIcon('ellipsis',17));
-  libraryLabel.textContent=t('library');buttons.library.title=t('library');buttons.library.setAttribute('aria-label',t('library'));
+  compactTheme.replaceChildren(uiIcon('sun',17),siteText('Өнгөний горим солих','Change appearance'));
+  buttons.file.setAttribute('aria-label',t('file'));buttons.file.title=t('file');buttons.file.dataset.siteNoTranslate='';buttons.file.replaceChildren(uiIcon('file-text',20));
+  buttons.library.title=t('library');buttons.library.setAttribute('aria-label',t('library'));
   updateMetadataLabels();updateLibraryLabels();drawLibrarySheet();if(previewDialog.open)previewDocument(previewOpener);
   for(const [summary,mn,en] of disclosures)summary.textContent=siteText(mn,en);syncFullscreen();paintSave();
   $('ps-dialog-close').setAttribute('aria-label',siteText('Хаах','Close'));panels.setAttribute('aria-label',siteText('Засварлах хэсгүүд','Editor sections'));tabsRoot.setAttribute('aria-label',siteText('Нээлттэй бодлогууд','Open problems'));tabsPaint();panelPaint();
