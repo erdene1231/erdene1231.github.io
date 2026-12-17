@@ -18,12 +18,15 @@ export function createCatalogListTags({siteText,el,icon}){
  function position(){
   const anchor=trigger.getBoundingClientRect(),pad=8,gap=4;
   const vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
-  if(!anchor.height||anchor.bottom<=0||anchor.top>=vh){close();return;}
-  const above=anchor.top-pad-gap,below=vh-anchor.bottom-pad-gap;
-  popup.style.maxHeight=Math.min(220,Math.max(36,Math.max(above,below)))+'px';
-  const up=above>below&&below<popup.offsetHeight;
+  const header=Math.max(0,document.querySelector('body > .top')?.getBoundingClientRect().bottom||0);
+  const top=header+pad;
+  if(!anchor.height||anchor.bottom<=header||anchor.top>=vh){close();return;}
+  const above=anchor.top-top-gap,below=vh-anchor.bottom-pad-gap;
+  const up=above>below;
+  const room=Math.max(36,up?above:below);
+  popup.style.maxHeight=Math.min(220,room)+'px';
   popup.style.left=Math.max(pad,Math.min(vw-pad-popup.offsetWidth,anchor.right-popup.offsetWidth))+'px';
-  popup.style.top=Math.max(pad,up?anchor.top-gap-popup.offsetHeight:anchor.bottom+gap)+'px';
+  popup.style.top=Math.max(top,Math.min(vh-pad-popup.offsetHeight,up?anchor.top-gap-popup.offsetHeight:anchor.bottom+gap))+'px';
  }
  function close(restore=false){
   if(!trigger)return;

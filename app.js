@@ -1,5 +1,5 @@
 import {uiIcon} from './ui-icons.js?v=1';
-import {createCatalogListTags} from './catalog-list.js?v=1';
+import {createCatalogListTags} from './catalog-list.js?v=2';
 import {setupAccountUI,rememberSignupUsername,signupUsernameFor,clearSignupUsername} from './account-ui.js?v=5';
 import {setupCatalogResponsive} from './catalog-responsive.js?v=5';
 import {setupExternalProgress} from './external-progress.js?v=12';
