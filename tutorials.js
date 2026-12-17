@@ -58,17 +58,20 @@ export function renderBlock(b,parent,lang='mn',options={}){
  else parent.append(node('aside',lang==='en'?'Unsupported block; editor review required.':'Дэмжигдээгүй block: editor дээр шалгана уу.','tutorial-note'));
 }
 function renderSample(b,parent,lang,sourceCaption,readerUi){
- const english=lang==='en',input=b.language==='Input',panel=node('figure',undefined,'tutorial-sample-panel sample-'+(input?'input':'output'));
+ const english=lang==='en',input=b.language==='Input',name=english?b.language:input?'Оролт':'Гаралт';
+ const panel=node('figure',undefined,'tutorial-sample-panel sample-'+(input?'input':'output'));
+ panel.dataset.siteNoTranslate='';
  const bar=node('figcaption',undefined,'sample-toolbar'),label=node('span',undefined,'sample-label'),dot=node('span',undefined,'sample-dot');dot.setAttribute('aria-hidden','true');
- label.append(dot,node('strong',b.language));if(!english)label.append(node('span',input?'Оролт':'Гаралт','sample-label-local'));
- const button=node('button',english?'Copy':'Хуулах','sample-copy');button.type='button';button.setAttribute('aria-label',english?'Copy '+b.language:b.language+' хуулах');
- const status=node('span',undefined,'sample-copy-status');status.setAttribute('role','status');
- let reset;button.onclick=async()=>{clearTimeout(reset);try{await navigator.clipboard.writeText(b.text);button.textContent=english?'Copied':'Хуулагдлаа';status.textContent=english?b.language+' copied.':b.language+' хуулагдлаа.';reset=setTimeout(()=>{button.textContent=english?'Copy':'Хуулах';status.textContent='';},1800);}catch{button.textContent=english?'Copy':'Хуулах';status.textContent=english?'Copy unavailable. Select the sample text to copy it.':'Хуулах боломжгүй байна. Жишээний текстийг сонгон хуулна уу.';}};
- const pre=node('pre'),code=node('code',b.text||'','language-plaintext');pre.tabIndex=0;pre.setAttribute('aria-label',english?b.language+' sample':b.language+' жишээ');pre.append(code);
- bar.append(label,button);panel.append(bar);
- if(sourceCaption)renderBlock(sourceCaption,panel,lang,{});
- if(readerUi)lessonCopyControl(button,b.text,readerUi==='en'?'Copy '+b.language:b.language+' хуулах',readerUi,status);
- panel.append(pre,status);parent.append(panel);
+ label.append(dot,node('strong',name));
+ const button=node('button',undefined,'sample-copy');button.type='button';
+ const ui=readerUi||lang,copyLabel=ui==='en'?'Copy '+b.language:(input?'Оролт':'Гаралт')+' хуулах';
+ const status=lessonCopyControl(button,b.text||'',copyLabel,ui);
+ const pre=node('pre'),code=node('code',b.text||'','language-plaintext');pre.tabIndex=0;pre.setAttribute('aria-label',english?name+' sample':input?'Оролтын жишээ':'Гаралтын жишээ');pre.append(code);
+ bar.append(label,button);panel.append(bar,pre,status);
+ if(sourceCaption){
+  const item=node('div',undefined,'sample-with-caption'),caption=node('div',undefined,'sample-file-caption');
+  renderBlock(sourceCaption,caption,lang,{});item.append(caption,panel);parent.append(item);
+ }else parent.append(panel);
 }
 export function drawArticle(t,parent,lang,options={}){const v=view(t,lang);parent.replaceChildren();for(const [i,s] of v.sections.entries()){
  const draw=(b,target)=>{if(!options.draftPreview){renderBlock(b,target,lang,options);return;}try{renderBlock(b,target,lang,options);}catch{target.append(node('aside','Дутуу '+(b?.type||'block')+' — editor дээр бөглөнө үү.','tutorial-note'));}};
@@ -76,7 +79,7 @@ export function drawArticle(t,parent,lang,options={}){const v=view(t,lang);paren
  for(let j=0;j<s.blocks.length;j++){
   const b=s.blocks[j],next=s.blocks[j+1],before=part.childElementCount;
   if(b?.type==='code'&&b.language==='Input'&&next?.type==='code'&&next.language==='Output'){
-   const pair=node('div',undefined,'tutorial-samples');pair.setAttribute('role','group');pair.setAttribute('aria-label',lang==='en'?'Sample input and output':'Жишээ оролт ба гаралт');draw(b,pair);draw(next,pair);part.append(pair);j++;
+   const pair=node('div',undefined,'tutorial-samples');if(options.sampleCaptions?.has(b)||options.sampleCaptions?.has(next))pair.classList.add('has-file-captions');pair.setAttribute('role','group');pair.setAttribute('aria-label',lang==='en'?'Sample input and output':'Жишээ оролт ба гаралт');draw(b,pair);draw(next,pair);part.append(pair);j++;
   }else if(b?.type==='p'&&/^(?:Шалгах хариу|Checks?|Check(?:ing)? answers?|Answers?)\s*:/iu.test(b.text||'')){
    const reveal=node('details',undefined,'tutorial-answer-reveal');
    const toggle=node('summary',lang==='en'?'Show check answers':'Шалгах хариуг харах');

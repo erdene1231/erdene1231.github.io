@@ -3,7 +3,7 @@ import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-statement')));
 import {assertProblemStatementReady,STATEMENT_CHECKS,PROTOCOL_EXAMPLE_MODE,GRADER_API_EXAMPLE_MODE,allowsProtocolExample} from './problem-statement-policy.js?v=167';
 import {validateTutorial} from './tutorial-model.js?v=167';
-import {drawArticle,typeset} from './tutorials.js?v=198';
+import {drawArticle,typeset} from './tutorials.js?v=199';
 import {openGraphLibraryPicker} from './graph-library-picker.js?v=182';
 import {mountBlockEditor,attachProblemPreview} from './tutorial-block-editor.js?v=191';
 import {uiIcon} from './ui-icons.js?v=1';
