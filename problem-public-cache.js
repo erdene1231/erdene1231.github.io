@@ -64,20 +64,30 @@ export async function loadPublicProblemDocument({kind,id,revision,enabled,valid,
  const key=kind+':'+id;
  let cached=null;
  if(enabled&&config?.supabaseUrl&&config?.supabaseKey){
-  cached=await get(key,revision);
-  if(cached&&valid()){
-   try{display(cached);}catch{cached=null;void remove(key);}
-  }
+  // Do not put IndexedDB on the critical path to the anonymous server.
+  // Once the server has answered definitively, ignore a late disk read.
+  let resolved=false;
+  const disk=get(key,revision).then(record=>{
+   if(!record||resolved||!valid())return;
+   try{display(record);cached=record;}catch{void remove(key);}
+  });
   try{
    const fresh=await readAnonymousProblem(config,kind,id);
    if(!valid())return;
-   if(fresh===null){void remove(key);unavailable();}
+   if(fresh===null){
+    resolved=true;
+    void remove(key);
+    if(cached){unavailable();return;}
+   }
    if(fresh&&Number.isSafeInteger(fresh.revision)&&fresh.revision>=revision){
-    if(cached?.revision!==fresh.revision)display(fresh);
+    if(!cached||cached.revision<fresh.revision)display(fresh);
+    resolved=true;
     void put({...fresh,key,saved:Date.now()});
     return;
    }
-  }catch{if(cached)return;}
+  }catch{}
+  if(!resolved)await disk;
+  if(!valid())return;
   // A signed-in fallback still follows the original access controls, but any
   // document it returns is never persisted or shared between accounts.
   if(cached)return;

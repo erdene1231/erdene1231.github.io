@@ -1,6 +1,7 @@
+import {problemIntent,problemIntentLabels,planProblemChoice} from './problem-intent.js?v=1';
 import {uiIcon} from './ui-icons.js?v=1';
 import {createCatalogListTags} from './catalog-list.js?v=3';
-import {createCatalogStatusMenu} from './catalog-status-menu.js?v=2';
+import {createCatalogStatusMenu} from './catalog-status-menu.js?v=3';
 import {setupAccountUI,rememberSignupUsername,signupUsernameFor,clearSignupUsername} from './account-ui.js?v=5';
 import {setupCatalogResponsive} from './catalog-responsive.js?v=7';
 import {setupExternalProgress} from './external-progress.js?v=12';
@@ -18,7 +19,7 @@ import {setupProblemEditorial} from './problem-editorial.js?v=199';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
-import {setupLearning} from './learning.js?v=183';
+import {setupLearning} from './learning.js?v=184';
 import {setupTutorials,typeset} from './tutorials.js?v=199';
 import {setupGroups} from './groups.js?v=209';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
@@ -30,8 +31,8 @@ const problemStudioWindow=isProblemStudio();
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=168';
 import {rpc,ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=53';
 import {setupSocial} from './social.js?v=182';
-import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=103';
-import {createCatalogFacet} from './catalog-facet.js?v=112';
+import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=104';
+import {createCatalogFacet} from './catalog-facet.js?v=113';
 let sourceFacet,tagFacet,statusFacet,priorityFacet,externalProgress;
 const importedSolve=id=>externalProgress?.imported().get(id);
 const ownStatus=id=>importedSolve(id)?'solved':entry(id).status;
@@ -97,7 +98,7 @@ async function reflectPracticeScore(id, memberId){
 }
 function el(tag, cls, text) {const node=document.createElement(tag); if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
 function scoreButtonText(button,p) {
-  const progress=entry(p.id),score=progressScore(progress,p.id),shown=(score??'—')+'/'+progressMaxScore(p.id);
+  const progress=entry(p.id),score=progressScore(importedOnly(p.id)&&choiceFor(p.id)==='retry'?{status:'solved'}:progress,p.id),shown=(score??'—')+'/'+progressMaxScore(p.id);
   button.textContent=shown;button.dataset.scoreSet=String(score!==null);
   const label=siteText('Оноо засах','Edit score')+' · '+p.title+' · '+shown;
   button.title=label;button.setAttribute('aria-label',label);
@@ -199,7 +200,22 @@ function shuffleCatalog(rows,seed){
   }
 }
 let catalogListTags,catalogStatusMenu;
-const catalogStatusLabels={new:()=>siteText('Эхлээгүй','Not started'),trying:()=>siteText('Оролдож байгаа','In progress'),solved:()=>siteText('Бодсон','Solved')};
+const catalogStatusLabels={new:()=>siteText('Эхлээгүй','Not started'),trying:()=>siteText('Оролдож байгаа','In progress'),solved:()=>siteText('Бодсон','Solved'),
+  ...Object.fromEntries(Object.entries(problemIntentLabels).map(([key,labels])=>[key,()=>siteText(...labels)]))};
+const choiceFor=(id,status=ownStatus(id))=>problemIntent(learningProgressStore?.get('bookmark',id),status)||status;
+const importedOnly=id=>!!importedSolve(id)&&entry(id).status!=='solved';
+function chooseProblemStatus(id,choice){
+ if(loading||catalogLoading||!learningProgressStore)return;
+ const record=learningProgressStore.get('bookmark',id);
+ const next=planProblemChoice(record,ownStatus(id),choice,{importOnly:importedOnly(id)});
+ if(!next)return;
+ if((record.saved===true)!==next.record.saved||record.intent!==next.record.intent){
+  learningProgressStore.set('bookmark',id,next.record);
+ }
+ if(next.status)setEntry(id,{status:next.status});
+ else {renderCatalog();if(problemPageActive())renderDetail();}
+}
+
 function normalizeCatalogView(value){return value==='compact'?'compact':'minimalist';}
 function renderCatalogView(){
   const view=$('problem-density');
@@ -224,7 +240,7 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
   $('problems').classList.toggle('compact',$('problem-density').value==='compact');$('problems').classList.toggle('minimalist',minimalist);const rows=document.createDocumentFragment();
   const invalidRange=!$('min-rating').checkValidity()||!$('max-rating').checkValidity()||($('min-rating').value!==''&&$('max-rating').value!==''&&Number($('min-rating').value)>Number($('max-rating').value));
   const catalogProblems=problemStudioWindow?(adminUI?.rows()||[]):data.problems;
-  const filtered=invalidRange?[]:filterProblems(catalogProblems,visibleProgress(),filters);
+  const filtered=invalidRange?[]:filterProblems(catalogProblems,visibleProgress(),filters,problemStudioWindow?undefined:choiceFor);
   if(shuffleSeed!==null)shuffleCatalog(filtered,shuffleSeed);
   $('shuffle-catalog').disabled=filtered.length<2;
   $('results-count').textContent=filtered.length+' / '+catalogProblems.length+' бодлого';
@@ -297,10 +313,10 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
       visibility.prepend(uiIcon(p.archived?'archive':'circle-check',15));
       row.append(b,signals,visibility,adminUI.rowMenu(p));rows.append(row);continue;
     }
-    const value=ownStatus(p.id),importOnly=!!importedSolve(p.id)&&entry(p.id).status!=='solved';
-    const disabled=loading||catalogLoading||importOnly,importLabel=siteText('Профайлаас татсан бодолт','Imported solve; manage in Profile');
+    const actual=ownStatus(p.id),value=choiceFor(p.id,actual),importOnly=importedOnly(p.id);
+    const disabled=loading||catalogLoading;
     const change=status=>{
-      setEntry(p.id,{status});
+      chooseProblemStatus(p.id,status);
       const current=$('problems').querySelector('.catalog-status-select[data-problem-id="'+CSS.escape(p.id)+'"]');
       if(current)current.focus({preventScroll:true});else statusFacet.focus();
     };
@@ -310,28 +326,16 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
     if(list||cards){
       const control=el('button','minimal-status catalog-status-trigger catalog-status-select');control.type='button';
       control.dataset.problemId=p.id;control.dataset.status=value;control.disabled=disabled;
-      control.title=importOnly?importLabel:catalogStatusLabels[value]();
+      control.title=catalogStatusLabels[value]();
       control.setAttribute('aria-label',p.title+' — '+control.title);
-      catalogStatusMenu.bind(control,value,change);
+      catalogStatusMenu.bind(control,value,change,status=>!importOnly||!["new","trying"].includes(status));
       const arrow=bindProblemLink(el('a','catalog-list-arrow'),p,openProblem,catalogLoading);
       arrow.setAttribute('aria-label',siteText('Нээх','Open')+' · '+p.title);arrow.append(uiIcon('arrow-up-right',15));
       if(list){
-        const tags=p.tags.length&&($('show-tags').checked||value==='solved')?catalogListTags.make(p):el('div','catalog-list-tags catalog-list-tags-empty');
+        const tags=p.tags.length&&($('show-tags').checked||actual==='solved')?catalogListTags.make(p):el('div','catalog-list-tags catalog-list-tags-empty');
         signals.append(rating,control,score,arrow);row.append(b,tags,signals);
       }else{
         signals.append(rating,score,control);row.append(b,arrow,signals);
-      }
-    }else{
-      const select=el('select',minimalist?'minimal-status-select catalog-status-select':'badge '+value+' catalog-status-select');
-      select.dataset.problemId=p.id;select.setAttribute('aria-label',p.title+' — '+siteText('Миний төлөв','My status'));select.disabled=disabled;if(importOnly)select.title=importLabel;
-      for(const[status,label]of Object.entries(STATUS)){const option=el('option','',label);option.value=status;select.append(option);}select.value=value;
-      select.onchange=()=>change(select.value);
-      if(minimalist){
-        const control=el('label','minimal-status');control.dataset.status=value;control.title=STATUS[value];
-        control.append(select);signals.append(control,score);row.append(n,b,signals);
-      }else{
-        const arrow=bindProblemLink(el('a','arrow'),p,openProblem,catalogLoading);
-        arrow.append(uiIcon('arrow-up-right'));signals.append(select,score);row.append(n,b,signals,arrow);
       }
     }
     const learningLinks=el('div','problem-learning-links');for(const t of (!minimalist&&($('show-tags').checked||ownStatus(p.id)==='solved')?learningUI?.linksForProblem(p)||[]:[])){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}const days=minimalist?[]:learningUI?.planDaysFor(p)||[];if(days.length){const a=el('a','','Өдөр '+days.slice(0,3).join(', ')+(days.length>3?'…':''));a.href='#plan/'+days[0];learningLinks.append(a);}if(learningLinks.children.length)row.append(learningLinks);rows.append(row);
@@ -397,7 +401,13 @@ function syncProblemRoute(){
 }
 function showProblemPage(p) {$('problem-share').disabled=false;const scope=problemPracticeScope(location.hash,location.search,location.pathname);const path=problemPracticePath(p.id,scope?.problemId===p.id?scope:null);if(location.pathname+location.search+location.hash!==path)history.replaceState(history.state,'',path);previousProblemHash=readRouteHash();const changed=selectedProblem?.id!==p.id;selectedProblem=p;if(changed){detailTagsShown=false;resetHintView();$('problem-share-message').textContent='';$('problem-share-url').hidden=true;}$('problem-detail-body').hidden=false;$('problem-route-state').textContent='';$('problem-retry').hidden=true;$('detail-title').dataset.siteNoTranslate='';$('detail-title').textContent=(isHighPriority(p)?'★ ':'')+p.title;$('detail-source').textContent='#'+p.number+' · '+p.source+' · '+p.ref;$('detail-note').textContent=(p.ratingKind==='unrated'?'Үнэлгээгүй':p.ratingKind==='official'?'CF албан rating':'CF difficulty-ийн баримжаа'+(p.ratingConfidence==='rough'?' · Урьдчилсан үнэлгээ':''))+(p.level==='Interactive'?' · Interactive':'')+(p.source==='EGOI'?' · Full task; subtask-аас эхэл':'')+' · '+priorityLabel(p);const detailRating=el('span','rating '+ratingClass(p),ratingLabel(p));$('detail-note').prepend(detailRating,document.createTextNode(' · '));$('problem-link').href=p.url;if(changed)$('notes').value=entry(p.id).notes;$('detail-feedback').textContent='';document.title=p.title+' — Erdene Club';renderDetail();if(changed){void loadSolvers();requestAnimationFrame(()=>$('detail-title').focus({preventScroll:true}));}}
 function renderDetail() {
-  if(!selectedProblem)return;const parsedScope=problemPracticeScope(location.hash,location.search,location.pathname),scope=parsedScope?.problemId===selectedProblem.id?parsedScope:null;updatePracticeReturnLink($('problem-practice-back'),scope);problemEditorialUI?.render(selectedProblem,scope);problemStatementUI?.render(selectedProblem,scope);const p=selectedProblem,e=entry(p.id),imported=scope?null:importedSolve(p.id),status=imported?'solved':e.status,tagsVisible=$('show-tags').checked||detailTagsShown||status==='solved',learningLinks=$('detail-learning-links');learningLinks.replaceChildren();if(tagsVisible){for(const t of learningUI?.linksForProblem(p)||[]){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}}learningUI?.renderProblemLinks(p,learningLinks,$('problem-bookmark-action'));const hintCount=hintTexts(p,'mn').length;$('hint-list').closest('.hints').hidden=priorityLevel(p)==='low'||!hintPanelOpen;$('problem-hints-button').hidden=priorityLevel(p)==='low'||!hintCount;$('problem-hints-button').setAttribute('aria-expanded',String(hintPanelOpen));$('problem-editorial-button').hidden=!p.hasEditorial&&!p.editorial;$('problem-admin-edit').hidden=!problemAdminAllowed;$('problem-admin-edit').href=problemStudioUrl(p.id);$('hint-language').closest('label').hidden=!hintCount;$('problem-status').value=status;$('problem-status').disabled=loading||!!(imported&&e.status!=='solved');const judgeStatus=$('problem-judge-status');judgeStatus.hidden=!imported;judgeStatus.textContent=imported?judges[imported.provider]+' · '+(imported.score>0?siteText('Шүүгчийн оноо: ','Judge score: ')+imported.score:siteText('Татсан бодолт (AC)','Imported solve (AC)')):'';renderDetailScore(p.id,e);$('notes').disabled=loading;$('save-note').disabled=loading;const hintTurn=++hintRenderTurn;try{window.MathJax?.typesetClear?.([$ ('hint-list')]);}catch{}const hintBody=el('div','hint-render-body');$('hint-list').replaceChildren(hintBody);
+  if(!selectedProblem)return;const parsedScope=problemPracticeScope(location.hash,location.search,location.pathname),scope=parsedScope?.problemId===selectedProblem.id?parsedScope:null;updatePracticeReturnLink($('problem-practice-back'),scope);problemEditorialUI?.render(selectedProblem,scope);problemStatementUI?.render(selectedProblem,scope);const p=selectedProblem,e=entry(p.id),imported=scope?null:importedSolve(p.id),status=imported?'solved':e.status,tagsVisible=$('show-tags').checked||detailTagsShown||status==='solved',learningLinks=$('detail-learning-links');learningLinks.replaceChildren();if(tagsVisible){for(const t of learningUI?.linksForProblem(p)||[]){const a=el('a','',(t.primary?'Үндсэн · ':'')+t.title);a.href='#tutorial/'+t.id;learningLinks.append(a);}}learningUI?.renderProblemLinks(p,learningLinks,$('problem-bookmark-action'));const hintCount=hintTexts(p,'mn').length;$('hint-list').closest('.hints').hidden=priorityLevel(p)==='low'||!hintPanelOpen;$('problem-hints-button').hidden=priorityLevel(p)==='low'||!hintCount;$('problem-hints-button').setAttribute('aria-expanded',String(hintPanelOpen));$('problem-editorial-button').hidden=!p.hasEditorial&&!p.editorial;$('problem-admin-edit').hidden=!problemAdminAllowed;$('problem-admin-edit').href=problemStudioUrl(p.id);$('hint-language').closest('label').hidden=!hintCount;const detailStatus=$('problem-status'),locked=!!(imported&&e.status!=='solved');
+  for(const option of detailStatus.options){
+   const reminder=Object.hasOwn(problemIntentLabels,option.value);
+   option.hidden=reminder&&!!scope;option.disabled=option.hidden||locked&&['new','trying'].includes(option.value);
+   if(catalogStatusLabels[option.value])option.textContent=catalogStatusLabels[option.value]();
+  }
+  detailStatus.value=scope?status:choiceFor(p.id,status);detailStatus.disabled=loading;const judgeStatus=$('problem-judge-status');judgeStatus.hidden=!imported;judgeStatus.textContent=imported?judges[imported.provider]+' · '+(imported.score>0?siteText('Шүүгчийн оноо: ','Judge score: ')+imported.score:siteText('Татсан бодолт (AC)','Imported solve (AC)')):'';renderDetailScore(p.id,e);$('notes').disabled=loading;$('save-note').disabled=loading;const hintTurn=++hintRenderTurn;try{window.MathJax?.typesetClear?.([$ ('hint-list')]);}catch{}const hintBody=el('div','hint-render-body');$('hint-list').replaceChildren(hintBody);
   hintTexts(p,hintLanguage).slice(0,revealedHintCount).forEach((hint,i)=>{const h=el('div','hint');const text=el('span');appendHintText(text,hint);h.append(el('b','','HINT '+(i+1)),text);hintBody.append(h);});
   const hintsVisible=!hiddenHints.has(p.id);
   $('hint-list').hidden=!hintsVisible;
@@ -613,7 +623,7 @@ async function refreshCatalog(){
 }
 async function init() {
   sourceFacet=createCatalogFacet($('source'),'source',renderCatalog,siteText);tagFacet=createCatalogFacet($('tag-filter'),'tag',renderCatalog,siteText);
-  statusFacet=createCatalogFacet($('status-filter'),'status',renderCatalog,siteText);priorityFacet=createCatalogFacet($('priority-filter'),'priority',renderCatalog,siteText);
+  statusFacet=createCatalogFacet($('status-filter'),'status',renderCatalog,siteText,problemStudioWindow?{}:problemIntentLabels);priorityFacet=createCatalogFacet($('priority-filter'),'priority',renderCatalog,siteText);
   if(!problemStudioWindow)setupCatalogResponsive({siteText,onSiteLanguage});
   const densityControl=$('problem-density');
   catalogListTags=createCatalogListTags({siteText,el,icon:uiIcon});
@@ -629,7 +639,23 @@ async function init() {
   if(!configured){const response=await fetch('./problems.json?v=16',{cache:'no-store'});if(!response.ok)throw new Error('Бодлогын санг ачаалж чадсангүй.');data=await response.json();data.problems=data.problems.map(p=>({...p,url:canonicalProblemUrl(p.url)}));}
   catalogIds=new Set(data.problems.map(p=>p.id));
   try{const cached=parseCatalog(JSON.parse(localStorage.getItem('think-cp:online-catalog')||'null'));data.problems=cached.problems;data.sources=cached.sources||[];for(const id of cached.knownIds)catalogIds.add(id);if(cached.problems.length)catalogLoading=false;}catch{}
-  learningProgressStore=createLearningStore({client:()=>client,user:()=>user,message:text=>{if($('learning-save-status'))$('learning-save-status').textContent=text;if($('learning-retry-save'))$('learning-retry-save').hidden=!user;}},()=>learningUI?.storeChanged());void learningProgressStore.accountChanged();
+  let bookmarkState='',bookmarkRender=false;
+  learningProgressStore=createLearningStore({client:()=>client,user:()=>user,message:text=>{if($('learning-save-status'))$('learning-save-status').textContent=text;if($('learning-retry-save'))$('learning-retry-save').hidden=!user;}},()=>{
+   learningUI?.storeChanged();
+   const current=JSON.stringify(learningProgressStore.all('bookmark'));
+   if(current===bookmarkState)return;
+   bookmarkState=current;
+   if(bookmarkRender)return;bookmarkRender=true;
+   queueMicrotask(()=>{
+    bookmarkRender=false;
+    const id=document.activeElement?.matches('.catalog-status-trigger')?document.activeElement.dataset.problemId:null;
+    if(!problemStudioWindow){
+     renderCatalog();
+     if(id)$('problems').querySelector('.catalog-status-trigger[data-problem-id="'+CSS.escape(id)+'"]')?.focus({preventScroll:true});
+     if(problemPageActive())renderDetail();
+    }
+   });
+  });void learningProgressStore.accountChanged();
   accountUI=setupAccountUI({siteText,onSiteLanguage,user:()=>user,online:()=>!!client,savedUsername:()=>username,discardProfile:discardAccountEdits});
   externalProgress=setupExternalProgress({root:$('external-judge-progress'),client:()=>client,user:()=>user,problems:()=>data.problems,catalogReady:()=>catalogFresh&&data.problems.length>0,siteText,changed:()=>{render();if(problemPageActive())renderDetail();},leaderboardChanged:()=>{if(location.hash==='#community')social?.connected();}});
   readLocal();render();updateAccount();
@@ -742,7 +768,15 @@ async function init() {
   $('profile-form').onsubmit=event=>void saveProfile(event);
   $('reload-profile').onclick=()=>void loadProfile();
   $('refresh-solvers').onclick=()=>void loadSolvers();$('more-solvers').onclick=()=>void loadSolvers(true);
-  $('problem-status').onchange=()=>{setEntry(selectedProblem.id,{status:$('problem-status').value});renderDetail();};
+  for(const value of Object.keys(problemIntentLabels)){
+   const option=el('option','',catalogStatusLabels[value]());option.value=value;$('problem-status').append(option);
+  }
+  $('problem-status').onchange=()=>{
+   if(!selectedProblem)return;
+   if(problemPracticeScope(location.hash,location.search,location.pathname))setEntry(selectedProblem.id,{status:$('problem-status').value});
+   else chooseProblemStatus(selectedProblem.id,$('problem-status').value);
+   renderDetail();
+  };
   $('problem-score').oninput=event=>{
     const field=event.target;field.setCustomValidity('');$('problem-score-feedback').textContent='';
 

@@ -1,4 +1,4 @@
-import {loadPublicProblemDocument} from './problem-public-cache.js?v=1';
+import {loadPublicProblemDocument} from './problem-public-cache.js?v=2';
 import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('problem-statement')));
 import {assertProblemStatementReady,STATEMENT_CHECKS,PROTOCOL_EXAMPLE_MODE,GRADER_API_EXAMPLE_MODE,allowsProtocolExample} from './problem-statement-policy.js?v=167';
