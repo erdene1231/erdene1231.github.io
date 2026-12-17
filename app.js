@@ -2,7 +2,7 @@ import {uiIcon} from './ui-icons.js?v=1';
 import {createCatalogListTags} from './catalog-list.js?v=2';
 import {createCatalogStatusMenu} from './catalog-status-menu.js?v=1';
 import {setupAccountUI,rememberSignupUsername,signupUsernameFor,clearSignupUsername} from './account-ui.js?v=5';
-import {setupCatalogResponsive} from './catalog-responsive.js?v=5';
+import {setupCatalogResponsive} from './catalog-responsive.js?v=6';
 import {setupExternalProgress} from './external-progress.js?v=12';
 import {combineSolved,judges} from './external-judges.js?v=1';
 import {createCsesView} from './cses.js?v=4';
@@ -597,20 +597,11 @@ async function refreshCatalog(){
 async function init() {
   sourceFacet=createCatalogFacet($('source'),'source',renderCatalog,siteText);tagFacet=createCatalogFacet($('tag-filter'),'tag',renderCatalog,siteText);
   statusFacet=createCatalogFacet($('status-filter'),'status',renderCatalog,siteText);priorityFacet=createCatalogFacet($('priority-filter'),'priority',renderCatalog,siteText);
-  const filterPanel=$('catalog-filter-panel'),smallScreen=matchMedia('(max-width:700px)');if(filterPanel&&!problemStudioWindow){filterPanel.open=!smallScreen.matches;smallScreen.addEventListener('change',event=>{filterPanel.open=!event.matches;});}
-
-  if(filterPanel&&!problemStudioWindow){
-    const toggle=$('catalog-inline-filter'),sync=()=>toggle.setAttribute('aria-expanded',String(filterPanel.open));
-    toggle.onclick=()=>{filterPanel.open=!filterPanel.open;sync();};
-    filterPanel.addEventListener('toggle',sync);
-    sync();
-  }
   if(!problemStudioWindow)setupCatalogResponsive({siteText,onSiteLanguage});
   const densityControl=$('problem-density');
   catalogListTags=createCatalogListTags({siteText,el,icon:uiIcon});
   catalogStatusMenu=createCatalogStatusMenu({el,icon:uiIcon,siteText,labels:catalogStatusLabels});
   try{densityControl.value=normalizeCatalogView(localStorage.getItem('erdene:problem-density'));}catch{}
-  if(!problemStudioWindow)filterPanel.open=false;
   for(const button of document.querySelectorAll('[data-catalog-view]')){
     button.onclick=()=>{if(densityControl.value!==button.dataset.catalogView){densityControl.value=button.dataset.catalogView;densityControl.onchange();}};
   }

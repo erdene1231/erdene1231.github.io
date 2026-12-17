@@ -6,6 +6,35 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
  const nav=$('site-navigation'),top=document.querySelector('body > .top .top-actions');
  const rating=library.querySelector('.catalog-rating-info'),ratingTrigger=rating.querySelector('summary');
  const density=$('problem-density'),views=library.querySelector('.catalog-view-switch'),input=$('search');
+ const filterPanel=$('catalog-filter-panel'),filterToggle=$('catalog-inline-filter');
+ const filterDialog=$('catalog-filter-dialog'),filterSlot=$('catalog-filter-dialog-controls');
+ const filterClose=$('catalog-filter-dialog-close'),filterDone=$('catalog-filter-dialog-done');
+ const filterAnchor=document.createComment('Inline filter position');
+ library.querySelector('.catalog-search-row').after(filterAnchor,filterPanel);
+ filterPanel.open=false;
+ function syncFilter(){
+  filterToggle.setAttribute('aria-expanded',String(media.matches?filterDialog.open:filterPanel.open));
+  filterToggle.setAttribute('aria-controls',media.matches?filterDialog.id:filterPanel.id);
+  if(media.matches)filterToggle.setAttribute('aria-haspopup','dialog');else filterToggle.removeAttribute('aria-haspopup');
+ }
+ filterToggle.onclick=()=>{
+  if(!media.matches){filterPanel.open=!filterPanel.open;syncFilter();return;}
+  filterSlot.append(filterPanel);filterPanel.open=true;
+  filterDialog.showModal();syncFilter();
+ };
+ filterClose.onclick=filterDone.onclick=()=>filterDialog.close();
+ filterDialog.addEventListener('click',event=>{
+  if(event.target!==filterDialog)return;
+  const r=filterDialog.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)filterDialog.close();
+ });
+ filterDialog.addEventListener('close',()=>{
+  // Restore the same controls so their values and event handlers are never copied.
+  filterAnchor.after(filterPanel);filterPanel.open=false;syncFilter();
+  if(document.body.dataset.sitePage==='library')filterToggle.focus({preventScroll:true});
+ });
+ filterPanel.addEventListener('toggle',syncFilter);
+
  const preferences=document.createElement('div');preferences.className='catalog-phone-preferences';preferences.hidden=true;nav.prepend(preferences);
  const origins=new Map();
  const detailActions=['problem-link','problem-hints-button','problem-solvers-button','problem-editorial-button','problem-share','problem-share-message','problem-share-url'].map($).filter(Boolean);
@@ -28,6 +57,9 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
  function restore(node){const marker=origins.get(node);if(marker&&marker.nextSibling!==node)marker.after(node);}
  function labels(){
   const phone=document.body.classList.contains('catalog-phone');
+  $('catalog-filter-dialog-title').textContent=siteText('Шүүлтүүр','Filters');
+  filterClose.setAttribute('aria-label',siteText('Хаах','Close'));filterClose.title=siteText('Хаах','Close');
+  filterDone.textContent=siteText('Болсон','Done');
   progressJump.textContent=siteText('Миний ахиц','My progress');
   input.placeholder=phone?siteText('Нэр, ID эсвэл tag…','Name, ID, or tag…'):siteText('Нэр, ID эсвэл tag: binary search, grid, dp…','Name, ID, or tag: binary search, grid, dp…');
   stats.querySelectorAll('.catalog-phone-label').forEach((node,i)=>{
@@ -41,6 +73,8 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
   const page=document.body.dataset.sitePage;
   const shell=!!page&&media.matches&&!document.body.matches('.ts-window,.ps-window');
   const phone=shell&&page==='library';
+  if(!phone&&filterDialog.open)filterDialog.close();
+  syncFilter();
   const detailPhone=shell&&page==='detail';
   document.body.classList.toggle('site-phone-shell',shell);
   detailToolbar.hidden=!detailPhone;
