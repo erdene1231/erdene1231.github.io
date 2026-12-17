@@ -284,3 +284,99 @@ body:not(.ps-window) #library #problems.catalog-reference-cards .problem-signals
   margin:0;padding:1px 12px 12px;border:0;background:transparent;
  }
 }
+
+/* Reference popovers. Keep the existing comma-separated tag preview. */
+#library #problems.catalog-list .catalog-list-tag-more {
+ width:28px;height:24px;min-height:24px;min-width:28px;padding:0;
+ border:1px solid var(--ui-line);border-radius:6px;background:transparent;color:var(--ui-action);
+}
+#library #problems.catalog-list .catalog-list-tag-more:hover,
+#library #problems.catalog-list .catalog-list-tag-more[aria-expanded=true]{background:var(--ui-selected)}
+#library #problems.catalog-list .catalog-list-tag-more svg {width:15px;height:15px}
+.catalog-list-tag-popup {
+ box-sizing:border-box;width:min(294px,calc(100vw - 16px));padding:7px 14px 16px;
+ border-radius:11px;background:var(--ui-surface);box-shadow:0 7px 0 rgb(0 0 0/.16);
+}
+.catalog-list-tag-head {min-height:28px;padding-bottom:4px;border-bottom:1px solid var(--ui-line)}
+.catalog-list-tag-head strong {font-size:14px}
+.catalog-list-tag-popup .catalog-list-tag-dismiss {
+ min-width:24px;width:24px;min-height:26px;height:26px;color:var(--ui-muted);
+}
+.catalog-list-all-tags {gap:6px;min-height:52px;align-content:start;margin:10px 0 0}
+.catalog-list-all-tags li {padding:3px 8px;border-radius:6px;background:var(--ui-surface)}
+.catalog-status-menu {box-shadow:0 7px 0 rgb(0 0 0/.16)}
+html:not([data-theme=dark]) .catalog-status-menu {background:var(--ui-surface)}
+html:not([data-theme=dark]) .catalog-status-menu .catalog-status-dot {background:#ebf1f7;border-color:#a2b3c3}
+html:not([data-theme=dark]) .catalog-status-option[data-status=trying] .catalog-status-dot {background:#fff6db;border-color:#bb8523;color:#815207}
+html:not([data-theme=dark]) .catalog-status-option[data-status=solved] .catalog-status-dot {background:#daf3e8;border-color:#4d9b70;color:#216b44}
+
+@media(max-width:700px){
+ body[data-site-page=library].catalog-phone .catalog-list-desktop-head {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;
+ }
+ .catalog-list-desktop-head h1 {font-size:24px;letter-spacing:-.035em;line-height:1.16;margin:0}
+ .catalog-list-desktop-head .catalog-view-switch {display:flex;gap:2px;padding:2px;border:1px solid var(--ui-line);border-radius:8px}
+ .catalog-list-desktop-head .catalog-view-switch button {
+  display:grid;place-items:center;width:39px;min-height:32px;margin:0;padding:0;
+  border:0;border-radius:5px;background:transparent;color:var(--ui-muted);
+ }
+ .catalog-list-desktop-head .catalog-view-switch button[aria-pressed=true] {background:var(--ui-selected);color:var(--ui-action)}
+ .catalog-list-desktop-head .catalog-view-switch button span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ body.catalog-phone #library .catalog-view-switch {display:none}
+ body[data-site-page=library].catalog-phone main>.stats {
+  grid-template-columns:repeat(2,minmax(0,1fr));text-align:start;gap:0;margin-top:4px;padding:7px 10px;
+ }
+ body[data-site-page=library].catalog-phone main>.stats>div {
+  min-width:0;padding:4px 3px 5px;
+ }
+ body[data-site-page=library].catalog-phone main>.stats>div:nth-child(even) {
+  border-inline-start:1px solid var(--ui-line);padding-inline-start:12px;
+ }
+ body[data-site-page=library].catalog-phone main>.stats>div:nth-child(n+3) {border-top:1px solid var(--ui-line);padding-top:6px}
+ body[data-site-page=library].catalog-phone main>.stats strong {font-size:22px;line-height:1.12}
+ body[data-site-page=library].catalog-phone main>.stats .catalog-phone-label,
+ body[data-site-page=library].catalog-phone main>.stats .progress-stat .catalog-phone-label {display:none!important}
+ body[data-site-page=library].catalog-phone main>.stats :is(.catalog-wide-label,#storage-label) {display:block!important}
+ body[data-site-page=library].catalog-phone main>.stats .progress-stat {
+  display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:center;column-gap:10px;
+ }
+ body[data-site-page=library].catalog-phone main>.stats #progress {grid-column:2;grid-row:1;height:5px;margin:0}
+ body[data-site-page=library].catalog-phone main>.stats #storage-label {grid-column:1/-1;grid-row:2;line-height:1.2}
+ body[data-site-page=library].catalog-phone #library .catalog-toggles {margin:4px 0 7px}
+ body.catalog-phone #library .catalog-rating-info>summary {min-width:25px;min-height:32px;border:0;background:transparent}
+ body.catalog-phone #library .catalog-rating-info svg {width:15px;height:15px}
+ #library #problems.catalog-list {gap:4px}
+ #library #problems.catalog-list .problem {
+  position:relative;grid-template-columns:minmax(0,1fr) 98px;grid-template-rows:auto auto;
+  min-height:66px;padding:5px 8px;column-gap:3px;
+ }
+ #library #problems.catalog-list .problem h3 {gap:4px;grid-template-columns:12px minmax(0,1fr);font-size:13px;font-weight:650}
+ #library #problems.catalog-list .problem .catalog-list-source {margin-inline-start:16px;font-size:11px}
+ #library #problems.catalog-list .catalog-list-tags {margin-inline-start:16px;min-height:16px;font-size:11px}
+ #library #problems.catalog-list .catalog-list-tags>span {padding:0}
+ #library #problems.catalog-list .problem-signals {
+  grid-template-columns:45px minmax(0,1fr);grid-template-rows:29px 15px;gap:0 2px;align-self:start;
+ }
+ #library #problems.catalog-list .problem-signals .rating {grid-column:1;grid-row:1;font-size:11px}
+ #library #problems.catalog-list .catalog-status-trigger {grid-column:2;grid-row:1;height:32px}
+ #library #problems.catalog-list .catalog-score {grid-column:2;grid-row:2;min-height:19px;font-size:10px}
+ #library #problems.catalog-list .catalog-list-arrow {
+  display:grid;position:absolute;inset-inline-end:4px;inset-block-end:3px;width:20px;min-height:19px;
+ }
+ #library #problems.catalog-list .catalog-list-arrow svg {width:12px;height:12px}
+ #library #problems.catalog-reference-cards .problem {min-height:112px;padding-inline:12px}
+ #library #problems.catalog-reference-cards .problem .catalog-list-source {font-size:12px}
+ #library #problems.catalog-reference-cards .problem h3 {font-size:15px}
+}
+@media(max-width:700px){
+ body[data-site-page=library].catalog-phone>main {padding-inline:14px}
+ body.catalog-phone #library .catalog-toggles .catalog-tags-control {min-height:36px}
+}
+@media(min-width:380px) and (max-width:700px){
+ html.has-site-refresh body[data-site-page=library].catalog-phone>.top .brand {
+  font-size:16px;gap:4px;white-space:nowrap;
+ }
+ html.has-site-refresh body[data-site-page=library].catalog-phone>.top .brand .logo {
+  margin-inline-end:4px;
+ }
+}

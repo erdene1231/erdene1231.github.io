@@ -91,7 +91,7 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
    }else if(!shell&&control?.parentNode===preferences)restore(control);
   }
   if(phone){
-   if(progress.parentNode!==stats)stats.append(progress);
+   restore(progress);
    const count=$('results-count');
    if(count.nextElementSibling!==views)views.before(count);
    if(rating.previousElementSibling!==views)views.after(rating);

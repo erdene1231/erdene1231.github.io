@@ -11,14 +11,15 @@ export function createCatalogStatusMenu({el,icon,siteText,labels}){
  }
  function place(){
   if(!trigger)return;
-  const bounds=trigger.getBoundingClientRect(),pad=8,gap=4;
+  const phone=matchMedia('(max-width:700px)').matches;
+  const bounds=trigger.getBoundingClientRect(),pad=phone?14:8,gap=4;
   const vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
   const top=Math.max(0,document.querySelector('body > .top')?.getBoundingClientRect().bottom||0)+pad;
   if(bounds.bottom<=top-pad||bounds.top>=vh){close();return;}
   const below=vh-bounds.bottom-gap-pad,above=bounds.top-gap-top;
   panel.style.maxHeight=Math.min(200,Math.max(40,above,below))+'px';
   const up=below<panel.offsetHeight&&above>below;
-  panel.style.left=Math.max(pad,Math.min(vw-pad-panel.offsetWidth,bounds.left+(bounds.width-panel.offsetWidth)/2))+'px';
+  panel.style.left=Math.max(pad,Math.min(vw-pad-panel.offsetWidth,phone?bounds.right+26-panel.offsetWidth:bounds.left+(bounds.width-panel.offsetWidth)/2))+'px';
   panel.style.top=Math.max(top,Math.min(vh-pad-panel.offsetHeight,up?bounds.top-gap-panel.offsetHeight:bounds.bottom+gap))+'px';
  }
  function setup(){
