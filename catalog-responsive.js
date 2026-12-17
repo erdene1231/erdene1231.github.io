@@ -3,7 +3,6 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
  const $=id=>document.getElementById(id),media=matchMedia('(max-width:700px)');
  const library=$('library');
  const stats=document.querySelector('main > .stats'),progress=$('progress');
- const nav=$('site-navigation'),top=document.querySelector('body > .top .top-actions');
  const rating=library.querySelector('.catalog-rating-info'),ratingTrigger=rating.querySelector('summary');
  const density=$('problem-density'),views=library.querySelector('.catalog-view-switch'),input=$('search');
  const filterPanel=$('catalog-filter-panel'),filterToggle=$('catalog-inline-filter');
@@ -35,7 +34,6 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
  });
  filterPanel.addEventListener('toggle',syncFilter);
 
- const preferences=document.createElement('div');preferences.className='catalog-phone-preferences';preferences.hidden=true;nav.prepend(preferences);
  const origins=new Map();
  const detailActions=['problem-link','problem-hints-button','problem-solvers-button','problem-editorial-button','problem-share','problem-share-message','problem-share-url'].map($).filter(Boolean);
  const detailToolbar=document.createElement('div');
@@ -53,7 +51,7 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
  };
 
  function bind(node){if(node&&!origins.has(node)){const marker=document.createComment('catalog responsive origin');node.before(marker);origins.set(node,marker);}}
- for(const node of [progress,rating,$('results-count'),$('site-refresh'),...detailActions])bind(node);
+ for(const node of [progress,rating,$('results-count'),...detailActions])bind(node);
  function restore(node){const marker=origins.get(node);if(marker&&marker.nextSibling!==node)marker.after(node);}
  function labels(){
   const phone=document.body.classList.contains('catalog-phone');
@@ -84,12 +82,6 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
   }
   if(detailPhone){const original=$('problem-link');if(original.nextElementSibling!==progressJump)original.after(progressJump);}
   document.body.classList.toggle('catalog-phone',phone);
-  preferences.hidden=!shell;
-  for(const control of [$('site-refresh')]){
-   if(shell&&origins.has(control)&&(control.parentNode===top||control.parentNode===preferences)){
-    if(control.parentNode!==preferences)preferences.append(control);
-   }else if(!shell&&control?.parentNode===preferences)restore(control);
-  }
   if(phone){
    restore(progress);
    const count=$('results-count');
@@ -100,7 +92,7 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
   }
   labels();
  }
- // Route changes retain a single live language selector and refresh action.
+ // Route changes update the same responsive controls.
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-site-page','class']});
  media.addEventListener('change',sync);onSiteLanguage(sync);
  if(!$('site-language'))document.addEventListener('DOMContentLoaded',sync,{once:true});
