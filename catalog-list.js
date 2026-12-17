@@ -55,7 +55,8 @@ export function createCatalogListTags({siteText,el,icon}){
    addEventListener('resize',()=>{if(trigger)position();});
    addEventListener('scroll',()=>{if(trigger)position();},{passive:true});
   }
-  const heading=el('strong','',siteText('Сэдвүүд','Tags'));
+  const heading=el('strong','',siteText('Бүх tag','All tags')+' · '+problem.tags.length);
+  heading.dataset.siteNoTranslate='';
   heading.id='catalog-list-tag-title';
   const dismiss=el('button','catalog-list-tag-dismiss');dismiss.type='button';
   dismiss.append(icon('x',16));dismiss.setAttribute('aria-label',siteText('Хаах','Close'));dismiss.onclick=()=>close(true);
