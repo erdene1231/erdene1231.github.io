@@ -288,9 +288,11 @@ html.has-site-refresh :is(#refresh-catalog,#refresh-community,#refresh-solvers,#
   #site-refresh[aria-busy=true] svg { animation:none; }
 }
 @media(max-width:410px) {
-  .has-site-refresh .top .brand { font-size:0; gap:0; }
-  .has-site-refresh .top .brand .logo { display:inline-block; font-size:23px; margin:0; padding-inline:7px; }
-  .has-site-refresh .top .brand > span:last-child { margin-left:0; }
+  #site-wordmark {
+    display:block;white-space:normal;font-size:clamp(13px,4vw,16px);
+    line-height:1.25;letter-spacing:-.35px;
+  }
+  #site-wordmark > span:last-child { margin-inline-start:0; }
   .has-site-refresh .top .top-actions { gap:3px; }
 }
 
