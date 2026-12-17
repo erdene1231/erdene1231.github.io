@@ -121,7 +121,8 @@ export function openProblemSelection({problems,progress=()=>({}),personalStatus,
  }
  let watcher;function close(){clearInterval(watcher);if(dialog.open)dialog.close();dialog.remove();}
  dialog.oncancel=()=>close();dialog.onclose=close;
- dialog.append(header,toolbar,filters,status,columns,footer);
+ const body=el('div',undefined,'picker-dialog-body');
+ body.append(header,toolbar,filters,status,columns);dialog.append(body,footer);
  (document.fullscreenElement||document.body).append(dialog);render();if(!dialog.isConnected)return;
  dialog.showModal();fields.query.focus();watcher=setInterval(()=>{if(!valid())close();},250);return {close};
 }
