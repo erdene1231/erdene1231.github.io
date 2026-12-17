@@ -275,7 +275,19 @@ function renderCatalog(restorePage,restorePageSize,restoreId) {
       source.dataset.siteNoTranslate='';source.title=source.textContent;
       b.append(heading,source);
     }else b.append(heading,meta);
-    if(!list&&p.tags.length&&($('show-tags').checked||(!minimalist&&ownStatus(p.id)==='solved'))){const tags=el('div','tag-chips');if(minimalist)tags.classList.add('catalog-tag-strip');for(const tag of p.tags)tags.append(el('span','tag-chip',tag));tags.title=p.tags.join(' · ');b.append(tags);}
+    if(!list&&p.tags.length&&($('show-tags').checked||(!minimalist&&ownStatus(p.id)==='solved'))){
+      if(cards){
+        const tags=el('div','catalog-card-tags',p.tags.join(' · '));
+        tags.dataset.siteNoTranslate='';
+        b.append(tags);
+      }else{
+        const tags=el('div','tag-chips');
+        if(minimalist)tags.classList.add('catalog-tag-strip');
+        for(const tag of p.tags)tags.append(el('span','tag-chip',tag));
+        tags.title=p.tags.join(' · ');
+        b.append(tags);
+      }
+    }
     if(problemStudioWindow){
       const status=ownStatus(p.id),signals=el('div','problem-signals');const label=el('span','ps-solve-'+status,siteText(STATUS[status],{new:'Not started',trying:'In progress',solved:'Solved'}[status]));signals.append(label);
       const points=progressScore(entry(p.id),p.id);if(points!==null)signals.append(el('span','catalog-score',points+'/'+progressMaxScore(p.id)));

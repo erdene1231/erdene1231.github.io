@@ -168,7 +168,7 @@ body:not(.ps-window) #library #problems.catalog-reference-cards .problem {
 }
 #library #problems.catalog-reference-cards .problem .catalog-list-title {white-space:normal;overflow-wrap:anywhere}
 #library #problems.catalog-reference-cards .problem .catalog-list-source,
-#library #problems.catalog-reference-cards .problem .catalog-tag-strip {margin-inline-start:20px}
+#library #problems.catalog-reference-cards .problem .catalog-card-tags {margin-inline-start:20px}
 #library #problems.catalog-reference-cards .problem .catalog-list-arrow {grid-column:2;grid-row:1;align-self:start;margin-top:-3px}
 body:not(.ps-window) #library #problems.catalog-reference-cards .problem-signals {
  display:grid;grid-column:1/-1;grid-row:2;grid-template-columns:minmax(0,1fr) 66px 34px;
@@ -377,4 +377,9 @@ html:not([data-theme=dark]) .catalog-status-option[data-status=solved] .catalog-
  html.has-site-refresh body[data-site-page=library].catalog-phone>.top .brand .logo {
   margin-inline-end:4px;
  }
+}
+
+#library #problems.catalog-reference-cards .catalog-card-tags {
+ margin-block-start:4px;color:var(--ui-muted);font-size:12px;line-height:1.4;
+ overflow-wrap:anywhere;
 }
