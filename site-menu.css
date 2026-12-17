@@ -177,3 +177,24 @@ body > .top:has(.site-menu) {
   }
 }
 
+
+/* Put the main header toggle on the same axis as the navigation glyphs. */
+html body > .top:has(> .site-menu) {padding-inline-start:12px}
+html body > .top:has(> .site-menu) > .site-menu > summary {
+  box-sizing:border-box;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+html body > .top:has(> .site-menu) > .site-menu > summary:hover {
+  background:var(--ui-hover,var(--home-soft));
+}
+html body > .top:has(> .site-menu) > .site-menu > summary:focus-visible {
+  outline:2px solid var(--site-focus,var(--green));
+  outline-offset:2px;
+}
+@media (max-width:365px) {
+  /* Keep the smaller outer gutter without shifting the glyph off the drawer axis. */
+  html body > .top:has(> .site-menu) {padding-inline-start:8px}
+  .top > .site-menu > summary > svg {margin-inline-start:8px}
+}
