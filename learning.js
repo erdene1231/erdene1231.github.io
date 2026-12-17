@@ -234,9 +234,12 @@ export async function setupLearning(ctx) {
    if(turn!==profileToken||uid!==ctx.user()?.id)return;if(!result.data?.profile)throw new Error('Profile олдсонгүй.');profileData=result.data;weekOffset=0;
   }catch{if(turn===profileToken)profileData={error:'Profile ачаалсангүй эсвэл хэрэглэгч олдсонгүй.'};}finally{if(turn===profileToken){profileLoading=false;renderProfile();}}
  }
- function tile(label,value,icon){
+ function tile(label,value,icon,shortLabel){
   const x=el('div',undefined,'learning-stat'),name=el('span',undefined,'profile-stat-label');
-  if(icon)name.append(profileGlyph(icon));name.append(label);x.append(name,el('strong',String(value)));return x;
+  if(icon)name.append(profileGlyph(icon));
+  if(shortLabel)name.append(el('span',label,'profile-stat-label-wide'),el('span',shortLabel,'profile-stat-label-short'));
+  else name.append(label);
+  x.append(name,el('strong',String(value)));return x;
  }
  function heatmap(stats,parent){
   const box=el('section',undefined,'profile-panel profile-activity'),heading=el('h3','Бодлого бодсон идэвх'),
@@ -471,7 +474,11 @@ export async function setupLearning(ctx) {
   }else if(self)head.append(button(siteText('Нэвтрэх','Sign in'),()=>ctx.openAccount()));
   else if(viewed)head.append(button(siteText('Найзууд / Дагаж буй','Friends / Following'),()=>ctx.socialProfile?.(viewed)));
   root.append(head);if(profileLoading)root.append(el('p','Онлайн profile ачаалж байна…','muted'));
-  const stats=buildStatistics(withArchivedProblems(ctx.problems(),progress),progress,dates),datedStats=progress===recordedProgress?stats:buildStatistics(withArchivedProblems(ctx.problems(),recordedProgress),recordedProgress,dates),priority=ctx.problems().filter(p=>p.priority),row=el('div',undefined,'learning-stats profile-summary-stats');row.append(tile(siteText('Нийт бодсон','Total solved'),stats.solved.length,'circle-check'),tile(siteText('Оролдож байгаа','Attempting'),stats.trying.length,'clock-3'),tile(siteText('Ач холбогдолтой бодлого','Priority problems'),priority.filter(p=>progress[p.id]?.status==='solved').length+' / '+priority.length,'bookmark'));if(self&&content.plan)row.append(tile('100 хоног',planSummary().completed+'/100'));root.append(row);const inactive=stats.solved.concat(stats.trying).filter(p=>p.archived).length;if(inactive)root.append(el('p','Идэвхгүй '+inactive+' бодлогын progress хадгалагдсан. Rating/tag metadata нь одоогийн санд байхгүй тул зохиож нөхөөгүй.','muted'));
+  const stats=buildStatistics(withArchivedProblems(ctx.problems(),progress),progress,dates),datedStats=progress===recordedProgress?stats:buildStatistics(withArchivedProblems(ctx.problems(),recordedProgress),recordedProgress,dates),priority=ctx.problems().filter(p=>p.priority),row=el('div',undefined,'learning-stats profile-summary-stats');row.append(
+   tile(siteText('Нийт бодсон','Total solved'),stats.solved.length,'circle-check',siteText('Бодсон','Solved')),
+   tile(siteText('Оролдож байгаа','Attempting'),stats.trying.length,'clock-3',siteText('Оролдож буй','Trying')),
+   tile(siteText('Ач холбогдолтой бодлого','Priority problems'),priority.filter(p=>progress[p.id]?.status==='solved').length+'/'+priority.length,'bookmark','Priority')
+  );if(self&&content.plan)row.append(tile(siteText('100 хоног','100 days'),planSummary().completed+'/100'));root.append(row);const inactive=stats.solved.concat(stats.trying).filter(p=>p.archived).length;if(inactive)root.append(el('p','Идэвхгүй '+inactive+' бодлогын progress хадгалагдсан. Rating/tag metadata нь одоогийн санд байхгүй тул зохиож нөхөөгүй.','muted'));
   if(self&&ctx.user()){const form=el('form',undefined,'profile-bio-form'),label=el('label','Богино танилцуулга'),input=el('textarea');input.maxLength=300;input.rows=1;input.value=profile.bio||'';input.placeholder=siteText('Өөрийнхөө тухай товч бичнэ үү.','Write a short note about yourself.');label.append(input);const save=el('button',undefined,'primary profile-bio-save');save.title=siteText('Танилцуулга хадгалах','Save bio');save.setAttribute('aria-label',save.title);save.append(profileGlyph('save'));save.type='submit';const msg=el('p',undefined,'muted');msg.setAttribute('role','status');form.append(label,save,msg);form.onsubmit=async e=>{e.preventDefault();const uid=ctx.user()?.id;save.disabled=true;try{const{error}=await ctx.client().from('profiles').update({bio:input.value.trim()}).eq('user_id',uid);if(error)throw error;if(uid!==ctx.user()?.id)return;ctx.bioUpdated?.(input.value.trim());void loadProfile();}catch{msg.textContent='Хадгалж чадсангүй. Дахин оролдоорой.';}finally{save.disabled=false;}};root.append(form);}
   heatmap(datedStats,root);
   if(self)root.querySelector('.profile-activity').insertBefore(el('p',siteText('Нийт бодсонд импортолсон бодлого давхардахгүй орно. Хуанли болон долоо хоногийн ахицад зөвхөн огноо нь баталгаатай бодолт орно.','Imported solves count once toward the total. The calendar and weekly activity count only solves with a confirmed date.'),'muted profile-count-note'),root.querySelector('.profile-streaks'));

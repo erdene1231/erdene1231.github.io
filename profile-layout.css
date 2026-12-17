@@ -48,6 +48,7 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
 #learning-profile-body .profile-summary-stats>.learning-stat>strong {margin-block-start:auto;white-space:nowrap}
 #learning-profile-body .profile-summary-stats>.learning-stat+.learning-stat {border-inline-start:1px solid var(--pf-line)}
 #learning-profile-body .profile-stat-label {display:flex;align-items:center;gap:7px;margin:0 0 8px;color:var(--pf-muted);font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+#learning-profile-body .profile-stat-label-short {display:none}
 #learning-profile-body .profile-stat-label svg {width:17px;height:17px;color:inherit}
 #learning-profile-body .learning-stat strong {font-size:26px;line-height:1.15;font-weight:700;font-variant-numeric:tabular-nums}
 #learning-profile-body .profile-bio-form {
@@ -162,12 +163,21 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
  #profile #learning-profile-body .profile-page-identity h2 {font-size:23px;margin-block:0 4px}
  #learning-profile-body .profile-identity-meta {margin-top:7px;gap:5px 9px;font-size:12px}
  #profile #learning-profile-body .profile-head-actions {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin:0}
- #profile #learning-profile-body .profile-summary-stats {padding:11px 0;margin-bottom:16px;grid-template-columns:none}
- #profile #learning-profile-body .profile-summary-stats .learning-stat {padding-inline:8px}
- #profile #learning-profile-body .profile-summary-stats .profile-stat-label {font-size:11px;gap:4px}
- #profile #learning-profile-body .profile-summary-stats .profile-stat-label svg {width:13px;height:13px}
- #profile #learning-profile-body .profile-summary-stats strong {font-size:19px}
- #profile #learning-profile-body .profile-summary-stats:has(>.learning-stat:nth-child(4)) strong {font-size:clamp(13px,4.1vw,19px)}
+ #profile #learning-profile-body .profile-summary-stats {
+  gap:0;padding:16px 5px;margin-bottom:16px;grid-template-columns:none;text-align:center;
+ }
+ #profile #learning-profile-body .profile-summary-stats>.learning-stat {
+  align-items:center;justify-content:space-between;gap:12px;padding-inline:2px;border-inline-start:0;
+ }
+ #profile #learning-profile-body .profile-summary-stats .profile-stat-label {
+  justify-content:center;text-align:center;margin:0;font-size:clamp(10px,3vw,13px);line-height:1.2;
+  overflow-wrap:normal;
+ }
+ #profile #learning-profile-body .profile-summary-stats :is(.profile-stat-label-wide,.profile-stat-label svg) {display:none}
+ #profile #learning-profile-body .profile-summary-stats .profile-stat-label-short {display:inline}
+ #profile #learning-profile-body .profile-summary-stats>.learning-stat>strong {
+  order:-1;margin:0;font-size:clamp(16px,4.65vw,23px);
+ }
  #learning-profile-body .profile-bio-form {gap:8px;grid-template-columns:minmax(0,1fr) auto;margin-bottom:15px}
  body[data-site-page=profile] #profile #learning-profile-body :is(.profile-activity,.weekly-progress) {padding:0;border:0;margin-block:24px}
  #learning-profile-body .activity-header {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
@@ -201,7 +211,6 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
 }
 @media(max-width:700px) {
  #profile #learning-profile-body .profile-stat-label {align-items:flex-start}
- #profile #learning-profile-body .profile-summary-stats .profile-stat-label svg {display:none}
 }
 #learning-profile-body :is(.profile-activity,.weekly-progress) {scroll-margin-top:6px}
 #learning-profile-body .profile-year-narrow {display:none}
