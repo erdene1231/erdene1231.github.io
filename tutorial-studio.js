@@ -292,14 +292,17 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  const fileActions=menu.querySelector('.ts-file-actions');
  const compactTheme=button('',()=>{menu.open=false;byId('theme-toggle')?.click();menuSummary.focus({preventScroll:true});});
  compactTheme.className='ts-mobile-theme-action';compactTheme.dataset.siteNoTranslate='';
- menuSummary.append(uiIcon('ellipsis',20));
+
  byId('tutorial-admin-new').prepend(uiIcon('file-plus',16));
  byId('tutorial-backup-export').prepend(uiIcon('file-down',16));
  byId('tutorial-backup-import').prepend(uiIcon('file-up',16));
  function compactMenuLabels(){
   compactTheme.replaceChildren(uiIcon(document.documentElement.dataset.theme==='dark'?'sun':'moon',16),siteText('Өнгөний горим солих','Change appearance'));
   byId('tutorial-file-open').replaceChildren(uiIcon('folder-open',16),siteText('Хичээлийн сан','Tutorial Library'));
-  menuSummary.setAttribute('aria-label',siteText('Файл','File'));
+  const libraryToggle=byId('tutorial-library-toggle');
+  for(const [node,icon,label] of [[menuSummary,'file-text',siteText('Файл','File')],[libraryToggle,'book-open',siteText('Хичээлийн сан','Tutorial Library')]]){
+   node.replaceChildren(uiIcon(icon,20));node.title=label;node.setAttribute('aria-label',label);node.dataset.siteNoTranslate='';
+  }
  }
  compactMenuLabels();onSiteLanguage(compactMenuLabels);fileActions.append(compactTheme);
  const transfer=[...toolbar.querySelectorAll('button')],fileInput=toolbar.querySelector('input[type=file]');
