@@ -5,7 +5,7 @@ import {readPrivateCourse,readPrivateRoadmap} from './private-course.js?v=170';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {writeGraphPayload} from './graph-write-protocol.js?v=217';
 import {siteLanguage,siteText,onSiteLanguage,defaultReadingLanguage,rememberReadingLanguage} from './site-i18n.js?v=165';
-import {ratingColumns,highestSolvedProblem,averageSolvedRating,weeklyTutorialActivity,activityWindow} from './profile-progress.js?v=120';
+import {ratingColumns,highestSolvedProblem,averageSolvedRating,weeklyTutorialActivity,activityWindow} from './profile-progress.js?v=121';
 import {readState,tutorialActivity,sectionActivity} from './tutorial-activity.js?v=146';
 import {priorityLevel,priorityLabel} from './priority.js?v=52';
 import {CHECKS,canonicalKey,problemIndex,planProblemDays,resolvePractice,orderedTutorialPractice,tutorialMastery,dayCompletion,buildStatistics,weekStatistics,dateKey,addDays,monday,loadLearningContent,validateRelations,withArchivedProblems} from './learning-model.js?v=169';
@@ -34,6 +34,11 @@ const checkEN=['I can explain why it is useful.','I can justify its correctness.
 const stageMN={'Warm-up':'Халаалт','Standard':'Үндсэн дасгал','Observation':'Ажиглалтаа өөрчлөх','Application':'Хэрэглээ','Challenge':'Сорилт','Olympiad extension':'Олимпиадын өргөтгөл'};
 const statusText=(status,en=false)=>status==='solved'?(en?'✓ Solved':'✓ Бодсон'):status==='trying'?(en?'◷ Attempting':'◷ Оролдож байгаа'):(en?'○ Not started':'○ Эхлээгүй');
 export async function setupLearning(ctx) {
+ document.addEventListener('pointerdown',event=>{
+  for(const disclosure of document.querySelectorAll('#learning-profile-body .activity-disclosure[open]')){
+   if(!disclosure.contains(event.target))disclosure.open=false;
+  }
+ });
  const content={...await loadLearningContent(),plan:null};let planLang=defaultReadingLanguage('erdene:plan-language');let topics=[],admin=ctx.isAdmin?.()===true,scheduled=false,importBusy=false,accountId,profileToken=0,profileData=null,viewed=null,profileLoading=false,weekOffset=0,tutorialStatusRefresh,lastTutorial;
  let activityYear=null,activityProfile=null;const activityScroll=new Map(),activitySelection=new Map();
  let planOwner=null,planLoad='idle',planTurn=0,roadmapLoad='idle',roadmapData=null;
@@ -241,29 +246,58 @@ export async function setupLearning(ctx) {
   else name.append(label);
   x.append(name,el('strong',String(value)));return x;
  }
- function heatmap(stats,parent){
-  const box=el('section',undefined,'profile-panel profile-activity'),heading=el('h3','Бодлого бодсон идэвх'),
-    header=el('div',undefined,'activity-header'),
-    yearLabel=el('label'),year=el('select'),body=el('div'),today=dateKey(new Date());
+ function heatmap(stats,parent,self){
+  const box=el('section',undefined,'profile-panel profile-activity'),heading=el('h3',siteText('Бодлого бодсон идэвх','Solving activity')),
+    header=el('div',undefined,'activity-header'),body=el('div'),today=dateKey(new Date());
   const profile=viewed||ctx.user()?.id||'guest';
   if(profile!==activityProfile){activityProfile=profile;activityYear=null;}
   heading.id='profile-activity-heading';heading.tabIndex=-1;box.setAttribute('aria-labelledby',heading.id);
-  year.setAttribute('aria-label',siteText('Харах он','Display year'));
-  yearLabel.append(el('span',siteText('Харах он','Display year'),'profile-year-wide'),el('span',siteText('Хугацаа','Period'),'profile-year-narrow'),year);header.append(heading,yearLabel);box.append(header,body);
+  function disclosure(button,content,cls){
+   const root=el('details',undefined,'activity-disclosure '+cls),summary=el('summary');
+   summary.append(...button);root.append(summary,content);
+   root.addEventListener('toggle',()=>{
+    if(root.open)for(const other of box.querySelectorAll('.activity-disclosure[open]'))if(other!==root)other.open=false;
+   });
+   root.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&root.open){event.preventDefault();root.open=false;summary.focus({preventScroll:true});}
+   });
+   root.addEventListener('focusout',event=>{if(event.relatedTarget&&!root.contains(event.relatedTarget))root.open=false;});
+   return {root,summary};
+  }
+  const info=el('div',undefined,'activity-popover activity-info-panel'),bounds=el('p');
+  info.append(bounds,el('p',siteText(
+   'Одоогоор бодсон гэж тэмдэглэсэн бодлогыг анх бодсон огноонд нь нэг удаа тоолно. Тасархай хүрээ нь ирээдүйн өдрийг илтгэнэ.',
+   'Each solved problem counts once, on its first confirmed solve date. Dashed cells indicate future days.')));
+  if(self)info.append(el('p',siteText(
+   'Импортолсон бодлого нийт бодсонд давхардахгүй орно. Хуанли, долоо хоногийн ахицад зөвхөн баталгаатай огноотой бодолт орно.',
+   'Imported solves count once in the total. The calendar and weekly activity only include solves with a confirmed date.')));
+  const help=disclosure([uiIcon('info',20)],info,'activity-info');
+  help.summary.setAttribute('aria-label',siteText('Хуанлийн тайлбар','About this calendar'));help.summary.title=help.summary.getAttribute('aria-label');
+  const selected=el('span'),options=el('div',undefined,'activity-popover activity-period-options');
+  const picker=disclosure([selected,uiIcon('chevron-down',16)],options,'activity-period');
+  const status=el('p',undefined,'activity-total'),toolbar=el('div',undefined,'activity-toolbar');
+  status.setAttribute('role','status');toolbar.append(status,picker.root);header.append(heading,help.root);box.append(header,toolbar,body);
   const intensity=count=>count===0?0:count===1?1:count<4?2:count<7?3:4;
-  const dateLabel=({date,count,future})=>date+' · '+(future?'Ирээдүйн өдөр':count+' бодлого');
+  const dateLabel=({date,count,future})=>date+' · '+(future?siteText('Ирээдүйн өдөр','Future date'):siteText(count+' бодлого',count+(count===1?' problem':' problems')));
+  const periodLabel=value=>value?siteText(value+' он',String(value)):siteText('365 хоног','365 days');
   function renderWindow(){
    const range=activityWindow(stats.activity,today,activityYear);
-   year.replaceChildren(new Option('Үндсэн харагдац (365 хоног)',''),...range.yearOptions.map(value=>new Option(value,value)));
-   year.value=range.selectedYear||'';
-   const status=el('p','Харагдаж буй хугацаанд: '+range.total+' огноотой бодолт','activity-total');
-   status.setAttribute('role','status');
-   const bounds=el('p','Харагдаж буй огноо: '+range.start+' – '+range.end,'muted activity-bounds');
+   selected.textContent=periodLabel(range.selectedYear);
+   picker.summary.setAttribute('aria-label',siteText('Хугацаа','Period')+': '+selected.textContent);
+   function choose(value){
+    activityYear=value;picker.root.open=false;picker.summary.focus({preventScroll:true});renderWindow();
+   }
+   options.replaceChildren(...['',...range.yearOptions].map(value=>{
+    const active=(range.selectedYear||'')===value,option=button(periodLabel(value),()=>choose(value),'activity-period-choice');
+    option.setAttribute('aria-pressed',String(active));if(active)option.append(uiIcon('check',16));return option;
+   }));
+   status.textContent=siteText(range.total+' огноотой бодолт',range.total+(range.total===1?' dated solve':' dated solves'));
+   bounds.textContent=siteText('Харах хугацаа: ','Date range: ')+range.start+' – '+range.end+
+    (!range.selectedYear?siteText(' · Ирэх 30 хоног багтсан',' · Includes the next 30 days'):'');
    const timeline=el('div',undefined,'activity-timeline'),weekdays=el('div',undefined,'activity-weekdays'),grid=el('div',undefined,'activity-grid');
    weekdays.setAttribute('aria-hidden','true');timeline.append(weekdays,grid);
-   if(!range.selectedYear)bounds.textContent+=' · Ирэх 30 хоног багтсан';
-   grid.setAttribute('role','group');grid.setAttribute('aria-label','Өдөр бүрийн анх бодсон бодлогын тоо, Улаанбаатарын цагаар');
-   grid.setAttribute('aria-description','Сумтай товчоор өдөр, долоо хоногоор шилжинэ. Home болон End нь харагдаж буй хугацааны эхлэл, төгсгөлд очно.');
+   grid.setAttribute('role','group');grid.setAttribute('aria-label',siteText('Өдөр бүрийн анх бодсон бодлогын тоо, Улаанбаатарын цагаар','First solves per day, Ulaanbaatar time'));
+   grid.setAttribute('aria-description',siteText('Сумтай товч, Home болон End-ээр огноо сонгоно.','Use the arrow keys, Home, or End to select a date.'));
    const startOffset=(new Date(range.start+'T12:00:00Z').getUTCDay()+6)%7;
    const weeks=Math.ceil((startOffset+range.days.length)/7);
    timeline.style.setProperty('--activity-weeks',weeks);
@@ -272,7 +306,7 @@ export async function setupLearning(ctx) {
    const chosen=activitySelection.get(scrollKey);
    const preferred=range.days.findIndex(day=>day.date===(chosen||today));
    let active=preferred===-1?range.days.length-1:preferred;
-   const details=el('p',dateLabel(range.days[active]),'activity-date');details.setAttribute('role','status');
+   const details=el('p',chosen?dateLabel(range.days[active]):'','activity-date');details.setAttribute('role','status');
    const cells=range.days.map((day,i)=>{
     const index=startOffset+i,column=1+Math.floor(index/7),row=2+index%7;
     const cell=el('span',undefined,'activity-cell intensity-'+intensity(day.count));
@@ -295,7 +329,7 @@ export async function setupLearning(ctx) {
     if(delta===undefined&&e.key!=='Home'&&e.key!=='End')return;
     e.preventDefault();selectDay(e.key==='Home'?0:e.key==='End'?cells.length-1:active+delta,true);
    });
-   for(const [day,text] of [[0,'Дав'],[2,'Лха'],[4,'Баа']]){
+   for(const [day,text] of [[0,siteText('Дав','Mon')],[2,siteText('Лха','Wed')],[4,siteText('Баа','Fri')]]){
     const label=el('span',text,'activity-weekday');label.dataset.weekday=String(day);
     label.setAttribute('aria-hidden','true');label.style.gridColumn='1';label.style.gridRow=String(day+2);weekdays.append(label);
    }
@@ -303,22 +337,20 @@ export async function setupLearning(ctx) {
    // off so the next full month's label has room.
    if(months[1]&&months[1].column-months[0].column<3)months.shift();
    for(const {month,column} of months){
-    const text=Number(month.slice(5))+' сар',label=el('span',text,'activity-month');
+    const text=siteText(Number(month.slice(5))+' сар',new Intl.DateTimeFormat('en',{month:'short',timeZone:'UTC'}).format(new Date(month+'-01T12:00:00Z'))),label=el('span',text,'activity-month');
     label.dataset.activityMonth=month;label.setAttribute('aria-hidden','true');
     label.style.gridColumn=column+' / span '+Math.min(3,weeks-column+1);label.style.gridRow='1';grid.append(label);
    }
    grid.append(...cells);
-   const legend=el('ul',undefined,'activity-legend');legend.setAttribute('aria-label','Өнгөний тайлбар');
+   const legend=el('div',undefined,'activity-legend'),scale=el('ul',undefined,'activity-scale');
+   scale.setAttribute('aria-label',siteText('Өнгөний тайлбар','Activity color scale'));
    ['0','1','2–3','4–6','7+'].forEach((label,i)=>{
-    const item=el('li'),sample=el('span',undefined,'activity-cell intensity-'+i);sample.setAttribute('aria-hidden','true');
-    item.append(sample,el('span',label));legend.append(item);
+    const item=el('li'),sample=el('span',undefined,'activity-cell intensity-'+i);
+    sample.setAttribute('role','img');sample.title=siteText(label+' бодлого',label+(label==='1'?' problem':' problems'));
+    sample.setAttribute('aria-label',sample.title);item.append(sample);scale.append(item);
    });
-   if(range.end>today){const item=el('li'),sample=el('span',undefined,'activity-cell activity-future');sample.setAttribute('aria-hidden','true');item.append(sample,el('span','Ирээдүйн өдөр'));legend.append(item);}
-   const card=el('div',undefined,'profile-calendar-card');
-   const hint=el('p',undefined,'muted profile-calendar-hint');
-   hint.append(uiIcon('move-horizontal',16),siteText('Өмнөх сарууд руу гүйлгэнэ үү.','Scroll to earlier months.'));
-   card.append(timeline,details,legend,hint);
-   body.replaceChildren(status,bounds,card);
+   legend.append(el('span',siteText('Бага','Less')),scale,el('span',siteText('Их','More')));
+   body.replaceChildren(timeline,details,legend);
    requestAnimationFrame(()=>{
     if(!grid.isConnected)return;
     const target=cells[active];
@@ -338,11 +370,9 @@ export async function setupLearning(ctx) {
     },{passive:true});
    });
   }
-  year.onchange=()=>{activityYear=year.value;renderWindow();};
   renderWindow();
-  box.append(el('p','Одоогоор бодсон гэж тэмдэглэсэн бодлого анх бодсон огноондоо нэг удаа тоологдоно.','muted'));
-  box.append(el('p','Баталгаатай огноогүй бодолт: '+stats.unknownDate+'.','muted'));
-  const row=el('div',undefined,'learning-stats profile-streaks');row.append(tile(siteText('Дараалан бодсон хоног','Current streak'),stats.current),tile(siteText('Дараалан бодсон хамгийн олон хоног','Longest streak'),stats.longest));box.append(row);parent.append(box);
+  if(stats.unknownDate>0)box.append(el('p',siteText('Баталгаатай огноогүй бодолт: ','Solves without a confirmed date: ')+stats.unknownDate,'muted activity-unknown'));
+  const row=el('div',undefined,'learning-stats profile-streaks');row.append(tile(siteText('Дараалан бодсон хоног','Current streak'),stats.current),tile(siteText('Дараалан бодсон хамгийн олон хоног','Longest streak'),stats.longest));parent.append(box,row);
  }
  function ratingChart(stats,parent){
   const box=el('section',undefined,'profile-panel profile-rating-panel'),chart=ratingColumns(stats);const heading=el('h3',undefined,'profile-card-heading');heading.append(profileGlyph('chart-column'),siteText('Бодсон бодлогын үнэлгээ','Solved problem ratings'));box.append(heading);
@@ -480,8 +510,7 @@ export async function setupLearning(ctx) {
    tile(siteText('Ач холбогдолтой бодлого','Priority problems'),priority.filter(p=>progress[p.id]?.status==='solved').length+'/'+priority.length,'bookmark','Priority')
   );if(self&&content.plan)row.append(tile(siteText('100 хоног','100 days'),planSummary().completed+'/100'));root.append(row);const inactive=stats.solved.concat(stats.trying).filter(p=>p.archived).length;if(inactive)root.append(el('p','Идэвхгүй '+inactive+' бодлогын progress хадгалагдсан. Rating/tag metadata нь одоогийн санд байхгүй тул зохиож нөхөөгүй.','muted'));
   if(self&&ctx.user()){const form=el('form',undefined,'profile-bio-form'),label=el('label','Богино танилцуулга'),input=el('textarea');input.maxLength=300;input.rows=1;input.value=profile.bio||'';input.placeholder=siteText('Өөрийнхөө тухай товч бичнэ үү.','Write a short note about yourself.');label.append(input);const save=el('button',undefined,'primary profile-bio-save');save.title=siteText('Танилцуулга хадгалах','Save bio');save.setAttribute('aria-label',save.title);save.append(profileGlyph('save'));save.type='submit';const msg=el('p',undefined,'muted');msg.setAttribute('role','status');form.append(label,save,msg);form.onsubmit=async e=>{e.preventDefault();const uid=ctx.user()?.id;save.disabled=true;try{const{error}=await ctx.client().from('profiles').update({bio:input.value.trim()}).eq('user_id',uid);if(error)throw error;if(uid!==ctx.user()?.id)return;ctx.bioUpdated?.(input.value.trim());void loadProfile();}catch{msg.textContent='Хадгалж чадсангүй. Дахин оролдоорой.';}finally{save.disabled=false;}};root.append(form);}
-  heatmap(datedStats,root);
-  if(self)root.querySelector('.profile-activity').insertBefore(el('p',siteText('Нийт бодсонд импортолсон бодлого давхардахгүй орно. Хуанли болон долоо хоногийн ахицад зөвхөн огноо нь баталгаатай бодолт орно.','Imported solves count once toward the total. The calendar and weekly activity count only solves with a confirmed date.'),'muted profile-count-note'),root.querySelector('.profile-streaks'));
+  heatmap(datedStats,root,self);
   const charts=el('div',undefined,'profile-charts profile-stat-charts');ratingChart(stats,charts);tagChart(stats,charts);root.append(charts);
   weekly(datedStats,dates,root,self);
   const sections=[['circle-check',siteText('Бодсон бодлогууд','Solved problems'),stats.solved],['clock-3',siteText('Оролдож байгаа','Attempting'),stats.trying]];

@@ -64,7 +64,7 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
 #learning-profile-body .profile-bio-form .profile-glyph {color:inherit}
 #learning-profile-body .profile-bio-form p {grid-column:1/-1}
 #learning-profile-body .profile-bio-form p:empty {display:none}
-#learning-profile-body .profile-calendar-hint,#learning-profile-body .profile-week-current {display:none}
+#learning-profile-body .profile-week-current {display:none}
 #learning-profile-body .profile-panel {
  padding:22px;margin:18px 0;min-width:0;border:1px solid var(--pf-line);border-radius:var(--pf-radius);
  color:var(--pf-ink);background:var(--pf-surface);
@@ -72,32 +72,63 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
 #learning-profile-body .profile-panel h3 {font-size:20px;line-height:1.3;margin:0 0 14px}
 #learning-profile-body .profile-panel p.muted {font-size:14px;line-height:1.55}
 #learning-profile-body .profile-panel :is(.activity-header,.profile-week-heading) h3 {margin:0;font-size:22px}
-#learning-profile-body .activity-header {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
-#learning-profile-body .activity-header h3 {flex:initial}
-#learning-profile-body .activity-header label {display:flex;align-items:center;gap:10px;margin:0;color:var(--pf-ink);font-weight:650;font-size:14px}
-#learning-profile-body .activity-header select {
- display:block;min-inline-size:0;max-inline-size:100%;margin:0;min-block-size:44px;
- color:var(--pf-ink);background:var(--pf-soft);border:1px solid var(--pf-line);font-weight:400
+#learning-profile-body .activity-header,#learning-profile-body .activity-toolbar {
+ display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;
 }
-#learning-profile-body .activity-total {font-size:15px;margin:5px 0}
-#learning-profile-body .activity-bounds {margin:10px 0 17px}
+#learning-profile-body .activity-header h3 {flex:initial;min-width:0}
+#learning-profile-body .activity-disclosure {position:relative;flex:none;margin:0;padding:0;border:0;background:none}
+#learning-profile-body .activity-disclosure>summary {
+ display:flex;align-items:center;justify-content:center;gap:7px;list-style:none;
+ padding:0 10px;min-height:44px;min-width:44px;border:1px solid var(--pf-line);
+ border-radius:9px;color:var(--pf-ink);background:var(--pf-surface);font-size:13px;font-weight:650;cursor:pointer;
+}
+#learning-profile-body .activity-disclosure>summary::-webkit-details-marker {display:none}
+#learning-profile-body .activity-disclosure>summary:hover {background:var(--pf-subtle)}
+#learning-profile-body .activity-disclosure>summary:focus-visible {outline:2px solid var(--pf-accent);outline-offset:1px}
+#learning-profile-body .activity-info>summary {padding:0;border-color:transparent;color:var(--pf-muted)}
+#learning-profile-body .activity-popover {
+ position:absolute;inset-inline-end:0;inset-block-start:calc(100% + 4px);z-index:4;
+ width:max-content;max-width:min(240px,calc(100vw - 70px));max-height:min(220px,55dvh);
+ overflow:auto;overscroll-behavior:contain;padding:5px;border:1px solid var(--pf-line);
+ border-radius:9px;background:var(--pf-surface);color:var(--pf-ink);box-shadow:0 4px 12px rgb(0 0 0 / 12%);
+}
+#learning-profile-body .activity-info-panel {padding:10px 12px;font-size:12px;line-height:1.45}
+#learning-profile-body .activity-info-panel p {margin:0}
+#learning-profile-body .activity-info-panel p+p {margin-block-start:8px}
+#learning-profile-body .activity-period-options {min-width:132px}
+#learning-profile-body .activity-period-choice {
+ display:flex;align-items:center;justify-content:space-between;gap:9px;
+ width:100%;min-height:44px;margin:0;padding:0 8px;border:0;border-radius:6px;
+ background:transparent;color:var(--pf-ink);font-size:13px;text-align:left;
+}
+#learning-profile-body .activity-period-choice[aria-pressed=true] {color:var(--pf-accent);background:var(--pf-subtle)}
+#learning-profile-body .activity-period-choice:hover {background:var(--ui-hover)}
+#learning-profile-body .activity-period-choice:focus-visible {outline:2px solid var(--pf-accent);outline-offset:-2px}
+#learning-profile-body .activity-total {font-size:14px;margin:0;line-height:1.3}
 #learning-profile-body .activity-timeline {
- --activity-cell-size:clamp(14px,calc((100cqw - 42px - var(--activity-weeks)*3px) / var(--activity-weeks)),18px);
+ --activity-gutter:31px;
+ --activity-cell-size:clamp(13px,calc((100cqw - var(--activity-gutter) - var(--activity-weeks)*3px) / var(--activity-weeks)),18px);
  --activity-gap:3px;
- display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:var(--activity-gap);min-width:0;
+ display:grid;grid-template-columns:var(--activity-gutter) minmax(0,1fr);column-gap:var(--activity-gap);min-width:0;
 }
 #learning-profile-body :is(.activity-grid,.activity-weekdays) {
  display:grid;grid-template-rows:18px repeat(7,var(--activity-cell-size));gap:var(--activity-gap);
- padding:5px 0 10px;min-width:0;
+ padding:4px 0 8px;min-width:0;
 }
 #learning-profile-body .activity-grid {grid-template-columns:repeat(var(--activity-weeks),var(--activity-cell-size));scrollbar-width:thin}
 #learning-profile-body .activity-weekdays {grid-template-columns:minmax(0,1fr)}
 #learning-profile-body .activity-month[data-activity-clipped] {visibility:hidden}
-#learning-profile-body .activity-grid .activity-cell.intensity-0:not(.activity-future) {background:var(--pf-soft);border-color:var(--pf-line)}
-#learning-profile-body .activity-weekday {position:static;background:var(--pf-surface);color:var(--pf-muted);padding-inline-end:3px}
+#learning-profile-body :is(.activity-grid,.activity-legend) .activity-cell {border-radius:3px}
+#learning-profile-body :is(.activity-grid,.activity-legend) .activity-cell.intensity-0:not(.activity-future) {background:var(--pf-soft);border-color:transparent}
+#learning-profile-body .activity-weekday {position:static;background:var(--pf-surface);color:var(--pf-muted)}
 #learning-profile-body .activity-month {color:var(--pf-muted)}
-#learning-profile-body .activity-date {font-size:13px;margin-block:7px}
-#learning-profile-body .activity-legend {font-size:12px;gap:5px 10px;margin:7px 0}
+#learning-profile-body .activity-date {font-size:12px;margin-block:6px;min-height:0}
+#learning-profile-body .activity-date:empty {margin:0}
+#learning-profile-body .activity-legend,#learning-profile-body .activity-scale {display:flex;align-items:center;gap:7px}
+#learning-profile-body .activity-legend {font-size:12px;margin:8px 0 0;color:var(--pf-muted)}
+#learning-profile-body .activity-scale {list-style:none;margin:0;padding:0}
+#learning-profile-body .activity-scale .activity-cell {display:block;width:12px;height:12px}
+#learning-profile-body .profile-panel .activity-unknown {margin:8px 0 0;font-size:12px}
 #learning-profile-body .profile-streaks {
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:13px 0 0;padding:0;border:0;text-align:left;background:none;
 }
@@ -179,18 +210,11 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
   order:-1;margin:0;font-size:clamp(16px,4.65vw,23px);
  }
  #learning-profile-body .profile-bio-form {gap:8px;grid-template-columns:minmax(0,1fr) auto;margin-bottom:15px}
- body[data-site-page=profile] #profile #learning-profile-body :is(.profile-activity,.weekly-progress) {padding:0;border:0;margin-block:24px}
- #learning-profile-body .activity-header {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
- #learning-profile-body .activity-header label {display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font-size:12px;color:var(--pf-muted)}
- #learning-profile-body .activity-header select {width:100%;min-block-size:42px;background:var(--pf-subtle);font-size:14px}
- #learning-profile-body .activity-total {margin-top:13px;font-size:15px;line-height:1.35}
- #learning-profile-body .profile-panel .activity-bounds {font-size:13px;margin-block:6px 12px}
- #learning-profile-body .profile-calendar-card {padding:12px 15px;border:1px solid var(--pf-line);border-radius:13px;min-width:0}
- #learning-profile-body .activity-timeline {--activity-cell-size:14px;--activity-gap:4px;grid-template-columns:35px minmax(0,1fr)}
- #learning-profile-body .activity-date {margin:8px 0;padding:7px 0;font-size:13px;font-weight:650}
- #learning-profile-body .activity-legend {border-top:1px solid var(--pf-line);padding-top:10px;column-gap:8px;font-size:11px}
- #learning-profile-body .profile-calendar-card .profile-calendar-hint {display:flex;align-items:center;gap:7px;font-size:13px;margin:13px 0 0}
- #learning-profile-body .profile-calendar-hint svg {flex:none}
+ body[data-site-page=profile] #profile #learning-profile-body .weekly-progress {padding:0;border:0;margin-block:24px}
+ #profile #learning-profile-body .profile-activity {padding:12px;margin-block:18px 0}
+ #learning-profile-body .profile-panel .activity-header h3 {font-size:18px}
+ #learning-profile-body .activity-header,#learning-profile-body .activity-toolbar {margin-bottom:5px}
+ #learning-profile-body .activity-timeline {--activity-gutter:26px;--activity-cell-size:12px;--activity-gap:3px}
  #profile #learning-profile-body .profile-streaks {margin-top:12px;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
  #profile #learning-profile-body .profile-streaks .learning-stat {flex-direction:column;justify-content:space-between;min-height:88px;padding:13px 12px;border-radius:10px}
  #profile #learning-profile-body .profile-streaks .profile-stat-label {font-size:12px}
@@ -213,17 +237,13 @@ body[data-site-page=profile]:not(.ts-window) main>#profile {margin-block:36px 48
  #profile #learning-profile-body .profile-stat-label {align-items:flex-start}
 }
 #learning-profile-body :is(.profile-activity,.weekly-progress) {scroll-margin-top:6px}
-#learning-profile-body .profile-year-narrow {display:none}
 @media(max-width:700px) {
  body[data-site-page=profile].site-phone-shell > main {padding-inline:16px}
- #learning-profile-body .profile-year-wide {display:none}
- #learning-profile-body .profile-year-narrow {display:inline}
 }
 
 @media(min-width:701px){
  #learning-profile-body .profile-stat-charts>.profile-panel {min-block-size:186px}
  #learning-profile-body .profile-summary-stats {min-block-size:105px}
- #learning-profile-body .activity-header select {min-inline-size:270px}
  #learning-profile-body .profile-week-heading #profile-week-prev {min-inline-size:136px}
  #learning-profile-body .profile-week-heading #profile-week-next {min-inline-size:146px}
  #learning-profile-body .weekly-progress .learning-nav {width:min(564px,100%)}

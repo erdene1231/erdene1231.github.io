@@ -32,7 +32,7 @@ export function averageSolvedRating(week){
 // Date-only arithmetic: input dates already use the site's Ulaanbaatar day.
 const shiftActivityDay=(day,days)=>new Date(Date.parse(day+'T12:00:00Z')+days*86400000).toISOString().slice(0,10);
 export function activityWindow(activity,today,year){
- const dated=new Map(),years=new Set([today.slice(0,4)]);
+ const dated=new Map(),currentYear=today.slice(0,4),years=new Set([currentYear,String(Number(currentYear)-1).padStart(4,'0')]);
  for(const [date,count] of activity){
   if(!validActivityDay(date)||date>today||!Number.isSafeInteger(count)||count<1)continue;
   dated.set(date,count);years.add(date.slice(0,4));

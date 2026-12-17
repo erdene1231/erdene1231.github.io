@@ -27,7 +27,10 @@ test('rolling calendar includes today plus exactly 30 future days; year views pr
  assert.equal(current.end,'2026-12-31');assert.equal(current.total,6);
  const crossYear=activityWindow(new Map([['2027-01-01',10]]),'2026-12-31','2027');
  assert.equal(crossYear.selectedYear,null);assert.equal(crossYear.end,'2027-01-30');assert.equal(crossYear.total,0);
- assert.deepEqual(crossYear.yearOptions,['2026']);
+ assert.deepEqual(crossYear.yearOptions,['2026','2025']);
+ const emptyPrevious=activityWindow(new Map(),now,'2025');
+ assert.equal(emptyPrevious.selectedYear,'2025');assert.equal(emptyPrevious.total,0);
+ assert.equal(emptyPrevious.days.length,365);assert.equal(emptyPrevious.end,'2025-12-31');
 });
 
 
