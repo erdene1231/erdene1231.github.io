@@ -512,13 +512,14 @@ export async function setupLearning(ctx) {
   solvedTitle.append(uiIcon('circle-check',17),siteText('Бодсон бодлого','Solved problems'),el('span',shown(week.solved.length),'weekly-list-count'));
   solvedHead.append(solvedTitle);list.append(solvedHead);
   if(!loading&&week.solved.length){
-   solvedHead.append(el('span','Rating','weekly-list-rating-head'));
+   const actions=el('div',undefined,'weekly-list-actions');
+   const title=siteText('Энэ долоо хоногт бодсон бодлогууд','Problems solved this week');
+   actions.append(el('span','Rating','weekly-list-rating-head'),profileListExpand(parent,title,week.solved,weeklyProblemRow));
+   solvedHead.append(actions);
    const rows=el('ul',undefined,'weekly-solved-list');
-   for(const p of week.solved){
+   for(const p of week.solved.slice(0,10)){
     const item=el('li');
-    const row=profileProblemRow(p);row.querySelector('.profile-problem-title').title=p.title;
-    if(p.ratingKind==='unrated'||!Number.isFinite(p.rating))row.querySelector('.profile-problem-rating').textContent='—';
-    item.append(row);rows.append(item);
+    item.append(weeklyProblemRow(p));rows.append(item);
    }
    list.append(rows);
   }else list.append(el('p',loading?'—':siteText('Энэ долоо хоногт бодсон бодлого алга.','No problems solved this week.'),'weekly-list-empty'));
@@ -546,31 +547,40 @@ export async function setupLearning(ctx) {
   if(!p.archived)item.append(uiIcon('chevron-right',16));return item;
  }
  let profileListDialog=null;
+ function weeklyProblemRow(p){
+  const row=profileProblemRow(p);row.querySelector('.profile-problem-title').title=p.title;
+  if(p.ratingKind==='unrated'||!Number.isFinite(p.rating))row.querySelector('.profile-problem-rating').textContent='—';
+  return row;
+ }
+ const emptyProfileProblemList=()=>el('p',siteText('Одоогоор бодлого алга.','No problems yet.'),'muted');
+ function profileListExpand(root,title,items,renderRow=profileProblemRow){
+  const expand=profileIconButton('arrow-up-right','Бүх бодлогыг харах: '+title,'View all problems: '+title,()=>showProfileList(root,title,items,expand,renderRow));
+  expand.setAttribute('aria-haspopup','dialog');
+  return expand;
+ }
+ function showProfileList(root,title,items,trigger,renderRow){
+  if(profileListDialog?.open)return;
+  const dialog=el('dialog',undefined,'profile-list-dialog'),head=el('header',undefined,'profile-list-header'),name=el('h2',title),count=el('span',String(items.length),'profile-list-count');
+  name.id='profile-list-dialog-title';dialog.setAttribute('aria-labelledby',name.id);
+  const close=profileIconButton('x','Хаах','Close',()=>dialog.close());close.autofocus=true;
+  head.append(name,count,close);
+  const body=el('div',undefined,'profile-list-dialog-body');body.tabIndex=0;body.setAttribute('role','region');body.setAttribute('aria-labelledby',name.id);
+  if(!items.length)body.append(emptyProfileProblemList());
+  else for(const p of items)body.append(renderRow(p));
+  body.addEventListener('click',event=>{
+   if(!event.button&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&event.target.closest('a.site-problem-link'))dialog.close();
+  });
+  dialog.addEventListener('close',()=>{dialog.remove();if(profileListDialog===dialog)profileListDialog=null;if(trigger.isConnected&&location.hash.startsWith('#profile'))trigger.focus({preventScroll:true});},{once:true});
+  dialog.append(head,body);root.append(dialog);profileListDialog=dialog;dialog.showModal();
+ }
  function renderProblemCollections(root,sections){
   const lists=el('div',undefined,'profile-charts profile-problem-lists');
-  const empty=()=>el('p',siteText('Одоогоор бодлого алга.','No problems yet.'),'muted');
-  function viewAll(title,items,trigger){
-   if(profileListDialog?.open)return;
-   const dialog=el('dialog',undefined,'profile-list-dialog'),head=el('header',undefined,'profile-list-header'),name=el('h2',title),count=el('span',String(items.length),'profile-list-count');
-   name.id='profile-list-dialog-title';dialog.setAttribute('aria-labelledby',name.id);
-   const close=profileIconButton('x','Хаах','Close',()=>dialog.close());close.autofocus=true;
-   head.append(name,count,close);
-   const body=el('div',undefined,'profile-list-dialog-body');body.tabIndex=0;body.setAttribute('role','region');body.setAttribute('aria-labelledby',name.id);
-   if(!items.length)body.append(empty());
-   else for(const p of items)body.append(profileProblemRow(p));
-   body.addEventListener('click',event=>{
-    if(!event.button&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&event.target.closest('a.site-problem-link'))dialog.close();
-   });
-   dialog.addEventListener('close',()=>{dialog.remove();if(profileListDialog===dialog)profileListDialog=null;if(trigger.isConnected&&location.hash.startsWith('#profile'))trigger.focus({preventScroll:true});},{once:true});
-   dialog.append(head,body);root.append(dialog);profileListDialog=dialog;dialog.showModal();
-  }
   for(const [icon,title,items] of sections){
    const panel=el('section',undefined,'profile-panel profile-list-panel'),head=el('div',undefined,'profile-list-header'),heading=el('h3',undefined,'profile-card-heading'),count=el('span',String(items.length),'profile-list-count');
-   const expand=profileIconButton('arrow-up-right','Бүх бодлогыг харах: '+title,'View all problems: '+title,()=>viewAll(title,items,expand));
-   expand.setAttribute('aria-haspopup','dialog');
+   const expand=profileListExpand(root,title,items);
    heading.append(profileGlyph(icon),el('span',title));head.append(heading,count,expand);panel.append(head);
    for(const p of items.slice(0,6)){const row=profileProblemRow(p);row.title=p.title;panel.append(row);}
-   if(!items.length)panel.append(empty());
+   if(!items.length)panel.append(emptyProfileProblemList());
    lists.append(panel);
   }
   root.append(lists);
