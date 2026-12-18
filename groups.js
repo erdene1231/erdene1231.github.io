@@ -1,8 +1,8 @@
-import {attachGroupCalendar} from './group-calendar.js?v=1';
+import {attachGroupCalendar} from './group-calendar.js?v=2';
 import {uiIcon} from './ui-icons.js?v=1';
 import {createGroupSummaryCache} from './group-summary-cache.js?v=1';
 import {readGroupRoute,isGroupRouteUuid,groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=3';
-import {setupGroupPractice} from './group-practice.js?v=21';
+import {setupGroupPractice} from './group-practice.js?v=22';
 import {groupProfileLink} from './group-profile-link.js?v=1';
 import {getPublicTutorials} from './tutorial-public-reader.js?v=154';
 import {translateUI,siteText,onSiteLanguage} from './site-i18n.js?v=165';
@@ -53,7 +53,7 @@ const MARKUP = `
  <section id="group-practice-view" class="group-practice" data-site-no-translate hidden></section>
  <div id="group-notes-view">
  <div class="group-day-bar">
-  <div class="group-day-main"><div class="group-date-controls"><button id="group-prev-day" type="button"></button><input id="group-day" type="date"><button id="group-next-day" type="button"></button></div><span id="group-weekday" hidden></span><button id="group-today" type="button"></button></div>
+  <div class="group-day-main"><div class="group-date-controls"><button id="group-prev-day" type="button"></button><input id="group-day" type="date"><button id="group-next-day" type="button"></button></div><span id="group-weekday" hidden></span></div>
   <div class="group-day-secondary"><label><span id="group-report-filter-label">Сурагчийн тэмдэглэл</span><select id="group-report-filter"><option value="all">Бүх төлөв</option><option value="filled">Бөглөсөн</option><option value="missing">Бөглөөгүй</option></select></label><button id="group-own-report" class="primary" type="button" hidden></button></div>
  </div>
  <p id="group-day-summary" class="group-day-summary muted" role="status" aria-live="polite" data-site-no-translate></p>
@@ -123,7 +123,7 @@ export function setupGroups(ctx) {
         }
         for(const [id,mn,en,icon] of [
             ['group-own-report','Миний тэмдэглэл','My journal','edit-3'],
-            ['group-today','Өнөөдөр','Today'],['group-report-filter-label','Сурагчийн тэмдэглэл','Student reports'],
+            ['group-report-filter-label','Сурагчийн тэмдэглэл','Student reports'],
             ['group-report-add-problems','Бодлого нэмэх','Add solved problems','plus'],
             ['group-report-add-tutorials','Хичээл нэмэх','Add tutorials','plus'],
             ['group-count-lines','Мөрөөр тоолох','Count lines'],
@@ -457,7 +457,7 @@ export function setupGroups(ctx) {
         const filled = rows.filter(row => row.has_report).length;
         const practiceCount=rows.reduce((sum,row)=>sum+(row.practice_solved_count||0),0);
         const withCount = rows.filter(row => Number.isInteger(row.problem_count));
-        const total = withCount.reduce((sum, row) => sum + row.problem_count, 0);
+        const total = rows.reduce((sum,row)=>sum+(row.auto_solved_count??row.problem_count??0),0);
         const t=siteText, summary=$('group-day-summary');
         const number=value=>new Intl.NumberFormat(diaryLocale()).format(value);
         const filledText=node('span','group-journal-stat');
@@ -491,8 +491,13 @@ export function setupGroups(ctx) {
             statusControl.dataset.siteNoTranslate='';
             statusControl.classList.toggle('is-filled',active);
             statusControl.append(uiIcon(active?'circle-check':'circle',16),node('span','',status));
-            const n=node('span','group-journal-number',Number.isInteger(row.problem_count)?number(row.problem_count):'—');
-            n.setAttribute('aria-label',t('Бодлогын тоо: ','Problem count: ')+n.textContent);
+            const count=row.auto_solved_count??row.problem_count;
+            const n=node('span','group-journal-number',Number.isInteger(count)?number(count):'—');
+            const label=(row.auto_solved_count!=null
+                ?t('Тухайн өдөр бодсон: ','Solved that day: ')
+                :t('Тэмдэглэлд оруулсан тоо: ','Count entered in journal: '))+n.textContent;
+            n.setAttribute('aria-label',label);
+            if(count!=null)n.title=label;
             const topics=node('span','group-journal-topics',row.topics||'—');topics.dataset.siteNoTranslate='';
             const controls=node('div','group-journal-actions');
             head.append(info,statusControl,n,topics,controls);
@@ -556,9 +561,20 @@ export function setupGroups(ctx) {
         if (!validDate(date)) {$('group-day-summary').textContent = siteText('Огноогоо сонгоно уу.','Choose a date.'); return;}
         $('group-weekday').textContent = dayName(date); $('group-day-summary').textContent = siteText('Тэмдэглэлүүд ачаалж байна…','Loading reports…');
         try {
-            const result = await reportsWithPractice(id,[date],detail.is_member||detail.can_manage);
+            const memberView=detail.is_member||detail.can_manage;
+            const counts=memberView
+                ?rpc(ctx.client(),'study_journal_solved_counts',{p_group_id:id,p_date:date}).catch(()=>null)
+                :Promise.resolve(null);
+            const [result,automatic]=await Promise.all([reportsWithPractice(id,[date],memberView),counts]);
             if (!current(token) || request !== dayToken || currentId !== id) return;
-            rows = result; loadedDay = date; $('group-own-report').disabled = !detail.is_member; renderReports();
+            const byUser=new Map();
+            if(Array.isArray(automatic))for(const item of automatic){
+                if(typeof item?.user_id==='string'&&Number.isSafeInteger(item.solved_count)&&item.solved_count>=0){
+                    byUser.set(item.user_id,item.solved_count);
+                }
+            }
+            rows=result.map(row=>row.is_member&&byUser.has(row.user_id)?{...row,auto_solved_count:byUser.get(row.user_id)}:row);
+            loadedDay = date; $('group-own-report').disabled = !detail.is_member; renderReports();
         } catch (error) {if (current(token) && request === dayToken) $('group-day-summary').textContent = errorText(error);}
     }
     function editReport(row) {
@@ -825,7 +841,6 @@ export function setupGroups(ctx) {
     $('group-create').onclick = () => showGroupEditor(false); $('group-settings').onclick = () => showGroupEditor(true);
     $('group-filter').onchange = renderList; $('group-reload').onclick = () => void loadList();
     $('group-day').onchange = () => void loadDay(); $('group-report-filter').onchange = renderReports;
-    $('group-today').onclick = () => {$('group-day').value = todayInMongolia(); void loadDay();};
     for (const [id, delta] of [['group-prev-day', -1], ['group-next-day', 1]]) $(id).onclick = () => {if (validDate($('group-day').value)) {$('group-day').value = shiftDate($('group-day').value, delta); void loadDay();}};
     $('group-own-report').onclick = () => {const row = rows.find(row => row.user_id === ctx.user()?.id); if (row) editReport(row);};
     $('group-count-lines').onclick = () => {$('group-report-count').value = $('group-report-problems').value.split(/\r?\n/).filter(line => line.trim()).length;};

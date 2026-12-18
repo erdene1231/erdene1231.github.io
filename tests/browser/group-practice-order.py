@@ -68,7 +68,7 @@ try:
         root = page.locator("#group-practice-view")
         editor = root.locator(".practice-set-editor")
         edit = root.locator("button[data-icon=edit]")
-        sort = editor.locator("select")
+        sort = editor.locator(".practice-edit-tools select")
         picker = page.locator("dialog.problem-selection-dialog")
         order = lambda: editor.locator(".practice-edit-tasks li").evaluate_all("(rows)=>rows.map(r=>r.dataset.problemId)")
         expect(root.get_by_role("heading",name="Practice today")).to_be_visible()

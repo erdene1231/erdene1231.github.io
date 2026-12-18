@@ -170,28 +170,48 @@ body[data-site-page=groups] #groups .group-day-bar {
 .group-calendar-trigger svg { flex:none }
 .group-calendar-trigger span { overflow:hidden;text-overflow:ellipsis;white-space:nowrap }
 .group-calendar-popup[popover] {
-  box-sizing:border-box;position:fixed;inset:auto;margin:0;width:316px;
+  box-sizing:border-box;position:fixed;inset:auto;margin:0;width:284px;
   color:var(--ui-ink);background:var(--ui-surface);border:1px solid var(--ui-line);
   border-radius:var(--ui-radius-control);padding:8px;overflow:auto;overscroll-behavior:contain;
 }
 .group-calendar-popup .group-calendar-head,
-.group-calendar-popup .group-calendar-footer { display:flex;align-items:center;justify-content:space-between;gap:6px }
-.group-calendar-popup .group-calendar-head { margin-bottom:4px;text-align:center;font-size:14px }
-.group-calendar-popup .group-calendar-footer { margin-top:6px;padding-top:6px;border-top:1px solid var(--ui-line) }
-.group-calendar-popup .group-calendar-grid { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px }
-.group-calendar-popup .group-calendar-weekday { text-align:center;color:var(--ui-muted);font-size:11px;padding-block:3px }
-#groups .group-calendar-popup .group-calendar-grid button,
-#groups .group-calendar-popup .group-calendar-head button {
-  min-block-size:36px;min-inline-size:0;padding:0;margin:0;
-  display:grid;place-items:center;color:var(--ui-ink);background:transparent;border:1px solid transparent;border-radius:var(--ui-radius-small);
+.group-calendar-popup .group-calendar-footer { display:flex;align-items:center;justify-content:space-between;gap:4px }
+.group-calendar-popup .group-calendar-head { margin-bottom:4px }
+.group-calendar-popup .group-calendar-footer { margin-top:4px;padding-top:4px;border-top:1px solid var(--ui-line) }
+.group-calendar-announcement {
+  position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
 }
-#groups .group-calendar-popup button.group-calendar-arrow { min-inline-size:36px }
+.group-calendar-period { display:flex;align-items:center;gap:4px;justify-content:center;min-inline-size:0;flex:1 }
+.group-calendar-month-wrap { position:relative;min-inline-size:0;flex:1;max-inline-size:114px }
+.group-calendar-month-wrap svg {
+  position:absolute;inset-inline-end:5px;inset-block-start:50%;transform:translateY(-50%);
+  color:var(--ui-muted);pointer-events:none;
+}
+#groups .group-calendar-popup :is(.group-calendar-month,.group-calendar-year) {
+  box-sizing:border-box;min-inline-size:0;min-block-size:36px;margin:0;padding:2px 6px;
+  background:transparent;color:var(--ui-ink);border:1px solid transparent;border-radius:var(--ui-radius-small);
+  font:600 14px/1.2 var(--ui-font,system-ui);font-variant-numeric:tabular-nums;
+}
+#groups .group-calendar-popup .group-calendar-month { width:100%;appearance:none;padding-inline-end:19px;text-overflow:ellipsis; }
+#groups .group-calendar-popup .group-calendar-month option { color:var(--ui-ink);background:var(--ui-surface) }
+#groups .group-calendar-popup .group-calendar-year { width:54px;text-align:center;appearance:textfield }
+.group-calendar-year::-webkit-inner-spin-button,.group-calendar-year::-webkit-outer-spin-button { appearance:none;margin:0 }
+.group-calendar-popup .group-calendar-grid { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px }
+.group-calendar-popup .group-calendar-weekday { text-align:center;color:var(--ui-muted);font-size:11px;padding-block:3px }
+#groups .group-calendar-popup :is(.group-calendar-day,.group-calendar-arrow,.group-calendar-footer button) {
+  min-block-size:36px;min-inline-size:0;padding:0;margin:0;display:grid;place-items:center;
+  color:var(--ui-ink);background:transparent;border:1px solid transparent;border-radius:var(--ui-radius-small);font-size:13px;
+}
+#groups .group-calendar-popup button.group-calendar-arrow { min-inline-size:34px }
 #groups .group-calendar-popup button.group-calendar-day[data-outside] { color:var(--ui-muted) }
-#groups .group-calendar-popup button.group-calendar-day[aria-current=date] { border-color:var(--ui-action);font-weight:700 }
+#groups .group-calendar-popup button.group-calendar-day:is([aria-current=date],[aria-pressed=true]) { font-weight:700 }
+#groups .group-calendar-popup button.group-calendar-day[aria-current=date] { border-color:var(--ui-action) }
 #groups .group-calendar-popup button.group-calendar-day[aria-pressed=true] { background:var(--ui-action);color:var(--ui-on-action) }
-#groups .group-calendar-popup button.group-calendar-day:hover:not([aria-pressed=true]) { background:var(--ui-control) }
-.group-calendar-popup .group-calendar-footer button { min-block-size:38px;margin:0 }
-.group-calendar-popup .group-calendar-footer button:last-child { color:var(--ui-action) }
+#groups .group-calendar-popup :is(button,input,select):hover:not(:disabled,[aria-pressed=true]) { background:var(--ui-control) }
+#groups .group-calendar-popup :is(button,input,select):focus-visible { outline:2px solid var(--ui-action);outline-offset:-2px }
+#groups .group-calendar-popup .group-calendar-footer button { min-block-size:34px;padding-inline:8px }
+#groups .group-calendar-popup .group-calendar-footer .group-calendar-clear { color:var(--ui-muted) }
+#groups .group-calendar-popup .group-calendar-footer .group-calendar-today { color:var(--ui-action) }
 
 /* Keep both ends of the editor visible; the form body, not the entire modal, scrolls. */
 body[data-site-page=groups] #group-report-editor[open] {
