@@ -139,13 +139,30 @@ def run(browser, base):
         assert_fitted(page, modal_canvas)
         after = outline.bounding_box()
         assert all(abs(after[key] - before[key]) <= 1 for key in before), (before, after)
+
+        canvas = page.locator(modal_canvas)
+        canvas.press('h')
+        expect(canvas).to_have_attribute('data-mode', 'pan')
+        canvas.press('ArrowRight')
+        panned = outline.bounding_box()
+        assert panned['x'] < after['x'] - 1, (after, panned)
+        toggle.click()
+        expect(modal.locator('.gs-inspector')).to_be_hidden()
+        canvas.evaluate('canvas => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+        toggle.click()
+        expect(modal.locator('.gs-inspector')).to_be_visible()
+        canvas.evaluate('canvas => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+        reopened = outline.bounding_box()
+        assert all(abs(reopened[key] - panned[key]) <= 1 for key in panned), (panned, reopened)
+
+        modal.get_by_role('button', name='Fit the entire canvas').click()
         zoom = modal.locator('.gs-viewbar').get_by_role('button', name='Zoom in', exact=True)
         zoom.click()
         scale = modal.locator('.gs-viewbar').get_by_role('button', name='Reset zoom to 100%', exact=True)
         manually_zoomed = scale.inner_text()
         toggle.click()
         expect(scale).to_have_text(manually_zoomed)
-        print('PASS: fullscreen Fit survives pane collapse and reopen; manual zoom stays manual')
+        print('PASS: fullscreen pane resizing preserves Fit, keyboard pan and manual zoom')
 
 
 if __name__ == '__main__':

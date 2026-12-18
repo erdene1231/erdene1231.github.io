@@ -3515,7 +3515,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(e.key==='Escape'){if(mode!=='select'||multi||total()||selectedShape!==null||selectedConnector!==null){e.preventDefault();e.stopPropagation();choose('select');if(multi)setMulti(false);select(null);}return;}
     if(mode==='pan'){
       const pan={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
-      if(pan){e.preventDefault();const k=(e.shiftKey ? .25 : .07)/camera.z;camera.x+=pan[0]*k;camera.y+=pan[1]*k;renderCamera();}return;
+      if(pan){e.preventDefault();const k=(e.shiftKey ? .25 : .07)/camera.z;fitted=false;camera.x+=pan[0]*k;camera.y+=pan[1]*k;renderCamera();}return;
     }
     if(mode==='path'&&(e.key==='Enter'||e.key==='Backspace'||e.key==='Delete')){
       e.preventDefault();if(e.key==='Enter')pen.finish(e.shiftKey);else pen.back();return;
