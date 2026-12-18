@@ -50,8 +50,14 @@ fixture = r"""async gid=>{
   if(name==='study_request_join'){requests.set(actor,'pending');return {data:'pending'};}
   if(name==='study_join_queue')return {data:[...requests].filter(([,state])=>state==='pending').map(([id])=>({user_id:id,username:id}))};
   if(name==='study_review_join'){if(args.p_accept)newMembers.add(args.p_user_id);requests.delete(args.p_user_id);return {data:null};}
-  if(name==='study_report_data')return {data:people.map(m=>({user_id:m.id,full_name:m.id==='pupil'?'Outdated display name':m.name,first_name:m.id==='pupil'?'Student':undefined,last_name:m.id==='pupil'?'Example':undefined,username:m.username,has_report:m.id==='pupil',is_member:true,can_edit:m.id===actor,report_date:args.p_dates[0],problem_count:m.id==='pupil'?19:null,solved_problems:m.id==='pupil'?'Pinned note':'',topics:'',notes:'',difficulty:''}))};
+  if(name==='study_report_data')return {data:people.map(m=>({user_id:m.id,full_name:m.id==='pupil'?'Outdated display name':m.name,first_name:m.id==='pupil'?'Student':undefined,last_name:m.id==='pupil'?'Example':undefined,username:m.username,has_report:m.id==='pupil'&&!window.newStudentReport,is_member:true,can_edit:m.id===actor||m.id==='pupil'&&actor==='coach',report_date:args.p_dates[0],problem_count:m.id==='pupil'&&!window.newStudentReport?19:null,solved_problems:m.id==='pupil'&&!window.newStudentReport?'Pinned note':'',topics:'',notes:'',difficulty:m.id==='pupil'&&!window.newStudentReport?'Manual rating note':''}))};
   if(name==='study_journal_solved_counts')return window.failJournalAuto ? {error:{code:'57014'}} : {data:[{user_id:'coach',solved_count:0},{user_id:'pupil',solved_count:args.p_date===todayInMongolia()?2:1}]};
+  if(name==='study_journal_editor_defaults'){
+   if(window.deferJournalDefaults)await new Promise(resolve=>window.finishJournalDefaults=resolve);
+   return {data:args.p_user_id==='pupil'
+    ?{solved_count:2,rated_count:1,min_rating:1500,max_rating:1500,has_estimates:true}
+    :{solved_count:0,rated_count:0,min_rating:null,max_rating:null,has_estimates:false}};
+  }
   if(name==='study_daily_partial_reports')return {data:args.p_dates.includes(todayInMongolia())?[{day:todayInMongolia(),user_id:'pupil',problem_id:'p18',title:'Problem 18',partial_score:42.5}]:[]};
   if(name==='study_practice_reports'){
    return {data:args.p_dates.includes(todayInMongolia())?[...books.values()].flatMap(b=>b.members.flatMap(m=>b.tasks.filter(t=>m.scores[t.id]>=t.max_score).map(t=>({day:todayInMongolia(),user_id:m.id,problem_id:t.id,title:t.title})) )):[]};
@@ -368,6 +374,35 @@ try:
         page.locator("#group-notes-view .group-calendar-trigger").click()
         page.locator("#group-notes-view .group-calendar-today").click()
         expect(pupil_count).to_have_text("2")
+        # A saved note stays manual. New drafts use the same group-authorized day counts
+        # and never overwrite fields the editor touches while the suggestion is loading.
+        pupil=page.locator(".group-journal-card").filter(has_text="@student")
+        pupil.get_by_role("button",name="Засах: Example Student").click()
+        count_input=page.locator("#group-report-count")
+        difficulty_input=page.locator("#group-report-difficulty")
+        expect(count_input).to_have_value("19")
+        expect(difficulty_input).to_have_value("Manual rating note")
+        page.keyboard.press("Escape")
+        page.evaluate("window.newStudentReport=true")
+        calendar=page.locator("#group-notes-view .group-calendar-trigger")
+        calendar.click()
+        page.locator("#group-notes-view .group-calendar-today").click()
+        edit_new=pupil.get_by_role("button",name="Бөглөх: Example Student")
+        edit_new.click()
+        expect(count_input).to_have_value("2")
+        expect(difficulty_input).to_have_value("≈ 1500 · 1/2 үнэлгээтэй")
+        page.keyboard.press("Escape")
+        page.evaluate("window.deferJournalDefaults=true")
+        edit_new.click()
+        page.wait_for_function("typeof window.finishJournalDefaults==='function'")
+        count_input.fill("0")
+        difficulty_input.fill("My own estimate")
+        page.evaluate("()=>new Promise(resolve=>{window.finishJournalDefaults();window.deferJournalDefaults=false;requestAnimationFrame(()=>requestAnimationFrame(resolve));})")
+        expect(count_input).to_have_value("0")
+        expect(difficulty_input).to_have_value("My own estimate")
+        page.keyboard.press("Escape")
+        assert page.evaluate("!sent.some(([method])=>method==='study_save_report')")
+        page.evaluate("window.newStudentReport=false")
         calendar=page.locator("#group-notes-view .group-calendar-trigger")
         calendar.click()
         pop=page.locator("#group-notes-view .group-calendar-popup")

@@ -20,6 +20,11 @@ test('journal exposes only same-group aggregate counts for Ulaanbaatar dates wit
    create function public.is_admin() returns boolean language sql stable as
     $$select auth.uid()='${admin}'::uuid$$;
    create table public.profiles(user_id uuid primary key,username text,full_name text);
+   create table public.problem_catalog(problem_id text primary key,body jsonb);
+   insert into public.problem_catalog values
+    ('same','{"rating":1200,"ratingKind":"official"}'),
+    ('library','{"rating":1600,"ratingKind":"estimated"}'),
+    ('in-group','{"rating":3000,"ratingKind":"unrated"}');
    create table public.progress(user_id uuid,problem_id text,status text,first_solved_at timestamptz,primary key(user_id,problem_id));
    alter table public.progress enable row level security;
    create policy own_progress on public.progress for select to authenticated using (user_id=auth.uid());
@@ -56,6 +61,7 @@ test('journal exposes only same-group aggregate counts for Ulaanbaatar dates wit
     ('${s2}','other-group','${student}',100,'2026-12-18');
   `);
   await migration(db,'219-group-journal-solved-counts.sql');
+  await migration(db,'220-group-journal-editor-defaults.sql');
   const counts=async(gid=g1,day='2026-12-18')=>(await db.query('select public.study_journal_solved_counts($1,$2) as value',[gid,day])).rows[0].value;
   const actor=async (uid,role='authenticated')=>{
    await db.exec('reset role');
@@ -64,15 +70,26 @@ test('journal exposes only same-group aggregate counts for Ulaanbaatar dates wit
   };
   const wanted=[{user_id:coach,solved_count:0},{user_id:student,solved_count:3},{user_id:newStudent,solved_count:0}];
   for(const reader of [coach,student,admin]){await actor(reader);assert.deepEqual(await counts(),wanted);}
+  const defaults=async (learner=student,day='2026-12-18')=>(await db.query(
+   'select public.study_journal_editor_defaults($1,$2,$3) as value',[g1,learner,day])).rows[0].value;
+  const studentDraft={solved_count:3,rated_count:2,min_rating:1200,max_rating:1600,has_estimates:true};
+  for(const reader of [coach,student,admin]){await actor(reader);assert.deepEqual(await defaults(),studentDraft);}
+  await actor(student);
+  await assert.rejects(()=>defaults(coach),{code:'42501'});
+  await assert.rejects(()=>db.query('select * from study_private.journal_completed_on($1,$2,$3)',[g1,'2026-12-18',student]),{code:'42501'});
   await actor(coach);
+  assert.deepEqual(await defaults(coach),{solved_count:0,rated_count:0,min_rating:null,max_rating:null,has_estimates:false});
+  assert.equal(await defaults(newStudent,'2026-12-17'),null);
+  await assert.rejects(()=>defaults(former),{code:'42501'});
   assert.deepEqual((await counts(g1,'2026-12-19')).map(row=>row.solved_count),[0,1,0]);
   assert.equal((await counts(g1,'2026-12-17')).some(row=>row.user_id===newStudent),false);
   assert.equal((await db.query('select count(*)::integer n from public.progress where user_id=$1',[student])).rows[0].n,0);
   await assert.rejects(()=>counts(g1,'infinity'),{code:'22023'});
   await actor(outsider);
   await assert.rejects(()=>counts(),{code:'42501'});
+  await assert.rejects(()=>defaults(),{code:'42501'});
   assert.deepEqual(await counts(g2),[{user_id:outsider,solved_count:1}]);
-  await actor('','anon');await assert.rejects(()=>counts(),{code:'42501'});
+  await actor('','anon');await assert.rejects(()=>counts(),{code:'42501'});await assert.rejects(()=>defaults(),{code:'42501'});
   await db.exec('reset role');
   assert.equal((await db.query('select count(*)::integer n from public.study_reports')).rows[0].n,0);
  }finally{await db.close();}
