@@ -14,6 +14,7 @@ payload['students']=[{'user_id':f'00000000-0000-4000-8000-{200+i:012d}',
     'is_member':i!=14} for i in range(1,15)]
 sdk=helper['SDK'].replace(
     "if(name==='study_report_data')return {data:[",
+    "if(name==='study_journal_export_stats')return {data:args.p_dates.flatMap(date=>window.designFixture.students.filter(s=>s.is_member&&(!args.p_user_ids||args.p_user_ids.includes(s.user_id))).map(s=>({user_id:s.user_id,report_date:date,solved_count:3,rated_count:2,min_rating:1200,max_rating:1600,has_estimates:true})))};"
     "if(name==='study_report_data'&&window.fixtureDenyExport)return {error:{message:'Permission denied'}};"
     "if(name==='study_report_data'&&args.p_dates?.length)return {data:args.p_dates.flatMap(date=>window.designFixture.students.map(student=>({...student,report_date:date,has_report:true,solved_problems:student.username,notes:'fixture note'})))};"
     "if(name==='study_report_data')return {data:["
@@ -119,6 +120,17 @@ with sync_playwright() as pw,golden.serve(root) as origin:
     assert result.value.suggested_filename.endswith('.tex')
     content=result.value.path().read_text()
     assert 'Learner' in content and 'fixture note' in content
+    assert r'\ReportField{Нийт бодлогын тоо}{3}' in content
+    assert r'\ReportField{Бодлогын хүндрэл}{≈ 1200–1600 · 2/3 rated}' in content
+    import zipfile
+    format_button.click()
+    format_menu.get_by_role('menuitemradio',name='Excel (.xlsx)',exact=False).click()
+    with page.expect_download(timeout=20000) as excel:
+        download.click()
+    with zipfile.ZipFile(excel.value.path()) as wb:
+        xml=wb.read('xl/worksheets/sheet1.xml').decode()
+    assert '<c r="D4" s="3"><v>3</v></c>' in xml and '≈ 1200–1600 · 2/3 rated' in xml
+    assert 'Нийт 39 бодлого (13 гишүүний тоо байгаа)' in xml
     page.keyboard.press('Escape')
     expect(modal).to_be_hidden()
     expect(launch).to_be_focused()

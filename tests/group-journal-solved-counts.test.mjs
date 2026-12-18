@@ -62,6 +62,7 @@ test('journal exposes only same-group aggregate counts for Ulaanbaatar dates wit
   `);
   await migration(db,'219-group-journal-solved-counts.sql');
   await migration(db,'220-group-journal-editor-defaults.sql');
+  await migration(db,'221-group-journal-export-stats.sql');
   const counts=async(gid=g1,day='2026-12-18')=>(await db.query('select public.study_journal_solved_counts($1,$2) as value',[gid,day])).rows[0].value;
   const actor=async (uid,role='authenticated')=>{
    await db.exec('reset role');
@@ -74,6 +75,20 @@ test('journal exposes only same-group aggregate counts for Ulaanbaatar dates wit
    'select public.study_journal_editor_defaults($1,$2,$3) as value',[g1,learner,day])).rows[0].value;
   const studentDraft={solved_count:3,rated_count:2,min_rating:1200,max_rating:1600,has_estimates:true};
   for(const reader of [coach,student,admin]){await actor(reader);assert.deepEqual(await defaults(),studentDraft);}
+  const exportStats=async (gid=g1,days=['2026-12-18','2026-12-19'],students=[student,former,outsider])=>(await db.query(
+   'select public.study_journal_export_stats($1,$2,$3) as value',[gid,days,students])).rows[0].value;
+  for(const reader of [coach,student,admin]){
+   await actor(reader);
+   assert.deepEqual(await exportStats(),[
+    {user_id:student,report_date:'2026-12-18',...studentDraft},
+    {user_id:student,report_date:'2026-12-19',solved_count:1,rated_count:0,min_rating:null,max_rating:null,has_estimates:false},
+   ]);
+  }
+  await actor(coach);
+  assert.equal((await exportStats(g1,['2026-12-18','2026-12-18'],null)).length,3);
+  assert.deepEqual(await exportStats(g1,['2026-12-17'],[newStudent]),[]);
+  await assert.rejects(()=>exportStats(g1,Array(63).fill('2026-12-18')),{code:'22023'});
+  await assert.rejects(()=>exportStats(g1,['infinity']),{code:'22023'});
   await actor(student);
   await assert.rejects(()=>defaults(coach),{code:'42501'});
   await assert.rejects(()=>db.query('select * from study_private.journal_completed_on($1,$2,$3)',[g1,'2026-12-18',student]),{code:'42501'});
@@ -87,6 +102,7 @@ test('journal exposes only same-group aggregate counts for Ulaanbaatar dates wit
   await assert.rejects(()=>counts(g1,'infinity'),{code:'22023'});
   await actor(outsider);
   await assert.rejects(()=>counts(),{code:'42501'});
+  await assert.rejects(()=>exportStats(),{code:'42501'});
   await assert.rejects(()=>defaults(),{code:'42501'});
   assert.deepEqual(await counts(g2),[{user_id:outsider,solved_count:1}]);
   await actor('','anon');await assert.rejects(()=>counts(),{code:'42501'});await assert.rejects(()=>defaults(),{code:'42501'});

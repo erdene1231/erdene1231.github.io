@@ -22,6 +22,32 @@ export function selectReportRows(rows, userIds) {
     const selected = new Set(userIds);
     return rows.filter(row => selected.has(row.user_id));
 }
+export function formatReportDifficulty(row, text = mn => mn) {
+    const {min_rating:min,max_rating:max,rated_count:rated,solved_count:total,has_estimates:estimated}=row;
+    if(!Number.isSafeInteger(rated)||rated<=0||!Number.isFinite(min)||!Number.isFinite(max)||min<=0||max<min)return '';
+    const qualifier=Number.isSafeInteger(total)&&total>rated
+        ?text(' · '+rated+'/'+total+' үнэлгээтэй',' · '+rated+'/'+total+' rated'):'';
+    return (estimated===true?'≈ ':'')+min+(max===min?'':'–'+max)+qualifier;
+}
+export function mergeReportStats(rows, automatic) {
+    const byKey=new Map((Array.isArray(automatic)?automatic:[]).filter(row=>row&&
+        typeof row.user_id==='string'&&validDate(row.report_date)).map(row=>[row.report_date+'|'+row.user_id,row]));
+    return rows.map(row=>{
+        const stats=row.is_member?byKey.get(row.report_date+'|'+row.user_id):null;
+        const count=stats?.solved_count;
+        if(!Number.isSafeInteger(count)||count<0)return row;
+        return {...row,auto_solved_count:count,auto_stats:stats};
+    });
+}
+export function applyReportExportStats(rows, text) {
+    return rows.map(row=>({...row,
+        solved_problems:row.display_solved_problems??row.solved_problems,
+        partial_problems:row.display_partial_problems,
+        problem_count:row.problem_count??row.auto_solved_count??null,
+        difficulty:row.difficulty?.trim()?row.difficulty:(row.auto_stats?formatReportDifficulty(row.auto_stats,text):'')
+    }));
+}
+
 export function shiftDate(date, delta) {
     if (!validDate(date)) throw new Error('Зөв огноо сонгоно уу.');
     const next = new Date(date + 'T12:00:00Z');
@@ -63,7 +89,7 @@ function worksheet(group, date, rows) {
     const totals = rows.filter(row => Number.isInteger(row.problem_count));
     const total = totals.reduce((sum, row) => sum + row.problem_count, 0);
     const title = `${group.name} — ${date}, ${weekday(date)}`;
-    const subtitle = `${rows.length} гишүүн · ${count} тэмдэглэл · Нийт ${total} бодлого (${totals.length} гишүүн тоо бөглөсөн). Хоосон тоо нь 0 гэсэн утгагүй.`;
+    const subtitle = `${rows.length} гишүүн · ${count} тэмдэглэл · Нийт ${total} бодлого (${totals.length} гишүүний тоо байгаа). Хоосон тоо нь 0 гэсэн утгагүй.`;
     const lines = [
         `<row r="1" ht="32" customHeight="1">${cell(title, 'A1', 1)}</row>`,
         `<row r="2" ht="36" customHeight="1">${cell(subtitle, 'A2', 4)}</row>`,
