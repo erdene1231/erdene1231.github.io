@@ -128,7 +128,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   const pen=createPenDraft({paint:queuePenPaint,add:addShape,say});
   // The camera is per mounted workspace; navigation is never an edit, an
   // undo step, a saved coordinate, or a reason to mark an account graph dirty.
-  let camera={x:.5,y:.5,z:1},showGrid=true,snap=false;
+  let camera={x:.5,y:.5,z:1},fitted=false,showGrid=true,snap=false;
   const selectedNodes=new Set(),selectedEdges=new Set();
   const selectedShapes=new Set(),selectedConnectors=new Set();
   const sets={node:selectedNodes,edge:selectedEdges,shape:selectedShapes,connector:selectedConnectors};
@@ -212,9 +212,10 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     const {stack}=graphLayerPlan(graph),current=activeLayerRef();
     const topology=ref=>ref?.[0]==='graph'||ref?.[0]==='group'||
       ref?.[0]==='layer'&&graph.layers[ref[1]].members.some(([k])=>k==='node');
-    if(!activeFolder&&topology(current)&&isLayerEditable(graph,current)&&
-       (current[0]!=='layer'||!graph.layers[current[1]].folder||openFolders.has(graph.layers[current[1]].folder)))return current;
-    return !current&&!activeFolder?stack.find(ref=>ref[0]==='graph')??null:null;
+    const canExtend=ref=>topology(ref)&&isLayerEditable(graph,ref)&&
+      (ref[0]!=='layer'||!graph.layers[ref[1]].folder||openFolders.has(graph.layers[ref[1]].folder));
+    if(!activeFolder&&canExtend(current))return current;
+    return !activeLayer&&!activeFolder?stack.find(ref=>ref[0]==='graph')??stack.findLast(canExtend)??null:null;
   }
   function vertexDefaults(ref=topologyLayerForInsert('node')){
     const top=graphLayerTopology(graph,ref),last=top?.nodes.at(-1);
@@ -1024,15 +1025,14 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
     if(target!==from)setCanvasHeight(heightLimit(target));
   });
   function minZoom(f,h){return heightUnits()===undefined?.5:Math.min(.5,Math.max(.01,(h-72)/Math.max(1,f.h)));}
-  function resetView(){camera={x:.5,y:.5,z:1};renderCamera();}
+  function resetView(){fitted=false;camera={x:.5,y:.5,z:1};renderCamera();}
   // A newly opened/imported unit canvas should not hide its bottom edge
-  // behind a shorter desktop viewport. Width-fit remains an explicit action,
-  // and no Layer/Properties change or observer repaint resets the camera.
+  // behind a shorter desktop viewport. Width-fit remains an explicit action.
   function openCamera(){
     const {w,h}=extents(),f=graphFrame({w,h});
     return graph.artboard&&h>72&&f.h>h-72?{x:(f.x+f.w/2)/w,y:(f.y+f.h/2)/h,z:(h-72)/f.h}:{x:.5,y:.5,z:1};
   }
-  function openView(){camera=openCamera();renderCamera();}
+  function openView(){fitted=false;camera=openCamera();renderCamera();}
   function fitCamera(){
     const {w,h}=extents(),f=graphFrame({w,h});
     return {x:(f.x+f.w/2)/w,y:(f.y+f.h/2)/h,z:Math.max(.01,Math.min(2.5,(w-42)/Math.max(1,f.w),(h-72)/Math.max(1,f.h)))};
@@ -1040,7 +1040,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   // A canvas-height change keeps a hand-set zoom; a fitted view is refitted.
   function heightView(){
     const same=c=>Math.abs(c.z-camera.z)<1e-6&&Math.abs(c.x-camera.x)<1e-6&&Math.abs(c.y-camera.y)<1e-6;
-    const refit=same(openCamera())?openView:same(fitCamera())?fit:null,kept=camera;
+    const refit=fitted?fit:same(openCamera())?openView:null,kept=camera;
     return ()=>{
       if(refit){refit();return;}
       const {w,h}=extents(),f=graphFrame({w,h}),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1051,10 +1051,10 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   function zoom(factor,anchor,destination=anchor){
     const {w,h}=extents(),{x,y,z}=camera,nz=Math.max(minZoom(graphFrame({w,h}),h),Math.min(2.5,z*factor));
     const a=anchor||{x:w/2,y:h/2},b=destination||a;
-    camera={x:x+(a.x/w-.5)/z-(b.x/w-.5)/nz,y:y+(a.y/h-.5)/z-(b.y/h-.5)/nz,z:nz};
+    fitted=false;camera={x:x+(a.x/w-.5)/z-(b.x/w-.5)/nz,y:y+(a.y/h-.5)/z-(b.y/h-.5)/nz,z:nz};
     renderCamera();
   }
-  function fit(){camera=fitCamera();renderCamera();}
+  function fit(){fitted=true;camera=fitCamera();renderCamera();}
   const snapTo=(v,axis='x',delta=false)=>{
     if(!snap||!delta&&axis==='y'&&heightUnits()!==undefined&&(v===0||v===100))return v;
     const factor=axis==='y'?yUnits()/100:1;
@@ -3228,7 +3228,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       updateObjectResize(d,p);if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});return;
     }
     if(d.kind==='pan'){
-      camera={...d.start,x:d.start.x-sx/(d.p.w*d.start.z),y:d.start.y-sy/(d.p.h*d.start.z)};renderCamera();return;
+      fitted=false;camera={...d.start,x:d.start.x-sx/(d.p.w*d.start.z),y:d.start.y-sy/(d.p.h*d.start.z)};renderCamera();return;
     }
     if(d.kind==='marquee'){d.moved||=Math.hypot(e.clientX-d.at.x,e.clientY-d.at.y)>=3;d.ui.move({x:e.clientX,y:e.clientY});return;}
     if(d.kind==='selectionMove'){
@@ -3585,8 +3585,12 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
   }
   let initialView=true;
   const observer=new ResizeObserver(()=>{
+    if(stage.clientWidth&&stage.clientHeight){
+      if(fitted)camera=fitCamera();
+      else if(initialView)openView();
+      initialView=false;
+    }
     paint();
-    if(initialView){initialView=false;openView();}
   });
   const repaintForLanguage=()=>{if(!disposed){toolOptions.labelSelection();labelViewIcons();tableSession?.refresh?.();paint();}};
   window.addEventListener('erdene:site-language',repaintForLanguage);
