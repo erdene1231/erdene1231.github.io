@@ -1,6 +1,6 @@
 import {uiIcon} from './ui-icons.js?v=1';
 import {onSiteLanguage,setSiteLanguage,siteLanguage,siteText} from './site-i18n.js?v=165';
-import {preserveReaderPosition} from './reader-position.js?v=1';
+import {preserveLanguagePosition,preserveReaderPosition} from './reader-position.js?v=2';
 
 function init(){
  const picker=document.getElementById('site-language');
@@ -27,7 +27,7 @@ function init(){
  const problemStudio=document.getElementById('admin-section');if(problemStudio)placement.observe(problemStudio,{attributes:true,attributeFilter:['hidden','class']});
  place();label();
  onSiteLanguage(()=>{place();label();});
- window.addEventListener('erdene:before-language',preserveReaderPosition);
+ window.addEventListener('erdene:before-language',preserveLanguagePosition);
  window.addEventListener('erdene:before-theme',preserveReaderPosition);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
