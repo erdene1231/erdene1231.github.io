@@ -111,6 +111,21 @@ try:
         expect(page.locator("#group-list-heading")).to_be_hidden()
         expect(page.locator("#group-privacy")).to_have_count(0)
         expect(page.get_by_role("heading", name="Test group", exact=True)).to_be_visible()
+        # Underlined group tabs do not pick up the shared primary-button hover fill.
+        journal, sets = (page.locator(f"#group-{tab}-tab") for tab in ("notes","practice"))
+        original_theme = page.locator("html").get_attribute("data-theme")
+        for theme in ("dark", "light"):
+            page.locator("html").evaluate("(el, theme) => el.dataset.theme = theme", theme)
+            for active, inactive in ((journal, sets), (sets, journal)):
+                expect(active).to_have_attribute("aria-pressed", "true")
+                for tab in (active, inactive):
+                    tab.hover()
+                    expect(tab).to_have_css("background-color", "rgba(0, 0, 0, 0)")
+                active_style = active.evaluate("el => { const s = getComputedStyle(el); return [s.color,s.borderBottomColor]; }")
+                assert active_style[0] == active_style[1]
+                expect(inactive).to_have_css("border-bottom-color", "rgba(0, 0, 0, 0)")
+                inactive.click()
+        page.locator("html").evaluate("(el, theme) => theme == null ? el.removeAttribute('data-theme') : el.dataset.theme = theme", original_theme)
         back_to_groups=page.locator(".group-header-actions").get_by_role("link",name="Группүүд",exact=True)
         expect(back_to_groups).to_be_visible()
         expect(back_to_groups.locator("svg")).to_have_count(1)
