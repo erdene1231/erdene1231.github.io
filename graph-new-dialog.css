@@ -1,0 +1,58 @@
+/* Create New: independent template and preview columns, with persistent actions. */
+.gs-page #gs-template-dialog {
+ width:min(1000px,calc(100vw - 32px));max-width:none;height:fit-content;
+ max-height:calc(100dvh - 32px);margin:auto;border:1px solid var(--gs-line);border-radius:14px;
+}
+.gs-page #gs-template-dialog::backdrop {background:rgb(5 12 20 / .56)}
+#gs-template-dialog .gs-template-header {min-height:0;padding:18px 24px;border-bottom:1px solid var(--gs-line)}
+#gs-template-dialog .gs-template-header h2 {font-size:25px;line-height:1.24;padding-inline-end:42px}
+#gs-template-dialog .gs-template-header p {position:static;width:auto;height:auto;overflow:visible;clip-path:none;font-size:13px;color:var(--gs-muted);padding-inline-end:38px}
+.gs-page #gs-template-dialog .gs-new-dismiss {inset:12px 16px auto auto;border:0;background:transparent;width:42px;height:42px}
+.gs-page #gs-template-dialog .gs-new-dismiss:hover {background:var(--gs-hover)}
+#gs-template-dialog .gs-template-body {display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);grid-template-rows:auto;align-items:start;gap:20px;padding:15px 24px 18px;flex:1 1 auto}
+#gs-template-dialog .gs-template-settings {display:grid;gap:12px;grid-area:auto;min-width:0}
+#gs-template-dialog #gs-template-options {grid-area:auto;min-width:0}
+#gs-template-dialog #gs-template-label {height:auto;margin-block-end:8px}
+#gs-template-dialog #gs-template-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#gs-template-dialog #gs-template-grid .gs-library-card {
+ position:relative;min-width:0;min-height:82px;grid-template-columns:72px minmax(0,1fr);
+ padding:8px 21px 8px 8px;gap:9px;font-size:14px;align-content:center;
+}
+#gs-template-dialog #gs-template-grid .gs-library-card::after {content:none}
+#gs-template-dialog #gs-template-grid .gs-card-art {display:grid;height:54px;border:1px solid var(--gs-line);background:var(--gs-create-preview)}
+#gs-template-dialog #gs-template-grid .gs-card-art svg {object-fit:contain}
+#gs-template-dialog .gs-template-check {display:none;position:absolute;inset:7px 5px auto auto;color:var(--gs-accent)}
+#gs-template-dialog .gs-library-card[aria-pressed=true] .gs-template-check {display:block}
+#gs-template-dialog .gs-template-preview-panel {display:grid;grid-area:auto;position:static;padding:0;border:0;background:transparent;min-height:0;gap:7px;grid-template-rows:auto}
+#gs-template-dialog .gs-template-preview-heading {position:static;height:auto;width:auto;overflow:visible;clip-path:none}
+#gs-template-dialog #gs-template-preview {--gs-fitted-preview-height:216px;height:234px;padding:8px;border:1px solid var(--gs-line);border-radius:10px;background:var(--gs-create-preview);overflow:hidden}
+#gs-template-dialog #gs-template-preview-name {position:static;margin:0;color:var(--gs-ink);font-size:14px;font-weight:650}
+#gs-template-dialog #gs-template-preview-name::before {content:none}
+#gs-template-dialog #gs-template-desc {min-height:0;max-width:none;text-align:start;font-size:12px;line-height:1.4;color:var(--gs-muted)}
+#gs-template-dialog .gs-new-controls {grid-area:auto;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;gap:8px}
+#gs-template-dialog .gs-new-document-name {display:grid;gap:4px;grid-area:auto;font-size:13px;color:var(--gs-ink)}
+#gs-template-dialog .gs-new-document-name input {margin:0;height:40px;background:var(--gs-create-control);border-color:var(--gs-create-border)}
+#gs-template-dialog .gs-new-controls input {height:40px;scroll-margin:12px}
+#gs-new-height-error {margin:-7px 0 0;font-size:12px;color:var(--gs-error,var(--danger,#e27777))}
+#gs-template-dialog .gs-template-footer {min-height:0;padding:12px 24px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--gs-line)}
+#gs-template-dialog #gs-template-form .graph-library-picker-actions > button {min-height:40px}
+#gs-template-dialog :is(button,input):focus-visible {outline:2px solid var(--gs-accent);outline-offset:2px}
+@media (max-width:820px) {
+ .gs-page #gs-template-dialog {width:min(600px,calc(100vw - 16px));max-height:calc(100dvh - 16px)}
+ #gs-template-dialog .gs-template-header {padding:13px 13px 10px}
+ #gs-template-dialog .gs-template-header h2 {font-size:20px}
+ #gs-template-dialog .gs-template-header p {font-size:12px}
+ .gs-page #gs-template-dialog .gs-new-dismiss {inset:5px 7px auto auto}
+ #gs-template-dialog .gs-template-body {grid-template-columns:minmax(0,1fr);gap:12px;padding:10px 13px 12px}
+ #gs-template-dialog #gs-template-grid {gap:6px 8px}
+ #gs-template-dialog #gs-template-grid .gs-library-card {min-height:53px;grid-template-columns:48px minmax(0,1fr);padding:5px 15px 5px 5px;gap:6px;font-size:12px}
+ #gs-template-dialog #gs-template-grid .gs-card-art {height:34px}
+ #gs-template-dialog .gs-template-check {width:12px;height:12px;inset:4px 3px auto auto}
+ #gs-template-dialog #gs-template-preview {--gs-fitted-preview-height:162px;height:180px}
+ #gs-template-dialog .gs-template-footer {padding:8px 13px max(8px,env(safe-area-inset-bottom))}
+ #gs-template-dialog #gs-template-form .graph-library-picker-actions > button {min-height:44px}
+}
+@media (max-width:350px) {
+ #gs-template-dialog #gs-template-grid .gs-library-card {grid-template-columns:32px minmax(0,1fr);padding-inline-end:10px;font-size:11.5px}
+ #gs-template-dialog #gs-template-grid .gs-card-art {height:29px}
+}
