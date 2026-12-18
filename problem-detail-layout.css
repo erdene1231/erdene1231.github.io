@@ -1,0 +1,146 @@
+/* Shared problem page shell. Statement and editorial renderers style their own contents. */
+#detail[data-inline-tools] {
+  --problem-rail-width:304px;
+  --problem-rail-border:var(--ui-line);
+  --problem-rail-panel:var(--ui-surface);
+  min-inline-size:0;
+}
+#detail[data-inline-tools] .problem-page-header { margin:0 0 18px;padding:0; }
+#detail .problem-breadcrumb {
+  display:flex;align-items:center;flex-wrap:wrap;gap:7px;
+  margin:0 0 10px;color:var(--ui-muted);font-size:12px;line-height:1.45;
+}
+#detail .problem-breadcrumb a { color:inherit;text-decoration:none; }
+#detail .problem-breadcrumb a:hover { text-decoration:underline; }
+#detail .problem-breadcrumb svg { flex:none; }
+#detail #detail-source { margin:0;overflow-wrap:anywhere;min-inline-size:0; }
+#detail[data-inline-tools] #detail-title {
+  display:flex;align-items:baseline;gap:10px;
+  font-size:clamp(27px,3vw,36px);line-height:1.15;margin:0 0 9px;
+  min-inline-size:0;overflow-wrap:anywhere;
+}
+#detail .problem-title-star { color:var(--gold,#b58016);font-size:.88em;flex:none;line-height:1; }
+html[data-theme=dark] #detail .problem-title-star { color:#e7bd68; }
+#detail[data-inline-tools] #detail-note { margin:0;font-size:12px;gap:8px; }
+#detail .problem-page-meta .rating { display:inline-block;white-space:nowrap;border-radius:6px;padding:2px 7px; }
+#detail[data-inline-tools] .problem-page-grid {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--problem-rail-width));
+  grid-template-areas:"reading tools";align-items:start;gap:22px;
+}
+#detail[data-inline-tools] .problem-page-content {grid-area:reading;min-inline-size:0;gap:16px;}
+#detail[data-inline-tools] .problem-page-sidebar {
+  grid-area:tools;display:grid;gap:12px;min-inline-size:0;grid-template-columns:minmax(0,1fr);
+  align-content:start;
+}
+#detail[data-inline-tools] .problem-page-actions {
+  display:flex;gap:8px;align-items:stretch;flex-wrap:nowrap;
+}
+#detail[data-inline-tools] .problem-page-actions > #problem-link {
+  flex:1 1 0;inline-size:auto;min-inline-size:0;margin:0;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:7px 10px;line-height:1.25;font-size:13px;font-weight:650;
+  text-align:center;min-block-size:40px;
+}
+#detail #problem-link > svg {flex:none;}
+#detail #problem-link-label {overflow-wrap:anywhere;}
+#detail #problem-bookmark-action:empty {display:none;}
+#detail #problem-bookmark-action { display:grid;align-items:stretch;flex:none; }
+#detail[data-inline-tools] .problem-page-sidebar :is(.problem-rail-card,.problem-community-card) {
+  min-inline-size:0;margin:0;padding:0;display:block;gap:0;
+  background:var(--problem-rail-panel);border:1px solid var(--problem-rail-border);border-radius:11px;
+}
+#detail .problem-rail-summary {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-block-size:44px;box-sizing:border-box;cursor:pointer;
+  padding:9px 13px;font-size:14px;font-weight:650;color:var(--ui-ink);
+  list-style:none;border-radius:10px;
+}
+#detail .problem-rail-summary::-webkit-details-marker {display:none;}
+#detail .problem-rail-summary:hover {background:var(--ui-hover);}
+#detail .problem-rail-summary > span {display:flex;gap:7px;align-items:center;min-inline-size:0;overflow-wrap:anywhere;}
+#detail .problem-rail-summary svg {flex:none;color:var(--ui-muted);}
+#detail .problem-rail-summary .problem-rail-end {color:var(--ui-muted);font-weight:400;font-size:12px;justify-content:flex-end;text-align:end;}
+#detail .problem-rail-card[open] > .problem-rail-summary .problem-rail-end > svg {transform:rotate(90deg);}
+#detail .problem-rail-card[open] #problem-progress-current {display:none;}
+#detail .problem-rail-body {min-inline-size:0;padding:0 13px 13px;display:grid;gap:9px;}
+#detail .problem-progress-card .status-label,
+#detail .problem-rail-body > label {font-size:12px;line-height:1.4;font-weight:600;margin:0;}
+#detail #problem-score-label { font-size:12px; }
+#detail .problem-status-field {position:relative;display:block;min-inline-size:0;}
+#detail .problem-status-field #problem-status {padding-inline-start:32px;font-size:13px;min-height:40px;}
+#detail .problem-status-mark {
+  display:grid;place-items:center;inline-size:18px;block-size:18px;
+  position:absolute;inset-inline-start:9px;inset-block-start:50%;transform:translateY(-50%);
+  pointer-events:none;color:var(--ui-muted);
+}
+#detail .problem-status-mark[data-status=solved] {color:var(--green,var(--ui-action));}
+#detail .problem-status-mark[data-status=trying] {color:var(--yellow,#a67800);}
+#detail .problem-status-mark[data-status=later] {color:var(--violet,#936ab4);}
+#detail .problem-status-mark[data-status=retry] {color:var(--blue,#4376a8);}
+#detail .problem-status-mark[data-status=skipped] {color:var(--red,#ba4d53);}
+#detail #problem-score-form button:not([hidden]),
+#detail #save-note { min-height:40px; }
+#detail[data-inline-tools] #notes {
+  box-sizing:border-box;display:block;inline-size:100%;
+  margin:4px 0 0;min-block-size:76px;max-block-size:14rem;
+  resize:vertical;font-size:13px;line-height:1.5;
+}
+#detail[data-inline-tools] #save-note {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  margin:0;font-size:13px;font-weight:650;line-height:1.3;
+}
+#detail #detail-feedback:empty,
+#detail #problem-share-message:empty {display:none;}
+#detail .problem-more-actions {display:flex;align-items:center;flex-wrap:wrap;gap:7px;}
+#detail .problem-more-actions :is(p,input) {flex:1 0 100%;margin:0;min-inline-size:0;overflow-wrap:anywhere;}
+#detail .problem-more-actions a {max-inline-size:100%;overflow-wrap:anywhere;}
+#detail :is(#problem-progress-card,#problem-notes-card,#problem-hints-panel) {scroll-margin-block-start:76px;}
+@media(min-width:801px) and (min-height:880px) {
+  #detail[data-inline-tools] .problem-page-sidebar {
+    position:sticky;top:calc(var(--site-header-height,60px) + 16px);max-block-size:calc(100dvh - var(--site-header-height,60px) - 24px);
+    overflow:auto;scroll-padding:6px;overscroll-behavior:auto;padding:2px;
+  }
+}
+@media(min-width:801px) and (max-width:1100px) {
+  #detail[data-inline-tools] {--problem-rail-width:280px;}
+  #detail[data-inline-tools] .problem-page-grid {gap:16px;}
+}
+@media(max-width:800px) {
+  #detail[data-inline-tools] {padding-block-start:0;}
+  #detail[data-inline-tools] .problem-page-header {margin:0 0 14px;}
+  #detail[data-inline-tools] .problem-page-grid {
+    grid-template-columns:minmax(0,1fr);grid-template-areas:"tools" "reading";gap:14px;
+  }
+  #detail[data-inline-tools] .problem-page-sidebar {gap:8px;}
+  #detail .problem-rail-summary {min-block-size:42px;padding:8px 11px;font-size:13px;}
+  body[data-site-page=detail] #detail[data-inline-tools] .problem-more {display:block;}
+  .has-mobile-drawers:not(.mobile-right-drawer-open) #detail[data-inline-tools] .problem-page-sidebar {display:grid;}
+  .mobile-right-drawer-open #detail[data-inline-tools] .problem-page-sidebar {display:flex;position:fixed;padding:12px;gap:9px;}
+  #detail[data-inline-tools] .mobile-problem-drawer-toggle {inline-size:38px;min-inline-size:38px;min-block-size:38px;flex-basis:38px;}
+}
+
+#detail .problem-status-control {display:grid;gap:6px;font-size:12px;font-weight:600;}
+#detail .problem-status-control .status-label {display:none;}
+#detail .detail-status-trigger:not([hidden]) {
+  display:flex;align-items:center;gap:7px;min-inline-size:0;width:100%;margin:0;padding:6px 9px;min-block-size:40px;
+  border:1px solid var(--ui-control-line);border-radius:8px;background:var(--ui-control);
+  color:var(--ui-ink);text-align:start;font-size:13px;line-height:1.3;
+}
+#detail .detail-status-trigger:hover {background:var(--ui-hover);}
+#detail .detail-status-trigger > :last-child {margin-inline-start:auto;flex:none;}
+#detail .detail-status-trigger .detail-status-value {min-width:0;overflow-wrap:anywhere;}
+#detail :is(.detail-status-trigger,.detail-status-options) .problem-status-mark {
+  position:static;transform:none;flex:none;
+}
+#detail .detail-status-options[popover] {
+  position:fixed;inset:auto;box-sizing:border-box;margin:0;padding:4px;overflow:auto;
+  background:var(--ui-surface);color:var(--ui-ink);border:1px solid var(--ui-line);border-radius:9px;
+}
+#detail .detail-status-options button {
+  display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;
+  width:100%;min-block-size:37px;margin:0;padding:5px 7px;gap:7px;
+  border-color:transparent;background:transparent;color:var(--ui-ink);border-radius:5px;
+  font-size:13px;font-weight:500;text-align:start;overflow-wrap:anywhere;
+}
+#detail .detail-status-options button[aria-selected=true] {background:var(--ui-selected);}
+#detail .detail-status-options button:hover:not(:disabled) {background:var(--ui-hover);}

@@ -1,0 +1,48 @@
+/* Shared Tags / related links module, independent of the reveal preference. */
+#detail .problem-community-card #problem-topic-section {
+ min-inline-size:0;
+}
+#detail .problem-community-card #problem-topic-section:not(:first-child) {
+ border-block-start:1px solid var(--ui-line);
+}
+#detail #problem-topic-section .problem-topic-title {margin:0;padding:0;font:inherit}
+#detail #reveal-detail-tags {
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;
+ border:0;border-radius:0;background:transparent;color:var(--ui-ink);font:inherit;min-block-size:44px;
+ inline-size:100%;padding:9px 14px;margin:0;text-align:start;
+}
+#detail #reveal-detail-tags:not(:disabled):hover {background:var(--ui-hover)}
+#detail #reveal-detail-tags:disabled {opacity:1;cursor:default}
+#detail #reveal-detail-tags:disabled > svg:last-child {visibility:hidden}
+#detail #reveal-detail-tags:focus-visible,#detail #detail-tags > button:focus-visible {
+ outline:2px solid var(--ui-action);outline-offset:-2px;
+}
+#detail #reveal-detail-tags .problem-topic-label {font-size:.875rem;font-weight:650}
+#detail #reveal-detail-tags .problem-topic-hint {font-size:.75rem;color:var(--ui-muted);text-align:end}
+#detail #reveal-detail-tags svg,#detail #detail-learning-links svg {color:var(--ui-muted);flex:none}
+#detail #reveal-detail-tags[aria-expanded=true] svg:last-child {transform:rotate(180deg)}
+#detail #detail-tags {
+ display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0 14px 12px;min-inline-size:0;
+}
+#detail #detail-tags > button {
+ min-inline-size:0;max-inline-size:100%;min-block-size:25px;margin:0;padding:3px 8px;
+ font:inherit;font-size:.75rem;line-height:1.35;text-align:start;white-space:normal;overflow-wrap:anywhere;
+ border:1px solid var(--ui-line);border-radius:6px;background:var(--ui-control);color:var(--ui-ink);
+}
+#detail #detail-tags > button:hover {border-color:var(--ui-action);color:var(--ui-action)}
+#detail #detail-learning-links {display:flex;flex-direction:column;gap:0;margin:0;padding:0}
+#detail #detail-learning-links:empty {display:none}
+#detail #detail-learning-links a {
+ display:flex;align-items:center;gap:8px;padding:8px 14px;min-block-size:40px;min-inline-size:0;
+ border-block-start:1px solid var(--ui-line);color:var(--ui-action);font-size:.78rem;font-weight:650;
+}
+#detail #detail-learning-links .problem-related-title {min-inline-size:0;overflow-wrap:anywhere}
+#detail #problem-bookmark-action {display:inline-grid;flex:none;min-inline-size:0}
+#detail #problem-bookmark-action:empty {display:none}
+#detail #problem-bookmark-action button {
+ display:grid;place-items:center;inline-size:40px;block-size:40px;min-inline-size:40px;min-block-size:40px;
+ padding:0;margin:0;color:var(--ui-ink);background:var(--ui-control);border:1px solid var(--ui-line);border-radius:8px;
+}
+#detail #problem-bookmark-action button[aria-pressed=true] {color:var(--ui-action);border-color:var(--ui-action)}
+#detail #problem-bookmark-action button[aria-pressed=true] svg {fill:currentColor}
+#detail #problem-bookmark-action button:hover {background:var(--ui-hover)}

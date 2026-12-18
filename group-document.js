@@ -1,4 +1,4 @@
-import {validDate, weekday} from './group-export.js?v=53';
+import {validDate, weekday} from './group-export.js?v=54';
 
 function text(value) {
     return String(value ?? '').replace(/\r\n?/g, '\n').replace(/\t/g, '    ')
@@ -25,7 +25,7 @@ function documentDays(data) {
 }
 function summary(rows) {
     const counts = rows.filter(row => Number.isInteger(row.problem_count));
-    return `${rows.length} гишүүн. Нийт ${counts.reduce((sum, row) => sum + row.problem_count, 0)} бодлого (${counts.length} гишүүн тоо бөглөсөн). Хоосон тоо нь 0 гэсэн утгагүй.`;
+    return `${rows.length} гишүүн. Нийт ${counts.reduce((sum, row) => sum + row.problem_count, 0)} бодлого (${counts.length} гишүүний тоо байгаа). Хоосон тоо нь 0 гэсэн утгагүй.`;
 }
 const TEX_ESCAPE = {'\\': '\\textbackslash{}', '{': '\\{', '}': '\\}', '$': '\\$', '&': '\\&', '%': '\\%', '#': '\\#', '_': '\\_', '^': '\\textasciicircum{}', '~': '\\textasciitilde{}'};
 export function escapeLatex(value) {

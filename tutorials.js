@@ -53,7 +53,17 @@ export function renderBlock(b,parent,lang='mn',options={}){
  else if(b.type==='math')parent.append(node('div','$$'+b.tex+'$$','tutorial-math'));
  else if(b.type==='list'||b.type==='ordered'){const list=node(b.type==='list'?'ul':'ol');for(const x of b.items)list.append(node('li',x));parent.append(list);}
  else if(b.type==='code'&&['Input','Output'].includes(b.language))renderSample(b,parent,lang,options.sampleCaptions?.get(b),options.readerUi);
- else if(b.type==='code'){const cpp=!b.language||['C++17','cpp','C++'].includes(b.language),wrap=node('div',undefined,'tutorial-code'),bar=node('div',undefined,'code-toolbar'),pre=node('pre'),code=node('code',b.text||'',cpp?'language-cpp':'language-plaintext'),button=node('button',lang==='en'?(cpp?'Copy code':'Copy'):(cpp?'Код хуулах':'Хуулах'));button.type='button';button.onclick=()=>void copy(b.text||'',button,lang==='en'?'Copied':'Хуулагдлаа');bar.append(node('span',cpp?'C++17':b.language||'Text'),button);pre.append(code);wrap.append(bar,pre);if(options.readerUi)wrap.append(lessonCopyControl(button,b.text||'',options.readerUi==='en'?(cpp?'Copy code':'Copy'):(cpp?'Код хуулах':'Хуулах'),options.readerUi));parent.append(wrap);if(cpp)try{window.hljs?.highlightElement(code);}catch{/* Plain code remains readable. */}}
+ else if(b.type==='code'){
+  const cpp=!b.language||['C++17','cpp','C++'].includes(b.language),text=b.text||'';
+  const wrap=node('div',undefined,'tutorial-code'),bar=node('div',undefined,'code-toolbar'),pre=node('pre');
+  const code=node('code',text,cpp?'language-cpp':'language-plaintext'),button=node('button');
+  const copyUi=options.readerUi||options.codeCopyUi;
+  const codeLabel=ui=>ui==='en'?(cpp?'Copy code':'Copy'):(cpp?'Код хуулах':'Хуулах');
+  button.type='button';bar.append(node('span',cpp?'C++17':b.language||'Text'),button);pre.append(code);wrap.append(bar,pre);
+  if(copyUi)wrap.append(lessonCopyControl(button,text,codeLabel(copyUi),copyUi));
+  else{button.textContent=codeLabel(lang);button.onclick=()=>void copy(text,button,lang==='en'?'Copied':'Хуулагдлаа');}
+  parent.append(wrap);if(cpp)try{window.hljs?.highlightElement(code);}catch{/* Plain code remains readable. */}
+ }
  else if(b.type==='links'){const list=node('ul',undefined,'tutorial-reading-links');for(const x of b.items){let u;try{u=new URL(x.url);}catch{continue;}if(u.protocol!=='https:'||u.username||u.password)continue;const li=node('li'),a=node('a',x.label);a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';li.append(a);list.append(li);}parent.append(list);}
  else parent.append(node('aside',lang==='en'?'Unsupported block; editor review required.':'Дэмжигдээгүй block: editor дээр шалгана уу.','tutorial-note'));
 }

@@ -27,7 +27,7 @@ fixture = r"""async gid=>{
  const scoresFor=id=>sharedScores.get(id)||{};
  const pointsFor=id=>Object.fromEntries(Object.entries(scoresFor(id)).map(([k,v])=>[k,v.score]));
  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.copied=value;}}});
- const client={from(table){const q={select(){return q},eq(k,v){return q},gte(k,v){return q},lt(k,v){return q},order(){return q},limit(){return {data:[{problem_id:'p18',status:'solved',first_solved_at:new Date().toISOString()}]}}};return q;},async rpc(name,args={}){
+ const client={from(table){const q={select(){return q},eq(k,v){return q},gte(k,v){return q},lt(k,v){return q},order(){return q},range(){return {data:[{problem_id:'p18',status:'solved',first_solved_at:new Date().toISOString()}]}}};return q;},async rpc(name,args={}){
   sent.push([name,JSON.parse(JSON.stringify(args))]);
   if(name==='get_profile_id')return {data:people.find(m=>m.id===args.p_username)?.id||null};
   if(name==='get_learning_profile'){
@@ -51,6 +51,7 @@ fixture = r"""async gid=>{
   if(name==='study_join_queue')return {data:[...requests].filter(([,state])=>state==='pending').map(([id])=>({user_id:id,username:id}))};
   if(name==='study_review_join'){if(args.p_accept)newMembers.add(args.p_user_id);requests.delete(args.p_user_id);return {data:null};}
   if(name==='study_report_data')return {data:people.map(m=>({user_id:m.id,full_name:m.id==='pupil'?'Outdated display name':m.name,first_name:m.id==='pupil'?'Student':undefined,last_name:m.id==='pupil'?'Example':undefined,username:m.username,has_report:m.id==='pupil'&&!window.newStudentReport,is_member:true,can_edit:m.id===actor||m.id==='pupil'&&actor==='coach',report_date:args.p_dates[0],problem_count:m.id==='pupil'&&!window.newStudentReport?19:null,solved_problems:m.id==='pupil'&&!window.newStudentReport?'Pinned note':'',topics:'',notes:'',difficulty:m.id==='pupil'&&!window.newStudentReport?'Manual rating note':''}))};
+  if(name==='study_journal_export_stats')return window.failJournalAuto ? {error:{code:'57014'}} : {data:args.p_dates.flatMap(date=>people.filter(m=>!args.p_user_ids||args.p_user_ids.includes(m.id)).map(m=>({report_date:date,user_id:m.id,solved_count:m.id==='coach'?0:date===todayInMongolia()?2:1})))};
   if(name==='study_journal_solved_counts')return window.failJournalAuto ? {error:{code:'57014'}} : {data:[{user_id:'coach',solved_count:0},{user_id:'pupil',solved_count:args.p_date===todayInMongolia()?2:1}]};
   if(name==='study_journal_editor_defaults'){
    if(window.deferJournalDefaults)await new Promise(resolve=>window.finishJournalDefaults=resolve);
@@ -226,6 +227,8 @@ try:
         task = tasks.locator("li").first
         expect(task.get_by_role("link")).to_have_text("Problem 1 with a long heading for the standings")
         task.get_by_role("button").click()
+        assert page.locator('.practice-assignment-row > button').first.evaluate("e=>getComputedStyle(e).borderTopWidth==='0px'&&getComputedStyle(e).backgroundColor==='rgba(0, 0, 0, 0)'")
+        assert page.locator('.practice-heading-actions .practice-toolbar > .practice-action-icon:visible').evaluate_all("els=>els.filter(e=>!e.classList.contains('group-practice-reload')).length===4&&els.every(e=>getComputedStyle(e).borderTopWidth==='0px')")
         score = page.locator("dialog.practice-dialog[open]")
         score.locator("input").fill("25")
         score.get_by_role("button", name="Оноо хадгалах").click()
@@ -475,14 +478,14 @@ try:
         page.get_by_role("button",name="Нэгдэх хүсэлт илгээх",exact=True).click()
         expect(page.locator("#group-join-status")).to_contain_text("Хүсэлт илгээгдсэн")
         page.evaluate("actor='coach';groupsUI.accountChanged()")
-        page.get_by_role("button",name="Нэгдэх хүсэлтүүд",exact=True).click()
+        page.locator("#group-join-open").click()
         expect(page.locator("#group-join-queue")).to_contain_text("@outsider")
         page.get_by_role("button",name="Зөвшөөрөх",exact=True).click()
         expect(page.locator("#group-join-queue-message")).to_have_text("Хүлээгдэж буй хүсэлт алга.")
         page.evaluate("actor='outsider';groupsUI.accountChanged()")
         expect(tasks.locator("li")).to_have_count(1)
         expect(page.locator("#group-join-view")).to_be_hidden()
-        expect(page.get_by_role("button",name="Нэгдэх хүсэлтүүд",exact=True)).to_be_hidden()
+        expect(page.locator("#group-join-open")).to_be_hidden()
         back_to_groups.click()
         expect(page.locator("#group-list-heading")).to_be_visible()
         expect(page.locator("#group-create")).to_be_visible()

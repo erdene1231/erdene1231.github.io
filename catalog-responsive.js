@@ -89,7 +89,7 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
   const shell=!!page&&media.matches&&!document.body.matches('.ts-window,.ps-window');
   const phone=shell&&page==='library';
   if(!phone&&filterDialog.open)filterDialog.close();
-  const detailPhone=shell&&page==='detail';
+  const detailPhone=shell&&page==='detail'&&!$('detail').hasAttribute('data-inline-tools');
   document.body.classList.toggle('site-phone-shell',shell);
   detailToolbar.hidden=!detailPhone;
   for(const node of detailActions){

@@ -42,7 +42,7 @@ export function setupProblemEditorial(root,ctx){
   async function paint(){if(!valid()||!doc)return;clearMath(article);article.replaceChildren();const requested=language.value,fallback=requested==='en'&&!doc.translations?.en,lang=fallback?'mn':requested;article.lang=lang;message.textContent=fallback?'English unavailable. Showing the Mongolian editorial.':'';const target=node('div');article.append(target);
    // Draw readable prose and literal samples now, even if a previous formula's runtime is still loading.
    const current=()=>valid()&&language.value===requested&&target.isConnected;
-   try{drawArticle(doc,target,lang,{client:ctx.client(),viewerId:ctx.user?.()?.id||'public'});
+   try{drawArticle(doc,target,lang,{client:ctx.client(),viewerId:ctx.user?.()?.id||'public',codeCopyUi:requested});
     await typeset([target],undefined,current);
    }catch{if(current())message.textContent='Томьёог дүрсэлж чадсангүй; эх бичвэрийг харуулж байна.';}
   }
