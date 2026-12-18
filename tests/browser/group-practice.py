@@ -27,7 +27,7 @@ fixture = r"""async gid=>{
  const scoresFor=id=>sharedScores.get(id)||{};
  const pointsFor=id=>Object.fromEntries(Object.entries(scoresFor(id)).map(([k,v])=>[k,v.score]));
  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async value=>{window.copied=value;}}});
- const client={from(table){const q={select(){return q},eq(k,v){return q},gte(k,v){return q},lt(k,v){return q},order(){return q},limit(){return {data:[{problem_id:'p18',status:'solved',first_solved_at:new Date().toISOString()}]}}};return q;},async rpc(name,args={}){
+ const client={from(table){const q={select(){return q},eq(k,v){return q},gte(k,v){return q},lt(k,v){return q},order(){return q},range(){return {data:[{problem_id:'p18',status:'solved',first_solved_at:new Date().toISOString()}]}}};return q;},async rpc(name,args={}){
   sent.push([name,JSON.parse(JSON.stringify(args))]);
   if(name==='get_profile_id')return {data:people.find(m=>m.id===args.p_username)?.id||null};
   if(name==='get_learning_profile'){
