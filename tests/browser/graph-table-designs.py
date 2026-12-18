@@ -27,7 +27,7 @@ with sync_playwright() as p,serve(ROOT) as origin:
         expect(grid).to_have_attribute('aria-label','Grid diagram' if lang=='en' else 'Хүснэгтэн диаграмм')
         grid.click()
         expect(grid).to_have_attribute('aria-pressed','true')
-        expect(view.locator('[data-table-header-fill="0"]')).to_have_css('fill','rgb(219, 229, 241)' if theme=='light' else 'rgb(48, 67, 89)')
+        expect(view.locator('[data-table-header-fill="0"]')).to_have_css('fill','rgb(229, 237, 246)' if theme=='light' else 'rgb(37, 54, 74)')
         view.locator('.gs-canvas').press('Control+z')
         assert 'cellColors' not in page.evaluate("k=>JSON.parse(localStorage[k]).shapes[0]",key)
         if not gallery.evaluate('e=>e.open'):gallery.locator('summary').click()
@@ -37,8 +37,10 @@ with sync_playwright() as p,serve(ROOT) as origin:
         head=view.locator('[data-table-header-fill="0"]')
         expect(head).to_have_count(1)
         expect(swatch.locator('[data-palette-mode]')).to_have_count(2)
+        expect(view.locator('[data-table-row-rule]')).to_have_count(12)
+        expect(head).to_have_css('stroke','none')
         before=head.evaluate('e=>getComputedStyle(e).fill')
-        assert before==('rgb(74, 87, 107)' if theme=='light' else 'rgb(58, 72, 91)')
+        assert before==('rgb(241, 244, 247)' if theme=='light' else 'rgb(32, 44, 58)')
         original_doc=page.evaluate("k=>localStorage[k]",key)
         if width<500:
             # The mobile inspector overlays the board, but the toolbar toggle

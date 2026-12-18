@@ -1,6 +1,6 @@
 // Native editable chart/table objects. Only bounded numbers, six-digit colors,
 // strings and cell ranges are accepted; an imported document cannot supply SVG.
-import {tableDesignHeader,displayTableDesign,tableDesignFill,tableThemePair,tableThemeBorder,pairedTablePaint} from './graph-table-presets.js?v=2';
+import {tableDesignHeader,displayTableDesign,tableDesignFill,tableThemePair,tableThemeBorder,usesTableRowRules,pairedTablePaint} from './graph-table-presets.js?v=2';
 import {gridTextColor} from './tutorial-grid.js?v=145';
 export const DATA_TYPES=['pie','bar','table'];
 export const isDataShape=type=>DATA_TYPES.includes(type);
@@ -207,10 +207,19 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
       pairedTablePaint(label.querySelector('text'),'fill',inks);
       return label;
     };
-    const surface=(element,pair)=>{
+    const border=tableThemeBorder(design)??['#64768b','#8295ab'];
+    const rules=[],minimal=usesTableRowRules(design);
+    const surface=(element,pair,left,top,width,height)=>{
       if(pair){
         pairedTablePaint(element,'fill',pair);
-        pairedTablePaint(element,'stroke',tableThemeBorder(design)??['#64768b','#8295ab']);
+        if(minimal){
+          element.setAttribute('stroke','none');
+          const lower=top+height;
+          const rule=svg('line',{x1:left,x2:left+width,y1:lower,y2:lower,'stroke-width':thickness,
+            stroke:border[0],'pointer-events':'none','aria-hidden':'true','data-table-row-rule':''});
+          pairedTablePaint(rule,'stroke',border);
+          rules.push(rule);
+        }else pairedTablePaint(element,'stroke',border);
       }
       return element;
     };
@@ -218,7 +227,7 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
       const width=s.columnWidths?cols[c+1]-cols[c]:cw;
       const pair=tableThemePair(design,-1,true);
       if(headerColor)g.append(surface(rect(cols[c],y,width,ch,{fill:headerColor,
-        stroke:gridTextColor(headerColor)==='#ffffff'?'#718399':ink,'stroke-width':thickness,'data-table-header-fill':c}),pair));
+        stroke:gridTextColor(headerColor)==='#ffffff'?'#718399':ink,'stroke-width':thickness,'data-table-header-fill':c}),pair,cols[c],y,width,ch));
       if(label)g.append(labelPaint(text(s.columnWidths?cols[c]+width/2:x+(c+.5)*cw,y+ch/2,label,s.colLabelFontSizes?.[c],Math.min(14*k,ch*.54,width*.55),'middle',width*.93,ch*.88,
         {'data-col-label':c,'font-weight':600,...(headerColor?{fill:gridTextColor(headerColor)}:{})},true),pair));
     });
@@ -230,7 +239,7 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
       const color=s.cellColors?.[key];
       const highlighted=rangeHighlighted(high,r,c,rh,cwCount);
       const pair=!highlighted&&color?.toLowerCase()===tableDesignFill(design,r,!!head)?tableThemePair(design,r,!!head):null;
-      cell.append(surface(rect(xx,yy,width,height,{stroke:color&&gridTextColor(color)==='#ffffff'?'#718399':ink,'stroke-width':thickness,fill:color||(highlighted?'var(--gs-art-highlight, var(--block-highlight, #dfecd8))':'none')}),pair));
+      cell.append(surface(rect(xx,yy,width,height,{stroke:color&&gridTextColor(color)==='#ffffff'?'#718399':ink,'stroke-width':thickness,fill:color||(highlighted?'var(--gs-art-highlight, var(--block-highlight, #dfecd8))':'none')}),pair,xx,yy,width,height));
       if(highlighted){
         cell.setAttribute('data-highlight','');
         // A separate final border pass keeps neighboring ordinary grid lines from overpainting highlights.
@@ -245,7 +254,7 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
         {'data-cell-text':key,...(color?{fill:gridTextColor(color)}:{}),...(highlighted?{'font-weight':700}:{})},true),pair),svg('title',{},val));
       g.append(cell);
     }
-    g.append(...outlines);
+    g.append(...rules,...outlines);
     return;
   }
   if(s.type==='pie'){
