@@ -8,7 +8,7 @@ import {conflictingVertexLabel,hasVertexLabel,nextVertexLabel,graphLayerTopology
 import {installLayerDock} from './graph-studio-pane-dock.js?v=167';
 import {installPaneSplitter} from './graph-studio-pane-splitter.js?v=166';
 import {installStudioSizeSliders} from './graph-studio-size-sliders.js?v=169';
-import {createTypographyControls,typographySize,setTypographySize,setTypographyText} from './graph-studio-typography.js?v=218';
+import {createTypographyControls,typographySize,setTypographySize,setTypographyText} from './graph-studio-typography.js?v=219';
 import {mountToolOptions} from './graph-studio-tool-options.js?v=177';
 import {hasNeutralDrawingPlaceholder,MAX_DRAWING_LAYERS,drawableRefs,materializeGraphLayers,isLayerEditable,layerKey,layerFolderIndices,layerFolderName,renameLayerFolder,moveGraphLayerRows,groupGraphLayers,ungroupGraphLayers,mergeTopologyLayers,pruneVacantGraphLayers,graphLayerPlan, shiftedGraphLayers, remapGraphLayers, usesLayerPaint, paintGraphLayers} from './graph-layer-order.js?v=165';
 import {installLayerScrollGuard} from './graph-inspector-scroll.js?v=160';
@@ -23,7 +23,7 @@ import {composeGraphInsertion,needsTopologyReveal} from './graph-object-insert.j
 import {openGraphInsertDialog,renderGraphObjectProperties} from './graph-studio-graph-object.js?v=176';
 import {MAX_GRAPH_GROUPS,MAX_GROUP_MEMBERS,groupMember,groupIndex,groupRefs,isGraphObject,memberValue,remapGraphGroups,remapDeletedGraphGroups} from './graph-groups.js?v=165';
 import {MAX_CONNECTORS,remapConnectors,renderConnectors,arrowPath,isVertexEndpoint,connectorVisible} from './graph-connectors.js?v=164';
-import {dataModes,dataHelp,dataTypographyTargets,selectTableCell,tableSelectionRange} from './graph-studio-data.js?v=189';
+import {dataModes,dataHelp,dataTypographyTargets,selectTableCell,tableSelectionRange} from './graph-studio-data.js?v=191';
 import {MAX_GRAPH_NODES,maxGraphNodes} from './graph-limits.js?v=130';
 import {artboardFrame,artboardNodePoint,artboardRoutes,artboardArrowPath,artboardColor,artboardTextColor,artboardShapePresentation} from './graph-artboard.js?v=176';
 import {artboardControls,artboardNodeControls,artboardEdgeControls} from './graph-studio-artboard-controls.js?v=180';
@@ -37,7 +37,7 @@ import {translateUI,siteText} from './site-i18n.js?v=165';
 import {objectBox,freePlacement} from './graph-studio-placement.js?v=177';
 import {validateExtendedBlock} from './tutorial-blocks.js?v=168';
 import {MAX_SHAPES,newShape,translateShape,resizeShape} from './graph-shapes.js?v=165';
-import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=190';
+import {isShapeTool,shapeTitle,shapeInspector,studioShapeLayers} from './graph-studio-shapes.js?v=191';
 
 import {nearestPathSegment,splitPathSegment,removePathPoint,togglePathHandles,MAX_PATH_POINTS} from './graph-vector-path.js?v=156';
 import {createPenDraft,drawPenDraft} from './graph-studio-pen.js?v=176';
@@ -391,11 +391,11 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
         const style=graph.edgeStyles?.[id]??{},[from,to]=graph.edges[id].map(key=>graph.nodes.find(n=>n.id===key));
         add('Ирмэгийн жин',style,'labelSize','label',{editLabel:'Жин / ирмэгийн текст',autoSize:edgeWeightMetrics(style,from,to,graph.artboard?.fontSize??(graph.artboard?16:15)).size});
       }
-    }else if(type==='connector')add('Холбоосын текст',graph.connectors?.[id],'labelSize','label',{editLabel:'Холбоосын текст'});
+    }else if(type==='connector')add('Холбоосын текст',graph.connectors?.[id],'labelSize','label',{editLabel:'Холбоосын текст',autoSize:12});
     else if(type==='shape'){
       const shape=graph.shapes?.[id];
-      if(shape)out.push(...dataTypographyTargets(shape,id));
-      if(shape?.type==='text'||shape?.type==='rect')add('Дүрсний текст',shape,shape.type==='text'?'size':'labelSize','text',{editLabel:'Дүрсний текст',required:shape.type==='text'});
+      if(shape)out.push(...dataTypographyTargets(shape,id,graphFrame()));
+      if(shape?.type==='text'||shape?.type==='rect')add('Дүрсний текст',shape,shape.type==='text'?'size':'labelSize','text',{editLabel:'Дүрсний текст',required:shape.type==='text',autoSize:14});
     }
     return out.map(t=>({...t,object}));
   }
@@ -2432,7 +2432,7 @@ export function mountGraphStudio(host, original, {onChange, footer, graphLibrary
       const i=selectedShape,read=()=>graph.shapes[i];
       readCoordinates=shapeInspector(ins,read(),i,graph.shapes.length,{
         tag,button,color,read,say,canReorder:dir=>graph.layers?adjacentLayerShape(i,dir)!==undefined:!!shiftedGraphLayers(graph,['shape',i],dir),heightUnits:heightUnits(),storedHeightUnits:graph.artboard?.heightUnits??null,pathAspect,anchor:directAnchor,onAnchor(i,refresh){directAnchor=i;pathPointFocused=true;if(refresh)paint();},onPlacePoint:setPathPlacement,placingPoint:pathPlacement,reorder:moveLayer,remove:removeShape,more:()=>more('shape'),
-        tableSelection:tableSession,renderTablePresets,typography:typography.element,
+        tableSelection:tableSession,renderTablePresets,typography:typography.element,fontFrame:graphFrame,
         onTableSelection(){describeShape();if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});},
         preview(next){
           if(selectedShape!==i)return;

@@ -2,7 +2,7 @@ import {siteText} from './site-i18n.js?v=165';
 import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 import {resizeImageNumeric} from './graph-raster-image.js?v=156';
 import {displayHeight,fromHeightUnits,normalizedHeightMinimum} from './graph-height.js?v=164';
-import {dataInspector,dataNames} from './graph-studio-data.js?v=190';
+import {dataInspector,dataNames} from './graph-studio-data.js?v=191';
 import {isDataShape,tableTrackLayout} from './graph-data-shapes.js?v=157';
 import {shapeElement,shapeHandles,validateGraphShapes} from './graph-shapes.js?v=165';
 
@@ -125,7 +125,7 @@ const fields={
   text:[['x','X'],['y','Y'],['size','Бичгийн хэмжээ (px)',8,96,14]]
 };
 
-export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,canReorder,remove,more=()=>ins,anchor=0,onAnchor,replace,preview,heightUnits,storedHeightUnits=heightUnits,pathAspect,tableSelection,renderTablePresets,onTableSelection,onPlacePoint,placingPoint,typography,inspectorName}){
+export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say,reorder,canReorder,remove,more=()=>ins,anchor=0,onAnchor,replace,preview,heightUnits,storedHeightUnits=heightUnits,pathAspect,tableSelection,fontFrame,renderTablePresets,onTableSelection,onPlacePoint,placingPoint,typography,inspectorName}){
   const type=shape.type,isData=isDataShape(type),title=tag('h3','gs-reference-shape-title',inspectorName||shapeNames[type]+' '+(i+1));
   title.dataset.shapeKind=type;
   const detail=type==='text'?siteText('1 бичвэр сонгосон','1 text selected'):
@@ -209,7 +209,7 @@ export function shapeInspector(ins,shape,i,len,{tag,button,color,change,read,say
     for(const [v,name] of values)input.add(new Option(name,v));
     input.value=value;input.onchange=()=>validChange(key,input.value,input);label.append(input);parent.append(label);
   }
-  if(isDataShape(shape.type))dataInspector(ins,{tag,button,read,replace,preview,say,minHeight,tableSelection,renderTablePresets,onTableSelection});
+  if(isDataShape(shape.type))dataInspector(ins,{tag,button,read,replace,preview,say,minHeight,tableSelection,fontFrame,renderTablePresets,onTableSelection});
   if(type==='text')typographyPanel();
   else if(typography&&(type==='bar'||type==='pie'))ins.append(typography);
   const numeric=tag('div','gs-coordinates gs-reference-coordinates');

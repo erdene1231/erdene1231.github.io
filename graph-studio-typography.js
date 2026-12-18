@@ -3,6 +3,20 @@ import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 // Selected graph objects can expose more than one string (vertex value and
 // note, for example). Typography selection is separate from object geometry.
 export const typographySize=t=>t.mapField?t.item[t.mapField]?.[t.field]:t.item[t.field];
+export const effectiveTypographySize=t=>typographySize(t)??t.autoSize;
+export function fontSizeDisplay(sizes){
+  const first=sizes[0];
+  const mixed=sizes.some(size=>size!==first&&!(Number.isFinite(first)&&Number.isFinite(size)&&Math.abs(size-first)<1e-9));
+  // Round the display only, after testing whether the actual sizes agree.
+  return {mixed,value:!mixed&&Number.isFinite(first)?String(Math.round((first+Number.EPSILON)*10)/10):''};
+}
+export function showFontSize(input,sizes){
+  const {mixed,value}=fontSizeDisplay(sizes);
+  input.value=value;input.placeholder=mixed?siteText('Холимог','Mixed'):'';
+  if(mixed)input.setAttribute('aria-description',siteText('Сонгосон бичвэрийн хэмжээнүүд ялгаатай байна','Selected texts have different font sizes'));
+  else input.removeAttribute('aria-description');
+  input.dispatchEvent(new Event('studio-size-sync'));
+}
 export function setTypographySize(t,value){
   if(t.mapField){
     if(value!==undefined)(t.item[t.mapField]??={})[t.field]=value;
@@ -71,13 +85,9 @@ export function createTypographyControls({tag,button,targets,apply,editText,edit
   const current=key=>source.find(t=>t.key===key);
   function marked(){return source.filter(t=>chosen.has(t.key));}
   function sync(){
-    const sizes=marked().map(typographySize),distinct=new Set(sizes);
+    const sizes=marked().map(effectiveTypographySize);
     size.disabled=reset.disabled=!sizes.length;
-    size.value=distinct.size===1&&sizes[0]!==undefined?String(sizes[0]):'';
-    size.placeholder=distinct.size>1?siteText('Холимог','Mixed'):'Автомат';
-    if(sharedSize&&distinct.size>1)size.setAttribute('aria-description','Сонгосон бичвэрийн хэмжээнүүд ялгаатай байна');
-    else size.removeAttribute('aria-description');
-    size.dispatchEvent(new Event('studio-size-sync'));
+    showFontSize(size,sizes);
     const visibleText=source;
     selectAll.disabled=!!visibleText.length&&sizes.length===visibleText.length;
     selectNone.disabled=!sizes.length;
@@ -95,7 +105,7 @@ export function createTypographyControls({tag,button,targets,apply,editText,edit
     if(items.length)apply(items,value);
     else sync();
   }
-  const sizeInput=()=>{const input=tag('input');input.type='number';input.min='8';input.max='96';input.step='any';input.placeholder='Автомат';return input;};
+  const sizeInput=()=>{const input=tag('input');input.type='number';input.min='8';input.max='96';input.step='any';return input;};
   const blurOnEnter=input=>input.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&input.tagName!=='TEXTAREA'){e.preventDefault();input.blur();}};
   size.oninput=()=>previewSize(marked(),size.value!==''&&size.checkValidity()?size.valueAsNumber:null);
   size.onblur=()=>{previewSize([],null);sync();};
@@ -107,12 +117,7 @@ export function createTypographyControls({tag,button,targets,apply,editText,edit
   };
   blurOnEnter(size);
   function fill(t,row){
-    const own=typographySize(t);
-    if(row.size&&document.activeElement!==row.size){
-      row.size.value=own===undefined?'':String(own);
-      row.size.placeholder=t.autoSize===undefined?'Автомат':'≈ '+Math.round(t.autoSize*10)/10;
-      row.size.title=t.autoSize===undefined?'Автомат':Math.round(t.autoSize*10)/10+' px';
-    }
+    if(row.size&&document.activeElement!==row.size)showFontSize(row.size,[effectiveTypographySize(t)]);
     if(row.text&&document.activeElement!==row.text&&row.text.value!==t.text)row.text.value=t.text;
     if(row.preview)row.preview.textContent=t.position?t.position+(t.text?' · '+t.text:''):t.text;
     row.checkbox.setAttribute('aria-label',t.kind+(t.position?' '+t.position:'')+(t.text?' · '+t.text:''));
@@ -181,12 +186,7 @@ export function createTypographyControls({tag,button,targets,apply,editText,edit
         sizing.append(tag('span','gs-muted',sizeTitle),holder);
         const error=tag('small','gs-vertex-error');error.setAttribute('role','alert');error.hidden=true;
         section.append(texts,error,sizing);fields.append(section);
-        const syncSize=()=>{
-          const values=new Set(targets().map(typographySize)),value=[...values][0];
-          number.value=values.size===1&&value!==undefined?String(value):'';
-          number.placeholder=values.size>1?siteText('Холимог','Mixed'):siteText('Автомат','Auto');
-          number.dispatchEvent(new Event('studio-size-sync'));
-        };
+        const syncSize=()=>showFontSize(number,targets().map(effectiveTypographySize));
         syncs.push(()=>{if(document.activeElement!==number)syncSize();});
         number.oninput=()=>previewSize(targets(),number.value&&number.checkValidity()?number.valueAsNumber:null);
         number.onchange=()=>{if(number.value&&number.checkValidity())change(number.valueAsNumber,targets());};
