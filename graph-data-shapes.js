@@ -141,6 +141,41 @@ export function rangeHighlighted(cells,r,c,h,w){
 const numberLabel=value=>Number.isInteger(value)&&Math.abs(value)<100000?String(value):Number(value.toPrecision(4)).toString();
 const shorten=(text,capacity)=>{const units=[...text];return units.length<=capacity?text:capacity>=2?units.slice(0,capacity-1).join('')+'…':'';};
 const seriesDescription=p=>p.label+': '+p.value+(p.valueText!==undefined?' ('+p.valueText+')':'');
+function tableCellSize(s,{cw,ch,cols,rows},r,c,rh,count,k){
+  const width=s.columnWidths?cols[c+count]-cols[c]:cw*count;
+  const height=s.rowHeights?rows[r+rh]-rows[r]:ch*rh;
+  const size=s.rowHeights||s.columnWidths?Math.min(14*k,height*.54,width*.55):Math.min(14*k,ch*.54,cw*.55);
+  return {width,height,size};
+}
+const fittedCellSize=(source,size,width)=>source.includes('$')?size:Math.min(size,width*.93/(.82*Math.max(1,[...source].length)));
+function chartTextLayout(s,w,h,k){
+  if(s.type==='pie'){
+    const legend=w*.56,row=h/(s.series.length+1),size=Math.min(14*k,row*.65,w*.054);
+    const available=w*.985-(legend+size),gap=Math.min(size*.5,available*.07);
+    const wanted=Math.max(...s.series.map(p=>(p.valueText?.includes('$')?4:Math.max(1,[...(p.valueText??numberLabel(p.value))].length)*.75)*(p.valueSize===undefined?size:p.valueSize*k)));
+    const valueW=Math.min(available*.48,Math.max(size,wanted));
+    return {legend,row,size,valueW,labelW:available-valueW-gap,valSize:source=>source.includes('$')?size:Math.min(size,valueW/(.77*Math.max(1,[...source].length)))};
+  }
+  const slot=(w*.96-w*.04)/s.series.length,size=Math.min(13*k,h*.11,slot*.3);
+  return {slot,size,valSize:source=>source.includes('$')?size:Math.min(size,slot/(.77*Math.max(1,[...source].length)))};
+}
+// Same design units as the size inputs, with no editor zoom or file mutation.
+export function dataAutoFontSizes(s,frame){
+  const k=(frame.scale??1)*(s.visualScale??1);
+  if(s.type==='table'){
+    const tracks=tableTrackLayout(s,frame),{cw,ch,cols}=tracks;
+    return {
+      cell(r,c){
+        const [rr,cc,rh,count]=spanAt(s,r,c);
+        const {width,size}=tableCellSize(s,tracks,rr,cc,rh,count,k);
+        return fittedCellSize(s.rows[rr][cc],size,width)/k;
+      },
+      column(c){const width=s.columnWidths?cols[c+1]-cols[c]:cw;return fittedCellSize(s.colLabels[c],Math.min(14*k,ch*.54,width*.55),width)/k;}
+    };
+  }
+  const layout=chartTextLayout(s,s.w*frame.w/100,s.h*frame.h/100,k);
+  return {label:()=>layout.size/k,value:i=>layout.valSize(s.series[i].valueText??numberLabel(s.series[i].value))/k};
+}
 export function dataDescription(s){
   return s.type==='table'?(s.colLabels?[s.colLabels.join(' | ')]:[]).concat(s.rows.map((row,r)=>row.filter((_,c)=>{const [y,x]=spanAt(s,r,c);return y===r&&x===c;}).join(' | '))).filter(Boolean).join('; '):
     s.series.map(seriesDescription).join('; ');
@@ -162,7 +197,7 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
   }
   g.append(rect(x,y,w,h,{class:'graph-shape-body',fill:'none',stroke:'none'}));
   if(s.type==='table'){
-    const {head,cw,ch,cols,rows}=tableTrackLayout(s,frame),sz=Math.min(14*k,ch*.54,cw*.55);
+    const tracks=tableTrackLayout(s,frame),{head,cw,ch,cols,rows}=tracks;
     const high=new Set(s.cellHighlights),outlines=[],design=displayTableDesign(s),headerColor=head?(design?tableDesignFill(design,-1,true):tableDesignHeader(s)):undefined;
     const labelPaint=(label,pair)=>{
       if(!pair)return label;
@@ -190,8 +225,7 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
     for(let r=0;r<s.rows.length;r++)for(let c=0;c<s.rows[r].length;c++){
       const [rr,cc,rh,cwCount]=spanAt(s,r,c);
       if(rr!==r||cc!==c)continue;
-      const width=s.columnWidths?cols[c+cwCount]-cols[c]:cw*cwCount,height=s.rowHeights?rows[r+rh]-rows[r]:ch*rh,xx=cols[c],yy=rows[r],key=r+','+c;
-      const cellSize=s.rowHeights||s.columnWidths?Math.min(14*k,height*.54,width*.55):sz;
+      const {width,height,size:cellSize}=tableCellSize(s,tracks,r,c,rh,cwCount,k),xx=cols[c],yy=rows[r],key=r+','+c;
       const cell=svg('g',{'data-cell':key});
       const color=s.cellColors?.[key];
       const highlighted=rangeHighlighted(high,r,c,rh,cwCount);
@@ -215,15 +249,11 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
     return;
   }
   if(s.type==='pie'){
-    const n=s.series.length,total=s.series.reduce((sum,it)=>sum+it.value,0);
+    const total=s.series.reduce((sum,it)=>sum+it.value,0);
     const radius=Math.min(w*.25,h*.46),cx=x+w*.27,cy=y+h/2;
-    const legendX=x+w*.56,row=h/(n+1),sz=Math.min(14*k,row*.65,w*.054);
     // Separate, non-overlapping automatic columns share a right edge for values.
-    // Size the value column from numeric text; formula glyph widths are
-    // measured later, so reserve a reasonable fraction instead of counting TeX.
-    const labelX=legendX+sz,right=x+w*.985,available=right-labelX,gap=Math.min(sz*.5,available*.07);
-    const wanted=Math.max(...s.series.map(p=>(p.valueText?.includes('$')?4:Math.max(1,[...(p.valueText??numberLabel(p.value))].length)*.75)*(p.valueSize===undefined?sz:p.valueSize*k)));
-    const valueW=Math.min(available*.48,Math.max(sz,wanted)),labelW=available-valueW-gap;
+    const {legend,row,size:sz,valueW,labelW,valSize}=chartTextLayout(s,w,h,k);
+    const legendX=x+legend,labelX=legendX+sz,right=x+w*.985;
     if(total===0)g.append(svg('circle',{cx,cy,r:radius,fill:'none',stroke:'currentColor','stroke-dasharray':'4 3','data-empty-pie':''}));
     let a=-Math.PI/2;
     s.series.forEach((item,i)=>{
@@ -236,20 +266,20 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
       const yy=y+(i+1)*row,marker=sz*.6,caption=item.valueText??numberLabel(value);
       g.append(rect(legendX,yy-marker/2,marker,marker,{fill:color,rx:marker*.15}));
       g.append(text(labelX,yy,label,item.labelSize,sz,'start',labelW,row*.85,{'data-series-label':i}));
-      const valueAuto=caption.includes('$')?sz:Math.min(sz,valueW/(.77*Math.max(1,[...caption].length)));
+      const valueAuto=valSize(caption);
       g.append(text(right,yy,caption,item.valueSize,valueAuto,'end',valueW,row*.85,{'data-series-value':i}));
     });
     return;
   }
   const max=Math.max(0,...s.series.map(v=>v.value)),min=Math.min(0,...s.series.map(v=>v.value)),range=max-min||1;
   const left=x+w*.04,right=x+w*.96,top=y+h*.14,bottom=y+h*.81,baseline=top+(max||(!min?1:0))/range*(bottom-top);
-  const slot=(right-left)/s.series.length,sz=Math.min(13*k,h*.11,slot*.3);
+  const {slot,size:sz,valSize}=chartTextLayout(s,w,h,k);
   g.append(svg('path',{d:`M ${left} ${baseline} H ${right}`,stroke:ink,'stroke-width':thickness,fill:'none'}));
   s.series.forEach((item,i)=>{
     const {label,value,color}=item,xx=left+(i+.5)*slot,end=baseline-value/range*(bottom-top);
     const bar=rect(xx-slot*.3,Math.min(end,baseline),slot*.6,Math.abs(end-baseline),{fill:color,'data-bar':i});
     bar.append(svg('title',{},seriesDescription(item)));g.append(bar);
-    const val=item.valueText??numberLabel(value),auto=val.includes('$')?sz:Math.min(sz,slot/(.77*Math.max(1,[...val].length)));
+    const val=item.valueText??numberLabel(value),auto=valSize(val);
     const vSize=item.valueSize===undefined?auto:item.valueSize*k;
     g.append(text(xx,value<0?end+vSize*.58:end-vSize*.6,val,item.valueSize,auto,'middle',slot*.97,h*.12,{'data-series-value':i}));
     g.append(text(xx,y+h*.94,label,item.labelSize,sz,'middle',slot*.96,h*.11,{'data-series-label':i}));

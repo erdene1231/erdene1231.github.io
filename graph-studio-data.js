@@ -1,7 +1,8 @@
+import {showFontSize} from './graph-studio-typography.js?v=219';
 import {propertyIcon} from './graph-studio-property-icons.js?v=1';
 // Inspector for native chart series and table data. Each gesture replaces the
 // complete shape in one history entry. Ranges and focus never enter the file.
-import {cellRange,rangeHighlighted,mergeRange,spanAt,sizedTable,SERIES_LIMIT,TABLE_MAX_ROWS,TABLE_MAX_COLS,CHART_TEXT_LIMIT,CELL_TEXT_LIMIT,seriesColor,tableTrackWeights,validDataShape} from './graph-data-shapes.js?v=157';
+import {cellRange,rangeHighlighted,mergeRange,spanAt,sizedTable,SERIES_LIMIT,TABLE_MAX_ROWS,TABLE_MAX_COLS,CHART_TEXT_LIMIT,CELL_TEXT_LIMIT,seriesColor,tableTrackWeights,validDataShape,dataAutoFontSizes} from './graph-data-shapes.js?v=162';
 
 import {editTableTrack,resizeTableBoundary,unmergeTableRange} from './graph-table-structure.js?v=213';
 import {siteText} from './site-i18n.js?v=165';
@@ -31,28 +32,28 @@ export function tableSelectionRange(shape,state){
 
 // Objects are addressed by their current shape index. Preferences belong to
 // the actual series entry / cell rather than to the displayed label string.
-export function dataTypographyTargets(shape,shapeIndex){
-  const result=[],prefix=(shapeIndex+1)+' / ';
+export function dataTypographyTargets(shape,shapeIndex,frame){
+  const result=[],prefix=(shapeIndex+1)+' / ',auto=frame&&['table','bar','pie'].includes(shape.type)?dataAutoFontSizes(shape,frame):null;
   if(shape.type==='table'){
     shape.colLabels?.forEach((text,c)=>result.push({key:JSON.stringify(['column',shapeIndex,c]),kind:'Баганын гарчиг',
-      position:prefix+columnName(c),item:shape,mapField:'colLabelFontSizes',field:String(c),text,textField:'column',textIndex:c,maxLength:CELL_TEXT_LIMIT}));
+      position:prefix+columnName(c),item:shape,mapField:'colLabelFontSizes',field:String(c),text,textField:'column',textIndex:c,autoSize:auto?.column(c),maxLength:CELL_TEXT_LIMIT}));
     shape.rows.forEach((row,r)=>row.forEach((text,c)=>{
       const [y,x]=spanAt(shape,r,c);if(y!==r||x!==c)return;
       const field=r+','+c;
       result.push({key:JSON.stringify(['cell',shapeIndex,r,c]),kind:'Нүд',position:prefix+labelCell(r,c),
-        item:shape,mapField:'cellFontSizes',field,text,textField:'cell',textIndex:[r,c],maxLength:CELL_TEXT_LIMIT});
+        item:shape,mapField:'cellFontSizes',field,text,textField:'cell',textIndex:[r,c],autoSize:auto?.cell(r,c),maxLength:CELL_TEXT_LIMIT});
     }));
   }else if(shape.type==='pie'||shape.type==='bar'){
     shape.series.forEach((entry,i)=>{
       const position=prefix+(i+1);
       for(const [field,kind,text] of [['labelSize','Ангилал',entry.label],['valueSize','Утга',entry.valueText??String(entry.value)]])
-        result.push({key:JSON.stringify(['series',shapeIndex,i,field]),kind,position,text,item:entry,field,textField:field==='labelSize'?'label':'valueText',required:field==='labelSize',maxLength:CHART_TEXT_LIMIT});
+        result.push({key:JSON.stringify(['series',shapeIndex,i,field]),kind,position,text,item:entry,field,autoSize:field==='labelSize'?auto?.label():auto?.value(i),textField:field==='labelSize'?'label':'valueText',required:field==='labelSize',maxLength:CHART_TEXT_LIMIT});
     });
   }
   return result;
 }
 
-export function dataInspector(container,{tag,button,read,replace,preview,say,minHeight=1,tableSelection,renderTablePresets,onTableSelection}){
+export function dataInspector(container,{tag,button,read,replace,preview,say,minHeight=1,tableSelection,fontFrame,renderTablePresets,onTableSelection}){
   const area=tag('div','gs-data-editor');container.append(area);
   const copy=(mn,en)=>siteText(mn,en);
   const heading=(mn,en)=>tag('h4','gs-data-section-label',copy(mn,en));
@@ -235,14 +236,17 @@ export function dataInspector(container,{tag,button,read,replace,preview,say,min
     }
     if(hasRange){
       const size=tag('input');size.type='number';size.min='8';size.max='96';size.step='any';size.dataset.tableCellFont='';
-      const values=new Set([...seen].map(key=>s.cellFontSizes?.[key]));
-      size.value=values.size===1?([...values][0]??''):'';size.placeholder=values.size>1?siteText('Холимог','Mixed'):siteText('Автомат','Auto');
+      const syncSize=table=>{
+        const auto=fontFrame&&dataAutoFontSizes(table,fontFrame());
+        showFontSize(size,[...seen].map(key=>table.cellFontSizes?.[key]??auto?.cell(...key.split(',').map(Number))));
+      };
+      syncSize(s);
       const writeSize=reset=>{
         if(!reset&&(size.value===''||!size.checkValidity()))return;
         const next={...read()},map={...next.cellFontSizes};
         for(const key of seen){if(reset)delete map[key];else map[key]=size.valueAsNumber;}
         if(Object.keys(map).length)next.cellFontSizes=map;else delete next.cellFontSizes;
-        if(apply(next,size)&&reset){size.value='';size.placeholder=siteText('Автомат','Auto');size.dispatchEvent(new Event('studio-size-sync'));}
+        if(apply(next,size))syncSize(next);
       };
       size.onchange=()=>writeSize(false);
       const sizeRow=tag('div','gs-cell-font-row');fields.append(sizeRow);
