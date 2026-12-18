@@ -20,22 +20,26 @@ with sync_playwright() as pw,golden.serve(ROOT) as origin:
         page.route('**/*',lambda r:r.fulfill(content_type='text/javascript',body=sdk) if '@supabase/supabase-js' in r.request.url else r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
         page.add_init_script('window.designFixture='+json.dumps(payload)+';localStorage.setItem("erdene:site-language",'+json.dumps(lang)+');')
         page.goto(origin+'/#groups/fixture-group',wait_until='domcontentloaded')
-        page.locator('#group-export-open').click()
+        page.locator('#group-day-export').click()
         modal=page.locator('#group-export-dialog')
         btn=modal.locator('#group-export-download')
-        select=modal.locator('#group-export-format')
+        select=modal.locator('#group-export-format-open')
+        formats=modal.locator('#group-export-format-menu')
         summary=modal.locator('#group-export-summary')
         content=modal.locator('.group-export-options')
         expect(btn).to_be_enabled(timeout=10000)
         expect(summary).to_have_text('1 өдөр · 1 сурагч' if lang=='mn' else '1 day · 1 student')
         for control in (btn,select,summary):
             expect(control).to_be_in_viewport(ratio=1)
-        assert content.evaluate("e=>e.scrollHeight>e.clientHeight")
+        assert content.evaluate("e=>e.scrollWidth<=e.clientWidth")
+        if height<700: assert content.evaluate("e=>e.scrollHeight>e.clientHeight")
         content.evaluate("e=>e.scrollTop=e.scrollHeight")
         expect(btn).to_be_in_viewport(ratio=1)
         if width==1440:
             for option,ext,magic in [('xlsx','xlsx',b'PK'),('latex','tex',b'% Compile with XeLaTeX'),('pdf','pdf',b'%PDF')]:
-                select.select_option(option)
+                select.click()
+                expect(formats).to_be_visible()
+                formats.get_by_role('menuitemradio',name={'xlsx':'Excel (.xlsx)','latex':'A4 LaTeX (.tex)','pdf':'A4 PDF (.pdf)'}[option],exact=False).click()
                 with page.expect_download(timeout=20000) as download:
                     btn.click()
                 file=download.value

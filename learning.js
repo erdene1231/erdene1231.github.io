@@ -25,9 +25,6 @@ function profileGlyph(name){
  svg.classList.add('profile-glyph');
  return svg;
 }
-function profileLabeledButton(key,mn,en,action){
- const control=profileIconButton(key,mn,en,action);control.append(el('span',siteText(mn,en)));return control;
-}
 const link=(text,href)=>{const x=el('a',text);x.href=href;return x;};
 const checkMN=['Яагаад хэрэгтэйг тайлбарлаж чадна.','Зөв ажиллах шалтгааныг баталж чадна.','Хугацаа ба санах ойн зардлыг тооцоолж чадна.','Бэлэн код харалгүй хэрэгжүүлж чадна.','Түгээмэл алдааг эсрэг жишээгээр тайлбарлаж чадна.'];
 const checkEN=['I can explain why it is useful.','I can justify its correctness.','I can derive time and space complexity.','I can implement it without the reference.','I can identify common mistakes with counterexamples.'];
@@ -43,7 +40,7 @@ export async function setupLearning(ctx) {
   }
  });
  const content={...await loadLearningContent(),plan:null};let planLang=defaultReadingLanguage('erdene:plan-language');let topics=[],admin=ctx.isAdmin?.()===true,scheduled=false,importBusy=false,accountId,profileToken=0,profileData=null,viewed=null,profileLoading=false,weekOffset=0,tutorialStatusRefresh,lastTutorial;
- let activityYear=null,activityProfile=null;const activityScroll=new Map(),activitySelection=new Map();
+ let activityYear=null,activityProfile=null,weekMethodOpen=false,weekMethodProfile=null;const activityScroll=new Map(),activitySelection=new Map();
  let planOwner=null,planLoad='idle',planTurn=0,roadmapLoad='idle',roadmapData=null;
  function syncPrivatePlan(){
   const owner=admin&&ctx.client()?ctx.user()?.id||null:null;
@@ -433,25 +430,114 @@ export async function setupLearning(ctx) {
   parent.append(box);
  }
  function weekly(stats,dates,parent,self){
-  const start=addDays(monday(dateKey(new Date())),weekOffset*7),week=weekStatistics(stats,dates,start),previous=weekStatistics(stats,dates,addDays(start,-7)),box=el('section',undefined,'profile-panel weekly-progress'),nav=el('div',undefined,'learning-nav'),header=el('div',undefined,'profile-week-heading'),heading=el('h3',siteText('Долоо хоногийн ахиц','Weekly progress')),period=el('strong');
-  heading.id='profile-week-heading';heading.tabIndex=-1;box.setAttribute('aria-labelledby',heading.id);period.setAttribute('aria-live','polite');period.append(profileGlyph('calendar-days'),start+' — '+addDays(start,6));
-  function step(delta,key){weekOffset+=delta;renderProfile();const target=$('profile-week-'+key);(target.disabled?$('profile-week-prev'):target).focus({preventScroll:true});}
-  const prev=profileLabeledButton('arrow-left','Өмнөх 7 хоног','Previous week',()=>step(-1,'prev')),next=profileLabeledButton('arrow-right','Дараагийн 7 хоног','Next week',()=>step(1,'next'));
-  prev.id='profile-week-prev';next.id='profile-week-next';prev.querySelector('span').textContent=siteText('Өмнөх','Previous');next.querySelector('span').textContent=siteText('Дараагийн','Next');next.disabled=weekOffset>=0;
-  nav.append(prev,period,next);header.append(heading,nav);box.append(header);
-  const metrics=el('dl',undefined,'weekly-metrics');function metric(label,value){const row=el('div');row.append(el('dt',label));const cell=el('dd');cell.append(value instanceof Node?value:document.createTextNode(String(value)));row.append(cell);metrics.append(row);}
-  metric('Шинээр оролдсон',week.attempted.length);metric('Бодсон',week.solved.length);const change=week.solved.length-previous.solved.length;metric('Өмнөх 7 хоногоос',(change>=0?'+':'')+change);const highest=highestSolvedProblem(week);if(highest){const a=bindProblemLink(el('a',highest.title+' · '+ratingLabel(highest),'weekly-highest'),highest,open);metric('Хамгийн өндөр rating-тай бодсон',a);}else metric('Хамгийн өндөр rating-тай бодсон','—');metric('Бодсон бодлогуудын дундаж rating',averageSolvedRating(week)??'—');
-  const activity=self?weeklyTutorialActivity(store.all('tutorial'),start,addDays(start,7),dateKey):null;metric('Үзсэн хичээл · давхардалгүй',activity?activity.viewed.length:'Хувийн мэдээлэл');metric('Бүрэн уншиж дуусгасан хичээл',activity?activity.completed.length:'Хувийн мэдээлэл');if(self&&content.plan)metric('100 хоног · нийт дууссан өдөр',planSummary().completed+'/100');const methods=el('div',undefined,'profile-week-method');
-  if(weekOffset===0)box.append(el('p',siteText('Энэ долоо хоног','This week'),'muted profile-week-current'));
-  box.append(metrics,methods);
-  const time=el('strong',undefined,'profile-week-zone'),description=el('p',undefined,'muted');
-  time.append(profileGlyph('clock'),siteText('Улаанбаатарын цагаар','Ulaanbaatar time'));
-  description.append(el('span',siteText('Улаанбаатарын цагаар. ','Times are in Ulaanbaatar. '),'profile-week-zone-wide'),
-   siteText('Бодлого: анх оролдсон/бодсон огноо, хичээл: хадгалсан үзсэн/дууссан огноо. Огноогүй хуучин тэмдэглэлийг 7 хоногт нөхөж тооцохгүй.','Problems count on their first attempt or solve date; lessons on their recorded view or finish date. Older undated entries do not count toward the week.'));
-  methods.append(time,description);
-  if(activity?.unknownRead)methods.append(el('p','Огноо тодорхойгүй өмнөх уншилтын тэмдэглэл: '+activity.unknownRead+'.','muted'));
-  methods.append(el('p','Сайтын “Бодсон” тэмдэглэгээнд үндэслэнэ. Judge submission, AC/WA/TLE өгөгдөл энд хадгалагддаггүй.','muted'));
-  if(week.solved.length){const list=el('div',undefined,'profile-week-solves');list.append(el('h4',siteText('Бодсон бодлого','Solved problems')));for(const p of week.solved)list.append(profileProblemRow(p));box.append(list);}parent.append(box);
+  const start=addDays(monday(dateKey(new Date())),weekOffset*7),end=addDays(start,6);
+  const week=weekStatistics(stats,dates,start),previous=weekStatistics(stats,dates,addDays(start,-7));
+  const loading=profileLoading;
+  const box=el('section',undefined,'profile-panel weekly-progress'),nav=el('div',undefined,'weekly-nav');
+  const header=el('div',undefined,'profile-week-heading'),heading=el('h3',siteText('Долоо хоногийн ахиц','Weekly progress'));
+  heading.id='profile-week-heading';heading.tabIndex=-1;box.setAttribute('aria-labelledby',heading.id);box.dataset.siteNoTranslate='';
+  box.setAttribute('aria-busy',String(loading));
+  const period=el('strong',undefined,'weekly-period');
+  const from=el('time',start.replaceAll('-','.')),to=el('time',(start.slice(0,4)===end.slice(0,4)?end.slice(5):end).replaceAll('-','.'));
+  from.dateTime=start;to.dateTime=end;
+  period.title=start+' — '+end;period.setAttribute('aria-live','polite');
+  period.append(profileGlyph('calendar-days'),from,' — ',to);
+  function step(offset,key){
+   weekOffset=Math.min(0,offset);renderProfile();
+   const target=$('profile-week-'+key);
+   (target&&!target.disabled?target:$('profile-week-prev'))?.focus({preventScroll:true});
+  }
+  const prev=profileIconButton('chevron-left','Өмнөх 7 хоног','Previous week',()=>step(weekOffset-1,'prev'));
+  const next=profileIconButton('chevron-right','Дараагийн 7 хоног','Next week',()=>step(weekOffset+1,'next'));
+  prev.id='profile-week-prev';next.id='profile-week-next';prev.disabled=loading;next.disabled=loading||weekOffset===0;
+  nav.append(prev,period,next);
+  if(weekOffset<0){
+   const current=button(siteText('Одоогийн 7 хоног','Current week'),()=>step(0,'current'),'weekly-current');
+   current.id='profile-week-current';current.disabled=loading;nav.append(current);
+  }
+  header.append(heading,nav);box.append(header);
+  if(loading){const note=el('p',siteText('Ахиц ачаалж байна…','Loading progress…'),'weekly-loading');note.setAttribute('role','status');box.append(note);}
+  const shown=value=>loading?'—':String(value??'—');
+  const kpis=el('dl',undefined,'weekly-kpis');
+  const change=week.solved.length-previous.solved.length;
+  function kpi(label,value,icon,tone=''){
+   const tile=el('div',undefined,'weekly-kpi'),name=el('dt'),number=el('dd',shown(value),tone);
+   if(icon)name.append(uiIcon(icon,16));
+   name.append(el('span',label));
+   if(tone&&!loading)number.prepend(uiIcon(change>0?'arrow-up-right':'arrow-down',20));
+   tile.append(name,number);kpis.append(tile);
+  }
+  kpi(siteText('Шинээр оролдсон','New attempts'),week.attempted.length,'clock');
+  kpi(siteText('Бодсон','Solved'),week.solved.length,'circle-check');
+  kpi(siteText('Өмнөх 7 хоногоос','Vs. previous week'),(change>0?'+':'')+change,null,change===0?'':change>0?'weekly-positive':'weekly-negative');
+  box.append(kpis);
+  const details=el('div',undefined,'weekly-card-grid');
+  function card(label,icon,extra=''){
+   const block=el('div',undefined,'weekly-card '+extra),head=el('h4');
+   head.append(profileGlyph(icon),el('span',label));block.append(head);details.append(block);return block;
+  }
+  function metric(list,label,value){
+   const row=el('div');row.append(el('dt',label,'weekly-metric-label'),el('dd',shown(value),'weekly-metric-value'));list.append(row);
+  }
+  const difficulty=card(siteText('Хүндрэл','Difficulty'),'chart-column');
+  const ratings=el('dl',undefined,'weekly-card-metrics');metric(ratings,siteText('Дундаж rating','Average rating'),averageSolvedRating(week));
+  const highest=loading?null:highestSolvedProblem(week),maxRating=el('div',undefined,'weekly-hardest');
+  maxRating.append(el('dt',siteText('Хамгийн өндөр rating','Highest rating')));
+  const highestValue=el('dd');
+  if(highest){
+   const a=bindProblemLink(el('a',undefined,'weekly-highest'),highest,open);a.title=highest.title;
+   a.append(el('span',highest.title,'weekly-problem-title'),el('span',ratingLabel(highest),'weekly-problem-rating'),uiIcon('chevron-right',14));highestValue.append(a);
+  }else highestValue.textContent='—';
+  maxRating.append(highestValue);ratings.append(maxRating);difficulty.append(ratings);
+  const tutorials=card(siteText('Хичээл','Lessons'),'book-open'),lessonMetrics=el('dl',undefined,'weekly-card-metrics');
+  const records=self?store.all('tutorial'):null;
+  const activity=records&&(store.ready()||Object.keys(records).length)?weeklyTutorialActivity(records,start,addDays(start,7),dateKey):null;
+  const privateValue=self?null:siteText('Хувийн мэдээлэл','Private');
+  metric(lessonMetrics,siteText('Үзсэн · давхардалгүй','Viewed · unique'),activity?.viewed.length??privateValue);
+  metric(lessonMetrics,siteText('Бүрэн дуусгасан','Completed'),activity?.completed.length??privateValue);tutorials.append(lessonMetrics);
+  const challenge=card(siteText('100 хоног','100 days'),'calendar-days','weekly-challenge');
+  const days=self&&content.plan?planSummary().completed:null;
+  challenge.querySelector('h4').append(el('small',siteText('Нийт дууссан өдөр','Total days completed')));
+  const dayValue=el('strong',shown(days),'weekly-days');
+  if(!loading&&days!==null)dayValue.append(el('small','/100'));
+  challenge.append(dayValue);
+  if(!loading&&days!==null){
+   const bar=el('progress');bar.max=100;bar.value=days;bar.setAttribute('aria-label',siteText('100 хоногийн нийт ахиц','Total 100-day plan progress'));challenge.append(bar);
+  }else{
+   const bar=el('div',undefined,'weekly-missing-track');bar.setAttribute('aria-hidden','true');challenge.append(bar);
+  }
+  box.append(details);
+  const list=el('section',undefined,'profile-week-solves'),solvedHead=el('div',undefined,'weekly-list-head');
+  const solvedTitle=el('h4');solvedTitle.id='profile-week-solves-heading';list.setAttribute('aria-labelledby',solvedTitle.id);
+  solvedTitle.append(uiIcon('circle-check',17),siteText('Бодсон бодлого','Solved problems'),el('span',shown(week.solved.length),'weekly-list-count'));
+  solvedHead.append(solvedTitle);list.append(solvedHead);
+  if(!loading&&week.solved.length){
+   solvedHead.append(el('span','Rating','weekly-list-rating-head'));
+   const rows=el('ul',undefined,'weekly-solved-list');
+   for(const p of week.solved){
+    const item=el('li');
+    const row=profileProblemRow(p);row.querySelector('.profile-problem-title').title=p.title;
+    if(p.ratingKind==='unrated'||!Number.isFinite(p.rating))row.querySelector('.profile-problem-rating').textContent='—';
+    item.append(row);rows.append(item);
+   }
+   list.append(rows);
+  }else list.append(el('p',loading?'—':siteText('Энэ долоо хоногт бодсон бодлого алга.','No problems solved this week.'),'weekly-list-empty'));
+  box.append(list);
+  const profileKey=viewed||ctx.user()?.id||'guest';
+  if(weekMethodProfile!==profileKey){weekMethodProfile=profileKey;weekMethodOpen=false;}
+  const methods=el('details',undefined,'profile-week-method'),summary=el('summary'),methodName=el('span'),summaryEnd=el('span');
+  methods.open=weekMethodOpen;methods.addEventListener('toggle',()=>{if(methods.isConnected)weekMethodOpen=methods.open;});
+  methodName.append(uiIcon('info',16),siteText('Тооцооллын тайлбар','How it’s calculated'));
+  if(self)summaryEnd.append(el('span',siteText('Огноогүй уншилт: ','Undated reads: ')+shown(activity?.unknownRead)));
+  summaryEnd.append(uiIcon('chevron-down',15));summary.append(methodName,summaryEnd);
+  const explain=el('div',undefined,'weekly-method-copy');
+  const description=el('p');
+  description.append(el('strong',siteText('Улаанбаатарын цагаар. ','Ulaanbaatar time. ')),
+   siteText('Бодлого: анх оролдсон, анх бодсон огноо. Хичээл: хадгалсан үзсэн, дууссан огноо. Огноогүй хуучин тэмдэглэлийг долоо хоногт нөхөж тооцохгүй.','Problems count on their first attempt or solve date; lessons on their recorded view or completion date. Older undated records do not count toward a week.'));
+  explain.append(description);
+  if(activity)explain.append(el('p',siteText('Огноо тодорхойгүй өмнөх уншилтын тэмдэглэл: ','Older reading records without a confirmed date: ')+shown(activity.unknownRead)+'.'));
+  explain.append(el('p',siteText('Сайтын “Бодсон” тэмдэглэгээнд үндэслэнэ. Шалгах системийн илгээлт, AC/WA/TLE үр дүнг энд хадгалдаггүй.','Counts use the site’s “Solved” status. Judge submissions and AC/WA/TLE results are not recorded here.')));
+  methods.append(summary,explain);box.append(methods);parent.append(box);
  }
  function profileProblemRow(p){
   const item=p.archived?el('div',undefined,'profile-problem-row'):bindProblemLink(el('a',undefined,'profile-problem-row'),p,open);

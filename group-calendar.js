@@ -98,10 +98,10 @@ export function attachGroupCalendar(input) {
     function sync(){
         const value=input.value;
         caption.textContent=value
-            ? value+(input.id==='group-day'?' · '+siteText(weekday(value),format(value,{weekday:'long'})):'')
+            ? (input.id==='group-day'?value.replaceAll('-','.'):value)
             : siteText('Огноо сонгох','Choose date');
         const labelText=input.dataset.calendarLabel||siteText('Огноо','Date');
-        trigger.setAttribute('aria-label',labelText+': '+caption.textContent);
+        trigger.setAttribute('aria-label',labelText+': '+caption.textContent+(value&&input.id==='group-day'?' · '+siteText(weekday(value),format(value,{weekday:'long'})):''));
         trigger.disabled=input.disabled;
         if(opened()){
             const {min,max}=bounds();
