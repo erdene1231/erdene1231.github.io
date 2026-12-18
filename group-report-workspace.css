@@ -1,30 +1,152 @@
-/* Keep report actions reachable while the long roster/filter form scrolls. */
+/* Group report export: use the shared site tokens without changing the journal beneath it. */
 #group-export-dialog[open] {
+  --export-panel:var(--ui-surface);
+  --export-field:color-mix(in srgb,var(--ui-line) 24%,var(--ui-surface));
+  --export-rule:var(--ui-line);
+  --export-soft:color-mix(in srgb,var(--ui-action) 9%,var(--ui-surface));
   box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
-  max-block-size:90dvh;overflow:hidden;padding:0;
+  width:min(1032px,calc(100% - 40px));max-width:none;max-height:min(880px,calc(100dvh - 48px));
+  margin:auto;overflow:hidden;padding:0;border:1px solid var(--export-rule);border-radius:13px;
+  color:var(--ui-ink);background:var(--export-panel);
 }
 #group-export-dialog .dialog-head {
-  margin:0;padding:12px clamp(12px,3vw,24px);
-  border-block-end:var(--ui-border) solid var(--ui-line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:0;padding:17px 24px;border-block-end:1px solid var(--export-rule);
 }
-#group-export-dialog .group-export-options {
-  padding:0 clamp(12px,3vw,24px) 8px;
-  overflow:auto;overscroll-behavior:contain;
+#group-export-dialog :is(h2,h3,h4,p,label) {margin:0}
+#group-export-dialog h2 {font-size:21px;line-height:1.3}
+#group-export-dialog #group-export-subtitle {margin-top:4px;color:var(--ui-muted);font-size:12px;overflow-wrap:anywhere}
+#group-export-dialog .group-export-close {display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;flex:none;background:transparent}
+#group-export-dialog .group-export-close:hover {background:var(--export-field)}
+#group-export-dialog .group-export-options {padding:20px 24px;overflow:auto;overscroll-behavior:contain;min-block-size:0}
+#group-export-dialog .group-export-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;align-items:start}
+#group-export-dialog .group-export-student-column {min-width:0;padding-inline-start:25px;border-inline-start:1px solid var(--export-rule)}
+#group-export-dialog .group-export-section-head {display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:10px}
+#group-export-dialog .group-export-section-head h3 {font-size:15px;line-height:1.3}
+#group-export-dialog .group-export-section-head h4 {font-size:13px;line-height:1.3}
+#group-export-dialog .group-export-section-head span {font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#group-export-dialog #group-export-student-total {color:var(--ui-action);font-weight:650}
+#group-export-dialog :is(.group-export-date-field label,#group-export-search-label) {margin:0 0 5px;color:var(--ui-muted);font-size:12px}
+#group-export-dialog .group-export-range {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#group-export-dialog .group-export-single {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin:14px 0 0}
+#group-export-dialog .group-export-date-field {min-width:0}
+#group-export-dialog .group-export-date-field .group-calendar-control {display:flex;width:100%}
+#group-export-dialog :is(.group-calendar-trigger,.group-export-date-field input[type=date],#group-export-format-open,#group-export-format) {
+  width:100%;min-height:40px;margin:0;text-align:start;padding-inline:9px;
+  background:var(--export-field);border-radius:8px;color:var(--ui-ink);font-size:13px;
 }
+#group-export-dialog .group-export-date-field .group-calendar-trigger {flex-direction:row-reverse;justify-content:space-between;font-variant-numeric:tabular-nums}
+#group-export-dialog .group-calendar-trigger svg {color:var(--ui-muted);width:16px;height:16px}
+#group-export-dialog :is(.group-export-range-add,#group-export-date-add) {
+  min-height:40px;padding:6px 10px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;line-height:1.25;
+}
+#group-export-dialog button#group-export-range-add {margin-top:7px;width:100%;background:var(--export-soft);color:var(--ui-action)}
+#group-export-dialog .group-export-partition {border-top:1px solid var(--export-rule);margin-top:15px;padding-top:13px}
+#group-export-dialog .group-export-weekdays {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:0;margin:0;border:0;background:none}
+#group-export-dialog .group-export-weekdays label {position:relative;display:grid;align-items:stretch;cursor:pointer;min-width:0}
+#group-export-dialog .group-export-weekdays input {
+  position:absolute;inline-size:1px;block-size:1px;clip-path:inset(50%);overflow:hidden;margin:0;padding:0;
+}
+#group-export-dialog .group-export-weekdays span {
+  min-width:0;min-height:38px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;
+  font-size:11px;color:var(--ui-muted);border:1px solid var(--export-rule);border-radius:7px;
+}
+#group-export-dialog .group-export-weekdays svg {visibility:hidden;width:13px;height:13px}
+#group-export-dialog .group-export-weekdays input:checked + span {font-weight:700;color:var(--ui-action);background:var(--export-soft);border-color:var(--ui-action)}
+#group-export-dialog .group-export-weekdays input:checked + span svg {visibility:visible}
+#group-export-dialog .group-export-weekdays input:focus-visible + span {outline:2px solid var(--ui-action);outline-offset:2px}
+#group-export-dialog .group-export-weekdays input:disabled + span {opacity:.53}
+#group-export-dialog .group-export-text-button {
+  min-height:30px;padding:4px 6px;margin:0;border-color:transparent;background:transparent;color:var(--ui-action);
+  font-size:12px;text-align:start;border-radius:6px;font-weight:600;
+}
+#group-export-dialog .group-export-text-button:hover:not(:disabled) {background:var(--export-field)}
+#group-export-dialog .group-date-chips {margin:0;padding:2px;gap:5px;max-height:110px;min-height:32px}
+#group-export-dialog .group-date-chips .group-export-chip {
+  display:inline-flex;align-items:center;gap:5px;padding:4px 7px;margin:0;min-height:30px;
+  font-size:12px;background:var(--export-field);border:1px solid var(--export-rule);border-radius:7px;font-variant-numeric:tabular-nums;
+}
+#group-export-dialog .group-export-chip[data-excluded=true] {color:var(--ui-muted);border-style:dashed}
+#group-export-dialog #group-export-count {margin-top:6px;font-size:12px}
+#group-export-dialog .group-export-info {display:flex;align-items:flex-start;gap:6px;font-size:11px;line-height:1.45;color:var(--ui-muted);margin-top:8px}
+#group-export-dialog .group-export-info svg {flex:none;width:14px;height:14px}
+#group-export-dialog .group-export-error {color:var(--error,#b43c47);font-size:12px}
+html[data-theme=dark] #group-export-dialog .group-export-error {color:var(--danger-text,#ffb5b7)}
+#group-export-dialog .group-export-error:empty {display:none}
+#group-export-dialog .group-export-search {
+  display:flex;align-items:center;gap:6px;height:40px;padding-inline:9px;border:1px solid var(--export-rule);border-radius:8px;background:var(--export-field);
+}
+#group-export-dialog .group-export-search svg {color:var(--ui-muted);flex:none}
+#group-export-dialog .group-export-search #group-export-student-search {
+  padding:0;margin:0;border:0;background:none;min-width:0;width:100%;min-height:0;height:auto;box-shadow:none;outline:none;font-size:13px;
+}
+#group-export-dialog .group-export-search:focus-within {outline:2px solid var(--ui-action);outline-offset:1px}
+#group-export-dialog .group-export-student-bar {display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;margin:8px 0 5px}
+#group-export-dialog #group-export-students-count {font-size:12px}
+#group-export-dialog .group-export-student-actions {margin:0;gap:1px}
+#group-export-dialog .group-export-student-actions button {font-size:11px;padding-inline:5px}
+#group-export-dialog .group-export-student-actions button:disabled {opacity:.5}
+#group-export-dialog .group-export-students-list {
+  grid-template-columns:repeat(2,minmax(0,1fr));padding:2px;gap:6px;max-height:395px;
+}
+#group-export-dialog .group-export-student {
+  align-items:center;gap:7px;padding:7px 8px;margin:0;min-height:47px;background:var(--export-panel);border:1px solid var(--export-rule);
+}
+#group-export-dialog .group-export-student:has(input:checked) {background:var(--export-field)}
+#group-export-dialog .group-export-student input {accent-color:var(--ui-action);margin:0}
+#group-export-dialog .group-export-student span {min-width:0;line-height:1.25}
+#group-export-dialog .group-export-student :is(strong,small) {line-height:1.3}
+#group-export-dialog .group-export-empty {margin:3px 0;padding:11px 5px;text-align:center;border:1px dashed var(--export-rule);border-radius:7px;font-size:12px}
 #group-export-dialog .group-export-footer {
-  border-block-start:var(--ui-border) solid var(--ui-line);
-  padding:8px clamp(12px,3vw,24px);
-  background:var(--ui-surface);
+  border-top:1px solid var(--export-rule);padding:12px 24px;background:var(--export-panel);
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:7px 14px;align-items:center;
 }
-#group-export-dialog .group-export-download-controls {
-  display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:end;gap:8px;
+#group-export-dialog :is(.group-export-summary-box,.group-export-format-box) {display:grid;gap:2px}
+#group-export-dialog #group-export-summary {font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+#group-export-dialog :is(#group-export-summary-label,#group-export-format-hint) {margin-top:3px;font-size:11px;line-height:1.25}
+#group-export-dialog #group-export-format-open {display:flex;align-items:center;gap:7px;white-space:nowrap;line-height:1.2}
+#group-export-dialog #group-export-format-open span {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:650}
+#group-export-dialog #group-export-format-open svg {flex:none;color:var(--ui-action)}
+#group-export-dialog #group-export-download {display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;margin:0;padding:5px 12px;font-size:13px;line-height:1.2}
+#group-export-dialog #group-export-download svg {flex:none}
+#group-export-dialog .group-export-result {grid-column:1/-1;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#group-export-dialog .group-export-result p {font-size:12px;line-height:1.25}
+#group-export-dialog .group-export-result p:empty,#group-export-dialog .group-export-result:not(:has(p:not(:empty),a:not([hidden]))) {display:none}
+#group-export-dialog #group-export-format-menu {
+  position:fixed;inset:auto;margin:0;box-sizing:border-box;width:285px;padding:6px;overflow:auto;
+  border:1px solid var(--export-rule);border-radius:9px;color:var(--ui-ink);background:var(--export-panel);
 }
-#group-export-dialog .group-export-download-controls label {margin:0;min-width:0}
-#group-export-dialog .group-export-download-controls button {margin:0;min-block-size:44px}
-#group-export-dialog .group-export-footer p {margin:4px 0 0;line-height:1.5}
-#group-export-dialog .group-export-footer p:empty {display:none}
-@media(max-width:370px) {
-  #group-export-dialog .group-export-download-controls {grid-template-columns:minmax(0,1fr)}
+#group-export-dialog .group-export-format-option {
+  display:flex;align-items:center;gap:9px;text-align:start;width:100%;margin:0;min-height:49px;padding:6px 8px;
+  border:0;border-radius:6px;background:transparent;color:var(--ui-ink);
+}
+#group-export-dialog .group-export-format-option:is(:hover,:focus-visible,[aria-checked=true]) {background:var(--export-soft)}
+#group-export-dialog .group-export-format-option span {flex:1;min-width:0;display:grid;gap:1px;font-size:12px}
+#group-export-dialog .group-export-format-option svg {flex:none}
+#group-export-dialog .group-export-format-option svg:last-child {visibility:hidden;color:var(--ui-action)}
+#group-export-dialog .group-export-format-option[aria-checked=true] svg:last-child {visibility:visible}
+@media(max-width:780px) {
+  #group-export-dialog[open] {width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:10px}
+  #group-export-dialog .dialog-head {padding:10px 13px}
+  #group-export-dialog h2 {font-size:18px}
+  #group-export-dialog .group-export-options {padding:13px}
+  #group-export-dialog .group-export-grid {grid-template-columns:minmax(0,1fr);gap:15px}
+  #group-export-dialog .group-export-student-column {padding:14px 0 0;border-inline-start:0;border-top:1px solid var(--export-rule)}
+  #group-export-dialog .group-export-students-list {max-height:none}
+  #group-export-dialog .group-export-footer {padding:8px 13px max(9px,env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr) auto;gap:6px}
+  #group-export-dialog .group-export-summary-box {display:flex;align-items:center;justify-content:space-between;gap:6px;grid-column:1/-1}
+  #group-export-dialog #group-export-summary {font-size:12px}
+  #group-export-dialog #group-export-summary-label {font-size:10px;margin:0;text-align:end;white-space:nowrap}
+}
+@media(max-width:360px) {
+  #group-export-dialog .group-export-options {padding-inline:10px}
+  #group-export-dialog .group-export-footer {padding-inline:10px}
+  #group-export-dialog :is(#group-export-download,#group-export-format-open,.group-calendar-trigger) {font-size:12px;padding-inline:7px;gap:4px}
+  #group-export-dialog .group-export-student {padding-inline:5px;gap:4px}
+}
+@media(max-height:440px) {
+  #group-export-dialog .dialog-head {padding-block:6px}
+  #group-export-dialog .group-export-footer {padding-block:5px}
 }
 
 /* Group directory and daily journal. Leave practice and other routes scoped. */
@@ -84,76 +206,120 @@
 #groups #group-detail-view .group-practice-tabs > button[aria-pressed=true]:not([hidden]) {
   background:transparent;color:var(--ui-action);border-bottom-color:currentColor;
 }
+/* Journal composition: contextual toolbar, one status/filter line, one roster surface. */
+body[data-site-page=groups]:has(#group-detail-view:not([hidden]) #group-notes-view:not([hidden])) {
+  background:var(--journal-page);
+  --journal-page:var(--ui-surface);
+  --journal-line:var(--ui-line);
+  --journal-rule:color-mix(in srgb,var(--ui-line) 75%,var(--ui-surface));
+  --journal-tint:var(--ui-control);
+}
+html:not([data-theme=dark]) body[data-site-page=groups]:has(#group-detail-view:not([hidden]) #group-notes-view:not([hidden])) {
+  --journal-page:color-mix(in srgb,var(--ui-action) 4.5%,var(--ui-surface));
+  --journal-line:color-mix(in srgb,var(--ui-action) 23%,var(--ui-surface));
+  --journal-rule:color-mix(in srgb,var(--ui-action) 15%,var(--ui-surface));
+  --journal-tint:color-mix(in srgb,var(--ui-action) 7%,var(--ui-surface));
+}
+#groups #group-detail-view:has(#group-notes-view:not([hidden])) { max-inline-size:1040px;margin-inline:auto }
+#groups #group-header-more { display:none }
+#groups #group-detail-view:has(#group-notes-view:not([hidden])) .group-practice-tabs {
+  display:flex;border-bottom-color:var(--journal-line);margin-block:22px 16px;gap:2px;
+}
+#groups #group-detail-view:has(#group-notes-view:not([hidden])) .group-practice-tabs > button {
+  font-size:14px;padding-inline:13px;color:var(--ui-muted);
+}
+#groups #group-detail-view:has(#group-notes-view:not([hidden])) .group-practice-tabs > button[aria-pressed=true] {
+  color:var(--ui-action);font-weight:700;
+}
 body[data-site-page=groups] #groups .group-day-bar {
-  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
-  border:0;padding:0;margin:0;background:transparent;gap:8px 12px;
+  display:flex;align-items:center;justify-content:space-between;
+  border:1px solid var(--journal-line);border-radius:10px;
+  padding:clamp(10px,1.4vw,20px);margin:0;background:var(--ui-surface);gap:8px;
 }
 #groups :is(.group-day-main,.group-day-secondary,.group-date-controls) {
-  display:flex;align-items:center;gap:6px;min-inline-size:0;
+  display:flex;align-items:center;gap:8px;min-inline-size:0;
 }
-#groups .group-date-controls {
-  border:1px solid var(--ui-line);border-radius:var(--ui-radius-control);
-  background:var(--ui-control);gap:0;
+#groups #group-notes-view .group-date-controls { width:auto;gap:clamp(4px,1.15vw,10px) }
+#groups #group-notes-view .group-date-controls :is(.group-calendar-trigger,#group-prev-day,#group-next-day),
+#groups #group-notes-view .group-journal-overview #group-report-filter,
+#groups #group-notes-view .group-journal-edit {
+  color:var(--ui-ink);background:var(--ui-surface);border:1px solid var(--journal-line);
+  border-radius:8px;min-block-size:39px;block-size:39px;box-sizing:border-box;margin:0;font-size:13px;font-weight:600;
 }
-#groups .group-day-bar :is(button,select) { min-block-size:40px;margin:0 }
-#groups .group-date-controls :is(.group-calendar-trigger,#group-prev-day,#group-next-day) {
-  background:transparent;border-color:transparent;
+#groups #group-notes-view .group-date-controls :is(.group-calendar-trigger,#group-prev-day,#group-next-day):hover,
+#groups #group-notes-view .group-journal-edit:hover { background:var(--journal-tint);border-color:var(--ui-action) }
+#groups #group-notes-view .group-date-controls :is(#group-prev-day,#group-next-day) {
+  display:grid;place-items:center;padding:0;inline-size:44px;flex:none;
 }
-#groups .group-date-controls :is(#group-prev-day,#group-next-day) {
-  flex:0 0 34px;display:grid;place-items:center;padding:0;
+#groups #group-notes-view .group-date-controls .group-calendar-trigger { padding-inline:12px;font-variant-numeric:tabular-nums }
+#groups #group-notes-view #group-day-export {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-block-size:39px;block-size:39px;box-sizing:border-box;margin:0;padding:6px 12px;font-size:13px;font-weight:650;white-space:nowrap;flex:none;
 }
+#groups .group-journal-overview {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-inline-size:0;
+  margin:16px 0 12px;
+}
+#groups .group-day-secondary { flex:none }
 #groups .group-day-secondary label { display:block;margin:0;min-width:0 }
 #group-report-filter-label {
   position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
 }
-#groups #group-own-report:not([hidden]) { display:inline-flex;align-items:center;gap:6px;justify-content:center }
-#groups .group-day-summary { display:flex;flex-wrap:wrap;gap:4px 12px;margin:12px 0;font-size:12px }
-#groups .group-journal-stat strong { color:var(--ui-action) }
-#groups .group-journal-stat + .group-journal-stat::before { content:"·";margin-inline-end:10px }
-#groups #group-reports:has(.group-journal-header) {
-  display:block;border:1px solid var(--ui-line);border-radius:var(--ui-radius-control);margin:0;
+#groups #group-notes-view #group-own-report:not([hidden]) {
+  display:inline-grid;place-items:center;min-inline-size:39px;min-block-size:39px;margin:0;
+  padding:4px;border-color:transparent;color:var(--ui-action);background:transparent;
 }
-#groups .group-journal-card.group-report-card { margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none }
-#groups .group-journal-card + .group-journal-card,
-#groups .group-journal-card:first-of-type { border-top:1px solid var(--ui-line) }
+#groups #group-notes-view #group-own-report:hover:not(:disabled) { background:var(--journal-tint) }
+#groups #group-own-report > span { display:none }
+#groups .group-day-summary { display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;margin:0;font-size:12px }
+#groups .group-journal-stat strong { font-weight:inherit }
+#groups .group-journal-stat + .group-journal-stat::before { content:"·";margin-inline-end:7px }
+#groups #group-reports.has-reports {
+  display:block;border:1px solid var(--journal-line);border-radius:10px;
+  margin:0;padding:clamp(12px,1.4vw,20px);background:var(--ui-surface);
+}
+#groups #group-reports .group-journal-card.group-report-card {
+  margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+}
+#groups #group-reports .group-journal-card + .group-journal-card {border-top:1px solid var(--journal-rule)}
 #groups .group-journal-grid {
-  display:grid;grid-template-columns:minmax(0,1.5fr) minmax(7rem,.78fr) minmax(4.5rem,.44fr) minmax(0,1fr) 66px;
-  align-items:center;gap:10px;padding:5px 12px;min-inline-size:0;
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(1.5rem,auto) minmax(4rem,auto) 72px;
+  align-items:center;gap:10px;padding:8px 4px;min-block-size:65px;min-inline-size:0;
 }
-#groups .group-journal-header {
-  min-block-size:40px;border-radius:var(--ui-radius-control) var(--ui-radius-control) 0 0;
-  background:var(--ui-control);font-size:12px;color:var(--ui-muted);font-weight:600;
-}
-#groups .group-journal-person { display:flex;align-items:center;gap:9px;min-width:0 }
+#groups .group-journal-person { display:flex;align-items:center;gap:10px;min-width:0;grid-column:1 }
 #groups .group-journal-person-text { min-width:0;overflow-wrap:anywhere }
-#groups .group-journal-person h4 { margin:0;font-size:14px }
-#groups .group-journal-person .group-profile-identity { display:grid;gap:0;line-height:1.25 }
+#groups .group-journal-person h4 { margin:0;font-size:14px;font-weight:700 }
+#groups #group-reports .group-journal-person .group-profile-identity { display:grid;gap:3px;line-height:1.17;color:var(--ui-ink);text-decoration:none }
+#groups #group-reports .group-journal-person .group-profile-identity:hover { color:var(--ui-action);text-decoration:underline }
+#groups #group-reports .group-journal-person .group-profile-identity:not(:hover) .group-profile-name { text-decoration:none }
+#groups .group-profile-identity .group-profile-username { color:var(--ui-muted);font-size:12px;font-weight:400 }
 #groups .group-journal-avatar {
   inline-size:32px;block-size:32px;flex:none;border-radius:50%;display:grid;place-items:center;
-  background:color-mix(in srgb,var(--ui-action) 13%,var(--ui-control));
-  color:var(--ui-action);font-size:11px;font-weight:650;
+  background:var(--journal-tint);border:1px solid var(--journal-line);
+  color:var(--ui-muted);font-size:13px;font-weight:650;
 }
-#groups .group-journal-number { font-variant-numeric:tabular-nums;text-align:end }
-#groups .group-journal-topics { overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ui-muted);font-size:12px }
+#groups .group-journal-number {
+  grid-column:2;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;text-align:end;color:var(--ui-muted);
+}
 #groups .group-journal-status-control {
-  display:inline-flex;justify-self:start;align-items:center;gap:5px;text-align:start;
-  font-size:12px;background:transparent;color:var(--ui-muted);
+  grid-column:3;justify-self:end;align-self:center;text-align:end;font-size:12px;
+  color:var(--ui-muted);overflow-wrap:anywhere;
 }
-#groups .group-journal-status-control.is-filled { color:var(--ui-action) }
-#groups button.group-journal-status-control {
-  margin:0;min-height:40px;padding:0 5px;border-color:transparent;
+#groups #group-notes-view button.group-journal-status-control {
+  display:inline-flex;align-items:center;justify-content:flex-end;
+  margin:0;min-height:39px;padding:0;border:0;background:transparent;color:var(--ui-action);
 }
-#groups .group-journal-actions { display:flex;justify-content:flex-end;min-inline-size:0 }
-#groups .group-journal-edit {
-  display:inline-flex;align-items:center;justify-content:center;gap:3px;
-  padding:0 6px;margin:0;min-height:40px;font-size:11px;white-space:nowrap;
+#groups #group-notes-view button.group-journal-status-control:hover { text-decoration:underline }
+#groups .group-journal-actions { display:flex;justify-content:flex-end;min-inline-size:0;grid-column:4 }
+#groups #group-notes-view .group-journal-edit {
+  display:inline-flex;align-items:center;justify-content:center;padding:0 10px;white-space:nowrap;
 }
 #groups .group-journal-fields {
-  padding:4px 12px 12px;margin:0 12px 10px;
-  background:var(--ui-control);border:1px solid var(--ui-line);border-radius:var(--ui-radius-control);
+  padding:4px 12px 12px;margin:0 4px 10px;
+  background:var(--journal-tint);border:1px solid var(--journal-line);border-radius:var(--ui-radius-control);
 }
 #groups .group-journal-fields p { margin:5px 0;overflow-wrap:anywhere }
-#groups .group-journal-empty { margin:0;padding:16px;border:1px solid var(--ui-line);border-radius:var(--ui-radius-control) }
+#groups .group-journal-empty { margin:0;padding:16px;border:1px solid var(--journal-line);border-radius:var(--ui-radius-control);background:var(--ui-surface) }
 
 /* Shared calendar for group journal and practice-set dates. */
 .group-calendar-native {
@@ -253,15 +419,20 @@ body[data-site-page=groups] #group-report-editor[open] {
   #groups .group-directory-avatar { inline-size:38px;block-size:38px }
   #groups #group-list .group-directory-entry .group-card-meta { grid-row:2;grid-column:2 }
   #groups .group-directory-chevron { grid-row:1;grid-column:3 }
-  #groups .group-journal-grid { grid-template-columns:minmax(0,1fr) 32px minmax(2.4rem,auto) 38px;gap:5px;padding-inline:8px }
-  #groups .group-journal-header .group-journal-status,
-  #groups .group-journal-status-control span,
-  #groups .group-journal-topics,
-  #groups .group-journal-edit span { display:none }
-  #groups .group-journal-header .group-journal-number { grid-column:3 }
-  #groups .group-journal-status-control { grid-column:2;min-inline-size:32px;justify-content:center }
-  #groups .group-journal-edit { min-inline-size:36px;border-color:transparent;background:transparent }
-  #groups .group-journal-actions { grid-column:4 }
+  #groups #group-detail-view:has(#group-notes-view:not([hidden])) .group-detail-heading {position:relative;flex-wrap:nowrap}
+  #groups #group-detail-view:has(#group-notes-view:not([hidden])) #group-header-more {
+    display:inline-grid;place-items:center;margin:0;padding:0;min-inline-size:40px;min-block-size:40px;
+    border-color:transparent;background:transparent;
+  }
+  #groups #group-detail-view:has(#group-notes-view:not([hidden])) #group-header-tools {display:none}
+  #groups #group-detail-view:has(#group-notes-view:not([hidden])) #group-header-more[aria-expanded=true] + #group-header-tools {
+    position:absolute;display:flex;z-index:4;top:100%;inset-inline-end:0;justify-content:flex-end;
+    flex-wrap:wrap;max-inline-size:100%;padding:4px;gap:2px;
+    background:var(--ui-surface);border:1px solid var(--journal-line);border-radius:8px;
+  }
+  #groups .group-journal-grid {gap:7px}
+  #groups .group-day-summary {font-size:11px}
+
 }
 @media(max-width:560px) {
   #groups .group-directory-heading,#groups #group-directory-controls {width:100%}
@@ -270,12 +441,15 @@ body[data-site-page=groups] #group-report-editor[open] {
   #groups #group-directory-controls #group-filter {width:100%;font-size:13px}
   #groups #group-directory-controls #group-create {white-space:nowrap;font-size:12px;padding-inline:7px}
   #groups .group-directory-heading h2 {font-size:clamp(19px,6vw,24px)}
-  #groups .group-day-main,#groups .group-day-secondary { width:100% }
-  #groups .group-date-controls { flex:1;justify-content:space-between }
-  #groups .group-day-secondary label { flex:1 }
-  #groups .group-day-secondary select { width:100% }
-  #groups .group-calendar-trigger { padding-inline:4px;font-size:12px }
-  #groups .group-day-secondary #group-own-report { width:auto;flex:0 0 auto;padding-inline:8px;font-size:12px }
+  #groups #group-notes-view .group-date-controls :is(#group-prev-day,#group-next-day) {inline-size:36px}
+  #groups #group-notes-view .group-date-controls .group-calendar-trigger {padding-inline:8px}
+  #groups .group-journal-grid {grid-template-columns:minmax(0,1fr) minmax(1.2rem,auto) minmax(3.4rem,auto) 66px;min-block-size:64px}
+  #groups .group-journal-person {gap:7px}
+  #groups .group-journal-person h4 {font-size:13px}
+  #groups .group-journal-status-control {font-size:11px}
+  #groups .group-journal-overview {gap:5px}
+  #groups .group-day-secondary {gap:4px}
+  #groups #group-notes-view #group-own-report:not([hidden]) {min-inline-size:32px}
   #group-report-editor .group-note-details { grid-template-columns:minmax(0,1fr);gap:0 }
 }
 
@@ -288,4 +462,28 @@ body[data-site-page=groups] main:has(#group-list-view:not([hidden])) #site-foote
 }
 body[data-site-page=groups] #site-footer :is(#export,.import-label) {
   border-color:transparent;background:transparent;padding-inline:4px;
+}
+
+@media(max-width:350px) {
+  #groups #group-notes-view #group-day-export {padding-inline:7px;font-size:11px;gap:4px}
+  #groups #group-notes-view .group-date-controls :is(#group-prev-day,#group-next-day) {inline-size:32px}
+  #groups .group-journal-grid {grid-template-columns:minmax(0,1fr) minmax(1rem,auto) minmax(3rem,auto) 60px;gap:5px;padding-inline:0}
+  #groups #group-notes-view .group-journal-edit {padding-inline:6px;font-size:12px}
+  #groups .group-journal-avatar {inline-size:28px;block-size:28px}
+}
+
+@media(max-width:560px) {
+  body[data-site-page=groups]:has(#group-detail-view:not([hidden]) #group-notes-view:not([hidden])) main { padding-inline:14px }
+  #groups #group-detail-view:has(#group-notes-view:not([hidden])) .group-practice-tabs > button {
+    white-space:nowrap;font-size:clamp(12px,3.3vw,14px);padding-inline:9px;
+  }
+}
+@media(max-width:375px) {
+  #groups #group-notes-view #group-day-export {inline-size:40px;padding-inline:0}
+  #groups #group-notes-view #group-day-export > span {display:none}
+}
+
+@media(min-width:460px) {
+  body[data-site-page=groups] #groups .group-day-bar {padding:20px}
+  #groups #group-reports.has-reports {padding:20px}
 }

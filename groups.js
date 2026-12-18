@@ -1,4 +1,4 @@
-import {attachGroupCalendar} from './group-calendar.js?v=2';
+import {attachGroupCalendar} from './group-calendar.js?v=3';
 import {uiIcon} from './ui-icons.js?v=1';
 import {createGroupSummaryCache} from './group-summary-cache.js?v=1';
 import {readGroupRoute,isGroupRouteUuid,groupHash,groupShareUrl,copyGroupLink} from './group-links.js?v=3';
@@ -43,7 +43,7 @@ const MARKUP = `
 </div>
 <div id="group-preview" hidden><div class="section-head group-detail-heading"><h2 id="group-preview-title" data-site-no-translate></h2></div><p id="group-preview-description" class="group-text" data-site-no-translate></p></div>
 <div id="group-detail-view" hidden>
- <div class="section-head group-detail-heading"><h2 id="group-title" data-site-no-translate></h2><div class="group-actions group-header-actions"><a id="group-back" class="group-header-icon group-back-link" href="#groups" aria-label="Группүүд" title="Группүүд" data-site-no-translate></a>${groupHeaderIcons}</div></div>
+ <div class="section-head group-detail-heading"><h2 id="group-title" data-site-no-translate></h2><button id="group-header-more" class="group-header-icon" type="button" aria-expanded="false" aria-controls="group-header-tools" data-site-no-translate></button><div id="group-header-tools" class="group-actions group-header-actions"><a id="group-back" class="group-header-icon group-back-link" href="#groups" aria-label="Группүүд" title="Группүүд" data-site-no-translate></a>${groupHeaderIcons}</div></div>
  <div id="group-public-join" hidden data-site-no-translate><button id="group-public-join-send" class="primary" type="button"></button><span id="group-public-join-status" role="status"></span></div>
  <p id="group-description" class="group-text"></p><p id="group-access-note" class="muted"></p>
  <div class="group-practice-tabs" aria-label="Группийн хэсгүүд">
@@ -54,9 +54,12 @@ const MARKUP = `
  <div id="group-notes-view">
  <div class="group-day-bar">
   <div class="group-day-main"><div class="group-date-controls"><button id="group-prev-day" type="button"></button><input id="group-day" type="date"><button id="group-next-day" type="button"></button></div><span id="group-weekday" hidden></span></div>
-  <div class="group-day-secondary"><label><span id="group-report-filter-label">Сурагчийн тэмдэглэл</span><select id="group-report-filter"><option value="all">Бүх төлөв</option><option value="filled">Бөглөсөн</option><option value="missing">Бөглөөгүй</option></select></label><button id="group-own-report" class="primary" type="button" hidden></button></div>
+  <button id="group-day-export" class="primary" type="button"></button>
  </div>
- <p id="group-day-summary" class="group-day-summary muted" role="status" aria-live="polite" data-site-no-translate></p>
+ <div class="group-journal-overview">
+  <p id="group-day-summary" class="group-day-summary muted" role="status" aria-live="polite" data-site-no-translate></p>
+  <div class="group-day-secondary"><button id="group-own-report" type="button" hidden></button><label><span id="group-report-filter-label">Сурагчийн тэмдэглэл</span><select id="group-report-filter"><option value="all">Бүгд</option><option value="filled">Бөглөсөн</option><option value="missing">Бөглөөгүй</option></select></label></div>
+ </div>
  <div id="group-reports" class="group-reports"></div>
  </div>
 </div>
@@ -82,7 +85,46 @@ CF 1661B — Getting Zero"></textarea></label>
   <div class="group-note-footer"><p id="group-report-message" role="status" aria-live="polite"></p><p id="group-note-optional" class="muted" data-site-no-translate></p><button id="group-report-cancel" data-group-close="group-report-editor" type="button"></button><button id="group-report-save" class="primary" type="submit"></button></div>
  </form>
 </dialog>
-<dialog id="group-export-dialog" aria-labelledby="group-export-title"><div class="dialog-head"><h2 id="group-export-title">Тайлан export хийх</h2><button data-group-close="group-export-dialog" type="button" aria-label="Хаах">✕</button></div><div class="group-export-options"><p>Өдөр, гараг, сурагчдаа сонгоод тайлангаа татна. Excel-д өдөр бүр тусдаа sheet үүснэ. PDF нь A4 хэвтээ, 3 баганатай.</p><div class="group-export-range"><label>Эхлэх өдөр<input id="group-export-start" type="date"></label><label>Дуусах өдөр<input id="group-export-end" type="date"></label><button id="group-export-range-add" type="button">Эдгээр өдрийг нэмэх</button></div><div class="group-toolbar"><label>Тусдаа өдөр нэмэх<input id="group-export-date" type="date"></label><button id="group-export-date-add" type="button">Өдөр нэмэх</button><button id="group-export-clear" type="button">Сонголт цэвэрлэх</button></div><fieldset class="group-export-weekdays"><legend>Export хийх гаргууд</legend><label><input type="checkbox" data-export-weekday value="1" checked>Даваа</label><label><input type="checkbox" data-export-weekday value="2" checked>Мягмар</label><label><input type="checkbox" data-export-weekday value="3" checked>Лхагва</label><label><input type="checkbox" data-export-weekday value="4" checked>Пүрэв</label><label><input type="checkbox" data-export-weekday value="5" checked>Баасан</label><label><input type="checkbox" data-export-weekday value="6" checked>Бямба</label><label><input type="checkbox" data-export-weekday value="0" checked>Ням</label></fieldset><fieldset class="group-export-students"><legend>Export хийх сурагчид</legend><p class="muted">Анх нээхэд бүгд сонгогдоно. Сонголт нь Excel, PDF, LaTeX болон бүх сонгосон өдөрт хамаарна. Өмнөх гишүүний хадгалсан тэмдэглэлийг мөн сонгож болно.</p><label>Сурагч хайх<input id="group-export-student-search" type="search" placeholder="Овог, нэр эсвэл username…" maxlength="120"></label><div class="group-export-student-actions"><button id="group-export-students-all" type="button">Бүгдийг сонгох</button><button id="group-export-students-none" type="button">Сурагчдын сонголтыг цэвэрлэх</button><button id="group-export-students-retry" type="button" hidden>Жагсаалтыг дахин ачаалах</button></div><p id="group-export-students-count" class="muted" role="status" aria-live="polite"></p><div id="group-export-students-list" class="group-export-students-list"></div></fieldset><div id="group-export-dates" class="group-date-chips"></div><p id="group-export-count" class="muted"></p><p class="muted">Нэг export-д гаргийн шүүлтүүрт таарсан 1–62 өдөр. Овог, нэр, бодлогууд, тоо, хүндрэл, сэдэв, сурагчийн болон багшийн тэмдэглэл багтана. </p></div><div class="group-export-footer"><div class="group-export-download-controls"><label>Файлын төрөл<select id="group-export-format"><option value="xlsx">Excel (.xlsx)</option><option value="latex">A4 LaTeX (.tex)</option><option value="pdf">A4 PDF (.pdf)</option></select></label><button id="group-export-download" class="primary" type="button">Excel (.xlsx) татах</button></div><p id="group-export-summary" class="muted" aria-live="polite" data-site-no-translate></p><p id="group-export-message" role="status" aria-live="polite"></p></div></dialog>`;
+<dialog id="group-export-dialog" aria-labelledby="group-export-title" data-site-no-translate>
+ <header class="dialog-head"><div><h2 id="group-export-title"></h2><p id="group-export-subtitle"></p></div><button class="group-export-close" data-group-close="group-export-dialog" type="button"></button></header>
+ <div class="group-export-options"><div class="group-export-grid">
+  <section class="group-export-date-column" aria-labelledby="group-export-date-heading">
+   <div class="group-export-section-head"><h3 id="group-export-date-heading"></h3><span class="muted" id="group-export-limit"></span></div>
+   <div class="group-export-range">
+    <div class="group-export-date-field"><label for="group-export-start" id="group-export-start-label"></label><input id="group-export-start" type="date"></div>
+    <div class="group-export-date-field"><label for="group-export-end" id="group-export-end-label"></label><input id="group-export-end" type="date"></div>
+   </div>
+   <button id="group-export-range-add" class="group-export-range-add" type="button" aria-describedby="group-export-range-error"></button>
+   <p id="group-export-range-error" class="group-export-error" role="status"></p>
+   <div class="group-export-single"><div class="group-export-date-field"><label for="group-export-date" id="group-export-date-label"></label><input id="group-export-date" type="date"></div><button id="group-export-date-add" type="button" aria-describedby="group-export-single-error"></button></div>
+   <p id="group-export-single-error" class="group-export-error" role="status"></p>
+   <div class="group-export-partition"><div class="group-export-section-head"><h4 id="group-export-week-heading"></h4><span id="group-export-week-count" class="muted"></span></div>
+    <div class="group-export-weekdays" role="group" aria-labelledby="group-export-week-heading"><label><input type="checkbox" data-export-weekday value="1" checked><span></span></label><label><input type="checkbox" data-export-weekday value="2" checked><span></span></label><label><input type="checkbox" data-export-weekday value="3" checked><span></span></label><label><input type="checkbox" data-export-weekday value="4" checked><span></span></label><label><input type="checkbox" data-export-weekday value="5" checked><span></span></label><label><input type="checkbox" data-export-weekday value="6" checked><span></span></label><label><input type="checkbox" data-export-weekday value="0" checked><span></span></label></div>
+   </div>
+   <div class="group-export-partition"><div class="group-export-section-head"><h4 id="group-export-added-heading"></h4><button id="group-export-clear" class="group-export-text-button" type="button"></button></div>
+    <div id="group-export-dates" class="group-date-chips"></div>
+    <p id="group-export-count" class="muted" aria-live="polite"></p><p id="group-export-date-info" class="group-export-info"></p>
+   </div>
+  </section>
+  <section class="group-export-student-column" aria-labelledby="group-export-student-heading">
+   <div class="group-export-section-head"><h3 id="group-export-student-heading"></h3><span id="group-export-student-total"></span></div>
+   <label for="group-export-student-search" id="group-export-search-label"></label>
+   <div class="group-export-search"><input id="group-export-student-search" type="search" maxlength="120"></div>
+   <div class="group-export-student-bar">
+    <p id="group-export-students-count" class="muted" role="status" aria-live="polite"></p>
+    <div class="group-export-student-actions"><button id="group-export-students-all" class="group-export-text-button" type="button"></button><button id="group-export-students-none" class="group-export-text-button" type="button"></button><button id="group-export-students-retry" class="group-export-text-button" type="button" hidden></button></div>
+   </div>
+   <div id="group-export-students-list" class="group-export-students-list"></div>
+   <p id="group-export-students-note" class="group-export-info"></p><p id="group-export-content-note" class="group-export-info"></p>
+  </section>
+ </div></div>
+ <footer class="group-export-footer">
+  <div class="group-export-summary-box"><p id="group-export-summary" aria-live="polite"></p><p class="muted" id="group-export-summary-label"></p></div>
+  <div class="group-export-format-box"><select id="group-export-format"><option value="xlsx">Excel (.xlsx)</option><option value="latex">A4 LaTeX (.tex)</option><option value="pdf">A4 PDF (.pdf)</option></select><button id="group-export-format-open" type="button" hidden aria-expanded="false" aria-haspopup="menu" aria-controls="group-export-format-menu"></button><div id="group-export-format-menu" popover="auto" role="menu"></div><p id="group-export-format-hint" class="muted"></p></div>
+  <button id="group-export-download" class="primary" type="button"></button>
+  <div class="group-export-result"><p id="group-export-message" role="status" aria-live="polite"></p></div>
+ </footer>
+</dialog>`;
 
 function node(tag, className = '', text) {
     const element = document.createElement(tag);
@@ -100,6 +142,25 @@ export function setupGroups(ctx) {
     root.innerHTML = MARKUP; // Static template only. User content always uses textContent.
     const $ = id => root.querySelector('#' + id);
     $('group-back').append(uiIcon('arrow-left',20));
+    $('group-header-more').append(uiIcon('ellipsis',20));
+    const closeHeaderTools=()=>{$('group-header-more').setAttribute('aria-expanded','false');};
+    $('group-header-more').onclick=()=>{
+        const button=$('group-header-more');
+        button.setAttribute('aria-expanded',String(button.getAttribute('aria-expanded')!=='true'));
+    };
+    root.addEventListener('keydown',event=>{
+        const button=$('group-header-more');
+        if(event.key==='Escape'&&!event.defaultPrevented&&button.getAttribute('aria-expanded')==='true'&&event.target.closest('.group-detail-heading')){
+            closeHeaderTools();button.focus();
+        }
+    });
+    document.addEventListener('click',event=>{if(!event.target.closest?.('.group-detail-heading'))closeHeaderTools();});
+    $('group-header-tools').addEventListener('click',event=>{
+        if(event.target.closest?.('a,button')&&$('group-header-more').getAttribute('aria-expanded')==='true'){
+            // A dialog launched by the menu should return focus to the menu button.
+            $('group-header-more').focus();closeHeaderTools();
+        }
+    },true);
     for(const [id,,,icon] of GROUP_HEADER_ACTIONS)$(id).append(uiIcon(icon,20));
     root.querySelector('[data-group-close="group-editor"]').replaceChildren(uiIcon('x',20));
     $('group-editor-save').prepend(uiIcon('check'));
@@ -112,7 +173,10 @@ export function setupGroups(ctx) {
     const setText=(id,mn,en,icon)=> {
         const control=$(id);
         control.dataset.siteNoTranslate='';
-        control.replaceChildren(...(icon?[uiIcon(icon,17)]:[]),siteText(mn,en));
+        const label=siteText(mn,en);
+        const caption=node('span','',label);
+        control.replaceChildren(...(icon?[uiIcon(icon,17)]:[]),caption);
+        if(control.tagName==='BUTTON'){control.title=label;control.setAttribute('aria-label',label);}
     };
     function diaryControls(){
         for(const [id,mn,en,icon] of [
@@ -123,6 +187,7 @@ export function setupGroups(ctx) {
         }
         for(const [id,mn,en,icon] of [
             ['group-own-report','Миний тэмдэглэл','My journal','edit-3'],
+            ['group-day-export','Тайлан татах','Export reports','download'],
             ['group-report-filter-label','Сурагчийн тэмдэглэл','Student reports'],
             ['group-report-add-problems','Бодлого нэмэх','Add solved problems','plus'],
             ['group-report-add-tutorials','Хичээл нэмэх','Add tutorials','plus'],
@@ -131,7 +196,7 @@ export function setupGroups(ctx) {
             ['group-note-review','Жагсаалтаа шалгаад хадгална уу.','Review the list before saving.'],
             ['group-note-optional','Талбарууд сонголттой. Сангийн оноо өөрчлөгдөхгүй.','Fields are optional. Library scores are not changed.'],
         ])setText(id,mn,en,icon);
-        for(const [i,mn,en] of [[0,'Бүх төлөв','All statuses'],[1,'Бөглөсөн','Filled'],[2,'Бөглөөгүй','Missing']]){
+        for(const [i,mn,en] of [[0,'Бүгд','All'],[1,'Бөглөсөн','Filled'],[2,'Бөглөөгүй','Missing']]){
             const option=$('group-report-filter').options[i];
             option.dataset.siteNoTranslate='';option.textContent=siteText(mn,en);
         }
@@ -153,6 +218,7 @@ export function setupGroups(ctx) {
     let showingPractice=false;
     function setPracticeTab(next,target=null){
         const allowed=Boolean(detail?.is_member||detail?.can_manage);
+        closeHeaderTools();
         showingPractice=next&&allowed;
         $('group-practice-tab').hidden=!allowed;
         $('group-notes-tab').setAttribute('aria-pressed',String(!showingPractice));
@@ -161,8 +227,8 @@ export function setupGroups(ctx) {
         if(showingPractice)practice.show(currentId,detail,target);else practice.reset();
     }
     const updatePracticeTabs=()=>{
-        $('group-notes-tab').replaceChildren(uiIcon('file-pen-line',17),siteText('Өдрийн тэмдэглэл','Daily reports'));
-        $('group-practice-tab').replaceChildren(uiIcon('library',17),siteText('Бодлогын сан','Practice sets'));
+        $('group-notes-tab').textContent=siteText('Өдрийн тэмдэглэл','Daily reports');
+        $('group-practice-tab').textContent=siteText('Бодлогын сан','Practice sets');
         const privacy=$('group-visibility');
         for(const [option,mn,en] of [
             [privacy.options[0],'Хувийн · гишүүд болон сайтын админ','Private · members and site admins'],
@@ -184,8 +250,116 @@ export function setupGroups(ctx) {
     let exportStudents = [], exportAllStudents = true, rosterLoading = false, rosterError = '';
     let rosterKey = null, rosterToken = 0;
     const downloadLink = node('a', 'primary', 'Бэлэн файлыг татах');
-    downloadLink.hidden = true; downloadLink.style.marginTop = '12px';
+    downloadLink.hidden = true; downloadLink.className='group-export-text-button';
     $('group-export-message').after(downloadLink);
+    const exportDialog=$('group-export-dialog'),exportFormat=$('group-export-format'),
+        formatButton=$('group-export-format-open'),formatMenu=$('group-export-format-menu');
+    const exportFieldIds=['group-export-start','group-export-end','group-export-date'];
+    const exportCalendars=exportFieldIds.map(id=>attachGroupCalendar($(id)));
+    const exportFormats={
+        xlsx:{name:'Excel (.xlsx)',short:'Excel',icon:'file-text',hint:['Өдөр бүр тусдаа sheet','A separate sheet for each day']},
+        latex:{name:'A4 LaTeX (.tex)',short:'LaTeX',icon:'file-code',hint:['A4 тайлангийн эх файл','A4 source file']},
+        pdf:{name:'A4 PDF (.pdf)',short:'PDF',icon:'file-text',hint:['A4 хэвтээ · 3 багана','A4 landscape · 3 columns']},
+    };
+    const exportCopy={
+        'group-export-title':['Тайлан татах','Export reports'],
+        'group-export-date-heading':['Огноо сонгох','Choose dates'],
+        'group-export-limit':['1–62 өдөр','1–62 days'],
+        'group-export-start-label':['Эхлэх өдөр','Start date'],
+        'group-export-end-label':['Дуусах өдөр','End date'],
+        'group-export-date-label':['Тусдаа өдөр','Single date'],
+        'group-export-range-add':['Өдрүүд нэмэх','Add dates','plus'],
+        'group-export-date-add':['Өдөр нэмэх','Add date','plus'],
+        'group-export-week-heading':['Гарагийн шүүлтүүр','Weekday filter'],
+        'group-export-added-heading':['Нэмсэн өдрүүд','Added dates'],
+        'group-export-clear':['Сонголт цэвэрлэх','Clear dates'],
+        'group-export-date-info':['Нэмсэн өдрүүдээс сонгосон гарагт таарсан 1–62 өдрийг татна. Огнооны сонголт бүх сурагчид хамаарна.','Export 1–62 dates matching the selected weekdays. Dates apply to all selected students.','info'],
+        'group-export-student-heading':['Сурагчид сонгох','Choose students'],
+        'group-export-search-label':['Сурагч хайх','Search students'],
+        'group-export-students-all':['Бүгдийг сонгох','Select all'],
+        'group-export-students-none':['Цэвэрлэх','Clear students'],
+        'group-export-students-retry':['Дахин ачаалах','Try again'],
+        'group-export-students-note':['Өмнөх гишүүний хадгалсан тэмдэглэлийг мөн сонгож болно. Сонголт бүх форматад ижил үйлчилнэ.','Saved reports from former members are available when permitted. Student selection applies to all formats.'],
+        'group-export-content-note':['Овог, нэр, бодлогууд, тоо, хүндрэл, сэдэв, сурагч ба багшийн тэмдэглэлийг багтаана.','Includes names, problems, counts, difficulty, topics, and student and teacher notes.'],
+        'group-export-summary-label':['Татах тайлангийн хэмжээ','Report size'],
+    };
+    const weekInputs=[...exportDialog.querySelectorAll('[data-export-weekday]')];
+    exportDialog.querySelector('.group-export-search').prepend(uiIcon('search',17));
+    function updateExportCopy(){
+        for(const [id,[mn,en,icon]] of Object.entries(exportCopy))setText(id,mn,en,icon);
+        const close=exportDialog.querySelector('.group-export-close');
+        close.replaceChildren(uiIcon('x',19));
+        close.title=siteText('Хаах','Close');close.setAttribute('aria-label',close.title);
+        $('group-export-student-search').placeholder=siteText('Овог, нэр, username','Name or username');
+        for(const [i,id] of exportFieldIds.entries()){
+            $(id).dataset.calendarLabel=$(['group-export-start-label','group-export-end-label','group-export-date-label'][i]).textContent;
+        }
+        exportCalendars.forEach(calendar=>calendar.sync());
+        for(const [i,input] of weekInputs.entries()){
+            const sample=new Date('2026-01-05T12:00Z');sample.setUTCDate(sample.getUTCDate()+i);
+            const short=siteText(['Да','Мя','Лх','Пү','Ба','Бя','Ня'][i],new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',weekday:'short'}).format(sample));
+            const full=siteText(['Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба','Ням'][i],new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',weekday:'long'}).format(sample));
+            input.setAttribute('aria-label',full);input.nextElementSibling.replaceChildren(short,uiIcon('check',13));
+        }
+        exportFormat.setAttribute('aria-label',siteText('Файлын формат','File format'));
+        $('group-export-subtitle').textContent=[detail?.group?.name,siteText('Өдрийн тэмдэглэл','Daily reports')].filter(Boolean).join(' · ');
+        downloadLink.textContent=siteText('Бэлэн файлыг татах','Download prepared file');
+    }
+    const hasFormatPopup='showPopover' in HTMLElement.prototype;
+    function placeFormatMenu(){
+        if(!hasFormatPopup||!formatMenu.matches(':popover-open'))return;
+        const viewport=window.visualViewport, vx=viewport?.offsetLeft??0,vy=viewport?.offsetTop??0,
+            vw=viewport?.width??document.documentElement.clientWidth,vh=viewport?.height??innerHeight;
+        const box=formatButton.getBoundingClientRect(),pad=8;
+        formatMenu.style.maxWidth=Math.max(0,vw-pad*2)+'px';
+        formatMenu.style.maxHeight=Math.max(0,vh-pad*2)+'px';
+        const w=formatMenu.offsetWidth,h=formatMenu.offsetHeight;
+        formatMenu.style.left=Math.max(vx+pad,Math.min(box.left,vx+vw-w-pad))+'px';
+        formatMenu.style.top=Math.max(vy+pad,box.top-h-6)+'px';
+    }
+    function closeFormatMenu(refocus=false){
+        if(hasFormatPopup&&formatMenu.matches(':popover-open'))formatMenu.hidePopover();
+        if(refocus&&!formatButton.disabled)formatButton.focus({preventScroll:true});
+    }
+    if(hasFormatPopup){
+        exportFormat.hidden=true;formatButton.hidden=false;
+        formatButton.onclick=()=>{
+            if(formatMenu.matches(':popover-open')){closeFormatMenu(true);return;}
+            formatMenu.showPopover({source:formatButton});placeFormatMenu();
+            formatMenu.querySelector('[aria-checked=true]')?.focus({preventScroll:true});
+        };
+        formatMenu.addEventListener('toggle',()=>formatButton.setAttribute('aria-expanded',String(formatMenu.matches(':popover-open'))));
+        formatMenu.addEventListener('keydown',event=>{
+            if(event.key==='Escape'){event.stopPropagation();event.preventDefault();closeFormatMenu(true);return;}
+            if(event.key==='Tab'){closeFormatMenu(true);return;}
+            const options=[...formatMenu.querySelectorAll('button')],i=options.indexOf(document.activeElement);
+            if(!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
+            event.preventDefault();
+            const next=event.key==='Home'?0:event.key==='End'?options.length-1:(i+(event.key==='ArrowUp'?-1:1)+options.length)%options.length;
+            options[next]?.focus({preventScroll:true});
+        });
+        window.addEventListener('resize',placeFormatMenu);
+        window.visualViewport?.addEventListener('resize',placeFormatMenu);
+        window.visualViewport?.addEventListener('scroll',placeFormatMenu);
+        exportDialog.addEventListener('close',()=>closeFormatMenu());
+    }else{formatMenu.hidden=true;}
+    function renderExportFormat(){
+        const choice=exportFormats[exportFormat.value];
+        if(!choice)return;
+        formatButton.replaceChildren(uiIcon(choice.icon,18),node('span','',choice.name),uiIcon('chevron-down',15));
+        formatButton.setAttribute('aria-label',siteText('Файлын формат: ','File format: ')+choice.name);
+        $('group-export-format-hint').textContent=siteText(...choice.hint);
+        $('group-export-download').replaceChildren(uiIcon('download',17),siteText(choice.short+' татах','Download '+choice.short));
+        exportFormat.disabled=formatButton.disabled=exporting;
+        if(hasFormatPopup&&formatMenu.matches(':popover-open'))return;
+        formatMenu.replaceChildren(...Object.entries(exportFormats).map(([key,option])=>{
+            const b=node('button','group-export-format-option');b.type='button';b.setAttribute('role','menuitemradio');b.setAttribute('aria-checked',String(key===exportFormat.value));
+            const help=node('span');help.append(node('strong','',option.name),node('small','muted',siteText(...option.hint)));
+            b.append(uiIcon(option.icon,18),help,uiIcon('check',15));
+            b.onclick=()=>{exportFormat.value=key;closeFormatMenu(true);exportFormat.dispatchEvent(new Event('change',{bubbles:true}));};
+            return b;
+        }));
+    }
     function clearDownload() {
         if (downloadUrl) URL.revokeObjectURL(downloadUrl);
         downloadUrl = null; downloadLink.hidden = true; downloadLink.removeAttribute('href');
@@ -202,6 +376,8 @@ export function setupGroups(ctx) {
         refresh.replaceChildren(uiIcon('rotate-cw',17));
         refresh.title=siteText('Группүүдийг шинэчлэх','Refresh groups');refresh.setAttribute('aria-label',refresh.title);refresh.dataset.siteNoTranslate='';
         const t = siteText;
+        $('group-header-more').title=t('Группийн үйлдлүүд','Group actions');
+        $('group-header-more').setAttribute('aria-label',$('group-header-more').title);
         $('group-back').title=t('Группүүд','Groups');
         $('group-back').setAttribute('aria-label',$('group-back').title);
         for(const [id,mn,en] of GROUP_HEADER_ACTIONS){
@@ -461,25 +637,18 @@ export function setupGroups(ctx) {
         const t=siteText, summary=$('group-day-summary');
         const number=value=>new Intl.NumberFormat(diaryLocale()).format(value);
         const filledText=node('span','group-journal-stat');
-        filledText.append(node('strong','',number(filled)+' / '+number(rows.length)),document.createTextNode(t(' тэмдэглэл',' reports')));
+        filledText.append(node('strong','',number(filled)+'/'+number(rows.length)),document.createTextNode(t(' тэмдэглэл',' reports')));
         summary.replaceChildren(filledText,node('span','group-journal-stat',number(total)+t(' бодлого',' problems')),node('span','group-journal-stat',number(withCount.length)+t(' хүн тоо бөглөсөн',' entered a count')));
         if(practiceCount)summary.append(node('span','group-journal-stat',number(practiceCount)+t(' группийн сангаас нэмэгдсэн',' from practice sets')));
         const filter=$('group-report-filter').value;
         const hasActivity=row=>Boolean(row.has_report||row.practice_solved_count||row.practice_partial_count);
         const visible=rows.filter(row=>filter==='all'||(filter==='filled'?hasActivity(row):!hasActivity(row)));
         const list=$('group-reports');
-        if(visible.length){
-            const head=node('div','group-journal-grid group-journal-header');
-            head.setAttribute('aria-hidden','true');
-            for(const [cls,mn,en] of [
-                ['','Гишүүн','Member'],['group-journal-status','Төлөв','Status'],['group-journal-number','Бодлого','Problems'],['group-journal-topics','Сэдэв','Topics'],['','', ''],
-            ])head.append(node('span',cls,t(mn,en)));
-            list.append(head);
-        }
+        list.classList.toggle('has-reports',visible.length>0);
         for(const [index,row] of visible.entries()){
             const card=node('article','group-report-card group-journal-card'), head=node('div','group-journal-grid');
             const info=node('div','group-journal-person'), fullName=personName(row), identity=node('h4');
-            const initials=fullName.split(/\s+/).filter(Boolean).slice(0,2).map(v=>v[0]).join('').toLocaleUpperCase();
+            const initials=Array.from((fullName.trim()||'?').toLocaleUpperCase())[0];
             const avatar=node('span','group-journal-avatar',initials);avatar.setAttribute('aria-hidden','true');
             identity.append(groupProfileLink(row.user_id,fullName,row.username));
             const text=node('div','group-journal-person-text');text.append(identity);
@@ -490,22 +659,22 @@ export function setupGroups(ctx) {
             const statusControl=node(active?'button':'span','group-journal-status group-journal-status-control');
             statusControl.dataset.siteNoTranslate='';
             statusControl.classList.toggle('is-filled',active);
-            statusControl.append(uiIcon(active?'circle-check':'circle',16),node('span','',status));
+            statusControl.append(node('span','',status));
             const count=row.auto_solved_count??row.problem_count;
             const n=node('span','group-journal-number',Number.isInteger(count)?number(count):'—');
             const label=(row.auto_solved_count!=null
                 ?t('Тухайн өдөр бодсон: ','Solved that day: ')
                 :t('Тэмдэглэлд оруулсан тоо: ','Count entered in journal: '))+n.textContent;
             n.setAttribute('aria-label',label);
+            n.hidden=count==null;
             if(count!=null)n.title=label;
-            const topics=node('span','group-journal-topics',row.topics||'—');topics.dataset.siteNoTranslate='';
             const controls=node('div','group-journal-actions');
-            head.append(info,statusControl,n,topics,controls);
+            head.append(info,n,statusControl,controls);
             if(row.can_edit){
                 const label=t(...(row.has_report?['Засах','Edit']:['Бөглөх','Fill in']));
                 const button=node('button','group-journal-edit');button.type='button';
                 button.setAttribute('aria-label',label+': '+fullName);button.title=label;
-                button.append(uiIcon(row.has_report?'edit-3':'file-pen-line',16),node('span','',label));
+                button.append(node('span','',label));
                 button.dataset.siteNoTranslate='';button.onclick=()=>editReport(row);controls.append(button);
             }
             card.append(head);
@@ -693,17 +862,30 @@ export function setupGroups(ctx) {
                 clearDownload(); $('group-export-message').textContent = ''; renderDates();
             };
             const info = node('span'); info.append(node('strong', '', personName(student)));
-            const secondary = [student.username ? '@' + student.username : '', student.is_member === false ? 'Өмнөх гишүүн' : ''].filter(Boolean).join(' · ');
+            const secondary = [student.username ? '@' + student.username : '', student.is_member === false ? siteText('Өмнөх гишүүн','Former member') : ''].filter(Boolean).join(' · ');
+            info.title=[personName(student),secondary].filter(Boolean).join(' · ');
             if (secondary) info.append(node('small', 'muted', secondary));
             label.append(input, info); list.append(label);
         }
         if (focusedId) [...list.querySelectorAll('input')].find(input => input.value === focusedId)?.focus({preventScroll: true});
-        if (!visible.length && !rosterError) list.append(node('p', 'muted', rosterLoading ? 'Сурагчдын жагсаалтыг ачаалж байна…' : (exportStudents.length ? 'Хайлтанд тохирох сурагч олдсонгүй.' : 'Сурагчдын жагсаалтыг харахын тулд 1–62 өдөр сонгоно уу.')));
-        const count = effectiveStudents().length,dates=effectiveDates().length;
+        if(!visible.length&&!rosterError)list.append(node('p','muted group-export-empty',rosterLoading?
+            siteText('Сурагчдын жагсаалтыг ачаалж байна…','Loading students…'):
+            exportStudents.length?siteText('Хайлтанд тохирох сурагч олдсонгүй.','No matching students.'):
+            effectiveDates().length&&effectiveDates().length<=62?siteText('Сонгох сурагч алга.','No eligible students.'):
+            siteText('Жагсаалтыг харахын тулд 1–62 өдөр сонгоно уу.','Choose 1–62 dates to see eligible students.')));
+        const count=effectiveStudents().length,dates=effectiveDates().length;
         $('group-export-summary').textContent=dates+siteText(' өдөр · ',dates===1?' day · ':' days · ')+count+siteText(' сурагч',count===1?' student':' students');
-        $('group-export-students-count').textContent = rosterLoading ? 'Жагсаалтыг шинэчилж байна…' : rosterError || `${count} / ${exportStudents.length} сурагч сонгосон.` + (!count && exportStudents.length ? ' Export хийх сурагчдаа сонгоно уу.' : '') + (query ? ` Хайлтаар ${visible.length} сурагч харагдана; бусад сонголт хэвээр.` : '');
+        $('group-export-student-total').textContent=count+' / '+exportStudents.length;
+        $('group-export-students-count').textContent=rosterLoading?siteText('Жагсаалтыг шинэчилж байна…','Updating students…'):rosterError||
+            (count?siteText(count+' сурагч сонгосон',count+(count===1?' student selected':' students selected')):
+             exportStudents.length?siteText('Сурагчаа сонгоно уу.','Select students to export.'):siteText('0 сурагч сонгосон','0 students selected'));
+        $('group-export-students-count').classList.toggle('group-export-error',!!rosterError);
         $('group-export-students-retry').hidden = !rosterError;
-        for (const id of ['group-export-student-search', 'group-export-students-all', 'group-export-students-none', 'group-export-students-retry']) $(id).disabled = exporting || rosterLoading;
+        const busy=exporting||rosterLoading;
+        $('group-export-student-search').disabled=busy;
+        $('group-export-students-all').disabled=busy||!exportStudents.length||(exportAllStudents&&count===exportStudents.length);
+        $('group-export-students-none').disabled=busy||!selectedStudents.size;
+        $('group-export-students-retry').disabled=busy;
     }
     async function refreshExportStudents(dates) {
         const key = JSON.stringify([currentId, dates]);
@@ -726,23 +908,50 @@ export function setupGroups(ctx) {
             if (current(token) && currentId === id && request === rosterToken) {rosterLoading = false; renderDates();}
         }
     }
+    function updateExportDateControls(){
+        const start=$('group-export-start').value,end=$('group-export-end').value,day=$('group-export-date').value;
+        const rangeProblem=!validDate(start)||!validDate(end)?siteText('Эхлэх, дуусах өдрийг хоёуланг нь сонгоно уу.','Choose both range dates.'):
+            start>end?siteText('Дуусах өдөр эхлэх өдрөөс өмнө байж болохгүй.','The end date cannot precede the start date.'):'';
+        const singleProblem=!validDate(day)?siteText('Нэмэх өдрөө сонгоно уу.','Choose a date to add.'):'';
+        $('group-export-range-error').textContent=rangeProblem;
+        $('group-export-single-error').textContent=singleProblem;
+        $('group-export-range-add').disabled=exporting||!!rangeProblem;
+        $('group-export-date-add').disabled=exporting||!!singleProblem;
+        $('group-export-clear').disabled=exporting||!selectedDates.size;
+        for(const id of exportFieldIds)$(id).disabled=exporting;
+        exportCalendars.forEach(calendar=>calendar.sync());
+    }
     function renderDates() {
-        const dates = effectiveDates();
+        const dates=effectiveDates(),active=new Set(dates), chips=$('group-export-dates');
         void refreshExportStudents(dates);
         renderExportStudents();
-        $('group-export-dates').replaceChildren();
-        for (const date of dates) {
-            const button = node('button', '', `${date} · ${weekday(date)} ×`); button.type = 'button';
-            button.setAttribute('aria-label', date + ' өдрийг хасах');
-            button.onclick = () => {if (!exporting) {selectedDates.delete(date); clearDownload(); $('group-export-message').textContent = ''; renderDates();}};
-            $('group-export-dates').append(button);
+        const focus=chips.contains(document.activeElement)?document.activeElement.dataset.date:null;
+        chips.replaceChildren();
+        for(const date of [...selectedDates].sort()){
+            const button=node('button','group-export-chip',date+' · '+dayName(date));button.type='button';button.dataset.date=date;
+            button.disabled=exporting;
+            button.dataset.excluded=String(!active.has(date));
+            button.append(uiIcon('x',13));
+            button.setAttribute('aria-label',siteText(date+' өдрийг хасах','Remove '+date));
+            if(!active.has(date))button.title=siteText('Гарагийн шүүлтүүрээр хасагдсан.','Excluded by the weekday filter.');
+            button.onclick=()=>{
+                if(exporting)return;
+                selectedDates.delete(date);clearDownload();$('group-export-message').textContent='';renderDates();
+            };
+            chips.append(button);
         }
-        $('group-export-count').textContent = `${selectedDates.size} өдөр нэмсэн · Гаргийн шүүлтүүрээр ${dates.length} өдөр export хийнэ.` + (dates.length > 62 ? ' Нэг удаад 62 хүртэл өдөр: гаргаа шүүх эсвэл өдрүүдээ хасна уу.' : '');
-        $('group-export-download').disabled = exporting || rosterLoading || !!rosterError || !effectiveStudents().length || !dates.length || dates.length > 62;
-        $('group-export-format').disabled = exporting;
-        for (const input of root.querySelectorAll('[data-export-weekday]')) input.disabled = exporting;
-        const titles = {xlsx: 'Excel (.xlsx) татах', latex: 'A4 LaTeX (.tex) татах', pdf: 'A4 PDF (.pdf) татах'};
-        $('group-export-download').textContent = titles[$('group-export-format').value];
+        if(focus)([...chips.querySelectorAll('button')].find(button=>button.dataset.date===focus)||chips.querySelector('button')||$('group-export-date-add')).focus({preventScroll:true});
+        if(!selectedDates.size)chips.append(node('span','muted',siteText('Өдөр нэмээгүй байна.','No dates added.')));
+        const weekdays=weekInputs.filter(input=>input.checked).length;
+        $('group-export-week-count').textContent=siteText(weekdays+'/7 гараг',weekdays+'/7 weekdays');
+        const dateWarning=!dates.length?siteText('Тайланд орох өдөр алга.','No eligible dates.'):
+            dates.length>62?siteText('62 хүртэл өдөр сонгоно уу.','Choose no more than 62 eligible dates.'):'';
+        $('group-export-count').textContent=siteText(selectedDates.size+' өдөр нэмсэн · '+dates.length+' өдөр тайланд орно.',selectedDates.size+' added · '+dates.length+' eligible.')+(dateWarning?' '+dateWarning:'');
+        $('group-export-count').classList.toggle('group-export-error',!!dateWarning);
+        $('group-export-download').disabled=exporting||rosterLoading||!!rosterError||!effectiveStudents().length||!dates.length||dates.length>62;
+        for(const input of weekInputs)input.disabled=exporting;
+        updateExportDateControls();
+        renderExportFormat();
     }
     function addDates(dates) {
         if (exporting) return;
@@ -750,7 +959,7 @@ export function setupGroups(ctx) {
         if (next.size > 3660) throw new Error('Хугацаа хэт урт байна. Богино хугацаа сонгоно уу.');
         dates.forEach(date => selectedDates.add(date)); clearDownload(); renderDates(); $('group-export-message').textContent = '';
     }
-    function dateAction(action) {try {action();} catch (error) {$('group-export-message').textContent = errorText(error);}}
+    function dateAction(action) {try {action();} catch (error) {$('group-export-message').textContent = translateUI(errorText(error),root);}}
     function route() {
         if (!/^#groups(?:\/|$)/.test(location.hash)) {hidePreview();detailToken++;dayToken++;closeDialogs();practice.reset();showingPractice=false;return;}
         const target=readGroupRoute(location.hash);
@@ -816,12 +1025,17 @@ export function setupGroups(ctx) {
         const dates = effectiveDates();
         const students = effectiveStudents();
         if (exporting || rosterLoading || rosterError || !students.length || !dates.length || dates.length > 62 || !detail) return;
-        const group = {...detail.group}, token = version, format = $('group-export-format').value;
-        exporting = true; renderDates(); $('group-export-message').textContent = 'Тайлан бэлтгэж байна…';
+        const group = {...detail.group}, token = version, format = exportFormat.value;
+        if(!online()||currentId!==group.id)return;
+        exporting=true;closeFormatMenu();renderDates();
+        $('group-export-message').textContent=siteText('Тайлан бэлтгэж байна…','Preparing the report…');
         try {
             const result = await reportsWithPractice(group.id,dates,detail.is_member||detail.can_manage);
             if (!current(token) || currentId !== group.id) return;
-            const data = {group, dates, rows: selectReportRows(result, students).map(row=>({...row,solved_problems:row.display_solved_problems??row.solved_problems,partial_problems:row.display_partial_problems}))};
+            const permitted=selectReportRows(result,students);
+            const permittedIds=new Set(permitted.map(row=>row.user_id));
+            if(students.some(id=>!permittedIds.has(id)))throw new Error(siteText('Сурагчдын зөвшөөрөгдсөн жагсаалт өөрчлөгдлөө. Тайланг дахин нээгээд оролдоно уу.','Eligible students changed. Reopen the export and try again.'));
+            const data = {group, dates, rows: permitted.map(row=>({...row,solved_problems:row.display_solved_problems??row.solved_problems,partial_problems:row.display_partial_problems}))};
             let bytes, extension, mime;
             if (format === 'pdf') {bytes = await createReportPdf(data); extension = 'pdf'; mime = 'application/pdf';}
             else if (format === 'latex') {bytes = createReportLatex(data); extension = 'tex'; mime = 'application/x-tex;charset=utf-8';}
@@ -831,7 +1045,7 @@ export function setupGroups(ctx) {
             clearDownload(); downloadUrl = URL.createObjectURL(blob);
             downloadLink.href = downloadUrl; downloadLink.download = `${group.name.replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').slice(0, 60)}_${dates[0]}_${dates.at(-1)}.${extension}`;
             downloadLink.hidden = false; downloadLink.click();
-            $('group-export-message').textContent = `${students.length} сурагчийн ${dates.length} өдрийн ${format === 'xlsx' ? 'Excel' : format === 'pdf' ? 'A4 PDF' : 'A4 LaTeX'} файл бэлэн боллоо. Таталт эхлээгүй бол доорх холбоосыг дарна уу.`;
+            $('group-export-message').textContent=siteText('Тайлан бэлэн боллоо.','Report is ready.');
         } catch (error) {if (current(token) && currentId === group.id) $('group-export-message').textContent = errorText(error);}
         finally {exporting = false; renderDates();}
     };
@@ -857,14 +1071,22 @@ export function setupGroups(ctx) {
             todayDateLabel();
         }
     });
-    onSiteLanguage(()=>{if($('group-export-dialog').open)renderExportStudents();});
-    $('group-export-open').onclick = () => {
-        clearDownload(); resetExportStudents();
-        for (const input of root.querySelectorAll('[data-export-weekday]')) input.checked = true;
-        selectedDates.clear(); const date = $('group-day').value || todayInMongolia(); selectedDates.add(date);
-        for (const id of ['group-export-start', 'group-export-end', 'group-export-date']) $(id).value = date;
-        $('group-export-message').textContent = ''; renderDates(); $('group-export-dialog').showModal();root.querySelector('.group-export-options').scrollTop=0;
+    onSiteLanguage(()=>{if(exportDialog.open){closeFormatMenu();updateExportCopy();renderDates();}});
+    $('group-export-open').onclick=$('group-day-export').onclick=()=>{
+        if(!detail||!online()||exporting||exportDialog.open)return;
+        clearDownload();resetExportStudents();
+        for(const input of weekInputs)input.checked=true;
+        selectedDates.clear();
+        const shown=$('group-day').value,date=validDate(shown)?shown:todayInMongolia();
+        selectedDates.add(date);
+        for(const id of exportFieldIds)$(id).value=date;
+        $('group-export-message').textContent='';
+        updateExportCopy();renderDates();
+        exportDialog.showModal();
+        exportDialog.querySelector('.group-export-options').scrollTop=0;
+        exportDialog.querySelector('.group-export-close').focus({preventScroll:true});
     };
+    for(const id of exportFieldIds)$(id).addEventListener('change',updateExportDateControls);
     $('group-export-range-add').onclick = () => dateAction(() => addDates(dateRange($('group-export-start').value, $('group-export-end').value, 3660)));
     for (const input of root.querySelectorAll('[data-export-weekday]')) input.onchange = () => {clearDownload(); $('group-export-message').textContent = ''; renderDates();};
     $('group-export-format').onchange = () => {clearDownload(); $('group-export-message').textContent = ''; renderDates();};
