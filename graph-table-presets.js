@@ -22,17 +22,21 @@ export const LESSON_GRID_DESIGN='diagram-blue';
 const readerPalettes={
  [LESSON_TABLE_DESIGN]:{
   mn:'Мэдээллийн хүснэгт',en:'Information table',
-  light:['#4a576b','#f5f5f7','#dcdfe3'],dark:['#3a485b','#191f2e','#202b3b'],
-  border:['#aeb9c7','#3e5066'],
+  // Keep the original saved fill identifiers so existing graphs follow the update.
+  stored:['#4a576b','#f5f5f7','#dcdfe3'],
+  light:['#f1f4f7','#ffffff','#ffffff'],dark:['#202c3a','#111923','#111923'],
+  border:['#dbe2e9','#354455'],
+  rowRules:true,
  },
  [LESSON_GRID_DESIGN]:{
   mn:'Хүснэгтэн диаграмм',en:'Grid diagram',
-  light:['#dbe5f1','#f9fbfd','#eef3f9'],dark:['#304359','#151f2d','#1b2939'],
-  border:['#9bafc4','#50657e'],
+  stored:['#dbe5f1','#f9fbfd','#eef3f9'],
+  light:['#e5edf6','#fcfdff','#f2f6fa'],dark:['#25364a','#131e2b','#192738'],
+  border:['#bac9d8','#485d73'],
  },
 };
 export const TABLE_DESIGNS=[...Object.entries(readerPalettes).map(([id,p])=>({
- id,group:'reader',mn:p.mn,en:p.en,colors:p.light,
+ id,group:'reader',mn:p.mn,en:p.en,colors:p.stored,
 })),...hueGroups.flatMap(([group,mn,en])=>hues.map(([key,base,mnHue,enHue])=>{
  const colors=group==='light'?[mix(base,'#ffffff',.72),mix(base,'#ffffff',.97),mix(base,'#ffffff',.90)]:
   group==='medium'?[base,mix(base,'#ffffff',.96),mix(base,'#ffffff',.82)]:
@@ -147,6 +151,7 @@ export function tableThemePair(id,row,hasHeader=false) {
  return [palette.light[band],palette.dark[band]];
 }
 
+export const usesTableRowRules=id=>Object.hasOwn(readerPalettes,id)&&readerPalettes[id].rowRules===true;
 export const tableThemeBorder=id=>Object.hasOwn(readerPalettes,id)?readerPalettes[id].border:null;
 export function readerTableDesign(previous,fallback){
  // Previous reader defaults are upgraded at display time. Other authored

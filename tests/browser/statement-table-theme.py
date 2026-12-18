@@ -41,9 +41,14 @@ with sync_playwright() as p,serve(ROOT) as origin:
   tab=root.locator('table')
   for article in (root,editorial):
    expect(article.locator('table')).to_have_attribute('data-lesson-table-design','information-slate')
-   expect(article.locator('table th').first).to_have_css('background-color','rgb(74, 87, 107)' if theme=='light' else 'rgb(58, 72, 91)')
+   expect(article.locator('table th').first).to_have_css('background-color','rgb(241, 244, 247)' if theme=='light' else 'rgb(32, 44, 58)')
+   expect(article.locator('table th').first).to_have_css('border-left-width','0px')
+   expect(article.locator('table th').first).to_have_css('border-bottom-width','1px')
+   body_row=article.locator('table tbody tr:first-child td').first
+   expect(body_row).to_have_css('background-color','rgb(255, 255, 255)' if theme=='light' else 'rgb(17, 25, 35)')
+   expect(article.locator('table tbody tr:nth-child(2) td').first).to_have_css('background-color',body_row.evaluate('e=>getComputedStyle(e).backgroundColor'))
    expect(article.locator('.tutorial-graph-play').first).to_have_css('border-top-color','rgba(0, 0, 0, 0)')
-   expect(article.locator('[data-cell="0,0"] rect').first).to_have_css('fill','rgb(249, 251, 253)' if theme=='light' else 'rgb(21, 31, 45)')
+   expect(article.locator('[data-cell="0,0"] rect').first).to_have_css('fill','rgb(252, 253, 255)' if theme=='light' else 'rgb(19, 30, 43)')
    assert article.locator('.tutorial-graph-play').count()==2
    assert article.locator('table tbody tr').all_text_contents()==[''.join(row) for row in trace['rows']]
 
@@ -60,6 +65,9 @@ with sync_playwright() as p,serve(ROOT) as origin:
   expect(root.locator('[data-cell="1,1"] rect').first).to_have_css('fill','rgb(239, 122, 60)')
   assert tab.locator('tbody tr').all_text_contents()==[''.join(row) for row in trace['rows']]
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+  if os.getenv('TABLE_OUTPUT'):
+   out=Path(os.environ['TABLE_OUTPUT']);out.mkdir(parents=True,exist_ok=True)
+   tab.screenshot(path=str(out/f'information-{width}-switched.png'))
   assert not errors,errors
   page.close();print(f'PASS {width}px {theme}: problem statement SVG + 3-column grader trace switches, literal trace preserved')
  browser.close()

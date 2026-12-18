@@ -57,8 +57,10 @@ test('reader tables and diagrams use distinct shared studio palettes without cha
  assert.equal(JSON.stringify(saved),before);
  assert.deepEqual(info.rows,table.rows);
  const [light,dark]=tableThemePair(LESSON_TABLE_DESIGN,-1,true);
- assert.equal(light,'#4a576b');
- assert.equal(dark,'#3a485b');
+ assert.equal(light,'#f1f4f7');
+ assert.equal(dark,'#202c3a');
+ assert.equal(info.cellColors['0,0'],'#f5f5f7','stored preset colors unchanged');
+ assert.deepEqual(tableThemePair(LESSON_TABLE_DESIGN,0,true),tableThemePair(LESSON_TABLE_DESIGN,1,true));
  assert.notDeepEqual(tableThemeBorder(LESSON_TABLE_DESIGN),tableThemeBorder(LESSON_GRID_DESIGN));
  assert.notEqual(tableDesignFill(LESSON_GRID_DESIGN,0),tableDesignFill(LESSON_GRID_DESIGN,-1));
 });

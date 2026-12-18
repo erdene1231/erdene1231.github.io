@@ -41,7 +41,7 @@ with sync_playwright() as p,serve(ROOT) as origin:
         props=['backgroundColor','backgroundColor','fill']
         paint=lambda:[node.evaluate('(e,p)=>getComputedStyle(e)[p]',prop) for node,prop in zip(themed,props)]
         before=paint()
-        expected=['rgb(74, 87, 107)','rgb(249, 251, 253)','rgb(238, 243, 249)'] if theme=='light' else ['rgb(58, 72, 91)','rgb(21, 31, 45)','rgb(27, 41, 57)']
+        expected=['rgb(241, 244, 247)','rgb(252, 253, 255)','rgb(242, 246, 250)'] if theme=='light' else ['rgb(32, 44, 58)','rgb(19, 30, 43)','rgb(25, 39, 56)']
         assert before==expected,(before,expected)
         expect(section.locator('.tutorial-graph-play').first).to_have_css('border-top-color','rgba(0, 0, 0, 0)')
         page.locator('#theme-toggle').click()
