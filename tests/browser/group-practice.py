@@ -65,7 +65,7 @@ fixture = r"""async gid=>{
   }
   if(name==='study_practice_save'){
    const id=args.p_set_id??'00000000-0000-4000-8000-'+String(100+books.size).padStart(12,'0'),old=books.get(id);
-   books.set(id,{set:{id,link_slug:old?.set.link_slug||args.p_title.toLowerCase().replace(/ +/g,'-'),title:args.p_title,practice_date:args.p_date,revision:old?old.set.revision+1:1},tasks:args.p_tasks.map(t=>({...t,...{title:known.get(t.id).title,number:known.get(t.id).number}})),members:old?.members??people.map(m=>({...m,scores:{}}))});
+   books.set(id,{set:{id,group_id:gid,link_slug:old?.set.link_slug||args.p_title.toLowerCase().replace(/ +/g,'-'),title:args.p_title,practice_date:args.p_date,revision:old?old.set.revision+1:1},tasks:args.p_tasks.map(t=>({...t,...{title:known.get(t.id).title,number:known.get(t.id).number}})),members:old?.members??people.map(m=>({...m,scores:{}}))});
    return {data:id};
   }
   if(name==='study_practice_record'){
@@ -107,7 +107,7 @@ try:
         page.goto(base + "/#groups/" + GID, wait_until="domcontentloaded")
         page.evaluate(fixture, GID)
         icons = page.locator(".group-header-actions button.group-header-icon")
-        expect(icons).to_have_count(5)
+        expect(icons).to_have_count(6)
         expect(page.locator("#group-list-heading")).to_be_hidden()
         expect(page.locator("#group-privacy")).to_have_count(0)
         expect(page.get_by_role("heading", name="Test group", exact=True)).to_be_visible()
@@ -130,7 +130,7 @@ try:
         print(f"Group heading gap, mobile: {member_heading.evaluate(heading_gap):.1f}px")
         assert 0 <= member_heading.evaluate(heading_gap) <= 40
         page.set_viewport_size({"width":1440, "height":950})
-        for icon, name in zip(icons.all(), ["Группийн линк хуулах", "Нэгдэх хүсэлтүүд", "Гишүүд", "Групп засах", "Тайлан татах"]):
+        for icon, name in zip(icons.all(), ["Группийн линк хуулах", "Нэгдэх хүсэлтүүд", "Гишүүд", "Гишүүн урих", "Групп засах", "Тайлан татах"]):
             expect(icon).to_be_visible()
             expect(icon).to_have_accessible_name(name)
             expect(icon).to_have_attribute("title", name)
@@ -219,7 +219,7 @@ try:
         ranking_profile = student.get_by_role("link", name="Example Student @student", exact=True)
         expect(ranking_profile).to_have_attribute("href", "#profile/pupil")
         ranking_profile.press("Enter")
-        expect(page).to_have_url(base + "/#profile/pupil")
+        expect(page).to_have_url(base + "/#profile/student")
         expect(page.locator("#profile").get_by_role("heading", name="Example Student")).to_be_visible()
         page.go_back()
         expect(page).to_have_url(original_ranking)
@@ -272,7 +272,7 @@ try:
         expect(student.locator(".practice-total")).to_have_text("0")
         board.get_by_role("button", name="← Бүх сан").click()
         expect(board.locator(".practice-set-list li")).to_have_count(2)
-        board.get_by_role("button", name="Чансаа · Daily 15", exact=True).click()
+        board.get_by_role("link", name="Чансаа · Daily 15", exact=True).click()
         expect(tasks).to_have_count(0)
         expect(student.locator(".practice-total")).to_have_text("273.25")
         expect(student.locator(".practice-cell-button")).to_have_count(15)
@@ -303,15 +303,23 @@ try:
         report_profile=page.locator("#group-reports").get_by_role("link",name="Example Student @student",exact=True)
         expect(report_profile).to_have_attribute("href","#profile/pupil")
         report_profile.locator(".group-profile-username").click()
-        expect(page).to_have_url(base + "/#profile/pupil")
+        expect(page).to_have_url(base + "/#profile/student")
         expect(page.locator("#profile").get_by_role("heading", name="Example Student")).to_be_visible()
         page.go_back()
         expect(page).to_have_url(report_url)
         expect(page.locator("#group-reports")).to_contain_text("Problem 1")
         expect(page.locator("#group-day-summary")).to_contain_text("2 группийн сангаас нэмэгдсэн")
+        calendar=page.locator("#group-notes-view .group-calendar-trigger")
+        calendar.click()
+        pop=page.locator("#group-notes-view .group-calendar-popup")
+        expect(pop).to_be_visible()
+        expect(pop.locator("[aria-current=date]")).to_have_count(1)
+        page.keyboard.press("Escape")
+        expect(pop).not_to_be_visible()
+        expect(calendar).to_be_focused()
         page.locator("#group-own-report").click()
         expect(page.locator("#group-report-problems")).to_have_value("Problem 18 — "+base+"/#problem/p18")
-        page.locator('[data-group-close="group-report-editor"]').click()
+        page.locator('#group-report-editor .dialog-head [data-group-close="group-report-editor"]').click()
         page.evaluate("actor='pupil';groupsUI.accountChanged()")
         page.locator("#group-practice-tab").click()
         expect(board.get_by_role("button", name="+ Шинэ сан", exact=True)).to_be_hidden()

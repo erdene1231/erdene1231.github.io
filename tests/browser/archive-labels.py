@@ -43,11 +43,12 @@ with sync_playwright() as playwright, serve(ROOT) as origin:
             page.goto(origin + "/#cses", wait_until="domcontentloaded")
             expect(page.locator("#cses .cses-task")).to_have_count(400)
             expect(page.locator("#cses-title")).to_have_css("letter-spacing", "normal")
-            check_select(page.locator("#cses .cses-jump"))
-            sort = page.locator("#cses .cses-sort").first
-            check_select(sort)
-            sort.select_option("solved")
-            check_select(sort)
+            check_select(page.locator("#cses .cses-jump:visible"))
+            sort = page.locator("#cses .cses-sort-menu").first
+            trigger = sort.locator(".studio-row-trigger")
+            trigger.click()
+            sort.get_by_role("menuitemradio", name="Их бодогдсоноор" if locale == "mn" else "Most solved").click()
+            expect(trigger).to_contain_text("Их бодогдсоноор" if locale == "mn" else "Most solved")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             page.goto(origin + "/#olympiads", wait_until="domcontentloaded")
             expect(page.locator("#olympiads-title")).to_have_text("Олимпиадууд" if locale == "mn" else "Olympiads")

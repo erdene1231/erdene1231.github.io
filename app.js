@@ -6,7 +6,7 @@ import {setupAccountUI,rememberSignupUsername,signupUsernameFor,clearSignupUsern
 import {setupCatalogResponsive} from './catalog-responsive.js?v=9';
 import {setupExternalProgress} from './external-progress.js?v=12';
 import {combineSolved,judges} from './external-judges.js?v=1';
-import {createCsesView} from './cses.js?v=4';
+import {createCsesView} from './cses.js?v=5';
 import {olympiadTree,renderOlympiads} from './olympiads.js?v=3';
 import {problemPracticePath,problemPracticeScope,bindProblemLink,siteRouteHash} from './problem-links.js?v=5';
 import {groupHash} from './group-links.js?v=4';
@@ -21,7 +21,7 @@ import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
 import {profileHash,setupLearning} from './learning.js?v=189';
 import {setupTutorials,typeset} from './tutorials.js?v=199';
-import {setupGroups} from './groups.js?v=209';
+import {setupGroups} from './groups.js?v=210';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch} from './progress.js?v=200';
 import {getSolvers} from './community.js?v=52';

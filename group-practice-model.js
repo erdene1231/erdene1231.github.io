@@ -24,3 +24,32 @@ export function standings(members,tasks){
  let rank=0;
  return rows.map((row,i)=>{if(!i||row.totalCents!==rows[i-1].totalCents)rank=i+1;return {...row,rank,total:row.totalCents/100};});
 }
+
+export function canSortSavedSet(groupId, doc, groupAdmin) {
+ return groupAdmin === true && !!groupId && doc?.set?.group_id === groupId &&
+  typeof doc.set.id === 'string' && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(doc.set.id) &&
+  Number.isSafeInteger(doc.set.revision) && doc.set.revision > 0;
+}
+
+export function practiceRating(problem) {
+ const rating=problem?.rating;
+ return problem?.ratingKind==='unrated'||!Number.isFinite(rating)?null:rating;
+}
+
+export function restorePracticeOrder(tasks, originalIds) {
+ const rows=new Map(tasks.map(task=>[task.id,task]));
+ const restored=[];
+ for(const id of originalIds) if(rows.has(id)){restored.push(rows.get(id));rows.delete(id);}
+ return [...restored,...rows.values()];
+}
+
+export function sortPracticeTasks(tasks, mode, getRating) {
+ const direction=mode==='asc'?1:mode==='desc'?-1:0;
+ if(!direction)return [...tasks];
+ return tasks.map((task,i)=>({task,i,n:getRating(task)})).sort((a,b)=>{
+  if(a.n===b.n)return a.i-b.i;
+  if(a.n==null)return 1;
+  if(b.n==null)return -1;
+  return direction*(a.n-b.n);
+ }).map(row=>row.task);
+}
