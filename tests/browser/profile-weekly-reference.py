@@ -19,12 +19,13 @@ SAMPLES = [('Inflation',1800),('Apple Division',1200),('Increasing Subsequence',
            ('Array Description',1600),('IOI 2016 — Detecting Molecules',1800),('Railway',1800),
            ('Ferris Wheel',1400),('Elections',800),('Macaron',1000),('Voting',1200),
            ('This extremely long unrated problem title still opens after truncation '*2,None),
-           ('Previous week: additional solve 1',1400),('Previous week: additional solve 2',1300),('Brand new attempt',1000),('Older comparison solve',900)]
+           ('Previous week: additional solve 1',1400),('Previous week: additional solve 2',1300),('Brand new attempt',1000),('Older comparison solve',900),
+           ('Eleventh solve (only in the full list)',None)]
 seed = json.loads((ROOT/'problems.json').read_text())['problems'][0]
 problems = [{**seed,'id':f'task-{index+9001}','number':index+9001,'source':'Codeforces' if name=='Elections' else 'Fixture','ref':str(index+1),
     'title':name,'rating':rating,'ratingKind':'unrated' if rating is None else 'official' if name=='Elections' else 'estimated',
     'url':f'https://example.invalid/{index+1}','tags':['dp']} for index,(name,rating) in enumerate(SAMPLES)]
-stamps = ['2026-12-13T16:00:00Z']*10 + ['2026-12-10T09:00:00Z']*3 + [None,'2026-11-25T03:00:00Z']
+stamps = ['2026-12-13T16:00:00Z']*10 + ['2026-12-10T09:00:00Z']*3 + [None,'2026-11-25T03:00:00Z','2026-12-18T09:00:00Z']
 progress = [{'problem_id':problem['id'],'status':'trying' if i==13 else 'solved','notes':'',
              'first_solved_at':stamps[i],
              'first_attempted_at':stamps[i] if i!=13 else '2026-12-17T02:00:00Z'} for i,problem in enumerate(problems)]
@@ -97,18 +98,33 @@ with sync_playwright() as pw, serve(ROOT) as origin, serve(REF) as demo:
           expect(panel.locator('.weekly-kpi dd').first).to_have_text('—')
           page.evaluate('window.holdProfile=false')
           expect(panel.locator('.weekly-days')).to_have_text('0/100',timeout=15000)
-          expect(panel.locator('.weekly-kpi dd')).to_have_text(['11','10','+7'])
+          expect(panel.locator('.weekly-kpi dd')).to_have_text(['12','11','+8'])
           expect(panel.locator('.weekly-metric-value')).to_have_text(['1420','1','1'])
           expect(panel.locator('.weekly-highest')).to_have_attribute('href','/#problem/task-9001')
           expect(panel.locator('.weekly-highest')).to_contain_text('Inflation')
           expect(panel.locator('.weekly-highest')).to_contain_text('≈ 1800')
-          expect(panel.locator('.weekly-solved-list a')).to_have_count(10)
-          assert len(set(panel.locator('.weekly-solved-list a').evaluate_all('a=>a.map(x=>x.href)')))==10
-          row_positions=panel.locator('.weekly-solved-list li').evaluate_all('rows=>rows.map(r=>r.getBoundingClientRect().top)')
+          widths = page.locator('.weekly-progress,.profile-stat-charts,.profile-problem-lists').evaluate_all(
+              'elements=>elements.map(el=>{const r=el.getBoundingClientRect();return [r.left,r.width]})')
+          assert len(widths)==3 and widths[0]==widths[1]==widths[2],widths
+          preview=panel.locator('.weekly-solved-list li:visible')
+          expect(preview).to_have_count(10 if width>760 else 5)
+          preview_links=preview.locator('a').evaluate_all('links=>links.map(a=>a.getAttribute("href"))')
+          row_positions=preview.evaluate_all('rows=>rows.map(r=>r.getBoundingClientRect().top)')
           if width>760:
             assert row_positions[::2]==row_positions[1::2] and len(set(row_positions))==5,row_positions
           else:
-            assert len(set(row_positions))==10,row_positions
+            assert len(set(row_positions))==5,row_positions
+          expand=panel.locator('.weekly-list-actions button[aria-haspopup="dialog"]')
+          expand.click()
+          dialog=page.locator('.profile-list-dialog[open]')
+          expect(dialog).to_be_visible()
+          expect(dialog.locator('.profile-list-count')).to_have_text('11')
+          full_links=dialog.locator('.profile-problem-row').evaluate_all('links=>links.map(a=>a.getAttribute("href"))')
+          assert len(set(full_links))==11 and preview_links==full_links[:len(preview_links)]
+          expect(dialog.get_by_text(SAMPLES[-1][0],exact=True)).to_be_visible()
+          page.keyboard.press('Escape')
+          expect(dialog).to_have_count(0)
+          expect(expand).to_be_focused()
           expect(panel.locator('.weekly-period time')).to_have_text(['2026.12.14','12.20'])
           expect(panel.locator('progress')).to_have_attribute('value','0')
           expect(panel.locator('#profile-week-next')).to_be_disabled()
@@ -140,6 +156,10 @@ with sync_playwright() as pw, serve(ROOT) as origin, serve(REF) as demo:
           expect(panel.locator('.weekly-method-copy')).to_be_visible()
           expect(panel.locator('.weekly-kpi dd')).to_have_text(['3','3','+3'])
           expect(panel.locator('.weekly-days')).to_have_text('0/100')
+          expand.click()
+          expect(dialog.locator('.profile-list-count')).to_have_text('3')
+          dialog.locator('button').click()
+          expect(dialog).to_have_count(0)
           expect(panel.locator('.profile-problem-rating').first).to_have_text('—')
           expect(panel.locator('.profile-problem-title').first).to_have_attribute('title',SAMPLES[10][0])
           assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -147,8 +167,9 @@ with sync_playwright() as pw, serve(ROOT) as origin, serve(REF) as demo:
           expect(panel.locator('.weekly-negative')).to_be_visible()
           expect(panel.locator('.weekly-metric-value').first).to_have_text('—')
           expect(panel.locator('.weekly-list-empty')).to_be_visible()
+          expect(expand).to_have_count(0)
           panel.locator('#profile-week-current').click()
-          expect(panel.locator('.weekly-kpi dd')).to_have_text(['11','10','+7'])
+          expect(panel.locator('.weekly-kpi dd')).to_have_text(['12','11','+8'])
           expect(prev).to_be_focused()
           results.append(record)
           if width==390 and theme=='dark' and locale=='mn':
