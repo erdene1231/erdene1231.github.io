@@ -881,6 +881,11 @@ function positionLibraryMenu(menu){
 }
 function bindLibraryMenu(menu,summary,actions){
  let fromEnd=false;
+ summary.addEventListener('click',event=>{
+  event.preventDefault();
+  menu.open=!menu.open;
+  if(menu.open)positionLibraryMenu(menu);
+ });
  menu.addEventListener('toggle',()=>{
   if(!menu.open)return;
   for(const other of library.querySelectorAll('.gs-library-card-menu[open]'))if(other!==menu)other.open=false;
@@ -900,7 +905,7 @@ function bindLibraryMenu(menu,summary,actions){
   if(!['ArrowUp','ArrowDown','Home','End'].includes(event.key))return;
   event.preventDefault();
   const last=event.key==='ArrowUp'||event.key==='End';
-  if(!menu.open){fromEnd=last;menu.open=true;return;}
+  if(!menu.open){fromEnd=last;menu.open=true;positionLibraryMenu(menu);return;}
   const items=[...actions.querySelectorAll('button:enabled')],index=items.indexOf(event.target);
   if(!items.length)return;
   const next=index<0||event.key==='Home'||event.key==='End'?(last?items.length-1:0):(index+items.length+(last?-1:1))%items.length;
