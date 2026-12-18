@@ -287,12 +287,23 @@ html.has-site-refresh :is(#refresh-catalog,#refresh-community,#refresh-solvers,#
 @media(prefers-reduced-motion:reduce) {
   #site-refresh[aria-busy=true] svg { animation:none; }
 }
+/* The release label sits over the wordmark without consuming a toolbar slot. */
+#site-wordmark.brand {
+  display:grid;justify-items:start;align-content:center;gap:2px;line-height:1;
+}
+#site-wordmark .wordmark-stage {
+  color:var(--muted);font-size:9px;font-weight:650;letter-spacing:.055em;line-height:1;
+}
+#site-wordmark .wordmark-name {
+  margin:0;font-weight:800;line-height:1.1;white-space:nowrap;
+}
+#site-wordmark .wordmark-name > span {font-weight:400}
 @media(max-width:410px) {
   #site-wordmark {
-    display:block;white-space:normal;font-size:clamp(13px,4vw,16px);
+    font-size:clamp(13px,4vw,16px);
     line-height:1.25;letter-spacing:-.35px;
   }
-  #site-wordmark > span:last-child { margin-inline-start:0; }
+  #site-wordmark .wordmark-name {max-inline-size:100%;white-space:normal}
   .has-site-refresh .top .top-actions { gap:3px; }
 }
 
