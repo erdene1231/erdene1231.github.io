@@ -528,7 +528,7 @@ function updateAccount() {
   social?.accountChanged();adminProfileUI?.accountChanged();adminUI?.accountChanged();tutorialUI?.accountChanged();groupUI?.accountChanged();learningUI?.accountChanged();
   for(const id of ['full-name','first-name','last-name','school','avatar-file','remove-avatar','account-bio','account-file-open'])$(id).disabled=profileLoading||profileSaving||!myProfile;
   $('reload-profile').hidden=!user||!!myProfile;$('reload-profile').disabled=profileLoading;
-  renderAccountBadge();$('storage-label').textContent=user?'Account-д хадгална':'Энэ төхөөрөмжид хадгална';
+  renderAccountBadge();
   $('auth-form').hidden=!client||!!user;$('signout').hidden=!user;$('retry-sync').hidden=!user||!Object.keys(dirty).length;
   $('profile-form').hidden=!client||!user;$('save-username').disabled=profileLoading||profileSaving||!myProfile;$('username').disabled=profileLoading||profileSaving||!myProfile;
   $('current-username').textContent=username?'':'Username-ээ тохируулсны дараа бодсон хүмүүсийн жагсаалтад гарна.';
