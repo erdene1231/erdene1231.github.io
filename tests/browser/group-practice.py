@@ -50,7 +50,8 @@ fixture = r"""async gid=>{
   if(name==='study_request_join'){requests.set(actor,'pending');return {data:'pending'};}
   if(name==='study_join_queue')return {data:[...requests].filter(([,state])=>state==='pending').map(([id])=>({user_id:id,username:id}))};
   if(name==='study_review_join'){if(args.p_accept)newMembers.add(args.p_user_id);requests.delete(args.p_user_id);return {data:null};}
-  if(name==='study_report_data')return {data:people.map(m=>({user_id:m.id,full_name:m.id==='pupil'?'Outdated display name':m.name,first_name:m.id==='pupil'?'Student':undefined,last_name:m.id==='pupil'?'Example':undefined,username:m.username,has_report:m.id==='pupil',is_member:true,can_edit:m.id===actor,report_date:args.p_dates[0],solved_problems:m.id==='pupil'?'Pinned note':'',topics:'',notes:'',difficulty:''}))};
+  if(name==='study_report_data')return {data:people.map(m=>({user_id:m.id,full_name:m.id==='pupil'?'Outdated display name':m.name,first_name:m.id==='pupil'?'Student':undefined,last_name:m.id==='pupil'?'Example':undefined,username:m.username,has_report:m.id==='pupil',is_member:true,can_edit:m.id===actor,report_date:args.p_dates[0],problem_count:m.id==='pupil'?19:null,solved_problems:m.id==='pupil'?'Pinned note':'',topics:'',notes:'',difficulty:''}))};
+  if(name==='study_journal_solved_counts')return window.failJournalAuto ? {error:{code:'57014'}} : {data:[{user_id:'coach',solved_count:0},{user_id:'pupil',solved_count:args.p_date===todayInMongolia()?2:1}]};
   if(name==='study_daily_partial_reports')return {data:args.p_dates.includes(todayInMongolia())?[{day:todayInMongolia(),user_id:'pupil',problem_id:'p18',title:'Problem 18',partial_score:42.5}]:[]};
   if(name==='study_practice_reports'){
    return {data:args.p_dates.includes(todayInMongolia())?[...books.values()].flatMap(b=>b.members.flatMap(m=>b.tasks.filter(t=>m.scores[t.id]>=t.max_score).map(t=>({day:todayInMongolia(),user_id:m.id,problem_id:t.id,title:t.title})) )):[]};
@@ -324,6 +325,21 @@ try:
         expect(page).to_have_url(report_url)
         expect(page.locator("#group-reports")).to_contain_text("Problem 1")
         expect(page.locator("#group-day-summary")).to_contain_text("2 группийн сангаас нэмэгдсэн")
+        pupil_count=page.locator(".group-journal-card").filter(has_text="@student").locator(".group-journal-number")
+        coach_count=page.locator(".group-journal-card").filter(has_text="@coach").locator(".group-journal-number")
+        expect(pupil_count).to_have_text("2")
+        expect(coach_count).to_have_text("0")
+        page.locator("#group-prev-day").click()
+        expect(pupil_count).to_have_text("1")
+        page.evaluate("window.failJournalAuto=true")
+        page.locator("#group-notes-view .group-calendar-trigger").click()
+        page.locator("#group-notes-view .group-calendar-today").click()
+        expect(pupil_count).to_have_text("19")
+        expect(coach_count).to_have_text("—")
+        page.evaluate("window.failJournalAuto=false")
+        page.locator("#group-notes-view .group-calendar-trigger").click()
+        page.locator("#group-notes-view .group-calendar-today").click()
+        expect(pupil_count).to_have_text("2")
         calendar=page.locator("#group-notes-view .group-calendar-trigger")
         calendar.click()
         pop=page.locator("#group-notes-view .group-calendar-popup")

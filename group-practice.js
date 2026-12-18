@@ -8,7 +8,7 @@ import {bindProblemLink,problemPracticePath} from './problem-links.js?v=5';
 import {problemReferenceKey} from './learning-model.js?v=146';
 import {openProblemSelection} from './problem-selection-dialog.js?v=175';
 import {MAX_TASKS,MAX_SCORE,parseScore,standings,canSortSavedSet,practiceRating,restorePracticeOrder,sortPracticeTasks} from './group-practice-model.js?v=2';
-import {attachGroupCalendar} from './group-calendar.js?v=1';
+import {attachGroupCalendar} from './group-calendar.js?v=2';
 
 const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const button=(text,run,cls)=>{const b=node('button',text,cls);b.type='button';b.onclick=run;return b;};
