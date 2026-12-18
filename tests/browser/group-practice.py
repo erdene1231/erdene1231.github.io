@@ -176,7 +176,7 @@ try:
         for _ in range(14):
             available.first.click()
         picker.locator("[data-selection-apply]").click()
-        expect(editor.locator("input[type=number]")).to_have_count(0)
+        expect(editor.locator("input[type=number]:not(.group-calendar-year)")).to_have_count(0)
         expect(editor.locator(".practice-edit-tasks li")).to_have_count(15)
         editor.get_by_role("button", name="Хадгалах", exact=True).click()
         expect(board.get_by_role("heading", name="Daily 15")).to_be_visible()
