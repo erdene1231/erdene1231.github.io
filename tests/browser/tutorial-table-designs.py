@@ -26,10 +26,11 @@ with sync_playwright() as p,serve(ROOT) as origin:
         section=page.locator('#tutorial-content section').first
         semantic=section.locator('.tutorial-table-wrap table'); grids=section.locator('table.diagram-grid')
         expect(semantic).to_have_count(2);expect(grids).to_have_count(1)
-        expect(semantic.first).to_have_attribute('data-lesson-table-design','medium-slate')
+        expect(semantic.first).to_have_attribute('data-lesson-table-design','information-slate')
         expect(semantic.nth(1).locator('tbody tr')).to_have_count(21)
         expect(semantic.first.locator('td').last).to_have_css('background-color','rgb(239, 122, 60)')
         expect(semantic.first.locator('th').first).not_to_have_css('background-color','rgba(0, 0, 0, 0)')
+        expect(grids.first).to_have_attribute('data-lesson-table-design','diagram-blue')
         expect(grids.first.locator('.highlight')).to_have_count(1)
         assert grids.first.locator('.highlight').evaluate("el=>!el.style.backgroundColor")
         svg=section.locator('.tutorial-artboard svg').first
@@ -40,6 +41,9 @@ with sync_playwright() as p,serve(ROOT) as origin:
         props=['backgroundColor','backgroundColor','fill']
         paint=lambda:[node.evaluate('(e,p)=>getComputedStyle(e)[p]',prop) for node,prop in zip(themed,props)]
         before=paint()
+        expected=['rgb(74, 87, 107)','rgb(249, 251, 253)','rgb(238, 243, 249)'] if theme=='light' else ['rgb(58, 72, 91)','rgb(21, 31, 45)','rgb(27, 41, 57)']
+        assert before==expected,(before,expected)
+        expect(section.locator('.tutorial-graph-play').first).to_have_css('border-top-color','rgba(0, 0, 0, 0)')
         page.locator('#theme-toggle').click()
         expect(page.locator('html')).to_have_attribute('data-theme','dark' if theme=='light' else 'light')
         assert all(a!=b for a,b in zip(paint(),before)),(before,paint())
@@ -53,7 +57,7 @@ with sync_playwright() as p,serve(ROOT) as origin:
         expect(small_frame.locator('.gs-cp-popup-fallback a')).to_be_visible()
         transfer=page.evaluate("""()=>{const k=Object.keys(localStorage).find(k=>k.startsWith('erdene.graph-studio.v2.workspace.'));return JSON.parse(localStorage[k]).shapes[0]}""")
         assert transfer['rows']==small['rows'] and transfer['colLabels']==small['headers']
-        assert transfer['cellColors']['1,1']=='#ef7a3c' and transfer['cellColors']['0,0']
+        assert transfer['cellColors']['1,1']=='#ef7a3c' and transfer['cellColors']['0,0']=='#f5f5f7'
         assert not section.locator('.lesson-visual-frame').filter(has=page.get_by_role('columnheader',name='Index',exact=True)).count(),'oversize table must not masquerade as a compatible import'
         assert page.evaluate('window.testTutorials[0].body.sections[0].blocks')==blocks
         assert not errors,errors

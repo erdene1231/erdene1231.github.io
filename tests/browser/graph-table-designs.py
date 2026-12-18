@@ -1,4 +1,4 @@
-"""22 Studio presets, focus, undo and persisted colors via the real editor."""
+"""24 Studio presets, focus, undo and persisted colors via the real editor."""
 import json,os,runpy
 from pathlib import Path
 from playwright.sync_api import expect,sync_playwright
@@ -22,14 +22,23 @@ with sync_playwright() as p,serve(ROOT) as origin:
         gallery=view.locator('[data-table-design-gallery]')
         expect(gallery).to_be_visible()
         gallery.locator('summary').click()
-        expect(gallery.locator('button[data-table-design]')).to_have_count(23)
-        swatch=gallery.locator('[data-table-design="dark-green"]')
-        expect(swatch).to_have_attribute('aria-label','Dark · Green' if lang=='en' else 'Бараан · Ногоон')
+        expect(gallery.locator('button[data-table-design]')).to_have_count(25)
+        grid=gallery.locator('[data-table-design="diagram-blue"]')
+        expect(grid).to_have_attribute('aria-label','Grid diagram' if lang=='en' else 'Хүснэгтэн диаграмм')
+        grid.click()
+        expect(grid).to_have_attribute('aria-pressed','true')
+        expect(view.locator('[data-table-header-fill="0"]')).to_have_css('fill','rgb(219, 229, 241)' if theme=='light' else 'rgb(48, 67, 89)')
+        view.locator('.gs-canvas').press('Control+z')
+        assert 'cellColors' not in page.evaluate("k=>JSON.parse(localStorage[k]).shapes[0]",key)
+        if not gallery.evaluate('e=>e.open'):gallery.locator('summary').click()
+        swatch=gallery.locator('[data-table-design="information-slate"]')
+        expect(swatch).to_have_attribute('aria-label','Information table' if lang=='en' else 'Мэдээллийн хүснэгт')
         swatch.click();expect(swatch).to_have_attribute('aria-pressed','true');expect(swatch).to_be_focused()
         head=view.locator('[data-table-header-fill="0"]')
         expect(head).to_have_count(1)
         expect(swatch.locator('[data-palette-mode]')).to_have_count(2)
         before=head.evaluate('e=>getComputedStyle(e).fill')
+        assert before==('rgb(74, 87, 107)' if theme=='light' else 'rgb(58, 72, 91)')
         original_doc=page.evaluate("k=>localStorage[k]",key)
         if width<500:
             # The mobile inspector overlays the board, but the toolbar toggle

@@ -1,4 +1,4 @@
-import {LESSON_TABLE_DESIGN,LESSON_GRID_DESIGN,tableDesignFill,matchingTableDesign,tableThemePair,pairedTablePaint,lessonTableArtboard,lessonTableShape} from './graph-table-presets.js?v=2';
+import {LESSON_TABLE_DESIGN,LESSON_GRID_DESIGN,tableDesignFill,matchingTableDesign,tableThemePair,tableThemeBorder,readerTableDesign,pairedTablePaint,lessonTableArtboard,lessonTableShape} from './graph-table-presets.js?v=2';
 import {edgeWeightMetrics,vertexNoteMetrics} from './graph-text-metrics.js?v=218';
 import {appendTutorialGraphAction} from './tutorial-graph-studio.js?v=179';
 import {usesLayerPaint} from './graph-layer-order.js?v=165';
@@ -33,16 +33,18 @@ function styleLessonTable(table,block,design){
  const hasHead=!!table.tHead;
  const cellColors=Object.fromEntries((block.gridPresentation?.colors||[]).filter(({row})=>row>=0).map(({row,col,color})=>[row+','+col,color]));
  const existing=matchingTableDesign({rows:block.rows,cellColors,colLabels:hasHead,merges:[],cellHighlights:[]});
- const selected=existing||design;
+ const selected=readerTableDesign(existing,design);
+ const border=tableThemeBorder(selected);
+ if(border)pairedTablePaint(table,'border-color',border);
  table.dataset.lessonTableDesign=selected;
  for(const row of table.rows){
   const r=row.parentElement===table.tHead?-1:row.rowIndex-(table.tHead?.rows.length??0);
-  const fill=tableDesignFill(selected,r,hasHead);
+  const existingFill=existing&&tableDesignFill(existing,r,hasHead);
   const pair=tableThemePair(selected,r,hasHead);
   for(const cell of row.cells){
    if(cell.classList.contains('highlight'))continue;
    const raw=cellColors[r+','+(cell.dataset.gridCol??cell.cellIndex)]?.toLowerCase();
-   if(cell.style.backgroundColor&&(!existing||raw!==fill))continue;
+   if(cell.style.backgroundColor&&(!existing||raw!==existingFill))continue;
    pairedTablePaint(cell,'background-color',pair);
    pairedTablePaint(cell,'color',pair.map(gridTextColor));
   }
@@ -70,7 +72,7 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
  if(!b||typeof b!=='object'){parent.append(node('aside',lang==='en'?'This content needs a review.':'Энэ агуулгын хэсгийг шалгах шаардлагатай.','tutorial-note'));return true;}
  if(b.type==='table'){
   renderSemanticTable(b,parent);
-  if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang,{tableDesign:(b.type==='table'||b.lessonGrid?.kind==='table'?LESSON_TABLE_DESIGN:LESSON_GRID_DESIGN)});
+  if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang,{tableDesign:LESSON_TABLE_DESIGN});
   return true;
  }
  if(!['rich','heading','quote','callout','checklist','divider','image','diagram','problem','tutorial','quiz'].includes(b.type))return false;
@@ -101,7 +103,7 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
    renderSemanticTable(compact,target,b.artboard?.font==='serif');
    if(below)target.append(below);
    if(framed)parent.append(target);
-   if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang,{tableDesign:(b.type==='table'||b.lessonGrid?.kind==='table'?LESSON_TABLE_DESIGN:LESSON_GRID_DESIGN)});
+   if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang,{tableDesign:LESSON_TABLE_DESIGN});
    return true;
   }
   if(compact){

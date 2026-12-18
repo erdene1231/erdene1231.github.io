@@ -1,11 +1,13 @@
 /* Shared paint tokens for live switching without rewriting graph documents. */
 [data-table-theme-pair] {
+ --tt-border-color:var(--tt-border-color-light);
  --tt-background-color:var(--tt-background-color-light);
  --tt-color:var(--tt-color-light);
  --tt-fill:var(--tt-fill-light);
  --tt-stroke:var(--tt-stroke-light);
 }
 html[data-theme=dark] [data-table-theme-pair] {
+ --tt-border-color:var(--tt-border-color-dark);
  --tt-background-color:var(--tt-background-color-dark);
  --tt-color:var(--tt-color-dark);
  --tt-fill:var(--tt-fill-dark);
@@ -18,3 +20,19 @@ html[data-theme=dark] .gs-table-design-pair [data-palette-mode=dark] {outline:1p
 .gs-table-design-pair-tip {display:block;margin:6px 0;font-size:.7rem;color:var(--muted)}
 .gs-table-designs .gs-table-design-grid {grid-template-columns:repeat(auto-fit,minmax(52px,1fr))}
 .gs-table-designs .gs-table-design-tile {min-inline-size:0}
+
+/* Prose and diagrams keep their native accessible table structure. */
+table:is([data-lesson-table-design="information-slate"],[data-lesson-table-design="diagram-blue"]) :is(th,td):not(.highlight) {
+ border-color:var(--tt-border-color,var(--line));
+}
+:is(#tutorial-reader,#problem-statement,#problem-editorial,.tutorial-content) .tutorial-graph-action button.tutorial-graph-play,
+:is(#tutorial-reader,#problem-statement,#problem-editorial,.tutorial-content) .tutorial-graph-action button.tutorial-graph-play:hover:not(:disabled) {
+ border-color:transparent;
+ background:transparent;
+ box-shadow:none;
+}
+.tutorial-content .tutorial-graph-action .tutorial-graph-play:hover {color:var(--ui-action,var(--green))}
+.tutorial-content .tutorial-graph-action .tutorial-graph-play:focus-visible {
+ outline:2px solid var(--ui-action,var(--green));
+ outline-offset:2px;
+}
