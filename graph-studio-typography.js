@@ -43,6 +43,7 @@ function useSharedSize(items){
     new Set(items.map(t=>t.object.type+':'+(t.object.id??t.object.i))).size>1;
 }
 
+let checkboxLabelId=0;
 
 export function createTypographyControls({tag,button,targets,apply,editText,editTexts,previewSize,cancelEdit}){
   const element=tag('details','gs-properties gs-typography');
@@ -120,7 +121,8 @@ export function createTypographyControls({tag,button,targets,apply,editText,edit
     if(row.size&&document.activeElement!==row.size)showFontSize(row.size,[effectiveTypographySize(t)]);
     if(row.text&&document.activeElement!==row.text&&row.text.value!==t.text)row.text.value=t.text;
     if(row.preview)row.preview.textContent=t.position?t.position+(t.text?' · '+t.text:''):t.text;
-    row.checkbox.setAttribute('aria-label',t.kind+(t.position?' '+t.position:'')+(t.text?' · '+t.text:''));
+    const description=t.text?'· '+t.text:'';
+    if(row.description.textContent!==description)row.description.textContent=description;
   }
   // Keep both vertex text fields mounted
   // while typing, even when a canvas repaint refreshes their backing objects.
@@ -249,8 +251,16 @@ export function createTypographyControls({tag,button,targets,apply,editText,edit
         const row=tag('div','gs-typography-row'),check=tag('label','gs-check'),checkbox=tag('input');
         checkbox.type='checkbox';checkbox.checked=chosen.has(t.key);checkbox.dataset.typographyKey=t.key;
         checkbox.onchange=()=>{if(checkbox.checked)chosen.add(t.key);else chosen.delete(t.key);sync();};
-        check.append(checkbox,tag('span','gs-typography-kind',t.kind+(t.position?' '+t.position:'')));
-        const parts={checkbox};
+        const kind=tag('span','gs-typography-kind'),caption=tag('span','',t.kind),description=tag('span');
+        const id='gs-typography-label-'+(++checkboxLabelId);
+        kind.id=id;description.id=id+'-text';description.hidden=true;description.dataset.siteNoTranslate='';
+        kind.append(caption);
+        if(t.position){
+          const position=tag('span','',' '+t.position);position.dataset.siteNoTranslate='';kind.append(position);
+        }
+        checkbox.setAttribute('aria-labelledby',kind.id+' '+description.id);
+        check.append(checkbox,kind,description);
+        const parts={checkbox,description};
         if(!sharedSize){
           parts.size=sizeInput();
           parts.size.dataset.typographySize=t.key;parts.size.setAttribute('aria-label',t.item?.type==='text'?siteText('Бичгийн хэмжээ (px)','Font size (px)'):t.kind+' · үсгийн хэмжээ');
