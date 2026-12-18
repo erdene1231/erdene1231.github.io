@@ -748,12 +748,14 @@ export function setupGroups(ctx) {
     }
     function editReport(row) {
         if (mutating || !row.can_edit || loadedDay !== $('group-day').value) return;
-        editing = {...row, group_id: currentId};
+        editing = {...row, group_id: currentId, countEdited:false, difficultyEdited:false};
         $('group-report-person').textContent = personName(row) + (row.username ? ' · @' + row.username : '');
         $('group-report-date').textContent = row.report_date + ' · ' + dayName(row.report_date);
         $('group-report-problems').value = row.solved_problems;
-        $('group-report-count').value = row.problem_count ?? '';
-        $('group-report-difficulty').value = row.difficulty;
+        const suggestedCount=!row.has_report&&Number.isSafeInteger(row.auto_solved_count)&&row.auto_solved_count>=0&&row.auto_solved_count<=100000
+            ?row.auto_solved_count:null;
+        $('group-report-count').value = row.problem_count ?? suggestedCount ?? '';
+        $('group-report-difficulty').value = row.difficulty || '';
         $('group-report-topics').value = row.topics; $('group-report-notes').value = row.notes;
         $('group-report-message').textContent = ''; todayRequest++; todayBusy = false;
         $('group-report-today').hidden = row.user_id !== ctx.user()?.id;
@@ -761,7 +763,31 @@ export function setupGroups(ctx) {
         $('group-report-save').disabled = false;
         $('group-report-today-message').textContent = '';
         todayDateLabel(); $('group-report-editor').showModal();
+        if(row.is_member&&!row.has_report)void prefillReportStats(editing);
         if(row.user_id===ctx.user()?.id)void prefillOwnSolved(editing);
+    }
+    async function prefillReportStats(target) {
+        const actor=ctx.user()?.id,token=version,client=ctx.client();
+        if(!actor||!client)return;
+        try{
+            const result=await rpc(client,'study_journal_editor_defaults',{
+                p_group_id:target.group_id,p_user_id:target.user_id,p_date:target.report_date,
+            });
+            if(!result||mutating||!current(token)||editing!==target||currentId!==target.group_id||
+                ctx.user()?.id!==actor||!$('group-report-editor').open)return;
+            const count=$('group-report-count'),difficulty=$('group-report-difficulty');
+            if(!target.countEdited&&target.problem_count==null&&Number.isSafeInteger(result.solved_count)&&result.solved_count>=0&&result.solved_count<=100000){
+                count.value=String(result.solved_count);
+            }
+            const {min_rating:min,max_rating:max,rated_count:rated,solved_count:total,has_estimates:estimated}=result;
+            if(!target.difficultyEdited&&difficulty.value===''&&Number.isSafeInteger(rated)&&rated>0&&
+                Number.isFinite(min)&&Number.isFinite(max)&&min>0&&max>=min){
+                const range=String(min)+(max===min?'':'–'+max);
+                const qualifier=Number.isSafeInteger(total)&&total>rated
+                    ?siteText(' · '+rated+'/'+total+' үнэлгээтэй',' · '+rated+'/'+total+' rated'):'';
+                difficulty.value=(estimated===true?'≈ ':'')+range+qualifier;
+            }
+        }catch{/* Network or permission errors leave the existing draft editable. */}
     }
     async function prefillOwnSolved(target) {
         // Personal site progress is staged for the author, not published to a group without their existing Save action.
@@ -1057,7 +1083,12 @@ export function setupGroups(ctx) {
     $('group-day').onchange = () => void loadDay(); $('group-report-filter').onchange = renderReports;
     for (const [id, delta] of [['group-prev-day', -1], ['group-next-day', 1]]) $(id).onclick = () => {if (validDate($('group-day').value)) {$('group-day').value = shiftDate($('group-day').value, delta); void loadDay();}};
     $('group-own-report').onclick = () => {const row = rows.find(row => row.user_id === ctx.user()?.id); if (row) editReport(row);};
-    $('group-count-lines').onclick = () => {$('group-report-count').value = $('group-report-problems').value.split(/\r?\n/).filter(line => line.trim()).length;};
+    $('group-report-count').oninput=()=>{if(editing)editing.countEdited=true;};
+    $('group-report-difficulty').oninput=()=>{if(editing)editing.difficultyEdited=true;};
+    $('group-count-lines').onclick = () => {
+        if(editing)editing.countEdited=true;
+        $('group-report-count').value = $('group-report-problems').value.split(/\r?\n/).filter(line => line.trim()).length;
+    };
     $('group-members-open').onclick = () => {if (detail) {$('group-members-message').textContent = ''; $('group-members-dialog').showModal();}};
     $('group-invite').onclick = () => {
         if(!detail?.is_member&&!detail?.can_manage)return;

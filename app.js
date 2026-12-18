@@ -21,7 +21,7 @@ import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
 import {profileHash,setupLearning} from './learning.js?v=190';
 import {setupTutorials,typeset} from './tutorials.js?v=199';
-import {setupGroups} from './groups.js?v=212';
+import {setupGroups} from './groups.js?v=213';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
 import {CURRENT_EMPTY,cleanProgress,parseCurrentBackup,progressRows,updateProgress,progressScore,parseProgressScore,progressMaxScore,personalScorePatch} from './progress.js?v=200';
 import {getSolvers} from './community.js?v=52';
