@@ -1,6 +1,6 @@
 // Native editable chart/table objects. Only bounded numbers, six-digit colors,
 // strings and cell ranges are accepted; an imported document cannot supply SVG.
-import {tableDesignHeader,displayTableDesign,tableDesignFill,tableThemePair,pairedTablePaint} from './graph-table-presets.js?v=2';
+import {tableDesignHeader,displayTableDesign,tableDesignFill,tableThemePair,tableThemeBorder,pairedTablePaint} from './graph-table-presets.js?v=2';
 import {gridTextColor} from './tutorial-grid.js?v=145';
 export const DATA_TYPES=['pie','bar','table'];
 export const isDataShape=type=>DATA_TYPES.includes(type);
@@ -210,7 +210,7 @@ export function drawDataShape(g,s,frame,ink,svg,enhanceMath){
     const surface=(element,pair)=>{
       if(pair){
         pairedTablePaint(element,'fill',pair);
-        pairedTablePaint(element,'stroke',['#64768b','#8295ab']);
+        pairedTablePaint(element,'stroke',tableThemeBorder(design)??['#64768b','#8295ab']);
       }
       return element;
     };

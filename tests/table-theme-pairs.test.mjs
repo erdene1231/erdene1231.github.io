@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {TABLE_DESIGNS,TABLE_THEME_PAIRS,applyTableDesign,matchingTableDesign,tableDesignFill,tableThemePair,lessonTableShape} from '../graph-table-presets.js';
+import {LESSON_TABLE_DESIGN,LESSON_GRID_DESIGN,TABLE_DESIGNS,TABLE_THEME_PAIRS,applyTableDesign,matchingTableDesign,tableDesignFill,tableThemePair,tableThemeBorder,displayTableDesign,lessonTableShape} from '../graph-table-presets.js';
 import {gridTextColor} from '../tutorial-grid.js';
 
-test('22 presets pair visibly distinct light and dark fills with readable foregrounds',()=>{
+test('24 presets pair visibly distinct light and dark fills with readable foregrounds',()=>{
  for(const {id} of TABLE_DESIGNS)for(const row of [-1,0,1,2]){
   const pair=tableThemePair(id,row,true);
   assert.notEqual(...pair);
@@ -13,7 +13,7 @@ test('22 presets pair visibly distinct light and dark fills with readable foregr
    assert.ok(Math.max(a,b)/Math.min(a,b)>=4.5);
   }
  }
- assert.equal(Object.keys(TABLE_THEME_PAIRS).length,22);
+ assert.equal(Object.keys(TABLE_THEME_PAIRS).length,24);
 });
 test('matches stored presets without treating sparse colors or custom overrides as a theme',()=>{
  const plain={type:'table',rows:[['a','b'],['c','d'],['e','f']],colLabels:['x','y'],merges:[]};
@@ -40,4 +40,25 @@ test('inverse monochrome paints all bands solid while leaving literal custom bla
  assert.equal(lessonTableShape(custom).cellColors['0,0'],'#000000');
  const literal={...inverse,cellColors:Object.fromEntries(Object.keys(inverse.cellColors).map(key=>[key,'#000000']))};
  assert.equal(matchingTableDesign(literal),null);
+});
+
+test('reader tables and diagrams use distinct shared studio palettes without changing the authored document',()=>{
+ const table={type:'table',rows:[['1','50'],['2','50'],['3','50']],colLabels:['Subtask','Score'],merges:[]};
+ const saved=applyTableDesign(table,'medium-slate');
+ saved.cellColors['1,1']='#ee7f3b';
+ const before=JSON.stringify(saved);
+ const info=lessonTableShape(saved,LESSON_TABLE_DESIGN);
+ const grid=lessonTableShape(saved,LESSON_GRID_DESIGN);
+ assert.equal(displayTableDesign(info),LESSON_TABLE_DESIGN);
+ assert.equal(displayTableDesign(grid),LESSON_GRID_DESIGN);
+ assert.equal(matchingTableDesign(JSON.parse(JSON.stringify(info))),LESSON_TABLE_DESIGN);
+ assert.equal(info.cellColors['1,1'],'#ee7f3b');
+ assert.equal(grid.cellColors['1,1'],'#ee7f3b');
+ assert.equal(JSON.stringify(saved),before);
+ assert.deepEqual(info.rows,table.rows);
+ const [light,dark]=tableThemePair(LESSON_TABLE_DESIGN,-1,true);
+ assert.equal(light,'#4a576b');
+ assert.equal(dark,'#3a485b');
+ assert.notDeepEqual(tableThemeBorder(LESSON_TABLE_DESIGN),tableThemeBorder(LESSON_GRID_DESIGN));
+ assert.notEqual(tableDesignFill(LESSON_GRID_DESIGN,0),tableDesignFill(LESSON_GRID_DESIGN,-1));
 });
