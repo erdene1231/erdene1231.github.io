@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import {csesSections} from '../cses-index.js';
-import {indexCsesProblems, sortTasks} from '../cses.js';
+import {formatAcceptance, indexCsesProblems, sortTasks} from '../cses.js';
 
 test('official CSES sections list 400 unique tasks and every task reuses a catalog entry',()=>{
  const data=JSON.parse(readFileSync(new URL('../problems.json',import.meta.url)));
@@ -37,4 +37,25 @@ test('sorting keeps the original list intact',()=>{
  assert.deepEqual(sortTasks(tasks,'name').map(r=>r[0]),[3,2,1]);
  assert.deepEqual(sortTasks(tasks,'solved').map(r=>r[0]),[3,1,2]);
  assert.deepEqual(tasks.map(r=>r[0]),[1,2,3]);
+});
+
+test('acceptance ratio distinguishes zero, absent and impossible user counts',()=>{
+ assert.equal(formatAcceptance([1,'Weird Algorithm',186693,194853]),'95.8%');
+ assert.equal(formatAcceptance([1,'Zero solved',0,9]),'0.0%');
+ for(const counts of [[0,0],[3],[3,2],[-1,3],[0.5,5],[0,null],['0',5],[Infinity,6]]){
+  assert.equal(formatAcceptance([1,'Invalid',...counts]),'—');
+ }
+});
+
+test('sort uses precise ratios, preserves original ties and puts unavailable ratios last',()=>{
+ const rows=[
+  [1,'High',90,100], [2,'More solved but low',100,200],
+  [3,'Rounds to 66.7',6666,10000], [4,'Also rounds to 66.7',2,3],
+  [5,'Exactly tied',18,20], [6,'No attempts',0,0], [7,'Zero solved',0,2], [8,'Missing attempts',100],
+ ];
+ assert.deepEqual(sortTasks(rows,'ac-desc').map(r=>r[0]),[1,5,4,3,2,7,6,8]);
+ assert.deepEqual(sortTasks(rows,'ac-asc').map(r=>r[0]),[7,2,3,4,1,5,6,8]);
+ assert.deepEqual(sortTasks(rows,'official').map(r=>r[0]),[1,2,3,4,5,6,7,8]);
+ const n=Number.MAX_SAFE_INTEGER;
+ assert.deepEqual(sortTasks([[1,'Lower',n-2,n-1],[2,'Higher',n-1,n]],'ac-desc').map(r=>r[0]),[2,1]);
 });
