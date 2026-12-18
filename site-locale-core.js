@@ -86,7 +86,7 @@ export const coreLocale={
  'Алгоритмын тэмцээнүүдэд оролцож, C++ шийдлээ илгээн, автомат шалгалтаар оноогоо аваарай.':'Enter programming contests, submit C++ solutions, and get automatic judging.',
  'Тэмцээнүүд рүү':'Browse contests','CMS тусдаа account ашиглана.':'The judge uses a separate account.',
  'Сан дахь бодлого':'Problems in the library','Бодсон':'Solved','Оролдож байгаа':'Trying','Эхлээгүй':'Not started',
- 'Энэ төхөөрөмжид хадгална':'Saved on this device','Account-д хадгална':'Saved to your account',
+ 'Энэ төхөөрөмжид хадгална':'Saved on this device','Account-д хадгална':'Saved to your account','Гүйцэтгэл':'Completion',
  'Энэ хэсэгт нэвтэрсэн админ хандах боломжтой.':'Only signed-in administrators can access this section.',
  'Сургалтын ахицыг хадгалах':'Save learning progress','СИСТЕМТЭЙ БЭЛТГЭЛ':'STRUCTURED PRACTICE',
  '1300–1400 түвшнээс эхлэх хөтөлбөр. Өөрийн хурдаар суралцаж, дутагдсан prerequisite-ээ нөхөж үзээрэй.':'A program aimed at the 1300–1400 level. Study at your own pace and revisit any prerequisites you need.',

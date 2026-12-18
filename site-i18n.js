@@ -1,4 +1,4 @@
-import {coreLocale,corePatterns} from './site-locale-core.js?v=148';
+import {coreLocale,corePatterns} from './site-locale-core.js?v=149';
 
 const key='erdene:site-language';
 let locale='mn';
