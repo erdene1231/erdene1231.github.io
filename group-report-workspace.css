@@ -72,12 +72,16 @@
 #groups .group-practice-tabs {
   border-bottom:1px solid var(--ui-line);margin:8px 0 16px;gap:12px;
 }
-#groups .group-practice-tabs > button:not([hidden]) {
+#groups #group-detail-view .group-practice-tabs > button:not([hidden]) {
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
   background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;
   margin:0 0 -1px;padding:6px 10px;min-block-size:40px;
 }
-#groups .group-practice-tabs > button[aria-pressed=true]:not([hidden]) {
+/* These are underlined tabs, not filled primary buttons, including on hover. */
+#groups #group-detail-view .group-practice-tabs > button:hover:not(:disabled) {
+  background:transparent;border-color:transparent;color:var(--ui-action);
+}
+#groups #group-detail-view .group-practice-tabs > button[aria-pressed=true]:not([hidden]) {
   background:transparent;color:var(--ui-action);border-bottom-color:currentColor;
 }
 body[data-site-page=groups] #groups .group-day-bar {
