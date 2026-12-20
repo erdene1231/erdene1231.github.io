@@ -4,6 +4,7 @@ import {uiIcon} from './ui-icons.js?v=1';
 import {createRowMenu} from './studio-row-menu.js?v=1';
 import {problemSharePath} from './problem-links.js?v=5';
 import {editorAutosaveEnabled,onEditorAutosaveChange} from './editor-autosave.js?v=1';
+import {studioAutosaveAction} from './studio-autosave-action.js?v=1';
 import {newProblemDrafts,problemDraftMatches,problemDraftSnapshot,problemDraftTarget,readProblemDraft,writeProblemDraft} from './problem-studio-drafts.js?v=1';
 
 export const problemStudioUrl=(id='')=>'/?'+new URLSearchParams({studio:'problem',...(id?{edit:id}:{})})+'#admin-section';
@@ -47,6 +48,7 @@ export function mountProblemStudio(api){
  const docPanels={...api.documents,metadata:document.createElement('section')};
  // Save and archive remain wired to the original editor validation and handlers.
  const fileActions=menu.querySelector('.ps-file-actions');
+ buttons['save-as'].after(studioAutosaveAction('ps-auto-save',()=>{menu.open=false;buttons.file.focus({preventScroll:true});}));
  const scopedSaves=['statement','editorial'].map(kind=>{
   const original=$('admin-save-'+kind);
   const footer=original.closest('.ps-document-actions'),feedback=footer.nextElementSibling;

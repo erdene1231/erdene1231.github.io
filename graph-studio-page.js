@@ -9,6 +9,7 @@ import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=15
 import {renderGraphArtboard} from './graph-artboard.js?v=176';
 import {uiIcon} from './ui-icons.js?v=1';
 import {editorAutosaveEnabled,onEditorAutosaveChange} from './editor-autosave.js?v=1';
+import {studioAutosaveAction} from './studio-autosave-action.js?v=1';
 
 
 const $=id=>document.getElementById(id);
@@ -493,6 +494,7 @@ home.onclick=()=>{if(!job)switchTab(tabs[0]);};
 $('gs-file-open').onclick=()=>{closeFiles();setLibraryOpen(true);};
 $('gs-file-save').onclick=()=>{closeFiles();if(!actor){if(mode==='local'){studio.finishMotion();localSave();renderTabs();}else $('gs-export').click();return;}if(record)void store('update');else showSaveAs();};
 $('gs-file-save-as').onclick=()=>{closeFiles();if(actor)showSaveAs();else $('gs-export').click();};
+$('gs-file-save-as').after(studioAutosaveAction('gs-file-auto-save',()=>closeFiles(true)));
 name.addEventListener('input',()=>{name.removeAttribute('aria-invalid');updateStorage();renderTabs();queueSession();});
 async function store(kind,fromDialog=false){
  if(kind==='update'&&!record)return;

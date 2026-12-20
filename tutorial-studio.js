@@ -2,6 +2,7 @@ import {uiIcon} from './ui-icons.js?v=1';
 import {mountTutorialLibrary} from './tutorial-studio-library.js?v=1';
 import {siteText,onSiteLanguage} from './site-i18n.js?v=165';
 import {mountTutorialStudioPanes} from './tutorial-studio-panes.js?v=4';
+import {studioAutosaveAction} from './studio-autosave-action.js?v=1';
 
 // The studio arranges the existing form controls; the editor remains the only
 // owner of document data, auth, draft recovery, saving and publication.
@@ -320,7 +321,8 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  window.addEventListener('resize',fitFileActions);
  window.visualViewport?.addEventListener('resize',fitFileActions);
 
- fileActions.append(readerPreview,preview,save,publish,unpublish,el('hr'),...transfer);
+ const autoSave=studioAutosaveAction('tutorial-file-auto-save',()=>{menu.open=false;menuSummary.focus({preventScroll:true});});
+ fileActions.append(readerPreview,preview,save,autoSave,publish,unpublish,el('hr'),...transfer);
  if(fileInput)form.prepend(fileInput);
  toolbar.remove();oldActions.remove();
  for(const entry of transfer)entry.addEventListener('click',()=>{menu.open=false;});

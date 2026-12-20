@@ -1,4 +1,4 @@
-"""Check the real Settings and Graph Studio with local fixtures only."""
+"""Check Settings and the Studio File menus with local fixtures only."""
 import functools
 import http.server
 import os
@@ -15,7 +15,8 @@ export function createClient(){
  return {
   auth:{getSession:async()=>({data:{session:location.pathname.endsWith('graph-studio.html')?null:{user}}}),onAuthStateChange:()=>{}},
   from(){return {select:()=>({eq:()=>Object.assign(Promise.resolve({data:[]}),{maybeSingle:async()=>({data:null})})})};},
-  rpc:async()=>({data:null})
+  rpc:async name=>({data:name==='is_admin'?true:name==='get_admin_catalog'?[]:
+   name==='admin_tutorial_workspace'?{catalog:[],drafts:[]}:null})
  };
 }
 """
@@ -57,11 +58,33 @@ def main():
             toggle = page.get_by_role('checkbox', name='Editor autosave')
             expect(toggle).to_be_checked()
 
+            tutorial = ctx.new_page()
+            tutorial.goto(base + '/?studio=tutorial#admin-tutorials')
+            expect(tutorial.locator('#tutorial-studio-library')).to_be_visible()
+            tutorial.keyboard.press('Escape')
+            problem = ctx.new_page()
+            problem.goto(base + '/?studio=problem#admin-section')
             graph = ctx.new_page()
             graph.goto(base + '/graph-studio.html?studio=graph')
             storage = graph.locator('#gs-storage')
             expect(storage).to_contain_text('automatically')
-            toggle.uncheck()
+            menus = [
+                (tutorial, '#admin-tutorials .ts-file-menu summary', '#tutorial-file-auto-save'),
+                (problem, '#ps-file-label', '#ps-auto-save'),
+                (graph, '#gs-file-menu-toggle', '#gs-file-auto-save'),
+            ]
+            for studio, summary, item in menus:
+                studio.locator(summary).click()
+                action = studio.get_by_role('checkbox', name='Auto Save', exact=True)
+                expect(action).to_have_attribute('id', item[1:])
+                expect(action).to_be_checked()
+                expect(action.locator('svg')).to_be_visible()
+            if path := os.getenv('AUTOSAVE_MENU_SCREENSHOT'):
+                graph.screenshot(path=path)
+            graph.locator('#gs-file-auto-save').press('Space')
+            for studio, _, item in menus:
+                expect(studio.locator(item)).not_to_be_checked()
+            expect(toggle).not_to_be_checked()
             expect(storage).to_have_text('Autosave off')
             if path := os.getenv('AUTOSAVE_SCREENSHOT'):
                 page.bring_to_front()
@@ -91,6 +114,9 @@ def main():
             toggle.check()
             graph.wait_for_function(
                 "([key,saved])=>localStorage.getItem(key)!==saved", arg=[key, saved])
+            for studio, _, item in menus:
+                expect(studio.locator(item)).to_be_checked()
+            print('Studio File menus: Graph, Tutorial and Problem show Auto Save and stay in sync with Settings')
             print('Editor autosave: Settings default, cross-tab toggle, manual Graph Save and resumed autosave verified')
     finally:
         server.shutdown()
