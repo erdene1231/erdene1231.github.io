@@ -55,7 +55,7 @@ export function setupGroupPractice(root,ctx){
  // Keep the set list, assignment, and ranking distinct. Pending requests
  // belong to the current member, group and view, not just a set ID.
  let group=null, gen=0, setGen=0, page=0, sets=[], current=null, currentId=null, listBusy=false, readBusy=false;
- let view='sets',returnId=null,editor=null,scoreEditor=null,picker=null;
+ let view='sets',returnId=null,editor=null,scoreEditor=null,picker=null,boardResize=null;
  const catalogProblem=id=>ctx.problems().find(p=>p.id===id);
  const heading=node('h3',undefined),lead=node('p',undefined,'muted'),actions=node('div',undefined,'practice-toolbar'),
    list=node('ul',undefined,'practice-set-list'),create=button('',()=>editSet(),'primary'),edit=button('',()=>editSet(current)),
@@ -130,10 +130,13 @@ export function setupGroupPractice(root,ctx){
   }
  }
  function live(token){return token===gen&&group&&ctx.user()?.id===group.actor;}
+ function clearBoard(){
+  boardResize?.disconnect();boardResize=null;panel.replaceChildren();
+ }
  function reset(){
   gen++;setGen++;group=null;page=0;sets=[];current=null;currentId=returnId=null;view='sets';listBusy=readBusy=false;editor?.calendar?.destroy?.();editor=scoreEditor=null;
   picker?.close();picker=null;setDialog.close();scoreDialog.close();
-  setDialog.replaceChildren();scoreDialog.replaceChildren();panel.replaceChildren();list.replaceChildren();message.textContent='';root.hidden=true;text();controls();
+  setDialog.replaceChildren();scoreDialog.replaceChildren();clearBoard();list.replaceChildren();message.textContent='';root.hidden=true;text();controls();
  }
  function show(id,detail,target){
   reset();if(!ctx.user()||!detail||(!detail.is_member&&!detail.can_manage))return;
@@ -148,7 +151,7 @@ export function setupGroupPractice(root,ctx){
  function backToSets(){setRoute('sets');void loadList(returnId,true);}
  async function loadList(focusId=null,focus=false){
   if(!group)return;const token=gen,request=++setGen;
-  view='sets';listBusy=true;current=null;currentId=null;readBusy=false;panel.replaceChildren();list.replaceChildren();
+  view='sets';listBusy=true;current=null;currentId=null;readBusy=false;clearBoard();list.replaceChildren();
   message.textContent=tr('Ачаалж байна…','Loading…');text();controls();
   try{
    await ctx.flushPracticeProgress?.();if(!live(token)||setGen!==request)return;
@@ -163,7 +166,7 @@ export function setupGroupPractice(root,ctx){
  async function loadSet(id,target=view,focus=false){
   if(!id||!group||!['tasks','ranking'].includes(target))return;
   const token=gen,request=++setGen,openingHash=location.hash;
-  view=target;current=null;currentId=id;listBusy=false;readBusy=true;panel.replaceChildren();
+  view=target;current=null;currentId=id;listBusy=false;readBusy=true;clearBoard();
   message.textContent=tr('Санг ачаалж байна…','Loading set…');text();controls();
   try{
    await ctx.flushPracticeProgress?.();if(!live(token)||setGen!==request)return;
@@ -174,7 +177,7 @@ export function setupGroupPractice(root,ctx){
   finally{if(live(token)&&setGen===request){readBusy=false;controls();}}
  }
  function renderView(target,focus=false){
-  view=target;text();controls();panel.replaceChildren();
+  view=target;text();controls();clearBoard();
   if(current){
    const {set,tasks}=current;
    const max=tasks.reduce((sum,t)=>sum+Math.round(taskMax(t)*100),0)/100;
@@ -381,7 +384,7 @@ export function setupGroupPractice(root,ctx){
   scroller.tabIndex=0;scroller.setAttribute('role','region');scroller.setAttribute('aria-label',tr('Бодлого тус бүрийн оноо','Scores by problem'));
   const thead=node('thead'), hr=node('tr'), tbody=node('tbody');
   const head=(text,cls)=>{const th=node('th',text,cls);th.scope='col';hr.append(th);return th;};
-  head('#','practice-rank');head(tr('Оролцогч','Participant'),'practice-person');
+  head('#','practice-rank');head(tr('Оролцогч','Participant'),'practice-person');head(tr('Нийт','Total'),'practice-total');
   for(const [i,t] of tasks.entries()){
    const th=head(undefined,'practice-task'),tag=i<26?String.fromCharCode(65+i):String(i+1), name=t.title||t.id;
    const title=node(t.archived?'span':'a',undefined,'practice-task-heading');
@@ -394,12 +397,12 @@ export function setupGroupPractice(root,ctx){
    tip.setAttribute('aria-hidden','true'); // Title is already present in the accessible link name.
    th.append(title,node('small',scoreText(taskMax(t)),'muted'),tip);
   }
-  head(tr('Нийт','Total'),'practice-total');thead.append(hr);
+  thead.append(hr);
   for(const member of ranks){
    const r=node('tr'), name=member.name||member.username||tr('Гишүүн','Member');
    if(member.id===group.actor)r.className='practice-own';
    const who=node('th',undefined,'practice-person');who.scope='row';
-   who.append(groupProfileLink(member.id,name,member.username));r.append(node('td',String(member.rank),'practice-rank'),who);
+   who.append(groupProfileLink(member.id,name,member.username));r.append(node('td',String(member.rank),'practice-rank'),who,node('td',scoreText(member.total),'practice-total'));
    for(const task of tasks){
     const points=member.scores?.[task.id],visible=points==null?'—':scoreText(points);
     const state=points==null?'none':Number(points)===0?'zero':Number(points)>=taskMax(task)?'full':'partial';
@@ -411,9 +414,25 @@ export function setupGroupPractice(root,ctx){
     }else cell.textContent=visible;
     r.append(cell);
    }
-   r.append(node('td',scoreText(member.total),'practice-total'));tbody.append(r);
+   tbody.append(r);
   }
   table.append(thead,tbody);scroller.append(table);panel.append(scroller);
+  const visibleRows=30;
+  if(tbody.rows.length>visibleRows){
+   const initialRows=Array.from(tbody.rows).slice(0,visibleRows),last=initialRows.at(-1);
+   const fit=()=>{
+    if(!scroller.isConnected||!table.offsetHeight)return;
+    // Measure actual rows (including wrapping and font changes), not viewport height.
+    const chrome=scroller.offsetHeight-scroller.clientHeight;
+    const size=Math.ceil(last.getBoundingClientRect().bottom-table.getBoundingClientRect().top+chrome)+'px';
+    if(scroller.style.maxBlockSize!==size)scroller.style.maxBlockSize=size;
+   };
+   fit();
+   if(typeof ResizeObserver==='function'){
+    boardResize=new ResizeObserver(fit);
+    for(const element of [thead,...initialRows])boardResize.observe(element);
+   }
+  }
   if(ranks.length){
    const legend=node('ul',undefined,'practice-score-legend');
    for(const [state,name] of [['none',tr('Оноо оруулаагүй','No score')],['zero',tr('Тэг оноо','Zero')],['partial',tr('Дутуу оноо','Partial score')],['full',tr('Бүтэн оноо','Full score')]]){
