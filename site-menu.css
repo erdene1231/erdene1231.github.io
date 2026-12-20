@@ -127,53 +127,11 @@ body > .top:has(.site-menu) {
   .top:has(.site-menu) .top-actions { gap:3px; }
 }
 
-.mobile-problem-drawer-toggle,
-.mobile-problem-drawer-close,
-.mobile-drawer-backdrop { display:none; }
-
-@media (max-width:760px) {
-  .has-mobile-drawers .mobile-problem-drawer-toggle,
-  .has-mobile-drawers .mobile-problem-drawer-close {
-    display:inline-grid;
-    flex:0 0 44px;
-    place-items:center;
-    width:44px;
-    min-width:44px;
-    min-height:44px;
-    margin:0;
-    padding:0;
-    color:var(--ink);
-  }
-  .has-mobile-drawers .mobile-problem-drawer-close { margin:0 0 8px auto; }
-  .has-mobile-drawers:not(.mobile-right-drawer-open) #detail .problem-page-sidebar {
-    display:none;
-  }
-  .mobile-right-drawer-open #detail .problem-page-sidebar {
-    display:flex;
-    flex-direction:column;
-    position:fixed;
-    z-index:102;
-    inset:0 0 0 auto;
-    width:min(22rem, calc(100vw - 32px));
-    max-width:100%;
-    max-height:none;
-    min-width:0;
-    height:100dvh;
-    margin:0;
-    padding:12px max(12px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) 12px;
-    overflow:auto;
-    overscroll-behavior:contain;
-    background:var(--home-surface, var(--paper));
-    border-left:1px solid var(--line);
-    box-shadow:-10px 0 24px rgb(0 0 0 / 22%);
-  }
-  .mobile-right-drawer-open #detail .problem-page-sidebar > * { flex-shrink:0; }
+.mobile-problem-drawer-close,.mobile-drawer-backdrop {display:none}
+@media(max-width:760px) {
+  .has-mobile-drawers:not(.mobile-problem-drawer-open) #detail .problem-page-sidebar {display:none}
   .has-mobile-drawers .mobile-drawer-backdrop:not([hidden]) {
-    display:block;
-    position:fixed;
-    inset:0;
-    z-index:101;
-    background:rgb(0 0 0 / 30%);
+    display:block;position:fixed;inset:0;z-index:101;background:rgb(0 0 0 / 30%);
   }
 }
 

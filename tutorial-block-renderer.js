@@ -1,3 +1,4 @@
+import {prepareReadingTable,readingTableWrap} from './reading-tables.js?v=1';
 import {LESSON_TABLE_DESIGN,LESSON_GRID_DESIGN,tableDesignFill,matchingTableDesign,tableThemePair,tableThemeBorder,readerTableDesign,pairedTablePaint,lessonTableArtboard,lessonTableShape} from './graph-table-presets.js?v=2';
 import {edgeWeightMetrics,vertexNoteMetrics} from './graph-text-metrics.js?v=218';
 import {appendTutorialGraphAction} from './tutorial-graph-studio.js?v=179';
@@ -37,6 +38,7 @@ function styleLessonTable(table,block,design){
  const border=tableThemeBorder(selected);
  if(border)pairedTablePaint(table,'border-color',border);
  table.dataset.lessonTableDesign=selected;
+ prepareReadingTable(table);
  for(const row of table.rows){
   const r=row.parentElement===table.tHead?-1:row.rowIndex-(table.tHead?.rows.length??0);
   const existingFill=existing&&tableDesignFill(existing,r,hasHead);
@@ -50,8 +52,8 @@ function styleLessonTable(table,block,design){
   }
  }
 }
-function renderSemanticTable(block,parent,serif=false){
- const wrap=node('div',undefined,'tutorial-table-wrap'),table=node('table');
+function renderSemanticTable(block,parent,serif=false,lang='mn'){
+ const table=node('table');
  if(serif) table.style.fontFamily='"Times New Roman", Georgia, serif';
  renderGridHeaders(table.createTHead(),block);
  const body=table.createTBody();
@@ -65,13 +67,13 @@ function renderSemanticTable(block,parent,serif=false){
   }
  }
  styleLessonTable(table,block,LESSON_TABLE_DESIGN);
- wrap.append(table);parent.append(wrap);
+ parent.append(readingTableWrap(table,'tutorial-table-wrap',lang));
 }
 
 export function renderExtendedBlock(b,parent,lang='mn',options={}){
  if(!b||typeof b!=='object'){parent.append(node('aside',lang==='en'?'This content needs a review.':'Энэ агуулгын хэсгийг шалгах шаардлагатай.','tutorial-note'));return true;}
  if(b.type==='table'){
-  renderSemanticTable(b,parent);
+  renderSemanticTable(b,parent,false,lang);
   if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang,{tableDesign:LESSON_TABLE_DESIGN});
   return true;
  }
@@ -100,7 +102,7 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
   if(compact?.type==='table'){
    const above=visualCaption(b,'above'),below=visualCaption(b,'below'),framed=!!(above||below),target=framed?figure:parent;
    if(above)target.append(above);
-   renderSemanticTable(compact,target,b.artboard?.font==='serif');
+   renderSemanticTable(compact,target,b.artboard?.font==='serif',lang);
    if(below)target.append(below);
    if(framed)parent.append(target);
    if(!options.draftPreview)appendTutorialGraphAction(parent,b,lang,{tableDesign:LESSON_TABLE_DESIGN});
@@ -109,14 +111,14 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
   if(compact){
     // No second drawing: the semantic reader is derived from the editable
     // Studio table. Keep its original intrinsic width + overflow on mobile.
-    const wrap=node('div',undefined,'diagram-grid-wrap'),table=node('table',undefined,'diagram-grid');
+    const table=node('table',undefined,'diagram-grid');
     prepareGridTable(table,compact);
     if(compact.colLabels){
       const head=table.createTHead(),row=head.insertRow();
       compact.colLabels.forEach((label,i)=>{const th=node('th',label);th.scope='col';
         if(compact.colLabelFontSizes?.[i]!==undefined)th.style.fontSize=compact.colLabelFontSizes[i]+'px';row.append(th);});
     }
-    renderGridRows(compact.colLabels?table.createTBody():table,compact);styleLessonTable(table,compact,LESSON_GRID_DESIGN);wrap.append(table);figure.append(wrap);
+    renderGridRows(compact.colLabels?table.createTBody():table,compact);styleLessonTable(table,compact,LESSON_GRID_DESIGN);figure.append(readingTableWrap(table,'diagram-grid-wrap',lang));
   }
   else if(b.segmentTree){figure.classList.add('segment-tree-figure');figure.append(renderSegmentTree(b,lang));}
   else if(b.artboard||usesLayerPaint(b)){
@@ -126,7 +128,7 @@ export function renderExtendedBlock(b,parent,lang='mn',options={}){
     const doc=b.artboard?b:{...b,artboard:{width:600,height:320}};
     figure.append(renderGraphArtboard(lessonTableArtboard(doc),{lang,label:b.caption}));
   }
-  else if(['array','dp'].includes(b.kind)){const wrap=node('div',undefined,'diagram-grid-wrap'),table=node('table',undefined,'diagram-grid');prepareGridTable(table,b);renderGridRows(table,b);styleLessonTable(table,b,LESSON_GRID_DESIGN);wrap.append(table);figure.append(wrap);}
+  else if(['array','dp'].includes(b.kind)){const table=node('table',undefined,'diagram-grid');prepareGridTable(table,b);renderGridRows(table,b);styleLessonTable(table,b,LESSON_GRID_DESIGN);figure.append(readingTableWrap(table,'diagram-grid-wrap',lang));}
   else {const labels=[],arrows=[],canvas=node('div',undefined,'diagram-graph'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 600 320');svg.setAttribute('preserveAspectRatio','none');svg.setAttribute('aria-hidden','true');const positions=new Map(),vertexElements=new Map(),nodesById=new Map(b.nodes.map(n=>[n.id,n])),fullDomain=!!b.shapes?.length||b.nodes.some(n=>[n.x,n.y].some(v=>v<5||v>95)),display=v=>fullDomain?10+v*.8:v;
     if(!b.shapesOnly){b.nodes.forEach((n,i)=>{const angle=2*Math.PI*i/b.nodes.length-Math.PI/2;positions.set(n.id,{x:display(n.x??50+38*Math.cos(angle)),y:display(n.y??50+35*Math.sin(angle))});});for(const[index,[a,z]]of b.edges.entries()){const p=positions.get(a),q=positions.get(z),line=document.createElementNS('http://www.w3.org/2000/svg','line');line.dataset.graphEdge='';line.setAttribute('x1',p.x*6);line.setAttribute('y1',p.y*3.2);line.setAttribute('x2',q.x*6);line.setAttribute('y2',q.y*3.2);const style=b.edgeStyles?.[index]||{};if(style.color)line.style.stroke=style.color;if(style.width!==undefined)line.style.strokeWidth=style.width+'px';const {start,end}=edgeMode(b,index),makeArrow=(side)=>{const open=style.arrowhead==='open',arrow=document.createElementNS(svg.namespaceURI,open?'polyline':'polygon');arrow.classList.add('graph-arrow');arrow.dataset.arrowEnd=side;arrow.style.fill=open?'none':style.color||'var(--muted)';if(open){arrow.style.stroke=style.color||'var(--muted)';arrow.style.strokeWidth=(style.width??1.5)+'px';arrow.style.strokeLinejoin='round';arrow.setAttribute('vector-effect','non-scaling-stroke');}svg.append(arrow);return arrow;};arrows.push({line,startArrow:start?makeArrow('start'):null,arrow:end?makeArrow('end'):null,from:a,to:z,arrowSize:style.arrowSize});svg.append(line);if(style.label&&!style.hideLabel){const text=node('span',style.label,'graph-edge-label');const {size,dy}=edgeWeightMetrics(style,nodesById.get(a),nodesById.get(z));text.style.fontSize=size+'px';enhanceGraphHtmlMath(text,style.label);text.style.color=style.color||'var(--ink)';canvas.append(text);labels.push({element:text,x:(p.x+q.x)/2,y:(p.y+q.y)/2,dx:style.labelDx||0,dy});}}canvas.append(svg);for(const n of b.nodes){const p=positions.get(n.id),item=node('span',n.label,'diagram-node'+(high.has(n.id)?' highlight':''));if(n.color)item.style.background=n.color;if(n.textColor)item.style.color=n.textColor;item.dataset.nodeId=n.id;styleResponsiveReaderNode(item,n);enhanceGraphHtmlMath(item,n.label);vertexElements.set(n.id,item);item.style.left=p.x+'%';item.style.top=p.y+'%';canvas.append(item);if(n.annotation){const annotation=node('span',n.annotation,'graph-annotation');const {size,dy}=vertexNoteMetrics(n);annotation.style.fontSize=size+'px';enhanceGraphHtmlMath(annotation,n.annotation);annotation.style.left=p.x+'%';annotation.style.top=p.y+'%';annotation.style.transform='translate(calc(-50% + '+(n.annotationDx||0)+'px),calc(-50% + '+dy+'px))';if(n.annotationColor)annotation.style.color=n.annotationColor;canvas.append(annotation);labels.push({element:annotation,x:p.x,y:p.y,dx:n.annotationDx||0,dy});}}}else canvas.append(svg);figure.append(canvas);const description=node('ul',undefined,'graph-accessible-summary');if(!b.shapesOnly)for(const[i,[a,z]]of b.edges.entries()){const from=b.nodes.find(n=>n.id===a),to=b.nodes.find(n=>n.id===z),label=b.edgeStyles?.[i]?.label;description.append(node('li',from.label+(' '+edgeMode(b,i).symbol+' ')+to.label+(label?' : '+label:'')));}for(const shape of b.shapes||[]){const value=isDataShape(shape.type)?dataDescription(shape):shape.type==='image'?imageDescription(shape,document.documentElement?.lang==='en'):shape.text;if(value)description.append(node('li',value));}
     const shown=(b.connectors??[]).filter(c=>connectorVisible(b,c));

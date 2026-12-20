@@ -1,0 +1,100 @@
+.problem-drawer-header,.problem-drawer-intro {display:none}
+@media (max-width:760px) {
+  html.mobile-problem-reader #detail[data-inline-tools] .mobile-problem-drawer-toggle,
+  html.mobile-problem-reader:not(.mobile-problem-drawer-open) #detail[data-inline-tools] .problem-page-sidebar {display:none!important}
+  html.mobile-problem-reader #detail[data-inline-tools] .problem-page-grid {grid-template-areas:"reading";grid-template-columns:minmax(0,1fr);gap:0}
+  html.mobile-problem-reader #detail[data-inline-tools] .problem-page-header {margin-block:4px 20px}
+  html.mobile-problem-reader #detail .problem-breadcrumb{margin-block-end:14px}
+  html.mobile-problem-reader #detail[data-inline-tools] #detail-title{margin-bottom:10px;font-size:28px;letter-spacing:-.03em}
+  html.mobile-problem-reader #detail #detail-note {display:flex;flex-wrap:wrap;align-items:center;line-height:1.6}
+  html.mobile-problem-reader #detail .problem-page-content .problem-card {padding:16px}
+  html.mobile-problem-reader #detail .problem-page-content .problem-card p{line-height:1.8}
+  html.mobile-problem-reader #detail .problem-page-content .problem-card :is(h2,h3) {line-height:1.4;letter-spacing:-.015em}
+  html.mobile-problem-reader:is(.mobile-problem-drawer-open,.mobile-left-drawer-open) {overflow:hidden}
+  html.mobile-problem-reader.mobile-problem-drawer-open .mobile-drawer-backdrop {z-index:104;background:rgb(6 15 24/.52)}
+  html.mobile-problem-reader.mobile-left-drawer-open .mobile-drawer-backdrop {background:rgb(6 15 24/.52)}
+  html.mobile-problem-reader.mobile-problem-drawer-open #detail[data-inline-tools] .problem-page-sidebar,
+  html.mobile-problem-reader #site-menu[open] #site-navigation {
+    box-sizing:border-box;position:fixed;inset:0 auto 0 0;z-index:105;
+    display:flex;flex-direction:column;gap:0;
+    height:100dvh;width:min(368px,calc(100vw - 36px));max-width:none;
+    margin:0;padding:0 max(16px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-bottom));
+    background:var(--theme-surface);color:var(--theme-ink);overflow-y:auto;overscroll-behavior:contain;
+    border:0;border-right:1px solid var(--theme-line);border-radius:0;
+    box-shadow:6px 0 24px rgb(0 0 0/.12);scroll-padding-top:74px;
+  }
+  html.mobile-problem-reader #site-menu[open] #site-navigation {gap:3px}
+  html.mobile-problem-reader #site-menu[open] #site-navigation>a {min-height:48px}
+  html.mobile-problem-reader .problem-drawer-header:not([hidden]){
+    position:sticky;top:0;z-index:2;display:flex;gap:18px;align-items:center;flex:none;
+    padding-top:env(safe-area-inset-top);background:var(--theme-surface);
+    border-bottom:1px solid var(--theme-line);margin-bottom:8px;
+  }
+  html.mobile-problem-reader .problem-drawer-header>:is(.problem-drawer-current,.problem-drawer-switch){
+    display:flex;align-items:center;justify-content:center;
+    height:56px;min-height:44px;min-width:0;margin:0;padding:0 3px;
+    font-size:14px;font-weight:600;line-height:1.25;border:0;
+    border-radius:0;background:none;color:var(--theme-muted);box-shadow:none;
+  }
+  html.mobile-problem-reader .problem-drawer-header>.problem-drawer-current{color:var(--theme-action);box-shadow:inset 0 -2px var(--theme-action)}
+  html.mobile-problem-reader body :is(#site-menu,#detail) .problem-drawer-header .mobile-problem-drawer-close{
+    display:inline-flex;align-items:center;justify-content:center;font-size:26px;
+    margin:0 -6px 0 auto;width:44px;height:44px;min-width:44px;min-height:44px;
+    border:0;border-radius:8px;box-shadow:none;background:none;color:var(--theme-muted);
+  }
+  html.mobile-problem-reader .problem-drawer-intro {display:grid;gap:5px;margin:10px 0 18px;overflow-wrap:anywhere}
+  .problem-drawer-intro strong {font-size:23px;line-height:1.22;letter-spacing:-.02em}
+  .problem-drawer-intro span {font-size:12px;line-height:1.5;color:var(--theme-muted)}
+  html.mobile-problem-reader #detail[data-inline-tools] .problem-page-actions {margin-bottom:18px}
+  html.mobile-problem-reader #detail[data-inline-tools] .problem-page-sidebar :is(.problem-rail-card,.problem-community-card){
+    border:0;border-radius:0;box-shadow:none;background:none;border-top:1px solid var(--theme-line);padding:0;
+  }
+  html.mobile-problem-reader #detail[data-inline-tools] .problem-page-sidebar .problem-rail-summary,
+  html.mobile-problem-reader #detail[data-inline-tools] .problem-community-card :is(#problem-solvers-row,#reveal-detail-tags){
+    margin:0;width:100%;min-height:57px;justify-content:start;display:flex;align-items:center;
+    gap:10px;padding:9px 2px;font-weight:600;font-size:14px;line-height:1.4;
+    color:var(--theme-ink);border:0;background:none;box-shadow:none;
+  }
+  html.mobile-problem-reader #detail .problem-rail-summary>span:first-child{gap:10px}
+  html.mobile-problem-reader #detail .problem-rail-summary .problem-rail-end{margin-left:auto}
+  html.mobile-problem-reader #detail .problem-page-sidebar .problem-rail-body {padding:0 0 16px;gap:12px}
+  html.mobile-problem-reader #detail .problem-page-sidebar :is(#notes,#problem-score) {font-size:16px}
+  html.mobile-problem-reader #detail .problem-page-sidebar :is(#problem-link,#problem-bookmark-action>button,#save-note,#detail-status-trigger,#problem-score-save,#problem-score-clear,.problem-more-actions button){min-height:44px}
+  html.mobile-problem-reader #detail .problem-page-sidebar .problem-more-actions button {min-width:44px}
+}
+@media(max-width:760px) {
+  html.mobile-problem-reader body #detail[data-inline-tools] .problem-page-sidebar .problem-more:not([hidden]) {display:block!important}
+  html.mobile-problem-reader body[data-site-page=detail] #detail[data-inline-tools] .problem-page-sidebar .problem-card{padding:0!important}
+  html.mobile-problem-reader #detail #problem-solvers-row .problem-solvers-count,
+  html.mobile-problem-reader #detail #reveal-detail-tags .problem-topic-hint {margin-left:auto}
+  html.mobile-problem-reader #detail #problem-solvers-row>svg:last-child {margin:0}
+  html.mobile-problem-reader #detail #problem-solvers-row .problem-solvers-count{font-size:12px;padding:4px 8px}
+  html.mobile-problem-reader #detail .problem-page-sidebar #detail-tags {padding:0 0 16px;gap:7px}
+  html.mobile-problem-reader #detail .problem-page-sidebar #detail-tags>button{padding:7px 10px;min-height:36px}
+  html.mobile-problem-reader #detail #problem-bookmark-action button{width:44px}
+  html.mobile-problem-reader body :is(#detail,#site-menu) .problem-drawer-header .problem-drawer-switch {border-radius:0;background:none;color:var(--theme-muted);font-weight:500}
+  html.mobile-problem-reader body #detail #problem-statement .public-statement-attribution:not(:empty) {margin:10px 0 18px;line-height:1.5}
+  html.mobile-problem-reader body #detail #problem-statement .public-statement-attribution a{color:var(--theme-action)}
+  html.mobile-problem-reader body #detail #problem-statement details>summary {display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;line-height:1.4;padding:3px 0 12px}
+  html.mobile-problem-reader body #detail #problem-statement details>summary::-webkit-details-marker {display:none}
+  html.mobile-problem-reader body #detail #problem-statement details>summary::after{content:"";height:8px;width:8px;border:solid var(--theme-muted);border-width:0 1.6px 1.6px 0;margin:0 6px 0 0;transform:rotate(-45deg)}
+  html.mobile-problem-reader body #detail #problem-statement details[open]>summary::after{transform:rotate(45deg);margin-bottom:4px}
+  html.mobile-problem-reader body #detail #problem-statement :is(h2,h3) {font-size:18px;margin:1.35em 0 .4em}
+  html.mobile-problem-reader body #detail #problem-statement :is(h2,h3)+p{margin-block-start:.45em}
+  html.mobile-problem-reader body #detail #problem-statement .public-statement-attribution:not(:empty)+*>:is(h2,h3):first-child {margin-top:0}
+  html.mobile-problem-reader body #detail #problem-statement .public-statement-attribution a::after {content:"";}
+  html.mobile-problem-reader body #detail .problem-more-actions {margin-top:0;gap:6px}
+  html.mobile-problem-reader body #detail #mobile-problem-tools .problem-more-actions button:not([hidden]) {
+    display:flex;justify-content:flex-start;align-items:center;gap:10px;
+    flex:1 0 100%!important;width:100%!important;max-width:100%!important;height:auto!important;padding:8px 12px;min-height:44px;font-size:13px;line-height:1.45;
+    font-weight:500;text-align:left;white-space:normal;
+  }
+  html.mobile-problem-reader #detail .problem-more-actions button[aria-label]::after {content:attr(aria-label)}
+  html.mobile-problem-reader body #detail #mobile-problem-tools #notes {font-weight:400}
+  html.mobile-problem-reader body #detail #mobile-problem-tools #detail-feedback {font-size:12px;line-height:1.55;color:var(--theme-muted);margin:0}
+  html.mobile-problem-reader body #detail #detail-status-options button {display:grid!important;grid-template-columns:18px minmax(0,1fr) 16px;justify-items:start;min-height:44px}
+  html.mobile-problem-reader body #detail #problem-solvers-dialog .problem-solver-profile {border:0;border-bottom:1px solid var(--theme-line);border-radius:0}
+  html.mobile-problem-reader body #detail #problem-solvers-dialog .problem-solvers-list {gap:0}
+  html.mobile-problem-reader body #detail #detail-learning-links a {padding:10px 2px;min-height:44px}
+  html.mobile-problem-reader body #site-menu .problem-drawer-header .problem-drawer-switch {text-decoration:none}
+}

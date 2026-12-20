@@ -1,0 +1,80 @@
+/* Only semantic content projections: not admin/report/catalog tables or SVG exports. */
+:is(.diagram-grid-wrap,.tutorial-table-wrap):has(> table[data-lesson-table-design]) {
+  container:lesson-table / inline-size;
+  display:block;
+  box-sizing:border-box;
+  min-inline-size:0;
+  max-inline-size:100%;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+  scroll-padding-inline:8px;
+  scrollbar-width:auto;
+}
+:is(.diagram-grid-wrap,.tutorial-table-wrap) > table[data-lesson-table-design] {
+  --reader-grid-size:19px;
+  --reader-table-size:17px;
+  --reader-col:64px;
+  --reader-row:58px;
+  --reader-inset:14px;
+  width:min(100%,58rem)!important;
+  margin-inline:auto;
+  font-size:var(--reader-table-size);
+  line-height:1.5;
+  font-variant-numeric:tabular-nums;
+}
+.tutorial-table-wrap > table[data-lesson-table-design] :is(th,td) {
+  box-sizing:border-box;
+  min-width:var(--reader-col);
+  height:calc(var(--reader-row) - 4px);
+  padding:11px var(--reader-inset);
+  font-size:inherit;
+}
+.diagram-grid-wrap > table.diagram-grid[data-lesson-table-design] {
+  min-width:calc(var(--reader-columns) * var(--reader-col));
+  table-layout:fixed;
+  margin-block:6px;
+  font-size:var(--reader-grid-size);
+  line-height:1.45;
+}
+/* Equal underlying tracks keep merged cells, indices and values aligned. */
+.diagram-grid-wrap > table[data-lesson-table-design] col {width:auto!important}
+.diagram-grid-wrap > table[data-lesson-table-design] :is(th,td) {
+  box-sizing:border-box;
+  height:var(--reader-row);
+  min-width:var(--reader-col);
+  padding:9px var(--reader-inset);
+  vertical-align:middle;
+  font-size:inherit;
+  overflow-wrap:anywhere;
+}
+:is(.diagram-grid-wrap,.tutorial-table-wrap) > table[data-lesson-table-design] :is(th,.grid-text-line > span)[style*="--reader-font"] {
+  font-size:max(var(--reader-font),1em)!important;
+}
+:is(.diagram-grid-wrap,.tutorial-table-wrap) > table[data-lesson-table-design] .grid-cell-content {font-size:inherit}
+@container lesson-table (max-width:700px) {
+  :is(.diagram-grid-wrap,.tutorial-table-wrap) > table[data-lesson-table-design] {
+    --reader-grid-size:16px;
+    --reader-table-size:16px;
+    --reader-col:54px;
+    --reader-row:52px;
+    --reader-inset:10px;
+  }
+}
+:is(.diagram-grid-wrap,.tutorial-table-wrap)[data-table-scroll] {
+  border-block-end:2px solid var(--theme-line,var(--line));
+}
+:is(.diagram-grid-wrap,.tutorial-table-wrap)[tabindex="0"]:focus-visible {
+  outline:2px solid var(--theme-action,var(--green));
+  outline-offset:3px;
+}
+figure.tutorial-diagram:has(table[data-lesson-table-design]) > figcaption {
+  font-size:15px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+:is(#tutorial-reader,#problem-statement,#problem-editorial) .lesson-visual-frame:has(table[data-lesson-table-design]) .tutorial-graph-play,
+.lesson-visual-frame:has(table[data-lesson-table-design]) .tutorial-graph-play,
+:is(.tutorial-diagram,.tutorial-table-wrap):has(table[data-lesson-table-design]) + .tutorial-graph-action .tutorial-graph-play {
+  min-inline-size:44px;
+  min-block-size:44px;
+}
