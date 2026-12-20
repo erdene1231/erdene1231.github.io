@@ -7,7 +7,7 @@
 .practice-toolbar button {font-size:13px;}
 .practice-board {min-width:0;}
 .practice-board h4 {margin-top:14px;}
-.practice-score-scroll {overflow:auto;max-height:64vh;border:1px solid var(--line);border-radius:8px;}
+.practice-score-scroll {overflow:auto;border:1px solid var(--line);border-radius:8px;}
 .practice-standing {width:100%;border-collapse:separate;border-spacing:0;table-layout:auto;font-size:13px;font-variant-numeric:tabular-nums;}
 .practice-standing th,.practice-standing td {border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px 9px;background:var(--paper);white-space:nowrap;}
 .practice-standing tr:last-child td,.practice-standing tr:last-child th {border-bottom:0;}
@@ -32,7 +32,8 @@
 .practice-standing thead .practice-task:focus-within {z-index:4;}
 .practice-task-heading:focus-visible~.practice-task-tip {display:block;}
 .practice-standing .practice-task small {display:block;font-size:11px;}
-.practice-standing .practice-total {text-align:right;min-width:74px;font-weight:700;border-right:0;}
+.practice-standing .practice-total {text-align:right;min-width:74px;font-weight:700;}
+.practice-standing tr > :last-child {border-right:0;}
 .practice-standing .practice-own .practice-person {border-inline-start:3px solid var(--green);}
 .practice-standing [data-score-state=none] {color:var(--muted);}
 .practice-standing [data-score-state=zero] {background:color-mix(in srgb,#c83344 18%,var(--paper));}
@@ -146,7 +147,6 @@ a.group-profile-identity:focus-visible {outline:2px solid currentColor;outline-o
 .practice-assignment-meta {display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 7px;}
 .practice-assignment-row button {padding:3px 5px;min-height:38px;font-variant-numeric:tabular-nums;font-size:12px;}
 .practice-rating {color:var(--green);font-weight:600;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;}
-.practice-score-scroll {max-height:min(64dvh,620px);}
 .practice-standing th,.practice-standing td {padding:6px 9px;}
 .practice-standing thead th {background:var(--practice-soft);}
 .practice-standing tbody tr:hover :is(.practice-rank,.practice-person,.practice-total) {background:var(--practice-soft);}
