@@ -5,7 +5,12 @@ import {avatarUrl,rpc,accountError,requestRecovery,setRecoveredPassword} from '.
 export function setupSocial(ctx) {
  const $=id=>document.getElementById(id),node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
  const communityTitle=$('community').querySelector('.section-head h2');
+ const labelPersonActions=button=>{
+  const label=siteText('Найз болон дагалтыг удирдах','Manage friendship and following'),name=button.dataset.personName;
+  button.title=label;button.setAttribute('aria-label',name?label+' · '+name:label);
+ };
  const labelCommunity=()=>{
+  for(const button of $('leaderboard-list').querySelectorAll('.community-person-actions'))labelPersonActions(button);
   for(const [node,mn,en,icon] of [[communityTitle,'Хэрэглэгчид','Community'],
     [$('leaderboard-tab'),'Бүх хэрэглэгч','All users','users'],
     [$('friends-tab'),'Найзууд','Friends','users-2'],
@@ -72,8 +77,9 @@ export function setupSocial(ctx) {
    for(const p of rows||[]){
     const li=node('li');li.append(person(p,p.rank));
     if(ctx.user()&&ctx.user().id!==p.user_id){
-     const manage=node('button','community-person-actions'),label=siteText('Найз болон дагалтыг удирдах','Manage friendship and following');
-     manage.type='button';manage.title=label;manage.setAttribute('aria-label',label+' · '+(p.full_name||p.username||''));manage.setAttribute('aria-haspopup','dialog');
+     const manage=node('button','community-person-actions');
+     manage.type='button';manage.dataset.personName=p.full_name||p.username||'';manage.dataset.siteNoTranslate='';
+     labelPersonActions(manage);manage.setAttribute('aria-haspopup','dialog');
      manage.append(uiIcon('ellipsis',18));manage.onclick=()=>void openProfile(p.user_id);
      li.append(manage);
     }
@@ -189,7 +195,7 @@ export function setupSocial(ctx) {
  $('recovery').addEventListener('close',()=>{if(!$('recovery').open)resetRecovery();});
  return {
   connected(){return tab==='leaderboard'?loadLeaderboard():tab==='friends'?loadFriends():loadFollowing();},
-  accountChanged(){const id=ctx.user()?.id||null;$('my-profile').hidden=!id;$('forgot-password').hidden=!ctx.client();if(id===accountId)return;accountId=id;friendToken++;followToken++;profileToken++;$('friends-list').replaceChildren();$('following-list').replaceChildren();if($('public-profile').open)void openProfile(viewedId);if(tab==='friends')void loadFriends();else if(tab==='following')void loadFollowing();},
+  accountChanged(){const id=ctx.user()?.id||null;$('my-profile').hidden=!id;$('forgot-password').hidden=!ctx.client();if(id===accountId)return;accountId=id;friendToken++;followToken++;profileToken++;$('friends-list').replaceChildren();$('following-list').replaceChildren();if($('public-profile').open)void openProfile(viewedId);if(tab==='friends')void loadFriends();else if(tab==='following')void loadFollowing();else if($('leaderboard-list').childElementCount)void loadLeaderboard();},
   authEvent(event,session){if(event==='PASSWORD_RECOVERY'&&session?.user){recoveryTurn++;verifiedId=session.user.id;$('recovery-password').value='';$('recovery-confirm').value='';recoveryStage('recovery-password-form');$('recovery-message').textContent='Email баталгаажлаа. Шинэ нууц үгээ оруулна уу.';$('auth').close();if(!$('recovery').open)$('recovery').showModal();}},
   byUsername,openProfile,refreshOwnTotal,
  };
