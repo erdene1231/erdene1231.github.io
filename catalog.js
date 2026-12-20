@@ -25,7 +25,7 @@ export function filterProblems(problems, progress, filters, personalStatus) {
     if(numbers.some(n=>n!==Number(p.number)))return false;
     if(!terms.length)return true;
     const padded=String(p.number).padStart(3,'0');
-    const text=[p.title,p.ref,p.id,p.number,'#'+p.number,padded,'#'+padded,...p.tags].join(' ').toLowerCase();
+    const text=[p.title,p.source,p.ref,p.sourceId,p.sourceCategory,p.id,p.number,'#'+p.number,padded,'#'+padded].join(' ').toLowerCase();
     return terms.every(word=>text.includes(word));
   }
   const band=filters.ratingBand?filters.ratingBand.split('-').map(Number):null;

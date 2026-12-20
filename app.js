@@ -4,7 +4,7 @@ import {problemIntent,problemIntentLabels,planProblemChoice} from './problem-int
 import {uiIcon} from './ui-icons.js?v=1';
 import {createCatalogListTags} from './catalog-list.js?v=4';
 import {createCatalogStatusMenu} from './catalog-status-menu.js?v=3';
-import {setupAccountUI,rememberSignupUsername,signupUsernameFor,clearSignupUsername} from './account-ui.js?v=6';
+import {setupAccountUI,rememberSignupUsername,signupUsernameFor,clearSignupUsername,offerBrowserPasswordSave} from './account-ui.js?v=7';
 import {setupCatalogResponsive} from './catalog-responsive.js?v=10';
 import {setupExternalProgress} from './external-progress.js?v=12';
 import {combineSolved,judges} from './external-judges.js?v=1';
@@ -32,7 +32,7 @@ import {isProblemStudio,problemStudioUrl} from './problem-studio.js?v=8';
 const problemStudioWindow=isProblemStudio();
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=168';
 import {rpc,ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=53';
-import {setupSocial} from './social.js?v=185';
+import {setupSocial} from './social.js?v=186';
 import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=104';
 import {createCatalogFacet} from './catalog-facet.js?v=113';
 let sourceFacet,tagFacet,statusFacet,priorityFacet,externalProgress;
@@ -579,7 +579,7 @@ function updateAccount() {
   for(const id of ['full-name','first-name','last-name','school','avatar-file','remove-avatar','account-bio','account-file-open'])$(id).disabled=profileLoading||profileSaving||!myProfile;
   $('reload-profile').hidden=!user||!!myProfile;$('reload-profile').disabled=profileLoading;
   renderAccountBadge();
-  $('auth-form').hidden=!client||!!user;$('signout').hidden=!user;$('retry-sync').hidden=!user||!Object.keys(dirty).length;
+  $('signout').hidden=!user;$('retry-sync').hidden=!user||!Object.keys(dirty).length;
   $('profile-form').hidden=!client||!user;$('save-username').disabled=profileLoading||profileSaving||!myProfile;$('username').disabled=profileLoading||profileSaving||!myProfile;
   $('current-username').textContent=username?'':'Username-ээ тохируулсны дараа бодсон хүмүүсийн жагсаалтад гарна.';
   $('save-username').dataset.saving=String(profileSaving);
@@ -642,10 +642,19 @@ async function authAction(signup) {
     }
     if(result.error)throw result.error;
     const suggested=signup&&rememberSignupUsername(result.data.user?.id,proposed);
+    const session=result.data.session;
+    // An existing address can return an obfuscated user, not a successful signup.
+    const newEmailAccount=signup&&!!result.data.user?.id&&result.data.user.identities?.length>0;
+    if(session?.user||newEmailAccount)offerBrowserPasswordSave(entry,password);
+    if(session)accountUI.finishSignIn();
+    else{
+      if(!newEmailAccount)accountUI.clearSecrets();
+      if(signup)accountUI.awaitEmailConfirmation();
+    }
     accountUI.clearSecrets();
     const baseMessage=result.data.session?siteText('Амжилттай нэвтэрлээ.','Signed in.'):siteText('Баталгаажуулах email дээрх холбоос дээр дарна уу.','Open the confirmation link in your email.');
     $('auth-feedback').textContent=baseMessage+(suggested?' '+siteText('Имэйлээ баталгаажуулсны дараа хэрэглэгчийн нэрээ Профайл хэсгээс хадгална уу.','After confirming your email, save your username in Profile.'):signup?' '+siteText('Хэрэглэгчийн нэрээ Профайл хэсгээс хадгална уу.','Save your username in Profile.'):'' );
-    await switchUser(result.data.session?.user || null);
+    await switchUser(session?.user || null);
   } catch(error){$('auth-feedback').textContent=error.message;}finally{authBusy=false;accountUI.busy(false);}
 }
 function populateSources(){
@@ -721,6 +730,7 @@ async function init() {
     }
    });
   });void learningProgressStore.accountChanged();
+  const authForm=$('auth-form');
   accountUI=setupAccountUI({siteText,onSiteLanguage,user:()=>user,online:()=>!!client,savedUsername:()=>username,discardProfile:discardAccountEdits});
   externalProgress=setupExternalProgress({root:$('external-judge-progress'),client:()=>client,user:()=>user,problems:()=>data.problems,catalogReady:()=>catalogFresh&&data.problems.length>0,siteText,changed:()=>{render();if(problemPageActive())renderDetail();},leaderboardChanged:()=>{if(location.hash==='#community')social?.connected();}});
   readLocal();render();updateAccount();
@@ -937,7 +947,7 @@ async function init() {
     }catch{notice(siteText('Хэсгийг шинэчилж чадсангүй. Дахин оролдоно уу.','Could not refresh this section. Try again.'));}
     finally{sectionRefresh.removeAttribute('aria-busy');sectionRefresh.disabled=false;}
   };
-  $('auth-form').onsubmit=event=>{event.preventDefault();void authAction(accountUI.isRegistration());};
+  authForm.onsubmit=event=>{event.preventDefault();void authAction(accountUI.isRegistration());};
   let signingOut=false;
   async function signOutFrom(feedback,fromMenu=false){
     if(!user||!client||signingOut)return;

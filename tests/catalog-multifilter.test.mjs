@@ -41,3 +41,17 @@ test('personal reminders filter independently without dropping underlying solves
  assert.deepEqual(pick({statuses:['new']}),['p4']);
  assert.deepEqual(progress,{p0:{status:'solved'},p3:{status:'trying'}});
 });
+
+
+test('text search matches name, IDs and source fields, not tags; tag facet still works',()=>{
+ assert.deepEqual(ids({query:'graphs'}),[]);
+ assert.deepEqual(ids({tags:['graphs']}),['p0','p3']);
+ assert.deepEqual(ids({query:'cSeS'}),['p1','p2']);
+ assert.deepEqual(ids({query:'Codeforces task 4',tags:['math']}),['p4']);
+ assert.deepEqual(ids({query:'codeforces #1'}),['p0']);
+ assert.deepEqual(ids({query:'#002'}),['p1']);
+ assert.deepEqual(ids({query:'p3'}),['p3']);
+ const indexed=[{...problems[0],sourceId:'JOIG-A',ref:'Round 2027 A',sourceCategory:'Regional',tags:['tag-only-marker']}];
+ for(const query of ['joig-a','round 2027','regional'])assert.equal(filterProblems(indexed,{}, {query}).length,1);
+ assert.equal(filterProblems(indexed,{}, {query:'tag-only-marker'}).length,0);
+});

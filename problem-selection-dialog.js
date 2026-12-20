@@ -29,7 +29,7 @@ export function openProblemSelection({problems,progress=()=>({}),personalStatus,
   if(options)control.setOptions(options);return control;
  }
  const search=field('query',siteText('Хайлт','Search'));search.className='problem-selection-search';search.prepend(uiIcon('search',17));
- fields.query.placeholder=siteText('Нэр, ID эсвэл tag…','Name, ID, or tag…');
+ fields.query.placeholder=siteText('Нэр, ID эсвэл эх сурвалж…','Name, ID, or source…');
  const sourceNames=new Map(pool.map(p=>[p.source.toLowerCase(),p.source]));
  const sourceFacet=facet('source',[...sourceNames.values()].sort((a,b)=>a.localeCompare(b)));
  const statusFacet=facet('status',undefined,problemIntentLabels);
