@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-033",
+  "levelKey": "beginner",
+  "order": 33,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "$a$ тоог аравтын системд бичихэд $0$ цифр хэдэн удаа орох вэ? $0$ тоо өөрөө ганц $0$ цифртэй.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Нэг мөрөнд $a$ бүхэл тоо өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Тэг цифрийн тоог нэг бүхэл тоогоор хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$0 \\le a \\le 1000$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "100\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "2\n",
+          "type": "code"
+        },
+        {
+          "text": "$100$ хоёр тэгээр төгсөнө.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "0\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "1\n",
+          "type": "code"
+        },
+        {
+          "text": "$0$ нь нэг цифртэй.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "while нөхцөлөө эхэнд нь шалгадаг тул нэг ч удаа ажиллахгүй байж болно. do-while нөхцөлөө төгсгөлд нь шалгадаг тул дор хаяж нэг удаа ажиллана. Энд хоёр нөхцөл анхнаасаа худал.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n\nint main() {\n    int x = 0;\n    while (x > 0) {\n        std::cout << 3;\n        --x;\n    }\n\n    do {\n        std::cout << 7;\n    } while (false);\n    std::cout << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "7 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Тэг цифрийн тоо",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "How many zeros are in the decimal digits of $a$? The number $0$ itself contains one zero.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Read the integer $a$ on one line.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the number of zero digits as one integer.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$0 \\le a \\le 1000$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "100\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "2\n",
+              "type": "code"
+            },
+            {
+              "text": "$100$ ends in two zeros.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "0\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "1\n",
+              "type": "code"
+            },
+            {
+              "text": "$0$ has one digit.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "while checks first and may run zero times. do-while checks last and runs at least once. Both conditions here are false from the start.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n\nint main() {\n    int x = 0;\n    while (x > 0) {\n        std::cout << 3;\n        --x;\n    }\n\n    do {\n        std::cout << 7;\n    } while (false);\n    std::cout << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 7.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Counting zero digits"
+    }
+  }
+}

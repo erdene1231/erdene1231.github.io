@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-100",
+  "levelKey": "beginner",
+  "order": 100,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Эерэг тоо агуулаагүй мөрүүдийг тоол. Дараа нь эерэг тоо агуулаагүй багануудыг тоол. $0$ болон сөрөг тоо байж болно.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд хүснэгтийн мөрийн тоо $h$, баганын тоо $w$ өгөгдөнө. Дараагийн $h$ мөр бүрд $w$ бүхэл тоо байна.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Нэг мөрөнд дараах утгуудыг зайгаар тусгаарлан хэвлэ. Шаардлага хангасан мөрийн тоо, дараа нь баганын тоо.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le h, w \\le 6$; $-20 \\le G_{r,c} \\le 20$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "2 3\n1 1 -2\n4 0 4\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "0 0\n",
+          "type": "code"
+        },
+        {
+          "text": "Мөр, багана бүрд эерэг утга бий.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3 1\n0\n2\n-1\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "2 0\n",
+          "type": "code"
+        },
+        {
+          "text": "Эхний ба сүүлийн мөр эерэг утгагүй. Ганц баганад $2$ бий.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Хоёр хэмжээст хүснэгтэд эхний индекс нь мөрийг, дараагийнх нь баганыг заана. Хоёул $0$-ээс эхэлнэ.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n\nint main() {\n    int grid[2][2] = {{3, 5}, {7, 9}};\n    std::cout << grid[1][0] << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "7 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Эгц ба хөндлөн мөр",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Count rows with no positive entry and columns with no positive entry. Zeros and negative values are allowed in both.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line contains the grid height $h$ and width $w$. Each of the next $h$ lines contains $w$ integers.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the qualifying row count, then the qualifying column count on one line, separated by spaces.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le h, w \\le 6$; $-20 \\le G_{r,c} \\le 20$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "2 3\n1 1 -2\n4 0 4\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "0 0\n",
+              "type": "code"
+            },
+            {
+              "text": "Every row and column contains a positive value.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3 1\n0\n2\n-1\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "2 0\n",
+              "type": "code"
+            },
+            {
+              "text": "The first and last rows lack positive entries. The sole column contains $2$.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "In a two-dimensional grid, the first index selects the row and the second selects the column. Both start at $0$.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n\nint main() {\n    int grid[2][2] = {{3, 5}, {7, 9}};\n    std::cout << grid[1][0] << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 7.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Rows and columns without positives"
+    }
+  }
+}

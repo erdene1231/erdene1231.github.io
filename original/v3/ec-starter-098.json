@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-098",
+  "levelKey": "beginner",
+  "order": 98,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Эхэндээ гэрэл унтраастай. $0$ бол унтраана, эерэг тоо бол асаана, сөрөг тоо бол төлөвийг эсрэгээр нь солино. Хэдэн үйлдлийн дараа гэрэл асаалттай байсан бэ? Асаалттай хэвээр үлдсэн алхмыг ч тоол.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд элементийн тоо $n$, хоёр дахь мөрөнд $A_1,\\ldots,A_n$ гэсэн $n$ бүхэл тоо өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Асаалттай дууссан алхмын тоог нэг бүхэл тоогоор хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le n \\le 30$; $-20 \\le A_i \\le 20$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "5\n3 -2 3 0 5\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "3\n",
+          "type": "code"
+        },
+        {
+          "text": "$1,3,5$ дахь алхмын дараа асаалттай.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3\n2 2 2\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "3\n",
+          "type": "code"
+        },
+        {
+          "text": "Гурван алхмын дараа тус бүр асаалттай.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "if, else if, else салаалалд эхний биелсэн нөхцөлийн хэсэг л ажиллана. Аль нь ч биелэхгүй бол else хэсэг ажиллана.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n\nint main() {\n    int x = 4;\n    if (x < 0) {\n        std::cout << \"A\";\n    } else if (x < 8) {\n        std::cout << \"B\";\n    } else {\n        std::cout << \"C\";\n    }\n    std::cout << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "B гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Харанхуй танхимын дохио",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "The light starts off. Zero switches it off, a positive value switches it on and a negative value reverses its state. Count steps ending with the light on, including those where it stayed on.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line gives the number of elements $n$. The second line gives the $n$ integers $A_1,\\ldots,A_n$ in order.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the number of steps ending with the light on as one integer.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le n \\le 30$; $-20 \\le A_i \\le 20$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "5\n3 -2 3 0 5\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "3\n",
+              "type": "code"
+            },
+            {
+              "text": "The light is on after steps $1,3,5$.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3\n2 2 2\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "3\n",
+              "type": "code"
+            },
+            {
+              "text": "The light is on after each of the three steps.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "An if chain runs the first matching branch. The final else runs if no condition matches.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n\nint main() {\n    int x = 4;\n    if (x < 0) {\n        std::cout << \"A\";\n    } else if (x < 8) {\n        std::cout << \"B\";\n    } else {\n        std::cout << \"C\";\n    }\n    std::cout << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints B.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Light switch log"
+    }
+  }
+}

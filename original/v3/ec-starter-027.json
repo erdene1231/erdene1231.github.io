@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-027",
+  "levelKey": "beginner",
+  "order": 27,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "$a$, $b$ урттай талуудаар дор хаяж $c$ талбайтай тэгш өнцөгт үүсгэж болох уу? Хоёр урт хоёулаа эерэг байх ёстой.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Нэг мөрөнд $a$, $b$, $c$ бүхэл тоонуудыг энэ дарааллаар өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Тийм бол YES, үгүй бол NO гэж хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$0 \\le a, b, c \\le 1000$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "74 4 2\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "YES\n",
+          "type": "code"
+        },
+        {
+          "text": "$74\\times4=296\\ge2$.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "2 5 7\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "YES\n",
+          "type": "code"
+        },
+        {
+          "text": "$2\\times5=10\\ge7$.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "&& нь хоёр нөхцөл хоёулаа үнэн байхыг, || нь ядаж нэг нь үнэн байхыг шаарддаг. cout нь үнэн бол 1, худал бол 0 гэж хэвлэнэ.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n\nint main() {\n    int x = 3;\n    bool inside = x >= 1 && x <= 5;\n    bool end = x == 1 || x == 5;\n    std::cout << inside << ' ' << end << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "1 0 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Тэгш өнцөгт үү",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Can a rectangle with adjacent sides $a$ and $b$ have area at least $c$? Both lengths must be positive.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Read the integers $a$, $b$ and $c$ on one line.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print YES if the condition holds. Otherwise print NO.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$0 \\le a, b, c \\le 1000$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "74 4 2\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "YES\n",
+              "type": "code"
+            },
+            {
+              "text": "$74\\times4=296\\ge2$.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "2 5 7\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "YES\n",
+              "type": "code"
+            },
+            {
+              "text": "$2\\times5=10\\ge7$.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "With && both conditions must hold. With || either one is enough. By default cout prints 1 for true and 0 for false.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n\nint main() {\n    int x = 3;\n    bool inside = x >= 1 && x <= 5;\n    bool end = x == 1 || x == 5;\n    std::cout << inside << ' ' << end << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 1 0.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Rectangle area gate"
+    }
+  }
+}

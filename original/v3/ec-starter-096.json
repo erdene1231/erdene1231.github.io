@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-096",
+  "levelKey": "beginner",
+  "order": 96,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Робот $0$-ээс эхэлнэ. L бол нэг алхам зүүн тийш, R бол нэг алхам баруун тийш явна. S бол байрандаа үлдэнэ. Бүх тушаалыг биелүүлсний дараах байрлал болон очсон хамгийн зүүн байрлалыг ол. Эхлэх цэгийг тооцно. Зүүн тийш явахад байрлал нэгээр буурна.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Нэг мөрөнд L, R, S үсгүүдээс бүтсэн $s$ тушаалын мөр өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Нэг мөрөнд дараах утгуудыг зайгаар тусгаарлан хэвлэ. Эцсийн байрлал, дараа нь хамгийн зүүн байрлал.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le \\lvert s\\rvert \\le 30$; L, R, S.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "LLRSRR\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "1 -2\n",
+          "type": "code"
+        },
+        {
+          "text": "Байрлалууд $0,-1,-2,-1,-1,0,1$.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "RRRRRRL\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "5 0\n",
+          "type": "code"
+        },
+        {
+          "text": "Зургаа баруун, нэг зүүн алхана. Хамгийн бага нь $0$.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Оноох үед эхлээд баруун талын илэрхийллийг бодно. Дараа нь үр дүнг зүүн талын хувьсагчид хадгална.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n\nint main() {\n    int x = 4;\n    x = x + 3;\n    std::cout << x << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "7 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Зогсоолын робот",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "A robot starts at $0$. L moves one step left, R one step right and S stays still. Find its final position and the smallest position visited, including the start. Moving left decreases the position by one.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Read the command string $s$ on one line. It contains only L, R and S.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the final position, then the leftmost position on one line, separated by spaces.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le \\lvert s\\rvert \\le 30$; L, R, S.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "LLRSRR\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "1 -2\n",
+              "type": "code"
+            },
+            {
+              "text": "The positions are $0,-1,-2,-1,-1,0,1$.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "RRRRRRL\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "5 0\n",
+              "type": "code"
+            },
+            {
+              "text": "Six right steps and one left leave the minimum at $0$.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Assignment evaluates the right side first, then stores the result in the variable on the left.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n\nint main() {\n    int x = 4;\n    x = x + 3;\n    std::cout << x << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 7.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Robot in the parking lot"
+    }
+  }
+}

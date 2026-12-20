@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-044",
+  "levelKey": "beginner",
+  "order": 44,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Массивын эхний элементийг төгсгөлд нь шилжүүл. Бусад элементийн дарааллыг хэвээр үлдээ. Ганц элементтэй бол өөрчлөгдөхгүй.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд элементийн тоо $n$, хоёр дахь мөрөнд $A_1,\\ldots,A_n$ гэсэн $n$ бүхэл тоо өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Тоонуудыг нэг мөрөнд зайгаар тусгаарлан хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le n \\le 30$; $-20 \\le A_i \\le 20$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "5\n3 -2 3 0 5\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "-2 3 0 5 3\n",
+          "type": "code"
+        },
+        {
+          "text": "Эхний $3$ нь $5$-ын ард очно.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3\n2 2 2\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "2 2 2\n",
+          "type": "code"
+        },
+        {
+          "text": "Ижил утгуудын байр солигдсон ч дараалал адил.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "vector-ийн эхний индекс $0$ байна. Гурван элементтэй бол сүүлийн индекс $2$ байна.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v = {4, 8, 6};\n    std::cout << v[0] << ' ' << v[2] << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "4 6 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Нэг байрлал шилжүүлэх",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Move the first element to the end without changing the order of the others. A single element stays in place.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line gives the number of elements $n$. The second line gives the $n$ integers $A_1,\\ldots,A_n$ in order.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the integers on one line separated by spaces.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le n \\le 30$; $-20 \\le A_i \\le 20$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "5\n3 -2 3 0 5\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "-2 3 0 5 3\n",
+              "type": "code"
+            },
+            {
+              "text": "The first $3$ moves after $5$.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3\n2 2 2\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "2 2 2\n",
+              "type": "code"
+            },
+            {
+              "text": "Moving one copy of $2$ leaves the sequence unchanged.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "A vector starts at index $0$. With three elements, the last index is $2$.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v = {4, 8, 6};\n    std::cout << v[0] << ' ' << v[2] << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 4 6.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Move the first item"
+    }
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-085",
+  "levelKey": "beginner",
+  "order": 85,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Эхний элементээс эхлэн утгуудыг дарааллаар нэм. Нийлбэр анх хэд дэх элемент дээр $k$-д хүрэх буюу давах вэ? Байрлалыг $1$-ээс дугаарлана. Дор хаяж нэг элемент нэмсэн байх ёстой.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд массивын урт $n$ болон $k$ утга өгөгдөнө. Хоёр дахь мөрөнд массивын $n$ бүхэл тоог дарааллаар нь өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Анх босгод хүрсэн буюу давсан байрлалыг хэвлэ. Тийм байрлал байхгүй бол $0$ хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le n \\le 30$; $-20 \\le A_i, k \\le 20$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "5 3\n3 -2 3 0 5\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "1\n",
+          "type": "code"
+        },
+        {
+          "text": "Эхний нийлбэр $3$ нь босготой тэнцүү.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3 -2\n2 2 2\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "1\n",
+          "type": "code"
+        },
+        {
+          "text": "$2>-2$.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "break нь ажиллаж буй хамгийн доторх давталтаас шууд гарна.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n\nint main() {\n    for (int i = 1; i <= 4; ++i) {\n        if (i == 3) {\n            break;\n        }\n        std::cout << i;\n    }\n    std::cout << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "12 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Анхны босго",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Add the elements in order. At which position is the running sum first at least $k$? Count from $1$ and check only after adding at least one element.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line contains the array length $n$ and the value $k$. The second line contains the $n$ integers of the array.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the first qualifying position, or $0$ if no sum qualifies.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le n \\le 30$; $-20 \\le A_i, k \\le 20$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "5 3\n3 -2 3 0 5\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "1\n",
+              "type": "code"
+            },
+            {
+              "text": "The first sum $3$ equals the target.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3 -2\n2 2 2\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "1\n",
+              "type": "code"
+            },
+            {
+              "text": "$2>-2$.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "break leaves the innermost loop immediately.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n\nint main() {\n    for (int i = 1; i <= 4; ++i) {\n        if (i == 3) {\n            break;\n        }\n        std::cout << i;\n    }\n    std::cout << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 12.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "First threshold crossing"
+    }
+  }
+}

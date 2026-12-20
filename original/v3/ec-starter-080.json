@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-080",
+  "levelKey": "beginner",
+  "order": 80,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Хоёр массивыг тус тусад нь багаас их рүү эрэмбэл. Богино массив дуустал ижил байрлалд байгаа утгуудыг харьцуул. Хэдэн байрлалд утгууд тэнцэх вэ?",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд хоёр массивын урт $n$, $m$ өгөгдөнө. Хоёр дахь мөрөнд эхний массивын $n$, гурав дахь мөрөнд хоёр дахь массивын $m$ бүхэл тоо байна.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Утга нь тэнцсэн байрлалын тоог нэг бүхэл тоогоор хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le n, m \\le 30$; $-20 \\le A_i, B_i \\le 20$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "5 6\n3 -2 3 0 5\n3 3 -2 1 0 1\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "2\n",
+          "type": "code"
+        },
+        {
+          "text": "Эрэмбэлсний дараа $1$, $2$ дахь байрлал таарна.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3 2\n2 2 2\n2 7\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "1\n",
+          "type": "code"
+        },
+        {
+          "text": "Зөвхөн эхний байрлал таарна.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "sort нь өгсөн мужийн эхлэлийг оруулж, төгсгөлийг оруулахгүй. end нь сүүлийн элементийн дараах байрлалыг заана.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> v = {8, 2, 5};\n    std::sort(v.begin(), v.end());\n    std::cout << v[0] << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "2 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Ижил өдөр ижил дүн",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Sort each array from smallest to largest. How many positions have equal values in the two sorted arrays? Stop at the end of the shorter array.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line contains the two array lengths $n$ and $m$. The second line contains the $n$ integers of the first array, and the third line contains the $m$ integers of the second.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the number of matching positions as one integer.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le n, m \\le 30$; $-20 \\le A_i, B_i \\le 20$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "5 6\n3 -2 3 0 5\n3 3 -2 1 0 1\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "2\n",
+              "type": "code"
+            },
+            {
+              "text": "Positions $1$ and $2$ match after sorting.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3 2\n2 2 2\n2 7\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "1\n",
+              "type": "code"
+            },
+            {
+              "text": "Only position $1$ matches.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "sort includes the beginning of the range and excludes its end. end points just past the last element.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> v = {8, 2, 5};\n    std::sort(v.begin(), v.end());\n    std::cout << v[0] << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 2.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Matching sorted positions"
+    }
+  }
+}

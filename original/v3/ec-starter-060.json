@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-060",
+  "levelKey": "beginner",
+  "order": 60,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "$s$, $t$ мөрийн ижил дугаартай үсгүүдийг богино мөр дуустал харьцуул. Үсэг нь зөрсөн байрлалуудыг $1$-ээс дугаарлан өсөх дарааллаар хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Нэг мөрөнд латин жижиг үсгүүдээс бүтсэн $s$, $t$ мөрийг зайгаар тусгаарлан өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Тоонуудыг нэг мөрөнд зайгаар тусгаарлан хэвлэ. Хэвлэх зүйлгүй бол хоосон мөр гарга.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le \\lvert s\\rvert, \\lvert t\\rvert \\le 30$; a–z.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "banana band\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "4\n",
+          "type": "code"
+        },
+        {
+          "text": "Зөвхөн $4$ дэх үсэг зөрнө.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "zoo zoo\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "\n",
+          "type": "code"
+        },
+        {
+          "text": "Бүх үсэг таарах тул хоосон мөр гарна.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "string нь тэмдэгтийн мөр, size нь түүний уртыг өгнө. Эхний тэмдэгтийн индекс $0$.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string s = \"cat\";\n    std::cout << s.size() << ' ' << s[0] << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "3 c гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Тэмдэглэсэн байрлал",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Find the positions where $s$ and $t$ differ. Count from $1$, ignore any extra letters after the shorter string ends and list positions in increasing order.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Read two strings $s$ and $t$ of lowercase Latin letters on one line, separated by a space.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the integers on one line separated by spaces. If there are no results, print an empty line.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le \\lvert s\\rvert, \\lvert t\\rvert \\le 30$; a–z.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "banana band\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "4\n",
+              "type": "code"
+            },
+            {
+              "text": "Only position $4$ differs.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "zoo zoo\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "\n",
+              "type": "code"
+            },
+            {
+              "text": "All letters match, so the line is empty.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "A string stores characters. size gives its length and index $0$ selects the first character.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string s = \"cat\";\n    std::cout << s.size() << ' ' << s[0] << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 3 c.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Marked positions"
+    }
+  }
+}

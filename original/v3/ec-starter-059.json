@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-059",
+  "levelKey": "beginner",
+  "order": 59,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Латин цагаан толгойн a үсгийг $1$, b үсгийг $2$ гэх мэтээр z хүртэл дугаарла. $s$ мөрийн хөрш хоёр үсэг бүрийн дугаарын зөрүүний абсолют утгыг олж нэм.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Нэг мөрөнд латин жижиг үсгүүдээс бүтсэн $s$ мөр өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Зөрүүнүүдийн нийлбэрийг нэг бүхэл тоогоор хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le \\lvert s\\rvert \\le 30$; a–z.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "banana\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "53\n",
+          "type": "code"
+        },
+        {
+          "text": "$1+13+13+13+13=53$.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "zoo\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "11\n",
+          "type": "code"
+        },
+        {
+          "text": "$11+0=11$.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Энэ орчинд латин жижиг үсгийн кодууд дараалсан байдаг. Хоёр үсгийн кодыг хасахад бүхэл тоо гарна.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n\nint main() {\n    char letter = 'd';\n    int offset = letter - 'a';\n    std::cout << offset << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "3 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Үсгийн үсрэлт",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Number the letters from a through z starting at $1$. For every neighboring pair in $s$, add the absolute difference of their numbers.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Read one string $s$ of lowercase Latin letters on a single line.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the sum of the absolute differences as one integer.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le \\lvert s\\rvert \\le 30$; a–z.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "banana\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "53\n",
+              "type": "code"
+            },
+            {
+              "text": "$1+13+13+13+13=53$.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "zoo\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "11\n",
+              "type": "code"
+            },
+            {
+              "text": "$11+0=11$.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Lowercase Latin letters have consecutive codes in this environment. Subtracting two characters gives an integer.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n\nint main() {\n    char letter = 'd';\n    int offset = letter - 'a';\n    std::cout << offset << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 3.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Alphabet jumps"
+    }
+  }
+}
