@@ -8,7 +8,8 @@ html[data-theme=dark] {--block-surface:var(--dark-surface,#17222e);--block-highl
 .tutorial-callout.tone-warning,.tutorial-callout.tone-mistake {border-left-color:#b08035;}.tutorial-callout.tone-example {border-left-color:#6481a8;}
 .content-checklist {list-style:none;padding:0!important;}.content-checklist li {display:flex;gap:12px;align-items:baseline;}.content-checklist input {width:16px;height:16px;accent-color:var(--green);flex:none;}
 .tutorial-image {margin:26px auto;max-width:100%;}.tutorial-image.align-left {margin-left:0;}.tutorial-image.align-right {margin-right:0;}.tutorial-image img {display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);}.tutorial-image figcaption,.tutorial-diagram figcaption {font-size:13px;line-height:1.7;color:var(--muted);margin-top:10px;text-align:center;}
-.tutorial-diagram {margin:26px 0;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--block-surface);}.diagram-grid-wrap {overflow-x:auto;}.diagram-grid {width:auto!important;margin:8px auto;}.diagram-grid td {min-width:48px;text-align:center!important;}.diagram-grid td.highlight,.diagram-node.highlight {background:var(--block-highlight);border-color:var(--green);font-weight:700;}
+/* Embedded Studio diagrams use the reading surface, not a card. */
+.tutorial-diagram {margin:26px 0;min-inline-size:0;}.diagram-grid-wrap {overflow-x:auto;}.diagram-grid {width:auto!important;margin:8px auto;}.diagram-grid td {min-width:48px;text-align:center!important;}.diagram-grid td.highlight,.diagram-node.highlight {background:var(--block-highlight);border-color:var(--green);font-weight:700;}
 .diagram-graph {height:320px;position:relative;}.diagram-graph>svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible;}.diagram-graph line[data-graph-edge] {stroke:var(--muted);stroke-width:1.5;}.diagram-node {position:absolute;transform:translate(-50%,-50%);border:1px solid var(--line);border-radius:30px;min-width:36px;min-height:36px;padding:5px 10px;text-align:center;background:var(--block-surface);font-size:14px;}
 .inline-tutorial-link{display:inline-block;padding:10px 14px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere;}
 .rich-text,.tutorial-callout,.diagram-node{overflow-wrap:anywhere;}
@@ -17,7 +18,7 @@ html[data-theme=dark] {--block-surface:var(--dark-surface,#17222e);--block-highl
    ordinary variables relative to the prose. Only oversized math scrolls. */
 .tutorial-content mjx-container:not([display="true"]){display:inline-block;max-width:100%;padding-inline:1px;overflow:visible;vertical-align:baseline;}
 .diagram-node{max-width:40%;max-height:120px;overflow:auto;}
-@media(max-width:600px){.diagram-graph{height:240px;}.tutorial-image{width:100%!important;}.block-heading.level-1{font-size:28px;}.block-heading.level-2{font-size:24px;}.tutorial-diagram{padding:8px;}}
+@media(max-width:600px){.diagram-graph{height:240px;}.tutorial-image{width:100%!important;}.block-heading.level-1{font-size:28px;}.block-heading.level-2{font-size:24px;}}
 
 /* Collapsed borders share an edge: give both cells the highlight color so
    the preceding unselected cell cannot win the border-color tie. */
@@ -100,7 +101,7 @@ html[data-theme=dark] .segment-tree-figure {--stf-paper:#151d27;--stf-ink:#e7edf
 .stf-top {display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px;flex-wrap:wrap}
 .stf-range-text {font-size:.8rem;font-weight:650;color:var(--muted)}
 .stf-zoom {padding:4px 9px;min-height:32px;white-space:nowrap}
-.stf-scroll {max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;background:var(--stf-paper);border:1px solid var(--line);border-radius:7px}
+.stf-scroll {max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;background:transparent}
 .stf-chart {display:block;width:100%;height:auto;font-family:"Times New Roman",Georgia,serif}
 .stf[data-enlarged] .stf-chart {width:max(865px,150%);max-width:none}
 .stf-chart text {fill:var(--stf-ink);text-anchor:middle;font-size:30px;pointer-events:none}
@@ -118,7 +119,7 @@ html[data-theme=dark] .segment-tree-figure {--stf-paper:#151d27;--stf-ink:#e7edf
 :is(.stf-node,.stf-leaf):is(:focus-visible,[data-inspected])> :is(circle,rect) {stroke:var(--stf-focus);stroke-width:3}
 .stf-details {margin-top:8px;padding:7px 9px;min-height:1.5em;border-inline-start:2px solid var(--stf-focus);font-size:.8rem;line-height:1.45}
 .stf-hint {color:var(--muted);font-size:.75rem;margin:5px 0 0}
-@media(max-width:600px){.segment-tree-figure {padding:7px}.stf-chart text {font-weight:600}}
+@media(max-width:600px){.stf-chart text {font-weight:600}}
 
 /* A reader action, outside the figure: exported/printed artwork stays clean. */
 .tutorial-graph-action {display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 12px;margin:-18px 0 24px;font-size:.875rem}

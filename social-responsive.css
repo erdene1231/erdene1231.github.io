@@ -24,6 +24,16 @@
 #community .people-rank-columns {padding-block:8px;background:var(--theme-control);color:var(--theme-muted);font-size:.82rem;border-radius:6px 6px 0 0}
 #community .people-rank-columns>span:last-child {text-align:end}
 #community #leaderboard-panel:not(:has(.person)) .people-rank-columns {display:none}
+/* Public profiles stay uncluttered; relationship actions live with Users. */
+#community #leaderboard-panel:has(.community-person-actions) .people-rank-columns {padding-inline-end:58px}
+#community #leaderboard-list:has(.community-person-actions)>li {
+ display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:6px;
+}
+#community #leaderboard-list .community-person-actions {
+ display:grid;place-items:center;width:44px;height:44px;min-width:0;padding:0;border:0;
+ background:transparent;color:var(--theme-muted);
+}
+#community #leaderboard-list .community-person-actions:hover {background:var(--theme-hover);color:var(--theme-ink)}
 #community .people-list {margin-block:0 10px}
 #community .people-list>li {border-bottom:1px solid var(--theme-line);padding:2px 0}
 #community .person-identity {display:flex;align-items:center;gap:8px;min-width:0}

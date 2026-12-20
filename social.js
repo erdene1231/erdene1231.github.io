@@ -5,7 +5,12 @@ import {avatarUrl,rpc,accountError,requestRecovery,setRecoveredPassword} from '.
 export function setupSocial(ctx) {
  const $=id=>document.getElementById(id),node=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
  const communityTitle=$('community').querySelector('.section-head h2');
+ const labelPersonActions=button=>{
+  const label=siteText('Найз болон дагалтыг удирдах','Manage friendship and following'),name=button.dataset.personName;
+  button.title=label;button.setAttribute('aria-label',name?label+' · '+name:label);
+ };
  const labelCommunity=()=>{
+  for(const button of $('leaderboard-list').querySelectorAll('.community-person-actions'))labelPersonActions(button);
   for(const [node,mn,en,icon] of [[communityTitle,'Хэрэглэгчид','Community'],
     [$('leaderboard-tab'),'Бүх хэрэглэгч','All users','users'],
     [$('friends-tab'),'Найзууд','Friends','users-2'],
@@ -69,7 +74,17 @@ export function setupSocial(ctx) {
  async function loadLeaderboard(){
   if(tab!=='leaderboard'||!online())return;delete $('community-message').dataset.communityEmpty;const token=++leaderToken;$('community-message').textContent='Хэрэглэгчдийг ачаалж байна…';$('leaderboard-list').replaceChildren();$('leaderboard-import-note').hidden=true;$('leader-next').disabled=true;$('leader-prev').disabled=true;
   try{const rows=await rpc(ctx.client(),'get_leaderboard',{p_offset:page*50,p_limit:50,p_search:$('people-search').value.trim()});if(token!==leaderToken)return;
-   for(const p of rows||[]){const li=node('li');li.append(person(p,p.rank));$('leaderboard-list').append(li);}
+   for(const p of rows||[]){
+    const li=node('li');li.append(person(p,p.rank));
+    if(ctx.user()&&ctx.user().id!==p.user_id){
+     const manage=node('button','community-person-actions');
+     manage.type='button';manage.dataset.personName=p.full_name||p.username||'';manage.dataset.siteNoTranslate='';
+     labelPersonActions(manage);manage.setAttribute('aria-haspopup','dialog');
+     manage.append(uiIcon('ellipsis',18));manage.onclick=()=>void openProfile(p.user_id);
+     li.append(manage);
+    }
+    $('leaderboard-list').append(li);
+   }
    refreshOwnTotal();
    const total=Number(rows?.[0]?.total_count||0);$('people-count').textContent=total+' хэрэглэгч';$('leader-page').textContent=(page+1)+'-р хуудас';$('leader-prev').disabled=page===0;$('leader-next').disabled=(page+1)*50>=total;
    $('community-message').toggleAttribute('data-community-empty',!rows?.length);
@@ -180,7 +195,7 @@ export function setupSocial(ctx) {
  $('recovery').addEventListener('close',()=>{if(!$('recovery').open)resetRecovery();});
  return {
   connected(){return tab==='leaderboard'?loadLeaderboard():tab==='friends'?loadFriends():loadFollowing();},
-  accountChanged(){const id=ctx.user()?.id||null;$('my-profile').hidden=!id;$('forgot-password').hidden=!ctx.client();if(id===accountId)return;accountId=id;friendToken++;followToken++;profileToken++;$('friends-list').replaceChildren();$('following-list').replaceChildren();if($('public-profile').open)void openProfile(viewedId);if(tab==='friends')void loadFriends();else if(tab==='following')void loadFollowing();},
+  accountChanged(){const id=ctx.user()?.id||null;$('my-profile').hidden=!id;$('forgot-password').hidden=!ctx.client();if(id===accountId)return;accountId=id;friendToken++;followToken++;profileToken++;$('friends-list').replaceChildren();$('following-list').replaceChildren();if($('public-profile').open)void openProfile(viewedId);if(tab==='friends')void loadFriends();else if(tab==='following')void loadFollowing();else if($('leaderboard-list').childElementCount)void loadLeaderboard();},
   authEvent(event,session){if(event==='PASSWORD_RECOVERY'&&session?.user){recoveryTurn++;verifiedId=session.user.id;$('recovery-password').value='';$('recovery-confirm').value='';recoveryStage('recovery-password-form');$('recovery-message').textContent='Email баталгаажлаа. Шинэ нууц үгээ оруулна уу.';$('auth').close();if(!$('recovery').open)$('recovery').showModal();}},
   byUsername,openProfile,refreshOwnTotal,
  };

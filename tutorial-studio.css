@@ -874,11 +874,18 @@ html[data-theme=dark] #admin-tutorials .ts-canvas:has(.ts-graph-properties) {
 }
 #admin-tutorials .ts-graph-properties .editor-visual-content{display:grid;grid-template-columns:minmax(0,1fr);margin:10px 0 0}
 #admin-tutorials .ts-graph-properties .editor-visual-preview{
- width:100%;max-width:none;height:174px;min-height:174px;max-height:174px;margin:0;padding:0 12px;box-sizing:border-box;
- background:var(--ts16-field);border:1px solid var(--ts16-line);border-radius:9px;
+ width:100%;max-width:100%;height:auto;min-height:0;max-height:min(40dvh,280px);margin:0;padding:0;box-sizing:border-box;
+ place-items:start stretch;background:transparent;border:0;border-radius:0;
 }
 #admin-tutorials .ts-graph-properties .editor-visual-preview.is-expanded{
- height:auto;max-height:min(65dvh,450px);overflow:auto;
+ max-height:none;
+}
+#admin-tutorials .ts-graph-properties .editor-visual-preview > figure{max-height:none}
+#admin-tutorials .ts-graph-properties .editor-visual-preview .tutorial-artboard svg.graph-artboard-view{
+ width:100%;height:auto;max-height:none;
+}
+#admin-tutorials .ts-graph-properties .editor-visual-preview > figure .diagram-graph{
+ max-height:none;
 }
 #admin-tutorials .ts-graph-properties .editor-visual-actions{
  display:flex;align-items:center;justify-content:flex-end;gap:2px;margin:15px 0 11px;padding:0;flex-wrap:nowrap;
@@ -909,9 +916,9 @@ html[data-theme=dark] #admin-tutorials .ts-canvas:has(.ts-graph-properties) {
 }
 /* Preview only: give undecorated, short legacy arrays the mockup's tile
    proportions. Explicit colors, custom tracks, merges and artboards are not styled. */
-#admin-tutorials .ts-graph-properties .ts-plain-array-thumbnail .diagram-grid-wrap{padding:0;overflow:auto;translate:-2px -9px}
+#admin-tutorials .ts-graph-properties .ts-plain-array-thumbnail .diagram-grid-wrap{padding:0;overflow:auto}
 #admin-tutorials .ts-graph-properties .ts-plain-array-thumbnail table{
- width:calc(100% - 22px)!important;table-layout:fixed;margin-inline:auto;border-collapse:separate;
+ width:100%!important;table-layout:fixed;margin-inline:auto;border-collapse:separate;
  border-spacing:4px 0;border:0;background:transparent;
 }
 #admin-tutorials .ts-graph-properties .ts-plain-array-thumbnail td{

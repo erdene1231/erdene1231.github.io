@@ -21,7 +21,7 @@ import {setupProblemEditorial} from './problem-editorial.js?v=199';
 import {appendHintText} from './hint-content.js?v=52';
 import {canonicalProblemUrl} from './problem-url.js?v=52';
 import {priorityLevel,priorityLabel,isHighPriority,ratingClass} from './priority.js?v=52';
-import {profileHash,setupLearning} from './learning.js?v=191';
+import {profileHash,setupLearning} from './learning.js?v=192';
 import {setupTutorials,typeset} from './tutorials.js?v=199';
 import {setupGroups} from './groups.js?v=214';
 let tutorialUI, learningUI=null,hintRenderTurn=0,problemEditorialUI,problemStatementUI,learningProgressStore;
@@ -32,7 +32,7 @@ import {isProblemStudio,problemStudioUrl} from './problem-studio.js?v=8';
 const problemStudioWindow=isProblemStudio();
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=168';
 import {rpc,ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=53';
-import {setupSocial} from './social.js?v=184';
+import {setupSocial} from './social.js?v=185';
 import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=104';
 import {createCatalogFacet} from './catalog-facet.js?v=113';
 let sourceFacet,tagFacet,statusFacet,priorityFacet,externalProgress;
@@ -850,7 +850,7 @@ async function init() {
   function startStudy(){if(studyStarted)return;studyStarted=true;
   tutorialUI=setupTutorials({requiresOnline:configured,problems:()=>data.problems,progress:()=>state,pickerProgress:visibleProgress,personalStatus:choiceFor,client:()=>client,user:()=>user,learning:()=>learningUI});
   if(client)void tutorialUI.connected();
-  void setupLearning({learningStore:learningProgressStore,isAdmin:()=>problemAdminAllowed,client:()=>client,user:()=>user,profile:()=>myProfile,problems:()=>data.problems,progress:()=>state,profileProgress:visibleProgress,openProblem,refreshCatalog,redraw:render,refreshDetail:renderDetail,refreshTutorialLibrary:()=>tutorialUI?.refreshStatus(),openAccount:openAccountDialog,bioUpdated(value){if(myProfile)myProfile.bio=value;if(!$('auth').open)$('account-bio').value=value;},socialProfile:id=>social.openProfile(id)}).then(ui=>{learningUI=ui;learningUI.accountChanged();tutorialUI.refreshLearning();render();if(selectedProblem)renderDetail();}).catch(()=>{for(const id of ['learning-profile-body','study-plan-body','learning-admin-body'])$(id).textContent='Сургалтын хэсэг түр ачаалсангүй. Хуудсаа дахин ачаална уу.';});
+  void setupLearning({learningStore:learningProgressStore,isAdmin:()=>problemAdminAllowed,client:()=>client,user:()=>user,profile:()=>myProfile,problems:()=>data.problems,progress:()=>state,profileProgress:visibleProgress,openProblem,refreshCatalog,redraw:render,refreshDetail:renderDetail,refreshTutorialLibrary:()=>tutorialUI?.refreshStatus(),openAccount:openAccountDialog,bioUpdated(value){if(myProfile)myProfile.bio=value;if(!$('auth').open)$('account-bio').value=value;}}).then(ui=>{learningUI=ui;learningUI.accountChanged();tutorialUI.refreshLearning();render();if(selectedProblem)renderDetail();}).catch(()=>{for(const id of ['learning-profile-body','study-plan-body','learning-admin-body'])$(id).textContent='Сургалтын хэсэг түр ачаалсангүй. Хуудсаа дахин ачаална уу.';});
   }
   const studyRoute=()=>/^#(?:tutorial|plan|profile|learning-admin)/.test(location.hash)||location.hash==='#admin-tutorials';
   if(!configured||studyRoute())startStudy();window.addEventListener('hashchange',()=>{if(studyRoute())startStudy();});
