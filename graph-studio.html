@@ -7,7 +7,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>try{if(localStorage.getItem('erdene-club:theme')==='light')document.documentElement.dataset.theme='light';}catch{}</script>
   <link rel="stylesheet" href="graph-studio.css?v=219" data-graph-studio-css>
-  <link rel="stylesheet" href="graph-library.css?v=168">
+  <link rel="stylesheet" href="graph-library.css?v=169">
   <link rel="stylesheet" href="site-language.css?v=117">
   <link rel="stylesheet" href="table-theme.css?v=3">
   <link rel="stylesheet" href="graph-artboard.css?v=151" data-graph-artboard-css>
@@ -128,8 +128,11 @@
     <p class="gs-storage" id="gs-storage" data-state="local" role="status">Энэ хөтөч дээр нооргийг автоматаар хадгална.</p>
     <noscript>Графын студи ажиллахад JavaScript шаардлагатай.</noscript>
   </main>
-  <dialog class="graph-library-picker gs-library-dialog" id="gs-recovery-dialog" aria-labelledby="gs-recovery-title">
-    <h2 id="gs-recovery-title" data-site-no-translate>Ноорог сэргээх</h2>
+  <dialog class="graph-library-picker gs-library-dialog" id="gs-recovery-dialog" aria-labelledby="gs-recovery-title" aria-describedby="gs-recovery-status">
+    <div class="gs-recovery-head">
+      <h2 id="gs-recovery-title" data-site-no-translate>Ноорог сэргээх</h2>
+      <button id="gs-recovery-dismiss" type="button" data-site-no-translate>Хаах</button>
+    </div>
     <p id="gs-recovery-status"></p>
     <section id="gs-draft-recovery" class="gs-draft-recovery" hidden aria-label="Ноорог сэргээх">
       <p id="gs-draft-recovery-note"></p>
@@ -140,9 +143,6 @@
         <button id="gs-recovery-reload" type="button" hidden>Хадгалсан нооргийг дахин нээх</button>
       </div>
     </section>
-    <div class="graph-library-picker-actions">
-      <button id="gs-recovery-dismiss" type="button" data-site-no-translate>Хаах</button>
-    </div>
   </dialog>
   <script src="config.js?v=102"></script>
   <dialog class="graph-library-picker gs-library-dialog" id="gs-template-dialog" aria-labelledby="gs-template-title" data-site-no-translate>

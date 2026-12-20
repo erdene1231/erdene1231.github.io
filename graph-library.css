@@ -144,6 +144,26 @@ dialog.graph-library-picker:has(.graph-picker-art:not([hidden])) {min-height:min
 .gs-library-dialog button:hover:not(:disabled) {border-color:var(--gs-border-strong,var(--gs-line));background:var(--gs-hover,var(--gs-control))}
 .gs-library-dialog .graph-library-picker-actions button:first-child:hover:not(:disabled) {border-color:var(--gs-accent);background:var(--gs-accent);filter:brightness(.93)}
 .gs-library-dialog :focus-visible {outline:2px solid var(--gs-accent);outline-offset:2px}
+#gs-recovery-dialog {
+ width:min(552px,calc(100vw - 26px));max-height:calc(100dvh - 28px);
+ overflow:auto;overscroll-behavior:contain;padding:clamp(17px,4vw,26px);
+ color:var(--theme-ink);background:var(--theme-surface);border-color:var(--theme-line);
+}
+#gs-recovery-dialog[open] {display:block}
+.gs-recovery-head {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gs-recovery-head h2 {margin:0;font-size:clamp(18px,4vw,24px);overflow-wrap:anywhere}
+.gs-recovery-head button {flex:none;min-height:44px}
+#gs-recovery-status {margin:14px 0 8px;color:var(--theme-ink);font-size:15px;font-weight:600}
+#gs-recovery-dialog .gs-draft-recovery:not([hidden]) {display:block;margin:0}
+#gs-recovery-dialog .gs-io {display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:16px}
+#gs-recovery-dialog .gs-io button {min-height:44px;overflow-wrap:anywhere}
+#gs-recovery-dialog :is(#gs-recover-legacy,#gs-recover-current) {background:var(--theme-surface)}
+#gs-recovery-dialog #gs-recover-legacy:not([hidden]):has(+ #gs-recover-current:not([hidden])) {border-end-start-radius:0;border-end-end-radius:0}
+#gs-recovery-dialog #gs-recover-legacy:not([hidden])+ #gs-recover-current:not([hidden]) {margin-top:-9px;border-start-start-radius:0;border-start-end-radius:0}
+#gs-recovery-dialog .gs-io:has(:is(#gs-recover-legacy,#gs-recover-current):not([hidden])) #gs-recovery-copy {margin-top:6px}
+#gs-recovery-dialog #gs-recovery-copy {background:var(--theme-action);border-color:var(--theme-action);color:var(--theme-on-action)}
+#gs-recovery-dialog #gs-recovery-copy:hover {background:var(--theme-action-hover)}
+#gs-recovery-dialog .gs-io button:focus-visible {position:relative;z-index:1}
 :is(#gs-save-as-form,#gs-rename-form) input {display:block;box-sizing:border-box;width:100%;margin-top:4px;font:inherit}
 /* The name prompts share the picker shell, but have no padded picker body. */
 .gs-page :is(#gs-rename-dialog,#gs-save-as-dialog) {

@@ -1,7 +1,7 @@
 """Email-link UI uses mocked Auth only: never sends emails or creates accounts."""
 import functools,http.server,json,os,re,threading
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect,sync_playwright
 ROOT=Path(__file__).resolve().parents[2]
 class Quiet(http.server.SimpleHTTPRequestHandler):
  def log_message(self,*a):pass
@@ -23,10 +23,17 @@ try:
    page.locator('#forgot-password').click();page.locator('#recovery-email').fill('local-test@example.invalid');page.locator('#send-recovery-link').click()
    assert page.locator('#recovery-link-panel').is_visible();assert page.locator('#recovery-code').count()==0;assert page.locator('#recovery-password-form').is_hidden()
    assert 'холбоос' in page.locator('#recovery-message').inner_text();assert page.evaluate('calls.length')==1
-   page.locator('#resend-recovery-link').click();assert page.evaluate('calls.length')==1;assert 'минут' in page.locator('#recovery-message').inner_text()
+   assert page.locator('#resend-recovery-link').is_disabled();assert page.locator('#recovery-cooldown').is_visible()
+   page.locator('#resend-recovery-link').dispatch_event('click');assert page.evaluate('calls.length')==1;assert 'минут' in page.locator('#recovery-message').inner_text()
    page.evaluate('clock+=61000');page.locator('#resend-recovery-link').click();assert page.evaluate('calls.length')==2
    assert page.evaluate('calls[0].options.redirectTo')==base+'/'
    page.locator('#change-recovery-email').click();assert page.locator('#recovery-email-form').is_visible()
+   assert page.locator('#recovery-email').evaluate('e=>e===document.activeElement')
+   page.locator('#recovery-email').fill('local-test@example.invalid');page.locator('#send-recovery-link').click();assert page.evaluate('calls.length')==2
+   page.evaluate("client.auth.resetPasswordForEmail=async()=>({error:new Error('fixture server unavailable')})")
+   page.locator('#recovery-email').fill('other-test@example.invalid');page.locator('#send-recovery-link').click()
+   assert page.locator('#recovery-link-panel').is_hidden();assert page.locator('#send-recovery-link').is_enabled()
+   assert page.locator('#recovery-message').inner_text()
    page.evaluate("social.authEvent('SIGNED_IN',{user:{id:'user-a'}})");assert page.locator('#recovery-password-form').is_hidden()
    page.evaluate("social.authEvent('PASSWORD_RECOVERY',{user:{id:'user-a'}})");assert page.locator('#recovery-password-form').is_visible()
    page.locator('#recovery-password').fill('test-only-password');page.locator('#recovery-confirm').fill('different-password');page.locator('#save-recovery-password').click();assert 'ижил' in page.locator('#recovery-message').inner_text();assert page.evaluate('calls.length')==2
@@ -35,7 +42,13 @@ try:
    assert page.locator('#recovery-password').input_value()==''
    page.locator('[data-close=recovery]').evaluate('e=>e.closest("dialog").close()')
    page.evaluate("document.querySelector('#forgot-password').click()");page.evaluate("social.authEvent('PASSWORD_RECOVERY',{user:{id:'user-a'}})");page.locator('#recovery-password').fill('test-only-password');page.evaluate("document.querySelector('#recovery').close()");page.wait_for_timeout(50);assert page.locator('#recovery-password').input_value()==''
-   assert not errors,errors;checks.append(f'{width}/{theme}: request/resend/wait/back/callback/mismatch/account-switch/save/close');page.close()
+   assert not errors,errors;checks.append(f'{width}/{theme}: request/resend/wait/back/callback/mismatch/account-switch/save/close')
+   if theme=='dark':
+    page.evaluate("""async()=>{const {setSiteLanguage}=await import('./site-i18n.js?v=165');setSiteLanguage('en');client.auth.resetPasswordForEmail=async()=>({});document.querySelector('#auth').showModal();}""")
+    page.locator('#forgot-password').click();page.locator('#recovery-email').fill('english@example.invalid');page.locator('#send-recovery-link').click()
+    expect(page.locator('#recovery-message')).to_have_text('If an account exists for this address, a verification link will be sent. Check your inbox and spam folder.')
+    checks.append('English password recovery confirmation is translated')
+   page.close()
   page=browser.new_page();page.route('**/*',route);page.goto(base+'/index.html#error=access_denied&error_code=otp_expired&error_description=untrusted-text')
   page.evaluate("async()=>{const {setupSocial}=await import('./social.js?v=48');setupSocial({client:()=>null,user:()=>null,notice:()=>{}})}")
   assert page.locator('#auth').is_visible();assert 'хугацаа' in page.locator('#auth-feedback').inner_text();assert 'untrusted-text' not in page.locator('#auth-feedback').inner_text();assert 'error' not in page.url

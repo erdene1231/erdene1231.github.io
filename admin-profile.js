@@ -31,12 +31,16 @@ export function setupAdminProfiles(root,ctx){
  function localized(n,mn,en){langLabels.push([n,mn,en]);return n;}
  const heading=localized(node('h1'),'Хэрэглэгчийн мэдээлэл','User management'),access=node('p');
  const panel=node('section'), search=node('input'), list=node('ul'), paging=node('div'), range=node('span');
+ const header=node('div'),count=node('span'),columns=node('div');
+ header.className='owner-directory-heading';count.className='owner-directory-count';header.append(heading,count);
+ columns.className='owner-directory-columns';columns.setAttribute('aria-hidden','true');
+ for(const [mn,en] of [['Нэр','Name'],['Username','Username'],['Эрх','Role'],['Үйлдэл','Action']])columns.append(localized(node('span'),mn,en));
  const listStatus=node('p');listStatus.role='status';listStatus.setAttribute('aria-live','polite');
  panel.className='owner-directory';list.className='owner-users-list';paging.className='auth-actions';
  search.type='search';search.maxLength=80;search.autocomplete='off';
  const previous=localized(btn('Өмнөх','Previous',()=>{offset=Math.max(0,offset-50);void loadList();}),'Өмнөх','Previous');
  const next=localized(btn('Дараах','Next',()=>{offset+=50;void loadList();}),'Дараах','Next');
- paging.append(previous,range,next);panel.append(search,listStatus,list,paging);
+ paging.append(previous,range,next);panel.append(search,listStatus,columns,list,paging);
  const editor=node('dialog'), head=node('div'), title=node('h2'), status=node('p'), photo=node('img'), form=node('form'), controls=node('div');
  editor.classList.add('wide-dialog','owner-user-dialog');editor.setAttribute('aria-labelledby','owner-user-title');
  title.id='owner-user-title';head.className='dialog-head';
@@ -57,7 +61,7 @@ export function setupAdminProfiles(root,ctx){
  const role=btn('Админ болгох','Grant admin access',()=>void changeRole());role.dataset.ownerRole='';
  controls.append(save,reload,role);form.prepend(photo);form.append(picture,controls);
  editor.append(head,status,form);
- root.classList.add('admin-profile-editor');root.replaceChildren(heading,access,panel,editor);
+ root.classList.add('admin-profile-editor');root.replaceChildren(header,access,panel,editor);
  const permitted=()=>allowed&&!!ctx.user()?.id;
  const route=()=>location.hash==='#admin-users';
  function labels(){
@@ -67,6 +71,8 @@ export function setupAdminProfiles(root,ctx){
  }
  function lock(){
   panel.hidden=!permitted();
+  count.hidden=!permitted();
+  count.textContent=t(total+' хэрэглэгч',total+(total===1?' user':' users'));
   access.hidden=permitted();access.textContent=t('Зөвхөн платформын эзэмшигч нээнэ.','Only the platform owner can open this page.');
   previous.disabled=offset===0;next.disabled=offset+50>=total;
   form.hidden=!profile;
@@ -89,9 +95,10 @@ export function setupAdminProfiles(root,ctx){
   list.replaceChildren();
   for(const item of rows){
    const li=node('li'),b=btn('Засах','Edit',()=>void edit(item));
-   b.className='owner-user-row';b.dataset.ownerUser=item.username;b.replaceChildren(node('strong',item.full_name||'@'+item.username));
-   if(item.full_name)b.append(node('span','@'+item.username));
-   if(item.is_admin)b.append(node('small',item.is_owner?'Owner':'Admin'));
+   b.className='owner-user-row';b.dataset.ownerUser=item.username;
+   const badge=node('small',item.is_owner?'Owner':item.is_admin?'Admin':t('Гишүүн','Member'));
+   const editLabel=node('span',t('Засах','Edit'));editLabel.className='owner-user-edit';
+   b.replaceChildren(node('strong',item.full_name||'—'),node('span','@'+item.username),badge,editLabel);
    li.append(b);list.append(li);
   }
   range.textContent=total?(offset+1)+'–'+Math.min(total,offset+50)+' / '+total:'0';
@@ -180,7 +187,7 @@ export function setupAdminProfiles(root,ctx){
  }
  window.addEventListener('erdene-admin',e=>{if(e.detail!==true)invalidate();else void recheck();});
  window.addEventListener('hashchange',()=>{if(route()&&permitted())void loadList();else if(editor.open)clearEditor();});
- window.addEventListener('erdene:site-language',()=>{labels();lock();});
+ window.addEventListener('erdene:site-language',()=>{labels();paint();});
  window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
  labels();invalidate();
  return {refresh:loadList,accountChanged(){const id=ctx.user()?.id||null;if(id!==accountId){accountId=id;invalidate();void recheck();}}};
