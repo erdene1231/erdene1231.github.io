@@ -74,9 +74,8 @@ export function setupCatalogResponsive({siteText,onSiteLanguage}){
  for(const node of [progress,rating,$('results-count'),...detailActions])bind(node);
  function restore(node){const marker=origins.get(node);if(marker&&marker.nextSibling!==node)marker.after(node);}
  function labels(){
-  const phone=document.body.classList.contains('catalog-phone');
   progressJump.textContent=siteText('Миний ахиц','My progress');
-  input.placeholder=phone?siteText('Нэр, ID эсвэл tag…','Name, ID, or tag…'):siteText('Нэр, ID эсвэл tag: binary search, grid, dp…','Name, ID, or tag: binary search, grid, dp…');
+  input.placeholder=siteText('Нэр, ID эсвэл эх сурвалж…','Name, ID, or source…');
   stats.querySelectorAll('.catalog-phone-label').forEach((node,i)=>{
    node.textContent=siteText(['Нийт','Оролдож буй','Ахиц'][i],['Total','Trying','Progress'][i]);
   });

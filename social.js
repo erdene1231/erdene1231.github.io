@@ -172,7 +172,7 @@ export function setupSocial(ctx) {
   updateRecoveryCooldown();
  }
  function resetRecovery(){recoveryTurn++;verifiedId=null;recoveryEmail='';$('recovery-password').value='';$('recovery-confirm').value='';recoveryStage('recovery-email-form');}
- function startRecovery(){resetRecovery();$('recovery-email').value=$('email').value.trim()||ctx.user()?.email||'';$('recovery-message').textContent=$('recovery').hasAttribute('data-account-refined')?'':'Email дээрх баталгаажуулах холбоосоор нууц үгээ шинэчилнэ.';$('auth').close();if(!$('recovery').open)$('recovery').showModal();}
+ function startRecovery(){resetRecovery();$('recovery-email').value=$('email')?.value.trim()||ctx.user()?.email||'';$('recovery-message').textContent=$('recovery').hasAttribute('data-account-refined')?'':'Email дээрх баталгаажуулах холбоосоор нууц үгээ шинэчилнэ.';$('auth').close();if(!$('recovery').open)$('recovery').showModal();}
  async function sendLink(event,resend=false){event?.preventDefault();if(recoveryBusy||!ctx.client())return;if(!resend&&!$('recovery-email-form').reportValidity())return;
   const email=resend?recoveryEmail:$('recovery-email').value.trim();if(recoveryWait(email)){$('recovery-message').textContent='Дахин холбоос авахын өмнө нэг минут хүлээнэ үү.';return;}
   const turn=recoveryTurn;recoveryBusy=true;$('send-recovery-link').disabled=true;$('resend-recovery-link').disabled=true;$('recovery-message').textContent='Холбоос илгээж байна…';
