@@ -33,9 +33,9 @@ const problemStudioWindow=isProblemStudio();
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=168';
 import {rpc,ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=53';
 import {setupSocial} from './social.js?v=186';
-import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=104';
+import {bindCatalogQuery,filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=106';
 import {createCatalogFacet} from './catalog-facet.js?v=113';
-let sourceFacet,tagFacet,statusFacet,priorityFacet,externalProgress;
+let sourceFacet,tagFacet,statusFacet,priorityFacet,externalProgress,catalogQuery;
 const importedSolve=id=>externalProgress?.imported().get(id);
 const ownStatus=id=>importedSolve(id)?'solved':entry(id).status;
 const visibleProgress=()=>externalProgress?combineSolved(state,externalProgress.imported()):state;
@@ -233,7 +233,7 @@ function renderCatalogView(){
   $('catalog-list-page-title').textContent=siteText('Бодлогууд','Problems');
 }
 function renderCatalog(restorePage,restorePageSize,restoreId) {
-  const filters={query:$('search').value,sources:sourceFacet.values(),statuses:statusFacet.values(),tags:tagFacet.values(),requireAllTags:tagFacet.requireAll,minRating:$('min-rating').value,maxRating:$('max-rating').value,priorities:priorityFacet.values(),sort:$('sort').value};
+  const filters={query:catalogQuery.value,sources:sourceFacet.values(),statuses:statusFacet.values(),tags:tagFacet.values(),requireAllTags:tagFacet.requireAll,minRating:$('min-rating').value,maxRating:$('max-rating').value,priorities:priorityFacet.values(),sort:$('sort').value};
   const filterKey=JSON.stringify([filters,shuffleSeed]);if(filterKey!==lastFilterKey){problemPage=0;lastFilterKey=filterKey;}
   const minimalist=$('problem-density').value==='minimalist',list=!minimalist,cards=minimalist;
   catalogListTags?.reset();catalogStatusMenu?.close();renderCatalogView();
@@ -395,7 +395,7 @@ function syncProblemRoute(){
  const previous=previousProblemHash;previousProblemHash=readRouteHash();
  if(!/^#problem\//.test(readRouteHash())){
   leaveProblem();const back=history.state?.erdeneProblemReturn;if(/^#problem\//.test(previous)&&back&&back.hash===location.hash){
-   if(location.hash==='#library'&&back.filters){shuffleSeed=Number.isInteger(back.shuffleSeed)?back.shuffleSeed:null;sourceFacet.setValues(back.filters.source);tagFacet.setValues(back.filters['tag-filter']);statusFacet.setValues(back.filters['status-filter']);priorityFacet.setValues(back.filters['priority-filter']);tagFacet.setRequireAll(back.filters.requireAllTags);for(const id of problemFilterIds){const value=back.filters[id];if(typeof value==='string'&&value.length<=1000)$(id).value=id==='problem-density'?normalizeCatalogView(value):value;}$('show-tags').checked=back.showTags===true;}
+   if(location.hash==='#library'&&back.filters){shuffleSeed=Number.isInteger(back.shuffleSeed)?back.shuffleSeed:null;sourceFacet.setValues(back.filters.source);tagFacet.setValues(back.filters['tag-filter']);statusFacet.setValues(back.filters['status-filter']);priorityFacet.setValues(back.filters['priority-filter']);tagFacet.setRequireAll(back.filters.requireAllTags);for(const id of problemFilterIds){const value=back.filters[id];if(typeof value==='string'&&value.length<=1000)$(id).value=id==='problem-density'?normalizeCatalogView(value):value;}catalogQuery.reset();$('show-tags').checked=back.showTags===true;}
    requestAnimationFrame(()=>{
     if(location.hash!==back.hash)return;
     if(back.hash==='#library'&&back.filters)renderCatalog(Number.isInteger(back.page)?back.page:0,back.pageSize,back.problemId);
@@ -696,6 +696,7 @@ async function refreshCatalog(){
  }
 }
 async function init() {
+  catalogQuery=bindCatalogQuery($('search'),renderCatalog);
   sourceFacet=createCatalogFacet($('source'),'source',renderCatalog,siteText);tagFacet=createCatalogFacet($('tag-filter'),'tag',renderCatalog,siteText);
   statusFacet=createCatalogFacet($('status-filter'),'status',renderCatalog,siteText,problemStudioWindow?{}:problemIntentLabels);priorityFacet=createCatalogFacet($('priority-filter'),'priority',renderCatalog,siteText);
   if(!problemStudioWindow)setupCatalogResponsive({siteText,onSiteLanguage});
@@ -743,7 +744,7 @@ async function init() {
   try {const prefs=JSON.parse(localStorage.getItem('think-cp:catalog-preferences')||'{}');$('show-tags').checked=prefs.showTags===true;if(['rating-asc','rating-desc','priority','title','number-asc'].includes(prefs.sort))$('sort').value=prefs.sort;}catch{}
   const savePreferences=()=>{if(problemStudioWindow)return;try{localStorage.setItem('think-cp:catalog-preferences',JSON.stringify({showTags:$('show-tags').checked,sort:$('sort').value}));}catch{}};
   savePreferences(); // Discard obsolete priority-only preference keys; explicit level filtering stays visible.
-  for(const id of ['search','min-rating','max-rating'])$(id).addEventListener('input',renderCatalog);
+  for(const id of ['min-rating','max-rating'])$(id).addEventListener('input',renderCatalog);
   for(const [id,delta] of [['problem-prev',-1],['problem-next',1]])$(id).onclick=()=>{problemPage+=delta;renderCatalog();$('library').scrollIntoView({block:'start'});};
   $('sort').addEventListener('change',()=>{shuffleSeed=null;savePreferences();renderCatalog();});
   $('show-tags').addEventListener('change',()=>{detailTagsShown=null;savePreferences();renderCatalog();if(selectedProblem)renderDetail();});
@@ -756,7 +757,7 @@ async function init() {
   };
   updateCatalogActions();onSiteLanguage(updateCatalogActions);
   $('shuffle-catalog').onclick=()=>{shuffleSeed=crypto.getRandomValues(new Uint32Array(1))[0];problemPage=0;renderCatalog();};
-  $('reset-filters').onclick=()=>{shuffleSeed=null;sourceFacet.reset();tagFacet.reset();statusFacet.reset();priorityFacet.reset();for(const id of ['search','min-rating','max-rating'])$(id).value='';$('sort').value='rating-asc';savePreferences();renderCatalog();};
+  $('reset-filters').onclick=()=>{shuffleSeed=null;sourceFacet.reset();tagFacet.reset();statusFacet.reset();priorityFacet.reset();for(const id of ['search','min-rating','max-rating'])$(id).value='';catalogQuery.reset();$('sort').value='rating-asc';savePreferences();renderCatalog();};
   render();
   document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
   const updateProblemIconLabels=()=>{

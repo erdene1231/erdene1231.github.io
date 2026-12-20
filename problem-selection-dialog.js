@@ -1,7 +1,7 @@
 import {shuffleProblems} from './group-practice-model.js?v=1';
 import {siteText} from './site-i18n.js?v=165';
 import {priorityLevel,ratingClass} from './priority.js?v=52';
-import {filterProblems,getTags,ratingLabel} from './catalog.js?v=102';
+import {bindCatalogQuery,filterProblems,getTags,ratingLabel} from './catalog.js?v=106';
 import {problemReferenceKey as canonicalKey,problemIndex} from './learning-model.js?v=146';
 import {createCatalogFacet} from './catalog-facet.js?v=114';
 import {problemIntentLabels} from './problem-intent.js?v=1';
@@ -21,7 +21,7 @@ export function openProblemSelection({problems,progress=()=>({}),personalStatus,
   const wrap=el('label'),labelText=el('span',label),input=el('input');
   input.type=key==='query'?'search':'number';if(input.type==='number'){input.min=0;input.max=4000;input.step=1;}
   input.dataset.filter=key;wrap.append(labelText,input);filters.append(wrap);fields[key]=input;
-  input.oninput=()=>{shuffled=null;render();};return wrap;
+  if(key!=='query')input.oninput=()=>{shuffled=null;render();};return wrap;
  }
  function facet(key,options,choices){
   const wrap=el('div');wrap.dataset.filter=key;filters.append(wrap);
@@ -29,6 +29,7 @@ export function openProblemSelection({problems,progress=()=>({}),personalStatus,
   if(options)control.setOptions(options);return control;
  }
  const search=field('query',siteText('Хайлт','Search'));search.className='problem-selection-search';search.prepend(uiIcon('search',17));
+ const catalogQuery=bindCatalogQuery(fields.query,()=>{shuffled=null;render();});
  fields.query.placeholder=siteText('Нэр, ID эсвэл эх сурвалж…','Name, ID, or source…');
  const sourceNames=new Map(pool.map(p=>[p.source.toLowerCase(),p.source]));
  const sourceFacet=facet('source',[...sourceNames.values()].sort((a,b)=>a.localeCompare(b)));
@@ -45,7 +46,7 @@ export function openProblemSelection({problems,progress=()=>({}),personalStatus,
  const markAll=iconButton(siteText('Бүгдийг сонгох','Mark all selected problems'),'list-checks',()=>{for(const key of chosen)marked.add(key);render();});markAll.dataset.markChosen='true';
  const remove=iconButton(siteText('Сонгосныг болиулах','Remove marked problems'),'x',()=>{for(const key of marked)chosen.delete(key);marked.clear();render();});remove.dataset.removeChosen='true';
  const clear=iconButton(siteText('Бүх сонголтыг болиулах','Clear all selections'),'trash-2',()=>{chosen.clear();marked.clear();render();});clear.dataset.clearChosen='true';
- const reset=iconButton(siteText('Шүүлтүүр арилгах','Clear filters'),'funnel-x',()=>{for(const control of facets)control.reset();for(const input of Object.values(fields))input.value='';shuffled=null;render();});reset.dataset.resetFilters='true';
+ const reset=iconButton(siteText('Шүүлтүүр арилгах','Clear filters'),'funnel-x',()=>{for(const control of facets)control.reset();for(const input of Object.values(fields))input.value='';catalogQuery.reset();shuffled=null;render();});reset.dataset.resetFilters='true';
  const shuffle=iconButton(siteText('Холих','Shuffle'),'shuffle',()=>{
   const available=rows.filter(p=>!chosen.has(canonicalKey(p)));
   shuffled=new Map(shuffleProblems(available).map((p,i)=>[canonicalKey(p),i]));render();list.scrollTop=0;
@@ -101,7 +102,7 @@ export function openProblemSelection({problems,progress=()=>({}),personalStatus,
  }
  function render(){
   if(!valid()){close();return;}
-  progressSnapshot=progress()||{};rows=filterProblems(pool,progressSnapshot,{...Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value])),sources:sourceFacet.values(),tags:tagFacet.values(),requireAllTags:tagFacet.requireAll,
+  progressSnapshot=progress()||{};rows=filterProblems(pool,progressSnapshot,{query:catalogQuery.value,minRating:fields.minRating.value,maxRating:fields.maxRating.value,sources:sourceFacet.values(),tags:tagFacet.values(),requireAllTags:tagFacet.requireAll,
    statuses:statusFacet.values(),priorities:priorityFacet.values(),sort:sortFacet.values()[0]},personalStatus);
   const available=multiple?rows.filter(p=>!chosen.has(canonicalKey(p))):[...rows];
   if(shuffled)available.sort((a,b)=>(shuffled.get(canonicalKey(a))??Infinity)-(shuffled.get(canonicalKey(b))??Infinity));
@@ -119,7 +120,7 @@ export function openProblemSelection({problems,progress=()=>({}),personalStatus,
   updateStatus();apply.disabled=(!multiple&&!chosen.size)||chosen.size>maxSelected;
   selectAll.disabled=!available.length||chosen.size>=maxSelected;markAll.disabled=clear.disabled=!chosen.size;remove.disabled=!marked.size;
  }
- let watcher;function close(){clearInterval(watcher);if(dialog.open)dialog.close();dialog.remove();}
+ let watcher;function close(){clearInterval(watcher);catalogQuery.destroy();if(dialog.open)dialog.close();dialog.remove();}
  dialog.oncancel=()=>close();dialog.onclose=close;
  const body=el('div',undefined,'picker-dialog-body');
  body.append(header,toolbar,filters,status,columns);dialog.append(body,footer);
