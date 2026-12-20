@@ -4,7 +4,7 @@
 .gs-product-header {flex:none;position:relative;z-index:6;margin:0;border:0;border-bottom:1px solid var(--gs-line);border-radius:0;padding:9px clamp(10px,2vw,28px);min-height:60px;box-shadow:none;background:var(--gs-chrome);justify-content:space-between}
 .gs-product-brand h1 {font-size:clamp(1rem,2vw,1.28rem);line-height:1.15}
 .gs-product-home {border-radius:11px}
-.gs-file-actions {min-width:min(245px,calc(100vw - 20px));z-index:8}
+.gs-file-actions {min-width:min(245px,calc(100vw - 20px));max-height:calc(100dvh - 65px);overflow:auto;z-index:8}
 .gs-file-actions hr {width:100%;margin:3px 0;border:0;border-top:1px solid var(--gs-line)}
 .gs-document-bar {min-height:38px;flex:none;flex-wrap:nowrap;background:var(--gs-chrome);border-bottom:1px solid var(--gs-line);padding-inline:8px;gap:4px}
 #gs-tabs {display:flex;min-width:0;align-self:stretch;overflow:auto;scrollbar-width:thin}
@@ -280,7 +280,6 @@ dialog.gs-lesson-dialog {
  .gs-shell .gs-file-actions {
    inset-inline-end:8px;inset-inline-start:auto;top:calc(100% + 3px);
    width:min(245px,calc(100vw - 16px));min-width:0;
-   max-height:calc(100dvh - 65px);overflow:auto;
  }
  .gs-shell .gs-file-actions button {white-space:normal}
 }

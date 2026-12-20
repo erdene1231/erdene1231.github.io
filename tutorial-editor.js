@@ -2,7 +2,7 @@ import {uiIcon} from './ui-icons.js?v=1';
 import {translateUI,siteText,siteLanguage,setSiteLanguage,onSiteLanguage} from './site-i18n.js?v=165';
 import {editorAutosaveEnabled,onEditorAutosaveChange} from './editor-autosave.js?v=1';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-tutorials')));
-import {mountTutorialStudio} from './tutorial-studio.js?v=170';
+import {mountTutorialStudio} from './tutorial-studio.js?v=171';
 import {priorityLevel} from './priority.js?v=52';
 import {mountTutorialReset} from './tutorial-reset.js?v=52';
 import {sameEditorBody} from './tutorial-workflow.js?v=146';
