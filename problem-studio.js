@@ -14,7 +14,7 @@ export const isProblemStudio=()=>new URLSearchParams(location.search).get('studi
 const labels={
  file:['Файл','File'],save:['Хадгалах','Save'],'save-as':['Өөр нэрээр хадгалах…','Save As…'],
  copy:['Шинэ бодлого болгон хадгалах…','Save As New…'],new:['Шинэ бодлого үүсгэх','Create New Problem'],
- source:['Эх сурвалж үүсгэх','Create New Source'],import:['JSON импортлох','Import JSON'],'import-library':['Санд бөөнөөр импортлох…','Import to Problem Library…'],library:['Бодлогын сан','Problem Library'],
+ source:['Эх сурвалж үүсгэх','Create New Source'],import:['JSON импортлох','Import JSON'],'import-library':['Санд бөөнөөр импортлох…','Import to Problem Library…'],'revise-library':['Original r4 шинэчлэлийг шалгах…','Review Original r4 revisions…'],library:['Бодлогын сан','Problem Library'],
  metadata:['Үндсэн мэдээлэл','Details'],statement:['Өгүүлбэр','Statement'],editorial:['Бодолт','Editorial']
 };
 export function mountProblemStudio(api){
@@ -24,7 +24,7 @@ export function mountProblemStudio(api){
  for(const [source,shared] of [['ps-header','ts-workspace-header'],['ps-brand','ts-header'],['ps-logo','ts-logo'],['ps-actions','ts-library'],['ps-file-menu','ts-file-menu'],['ps-file-actions','ts-file-actions'],['ps-tabs','ts-tabs']])
   $('admin-section').querySelector('.'+source).classList.add(shared);
  const menu=$('ps-menu'),tabsRoot=$('ps-tabs'),catalog=$('ps-catalog'),doc=$('ps-document'),panels=$('ps-panels'),dialog=$('ps-dialog'),dialogBody=$('ps-dialog-body');
- const buttons={};for(const key of ['file','save','save-as','copy','new','source','import','import-library','library'])buttons[key]=$(key==='file'?'ps-file-label':'ps-'+key);
+ const buttons={};for(const key of ['file','save','save-as','copy','new','source','import','import-library','revise-library','library'])buttons[key]=$(key==='file'?'ps-file-label':'ps-'+key);
  const header=$('admin-section').querySelector('.ps-header'),brand=header.querySelector('.ps-brand');
  const indicator=document.createElement('span');indicator.className='ts-save-indicator ps-save-indicator';indicator.role='status';indicator.dataset.siteNoTranslate='';brand.append(indicator);
  const workspace=$('admin-section');
@@ -231,6 +231,7 @@ export function mountProblemStudio(api){
   const busy=api.busy(),editing=!!active&&shown==='document';
   for(const key of ['save','save-as','copy'])buttons[key].disabled=!allowed||!editing||busy;
   for(const key of ['new','source','import'])buttons[key].disabled=!allowed||busy||!api.supports('new');
+  buttons['revise-library'].hidden=buttons['revise-library'].disabled=!allowed||busy||!api.revisionAccess(()=>true);
   buttons['import-library'].disabled=!allowed||busy||!api.studioLibraryImportSupported();
   buttons.library.disabled=!allowed||busy;
   catalogNew.disabled=libraryNew.disabled=buttons.new.disabled;
@@ -448,8 +449,9 @@ export function mountProblemStudio(api){
   modal(siteText('Хөтчийн ноорог','Browser draft'),note,actions);
  }
  let libraryImportSaving=false;
- dialog.addEventListener('cancel',event=>{if(libraryImportSaving)event.preventDefault();});
- $('ps-dialog-close').replaceChildren(uiIcon('x'));$('ps-dialog-close').onclick=()=>{if(!libraryImportSaving)dialog.close();};
+ const libraryOperationSaving=()=>libraryImportSaving||!!dialog.querySelector('#ps-library-import-form[data-revision-saving]');
+ dialog.addEventListener('cancel',event=>{if(libraryOperationSaving())event.preventDefault();});
+ $('ps-dialog-close').replaceChildren(uiIcon('x'));$('ps-dialog-close').onclick=()=>{if(!libraryOperationSaving())dialog.close();};
  let dialogReturn=buttons.file;
  dialog.addEventListener('close',()=>{
   sourceHome.append(sourceBox);if(dialog.open)return;
@@ -553,6 +555,20 @@ export function mountProblemStudio(api){
   };
   modal(t('import'),help,label,status);
  });
+ command('revise-library',async()=>{
+  const account=api.account();
+  if(!allowed||!api.revisionAccess(()=>true))return;
+  try{
+   const {revisionDialog}=await import('./problem-library-revision.js?v=1');
+   if(!allowed||api.account()!==account||dialog.open)return;
+   const form=document.createElement('form');form.id='ps-library-import-form';
+   const access=api.revisionAccess(()=>dialog.open&&form.isConnected&&allowed);
+   if(!access)return;
+   revisionDialog(access,form);modal(t('revise-library'),form);
+  }catch{
+   if(allowed&&api.account()===account)$('ps-feedback').textContent=siteText('r4 шинэчлэлийн хэрэгсэл ачаалагдсангүй.','Could not load the r4 revision tool.');
+  }
+ });
  command('import-library',()=>{
   const form=document.createElement('form'),label=document.createElement('label'),file=document.createElement('input');
   const help=document.createElement('p'),status=document.createElement('p'),preview=document.createElement('ol'),submit=document.createElement('button');
@@ -609,7 +625,7 @@ export function mountProblemStudio(api){
   add(null,api.copyDraft());$('ps-feedback').textContent=siteText('Хуулбар ноорог нээгдлээ. Шинэ бодлогын ID, холбоосыг оруулаад хадгална уу.','Copy opened as a draft. Enter a distinct source problem ID and URL before saving.');
  }catch(error){$('ps-feedback').textContent=error.message;}});
  function language(){
-  const icons={save:'save','save-as':'file-down',copy:'copy',new:'file-plus',source:'folder-open',import:'file-up','import-library':'file-up'};
+  const icons={save:'save','save-as':'file-down',copy:'copy',new:'file-plus',source:'folder-open',import:'file-up','import-library':'file-up','revise-library':'file-up'};
   for(const [key,icon] of Object.entries(icons))buttons[key].replaceChildren(uiIcon(icon,17),t(key));
   for(const {kind,action} of scopedSaves)action.replaceChildren(uiIcon('save',17),kind==='statement'?siteText('Өгүүлбэр хадгалах','Save statement'):siteText('Бодолт хадгалах','Save editorial'));
   compactPreview.title=siteText('Ноорог урьдчилан харах','Preview draft');compactPreview.setAttribute('aria-label',compactPreview.title);
@@ -628,7 +644,7 @@ export function mountProblemStudio(api){
  });
  document.addEventListener('pointerdown',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false;});
  document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&dialog.open&&libraryImportSaving){e.preventDefault();return;}
+  if(e.key==='Escape'&&dialog.open&&libraryOperationSaving()){e.preventDefault();return;}
   if(document.body.dataset.sitePage!=='admin-section'||!allowed)return;
   if(e.key==='Escape'&&menu.open){menu.open=false;buttons.file.focus();return;}
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='s'&&!dialog.open&&!librarySheet.open&&!previewDialog.open&&active&&shown==='document'){e.preventDefault();if(!api.busy())void saveWorkspace();}

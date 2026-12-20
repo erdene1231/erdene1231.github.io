@@ -1,5 +1,5 @@
 import {assertGraphAccountSupport} from './graph-write-protocol.js?v=217';
-import {mountProblemStudio,isProblemStudio,problemStudioUrl} from './problem-studio.js?v=12';
+import {mountProblemStudio,isProblemStudio,problemStudioUrl} from './problem-studio.js?v=13';
 import {validateTutorial} from './tutorial-model.js?v=167';
 import {drawArticle,typeset} from './tutorials.js?v=199';
 import {statementSampleView} from './problem-statement-samples.js?v=143';
@@ -300,10 +300,32 @@ export function setupAdmin(ctx) {
   }
   return draftFor(structuredClone(raw),{copy:true});
  }
+ function revisionAccess(valid){
+  const access=studioLibraryImportAccess();
+  if(!access||!capabilities.inlineStatement||!capabilities.inlineEditorial)return null;
+  const {client,current}=access;
+  return {
+   capabilities,current:()=>current()&&valid(),
+   catalog:()=>rpc(client,'get_admin_catalog'),
+   readStatement:id=>readProblemStatement(client,id,capabilities),
+   readEditorial:id=>readProblemEditorial(client,id,capabilities),
+   async requireNative(){
+    if(!current()||!valid())throw Error('The administrator session changed.');
+    await requireInlineEditorialBackend(client);
+    if(!current()||!valid())throw Error('The administrator session changed.');
+    await requireInlineStatementBackend(client);
+   },
+   save(body,number,revision){
+    if(!current()||!valid()||!number||!revision)throw Error('Missing current administrator or revision.');
+    assertGraphAccountSupport(body);
+    return rpc(client,'admin_save_problem',{p_body:body,p_number:number,p_revision:revision});
+   }
+  };
+ }
  if(dedicated){
   studio=mountProblemStudio({documents:documentRoots,documentPreview,account:()=>ctx.user()?.id,busy:()=>busy,supports:key=>key==='new'?capabilities.priority:key==='metadata'||capabilities[key],filterChanged:()=>ctx.filterChanged(),dirty,snapshot,release,restore,restoreDraft,
    edit(row){release();edit(row);$('admin-save').textContent=siteText('Хадгалах','Save');},
-   expand:kind=>documentEditors[kind]?.open(),save:()=>saveMain(true),exportDraft:()=>rawDraft(snapshot()),copyDraft:()=>draftFor(rawDraft(snapshot()),{copy:true}),copyLibraryDraft,importDrafts,studioLibraryImportSupported,previewStudioLibraryImport,commitStudioLibraryImport});
+   expand:kind=>documentEditors[kind]?.open(),save:()=>saveMain(true),exportDraft:()=>rawDraft(snapshot()),copyDraft:()=>draftFor(rawDraft(snapshot()),{copy:true}),copyLibraryDraft,importDrafts,studioLibraryImportSupported,previewStudioLibraryImport,commitStudioLibraryImport,revisionAccess});
  }
  return {
   rows(){return dedicated&&admin?rows.filter(p=>$('admin-show-archived').checked||!p.archived):[];},
