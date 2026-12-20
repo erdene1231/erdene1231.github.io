@@ -68,6 +68,15 @@ test('v2 migration is a byte-exact copy, never an overwrite of old default/works
   assert.equal(writes.length,2);
  }
 });
+test('manual mode opens a legacy graph without writing until Save',()=>{
+ const scope=graphWorkspaceScope(STUDIO),old=raw('legacy');
+ const {storage,data,writes}=memory([[scope.legacyKey,old]]);
+ const legacy=readGraphDraft(scope,validate,{storage,copyLegacy:false});
+ assert.deepEqual(legacy,{kind:'legacy',document:JSON.parse(old),expected:null});
+ assert.deepEqual(writes,[]);
+ assert.equal(writeGraphDraft(scope,legacy.expected,raw('manual edit'),{storage}).kind,'saved');
+ assert.equal(data.get(scope.legacyKey),old);
+});
 test('corrupt current and legacy drafts and inaccessible storage remain unmodified, with recovery',()=>{
  const scope=graphWorkspaceScope(STUDIO),bad='{malformed',old=raw('older valid');
  for(const [initial,kind,key] of [

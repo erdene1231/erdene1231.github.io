@@ -45,6 +45,36 @@ test('closing comparison resumes pending autosave without requiring another keys
  assert.equal(calls,1);assert.equal(s.dirty(),false);s.invalidate();
 });
 
+test('disabling editor autosave blocks queued and reconnect saves but leaves manual Save working',async()=>{
+ let enabled=true,calls=0;
+ const values=new Map(),s=createDraftSession({graphWriterProtocol:152,storage:sharedStorage(values),user:()=>({id:'a'}),client:()=>({rpc:writerFixture(async()=>({data:{revision:++calls}}))}),delay:0,autoSave:()=>enabled,persistUnsaved:()=>enabled});
+ s.open({actor:'a',id:'lesson',body:{id:'lesson'},baseRevision:5,draftRevision:0});
+ s.changed({id:'lesson',title:'Queued'});enabled=false;
+ await tick();assert.equal(calls,0);
+ s.changed({id:'lesson',title:'Manual only'});
+ await s.autoFlush();await tick();
+ assert.equal(calls,0);assert.equal(s.dirty(),true);
+ assert.equal(s.recoveries('a','lesson')[0].body.title,'Queued');
+ await s.flush();
+ assert.equal(calls,1);assert.equal(s.dirty(),false);
+ assert.equal(s.local('a','lesson').body.title,'Manual only');
+ s.changed({id:'lesson',title:'Resume'});enabled=true;s.scheduleAutosave();
+ await tick();assert.equal(calls,2);assert.equal(s.dirty(),false);s.invalidate();
+});
+
+test('disabling autosave during a write stops it from draining newer edits',async()=>{
+ let enabled=true,started,finish,calls=0;
+ const writing=new Promise(resolve=>{started=resolve;});
+ const s=createDraftSession({graphWriterProtocol:152,storage:sharedStorage(new Map()),user:()=>({id:'a'}),client:()=>({rpc:writerFixture(()=>++calls===1?new Promise(resolve=>{finish=resolve;started();}):{data:{revision:2}})}),autoSave:()=>enabled,persistUnsaved:()=>enabled});
+ s.open({actor:'a',id:'lesson',body:{id:'lesson'},baseRevision:5,draftRevision:0});
+ s.changed({id:'lesson',title:'First'});
+ const saving=s.autoFlush();await writing;
+ enabled=false;s.changed({id:'lesson',title:'Second'});
+ finish({data:{revision:1}});await saving;
+ assert.equal(calls,1);assert.equal(s.dirty(),true);
+ await s.flush();assert.equal(calls,2);assert.equal(s.dirty(),false);s.invalidate();
+});
+
 test('invalid or stale save responses preserve the draft and allow a valid retry',async()=>{
  let value={revision:0};const {s}=fixture(async()=>({data:value}));s.changed({id:'lesson',title:'preserve'});
  await s.flush();assert.equal(s.dirty(),true);assert.equal(s.snapshot().draftRevision,0);

@@ -1,7 +1,8 @@
 import {uiIcon} from './ui-icons.js?v=1';
 import {translateUI,siteText,siteLanguage,setSiteLanguage,onSiteLanguage} from './site-i18n.js?v=165';
+import {editorAutosaveEnabled,onEditorAutosaveChange} from './editor-autosave.js?v=1';
 const confirmUI=message=>window.confirm(translateUI(message,document.getElementById('admin-tutorials')));
-import {mountTutorialStudio} from './tutorial-studio.js?v=169';
+import {mountTutorialStudio} from './tutorial-studio.js?v=170';
 import {priorityLevel} from './priority.js?v=52';
 import {mountTutorialReset} from './tutorial-reset.js?v=52';
 import {sameEditorBody} from './tutorial-workflow.js?v=146';
@@ -15,7 +16,7 @@ import {uploadTutorialImage,tutorialImageUrl} from './tutorial-media.js?v=168';
 import {mountPublication} from './tutorial-publication.js?v=168';
 import {mountBlockEditor} from './tutorial-block-editor.js?v=191';
 import {mountDraftRecovery} from './tutorial-draft-recovery.js?v=156';
-import {createDraftSession} from './tutorial-drafts.js?v=156';
+import {createDraftSession} from './tutorial-drafts.js?v=157';
 import {editableVersion} from './tutorial-editor-compat.js?v=52';
 import {validateRelations} from './learning-model.js?v=146';
 import {validateTutorial,view,levelNames,levels} from './tutorial-model.js?v=168';
@@ -47,6 +48,7 @@ export function setupTutorialEditor(ctx){
   if(!allowed||busy||session.saving()||!draft)return;
   if(dedicated){setWindowLayout(false);return;}
   const href=editorURL(draft.id,lang).href,turn=token,actor=ctx.user()?.id,dirty=session.dirty();
+  if(dirty&&!editorAutosaveEnabled()){setWindowLayout(true);return;}
   let tab;
   try{tab=window.open('about:blank','_blank');if(tab)tab.opener=null;}catch{tab?.close();tab=null;}
   if(!tab||tab.closed){setWindowLayout(true);message('Шинэ таб нээгдээгүй тул энэ цонхонд засварлагчаа нээлээ.');return;}
@@ -86,7 +88,9 @@ export function setupTutorialEditor(ctx){
  let failedDraftSave=null;
  const compactMessages=new Set(['Онлайн ноорог ачааллаа.','Нийтлэгдсэн хувилбараас ноорог үүсгэнэ.','Ноорог хадгалагдлаа.','Хадгалаагүй засвар байна…','Шинэ засварыг хадгалж байна…']);
  const message=s=>{for(const id of ['tutorial-admin-message','tutorial-save-feedback']){const target=$(id);if(target){target.textContent=s;target.style.whiteSpace=String(s).includes('\n')?'pre-line':'';if(id==='tutorial-admin-message')target.classList.toggle('ts-quiet-feedback',compactMessages.has(s));}}queueMicrotask(updateSave);};
- const session=createDraftSession({graphWriterProtocol:152,client:ctx.client,user:ctx.user,message,error:()=>{failedDraftSave=session.snapshot()?.id||null;queueMicrotask(updateSave);},stateChanged:()=>queueMicrotask(updateSave),autoSave:()=>!isPublished(),persistUnsaved:()=>!isPublished()});
+ const autoSave=()=>!isPublished()&&editorAutosaveEnabled();
+ const session=createDraftSession({graphWriterProtocol:152,client:ctx.client,user:ctx.user,message,error:()=>{failedDraftSave=session.snapshot()?.id||null;queueMicrotask(updateSave);},stateChanged:()=>queueMicrotask(updateSave),autoSave,persistUnsaved:autoSave});
+ onEditorAutosaveChange(()=>{session.scheduleAutosave();updateSave();});
  const form=$('tutorial-admin-form');form.noValidate=true;
  const priorityLabel=node('label','Priority'),prioritySelect=node('select'),priorityReasonLabel=node('label','Priority үндэслэл'),priorityReason=node('textarea');prioritySelect.id='tutorial-admin-priority';for(const value of ['low','medium','high']){const o=node('option',value[0].toUpperCase()+value.slice(1)+' priority');o.value=value;prioritySelect.append(o);}priorityReason.id='tutorial-admin-priority-reason';priorityReason.maxLength=1000;priorityReason.rows=2;priorityLabel.append(prioritySelect);priorityReasonLabel.append(priorityReason);form.querySelector('.admin-fields').append(priorityLabel,priorityReasonLabel);prioritySelect.onchange=()=>{if(draft&&!busy&&allowed){draft.priorityLevel=prioritySelect.value;changed();}};
  const saveLabel=node('span','Ноорог хадгалах');
@@ -184,13 +188,14 @@ export function setupTutorialEditor(ctx){
  function rememberCatalog(row){catalogCurrent=row;workspace=workspace.filter(t=>t.id!==row.body.id);workspace.push({id:row.body.id,title:row.body.title,revision:row.revision,published:row.published});void refresh();}
  function changed(){if(!draft||busy||!allowed)return;try{const body=collect(false);if(!sameEditorBody(body,session.snapshot()?.body,availableProblems()))session.changed(body);recovery=null;updateSave();refreshPreviewSoon();}catch(e){message(e.message);}}
  form.addEventListener('input',event=>{if(event.target!==importInput&&!event.target.closest('#tutorial-admin-sections'))changed();});
- window.addEventListener('online',()=>{if(!isPublished())void session.flush();});
+ window.addEventListener('online',()=>{void session.autoFlush();});
  window.addEventListener('beforeunload',e=>{if(session.dirty()){e.preventDefault();e.returnValue='';}});
 
  function tabRow(id){return choices().find(row=>row.id===id);}
  async function saveBeforeTabChange(){
   if(!allowed||busy||session.saving())return false;
   if(!session.dirty())return true;
+  if(!editorAutosaveEnabled())return confirmDiscardUnsaved();
   const turn=token,actor=ctx.user()?.id;
   setBusy(true);
   try{
@@ -200,12 +205,13 @@ export function setupTutorialEditor(ctx){
    return true;
   }finally{if(turn===token)setBusy(false);}
  }
+ const confirmDiscardUnsaved=()=>window.confirm(siteText('Хадгалаагүй өөрчлөлтийг орхих уу? Үргэлжлүүлэхээсээ өмнө Хадгалах товчийг дарж болно.','Discard unsaved changes? You can use Save before continuing.'));
  async function openTab(id){
   if(!allowed||busy||session.saving()||!tabRow(id))return false;
   if(id===(draft?.id||recovery?.id))return true;
   if(!await saveBeforeTabChange())return false;
   intentionallyEmpty=false;
-  await edit(id);
+  await edit(id,{discardConfirmed:true});
   if(id!==(draft?.id||recovery?.id))return false;
   $('admin-tutorials').closest('main').scrollTop=0;
   return true;
@@ -228,8 +234,12 @@ export function setupTutorialEditor(ctx){
   tabIds.delete(id);editions.delete(id);updateSave();
   if(!draft&&!recovery&&intentionallyEmpty){message('');librarySeen=true;studio.showLibrary();}
  }
- async function edit(id){
+ async function edit(id,{discardConfirmed=false}={}){
   const actor=ctx.user()?.id;if(!allowed||!actor)return;
+  if(session.dirty()&&!editorAutosaveEnabled()){
+   if(!discardConfirmed&&!confirmDiscardUnsaved()){$('tutorial-admin-choose').value=draft?.id||'';return;}
+   session.invalidate({saveLocal:false});
+  }
   if(session.dirty()&&isPublished()){if(!confirmUI('Хадгалаагүй засварыг орхих уу? Үргэлжлүүлэхийн өмнө Түр хадгалах боломжтой.')){$('tutorial-admin-choose').value=draft?.id||'';return;}session.invalidate({saveLocal:false});}
   if(session.dirty()){await session.flush();if(session.dirty()){message('Хадгалаагүй ноорог байна. JSON backup татаад хадгалалтыг дахин оролдоно уу.');$('tutorial-admin-choose').value=draft?.id||'';return;}}
   if(!allowed||ctx.user()?.id!==actor)return;
@@ -301,7 +311,7 @@ export function setupTutorialEditor(ctx){
  function updateSave(){const snapshot=session.snapshot(),saving=session.saving?.(),saved=!!snapshot?.draftRevision&&!session.dirty(),published=isPublished(),button=$('tutorial-admin-save');
   studio.windowState(dedicated,session.dirty(),busy||!allowed||!draft||saving);
   if(!session.dirty()||failedDraftSave!==snapshot?.id)failedDraftSave=null;
-  studio.saveState(!allowed||!draft?'idle':saving?'saving':failedDraftSave||session.conflicted()?'error':session.dirty()?'dirty':snapshot?.draftRevision||published?'saved':'idle');
+  studio.saveState(!allowed||!draft?'idle':saving?'saving':failedDraftSave||session.conflicted()?'error':!published&&!editorAutosaveEnabled()?(session.dirty()?'dirty-manual':'manual'):session.dirty()?'dirty':snapshot?.draftRevision||published?'saved':'idle');
   const active=draft?.id||recovery?.id;
   if(allowed&&active){tabIds.set(active,draft?.title||recovery?.body?.title||tabRow(active)?.title||active);if(draft)editions.set(active,lang);}
   $('admin-tutorials').classList.toggle('ts-empty-workspace',intentionallyEmpty&&!draft&&!recovery);
@@ -345,7 +355,7 @@ export function setupTutorialEditor(ctx){
    if(data?.current||data?.draft)throw Error('Энэ ID аль хэдийн ашиглагдсан байна. Өөр ID сонгоно уу.');
    publication.invalidate();comparison.invalidate();lifecycle.invalidate();importer.invalidate();resetter.invalidate();
    draft={id,title,summary:'',prerequisites:'',aliases:'',category:'',levelKey:'beginner',level:levelNames.mn[0],order:Math.min(1000,Math.max(0,...ctx.topics().map(t=>t.order))+1),related:[],prerequisiteIds:[],sections:[]};
-   recovery=null;removedIds.delete(id);catalogCurrent=null;revision=0;lang=siteLanguage();$('tutorial-admin-language').value=lang;session.open({actor,id,body:draft,baseRevision:0,draftRevision:0});
+   recovery=null;removedIds.delete(id);catalogCurrent=null;revision=0;lang=siteLanguage();$('tutorial-admin-language').value=lang;session.invalidate({saveLocal:false});session.open({actor,id,body:draft,baseRevision:0,draftRevision:0});
    $('tutorial-admin-level').value=draft.levelKey;$('tutorial-admin-order').value=draft.order;$('tutorial-admin-category').value=draft.category;
    paint();await refresh();if(turn!==token||actor!==ctx.user()?.id)return;session.changed(collect(false));$('tutorial-new-form').hidden=true;$('tutorial-new-id').value='';message('Шинэ хувийн ноорог үүслээ. Гарчиг, тайлбар, бүлэг болон агуулгаа бөглөөрэй.');
   }catch(e){if(turn===token)message(e.message);}finally{if(turn===token){setBusy(false);$('tutorial-admin-title').focus();}}

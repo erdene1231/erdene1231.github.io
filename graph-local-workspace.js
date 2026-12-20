@@ -24,7 +24,7 @@ export function graphWorkspaceScope(href){
 // Each returned expected token is the exact raw source at the new key,
 // including null for an absent key. Undefined forbids autosave: an unreadable
 // new document or inaccessible storage must never be silently overwritten.
-export function readGraphDraft(scope,validate,{storage}={}){
+export function readGraphDraft(scope,validate,{storage,copyLegacy=true}={}){
  const checked=raw=>{
   const doc=JSON.parse(raw);
   if(validate(doc)===false)throw Error('Invalid graph draft');
@@ -48,6 +48,7 @@ export function readGraphDraft(scope,validate,{storage}={}){
   // wins; never write the old key, even when migration storage fails.
   const latest=store.getItem(scope.key);
   if(latest!==null)return current(latest);
+  if(!copyLegacy)return {kind:'legacy',document,expected:null};
   try{
    store.setItem(scope.key,previous);
    return {kind:'copied',document,expected:previous};
