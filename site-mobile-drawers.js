@@ -93,7 +93,11 @@ export function setupMobileDrawers({menu, detail, siteText, win = window, doc = 
     if (!available()) return;
     event.preventDefault(); if (pane || menu.open) close(); else open('problem');
   });
-  toolsHead.switcher.addEventListener('click', () => open('site'));
+  toolsHead.switcher.addEventListener('click', event => {
+    // The switch lives outside <details>; don't let its document outside-click
+    // handler dismiss the site pane that this same event just opened.
+    event.stopPropagation(); open('site');
+  });
   siteHead.switcher.addEventListener('click', () => open('problem'));
   toolsHead.exit.addEventListener('click', () => close()); siteHead.exit.addEventListener('click', () => close());
   backdrop.addEventListener('click', () => close());
