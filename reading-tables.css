@@ -72,8 +72,9 @@ figure.tutorial-diagram:has(table[data-lesson-table-design]) > figcaption {
   line-height:1.5;
   overflow-wrap:anywhere;
 }
+:is(#tutorial-reader,#problem-statement,#problem-editorial) .lesson-visual-frame:has(table[data-lesson-table-design]) .tutorial-graph-play,
 .lesson-visual-frame:has(table[data-lesson-table-design]) .tutorial-graph-play,
 :is(.tutorial-diagram,.tutorial-table-wrap):has(table[data-lesson-table-design]) + .tutorial-graph-action .tutorial-graph-play {
-  min-width:44px;
-  min-height:44px;
+  min-inline-size:44px;
+  min-block-size:44px;
 }
