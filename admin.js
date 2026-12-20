@@ -1,5 +1,5 @@
 import {assertGraphAccountSupport} from './graph-write-protocol.js?v=217';
-import {mountProblemStudio,isProblemStudio,problemStudioUrl} from './problem-studio.js?v=2';
+import {mountProblemStudio,isProblemStudio,problemStudioUrl} from './problem-studio.js?v=12';
 import {validateTutorial} from './tutorial-model.js?v=167';
 import {drawArticle,typeset} from './tutorials.js?v=199';
 import {statementSampleView} from './problem-statement-samples.js?v=143';
@@ -19,7 +19,7 @@ import {rpc,accountError} from './accounts.js?v=52';
 import {validateProblem,parseProblemImport,validateSource,getSources} from './problem-store.js?v=167';
 export function setupAdmin(ctx) {
  const capabilities=problemBackend();const $=id=>document.getElementById(id);let rows=[],selected=null,admin=false,accountId=null,token=0,busy=false,pendingImport=[],fileToken=0,documentTurn=0,metadataDirty=false;
- const documentBases=createProblemDocumentBases(),dedicated=isProblemStudio();let studio=null,draftExtras={};
+ const documentBases=createProblemDocumentBases(),dedicated=isProblemStudio();let studio=null,draftExtras={},roleGeneration=0;
  const provenance=document.createElement('fieldset');provenance.className='admin-rating-provenance';const legend=document.createElement('legend');legend.textContent='Rating-ийн эх сурвалж ба үндэслэл';provenance.append(legend);for(const[id,label,type,max]of[['admin-rating-basis','Алгоритм, ажиглалт, хэрэгжүүлэлтийн хүндрэлээр тайлбарласан үндэслэл','text',500],['admin-rating-source','Тулгасан эх сурвалжийн HTTPS URL','url',500],['admin-rating-date','Тулгасан / баримжаалсан огноо','date',10],['admin-rating-confidence','Баримжааны итгэлцэл (rough гэх мэт)','text',500]]){const l=document.createElement('label');l.textContent=label;const input=document.createElement('input');input.id=id;input.type=type;input.maxLength=max;l.append(input);provenance.append(l);}$('admin-rating-kind').closest('label').after(provenance);
  const ratingBasis=$('admin-rating-basis'),basisError=document.createElement('p');
  basisError.id='admin-rating-basis-error';basisError.className='admin-field-error';basisError.hidden=true;
@@ -35,8 +35,8 @@ export function setupAdmin(ctx) {
  ratingBasis.addEventListener('input',()=>{if(ratingBasis.value.trim()&&!basisError.hidden){resetRatingError();submitFeedback.textContent='';delete submitFeedback.dataset.error;}});
  const editorialRoot=document.createElement('div');editorialRoot.id='admin-editorial-document';$('admin-editorial').closest('label').after(editorialRoot);const editorialEditor=setupProblemEditorialEditor(editorialRoot,{studio:dedicated,changed:()=>studio?.changed(),locked:()=>busy||!admin||!capabilities.editorial,user:ctx.user,client:ctx.client,problems:()=>rows,progress:()=>ctx.progress?.()||{},personalStatus:ctx.personalStatus,requireBackend:()=>requireEditorialBackend()});
  const statementRoot=document.createElement('div');statementRoot.id='admin-statement-document';editorialRoot.before(statementRoot);const statementEditor=setupProblemStatementEditor(statementRoot,{studio:dedicated,changed:()=>studio?.changed(),locked:()=>busy||!admin||!capabilities.statement,user:ctx.user,client:ctx.client,problems:()=>rows,progress:()=>ctx.progress?.()||{},personalStatus:ctx.personalStatus,requireBackend:()=>requireStatementBackend(),statementProblem:()=>selected||{level:$('admin-level').value,tags:$('admin-tags').value.split(',')}});
- async function requireStatementBackend(){if(!capabilities.statement)throw Error('Statement backend шинэчлэл идэвхжээгүй.');if(capabilities.inlineStatement){await requireInlineStatementBackend(ctx.client());return;}try{await rpc(ctx.client(),'get_problem_statement',{p_problem_id:selected?.id||'__package4_capability_probe__'});}catch{throw Error('Statement backend шинэчлэл идэвхжээгүй. Өөрчлөлт хадгалагдаагүй.');}}
- async function requireEditorialBackend(){if(!capabilities.editorial)throw Error('Editorial backend шинэчлэл идэвхжээгүй.');if(capabilities.inlineEditorial){await requireInlineEditorialBackend(ctx.client());return;}try{await rpc(ctx.client(),'get_problem_editorial',{p_problem_id:selected?.id||'__package4_capability_probe__'});}catch{throw Error('Багц 4-ийн бодлогын backend шинэчлэл идэвхжээгүй байна. Засвар хадгалагдаагүй; админдаа мэдэгдээрэй.');}}
+ async function requireStatementBackend(client=ctx.client()){if(!capabilities.statement)throw Error('Statement backend шинэчлэл идэвхжээгүй.');if(capabilities.inlineStatement){await requireInlineStatementBackend(client);return;}try{await rpc(client,'get_problem_statement',{p_problem_id:selected?.id||'__package4_capability_probe__'});}catch{throw Error('Statement backend шинэчлэл идэвхжээгүй. Өөрчлөлт хадгалагдаагүй.');}}
+ async function requireEditorialBackend(client=ctx.client()){if(!capabilities.editorial)throw Error('Editorial backend шинэчлэл идэвхжээгүй.');if(capabilities.inlineEditorial){await requireInlineEditorialBackend(client);return;}try{await rpc(client,'get_problem_editorial',{p_problem_id:selected?.id||'__package4_capability_probe__'});}catch{throw Error('Багц 4-ийн бодлогын backend шинэчлэл идэвхжээгүй байна. Засвар хадгалагдаагүй; админдаа мэдэгдээрэй.');}}
  const documentEditors={statement:statementEditor,editorial:editorialEditor},documentRoots={statement:statementRoot,editorial:editorialRoot},documentActions={};
  function documentPreview(kind,host,valid){
   const body=documentEditors[kind]?.snapshot().doc,requested=siteLanguage(),actor=ctx.user()?.id;
@@ -98,7 +98,7 @@ export function setupAdmin(ctx) {
   try{const list=await rpc(ctx.client(),'get_admin_catalog');if(request!==token||uid!==ctx.user()?.id)return;rows=list||[];if(studio){renderChoices();ctx.filterChanged();studio.resolveRequest(rows);}else{const next=selected?rows.find(p=>p.number===selected.number)||null:null;edit(next);}$('admin-catalog-status').textContent=rows.length+' бодлого · Хассан бодлогыг сэргээж болно.';}
   catch(e){if(request===token)$('admin-catalog-status').textContent=accountError(e);}
  }
- async function checkRole(){const request=++token,uid=ctx.user()?.id;admin=false;rows=[];selected=null;applyCapabilities();studio?.access(false);setAdminRoute(false);if(!uid||!ctx.client())return;
+ async function checkRole(){roleGeneration++;const request=++token,uid=ctx.user()?.id;admin=false;rows=[];selected=null;applyCapabilities();studio?.access(false);setAdminRoute(false);if(!uid||!ctx.client())return;
   try{const allowed=await rpc(ctx.client(),'is_admin');if(request!==token||uid!==ctx.user()?.id)return;admin=allowed===true;setAdminRoute(admin);if(admin){if(studio)studio.access(true);else edit(null);void load();}}
   catch{ /* No client-side email or metadata fallback can grant admin rights. */ }
  }
@@ -115,7 +115,7 @@ export function setupAdmin(ctx) {
   if((creating||all)&&!confirmReview())return;
   try{
    if(all&&selected)for(const kind of ['statement','editorial'])if(documentEditors[kind].dirty()&&documentBases.document(kind)?.revision!==selected.revision)throw Error(siteText('Серверийн хувилбар өөрчлөгдсөн байна. Засвараа хуулж аваад хамгийн сүүлийн хувилбарыг нээнэ үү.','This problem changed on the server. Copy your edits and open the latest revision before saving.'));
-   payload=input({all});
+   payload=input({all});assertInlineEditorialLanguages(payload);
   }catch(e){submitError(e.message);return;}
   resetRatingError();delete submitFeedback.dataset.error;setBusy(true);submitFeedback.textContent='Хадгалж байна…';
   try{if(capabilities.priority)await requireProblemMetadataBackend(ctx.client(),payload);if(Object.hasOwn(payload,'editorial'))await requireEditorialBackend();if(Object.hasOwn(payload,'statement'))await requireStatementBackend();if(uid!==ctx.user()?.id||turn!==documentTurn)return;
@@ -153,8 +153,74 @@ export function setupAdmin(ctx) {
 
  $('admin-source-form').onsubmit=async event=>{event.preventDefault();if(!admin||busy||!$('admin-source-form').reportValidity())return;const uid=ctx.user()?.id;let name;try{name=validateSource($('admin-source-name').value);}catch(e){$('admin-source-message').textContent=e.message;return;}setBusy(true);$('admin-source-message').textContent='Хадгалж байна…';try{const saved=await rpc(ctx.client(),'admin_add_source',{p_name:name});if(uid!==ctx.user()?.id)return;await ctx.refreshCatalog();if(uid!==ctx.user()?.id)return;if(studio){refreshSources();ctx.filterChanged();}else{refreshSources(saved);$('admin-source').dispatchEvent(new Event('change'));}$('admin-source-name').value='';$('admin-source-message').textContent=saved+' source хадгалагдлаа.';}catch(e){if(uid===ctx.user()?.id)$('admin-source-message').textContent=accountError(e);}finally{if(uid===ctx.user()?.id)setBusy(false);}};
 
+ function assertInlineEditorialLanguages(problem){
+  if(!capabilities.inlineEditorial||!problem.editorial)return;
+  for(const version of [problem.editorial,problem.editorial.translations?.en]){
+   if(!version?.title?.trim()||!version.sections?.some(section=>section.blocks.some(block=>
+    (['p','code'].includes(block.type)&&block.text?.trim())||
+    (block.type==='rich'&&block.content.some(part=>part.text?.trim()))||
+    ['math','list','ordered','table'].includes(block.type)
+   )))throw Error(problem.title+siteText(': Бодолтод Монгол, Англи гарчиг ба агуулга шаардлагатай.',': the editorial needs a title and content in Mongolian and English.'));
+  }
+ }
+ async function readLibraryImport(file){
+  if(file.size>2097152)throw Error(siteText('JSON файл 2 MB хүртэл байна.','JSON files must be at most 2 MB.'));
+  let document;try{document=JSON.parse((await file.text()).replace(/^\uFEFF/,''));}catch{throw Error(siteText('JSON файлын бичлэг буруу байна.','Invalid JSON file.'));}
+  const list=parseProblemImport(document);
+  for(const p of list){assertNewProblemRatingReady(p);assertProblemContentReady(p);assertProblemStatementReady(p);assertInlineEditorialLanguages(p);}
+  return list;
+ }
+ function checkLibraryImportDuplicates(list,catalog){
+  for(const p of list)if(catalog.some(r=>problemUrlIdentity(r.url)===problemUrlIdentity(p.url)||(r.source.toLowerCase()===p.source.toLowerCase()&&r.ref.trim().toLowerCase()===p.ref.toLowerCase())))
+   throw Error(p.title+siteText(': энэ бодлого санд байна (хассан бодлого ч багтана).',': this problem is already in the library (including archived problems).'));
+ }
+ const studioLibraryImportSupported=()=>capabilities.statement&&capabilities.editorial&&
+  (capabilities.bulkImport||(capabilities.inlineStatement&&capabilities.inlineEditorial));
+ function studioLibraryImportAccess(){
+  const actor=ctx.user()?.id,client=ctx.client(),generation=roleGeneration;
+  if(!admin||!actor||!client||busy||!studioLibraryImportSupported())return null;
+  return {client,current:()=>admin&&actor===ctx.user()?.id&&client===ctx.client()&&generation===roleGeneration};
+ }
+ async function previewStudioLibraryImport(file,valid){
+  const access=studioLibraryImportAccess();if(!access)return null;
+  const list=await readLibraryImport(file);
+  if(!access.current()||!valid())return null;
+  const catalog=await rpc(access.client,'get_admin_catalog');
+  if(!access.current()||!valid())return null;
+  checkLibraryImportDuplicates(list,catalog);
+  return list;
+ }
+ async function commitStudioLibraryImport(list,valid){
+  const access=studioLibraryImportAccess();if(!access||!valid())return null;
+  const {client,current}=access,canSubmit=()=>current()&&valid();
+  setBusy(true);
+  let saved;
+  try{
+   const catalog=await rpc(client,'get_admin_catalog');
+   if(!canSubmit())return null;
+   checkLibraryImportDuplicates(list,catalog);
+   await requireEditorialBackend(client);
+   if(!canSubmit())return null;
+   await requireStatementBackend(client);
+   if(!canSubmit())return null;
+   try{saved=await rpc(client,'admin_import_problems',{p_problems:list});}
+   catch(e){
+    if(e.code==='PGRST202'||e.code==='42883')throw Error(siteText('Санд бөөнөөр импортлох серверийн үйлдэл байхгүй байна.','The server does not offer Problem Library bulk import.'));
+    if(e.code==='42501')throw Error(siteText('Санд импортлоход админ эрх шаардлагатай.','An administrator session is required to import into the library.'));
+    if(e.code==='23505')throw Error(siteText('Бодлогын ID эсвэл холбоос давхардсан байна.','A problem ID or URL already exists in the library.'));
+    throw e;
+   }
+   if(!current())return null;
+   if(!Array.isArray(saved)||saved.length!==list.length)throw Error(siteText('Сервер импортын бүрэн үр дүнг буцаасангүй.','The server did not return the full batch result.'));
+  }finally{if(current())setBusy(false);}
+  // The transaction is already committed. A refresh failure must not suggest retrying it.
+  if(current()){
+   try{await ctx.refreshCatalog();if(current())await load();}catch{ /* Saved results are still authoritative. */ }
+  }
+  return current()?saved:null;
+ }
  $('admin-import-file').onchange=async()=>{const request=++fileToken,uid=ctx.user()?.id;pendingImport=[];$('admin-import-submit').disabled=true;$('admin-import-preview').replaceChildren();$('admin-import-message').textContent='';const file=$('admin-import-file').files[0];if(!file||!admin||!capabilities.bulkImport)return;
-  try{if(file.size>2097152)throw new Error('JSON файл 2 MB хүртэл байна.');let document;try{document=JSON.parse((await file.text()).replace(/^\uFEFF/,''));}catch{throw new Error('JSON файлын бичлэг буруу байна.');}if(request!==fileToken||uid!==ctx.user()?.id)return;const list=parseProblemImport(document);for(const p of list){assertNewProblemRatingReady(p);assertProblemContentReady(p);assertProblemStatementReady(p);}for(const p of list)if(rows.some(r=>problemUrlIdentity(r.url)===problemUrlIdentity(p.url)||(r.source.toLowerCase()===p.source.toLowerCase()&&r.ref.toLowerCase()===p.ref.toLowerCase())))throw new Error(p.title+': энэ бодлого санд байна (хассан бодлого ч багтана).');pendingImport=list;for(const p of list){const li=window.document.createElement('li');li.textContent=p.title+' · '+p.source+' '+p.ref+' · '+p.rating;$('admin-import-preview').append(li);}$('admin-import-message').textContent=list.length+' бодлого бэлэн. Нэмэх товчийг дарж хадгална.';$('admin-import-submit').disabled=busy;}
+  try{const list=await readLibraryImport(file);if(request!==fileToken||uid!==ctx.user()?.id)return;checkLibraryImportDuplicates(list,rows);pendingImport=list;for(const p of list){const li=window.document.createElement('li');li.textContent=p.title+' · '+p.source+' '+p.ref+' · '+p.rating;$('admin-import-preview').append(li);}$('admin-import-message').textContent=list.length+' бодлого бэлэн. Нэмэх товчийг дарж хадгална.';$('admin-import-submit').disabled=busy;}
   catch(e){if(request===fileToken&&uid===ctx.user()?.id)$('admin-import-message').textContent=e.message;}
  };
  $('admin-import-submit').onclick=async()=>{if(!admin||busy||!pendingImport.length||!capabilities.bulkImport)return;const uid=ctx.user()?.id,payload=pendingImport;setBusy(true);$('admin-import-message').textContent='Нэмж байна…';
@@ -237,7 +303,7 @@ export function setupAdmin(ctx) {
  if(dedicated){
   studio=mountProblemStudio({documents:documentRoots,documentPreview,account:()=>ctx.user()?.id,busy:()=>busy,supports:key=>key==='new'?capabilities.priority:key==='metadata'||capabilities[key],filterChanged:()=>ctx.filterChanged(),dirty,snapshot,release,restore,restoreDraft,
    edit(row){release();edit(row);$('admin-save').textContent=siteText('Хадгалах','Save');},
-   expand:kind=>documentEditors[kind]?.open(),save:()=>saveMain(true),exportDraft:()=>rawDraft(snapshot()),copyDraft:()=>draftFor(rawDraft(snapshot()),{copy:true}),copyLibraryDraft,importDrafts});
+   expand:kind=>documentEditors[kind]?.open(),save:()=>saveMain(true),exportDraft:()=>rawDraft(snapshot()),copyDraft:()=>draftFor(rawDraft(snapshot()),{copy:true}),copyLibraryDraft,importDrafts,studioLibraryImportSupported,previewStudioLibraryImport,commitStudioLibraryImport});
  }
  return {
   rows(){return dedicated&&admin?rows.filter(p=>$('admin-show-archived').checked||!p.archived):[];},
