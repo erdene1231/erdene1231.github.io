@@ -113,7 +113,7 @@ export function setupMobileDrawers({menu, detail, siteText, win = window, doc = 
   });
   doc.addEventListener('keydown', event => {
     if (!phone.matches || event.defaultPrevented || nestedModal()) return;
-    const root = pane === 'problem' ? sidebar : menu.open && available() ? nav : null;
+    const root = pane === 'problem' ? sidebar : menu.open ? (available() ? nav : menu) : null;
     if (!root) return;
     if (event.key === 'Escape') { event.preventDefault(); close(); }
     else if (event.key === 'Tab') {
