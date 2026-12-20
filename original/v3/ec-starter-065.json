@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-065",
+  "levelKey": "beginner",
+  "order": 65,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "$s$ мөрөөс үсэг сонгон дурын дарааллаар байрлуулж $t$ мөрийг бүтээж болох уу? Байрлал бүрээс хамгийн ихдээ нэг удаа үсэг авч болно.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Нэг мөрөнд латин жижиг үсгүүдээс бүтсэн $s$, $t$ мөрийг зайгаар тусгаарлан өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Тийм бол YES, үгүй бол NO гэж хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le \\lvert s\\rvert, \\lvert t\\rvert \\le 30$; a–z.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "banana band\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "NO\n",
+          "type": "code"
+        },
+        {
+          "text": "banana дотор d байхгүй.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "zoo zoo\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "YES\n",
+          "type": "code"
+        },
+        {
+          "text": "zoo бүх үсгээ өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Хоосон хаалтаар эхлүүлсэн бүхэл тоон массивын бүх элемент тэг байна. ++ нь сонгосон тоолуурыг нэгээр нэмнэ.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n\nint main() {\n    int count[3] = {};\n    ++count[1];\n    ++count[1];\n    std::cout << count[0] << ' ' << count[1] << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "0 2 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Үсэг хүрэлцэх үү",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Can you build $t$ from some or all letters of $s$ in any order? Use each position in $s$ at most once.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Read two strings $s$ and $t$ of lowercase Latin letters on one line, separated by a space.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print YES if the condition holds. Otherwise print NO.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le \\lvert s\\rvert, \\lvert t\\rvert \\le 30$; a–z.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "banana band\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "NO\n",
+              "type": "code"
+            },
+            {
+              "text": "There is no d in banana.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "zoo zoo\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "YES\n",
+              "type": "code"
+            },
+            {
+              "text": "Use every letter of zoo.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "An integer array initialized with empty braces starts with all entries zero. Use ++ to increase one counter by one.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n\nint main() {\n    int count[3] = {};\n    ++count[1];\n    ++count[1];\n    std::cout << count[0] << ' ' << count[1] << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 0 2.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Enough letters"
+    }
+  }
+}

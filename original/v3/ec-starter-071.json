@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-071",
+  "levelKey": "beginner",
+  "order": 71,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Массивын хамгийн их утгаас бага утгууд дундаас хамгийн ихийг ол. Хамгийн их утгын бүх давталтыг алгас.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд элементийн тоо $n$, хоёр дахь мөрөнд $A_1,\\ldots,A_n$ гэсэн $n$ бүхэл тоо өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Олсон утгыг хэвлэ. Бүх утга ижил бол NONE гэж хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le n \\le 30$; $-20 \\le A_i \\le 20$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "5\n3 -2 3 0 5\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "3\n",
+          "type": "code"
+        },
+        {
+          "text": "$5$-ын дараах ялгаатай утга $3$.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3\n2 2 2\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "NONE\n",
+          "type": "code"
+        },
+        {
+          "text": "Бүх утга $2$.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "min нь бага утгыг, max нь их утгыг буцаана. Давхцвал аль аль нь ижил утга өгнө.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n#include <algorithm>\n\nint main() {\n    int x = -3, y = 2;\n    std::cout << std::min(x, y) << ' ' << std::max(x, y) << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "-3 2 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Хоёр дахь ялгаатай өндөр",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Find the second largest distinct value in the array. Skip all copies of the maximum.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line gives the number of elements $n$. The second line gives the $n$ integers $A_1,\\ldots,A_n$ in order.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print that value, or NONE if all values are equal.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le n \\le 30$; $-20 \\le A_i \\le 20$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "5\n3 -2 3 0 5\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "3\n",
+              "type": "code"
+            },
+            {
+              "text": "The next distinct value below $5$ is $3$.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3\n2 2 2\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "NONE\n",
+              "type": "code"
+            },
+            {
+              "text": "All values are $2$.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "min returns the smaller value and max the larger. They agree when the values are equal.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n#include <algorithm>\n\nint main() {\n    int x = -3, y = 2;\n    std::cout << std::min(x, y) << ' ' << std::max(x, y) << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints -3 2.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Second distinct height"
+    }
+  }
+}

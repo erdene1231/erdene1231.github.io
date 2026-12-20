@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-072",
+  "levelKey": "beginner",
+  "order": 72,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Массивыг багаас их рүү эрэмбэлээд голын утгыг ол. Голд хоёр элемент байвал зүүн талынхыг сонго.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд элементийн тоо $n$, хоёр дахь мөрөнд $A_1,\\ldots,A_n$ гэсэн $n$ бүхэл тоо өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Сонгосон утгыг нэг бүхэл тоогоор хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le n \\le 30$; $-20 \\le A_i \\le 20$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "5\n3 -2 3 0 5\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "3\n",
+          "type": "code"
+        },
+        {
+          "text": "$-2,0,3,3,5$ дарааллын гол нь $3$.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3\n2 2 2\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "2\n",
+          "type": "code"
+        },
+        {
+          "text": "Голын утга $2$.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "sort нь өгсөн мужийн эхлэлийг оруулж, төгсгөлийг оруулахгүй. end нь сүүлийн элементийн дараах байрлалыг заана.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> v = {8, 2, 5};\n    std::sort(v.begin(), v.end());\n    std::cout << v[0] << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "2 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Доод дундаж байрлал",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Order the elements from smallest to largest. Select the middle value, taking the left one if there are two middle elements.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line gives the number of elements $n$. The second line gives the $n$ integers $A_1,\\ldots,A_n$ in order.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the chosen value as one integer.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le n \\le 30$; $-20 \\le A_i \\le 20$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "5\n3 -2 3 0 5\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "3\n",
+              "type": "code"
+            },
+            {
+              "text": "The middle of $-2,0,3,3,5$ is $3$.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3\n2 2 2\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "2\n",
+              "type": "code"
+            },
+            {
+              "text": "The middle value is $2$.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "sort includes the beginning of the range and excludes its end. end points just past the last element.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nint main() {\n    std::vector<int> v = {8, 2, 5};\n    std::sort(v.begin(), v.end());\n    std::cout << v[0] << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 2.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Lower middle"
+    }
+  }
+}

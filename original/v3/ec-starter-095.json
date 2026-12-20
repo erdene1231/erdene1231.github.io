@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-095",
+  "levelKey": "beginner",
+  "order": 95,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Нэг мөрөнд зэрэгцэн орших, ижил утгатай хос нүдийг тоол. Гурван ижил нүд залгавал хоёр хос болно.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд хүснэгтийн мөрийн тоо $h$, баганын тоо $w$ өгөгдөнө. Дараагийн $h$ мөр бүрд $w$ бүхэл тоо байна.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Ижил хосын тоог нэг бүхэл тоогоор хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le h, w \\le 6$; $-20 \\le G_{r,c} \\le 20$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "2 3\n1 1 -2\n4 0 4\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "1\n",
+          "type": "code"
+        },
+        {
+          "text": "Эхний мөрийн хоёр $1$ л таарна.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3 1\n0\n2\n-1\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "0\n",
+          "type": "code"
+        },
+        {
+          "text": "Ганц баганад хэвтээ хос байхгүй.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "if доторх үйлдэл зөвхөн нөхцөл үнэн үед ажиллана. == нь хоёр утга тэнцүү эсэхийг шалгана.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n\nint main() {\n    int x = 6;\n    if (x == 6) {\n        std::cout << \"OK\" << '\\n';\n    }\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "OK гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Хэвтээ хөршүүд",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Count equal pairs of horizontally adjacent cells. Three equal cells in a row contribute two pairs.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line contains the grid height $h$ and width $w$. Each of the next $h$ lines contains $w$ integers.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the number of matching pairs as one integer.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le h, w \\le 6$; $-20 \\le G_{r,c} \\le 20$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "2 3\n1 1 -2\n4 0 4\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "1\n",
+              "type": "code"
+            },
+            {
+              "text": "Only the two adjacent ones in the top row match.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3 1\n0\n2\n-1\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "0\n",
+              "type": "code"
+            },
+            {
+              "text": "A single column has no horizontal pair.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "An if block runs only when its condition is true. Use == to test equality.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n\nint main() {\n    int x = 6;\n    if (x == 6) {\n        std::cout << \"OK\" << '\\n';\n    }\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints OK.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Horizontal neighbors"
+    }
+  }
+}

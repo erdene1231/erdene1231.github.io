@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-042",
+  "levelKey": "beginner",
+  "order": 42,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Массивын хамгийн их утга анх хэд дэх байрлалд байгааг ол. Байрлалыг $1$-ээс дугаарлана.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд элементийн тоо $n$, хоёр дахь мөрөнд $A_1,\\ldots,A_n$ гэсэн $n$ бүхэл тоо өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Хамгийн их утгын эхний байрлалыг нэг бүхэл тоогоор хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le n \\le 30$; $-20 \\le A_i \\le 20$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "5\n3 -2 3 0 5\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "5\n",
+          "type": "code"
+        },
+        {
+          "text": "$5$ нь сүүлийн байрлалд байна.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3\n2 2 2\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "1\n",
+          "type": "code"
+        },
+        {
+          "text": "Бүх утга ижил тул эхний байрлалыг авна.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "vector-ийн эхний индекс $0$ байна. Гурван элементтэй бол сүүлийн индекс $2$ байна.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v = {4, 8, 6};\n    std::cout << v[0] << ' ' << v[2] << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "4 6 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Эхний оргил",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Find the first position of the largest array element. Count positions from $1$.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line gives the number of elements $n$. The second line gives the $n$ integers $A_1,\\ldots,A_n$ in order.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the first position of the maximum as one integer.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le n \\le 30$; $-20 \\le A_i \\le 20$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "5\n3 -2 3 0 5\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "5\n",
+              "type": "code"
+            },
+            {
+              "text": "The maximum $5$ is last.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3\n2 2 2\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "1\n",
+              "type": "code"
+            },
+            {
+              "text": "All values tie, so choose position $1$.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "A vector starts at index $0$. With three elements, the last index is $2$.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v = {4, 8, 6};\n    std::cout << v[0] << ' ' << v[2] << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 4 6.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "First peak"
+    }
+  }
+}

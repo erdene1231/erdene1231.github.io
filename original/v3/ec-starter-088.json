@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-088",
+  "levelKey": "beginner",
+  "order": 88,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Асуулга бүрд $l$-ээс $r$ хүртэлх элементүүдийн нийлбэр тэгш эсвэл сондгойг тогтоо. Хоёр захыг оруулна.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд массивын урт $n$, асуулгын тоо $q$ өгөгдөнө. Хоёр дахь мөрөнд массивын $n$ бүхэл тоог дарааллаар нь өгнө. Дараагийн $q$ мөр бүрд нэг асуулгын $l$, $r$ байрлал өгөгдөнө. Байрлалыг $1$-ээс дугаарлана.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Нийлбэр тэгш бол EVEN, сондгой бол ODD гэж хэвлэ. Хариунуудыг асуулгын дарааллаар нэг мөрөнд зайгаар тусгаарла.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le n, q \\le 30$; $-20 \\le A_i \\le 20$; $1 \\le l \\le r \\le n$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "5 5\n3 -2 3 0 5\n1 5\n1 1\n5 5\n4 5\n1 2\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "ODD ODD ODD ODD ODD\n",
+          "type": "code"
+        },
+        {
+          "text": "Нийлбэрүүд $9,3,5,5,1$ бүгд сондгой.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3 5\n2 2 2\n1 3\n1 1\n3 3\n2 3\n1 1\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "EVEN EVEN EVEN EVEN EVEN\n",
+          "type": "code"
+        },
+        {
+          "text": "Нийлбэрүүд $6,2,2,4,2$ бүгд тэгш.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эерэг бүхэл тоонуудын хувьд / нь бүхэл ноогдворыг, % нь үлдэгдлийг өгнө. Тэгээр хувааж болохгүй.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n\nint main() {\n    int x = 17;\n    std::cout << x / 5 << ' ' << x % 5 << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "3 2 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Тэгш эсэх тайлан",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "For each query, determine whether the sum from position $l$ through position $r$ inclusive is even or odd.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line contains the array length $n$ and the number of queries $q$. The second line contains the $n$ integers of the array. Each of the next $q$ lines contains positions $l$ and $r$ for one query. Positions start at $1$.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print EVEN for an even sum and ODD for an odd sum. Separate the answers by spaces on one line in query order.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le n, q \\le 30$; $-20 \\le A_i \\le 20$; $1 \\le l \\le r \\le n$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "5 5\n3 -2 3 0 5\n1 5\n1 1\n5 5\n4 5\n1 2\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "ODD ODD ODD ODD ODD\n",
+              "type": "code"
+            },
+            {
+              "text": "The sums $9,3,5,5,1$ are all odd.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3 5\n2 2 2\n1 3\n1 1\n3 3\n2 3\n1 1\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "EVEN EVEN EVEN EVEN EVEN\n",
+              "type": "code"
+            },
+            {
+              "text": "The sums $6,2,2,4,2$ are all even.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "For positive integers, / gives the whole quotient and % gives the remainder. The divisor must be nonzero.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n\nint main() {\n    int x = 17;\n    std::cout << x / 5 << ' ' << x % 5 << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 3 2.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Parity report"
+    }
+  }
+}

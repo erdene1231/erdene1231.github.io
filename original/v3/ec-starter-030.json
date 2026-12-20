@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-030",
+  "levelKey": "beginner",
+  "order": 30,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "$a$, $b$, $c$ урттай, бүх тал нь ялгаатай гурвалжин үүсгэж болох уу? Урт бүр эерэг, аль ч хоёр талын уртын нийлбэр гурав дахь талын уртаас их байх ёстой.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Нэг мөрөнд $a$, $b$, $c$ бүхэл тоонуудыг энэ дарааллаар өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Тийм бол YES, үгүй бол NO гэж хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$0 \\le a, b, c \\le 1000$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "74 4 2\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "NO\n",
+          "type": "code"
+        },
+        {
+          "text": "$2+4<74$.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "2 5 7\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "NO\n",
+          "type": "code"
+        },
+        {
+          "text": "$2+5=7$ тул гурвалжин үүсэхгүй.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "&& нь хоёр нөхцөл хоёулаа үнэн байхыг, || нь ядаж нэг нь үнэн байхыг шаарддаг. cout нь үнэн бол 1, худал бол 0 гэж хэвлэнэ.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n\nint main() {\n    int x = 3;\n    bool inside = x >= 1 && x <= 5;\n    bool end = x == 1 || x == 5;\n    std::cout << inside << ' ' << end << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "1 0 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Ялгаатай талууд",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Can $a$, $b$ and $c$ form a triangle with three different side lengths? Each length must be positive and each pair must sum to more than the remaining length.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Read the integers $a$, $b$ and $c$ on one line.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print YES if the condition holds. Otherwise print NO.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$0 \\le a, b, c \\le 1000$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "74 4 2\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "NO\n",
+              "type": "code"
+            },
+            {
+              "text": "$2+4<74$.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "2 5 7\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "NO\n",
+              "type": "code"
+            },
+            {
+              "text": "Equality $2+5=7$ rules out a triangle.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "With && both conditions must hold. With || either one is enough. By default cout prints 1 for true and 0 for false.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n\nint main() {\n    int x = 3;\n    bool inside = x >= 1 && x <= 5;\n    bool end = x == 1 || x == 5;\n    std::cout << inside << ' ' << end << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 1 0.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Three distinct sides"
+    }
+  }
+}

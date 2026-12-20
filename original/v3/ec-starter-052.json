@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-052",
+  "levelKey": "beginner",
+  "order": 52,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "$s$ мөрийг эхнээс нь хоёр хоёроор нь бүлэглэж, хос бүрийн үсгүүдийн байрыг соль. Эцэст нь ганц үсэг үлдвэл хэвээр үлдээ.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Нэг мөрөнд латин жижиг үсгүүдээс бүтсэн $s$ мөр өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Үсгүүдийг нэг мөрөнд зайгүй хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le \\lvert s\\rvert \\le 30$; a–z.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "banana\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "abanan\n",
+          "type": "code"
+        },
+        {
+          "text": "ba, na, na хосууд ab, an, an болно.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "zoo\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "ozo\n",
+          "type": "code"
+        },
+        {
+          "text": "zo нь oz болж сүүлийн o үлдэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "string нь тэмдэгтийн мөр, size нь түүний уртыг өгнө. Эхний тэмдэгтийн индекс $0$.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string s = \"cat\";\n    std::cout << s.size() << ' ' << s[0] << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "3 c гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Хос үсгийг солих",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Group $s$ into pairs from the left. Swap the two letters in each pair. Leave a final unpaired letter unchanged.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Read one string $s$ of lowercase Latin letters on a single line.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the letters on one line without spaces.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le \\lvert s\\rvert \\le 30$; a–z.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "banana\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "abanan\n",
+              "type": "code"
+            },
+            {
+              "text": "The pairs ba, na, na become ab, an, an.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "zoo\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "ozo\n",
+              "type": "code"
+            },
+            {
+              "text": "The pair zo becomes oz and the last o stays.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "A string stores characters. size gives its length and index $0$ selects the first character.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string s = \"cat\";\n    std::cout << s.size() << ' ' << s[0] << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 3 c.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Swap letter pairs"
+    }
+  }
+}

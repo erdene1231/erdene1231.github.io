@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-099",
+  "levelKey": "beginner",
+  "order": 99,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Робот $0$-ээс $4$ хүртэл дугаарласан замын $0$ цэгээс эхэлнэ. L бол нэг алхам зүүн, R бол нэг алхам баруун тийш явна. S бол байрандаа үлдэнэ. Замаас гарах алхмыг алгасаж тоолно. S тушаалыг алгассан алхамд тооцохгүй. Эцсийн байрлал болон алгассан алхмын тоог ол.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Нэг мөрөнд L, R, S үсгүүдээс бүтсэн $s$ тушаалын мөр өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Нэг мөрөнд дараах утгуудыг зайгаар тусгаарлан хэвлэ. Эцсийн байрлал, дараа нь алгассан алхмын тоо.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le \\lvert s\\rvert \\le 30$; L, R, S.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "LLRSRR\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "3 2\n",
+          "type": "code"
+        },
+        {
+          "text": "Эхний хоёр L алхам замаас гарна.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "RRRRRRL\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "3 2\n",
+          "type": "code"
+        },
+        {
+          "text": "$4$ дээр хоёр R алхмыг алгасаад зүүн тийш явна.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "&& нь хоёр нөхцөл хоёулаа үнэн байхыг, || нь ядаж нэг нь үнэн байхыг шаарддаг. cout нь үнэн бол 1, худал бол 0 гэж хэвлэнэ.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n\nint main() {\n    int x = 3;\n    bool inside = x >= 1 && x <= 5;\n    bool end = x == 1 || x == 5;\n    std::cout << inside << ' ' << end << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "1 0 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Хаалттай зам",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "A robot starts at $0$ on a path from $0$ to $4$. L moves left one step, R moves right one step and S stays still. Skip and count moves that would leave the path. S is never skipped. Find the final position and the number skipped.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Read the command string $s$ on one line. It contains only L, R and S.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the final position, then the number of skipped moves on one line, separated by spaces.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le \\lvert s\\rvert \\le 30$; L, R, S.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "LLRSRR\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "3 2\n",
+              "type": "code"
+            },
+            {
+              "text": "The first two L moves would leave the path.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "RRRRRRL\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "3 2\n",
+              "type": "code"
+            },
+            {
+              "text": "At $4$, two R moves are skipped before moving left.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "With && both conditions must hold. With || either one is enough. By default cout prints 1 for true and 0 for false.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n\nint main() {\n    int x = 3;\n    bool inside = x >= 1 && x <= 5;\n    bool end = x == 1 || x == 5;\n    std::cout << inside << ' ' << end << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 1 0.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Closed pedestrian path"
+    }
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-074",
+  "levelKey": "beginner",
+  "order": 74,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Массивт $k$ хамгийн сүүлд хэд дэх байрлалд орсныг ол. Байрлалыг $1$-ээс дугаарлана.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд массивын урт $n$ болон $k$ утга өгөгдөнө. Хоёр дахь мөрөнд массивын $n$ бүхэл тоог дарааллаар нь өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Сүүлийн байрлалыг хэвлэ. $k$ байхгүй бол $0$ хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le n \\le 30$; $-20 \\le A_i, k \\le 20$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "5 3\n3 -2 3 0 5\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "3\n",
+          "type": "code"
+        },
+        {
+          "text": "$3$ нь $1$, $3$ дахь байрлалд байна.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3 -2\n2 2 2\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "0\n",
+          "type": "code"
+        },
+        {
+          "text": "$-2$ байхгүй.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Мужаар давтах for нь элемент бүрийн утгыг дарааллаар нь авна. Энд x нь тухайн утгын хуулбар.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v = {4, 7};\n    for (int x : v) {\n        std::cout << x;\n    }\n    std::cout << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "47 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Сүүлийн олдсон байрлал",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Find the last occurrence of $k$ in the array, counting positions from $1$.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line contains the array length $n$ and the value $k$. The second line contains the $n$ integers of the array.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the last matching position, or $0$ if $k$ is absent.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le n \\le 30$; $-20 \\le A_i, k \\le 20$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "5 3\n3 -2 3 0 5\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "3\n",
+              "type": "code"
+            },
+            {
+              "text": "The matches are at positions $1$ and $3$.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3 -2\n2 2 2\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "0\n",
+              "type": "code"
+            },
+            {
+              "text": "There is no $-2$.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "A range-based for loop visits each element in order. Here x holds a copy of the current value.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v = {4, 7};\n    for (int x : v) {\n        std::cout << x;\n    }\n    std::cout << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 47.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Last match"
+    }
+  }
+}

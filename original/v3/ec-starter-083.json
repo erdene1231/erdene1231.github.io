@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-083",
+  "levelKey": "beginner",
+  "order": 83,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Асуулга бүрд $l$-ээс $r$ хүртэлх өдрүүдээс утга нь $0$-ээс их өдрийг тоол. Хоёр захын өдрийг оруулна.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд массивын урт $n$, асуулгын тоо $q$ өгөгдөнө. Хоёр дахь мөрөнд массивын $n$ бүхэл тоог дарааллаар нь өгнө. Дараагийн $q$ мөр бүрд нэг асуулгын $l$, $r$ байрлал өгөгдөнө. Байрлалыг $1$-ээс дугаарлана.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Асуулга бүрийн хариуг өгсөн дарааллаар нь нэг мөрөнд зайгаар тусгаарлан хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le n, q \\le 30$; $-20 \\le A_i \\le 20$; $1 \\le l \\le r \\le n$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "5 5\n3 -2 3 0 5\n1 5\n1 1\n5 5\n4 5\n1 2\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "3 1 1 1 1\n",
+          "type": "code"
+        },
+        {
+          "text": "Эхний асуулгад $3,3,5$ эерэг.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3 5\n2 2 2\n1 3\n1 1\n3 3\n2 3\n1 1\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "3 1 1 2 1\n",
+          "type": "code"
+        },
+        {
+          "text": "Бүх өдөр эерэг тул хариу нь өдрийн тоо.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "pair нь хоёр утгыг хамтад нь хадгална. first, second гэж тус бүрд нь хандана.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n#include <utility>\n\nint main() {\n    std::pair<int, int> point = {7, 9};\n    std::cout << point.first << ' ' << point.second << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "7 9 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Бороо орсон өдөр",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "For each query, count days with a positive reading from day $l$ through day $r$ inclusive. A zero reading does not count.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line contains the array length $n$ and the number of queries $q$. The second line contains the $n$ integers of the array. Each of the next $q$ lines contains positions $l$ and $r$ for one query. Positions start at $1$.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print one integer per query in input order, all on one line separated by spaces.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le n, q \\le 30$; $-20 \\le A_i \\le 20$; $1 \\le l \\le r \\le n$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "5 5\n3 -2 3 0 5\n1 5\n1 1\n5 5\n4 5\n1 2\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "3 1 1 1 1\n",
+              "type": "code"
+            },
+            {
+              "text": "The first query includes positive values $3,3,5$.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3 5\n2 2 2\n1 3\n1 1\n3 3\n2 3\n1 1\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "3 1 1 2 1\n",
+              "type": "code"
+            },
+            {
+              "text": "Every day is positive, so each answer is the range length.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "A pair holds two values. Use first and second to read them separately.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n#include <utility>\n\nint main() {\n    std::pair<int, int> point = {7, 9};\n    std::cout << point.first << ' ' << point.second << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 7 9.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Rainy days"
+    }
+  }
+}

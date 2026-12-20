@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-073",
+  "levelKey": "beginner",
+  "order": 73,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Тоон шулуун дээр $k$-д хамгийн ойр массивын утгыг ол. Ижил зайд хоёр утга байвал багыг нь сонго.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд массивын урт $n$ болон $k$ утга өгөгдөнө. Хоёр дахь мөрөнд массивын $n$ бүхэл тоог дарааллаар нь өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Сонгосон утгыг нэг бүхэл тоогоор хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le n \\le 30$; $-20 \\le A_i, k \\le 20$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "5 3\n3 -2 3 0 5\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "3\n",
+          "type": "code"
+        },
+        {
+          "text": "$3$ хүртэлх хамгийн бага зай $0$.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3 -2\n2 2 2\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "2\n",
+          "type": "code"
+        },
+        {
+          "text": "Цорын ганц сонголт нь $2$.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "&& нь хоёр нөхцөл хоёулаа үнэн байхыг, || нь ядаж нэг нь үнэн байхыг шаарддаг. cout нь үнэн бол 1, худал бол 0 гэж хэвлэнэ.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n\nint main() {\n    int x = 3;\n    bool inside = x >= 1 && x <= 5;\n    bool end = x == 1 || x == 5;\n    std::cout << inside << ' ' << end << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "1 0 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Хамгийн ойрын тэмдэг",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Which array value is closest to $k$ on the number line? Choose the smaller value if the distances tie.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line contains the array length $n$ and the value $k$. The second line contains the $n$ integers of the array.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the chosen value as one integer.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le n \\le 30$; $-20 \\le A_i, k \\le 20$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "5 3\n3 -2 3 0 5\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "3\n",
+              "type": "code"
+            },
+            {
+              "text": "The minimum distance to $3$ is $0$.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3 -2\n2 2 2\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "2\n",
+              "type": "code"
+            },
+            {
+              "text": "The only choice is $2$.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "With && both conditions must hold. With || either one is enough. By default cout prints 1 for true and 0 for false.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n\nint main() {\n    int x = 3;\n    bool inside = x >= 1 && x <= 5;\n    bool end = x == 1 || x == 5;\n    std::cout << inside << ' ' << end << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 1 0.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Nearest mark"
+    }
+  }
+}

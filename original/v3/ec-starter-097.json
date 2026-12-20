@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-097",
+  "levelKey": "beginner",
+  "order": 97,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "$10$ литрийн хоосон саванд өөрчлөлт бүрийг дарааллаар нь хэрэглэ. Эерэг утга ус нэмнэ, сөрөг утга ус хасна. Алхам бүрд илүүдэл нь асгарч, ус хүрэхгүй бол сав хоосорно. Эцэст нь хэдэн литр ус үлдэх вэ?",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд элементийн тоо $n$, хоёр дахь мөрөнд $A_1,\\ldots,A_n$ гэсэн $n$ бүхэл тоо өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Үлдсэн литрийн тоог нэг бүхэл тоогоор хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le n \\le 30$; $-20 \\le A_i \\le 20$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "5\n3 -2 3 0 5\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "9\n",
+          "type": "code"
+        },
+        {
+          "text": "Усны хэмжээ $3,1,4,4,9$.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3\n2 2 2\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "6\n",
+          "type": "code"
+        },
+        {
+          "text": "Усны хэмжээ $2,4,6$.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "if, else if, else салаалалд эхний биелсэн нөхцөлийн хэсэг л ажиллана. Аль нь ч биелэхгүй бол else хэсэг ажиллана.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n\nint main() {\n    int x = 4;\n    if (x < 0) {\n        std::cout << \"A\";\n    } else if (x < 8) {\n        std::cout << \"B\";\n    } else {\n        std::cout << \"C\";\n    }\n    std::cout << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "B гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Битүү сав",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "An empty tank holds $10$ liters. Apply the changes in order, adding water for positive values and removing it for negative values. At each step, excess water spills and removing more than is available empties the tank. How much remains?",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line gives the number of elements $n$. The second line gives the $n$ integers $A_1,\\ldots,A_n$ in order.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the final number of liters as one integer.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le n \\le 30$; $-20 \\le A_i \\le 20$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "5\n3 -2 3 0 5\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "9\n",
+              "type": "code"
+            },
+            {
+              "text": "The levels are $3,1,4,4,9$.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3\n2 2 2\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "6\n",
+              "type": "code"
+            },
+            {
+              "text": "The levels are $2,4,6$.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "An if chain runs the first matching branch. The final else runs if no condition matches.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n\nint main() {\n    int x = 4;\n    if (x < 0) {\n        std::cout << \"A\";\n    } else if (x < 8) {\n        std::cout << \"B\";\n    } else {\n        std::cout << \"C\";\n    }\n    std::cout << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints B.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Bounded tank"
+    }
+  }
+}

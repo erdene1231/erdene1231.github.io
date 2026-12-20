@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-094",
+  "levelKey": "beginner",
+  "order": 94,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Хүснэгтийн багана бүрийг зүүнээс баруун тийш дарааллаар нь шинэ мөр болго. Багана доторх утгуудыг дээрээс доош унш.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд хүснэгтийн мөрийн тоо $h$, баганын тоо $w$ өгөгдөнө. Дараагийн $h$ мөр бүрд $w$ бүхэл тоо байна.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$w$ мөр хэвлэ. Мөр бүрд $h$ бүхэл тоог зайгаар тусгаарла.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le h, w \\le 6$; $-20 \\le G_{r,c} \\le 20$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "2 3\n1 1 -2\n4 0 4\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "1 4\n1 0\n-2 4\n",
+          "type": "code"
+        },
+        {
+          "text": "Эхний багана $1,4$ нь эхний мөр болно.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3 1\n0\n2\n-1\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "0 2 -1\n",
+          "type": "code"
+        },
+        {
+          "text": "Ганц багана нэг мөр болно.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Хоёр хэмжээст хүснэгтэд эхний индекс нь мөрийг, дараагийнх нь баганыг заана. Хоёул $0$-ээс эхэлнэ.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n\nint main() {\n    int grid[2][2] = {{3, 5}, {7, 9}};\n    std::cout << grid[1][0] << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "7 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Солбисон мөр багана",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Turn each column into a row, taking columns from left to right. Read each column from top to bottom.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line contains the grid height $h$ and width $w$. Each of the next $h$ lines contains $w$ integers.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print $w$ lines with $h$ space-separated integers on each line.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le h, w \\le 6$; $-20 \\le G_{r,c} \\le 20$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "2 3\n1 1 -2\n4 0 4\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "1 4\n1 0\n-2 4\n",
+              "type": "code"
+            },
+            {
+              "text": "Column one becomes the row $1,4$.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3 1\n0\n2\n-1\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "0 2 -1\n",
+              "type": "code"
+            },
+            {
+              "text": "The single column becomes one row.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "In a two-dimensional grid, the first index selects the row and the second selects the column. Both start at $0$.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n\nint main() {\n    int grid[2][2] = {{3, 5}, {7, 9}};\n    std::cout << grid[1][0] << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints 7.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Swap rows and columns"
+    }
+  }
+}

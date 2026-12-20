@@ -1,0 +1,205 @@
+{
+  "id": "ec-starter-024",
+  "levelKey": "beginner",
+  "order": 24,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Ажил $a$ дахь минутад эхэлж $b$ минут үргэлжилнэ. $60$ дахь минут эхлэхээс өмнө хэдэн минут ажиллах вэ? $a\\ge 60$ бол хариу $0$.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Нэг мөрөнд $a$, $b$ бүхэл тоонуудыг энэ дарааллаар өгнө.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Хугацаанд багтсан минутын тоог нэг бүхэл тоогоор хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$0 \\le a, b \\le 1000$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "74 4\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "0\n",
+          "type": "code"
+        },
+        {
+          "text": "$74>60$ тул ажил эхлээгүй байна.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "2 5\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "5\n",
+          "type": "code"
+        },
+        {
+          "text": "$2+5=7<60$ тул бүх хугацаа багтана.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "min нь бага утгыг, max нь их утгыг буцаана. Давхцвал аль аль нь ижил утга өгнө.",
+          "type": "p"
+        },
+        {
+          "language": "C++17",
+          "text": "#include <iostream>\n#include <algorithm>\n\nint main() {\n    int x = -3, y = 2;\n    std::cout << std::min(x, y) << ' ' << std::max(x, y) << '\\n';\n}\n",
+          "type": "code"
+        },
+        {
+          "text": "-3 2 гэж хэвлэнэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Ээлжийн хугацаа",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Work begins at minute $a$ and lasts $b$ minutes. How many of those minutes fall before time $60$? If $a\\ge 60$, the answer is $0$.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Read the integers $a$ and $b$ on one line.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the number of minutes worked before time $60$ as one integer.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$0 \\le a, b \\le 1000$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "74 4\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "0\n",
+              "type": "code"
+            },
+            {
+              "text": "At minute $60$, work has yet to start.",
+              "type": "p"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "2 5\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "5\n",
+              "type": "code"
+            },
+            {
+              "text": "All $5$ minutes fit because $2+5=7<60$.",
+              "type": "p"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "min returns the smaller value and max the larger. They agree when the values are equal.",
+              "type": "p"
+            },
+            {
+              "language": "C++17",
+              "text": "#include <iostream>\n#include <algorithm>\n\nint main() {\n    int x = -3, y = 2;\n    std::cout << std::min(x, y) << ' ' << std::max(x, y) << '\\n';\n}\n",
+              "type": "code"
+            },
+            {
+              "text": "This prints -3 2.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Minutes before closing"
+    }
+  }
+}
