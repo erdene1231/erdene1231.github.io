@@ -1,0 +1,179 @@
+{
+  "id": "ec-starter-100",
+  "levelKey": "beginner",
+  "order": 100,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Эерэг утга огт байхгүй мөрүүдийг тоол. Дараа нь эерэг утга огт байхгүй багануудыг тоол. Хоёр тоог тэр дарааллаар хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд хүснэгтийн мөрийн тоо $h$, баганын тоо $w$ өгөгдөнө. Дараагийн $h$ мөр бүрд $w$ бүхэл тоо байна.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Хоёр тоог заасан дарааллаар нэг мөрөнд зайгаар тусгаарлаж хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le h, w \\le 6$; $-20 \\le G_{r,c} \\le 20$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "2 3\n1 1 -2\n4 0 4\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "0 0\n",
+          "type": "code"
+        },
+        {
+          "text": "2 3 / 1 1 -2 / 4 0 4 оролтод дараах аргыг хэрэглэнэ. Эерэг утга олдвол тэр мөр болон баганыг хоёуланг тэмдэглэ. Үр дүн: 0 0.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3 1\n0\n2\n-1\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "2 0\n",
+          "type": "code"
+        },
+        {
+          "text": "3 1 / 0 / 2 / -1 оролтод дараах аргыг хэрэглэнэ. Эерэг утга олдвол тэр мөр болон баганыг хоёуланг тэмдэглэ. Үр дүн: 2 0.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Мөр, баганыг тэмдэглэх — 091 дугаар бодлогын хоёр давталтыг ашигла. Эерэг нүд таарвал мөр, багана тус бүрийн bool тэмдгийг true болго. Жишээ нь $2$ мөр, $3$ баганатай хүснэгтийн $(2, 3)$ нүдийг тэмдэглэвэл хоёр дахь мөр, гурав дахь багана тэмдэглэгдэнэ. Тэмдэглэгдсэн мөр, баганын тоог хэвлэвэл 1 1 гарна.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Эгц ба хөндлөн мөр",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Count the rows that contain no positive value. Then count the columns that contain no positive value. Print the two counts in that order.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line contains the grid height $h$ and width $w$. Each of the next $h$ lines contains $w$ integers.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the two integers on one line, separated by spaces, in the required order.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le h, w \\le 6$; $-20 \\le G_{r,c} \\le 20$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "2 3\n1 1 -2\n4 0 4\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "0 0\n",
+              "type": "code"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3 1\n0\n2\n-1\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "2 0\n",
+              "type": "code"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Marking rows and columns — A grid can have one bool flag per row and another per column. Marking cell $(2,3)$ in a $2$-by-$3$ grid sets the second row flag and the third column flag. This marks one row and one column.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Rows and columns without positives"
+    }
+  }
+}

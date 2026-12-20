@@ -1,0 +1,179 @@
+{
+  "id": "ec-starter-091",
+  "levelKey": "beginner",
+  "order": 91,
+  "sections": [
+    {
+      "blocks": [
+        {
+          "text": "Хүснэгтийн мөр бүрийн нийлбэрийг олж, дээрээс доош дарааллаар хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Бодлого"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Эхний мөрөнд хүснэгтийн мөрийн тоо $h$, баганын тоо $w$ өгөгдөнө. Дараагийн $h$ мөр бүрд $w$ бүхэл тоо байна.",
+          "type": "p"
+        }
+      ],
+      "title": "Оролт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Үр дүнгийн тоонуудыг заасан дарааллаар нэг мөрөнд зайгаар тусгаарлаж хэвлэ.",
+          "type": "p"
+        }
+      ],
+      "title": "Гаралт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "$1 \\le h, w \\le 6$; $-20 \\le G_{r,c} \\le 20$.",
+          "type": "p"
+        }
+      ],
+      "title": "Хязгаарлалт"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Жишээ 1 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "2 3\n1 1 -2\n4 0 4\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "0 8\n",
+          "type": "code"
+        },
+        {
+          "text": "2 3 / 1 1 -2 / 4 0 4 оролтод дараах аргыг хэрэглэнэ. Мөр солигдох бүрд нийлбэрийг $0$-ээс эхэл. Үр дүн: 0 8.",
+          "type": "p"
+        },
+        {
+          "text": "Жишээ 2 — Оролт",
+          "type": "p"
+        },
+        {
+          "language": "Input",
+          "text": "3 1\n0\n2\n-1\n",
+          "type": "code"
+        },
+        {
+          "language": "Output",
+          "text": "0 2 -1\n",
+          "type": "code"
+        },
+        {
+          "text": "3 1 / 0 / 2 / -1 оролтод дараах аргыг хэрэглэнэ. Мөр солигдох бүрд нийлбэрийг $0$-ээс эхэл. Үр дүн: 0 2 -1.",
+          "type": "p"
+        }
+      ],
+      "title": "Жишээ"
+    },
+    {
+      "blocks": [
+        {
+          "text": "Хоёр давталт ба хүснэгт — std::vector<std::vector<int>> g(2, std::vector<int>(3)); нь $2$ мөр, $3$ баганатай. g[1][2]=9; нь хоёр дахь мөрийн гурав дахь нүдийг өөрчилнө. Гаднах давталт мөр, доторх давталт баганаар явна.",
+          "type": "p"
+        }
+      ],
+      "title": "Энэ бодлогод хэрэгтэй C++"
+    }
+  ],
+  "title": "Мөрийн нийт",
+  "translations": {
+    "en": {
+      "sections": [
+        {
+          "blocks": [
+            {
+              "text": "Print the sum of each grid row, in order from top to bottom.",
+              "type": "p"
+            }
+          ],
+          "title": "Task"
+        },
+        {
+          "blocks": [
+            {
+              "text": "The first line contains the grid height $h$ and width $w$. Each of the next $h$ lines contains $w$ integers.",
+              "type": "p"
+            }
+          ],
+          "title": "Input"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Print the resulting integers on one line, separated by spaces, in the required order.",
+              "type": "p"
+            }
+          ],
+          "title": "Output"
+        },
+        {
+          "blocks": [
+            {
+              "text": "$1 \\le h, w \\le 6$; $-20 \\le G_{r,c} \\le 20$.",
+              "type": "p"
+            }
+          ],
+          "title": "Constraints"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Example 1 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "2 3\n1 1 -2\n4 0 4\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "0 8\n",
+              "type": "code"
+            },
+            {
+              "text": "Example 2 — Input",
+              "type": "p"
+            },
+            {
+              "language": "Input",
+              "text": "3 1\n0\n2\n-1\n",
+              "type": "code"
+            },
+            {
+              "language": "Output",
+              "text": "0 2 -1\n",
+              "type": "code"
+            }
+          ],
+          "title": "Examples"
+        },
+        {
+          "blocks": [
+            {
+              "text": "Nested loops and grids — std::vector<std::vector<int>> g(2, std::vector<int>(3)); creates a grid with $2$ rows and $3$ columns. g[1][2]=9; changes the third cell of the second row. A nested loop can visit rows in the outer loop and columns in the inner loop.",
+              "type": "p"
+            }
+          ],
+          "title": "C++ notes for this problem"
+        }
+      ],
+      "title": "Row totals"
+    }
+  }
+}
