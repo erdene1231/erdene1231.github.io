@@ -13,7 +13,7 @@ SDK = """
 export function createClient(){
  const user={id:'00000000-0000-0000-0000-000000000001',email:'fixture@example.invalid'};
  return {
-  auth:{getSession:async()=>({data:{session:location.pathname.endsWith('graph-studio.html')?null:{user}}}),onAuthStateChange:()=>{}},
+  auth:{getSession:async()=>({data:{session:location.pathname.endsWith('graph-studio.html')&&!location.search.includes('signed-in')?null:{user}}}),onAuthStateChange:()=>{}},
   from(){return {select:()=>({eq:()=>Object.assign(Promise.resolve({data:[]}),{maybeSingle:async()=>({data:null})})})};},
   rpc:async name=>({data:name==='is_admin'?true:name==='get_admin_catalog'?[]:
    name==='admin_tutorial_workspace'?{catalog:[],drafts:[]}:null})
@@ -118,6 +118,22 @@ def main():
                 expect(studio.locator(item)).to_be_checked()
             print('Studio File menus: Graph, Tutorial and Problem show Auto Save and stay in sync with Settings')
             print('Editor autosave: Settings default, cross-tab toggle, manual Graph Save and resumed autosave verified')
+
+            signed_in = ctx.new_page()
+            signed_in.set_viewport_size({'width': 1440, 'height': 320})
+            signed_in.goto(base + '/graph-studio.html?studio=graph&signed-in')
+            save_existing = signed_in.locator('#gs-save-existing')
+            expect(save_existing).not_to_have_attribute('hidden', '')
+            signed_in.locator('#gs-file-menu-toggle').click()
+            expect(save_existing).to_be_enabled()
+            signed_in.locator('.gs-file-actions').evaluate(
+                '(menu) => { menu.scrollTop = menu.scrollHeight }')
+            expect(save_existing).to_be_in_viewport(ratio=1)
+            if path := os.getenv('AUTOSAVE_SHORT_MENU_SCREENSHOT'):
+                signed_in.screenshot(path=path)
+            save_existing.click()
+            expect(signed_in.locator('#gs-save-existing-dialog')).to_be_visible()
+            print('Graph Studio: Save to Existing File is reachable at 1440×320 while signed in')
     finally:
         server.shutdown()
 
