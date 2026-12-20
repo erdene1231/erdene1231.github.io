@@ -69,7 +69,16 @@ export function setupSocial(ctx) {
  async function loadLeaderboard(){
   if(tab!=='leaderboard'||!online())return;delete $('community-message').dataset.communityEmpty;const token=++leaderToken;$('community-message').textContent='Хэрэглэгчдийг ачаалж байна…';$('leaderboard-list').replaceChildren();$('leaderboard-import-note').hidden=true;$('leader-next').disabled=true;$('leader-prev').disabled=true;
   try{const rows=await rpc(ctx.client(),'get_leaderboard',{p_offset:page*50,p_limit:50,p_search:$('people-search').value.trim()});if(token!==leaderToken)return;
-   for(const p of rows||[]){const li=node('li');li.append(person(p,p.rank));$('leaderboard-list').append(li);}
+   for(const p of rows||[]){
+    const li=node('li');li.append(person(p,p.rank));
+    if(ctx.user()&&ctx.user().id!==p.user_id){
+     const manage=node('button','community-person-actions'),label=siteText('Найз болон дагалтыг удирдах','Manage friendship and following');
+     manage.type='button';manage.title=label;manage.setAttribute('aria-label',label+' · '+(p.full_name||p.username||''));manage.setAttribute('aria-haspopup','dialog');
+     manage.append(uiIcon('ellipsis',18));manage.onclick=()=>void openProfile(p.user_id);
+     li.append(manage);
+    }
+    $('leaderboard-list').append(li);
+   }
    refreshOwnTotal();
    const total=Number(rows?.[0]?.total_count||0);$('people-count').textContent=total+' хэрэглэгч';$('leader-page').textContent=(page+1)+'-р хуудас';$('leader-prev').disabled=page===0;$('leader-next').disabled=(page+1)*50>=total;
    $('community-message').toggleAttribute('data-community-empty',!rows?.length);

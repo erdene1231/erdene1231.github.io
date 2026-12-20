@@ -58,8 +58,7 @@
 :is(#tutorial-reader .lesson-copy-status,.tutorial-sample-panel .lesson-copy-status)[data-error],
 #problem-editorial .tutorial-code > .lesson-copy-status[data-error] {display:block;color:var(--ui-muted);padding:4px 10px 8px}
 #tutorial-reader .lesson-visual-frame {
- box-sizing:border-box;margin:var(--lesson-media-gap) 0;padding:8px 10px;
- border:1px solid var(--ui-line);border-radius:var(--ui-radius-panel);background:var(--ui-surface);
+ margin:var(--lesson-media-gap) 0;
 }
 #tutorial-reader .lesson-visual-frame>.tutorial-table-wrap {margin:0;overflow:auto;overscroll-behavior-inline:contain}
 #tutorial-reader .lesson-visual-frame>.tutorial-graph-action {
@@ -77,7 +76,6 @@
 }
 @media(max-width:700px){
  #tutorial-reader {--lesson-body-size:1rem;--lesson-body-line:1.7;--lesson-media-gap:14px}
- #tutorial-reader .lesson-visual-frame {padding:6px}
 }
 
 /* Counting cells in the published flood-fill map relies on the divisions

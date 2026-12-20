@@ -605,7 +605,6 @@ export async function setupLearning(ctx) {
    const actions=el('div',undefined,'profile-head-actions');
    actions.append(profileIconButton('pencil-line','Профайл засах','Edit profile',()=>ctx.openAccount('profile')),profileIconButton('settings','Тохиргоо','Settings',()=>ctx.openAccount('settings')));head.append(actions);
   }else if(self)head.append(button(siteText('Нэвтрэх','Sign in'),()=>ctx.openAccount()));
-  else if(viewed)head.append(button(siteText('Найзууд / Дагаж буй','Friends / Following'),()=>ctx.socialProfile?.(viewed)));
   root.append(head);if(profileLoading)root.append(el('p','Онлайн profile ачаалж байна…','muted'));
   const stats=buildStatistics(withArchivedProblems(ctx.problems(),progress),progress,dates),datedStats=progress===recordedProgress?stats:buildStatistics(withArchivedProblems(ctx.problems(),recordedProgress),recordedProgress,dates),priority=ctx.problems().filter(p=>p.priority),row=el('div',undefined,'learning-stats profile-summary-stats');row.append(
    tile(siteText('Нийт бодсон','Total solved'),stats.solved.length,'circle-check',siteText('Бодсон','Solved')),
