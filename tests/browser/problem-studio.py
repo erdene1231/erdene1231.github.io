@@ -124,7 +124,8 @@ def library_actions(page, width, height):
 
 with sync_playwright() as pw, golden.serve(ROOT) as origin:
     browser = pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH', '/tmp/gs-chromium'), args=['--no-sandbox'])
-    for width,height,theme,language in [(320,568,'dark','en'),(390,844,'light','mn'),(568,320,'light','mn'),(834,1000,'light','en'),(1440,900,'dark','mn')]:
+    viewports=[(320,568,'dark','en'),(390,844,'light','mn'),(568,320,'light','mn'),(834,1000,'light','en'),(1440,900,'dark','mn')]
+    for width,height,theme,language in ([] if os.environ.get('PROBLEM_DRAFT_ONLY') else viewports):
         context = browser.new_context(viewport={'width': width,'height': height}, color_scheme=theme, has_touch=width<650)
         context.route('**/*',lambda r:r.fulfill(content_type='text/javascript',body=sdk) if '@supabase/supabase-js' in r.request.url else r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
         context.add_init_script('window.designFixture='+json.dumps(data)+';window.saveWrites=[];window.sourceWrites=[];window.adminReads=0; window.designDenied=location.search.includes("denied");try{localStorage.setItem("erdene:site-language",'+json.dumps(language)+');}catch{}')
@@ -274,6 +275,92 @@ with sync_playwright() as pw, golden.serve(ROOT) as origin:
         assert not errors,errors
         print(f'PASS {width}×{height} {language}/{theme}: native catalog, File, tabs, review, CAS saves, save-as, source, import, last tab')
         context.close()
+    context=browser.new_context(viewport={'width':1280,'height':900})
+    context.route('**/*',lambda r:r.fulfill(content_type='text/javascript',body=sdk) if '@supabase/supabase-js' in r.request.url else r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
+    context.add_init_script('window.designFixture='+json.dumps(data)+';window.saveWrites=[];window.adminReads=0;localStorage.setItem("erdene:site-language","en");')
+    page=context.new_page()
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    settings=context.new_page()
+    settings.goto(origin+'/',wait_until='domcontentloaded')
+    route=origin+'/?studio=problem&edit=task-1#admin-section'
+    key='erdene:problem-studio-draft:v1:'+user['id']+':problem%3Atask-1'
+    page.goto(route,wait_until='domcontentloaded')
+    title=page.locator('#admin-title')
+    indicator=page.locator('.ps-save-indicator')
+    expect(title).to_have_value('Breadth First Search')
+    title.fill('Private BFS draft')
+    page.locator('[data-panel=statement]').click()
+    statement_title=page.locator('#admin-statement-document input[maxlength="200"]')
+    statement_title.fill('Private statement draft')
+    expect(indicator).to_have_text('Draft saved in this browser')
+    draft=page.evaluate('(key)=>JSON.parse(localStorage.getItem(key))',key)
+    assert draft['edits']['fields']['admin-title']=='Private BFS draft'
+    assert 'statement' in draft['edits']['docs']
+    assert page.evaluate('saveWrites.length')==0
+    page.reload(wait_until='domcontentloaded')
+    expect(page.locator('#ps-dialog')).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(page.locator('#ps-dialog')).to_be_hidden()
+    assert page.evaluate('(key)=>JSON.parse(localStorage.getItem(key))',key)==draft
+    title.fill('Newer browser draft')
+    expect(indicator).to_have_text('Draft saved in this browser')
+    page.reload(wait_until='domcontentloaded')
+    page.get_by_role('button',name='Restore draft',exact=True).click()
+    expect(title).to_have_value('Newer browser draft')
+    title.fill('Private BFS draft')
+    rating=page.locator('#admin-rating')
+    rating.fill('')
+    page.locator('[data-panel=statement]').click()
+    statement_title.fill('Private statement draft')
+    review=page.locator('#admin-statement-document .ps-source-review')
+    review.locator('summary').click()
+    source_url=review.locator('input[type=url]').first
+    review_date=review.locator('input[type=date]')
+    expect(source_url).not_to_have_value('')
+    expect(review_date).not_to_have_value('')
+    source_url.fill('')
+    review_date.fill('')
+    expect(indicator).to_have_text('Draft saved in this browser')
+    page.reload(wait_until='domcontentloaded')
+    expect(page.locator('#ps-dialog')).to_be_visible()
+    if os.environ.get('PROBLEM_DRAFT_SCREENSHOT'):
+        page.screenshot(path=os.environ['PROBLEM_DRAFT_SCREENSHOT'])
+    page.get_by_role('button',name='Restore draft',exact=True).click()
+    expect(title).to_have_value('Private BFS draft')
+    expect(rating).to_have_value('')
+    assert not rating.evaluate('(input)=>input.validity.valid')
+    page.locator('[data-panel=statement]').click()
+    expect(statement_title).to_have_value('Private statement draft')
+    expect(source_url).to_have_value('')
+    expect(review_date).to_have_value('')
+    page.reload(wait_until='domcontentloaded')
+    page.get_by_role('button',name='Discard draft',exact=True).click()
+    expect(title).to_have_value('Breadth First Search')
+    assert page.evaluate('(key)=>localStorage.getItem(key)',key) is None
+    page.locator('[data-panel=statement]').click()
+    statement_title.fill('Draft to reload')
+    expect(indicator).to_have_text('Draft saved in this browser')
+    page.once('dialog',lambda d:d.accept())
+    page.locator('#admin-reload-statement').evaluate('(button)=>button.click()')
+    expect(indicator).to_have_text('Saved')
+    assert page.evaluate('(key)=>localStorage.getItem(key)',key) is None
+    page.locator('[data-panel=metadata]').click()
+    title.fill('Not checkpointed')
+    settings.evaluate('localStorage.setItem("erdene:editor-autosave","off")')
+    expect(indicator).to_have_text('Unsaved · Autosave off')
+    page.wait_for_timeout(650)
+    assert page.evaluate('(key)=>localStorage.getItem(key)',key) is None
+    assert page.evaluate('saveWrites.length')==0
+    settings.evaluate('localStorage.setItem("erdene:editor-autosave","on")')
+    expect(indicator).to_have_text('Draft saved in this browser')
+    assert page.evaluate('saveWrites.length')==0
+    action(page,'save')
+    page.wait_for_function('(key)=>saveWrites.length===1 && localStorage.getItem(key)===null',arg=key)
+    expect(indicator).to_have_text('Saved')
+    assert not errors,errors
+    print('PASS Problem Studio: private autosave, restore/discard, live cross-tab setting, and manual Save cleanup')
+    context.close()
     page=browser.new_page()
     page.route('**/*',lambda r:r.fulfill(content_type='text/javascript',body=sdk) if '@supabase/supabase-js' in r.request.url else r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
     page.add_init_script('window.designFixture='+json.dumps(data)+';window.adminReads=0;window.designDenied=true;')

@@ -3,6 +3,8 @@ import {onSiteLanguage,siteText} from './site-i18n.js?v=165';
 import {uiIcon} from './ui-icons.js?v=1';
 import {createRowMenu} from './studio-row-menu.js?v=1';
 import {problemSharePath} from './problem-links.js?v=5';
+import {editorAutosaveEnabled,onEditorAutosaveChange} from './editor-autosave.js?v=1';
+import {newProblemDrafts,problemDraftMatches,problemDraftSnapshot,problemDraftTarget,readProblemDraft,writeProblemDraft} from './problem-studio-drafts.js?v=1';
 
 export const problemStudioUrl=(id='')=>'/?'+new URLSearchParams({studio:'problem',...(id?{edit:id}:{})})+'#admin-section';
 export const isProblemStudio=()=>new URLSearchParams(location.search).get('studio')==='problem';
@@ -24,6 +26,9 @@ export function mountProblemStudio(api){
  const header=$('admin-section').querySelector('.ps-header'),brand=header.querySelector('.ps-brand');
  const indicator=document.createElement('span');indicator.className='ts-save-indicator ps-save-indicator';indicator.role='status';indicator.dataset.siteNoTranslate='';brand.append(indicator);
  const workspace=$('admin-section');
+ const recoveries=document.createElement('div');
+ recoveries.id='ps-local-recoveries';
+ let draftTimer,recoveryTab;
  buttons.library.replaceChildren(uiIcon('book-open',20));
  buttons.library.dataset.siteNoTranslate='';
  const fullscreen=document.createElement('button');fullscreen.type='button';fullscreen.className='ts-icon-button ps-fullscreen';fullscreen.dataset.siteNoTranslate='';
@@ -113,7 +118,7 @@ export function mountProblemStudio(api){
  actions.append(toggles.querySelector('.catalog-view-switch'),catalogNew);catalogHead.append(actions);
  toggles.prepend(archived.closest('label'));
  const catalogFilters=setupCatalogFilters({siteText,onSiteLanguage});
- catalog.append(catalogHead,listing,$('admin-catalog-status'));workspace.append(catalogFilters.dialog);
+ catalog.append(catalogHead,recoveries,listing,$('admin-catalog-status'));workspace.append(catalogFilters.dialog);
  archived.onchange=()=>api.filterChanged();
  $('admin-section').classList.add('ps-workspace');
  $('admin-section').querySelector('.ps-header').hidden=false;
@@ -218,7 +223,7 @@ export function mountProblemStudio(api){
  });
  form.addEventListener('click',event=>{const opener=event.target.closest('[data-problem-preview]');if(opener)previewDocument(opener);});
  function selectPanel(key){if(previewDialog.open)previewDialog.close();panel=key;panelPaint();if(key!=='metadata')api.expand(key);if(active)active.panel=key;update();}
- function render(){catalog.hidden=listing.hidden=!allowed||shown!=='library';doc.hidden=!allowed||shown!=='document';tabsPaint();panelPaint();update();}
+ function render(){catalog.hidden=listing.hidden=!allowed||shown!=='library';doc.hidden=!allowed||shown!=='document';renderNewDrafts();tabsPaint();panelPaint();update();}
  function update(){
   const busy=api.busy(),editing=!!active&&shown==='document';
   for(const key of ['save','save-as','copy'])buttons[key].disabled=!allowed||!editing||busy;
@@ -234,8 +239,8 @@ export function mountProblemStudio(api){
  }
  function paintSave(){
   const feedback=$('admin-message'),failed=active&&feedback.dataset.error==='true',pending=active&&savingTab===active;
-  const state=!active||shown!=='document'?'idle':pending?'saving':failed?'error':dirty(active)?'dirty':active.row?'saved':'idle';
-  const label=({idle:'',saving:siteText('Хадгалж байна…','Saving…'),error:siteText('Хадгалж чадсангүй','Save unsuccessful'),dirty:siteText('Хадгалаагүй','Unsaved'),saved:siteText('Хадгалагдсан','Saved')})[state];
+  const state=!active||shown!=='document'?'idle':pending?'saving':failed?'error':!editorAutosaveEnabled()?(dirty(active)?'dirty-manual':'manual'):dirty(active)?active.draftStatus||'dirty':active.row?'saved':'idle';
+  const label=({idle:'',saving:siteText('Хадгалж байна…','Saving…'),error:siteText('Хадгалж чадсангүй','Save unsuccessful'),dirty:siteText('Хадгалаагүй','Unsaved'),saved:siteText('Хадгалагдсан','Saved'),local:siteText('Ноорог хөтөч дээр хадгалагдсан','Draft saved in this browser'),blocked:siteText('Нооргийг хөтөч дээр хадгалж чадсангүй','Could not save the browser draft'),manual:siteText('Автомат хадгалалт унтраалттай','Autosave off'),'dirty-manual':siteText('Хадгалаагүй · Автомат хадгалалт унтраалттай','Unsaved · Autosave off')})[state];
   indicator.hidden=!label;
   if(indicator.dataset.state!==state||indicator.textContent!==label){
    indicator.dataset.state=state;indicator.textContent=label;indicator.title=label;
@@ -245,7 +250,36 @@ export function mountProblemStudio(api){
  async function saveWorkspace(){if(!active||savingTab||!allowed||api.busy())return;const target=active;savingTab=target;paintSave();try{await api.save();}finally{if(savingTab===target){savingTab=null;paintSave();}}}
  const summaryFeedback=$('admin-message');new MutationObserver(paintSave).observe(summaryFeedback,{attributes:true,attributeFilter:['data-error'],childList:true,subtree:true});
  function syncURL(id){const url=problemStudioUrl(id);if(location.pathname+location.search+location.hash!==url)history.replaceState(history.state,'',url);}
- function remember(){if(active){active.state=api.snapshot();active.panel=panel;active.scroll=window.scrollY;}}
+ function checkpoint(tab,state){
+  if(!allowed||tab.actor!==api.account()||!editorAutosaveEnabled()||!state.dirty||tab.recovery)return;
+  const edits=problemDraftSnapshot(state);
+  if(!edits){tab.draftStatus='blocked';return;}
+  const target=problemDraftTarget(state.selected,tab.draftId);
+  const saved=writeProblemDraft(tab.actor,target,tab.expected,edits);
+  tab.draftStatus=saved&&!Object.values(state.docs).some(doc=>doc.stages?.size)?'local':'blocked';if(saved)tab.expected=saved.raw;
+ }
+ function changed(){
+  clearTimeout(draftTimer);
+  const tab=active;
+  if(!tab||api.busy()||!dirty(tab))return;
+  if(!tabsRoot.querySelector('.ts-tab-active .ts-tab-dot'))tabsPaint();
+  tab.draftStatus='dirty';paintSave();
+  if(editorAutosaveEnabled())draftTimer=setTimeout(()=>{
+   if(active!==tab||api.busy())return;
+   checkpoint(tab,api.snapshot());paintSave();
+  },500);
+ }
+ function remember(){clearTimeout(draftTimer);if(active){active.state=api.snapshot();checkpoint(active,active.state);active.panel=panel;active.scroll=window.scrollY;}}
+ function clearCheckpoint(tab){
+  if(tab.recovery||!tab.expected||tab.actor!==api.account())return;
+  const cleared=writeProblemDraft(tab.actor,problemDraftTarget(tab.row,tab.draftId),tab.expected,null);
+  if(cleared)tab.expected=cleared.raw;
+ }
+ function documentReloaded(){
+  if(!active)return;
+  if(!dirty(active))clearCheckpoint(active);
+  tabsPaint();changed();paintSave();
+ }
  function showLibrary(){
   if(api.busy())return;remember();active=null;api.release();panel='metadata';shown='library';syncURL();$('ps-feedback').textContent='';render();api.filterChanged();requestAnimationFrame(()=>{window.scrollTo(0,0);$('search').focus({preventScroll:true});});
  }
@@ -253,22 +287,41 @@ export function mountProblemStudio(api){
   if(!allowed||api.busy())return;
   if(active!==tab){remember();active=tab;if(tab.state)api.restore(tab.state);else api.edit(tab.row);}
   panel=tab.panel||'metadata';shown='document';syncURL(tab.row?.id);$('ps-feedback').textContent='';render();if(panel!=='metadata')api.expand(panel);
-  requestAnimationFrame(()=>{if(active===tab){window.scrollTo(0,tab.scroll||0);restoreFocus(tab);}});
+  if(tab.recovery)renderRecovery(tab);
+  requestAnimationFrame(()=>{if(active===tab){window.scrollTo(0,tab.scroll||0);if(!dialog.open)restoreFocus(tab);}});
  }
- function add(row=null,state=null,open=true){
+ function add(row=null,state=null,open=true,recovered=null){
   let tab=row&&tabs.find(t=>t.row?.id===row.id);
-  if(!tab){tab={key:'problem-'+(++serial),row,state};tabs.push(tab);}
-  if(open)activate(tab);return tab;
+  if(!tab){
+   const actor=api.account(),draftId=recovered?.id.slice(4)||(!row&&crypto.randomUUID()),target=problemDraftTarget(row,draftId);
+   const stored=recovered||readProblemDraft(actor,target.id);
+   tab={key:'problem-'+(++serial),row,state,actor,draftId,expected:stored?.raw,recovery:stored?.edits?stored:null};tabs.push(tab);
+  }
+  if(open)activate(tab);
+  if(state?.dirty){
+   if(active===tab)changed();
+   else checkpoint(tab,state);
+  }
+  return tab;
  }
  function closeTab(tab){
   if(api.busy())return;
   if(dirty(tab)&&!window.confirm(siteText('Энэ табын хадгалаагүй өөрчлөлтийг орхих уу?','Discard unsaved changes in this tab?')))return;
+  if(dirty(tab))clearCheckpoint(tab);
   const was=tab===active,ix=tabs.indexOf(tab);tabs.splice(ix,1);
-  if(was){active=null;api.release();if(tabs.length)activate(tabs[Math.min(ix,tabs.length-1)]);else showLibrary();}
+  if(was){clearTimeout(draftTimer);active=null;api.release();if(tabs.length)activate(tabs[Math.min(ix,tabs.length-1)]);else showLibrary();}
   else if(!tabs.length)showLibrary();else render();
   (tabsRoot.querySelector('.ts-tab-active .ts-tab-label')||tabsRoot.querySelector('.ts-tab-label')||buttons.library).focus({preventScroll:true});
  }
- function saved(row){if(!active)return;active.row=row;active.state=null;syncURL(row.id);tabsPaint();paintSave();panelPaint();}
+ function saved(row,{clearDraft=false}={}){
+  if(!active)return;
+  clearTimeout(draftTimer);
+  if(clearDraft)clearCheckpoint(active);
+  if(!active.row)active.expected=readProblemDraft(active.actor,problemDraftTarget(row).id)?.raw===null?null:undefined;
+  active.row=row;active.state=null;active.draftStatus='dirty';
+  if(clearDraft&&!active.recovery&&dirty(active))checkpoint(active,api.snapshot());
+  syncURL(row.id);tabsPaint();paintSave();panelPaint();
+ }
  function resolveRequest(rows){
   libraryRows=rows;if(librarySheet.open)drawLibrarySheet();
   if(!requested)return;
@@ -276,7 +329,7 @@ export function mountProblemStudio(api){
  }
  function access(value){
   allowed=value;
-  if(!value){tabs=[];active=null;shown='library';requested=new URLSearchParams(location.search).get('edit')||'';api.release();if(dialog.open)dialog.close();if(librarySheet.open)librarySheet.close();if(previewDialog.open)previewDialog.close();libraryRows=[];}
+  if(!value){clearTimeout(draftTimer);tabs=[];active=null;shown='library';requested=new URLSearchParams(location.search).get('edit')||'';api.release();if(dialog.open)dialog.close();if(librarySheet.open)librarySheet.close();if(previewDialog.open)previewDialog.close();libraryRows=[];}
   render();
  }
  const compactPreview=button('',()=>previewDocument(compactPreview));
@@ -356,10 +409,46 @@ export function mountProblemStudio(api){
  function modal(heading,...nodes){
   $('ps-dialog-title').textContent=heading;dialogBody.replaceChildren(...nodes);dialog.showModal();
  }
+ function renderNewDrafts(){
+  recoveries.replaceChildren();recoveries.hidden=true;
+  if(!allowed||shown!=='library')return;
+  const drafts=newProblemDrafts(api.account()).filter(draft=>!tabs.some(tab=>tab.draftId===draft.id.slice(4)));
+  for(const draft of drafts){
+   const name=draft.edits.fields['admin-title']||t('new');
+   recoveries.append(button(siteText('Ноорог сэргээх','Recover draft')+' · '+name,()=>add(null,null,true,draft)));
+  }
+  recoveries.hidden=!drafts.length;
+ }
+ function renderRecovery(tab){
+  const draft=tab.recovery,matched=problemDraftMatches(draft,tab.row);
+  const note=document.createElement('p'),actions=document.createElement('div');
+  note.textContent=matched?siteText('Энэ хөтөч дээр хадгалагдсан нийтлээгүй засвар байна.','This browser has unpublished edits for this problem.'):
+   siteText('Бодлогын хувилбар өөрчлөгдсөн. Нооргийг JSON файлаар татаж, засвараа харьцуулна уу.','The published revision changed. Download the draft JSON to review your edits.');
+  const restore=button(siteText('Ноорог сэргээх','Restore draft'),()=>{
+   if(active!==tab||tab.actor!==api.account())return;
+   if(matched){api.restoreDraft(draft.edits);tab.recovery=null;tab.draftStatus='local';tabsPaint();paintSave();dialog.close();}
+   else{
+    const url=URL.createObjectURL(new Blob([JSON.stringify(draft.edits,null,2)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download='problem-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+   }
+  });
+  if(!matched)restore.textContent=siteText('Ноорог татах','Download draft');
+  const discard=button(siteText('Ноорог устгах','Discard draft'),()=>{
+   if(active!==tab||tab.actor!==api.account())return;
+   const cleared=writeProblemDraft(tab.actor,problemDraftTarget(tab.row,tab.draftId),draft.raw,null);
+   if(cleared){tab.expected=cleared.raw;tab.recovery=null;dialog.close();}
+   else note.textContent=siteText('Ноорог өөрчлөгдсөн. Дахин нээнэ үү.','The draft changed. Reopen the editor to review it.');
+  });
+  actions.className='ps-name-actions';restore.classList.add('primary');actions.append(discard,restore);
+  recoveryTab=tab;
+  modal(siteText('Хөтчийн ноорог','Browser draft'),note,actions);
+ }
  $('ps-dialog-close').replaceChildren(uiIcon('x'));$('ps-dialog-close').onclick=()=>dialog.close();
  let dialogReturn=buttons.file;
  dialog.addEventListener('close',()=>{
-  sourceHome.append(sourceBox);dialogBody.replaceChildren();
+  sourceHome.append(sourceBox);if(dialog.open)return;
+  if(recoveryTab){recoveryTab.recovery=null;recoveryTab=null;}
+  dialogBody.replaceChildren();
   dialogReturn?.focus({preventScroll:true});dialogReturn=buttons.file;
  });
  function rowMenu(row){
@@ -481,18 +570,22 @@ export function mountProblemStudio(api){
   buttons.file.setAttribute('aria-label',t('file'));buttons.file.title=t('file');buttons.file.dataset.siteNoTranslate='';buttons.file.replaceChildren(uiIcon('file-text',20));
   buttons.library.title=t('library');buttons.library.setAttribute('aria-label',t('library'));
   updateMetadataLabels();updateLibraryLabels();drawLibrarySheet();if(previewDialog.open)previewDocument(previewOpener);
-  for(const [summary,mn,en] of disclosures)summary.textContent=siteText(mn,en);syncFullscreen();paintSave();
+  for(const [summary,mn,en] of disclosures)summary.textContent=siteText(mn,en);syncFullscreen();paintSave();renderNewDrafts();
   $('ps-dialog-close').setAttribute('aria-label',siteText('Хаах','Close'));panels.setAttribute('aria-label',siteText('Засварлах хэсгүүд','Editor sections'));tabsRoot.setAttribute('aria-label',siteText('Нээлттэй бодлогууд','Open problems'));tabsPaint();panelPaint();
  }
  $('admin-title').addEventListener('input',tabsPaint);
- form.addEventListener('input',()=>{if(active&&!tabsRoot.querySelector('.ts-tab-active .ts-tab-dot'))tabsPaint();paintSave();});form.addEventListener('change',paintSave);
+ form.addEventListener('input',changed);form.addEventListener('change',changed);
+ onEditorAutosaveChange(enabled=>{
+  if(enabled)for(const tab of tabs)if(tab!==active&&tab.state?.dirty)checkpoint(tab,tab.state);
+  changed();paintSave();
+ });
  document.addEventListener('pointerdown',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false;});
  document.addEventListener('keydown',e=>{
   if(document.body.dataset.sitePage!=='admin-section'||!allowed)return;
   if(e.key==='Escape'&&menu.open){menu.open=false;buttons.file.focus();return;}
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='s'&&!dialog.open&&!librarySheet.open&&!previewDialog.open&&active&&shown==='document'){e.preventDefault();if(!api.busy())void saveWorkspace();}
  });
- window.addEventListener('beforeunload',e=>{if(tabs.some(dirty)){e.preventDefault();e.returnValue='';}});
+ window.addEventListener('beforeunload',e=>{if(active&&dirty(active)&&!api.busy())checkpoint(active,api.snapshot());if(tabs.some(dirty)){e.preventDefault();e.returnValue='';}});
  onSiteLanguage(language);language();access(false);
- return{access,add,rowMenu,resolveRequest,saved,selectPanel,update,tabsPaint,shown:()=>shown};
+ return{access,add,changed,documentReloaded,rowMenu,resolveRequest,saved,selectPanel,update,tabsPaint,shown:()=>shown};
 }

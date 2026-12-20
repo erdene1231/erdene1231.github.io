@@ -158,11 +158,18 @@ export function setupProblemStatementEditor(root,ctx){
    doc.exampleMode=PROTOCOL_EXAMPLE_MODE;
   }else if(exampleMode.value===GRADER_API_EXAMPLE_MODE)doc.exampleMode=GRADER_API_EXAMPLE_MODE;
   else delete doc.exampleMode;
-  touched=true;reviewed.checked=false;describeReview();refreshExampleMode();editor?.refresh();
+  touched=true;reviewed.checked=false;describeReview();refreshExampleMode();editor?.refresh();ctx.changed?.();
  };
  onSiteLanguage(refreshExampleMode);
 
- function setProvenance(value){baseProvenance=structuredClone(value||{});sourceInput.value=value?.sourceUrl||target?.url||'';hashInput.value=value?.sourceSha256||'';rights.value=value?.rightsBasis||'original-functional-restatement';rightsReference.value=value?.rightsReference||'';reviewDate.value=value?.reviewedAt||new Date().toISOString().slice(0,10);reviewed.checked=STATEMENT_CHECKS.every(key=>value?.checks?.[key]===true);describeReview();}
+ function setProvenance(value,{restore=false}={}){
+  baseProvenance=structuredClone(value||{});
+  sourceInput.value=(restore?value?.sourceUrl??target?.url:value?.sourceUrl||target?.url)||'';
+  hashInput.value=value?.sourceSha256||'';rights.value=value?.rightsBasis||'original-functional-restatement';rightsReference.value=value?.rightsReference||'';
+  const today=new Date().toISOString().slice(0,10);
+  reviewDate.value=restore?value?.reviewedAt??today:value?.reviewedAt||today;
+  reviewed.checked=STATEMENT_CHECKS.every(key=>value?.checks?.[key]===true);describeReview();
+ }
  function collectProvenance(){const value={...structuredClone(baseProvenance),sourceUrl:sourceInput.value.trim(),sourceSha256:hashInput.value.trim(),rightsBasis:rights.value,reviewedAt:reviewDate.value,checks:{...baseProvenance.checks,...Object.fromEntries(STATEMENT_CHECKS.map(key=>[key,reviewed.checked]))}};if(rightsReference.value.trim())value.rightsReference=rightsReference.value.trim();else delete value.rightsReference;return value;}
  const locked=()=>loading||ctx.locked();
  let pendingEdition;
@@ -174,7 +181,7 @@ export function setupProblemStatementEditor(root,ctx){
     const valid=()=>generation===turn&&actor===ctx.user()?.id&&activeEditor===editor&&!locked()&&root.getClientRects().length>0&&actions.destinationValid?.()!==false;
     if(!client||!actor||!valid())return;
     return openGraphLibraryPicker({client,opener,sectionLabel,onChoose,...actions,valid});
-   }}:{}),gridPresentationAllowed:si=>doc?.exampleMode!==GRADER_API_EXAMPLE_MODE||si!==4,changed:()=>{promoteEdition();touched=true;reviewed.checked=false;describeReview();},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,personalStatus:ctx.personalStatus,
+   }}:{}),gridPresentationAllowed:si=>doc?.exampleMode!==GRADER_API_EXAMPLE_MODE||si!==4,changed:()=>{promoteEdition();touched=true;reviewed.checked=false;describeReview();ctx.changed?.();},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,personalStatus:ctx.personalStatus,
    uploadImage:async(file,current)=>{if(problemBackend().inlineStatement)throw Error('Энэ statement хадгалалтад зураг дэмжигдээгүй.');await ctx.requireBackend?.();return uploadTutorialImage(ctx.client(),id,file,actor,()=>generation===turn&&!locked()&&ctx.user()?.id===actor&&doc?.id===id&&current());},
    imageUrl:path=>tutorialImageUrl(ctx.client(),path,ctx.user()?.id,true)});
  }
@@ -187,15 +194,15 @@ export function setupProblemStatementEditor(root,ctx){
   }catch{if(generation===turn){failed=true;message.textContent='Statement ачаалсангүй. Энэ document-ийг хадгалах боломжгүй; дахин ачаална уу.';}}
   finally{if(generation===turn){loading=false;lang=siteLanguage();language.value=lang;paint();}}
  }
- create.onclick=()=>{if(locked()||failed)return;doc={id:'problem-statement-'+crypto.randomUUID(),title:(target?.title||'Бодлого')+' — Statement',levelKey:'intermediate',order:1,category:'Problem statement',sections:['Бодлогын нөхцөл','Оролт','Гаралт','Хязгаарлалт','Жишээ'].map(title=>({title,blocks:[]}))};touched=true;details.open=true;paint();};
- remove.onclick=()=>{if(locked()||!doc||!confirmUI('Statement холбоосыг салгах уу? Хадгалах хүртэл серверийн хувилбар өөрчлөгдөхгүй.'))return;doc=null;touched=true;paint();};
+ create.onclick=()=>{if(locked()||failed)return;doc={id:'problem-statement-'+crypto.randomUUID(),title:(target?.title||'Бодлого')+' — Statement',levelKey:'intermediate',order:1,category:'Problem statement',sections:['Бодлогын нөхцөл','Оролт','Гаралт','Хязгаарлалт','Жишээ'].map(title=>({title,blocks:[]}))};touched=true;details.open=true;paint();ctx.changed?.();};
+ remove.onclick=()=>{if(locked()||!doc||!confirmUI('Statement холбоосыг салгах уу? Хадгалах хүртэл серверийн хувилбар өөрчлөгдөхгүй.'))return;doc=null;touched=true;paint();ctx.changed?.();};
  function promoteEdition(){if(lang==='en'&&pendingEdition&&!doc.translations?.en){doc.translations??={};doc.translations.en=pendingEdition;}}
  function applyEdition(next){if(locked()||!doc||next===lang)return;lang=next;language.value=next;paint();}
  onSiteLanguage(applyEdition);
  language.onchange=()=>applyEdition(language.value);title.oninput=()=>{if(locked()||!doc)return;version().title=title.value;promoteEdition();touched=true;reviewed.checked=false;describeReview();};
  window.addEventListener('beforeunload',e=>{if(touched||stages.size){e.preventDefault();e.returnValue='';}});
  return{edit,snapshot(){return {doc:structuredClone(doc),target,lang,touched,loading,failed,open:details.open,stages,provenance:collectProvenance()};},
-  restore(snapshot){if(!snapshot||snapshot.loading)return edit(snapshot?.target||null);turn++;doc=structuredClone(snapshot.doc);target=snapshot.target;lang=siteLanguage();language.value=lang;touched=snapshot.touched;failed=snapshot.failed;loading=false;details.open=snapshot.open;stages=snapshot.stages||new Map();setProvenance(snapshot.provenance);message.textContent=failed?'Statement ачаалсангүй. Дахин ачаална уу.':'';paint();},
+  restore(snapshot){if(!snapshot||snapshot.loading)return edit(snapshot?.target||null);turn++;doc=structuredClone(snapshot.doc);target=snapshot.target;lang=siteLanguage();language.value=lang;touched=snapshot.touched;failed=snapshot.failed;loading=false;details.open=snapshot.open;stages=snapshot.stages||new Map();setProvenance(snapshot.provenance,{restore:true});message.textContent=failed?'Statement ачаалсангүй. Дахин ачаална уу.':'';paint();},
   open(value=true){details.open=value;},markSaved(){touched=false;},collect(){if(loading||failed)throw Error('Statement бүрэн ачаалагдаагүй байна. Дахин ачаална уу.');if(doc){if(stages.size)throw Error(siteLanguage()==='en'?'Insert or discard the pending Graph Studio visual before saving.':'Graph Studio-ийн хүлээгдэж буй дүрсийг оруулах эсвэл цуцална уу.');assertProblemStatementReady({...problemContext(),statement:doc,statementProvenance:collectProvenance()});return structuredClone(normalizeStatementIO(doc));}return touched?null:undefined;},invalidate(){turn++;editor?.destroy();stages=new Map();doc=null;target=null;baseProvenance={};loading=false;failed=false;touched=false;paint();},provenance:collectProvenance,dirty:()=>touched||stages.size>0,reviewPending:()=>!!doc&&!reviewed.checked,approveReview(){reviewed.checked=true;describeReview();},
   refresh:paint,refreshControls(){if(!locked()&&doc&&lang!==siteLanguage())applyEdition(siteLanguage());for(const input of controls.querySelectorAll('input,select,button'))input.disabled=locked();for(const input of metadata.querySelectorAll('input,select'))input.disabled=locked();title.disabled=locked();refreshExampleMode();editor?.refreshControls();}};
 }
