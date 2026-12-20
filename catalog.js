@@ -11,6 +11,36 @@ export function difficultyLabel(problem,lang='mn') {
 export function getTags(problems) {
   return [...new Set(problems.flatMap(p=>p.tags))].sort((a,b)=>a.localeCompare(b));
 }
+// Keep the applied search separate from the input so other controls can
+// render without accidentally applying a query that is still being typed.
+export function bindCatalogQuery(input,onCommit){
+  let value=input.value,draft=value,timer=null,composing=false;
+  function cancel(){if(timer!==null){clearTimeout(timer);timer=null;}}
+  function schedule(force=false){
+    const next=input.value;
+    if(!force&&draft===next)return;
+    draft=next;cancel();
+    if(draft!==value)timer=setTimeout(()=>{
+      timer=null;value=draft;onCommit();
+    },500);
+  }
+  const onInput=event=>{if(!composing&&!event.isComposing)schedule();};
+  const onStart=()=>{composing=true;cancel();};
+  const onEnd=()=>{composing=false;schedule(true);};
+  input.addEventListener('input',onInput);
+  input.addEventListener('compositionstart',onStart);
+  input.addEventListener('compositionend',onEnd);
+  return {
+    get value(){return value;},
+    reset(){cancel();composing=false;value=draft=input.value;},
+    destroy(){
+      cancel();
+      input.removeEventListener('input',onInput);
+      input.removeEventListener('compositionstart',onStart);
+      input.removeEventListener('compositionend',onEnd);
+    }
+  };
+}
 export function filterProblems(problems, progress, filters, personalStatus) {
   // OR within a facet, AND between facets. Scalars support older callers.
   const choices=v=>(Array.isArray(v)?v:[v]).filter(x=>typeof x==='string'&&x);
