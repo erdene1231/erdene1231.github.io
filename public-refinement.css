@@ -251,8 +251,32 @@ body[data-site-page=detail] #problem-bookmark-action:empty {display:none}
 }
 body[data-site-page=home] :is(.home-actions > a,.home-cms-actions > a) {justify-content:flex-start;gap:12px}
 body[data-site-page=home] .home-action-icon {width:18px;height:18px;flex:none}
+body[data-site-page=home] .home-intro {
+ align-items:stretch;gap:clamp(12px,2vw,24px);padding-block:clamp(14px,3vw,32px) 14px;
+ color:var(--theme-ink);
+}
+body[data-site-page=home] .home-intro :is(.home-lead,.home-continue,.home-cms) {
+ min-width:0;padding:clamp(14px,2.3vw,26px);background:var(--theme-surface);
+ border:1px solid var(--theme-line);border-radius:12px;box-shadow:none;
+}
+body[data-site-page=home] .home-intro .home-lead {position:relative;background:color-mix(in srgb,var(--theme-action) 5%,var(--theme-surface))}
+.home-graph-art {display:none}
+@media(min-width:1081px){
+ .home-graph-art {display:block;position:absolute;inset:20px 5% auto auto;width:34%;color:var(--theme-action);pointer-events:none}
+}
+body[data-site-page=home] .home-actions>a.primary {
+ background:var(--theme-action);color:var(--theme-on-action);border-color:var(--theme-action);
+}
+body[data-site-page=home] .home-actions>a.primary:hover {background:var(--theme-action-hover)}
+body[data-site-page=home] .home-continue {display:flex;flex-direction:column}
+body[data-site-page=home] .home-all {margin-top:auto;color:var(--theme-action)}
+body[data-site-page=home] .home-cms-actions>a {
+ background:var(--theme-surface);color:var(--theme-action);border-color:currentColor;
+}
+body[data-site-page=home] .home-cms-actions>a:hover {background:var(--theme-hover)}
+body[data-site-page=home] main>.stats {margin-block:0 16px}
+body[data-site-page=home] .method.home-sections {margin-block-start:24px}
 @media(min-width:851px) {
- body[data-site-page=home] .home-intro .home-lead {padding-block-start:8px}
  body[data-site-page=home] .home-actions > .primary {min-inline-size:10.75rem}
  body[data-site-page=home] .home-actions > .home-secondary {min-inline-size:8.5rem}
  body[data-site-page=home] .home-cms-actions small {text-align:center}

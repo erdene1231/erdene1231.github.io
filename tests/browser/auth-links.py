@@ -23,10 +23,17 @@ try:
    page.locator('#forgot-password').click();page.locator('#recovery-email').fill('local-test@example.invalid');page.locator('#send-recovery-link').click()
    assert page.locator('#recovery-link-panel').is_visible();assert page.locator('#recovery-code').count()==0;assert page.locator('#recovery-password-form').is_hidden()
    assert 'холбоос' in page.locator('#recovery-message').inner_text();assert page.evaluate('calls.length')==1
-   page.locator('#resend-recovery-link').click();assert page.evaluate('calls.length')==1;assert 'минут' in page.locator('#recovery-message').inner_text()
+   assert page.locator('#resend-recovery-link').is_disabled();assert page.locator('#recovery-cooldown').is_visible()
+   page.locator('#resend-recovery-link').dispatch_event('click');assert page.evaluate('calls.length')==1;assert 'минут' in page.locator('#recovery-message').inner_text()
    page.evaluate('clock+=61000');page.locator('#resend-recovery-link').click();assert page.evaluate('calls.length')==2
    assert page.evaluate('calls[0].options.redirectTo')==base+'/'
    page.locator('#change-recovery-email').click();assert page.locator('#recovery-email-form').is_visible()
+   assert page.locator('#recovery-email').evaluate('e=>e===document.activeElement')
+   page.locator('#recovery-email').fill('local-test@example.invalid');page.locator('#send-recovery-link').click();assert page.evaluate('calls.length')==2
+   page.evaluate("client.auth.resetPasswordForEmail=async()=>({error:new Error('fixture server unavailable')})")
+   page.locator('#recovery-email').fill('other-test@example.invalid');page.locator('#send-recovery-link').click()
+   assert page.locator('#recovery-link-panel').is_hidden();assert page.locator('#send-recovery-link').is_enabled()
+   assert page.locator('#recovery-message').inner_text()
    page.evaluate("social.authEvent('SIGNED_IN',{user:{id:'user-a'}})");assert page.locator('#recovery-password-form').is_hidden()
    page.evaluate("social.authEvent('PASSWORD_RECOVERY',{user:{id:'user-a'}})");assert page.locator('#recovery-password-form').is_visible()
    page.locator('#recovery-password').fill('test-only-password');page.locator('#recovery-confirm').fill('different-password');page.locator('#save-recovery-password').click();assert 'ижил' in page.locator('#recovery-message').inner_text();assert page.evaluate('calls.length')==2

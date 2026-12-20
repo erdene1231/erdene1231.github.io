@@ -1,3 +1,75 @@
+#community {
+ --rank-columns:3.5rem minmax(0,1.25fr) minmax(0,1fr) minmax(6rem,auto);
+ --person-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(5rem,auto);
+}
+#community .community-tabs {gap:4px;margin-bottom:14px;border-bottom:1px solid var(--theme-line)}
+#community .community-tabs button {border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;color:var(--theme-muted);justify-content:center}
+#community .community-tabs button[role=tab][aria-selected=true],
+#community .community-tabs button[role=tab][aria-selected=true]:hover {
+ background:transparent;border-color:transparent;border-bottom-color:var(--theme-action);border-radius:0;color:var(--theme-action);
+}
+#community .people-toolbar {display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;margin-bottom:10px}
+#community .people-toolbar>label {flex:0 1 auto;min-width:0;margin:0}
+#leaderboard-panel .people-toolbar>label {flex:1 1 14rem}
+#community .people-toolbar :is(input,select) {margin:0}
+#community .people-toolbar>p {margin:0;color:var(--theme-muted);font-size:.85rem}
+#community .people-toolbar>p:empty,#community #community-message:empty {display:none}
+#community .people-help {margin-inline-start:auto;flex:none;color:var(--theme-muted);font-size:.85rem}
+#community .people-help[open] {flex:1 0 100%}
+#community .people-help summary {cursor:pointer;min-height:44px;align-content:center;width:fit-content}
+#community .people-help p {margin:0;max-width:65ch}
+#community .people-rank-columns,#community #leaderboard-list .person {
+ display:grid;grid-template-columns:var(--rank-columns);align-items:center;gap:8px;padding-inline:8px;
+}
+#community .people-rank-columns {padding-block:8px;background:var(--theme-control);color:var(--theme-muted);font-size:.82rem;border-radius:6px 6px 0 0}
+#community .people-rank-columns>span:last-child {text-align:end}
+#community #leaderboard-panel:not(:has(.person)) .people-rank-columns {display:none}
+#community .people-list {margin-block:0 10px}
+#community .people-list>li {border-bottom:1px solid var(--theme-line);padding:2px 0}
+#community .person-identity {display:flex;align-items:center;gap:8px;min-width:0}
+#community .person-school {color:var(--theme-muted);overflow-wrap:anywhere}
+#community .person-score {max-inline-size:none;white-space:normal;text-align:end;font-variant-numeric:tabular-nums}
+#community :is(#friends-list,#following-list)>li {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+#community :is(#friends-list,#following-list) .person {display:grid;grid-template-columns:var(--person-columns);align-items:center;gap:8px}
+#community :is(#friends-list,#following-list) .friend-actions {display:flex;flex-wrap:nowrap;justify-content:end;margin:0}
+#community .friend-actions button {min-height:44px;overflow-wrap:anywhere}
+#community .pagination button {width:44px;height:44px;padding:0;justify-content:center}
+#community .pagination button span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#public-profile {
+ max-block-size:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;
+ background:var(--theme-surface);color:var(--theme-ink);border-color:var(--theme-line);
+}
+#public-profile .dialog-head {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#public-profile .dialog-head h2 {margin:0;font-size:clamp(1.1rem,3vw,1.5rem)}
+#public-profile .public-profile-tools {display:flex;align-items:center;gap:6px}
+#public-profile .public-profile-tools button {min-height:44px;min-width:44px}
+#public-profile .profile-heading h3 {margin:0;overflow-wrap:anywhere}
+#public-profile .profile-heading p {margin:2px 0;overflow-wrap:anywhere}
+#public-profile .profile-stats {margin:14px 0 8px;gap:6px}
+#public-profile .profile-stats>div {min-width:0;overflow-wrap:anywhere;text-align:center;border:1px solid var(--theme-line);border-radius:8px;padding:7px 4px}
+#public-profile .profile-stats dt {font-size:.8rem;color:var(--theme-muted)}
+#public-profile .profile-stats dd {margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+#public-profile .profile-problems>section {min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){
+ #community {--rank-columns:2rem minmax(0,1fr) minmax(3.25rem,auto);--person-columns:minmax(0,1fr) minmax(3rem,auto)}
+ #community .people-rank-columns>span:nth-child(3) {display:none}
+ #community #leaderboard-list .person {column-gap:6px;row-gap:0}
+ #community .person-school {grid-column:2;grid-row:2;padding-inline-start:44px}
+ #community .person-score {grid-column:3;grid-row:1/3}
+ #community .community-rank {grid-row:1/3}
+ #community :is(#friends-list,#following-list) .person {row-gap:0}
+ #community :is(#friends-list,#following-list) .person-school {grid-column:1}
+ #community :is(#friends-list,#following-list) .person-score {grid-column:2}
+}
+@media(max-width:420px){
+ #community #friends-panel .people-toolbar>label {flex:1 1 100%}
+ #community #friends-panel .people-toolbar select {width:100%}
+ #community #friends-list>li {grid-template-columns:minmax(0,1fr);gap:2px}
+ #community #friends-list .friend-actions {justify-content:start;padding-inline-start:5px}
+ #community #friends-list .friend-actions button {flex:1 1 0}
+ #community #following-list .friend-actions button {max-width:5.4rem;padding-inline:5px}
+}
+
 /* Profile, Users and Groups use the catalog's compact surface and spacing.
    Keep desktop and Problems untouched; wide data scrolls in its own pane. */
 @media (max-width:700px) {
@@ -54,7 +126,7 @@
   #community .person .avatar {inline-size:36px;block-size:36px;font-size:1rem}
   #community .person-info strong {font-size:var(--ui-small);line-height:1.25}
   #community .person-info small {font-size:var(--ui-label)}
-  #community .person-score {max-inline-size:29%;white-space:normal;overflow-wrap:anywhere;text-align:end}
+  #community .person-score {overflow-wrap:anywhere}
   #community .friend-actions {margin-block-start:var(--ui-space-1)}
   #community .friend-actions button {min-inline-size:0;overflow-wrap:anywhere}
   #public-profile .profile-heading {gap:var(--ui-space-2);margin-block-end:var(--ui-space-2)}

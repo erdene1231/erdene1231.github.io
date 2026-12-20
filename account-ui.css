@@ -108,8 +108,11 @@ dialog[data-account-refined] .account-field-error:not([hidden]){display:block;ma
 #auth[data-account-mode=register]{--account-block:548px}
 #auth[data-account-signed-in=true]{--account-width:558px;--account-block:682px}
 #auth[data-account-signed-in=true][data-account-tab=settings]{--account-block:622px}
-#recovery[data-account-refined]{--account-block:340px}
-#recovery[data-account-refined]:has(#recovery-link-panel:not([hidden]),#recovery-password-form:not([hidden])){block-size:auto}
+:root[data-theme] #recovery[data-account-refined]{
+ --account-block:fit-content;--account-paper:var(--theme-surface);--account-fill:var(--theme-control);
+ --account-line:var(--theme-line);--account-type:var(--theme-ink);--account-muted:var(--theme-muted);
+ --account-accent:var(--theme-action);--account-on-accent:var(--theme-on-action);
+}
 :is(#auth,#recovery)[data-account-refined]::backdrop{background:var(--account-backdrop)}
 :is(#auth,#recovery)[data-account-refined]>.dialog-head{
  flex:0 0 60px; box-sizing:border-box; padding:0 max(6px, var(--account-inset) - 11px) 0 var(--account-inset);
@@ -156,6 +159,11 @@ dialog[data-account-refined] .account-field-error:not([hidden]){display:block;ma
 #recovery[data-account-refined] #recovery-email-form{padding-top:0}
 #recovery[data-account-refined] #recovery-email-form label{gap:4px}
 #recovery[data-account-refined] .account-recovery-help{font-size:14px;line-height:21px;min-block-size:42px;color:var(--account-muted);margin:5px 0 11px}
+#recovery[data-account-refined] #recovery-link-panel>p {margin:0 0 8px;font-size:.875rem;line-height:1.45;overflow-wrap:anywhere}
+#recovery[data-account-refined] #recovery-destination {font-weight:700;overflow-wrap:anywhere}
+#recovery[data-account-refined] #recovery-cooldown {font-size:.85rem;color:var(--theme-muted)}
+#recovery[data-account-refined] #recovery-link-panel .auth-actions {display:flex;flex-wrap:wrap;gap:8px}
+#recovery[data-account-refined] #recovery-link-panel .auth-actions button {flex:1 1 9rem;min-height:44px;padding:6px 8px}
 #auth[data-account-refined] .account-tabs{min-block-size:42px;padding:2px;gap:2px;border-color:var(--account-line);background:var(--account-fill);margin-block-end:23px}
 #auth[data-account-tab=settings] .account-tabs{margin-block-end:12px}
 #auth[data-account-refined] .account-tabs button{min-block-size:36px;font-size:13px;border-color:transparent;background:transparent;color:var(--account-muted);font-weight:600}

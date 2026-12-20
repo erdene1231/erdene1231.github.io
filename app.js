@@ -14,7 +14,7 @@ import {problemPracticePath,problemPracticeScope,bindProblemLink,siteRouteHash} 
 import {groupHash} from './group-links.js?v=4';
 import {siteLanguage,siteText,onSiteLanguage,translateUI} from './site-i18n.js?v=165';
 import {autoColumns} from './minimalist.js?v=122';
-import {setupAdminProfiles} from './admin-profile.js?v=167';
+import {setupAdminProfiles} from './admin-profile.js?v=168';
 import {createLearningStore} from './learning-store.js?v=87';
 import {setupProblemStatement} from './problem-statement.js?v=199';
 import {setupProblemEditorial} from './problem-editorial.js?v=199';
@@ -32,7 +32,7 @@ import {isProblemStudio,problemStudioUrl} from './problem-studio.js?v=8';
 const problemStudioWindow=isProblemStudio();
 import {parseCatalog,hintTexts,getSources} from './problem-store.js?v=168';
 import {rpc,ownProfile,saveOwnProfile,avatarUrl,accountError} from './accounts.js?v=53';
-import {setupSocial} from './social.js?v=182';
+import {setupSocial} from './social.js?v=183';
 import {filterProblems, getTags, ratingLabel,difficultyLabel} from './catalog.js?v=104';
 import {createCatalogFacet} from './catalog-facet.js?v=113';
 let sourceFacet,tagFacet,statusFacet,priorityFacet,externalProgress;
