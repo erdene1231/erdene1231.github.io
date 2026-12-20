@@ -1,4 +1,5 @@
 import {uiIcon} from './ui-icons.js?v=1';
+import {editorAutosaveEnabled,onEditorAutosaveChange,setEditorAutosave} from './editor-autosave.js?v=1';
 
 const usernameDraftKey='erdene:signup-username-draft';
 const signupUsernamePattern='[A-Za-z0-9_]{3,24}';
@@ -100,6 +101,17 @@ export function setupAccountUI({siteText:t,onSiteLanguage,user,online,discardPro
  }
  shortcut(myProfileButton,'user',profileShortcut,'external-link');
  const shortcuts=auth.querySelector('.account-shortcuts');shortcuts.prepend(settingsEmail);
+ const autosaveRow=node('label','account-settings-row'),autosaveTitle=node('span','account-setting-title');
+ const autosave=Object.assign(node('input'),{id:'editor-autosave',type:'checkbox',autocomplete:'off'});
+ autosaveTitle.append(uiIcon('save'),local(node('span'),'Засварыг автоматаар хадгалах','Editor autosave'));
+ autosaveRow.append(autosaveTitle,autosave);
+ autosave.onchange=()=>{
+  if(!setEditorAutosave(autosave.checked)){
+   autosave.checked=editorAutosaveEnabled();
+   $('auth-feedback').textContent=t('Автоматаар хадгалах тохиргоог хадгалж чадсангүй.','Could not store the autosave setting.');
+  }
+ };
+ onEditorAutosaveChange(enabled=>{autosave.checked=enabled;});
  const signout=$('signout'),signoutText=local(node('span'),'Бүртгэлээс гарах','Sign out');signout.classList.add('account-signout');signout.replaceChildren(uiIcon('log-out'),signoutText);
  settings.append(shortcuts,$('external-judge-progress'),signout,$('retry-sync'));
  const [last,first,school,username]=['last-name','first-name','school','username'].map(id=>$(id).closest('label'));
@@ -170,6 +182,9 @@ export function setupAccountUI({siteText:t,onSiteLanguage,user,online,discardPro
   if(lastOwner!==owner){lastOwner=owner;setRegistration(false);setTab('profile');}
   tabs.hidden=!owner;form.hidden=!online()||!!owner;guest.hidden=!!owner||registering;auth.dataset.accountSignedIn=String(!!owner);
   emailValue.textContent=user()?.email||'';updateSavedMark();
+  autosave.checked=editorAutosaveEnabled();
+  if(owner)settingsEmail.after(autosaveRow);else guest.after(autosaveRow);
+  autosaveRow.hidden=!owner&&registering;
   if(owner){shortcuts.append(forgot);settings.append($('auth-feedback'));}else actions.before(forgot,$('auth-feedback'));
   forgot.hidden=!online()||(!owner&&registering);
   for(const [key,panel] of Object.entries(panels))panel.hidden=!owner||key!==section;

@@ -1,5 +1,5 @@
 import {translateUI,siteText,siteLanguage,onSiteLanguage} from './site-i18n.js?v=165';
-import {graphWorkspaceScope,readGraphDraft,writeGraphDraft,draftRecovery,createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=153';
+import {graphWorkspaceScope,readGraphDraft,writeGraphDraft,draftRecovery,createGraphDestination,graphPopupFallback} from './graph-local-workspace.js?v=154';
 import {validateExtendedBlock} from './tutorial-blocks.js?v=168';
 import {parseWeightedEdgeList} from './graph-edge-list.js?v=164';
 import {defaultCanvasBoard,fitGraphHeight,graphHeightUnits,validCanvasHeight} from './graph-height.js?v=164';
@@ -8,6 +8,7 @@ import {deleteGraph,graphName,graphFileName,getGraph,listGraphs,graphOptions,ren
 import {graphTemplates,makeGraphTemplate} from './graph-studio-templates.js?v=151';
 import {renderGraphArtboard} from './graph-artboard.js?v=176';
 import {uiIcon} from './ui-icons.js?v=1';
+import {editorAutosaveEnabled,onEditorAutosaveChange} from './editor-autosave.js?v=1';
 
 
 const $=id=>document.getElementById(id);
@@ -158,6 +159,13 @@ window.addEventListener('storage',event=>{
  if(event.key===workspace.key||event.key===workspace.legacyKey||event.key===null)refreshDraftRecovery();
 });
 function updateStorage(){
+ if(!editorAutosaveEnabled()){
+  if(mode==='local'&&storage.dataset.state==='pending')return;
+  if(mode==='local'||mode==='scratch'){
+   draftNote('local',unsaved()?siteText('Хадгалаагүй · Автомат хадгалалт унтраалттай','Unsaved · Autosave off'):siteText('Автомат хадгалалт унтраалттай','Autosave off'));
+   return;
+  }
+ }
  if(mode==='scratch')draftNote('local',siteText('Ноорог энэ цонхонд хадгалагдана.','Draft stays in this browser tab.'));
  if(mode==='account'){
   if(!record)draftNote('pending','Энэ графыг нэр өгч санд хадгалаарай. Хөтчийн ноорог өөрчлөгдөхгүй.');
@@ -237,7 +245,7 @@ function stash(){
  if(activeTab)Object.assign(activeTab,{mode,record,version,savedVersion,localState,localUnsaved,title:name.value,notice:storage.textContent,noticeState:storage.dataset.state});
 }
 function saveSession(){
- clearTimeout(sessionTimer);stash();if(restoring)return;
+ clearTimeout(sessionTimer);stash();if(restoring||!editorAutosaveEnabled())return;
  try{
   const key=workspaceSession(actor),records=[];
   for(const tab of tabs){
@@ -250,7 +258,16 @@ function saveSession(){
   sessionStorage.setItem(key,JSON.stringify({records,current}));
  }catch{if(mode!=='local')draftNote('pending',tr('Нооргийг сэргээхээр хадгалж чадсангүй. JSON татаж нөөцөлнө үү.','Could not store this draft for recovery. Export a JSON backup.'));}
 }
-function queueSession(){clearTimeout(sessionTimer);sessionTimer=setTimeout(saveSession,180);}
+function queueSession(){clearTimeout(sessionTimer);if(editorAutosaveEnabled())sessionTimer=setTimeout(saveSession,180);}
+function canvasChanged(tab){
+ if(tab!==activeTab)return;
+ version++;if(tab.jsonCopy==='current')tab.jsonCopy='stale';
+ if(mode==='local'){
+  if(editorAutosaveEnabled())localSave();
+  else{localUnsaved=true;updateStorage();}
+ }else updateStorage();
+ renderTabs();queueSession();
+}
 function tabTitle(tab){
  const template=graphTemplates.find(t=>t.id===tab.template);
  return tab.record?.name||tab.title?.trim()||(tab.base?tr('Үндсэн ноорог','Browser draft'):
@@ -309,10 +326,7 @@ function switchTab(tab,force=false){
 }
 function mount(doc){
  const tab=activeTab;
- const next=mountGraphStudio(tab.host,doc,{graphLibrary:insertLibrary,onChange(){
-  if(tab!==activeTab)return;
-  version++;if(tab.jsonCopy==='current')tab.jsonCopy='stale';if(mode==='local')localSave();else updateStorage();renderTabs();queueSession();
- }});
+ const next=mountGraphStudio(tab.host,doc,{graphLibrary:insertLibrary,onChange:()=>canvasChanged(tab)});
  tab.studio?.destroy();tab.studio=studio=next;version=0;savedVersion=0;
 }
 function createTab(doc,row=null,{base=false,activate=true,changed=false,title='',template='',jsonSource=false,jsonCopy='',kind=row?'account':'scratch'}={}){
@@ -322,10 +336,7 @@ function createTab(doc,row=null,{base=false,activate=true,changed=false,title=''
  const tab={id,host,base,owner:kind==='account'?actor:null,mode:base?'local':kind,record:row,title:title||row?.name||'',template,jsonSource,jsonCopy,version:changed?1:0,savedVersion:0,localState:{kind:'empty'},localUnsaved:false};
  // Keep each editor mounted so switching does not reset history, selection or camera.
  if(doc){
-  try{tab.studio=mountGraphStudio(host,doc,{graphLibrary:insertLibrary,onChange(){
-   if(tab!==activeTab)return;
-   version++;if(tab.jsonCopy==='current')tab.jsonCopy='stale';if(mode==='local')localSave();else updateStorage();renderTabs();queueSession();
-  }});}catch(e){host.remove();throw e;}
+  try{tab.studio=mountGraphStudio(host,doc,{graphLibrary:insertLibrary,onChange:()=>canvasChanged(tab)});}catch(e){host.remove();throw e;}
  }
  tabs.push(tab);
  if(base){activeTab=tab;host.hidden=false;}
@@ -359,7 +370,7 @@ function requestClose(tab){
  closeIntent=tab;
  $('gs-tab-close-title').textContent=tr('Хадгалаагүй өөрчлөлт байна','Unsaved changes')+': '+tabTitle(tab);
  $('gs-tab-close-save').textContent=tr('Хадгалах','Save');
- $('gs-tab-close-save').disabled=!actor;
+ $('gs-tab-close-save').disabled=!actor&&tab.mode!=='local';
  $('gs-tab-close-discard').textContent=tr('Хадгалалгүй хаах','Discard changes');
  $('gs-tab-close-cancel').textContent=tr('Болих','Cancel');
  closeDialog.showModal();$('gs-tab-close-cancel').focus();
@@ -380,7 +391,11 @@ $('gs-tab-close-save').onclick=()=>{
  const tab=closeIntent;closeIntent=null;closeDialog.close();
  if(!tab||!tabs.includes(tab))return;
  closeSaveReturn=tab===activeTab?null:activeTab;
- switchTab(tab);closeAfterSave=tab;
+ switchTab(tab);
+ if(!actor&&mode==='local'){
+  localSave();if(!localUnsaved)removeTab(tab);closeSaveReturn=null;return;
+ }
+ closeAfterSave=tab;
  if(record)void store('update');else showSaveAs();
 };
 saveDialog.addEventListener('close',()=>{
@@ -408,7 +423,7 @@ function openLocal(){
  if(activeTab?.base===false){switchTab(tabs[0],true);return;}
  const fallback=()=>workspace.separate?blankWorkspace():sampleGraph();
  recoveryPopup.clear();localUnsaved=false;
- localState=readGraphDraft(workspace,doc=>doc?.type==='diagram'&&['graph','tree'].includes(doc.kind)&&validateExtendedBlock(doc));
+ localState=readGraphDraft(workspace,doc=>doc?.type==='diagram'&&['graph','tree'].includes(doc.kind)&&validateExtendedBlock(doc),{copyLegacy:editorAutosaveEnabled()});
  try{mount(localState.document??fallback());}
  catch{
   localState={kind:'current-invalid'};mount(fallback());
@@ -417,14 +432,17 @@ function openLocal(){
   current:workspace.separate?'Энэ тусдаа самбарын ноорог зөвхөн энэ хөтөч дээр хадгалагдана.':'Энэ хөтөч дээр нооргийг автоматаар хадгална.',
   empty:workspace.separate?'Энэ тусдаа самбарын ноорог олдсонгүй. Хоосон самбар нээлээ.':'Энэ хөтөч дээр нооргийг автоматаар хадгална.',
   copied:'Өмнөх нооргийг шинэ хувилбарт тусад нь хууллаа. Эх ноорог өөрчлөгдөөгүй.',
+  legacy:'Өмнөх нооргийг нээлээ. Эх ноорог өөрчлөгдөөгүй.',
   'copy-pending':'Өмнөх нооргийг нээсэн боловч шинэ хувилбарт хадгалж чадсангүй. JSON татаж болно.',
   'legacy-invalid':'Хуучин нооргийг уншиж чадсангүй. Эх нооргийг хэвээр хадгалсан; сэргээх JSON татна уу.',
   'current-invalid':'Хадгалсан ноорог уншигдсангүй. Түүнийг өөрчлөхгүйгээр жишээ граф нээлээ.',
   'storage-error':'Хөтчийн хадгалах санг уншиж чадсангүй. Засвар автоматаар хадгалагдахгүй.',
   'invalid-scope':'Тусдаа самбарын холбоос эсвэл нооргийг уншиж чадсангүй. Үндсэн самбар өөрчлөгдөөгүй.'
  };
- draftNote(['current','empty','copied'].includes(localState.kind)?'local':'pending',notices[localState.kind]);
- mode='local';record=null;name.value='';name.removeAttribute('aria-invalid');updateControls();refreshDraftRecovery();renderTabs();
+ draftNote(['current','empty','copied','legacy'].includes(localState.kind)?'local':'pending',notices[localState.kind]);
+ mode='local';record=null;name.value='';name.removeAttribute('aria-invalid');
+ if(!editorAutosaveEnabled())updateStorage();
+ updateControls();refreshDraftRecovery();renderTabs();
 }
 function openAccount(doc,row){return createTab(doc,row);}
 function renderList(rows,preferred){
@@ -473,7 +491,7 @@ function showNew(event){
 blank.onclick=create.onclick=$('gs-tab-new').onclick=showNew;
 home.onclick=()=>{if(!job)switchTab(tabs[0]);};
 $('gs-file-open').onclick=()=>{closeFiles();setLibraryOpen(true);};
-$('gs-file-save').onclick=()=>{closeFiles();if(!actor){if(mode==='local'){studio.finishMotion();localSave();}else $('gs-export').click();return;}if(record)void store('update');else showSaveAs();};
+$('gs-file-save').onclick=()=>{closeFiles();if(!actor){if(mode==='local'){studio.finishMotion();localSave();renderTabs();}else $('gs-export').click();return;}if(record)void store('update');else showSaveAs();};
 $('gs-file-save-as').onclick=()=>{closeFiles();if(actor)showSaveAs();else $('gs-export').click();};
 name.addEventListener('input',()=>{name.removeAttribute('aria-invalid');updateStorage();renderTabs();queueSession();});
 async function store(kind,fromDialog=false){
@@ -1204,7 +1222,14 @@ $('gs-export').onclick=()=>{
  }catch(e){setJsonError(translateUI(e.message,document.body));}
 };
 window.addEventListener('pagehide',saveSession);
-window.addEventListener('beforeunload',event=>{studio?.finishMotion();saveSession();if(unsaved()||tabs.some(t=>!t.base&&t.version!==t.savedVersion)){event.preventDefault();event.returnValue='';}});
+window.addEventListener('beforeunload',event=>{studio?.finishMotion();saveSession();if(unsaved()||tabs.some(t=>t.base?t.localUnsaved:t.version!==t.savedVersion)){event.preventDefault();event.returnValue='';}});
+onEditorAutosaveChange(enabled=>{
+ if(enabled&&mode==='local'&&localUnsaved)localSave();
+ else if(enabled&&mode==='local'&&storage.dataset.state==='local')draftNote('local',tr('Энэ хөтөч дээр нооргийг автоматаар хадгална.','Drafts are saved automatically in this browser.'));
+ else updateStorage();
+ refreshDraftRecovery();renderTabs();queueSession();
+});
+onSiteLanguage(()=>{if(!editorAutosaveEnabled())updateStorage();});
 let authKnown=false;
 function authChanged(session){
  const uid=session?.user?.id??null;

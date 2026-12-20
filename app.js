@@ -4,7 +4,7 @@ import {problemIntent,problemIntentLabels,planProblemChoice} from './problem-int
 import {uiIcon} from './ui-icons.js?v=1';
 import {createCatalogListTags} from './catalog-list.js?v=4';
 import {createCatalogStatusMenu} from './catalog-status-menu.js?v=3';
-import {setupAccountUI,rememberSignupUsername,signupUsernameFor,clearSignupUsername} from './account-ui.js?v=5';
+import {setupAccountUI,rememberSignupUsername,signupUsernameFor,clearSignupUsername} from './account-ui.js?v=6';
 import {setupCatalogResponsive} from './catalog-responsive.js?v=10';
 import {setupExternalProgress} from './external-progress.js?v=12';
 import {combineSolved,judges} from './external-judges.js?v=1';

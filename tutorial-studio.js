@@ -237,7 +237,7 @@ export function mountTutorialStudio({form,toolbar,advanced,relationsBox,selectPr
  headerActions.insertBefore(compactPreview,utilities);headerActions.insertBefore(toggle,utilities);
  header.querySelector('.ts-header').append(saveIndicator);
  let saveState='idle';
- const statuses={idle:['',''],saving:['Хадгалж байна…','Saving…'],saved:['Хадгалагдсан','Saved'],dirty:['Хадгалаагүй','Unsaved'],error:['Хадгалалт амжилтгүй','Sync failed']};
+ const statuses={idle:['',''],saving:['Хадгалж байна…','Saving…'],saved:['Хадгалагдсан','Saved'],dirty:['Хадгалаагүй','Unsaved'],manual:['Автомат хадгалалт унтраалттай','Autosave off'],'dirty-manual':['Хадгалаагүй · Автомат хадгалалт унтраалттай','Unsaved · Autosave off'],error:['Хадгалалт амжилтгүй','Sync failed']};
  function drawSaveState(next){
   const value=statuses[next]||statuses.idle;
   const label=siteText(...value);
