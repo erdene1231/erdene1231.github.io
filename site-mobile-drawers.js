@@ -105,6 +105,12 @@ export function setupMobileDrawers({menu, detail, siteText, win = window, doc = 
     if (phone.matches && menu.open) pane = 'site'; else if (pane === 'site') pane = null;
     sync();
   });
+  doc.addEventListener('focusin', event => {
+    // Reading actions deliberately focus the revealed hint/editorial. A nested
+    // solver/profile dialog instead keeps its originating tools pane intact.
+    if (pane === 'problem' && !sidebar.contains(event.target) &&
+        event.target !== summary && !nestedModal()) close(false);
+  });
   doc.addEventListener('keydown', event => {
     if (!phone.matches || event.defaultPrevented || nestedModal()) return;
     const root = pane === 'problem' ? sidebar : menu.open && available() ? nav : null;
