@@ -158,7 +158,7 @@ export function setupProblemStatementEditor(root,ctx){
    doc.exampleMode=PROTOCOL_EXAMPLE_MODE;
   }else if(exampleMode.value===GRADER_API_EXAMPLE_MODE)doc.exampleMode=GRADER_API_EXAMPLE_MODE;
   else delete doc.exampleMode;
-  touched=true;reviewed.checked=false;describeReview();refreshExampleMode();editor?.refresh();
+  touched=true;reviewed.checked=false;describeReview();refreshExampleMode();editor?.refresh();ctx.changed?.();
  };
  onSiteLanguage(refreshExampleMode);
 
@@ -174,7 +174,7 @@ export function setupProblemStatementEditor(root,ctx){
     const valid=()=>generation===turn&&actor===ctx.user()?.id&&activeEditor===editor&&!locked()&&root.getClientRects().length>0&&actions.destinationValid?.()!==false;
     if(!client||!actor||!valid())return;
     return openGraphLibraryPicker({client,opener,sectionLabel,onChoose,...actions,valid});
-   }}:{}),gridPresentationAllowed:si=>doc?.exampleMode!==GRADER_API_EXAMPLE_MODE||si!==4,changed:()=>{promoteEdition();touched=true;reviewed.checked=false;describeReview();},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,personalStatus:ctx.personalStatus,
+   }}:{}),gridPresentationAllowed:si=>doc?.exampleMode!==GRADER_API_EXAMPLE_MODE||si!==4,changed:()=>{promoteEdition();touched=true;reviewed.checked=false;describeReview();ctx.changed?.();},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,personalStatus:ctx.personalStatus,
    uploadImage:async(file,current)=>{if(problemBackend().inlineStatement)throw Error('Энэ statement хадгалалтад зураг дэмжигдээгүй.');await ctx.requireBackend?.();return uploadTutorialImage(ctx.client(),id,file,actor,()=>generation===turn&&!locked()&&ctx.user()?.id===actor&&doc?.id===id&&current());},
    imageUrl:path=>tutorialImageUrl(ctx.client(),path,ctx.user()?.id,true)});
  }
@@ -187,8 +187,8 @@ export function setupProblemStatementEditor(root,ctx){
   }catch{if(generation===turn){failed=true;message.textContent='Statement ачаалсангүй. Энэ document-ийг хадгалах боломжгүй; дахин ачаална уу.';}}
   finally{if(generation===turn){loading=false;lang=siteLanguage();language.value=lang;paint();}}
  }
- create.onclick=()=>{if(locked()||failed)return;doc={id:'problem-statement-'+crypto.randomUUID(),title:(target?.title||'Бодлого')+' — Statement',levelKey:'intermediate',order:1,category:'Problem statement',sections:['Бодлогын нөхцөл','Оролт','Гаралт','Хязгаарлалт','Жишээ'].map(title=>({title,blocks:[]}))};touched=true;details.open=true;paint();};
- remove.onclick=()=>{if(locked()||!doc||!confirmUI('Statement холбоосыг салгах уу? Хадгалах хүртэл серверийн хувилбар өөрчлөгдөхгүй.'))return;doc=null;touched=true;paint();};
+ create.onclick=()=>{if(locked()||failed)return;doc={id:'problem-statement-'+crypto.randomUUID(),title:(target?.title||'Бодлого')+' — Statement',levelKey:'intermediate',order:1,category:'Problem statement',sections:['Бодлогын нөхцөл','Оролт','Гаралт','Хязгаарлалт','Жишээ'].map(title=>({title,blocks:[]}))};touched=true;details.open=true;paint();ctx.changed?.();};
+ remove.onclick=()=>{if(locked()||!doc||!confirmUI('Statement холбоосыг салгах уу? Хадгалах хүртэл серверийн хувилбар өөрчлөгдөхгүй.'))return;doc=null;touched=true;paint();ctx.changed?.();};
  function promoteEdition(){if(lang==='en'&&pendingEdition&&!doc.translations?.en){doc.translations??={};doc.translations.en=pendingEdition;}}
  function applyEdition(next){if(locked()||!doc||next===lang)return;lang=next;language.value=next;paint();}
  onSiteLanguage(applyEdition);

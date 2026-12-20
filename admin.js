@@ -33,8 +33,8 @@ export function setupAdmin(ctx) {
   submitFeedback.focus({preventScroll:true});submitFeedback.scrollIntoView({block:'nearest'});
  }
  ratingBasis.addEventListener('input',()=>{if(ratingBasis.value.trim()&&!basisError.hidden){resetRatingError();submitFeedback.textContent='';delete submitFeedback.dataset.error;}});
- const editorialRoot=document.createElement('div');editorialRoot.id='admin-editorial-document';$('admin-editorial').closest('label').after(editorialRoot);const editorialEditor=setupProblemEditorialEditor(editorialRoot,{studio:dedicated,locked:()=>busy||!admin||!capabilities.editorial,user:ctx.user,client:ctx.client,problems:()=>rows,progress:()=>ctx.progress?.()||{},personalStatus:ctx.personalStatus,requireBackend:()=>requireEditorialBackend()});
- const statementRoot=document.createElement('div');statementRoot.id='admin-statement-document';editorialRoot.before(statementRoot);const statementEditor=setupProblemStatementEditor(statementRoot,{studio:dedicated,locked:()=>busy||!admin||!capabilities.statement,user:ctx.user,client:ctx.client,problems:()=>rows,progress:()=>ctx.progress?.()||{},personalStatus:ctx.personalStatus,requireBackend:()=>requireStatementBackend(),statementProblem:()=>selected||{level:$('admin-level').value,tags:$('admin-tags').value.split(',')}});
+ const editorialRoot=document.createElement('div');editorialRoot.id='admin-editorial-document';$('admin-editorial').closest('label').after(editorialRoot);const editorialEditor=setupProblemEditorialEditor(editorialRoot,{studio:dedicated,changed:()=>studio?.changed(),locked:()=>busy||!admin||!capabilities.editorial,user:ctx.user,client:ctx.client,problems:()=>rows,progress:()=>ctx.progress?.()||{},personalStatus:ctx.personalStatus,requireBackend:()=>requireEditorialBackend()});
+ const statementRoot=document.createElement('div');statementRoot.id='admin-statement-document';editorialRoot.before(statementRoot);const statementEditor=setupProblemStatementEditor(statementRoot,{studio:dedicated,changed:()=>studio?.changed(),locked:()=>busy||!admin||!capabilities.statement,user:ctx.user,client:ctx.client,problems:()=>rows,progress:()=>ctx.progress?.()||{},personalStatus:ctx.personalStatus,requireBackend:()=>requireStatementBackend(),statementProblem:()=>selected||{level:$('admin-level').value,tags:$('admin-tags').value.split(',')}});
  async function requireStatementBackend(){if(!capabilities.statement)throw Error('Statement backend шинэчлэл идэвхжээгүй.');if(capabilities.inlineStatement){await requireInlineStatementBackend(ctx.client());return;}try{await rpc(ctx.client(),'get_problem_statement',{p_problem_id:selected?.id||'__package4_capability_probe__'});}catch{throw Error('Statement backend шинэчлэл идэвхжээгүй. Өөрчлөлт хадгалагдаагүй.');}}
  async function requireEditorialBackend(){if(!capabilities.editorial)throw Error('Editorial backend шинэчлэл идэвхжээгүй.');if(capabilities.inlineEditorial){await requireInlineEditorialBackend(ctx.client());return;}try{await rpc(ctx.client(),'get_problem_editorial',{p_problem_id:selected?.id||'__package4_capability_probe__'});}catch{throw Error('Багц 4-ийн бодлогын backend шинэчлэл идэвхжээгүй байна. Засвар хадгалагдаагүй; админдаа мэдэгдээрэй.');}}
  const documentEditors={statement:statementEditor,editorial:editorialEditor},documentRoots={statement:statementRoot,editorial:editorialRoot},documentActions={};
@@ -71,14 +71,15 @@ export function setupAdmin(ctx) {
   try{if(kind==='statement')await requireStatementBackend();else await requireEditorialBackend();if(uid!==ctx.user()?.id||turn!==documentTurn||selected?.id!==id)return;
    assertGraphAccountSupport(payload);
    const saved=await rpc(ctx.client(),'admin_save_problem',{p_body:payload,p_number:target.number,p_revision:target.revision});if(uid!==ctx.user()?.id||turn!==documentTurn||selected?.id!==id)return;
-   keepSavedMetadata(kind,saved);editor.markSaved();await ctx.refreshCatalog();if(uid!==ctx.user()?.id||turn!==documentTurn)return;view.status.textContent=(kind==='statement'?'Statement':'Editorial')+' хадгалагдлаа · хувилбар '+saved.revision+'.';
+   keepSavedMetadata(kind,saved);editor.markSaved();studio?.saved(saved,{clearDraft:true});await ctx.refreshCatalog();if(uid!==ctx.user()?.id||turn!==documentTurn)return;view.status.textContent=(kind==='statement'?'Statement':'Editorial')+' хадгалагдлаа · хувилбар '+saved.revision+'.';
   }catch(e){if(uid===ctx.user()?.id&&turn===documentTurn)view.status.textContent=accountError(e);}finally{if(uid===ctx.user()?.id&&turn===documentTurn)setBusy(false);}
  }
  async function reloadDocument(kind){
   if(!admin||busy||!selected||!capabilities[kind])return;const editor=documentEditors[kind];if(editor.dirty()&&!confirmUI('Энэ '+kind+'-ийн хадгалаагүй өөрчлөлтийг орхих уу?'))return;
   const uid=ctx.user()?.id,turn=documentTurn,id=selected.id,view=documentActions[kind];setBusy(true);view.status.textContent='Ачаалж байна…';
   try{const list=await rpc(ctx.client(),'get_admin_catalog');if(uid!==ctx.user()?.id||turn!==documentTurn||selected?.id!==id)return;const fresh=list.find(p=>p.id===id);if(!fresh)throw Error('Бодлого олдсонгүй.');rows=list;documentBases.reload(kind,fresh);await editor.edit(fresh);if(uid!==ctx.user()?.id||turn!==documentTurn)return;renderChoices();view.status.textContent='Серверийн хувилбар '+fresh.revision+' ачааллаа. Нөгөө editor-ийн бичвэр өөрчлөгдөөгүй.';
-  }catch(e){if(uid===ctx.user()?.id&&turn===documentTurn)view.status.textContent=accountError(e);}finally{if(uid===ctx.user()?.id&&turn===documentTurn)setBusy(false);}
+  }catch(e){if(uid===ctx.user()?.id&&turn===documentTurn)view.status.textContent=accountError(e);return;}finally{if(uid===ctx.user()?.id&&turn===documentTurn)setBusy(false);}
+  studio?.documentReloaded();
  }
  function metadataValidity(){return[...$('admin-form').elements].filter(e=>!statementRoot.contains(e)&&!editorialRoot.contains(e)).every(e=>typeof e.reportValidity!=='function'||e.reportValidity());}
  $('admin-form').addEventListener('input',e=>{if(!statementRoot.contains(e.target)&&!editorialRoot.contains(e.target))metadataDirty=true;if(['admin-level','admin-tags'].includes(e.target.id))statementEditor.refreshControls();});
@@ -120,7 +121,7 @@ export function setupAdmin(ctx) {
   try{if(capabilities.priority)await requireProblemMetadataBackend(ctx.client(),payload);if(Object.hasOwn(payload,'editorial'))await requireEditorialBackend();if(Object.hasOwn(payload,'statement'))await requireStatementBackend();if(uid!==ctx.user()?.id||turn!==documentTurn)return;
    assertGraphAccountSupport(payload);
    const saved=await rpc(ctx.client(),'admin_save_problem',{p_body:payload,p_number:selected?.number||null,p_revision:selected?.revision||null});if(uid!==ctx.user()?.id||turn!==documentTurn)return;
-   keepSavedMetadata('metadata',saved);metadataDirty=false;for(const kind of ['statement','editorial'])if(creating||Object.hasOwn(payload,kind))documentEditors[kind].markSaved();studio?.saved(saved);await ctx.refreshCatalog();if(creating&&!studio){setBusy(false);await load();}if(uid!==ctx.user()?.id)return;$('admin-problem-id').textContent='#'+saved.number+' · '+saved.title;$('admin-archive').hidden=false;
+   keepSavedMetadata('metadata',saved);metadataDirty=false;for(const kind of ['statement','editorial'])if(creating||Object.hasOwn(payload,kind))documentEditors[kind].markSaved();studio?.saved(saved,{clearDraft:true});await ctx.refreshCatalog();if(creating&&!studio){setBusy(false);await load();}if(uid!==ctx.user()?.id)return;$('admin-problem-id').textContent='#'+saved.number+' · '+saved.title;$('admin-archive').hidden=false;
    $('admin-message').textContent=siteText('Бодлого #'+saved.number+' хадгалагдлаа.','Problem #'+saved.number+' saved.');
   }catch(e){if(uid===ctx.user()?.id&&turn===documentTurn)submitError(accountError(e));}finally{if(uid===ctx.user()?.id&&turn===documentTurn)setBusy(false);}
  }
@@ -169,7 +170,7 @@ export function setupAdmin(ctx) {
  function restore(state){
   release();selected=state.selected;draftExtras=state.draftExtras||{};documentBases.restore(state.bases);
   refreshSources(state.fields['admin-source']||'Codeforces');
-  for(const [key,value] of Object.entries(state.fields))$(key).value=value;
+  for(const field of metadataFields())if(Object.hasOwn(state.fields,field.id))field.value=state.fields[field.id];
   for(const [kind,doc] of Object.entries(state.docs))documentEditors[kind].restore(doc);
   metadataDirty=state.metadataDirty;
   $('admin-problem-id').textContent=selected?'#'+selected.number+' · '+selected.title:siteText('Хадгалаагүй шинэ бодлого','Unsaved new problem');
@@ -177,6 +178,12 @@ export function setupAdmin(ctx) {
   $('admin-save').textContent=siteText('Хадгалах','Save');
   for(const view of Object.values(documentActions))view.status.textContent='';
   applyCapabilities();
+ }
+ function restoreDraft(edits){
+  const state=snapshot();
+  const docs=Object.fromEntries(Object.entries(state.docs).map(([kind,base])=>[kind,
+   capabilities[kind]&&edits.docs[kind]?{...base,...edits.docs[kind],target:selected,loading:false,failed:false}:base]));
+  restore({...state,metadataDirty:edits.metadataDirty,fields:edits.metadataDirty?edits.fields:state.fields,draftExtras:edits.draftExtras,docs});
  }
  function rawDraft(state){
   const f=state.fields,docs=state.docs;
@@ -228,7 +235,7 @@ export function setupAdmin(ctx) {
   return draftFor(structuredClone(raw),{copy:true});
  }
  if(dedicated){
-  studio=mountProblemStudio({documents:documentRoots,documentPreview,account:()=>ctx.user()?.id,busy:()=>busy,supports:key=>key==='new'?capabilities.priority:key==='metadata'||capabilities[key],filterChanged:()=>ctx.filterChanged(),dirty,snapshot,release,restore,
+  studio=mountProblemStudio({documents:documentRoots,documentPreview,account:()=>ctx.user()?.id,busy:()=>busy,supports:key=>key==='new'?capabilities.priority:key==='metadata'||capabilities[key],filterChanged:()=>ctx.filterChanged(),dirty,snapshot,release,restore,restoreDraft,
    edit(row){release();edit(row);$('admin-save').textContent=siteText('Хадгалах','Save');},
    expand:kind=>documentEditors[kind]?.open(),save:()=>saveMain(true),exportDraft:()=>rawDraft(snapshot()),copyDraft:()=>draftFor(rawDraft(snapshot()),{copy:true}),copyLibraryDraft,importDrafts});
  }

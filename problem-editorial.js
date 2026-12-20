@@ -83,7 +83,7 @@ export function setupProblemEditorialEditor(root,ctx){
     const valid=()=>generation===turn&&actor===ctx.user()?.id&&activeEditor===editor&&!locked()&&root.getClientRects().length>0&&actions.destinationValid?.()!==false;
     if(!client||!actor||!valid())return;
     return openGraphLibraryPicker({client,opener,sectionLabel,onChoose,...actions,valid});
-   }}:{}),changed:()=>{promoteEdition();touched=true;},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,personalStatus:ctx.personalStatus,
+   }}:{}),changed:()=>{promoteEdition();markChanged();},message:t=>message.textContent=t,problems:ctx.problems,progress:ctx.progress,personalStatus:ctx.personalStatus,
    uploadImage:async(file,current)=>{if(problemBackend().inlineEditorial)throw Error('Энэ editorial хадгалалтад зураг дэмжигдээгүй.');await ctx.requireBackend?.();return uploadTutorialImage(ctx.client(),id,file,actor,()=>generation===turn&&!locked()&&ctx.user()?.id===actor&&doc?.id===id&&current());},
    imageUrl:path=>tutorialImageUrl(ctx.client(),path,ctx.user()?.id,true)});
  }
@@ -96,12 +96,13 @@ export function setupProblemEditorialEditor(root,ctx){
   }catch{if(generation===turn){failed=true;message.textContent='Editorial ачаалсангүй. Энэ document-ийг хадгалах боломжгүй; дахин ачаална уу.';}}
   finally{if(generation===turn){loading=false;lang=siteLanguage();language.value=lang;paint();}}
  }
- create.onclick=()=>{if(locked()||failed)return;doc={id:'problem-editorial-'+crypto.randomUUID(),title:(target?.title||'Бодлого')+' — Editorial',levelKey:'intermediate',order:1,category:'Problem editorial',sections:[{title:'Тайлбар',blocks:[]}]};touched=true;details.open=true;paint();};
- remove.onclick=()=>{if(locked()||!doc||!confirmUI('Editorial холбоосыг салгах уу? Хадгалах хүртэл серверийн хувилбар өөрчлөгдөхгүй.'))return;doc=null;touched=true;paint();};
+ function markChanged(){touched=true;ctx.changed?.();}
+ create.onclick=()=>{if(locked()||failed)return;doc={id:'problem-editorial-'+crypto.randomUUID(),title:(target?.title||'Бодлого')+' — Editorial',levelKey:'intermediate',order:1,category:'Problem editorial',sections:[{title:'Тайлбар',blocks:[]}]};details.open=true;markChanged();paint();};
+ remove.onclick=()=>{if(locked()||!doc||!confirmUI('Editorial холбоосыг салгах уу? Хадгалах хүртэл серверийн хувилбар өөрчлөгдөхгүй.'))return;doc=null;markChanged();paint();};
  function promoteEdition(){if(lang==='en'&&pendingEdition&&!doc.translations?.en){doc.translations??={};doc.translations.en=pendingEdition;}}
  function applyEdition(next){if(locked()||!doc||next===lang)return;lang=next;language.value=next;paint();}
  onSiteLanguage(applyEdition);
- language.onchange=()=>applyEdition(language.value);title.oninput=()=>{if(locked()||!doc)return;version().title=title.value;promoteEdition();touched=true;};
+ language.onchange=()=>applyEdition(language.value);title.oninput=()=>{if(locked()||!doc)return;version().title=title.value;promoteEdition();markChanged();};
  window.addEventListener('beforeunload',e=>{if(touched||stages.size){e.preventDefault();e.returnValue='';}});
  return{edit,snapshot(){return {doc:structuredClone(doc),target,lang,touched,loading,failed,open:details.open,stages};},
   restore(snapshot){if(!snapshot||snapshot.loading)return edit(snapshot?.target||null);turn++;doc=structuredClone(snapshot.doc);target=snapshot.target;lang=siteLanguage();language.value=lang;touched=snapshot.touched;failed=snapshot.failed;loading=false;details.open=snapshot.open;stages=snapshot.stages||new Map();message.textContent=failed?'Editorial ачаалсангүй. Дахин ачаална уу.':'';paint();},
