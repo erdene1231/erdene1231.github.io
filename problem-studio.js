@@ -28,7 +28,7 @@ export function mountProblemStudio(api){
  const workspace=$('admin-section');
  const recoveries=document.createElement('div');
  recoveries.id='ps-local-recoveries';
- let draftTimer;
+ let draftTimer,recoveryTab;
  buttons.library.replaceChildren(uiIcon('book-open',20));
  buttons.library.dataset.siteNoTranslate='';
  const fullscreen=document.createElement('button');fullscreen.type='button';fullscreen.className='ts-icon-button ps-fullscreen';fullscreen.dataset.siteNoTranslate='';
@@ -307,7 +307,7 @@ export function mountProblemStudio(api){
  function closeTab(tab){
   if(api.busy())return;
   if(dirty(tab)&&!window.confirm(siteText('Энэ табын хадгалаагүй өөрчлөлтийг орхих уу?','Discard unsaved changes in this tab?')))return;
-  clearCheckpoint(tab);
+  if(dirty(tab))clearCheckpoint(tab);
   const was=tab===active,ix=tabs.indexOf(tab);tabs.splice(ix,1);
   if(was){clearTimeout(draftTimer);active=null;api.release();if(tabs.length)activate(tabs[Math.min(ix,tabs.length-1)]);else showLibrary();}
   else if(!tabs.length)showLibrary();else render();
@@ -440,12 +440,14 @@ export function mountProblemStudio(api){
    else note.textContent=siteText('Ноорог өөрчлөгдсөн. Дахин нээнэ үү.','The draft changed. Reopen the editor to review it.');
   });
   actions.className='ps-name-actions';restore.classList.add('primary');actions.append(discard,restore);
+  recoveryTab=tab;
   modal(siteText('Хөтчийн ноорог','Browser draft'),note,actions);
  }
  $('ps-dialog-close').replaceChildren(uiIcon('x'));$('ps-dialog-close').onclick=()=>dialog.close();
  let dialogReturn=buttons.file;
  dialog.addEventListener('close',()=>{
   sourceHome.append(sourceBox);if(dialog.open)return;
+  if(recoveryTab){recoveryTab.recovery=null;recoveryTab=null;}
   dialogBody.replaceChildren();
   dialogReturn?.focus({preventScroll:true});dialogReturn=buttons.file;
  });

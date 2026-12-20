@@ -300,6 +300,20 @@ with sync_playwright() as pw, golden.serve(ROOT) as origin:
     assert page.evaluate('saveWrites.length')==0
     page.reload(wait_until='domcontentloaded')
     expect(page.locator('#ps-dialog')).to_be_visible()
+    page.keyboard.press('Escape')
+    expect(page.locator('#ps-dialog')).to_be_hidden()
+    assert page.evaluate('(key)=>JSON.parse(localStorage.getItem(key))',key)==draft
+    title.fill('Newer browser draft')
+    expect(indicator).to_have_text('Draft saved in this browser')
+    page.reload(wait_until='domcontentloaded')
+    page.get_by_role('button',name='Restore draft',exact=True).click()
+    expect(title).to_have_value('Newer browser draft')
+    title.fill('Private BFS draft')
+    page.locator('[data-panel=statement]').click()
+    statement_title.fill('Private statement draft')
+    expect(indicator).to_have_text('Draft saved in this browser')
+    page.reload(wait_until='domcontentloaded')
+    expect(page.locator('#ps-dialog')).to_be_visible()
     if os.environ.get('PROBLEM_DRAFT_SCREENSHOT'):
         page.screenshot(path=os.environ['PROBLEM_DRAFT_SCREENSHOT'])
     page.get_by_role('button',name='Restore draft',exact=True).click()
