@@ -90,7 +90,14 @@ def run(browser, origin, checkout, width, height, theme):
     expect(page.locator('#following-list .person')).to_have_count(3)
     shot('07-following', '#following-panel')
     if not BASELINE:
-        page.locator('#following-list .friend-actions button').first.click()
+        unfollow = page.locator('#following-list .friend-actions button').first
+        if width <= 760:
+            person = page.locator('#following-list .person').first.bounding_box()
+            action = unfollow.bounding_box()
+            assert action['y'] >= person['y'] + person['height']
+            assert abs(action['x'] - person['x']) <= 1
+            assert abs(action['width'] - person['width']) <= 1
+        unfollow.click()
         expect(page.locator('#following-list .person')).to_have_count(2)
         expect(page.locator('#following-count')).to_contain_text('2')
     page.evaluate("location.hash='#friends'")
@@ -168,5 +175,6 @@ if __name__ == '__main__':
             for theme in ['light', 'dark']:
                 run(browser, origin, checkout, width, height, theme)
         if not BASELINE:
-            run(browser, origin, checkout, 320, 568, 'light')
+            for theme in ['light', 'dark']:
+                run(browser, origin, checkout, 320, 568, theme)
         browser.close()

@@ -50,6 +50,10 @@
 #public-profile .profile-stats dt {font-size:.8rem;color:var(--theme-muted)}
 #public-profile .profile-stats dd {margin:0;font-weight:700;font-variant-numeric:tabular-nums}
 #public-profile .profile-problems>section {min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+ #community #following-list>li {grid-template-columns:minmax(0,1fr);gap:4px}
+ #community #following-list .friend-actions button {width:100%}
+}
 @media(max-width:700px){
  #community {--rank-columns:2rem minmax(0,1fr) minmax(3.25rem,auto);--person-columns:minmax(0,1fr) minmax(3rem,auto)}
  #community .people-rank-columns>span:nth-child(3) {display:none}
@@ -67,7 +71,6 @@
  #community #friends-list>li {grid-template-columns:minmax(0,1fr);gap:2px}
  #community #friends-list .friend-actions {justify-content:start;padding-inline-start:5px}
  #community #friends-list .friend-actions button {flex:1 1 0}
- #community #following-list .friend-actions button {max-width:5.4rem;padding-inline:5px}
 }
 
 /* Profile, Users and Groups use the catalog's compact surface and spacing.
