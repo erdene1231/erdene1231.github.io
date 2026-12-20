@@ -1,12 +1,13 @@
 /* Public/detail and group refinements. Catalog cards, code and table artwork
    deliberately share no selectors with these rules. */
-body[data-site-page=home] :is(.home-actions > a,.home-cms-actions > a) {
+/* The home hero is visible before the router sets data-site-page. */
+body .hero.home-intro :is(.home-actions > a,.home-cms-actions > a) {
   display:inline-flex;align-items:center;justify-content:space-between;
   min-block-size:var(--ui-control-size);padding-block:8px;
   border:1px solid transparent;line-height:var(--ui-line-control);
 }
-body[data-site-page=home] .home-actions > .home-secondary {border-color:var(--ui-control-line)}
-body[data-site-page=home] .home-actions > .home-secondary:hover {border-color:var(--ui-action)}
+body .hero.home-intro .home-actions > .home-secondary {border-color:var(--ui-control-line)}
+body .hero.home-intro .home-actions > .home-secondary:hover {border-color:var(--ui-action)}
 .home-recent-arrow {display:inline-flex;align-items:center;justify-content:center}
 .home-recent-arrow svg {width:var(--ui-icon-dense);height:var(--ui-icon-dense)}
 
@@ -249,37 +250,37 @@ body[data-site-page=detail] #problem-bookmark-action:empty {display:none}
  #groups #group-list .group-card-identity {flex:1 1 calc(100% - 32px)}
  #groups #group-list .group-card-meta {margin-inline-start:32px;flex:1;min-inline-size:0}
 }
-body[data-site-page=home] :is(.home-actions > a,.home-cms-actions > a) {justify-content:flex-start;gap:12px}
-body[data-site-page=home] .home-action-icon {width:18px;height:18px;flex:none}
-body[data-site-page=home] .home-intro {
+body .hero.home-intro :is(.home-actions > a,.home-cms-actions > a) {justify-content:flex-start;gap:12px}
+body .hero.home-intro .home-action-icon {width:18px;height:18px;flex:none}
+body .hero.home-intro {
  align-items:stretch;gap:clamp(12px,2vw,24px);padding-block:clamp(14px,3vw,32px) 14px;
  color:var(--theme-ink);
 }
-body[data-site-page=home] .home-intro :is(.home-lead,.home-continue,.home-cms) {
+body .hero.home-intro :is(.home-lead,.home-continue,.home-cms) {
  min-width:0;padding:clamp(14px,2.3vw,26px);background:var(--theme-surface);
  border:1px solid var(--theme-line);border-radius:12px;box-shadow:none;
 }
-body[data-site-page=home] .home-intro .home-lead {position:relative;background:color-mix(in srgb,var(--theme-action) 5%,var(--theme-surface))}
+body .hero.home-intro .home-lead {position:relative;background:color-mix(in srgb,var(--theme-action) 5%,var(--theme-surface))}
 .home-graph-art {display:none}
 @media(min-width:1081px){
- .home-graph-art {display:block;position:absolute;inset:20px 5% auto auto;width:34%;color:var(--theme-action);pointer-events:none}
+ .home-graph-art {display:block;position:absolute;inset:20px 5% auto auto;width:34%;height:auto;color:var(--theme-action);pointer-events:none}
 }
-body[data-site-page=home] .home-actions>a.primary {
+body .hero.home-intro .home-actions>a.primary {
  background:var(--theme-action);color:var(--theme-on-action);border-color:var(--theme-action);
 }
-body[data-site-page=home] .home-actions>a.primary:hover {background:var(--theme-action-hover)}
-body[data-site-page=home] .home-continue {display:flex;flex-direction:column}
-body[data-site-page=home] .home-all {margin-top:auto;color:var(--theme-action)}
-body[data-site-page=home] .home-cms-actions>a {
+body .hero.home-intro .home-actions>a.primary:hover {background:var(--theme-action-hover)}
+body .hero.home-intro .home-continue {display:flex;flex-direction:column}
+body .hero.home-intro .home-all {margin-top:auto;color:var(--theme-action)}
+body .hero.home-intro .home-cms-actions>a {
  background:var(--theme-surface);color:var(--theme-action);border-color:currentColor;
 }
-body[data-site-page=home] .home-cms-actions>a:hover {background:var(--theme-hover)}
+body .hero.home-intro .home-cms-actions>a:hover {background:var(--theme-hover)}
 body[data-site-page=home] main>.stats {margin-block:0 16px}
 body[data-site-page=home] .method.home-sections {margin-block-start:24px}
 @media(min-width:851px) {
- body[data-site-page=home] .home-actions > .primary {min-inline-size:10.75rem}
- body[data-site-page=home] .home-actions > .home-secondary {min-inline-size:8.5rem}
- body[data-site-page=home] .home-cms-actions small {text-align:center}
+ body .hero.home-intro .home-actions > .primary {min-inline-size:10.75rem}
+ body .hero.home-intro .home-actions > .home-secondary {min-inline-size:8.5rem}
+ body .hero.home-intro .home-cms-actions small {text-align:center}
 }
 
 /* Public reference follow-up. Catalog cards and search order remain untouched. */

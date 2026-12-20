@@ -21,12 +21,12 @@
  body.site-phone-shell:not(.catalog-phone) :is(#auth,#recovery,#public-profile) .dialog-head button {
   display:grid;place-items:center;inline-size:var(--ui-control-size);min-block-size:var(--ui-control-size);margin:0;padding:0;
  }
- body[data-site-page=home] .hero.home-intro {padding-block:14px;gap:var(--phone-section)}
- body[data-site-page=home] #home-title {font-size:clamp(1.55rem,6vw,2rem);letter-spacing:-.035em;margin-block-end:var(--phone-gap)}
- body[data-site-page=home] .home-lead :is(.home-kicker,.intro) {margin-block-end:var(--phone-gap)}
- body[data-site-page=home] .home-sources {margin-block:var(--phone-gap) 0}
- body[data-site-page=home] .home-actions {gap:var(--phone-gap)}
- body[data-site-page=home] .home-actions > a {min-block-size:var(--ui-control-size);padding:8px 11px;gap:var(--phone-gap)}
+ body .hero.home-intro {padding-block:14px;gap:var(--phone-section)}
+ body .hero.home-intro #home-title {font-size:clamp(1.55rem,6vw,2rem);letter-spacing:-.035em;margin-block-end:var(--phone-gap)}
+ body .hero.home-intro .home-lead :is(.home-kicker,.intro) {margin-block-end:var(--phone-gap)}
+ body .hero.home-intro .home-sources {margin-block:var(--phone-gap) 0}
+ body .hero.home-intro .home-actions {gap:var(--phone-gap)}
+ body .hero.home-intro .home-actions > a {min-block-size:var(--ui-control-size);padding:8px 11px;gap:var(--phone-gap)}
  body[data-site-page=home] main > .stats {
   grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 6px;text-align:center;gap:4px;
  }
@@ -35,8 +35,8 @@
  body[data-site-page=home] .stats .catalog-phone-label {display:inline}
  body[data-site-page=home] .stats strong {font-size:1.12rem}
  body[data-site-page=home] .stats span {font-size:.6875rem;line-height:1.25}
- body[data-site-page=home] .home-continue h2 {margin-block:6px 8px}
- body[data-site-page=home] .home-empty {min-height:0;padding-block:var(--phone-gap)}
+ body .hero.home-intro .home-continue h2 {margin-block:6px 8px}
+ body .hero.home-intro .home-empty {min-height:0;padding-block:var(--phone-gap)}
  body[data-site-page=home] .method.home-sections {margin-block:var(--phone-section) 24px}
  body[data-site-page=home] .home-sections .home-links {gap:var(--phone-gap)}
  body[data-site-page=home] .home-section-card {padding:var(--phone-pad)}
