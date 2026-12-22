@@ -453,8 +453,49 @@ function openTagFilter(tag){
  window.dispatchEvent(new HashChangeEvent('hashchange'));
  renderCatalog();tagFacet.focus();
 }
+function renderSubmissionActions(p,scope){
+  const link=$('problem-link'),existing=$('submission-actions-2242');
+  const active=!scope&&!p.archived&&p.source==='Original'&&p.id==='task-2242'&&p.ref==='ec-starter-001'&&
+    location.pathname+location.search+location.hash==='/#problem/task-2242';
+  if(!active){
+    if(existing){existing.remove();link.hidden=false;}
+    return;
+  }
+  if(existing?.lang===siteLanguage())return;
+  existing?.remove();
+  const actions=el('div'),notice=el('small'),panel=el('small');
+  actions.id='submission-actions-2242';actions.lang=siteLanguage();actions.dataset.siteNoTranslate='';
+  notice.id='submission-help-2242';
+  notice.textContent=siteText('Бодолтыг зөвхөн Desktop шүүгчээр илгээнэ. Шүүгч холбогдоогүй, багц хараахан бэлэн болоогүй.',
+    'Submitting requires the Desktop judge. The judge is not connected and the package is not ready yet.');
+  panel.id='submission-info-2242';panel.setAttribute('role','status');panel.hidden=true;
+  function button(label){
+    const control=el('button','',label);control.type='button';actions.append(control);return control;
+  }
+  const mine=button(siteText('Миний илгээлтүүд','My Submissions'));
+  const all=button(siteText('Бүх илгээлт','All Submissions'));
+  for(const control of [mine,all]){
+    control.setAttribute('aria-controls',panel.id);
+    control.setAttribute('aria-expanded','false');
+    control.onclick=()=>{
+      const open=control.getAttribute('aria-expanded')!=='true';
+      for(const item of [mine,all])item.setAttribute('aria-expanded',String(open&&item===control));
+      panel.hidden=!open;
+      panel.textContent=open?control.textContent+' · '+siteText('Илгээлтийн түүх хараахан холбогдоогүй.','Submission history is not connected yet.'):'';
+    };
+  }
+  const submit=button(siteText('Бодолт илгээх','Submit Solution'));
+  const download=button(siteText('Багц татах','Download judge package'));
+  for(const control of [submit,download]){
+    control.disabled=true;
+    control.setAttribute('aria-describedby',notice.id);
+  }
+  actions.append(notice,panel);
+  link.hidden=true;link.after(actions);
+}
 function renderDetail() {
   if(!selectedProblem)return;const parsedScope=problemPracticeScope(location.hash,location.search,location.pathname),scope=parsedScope?.problemId===selectedProblem.id?parsedScope:null;updatePracticeReturnLink($('problem-practice-back'),scope);problemEditorialUI?.render(selectedProblem,scope);problemStatementUI?.render(selectedProblem,scope);const p=selectedProblem,e=entry(p.id),imported=scope?null:importedSolve(p.id),status=imported?'solved':e.status,tagsVisible=detailTagVisibility(detailTagsShown,$('show-tags').checked,status);
+  renderSubmissionActions(p,scope);
   renderDetailTopics({problem:p,tagsVisible,siteText,learning:learningUI,
     bookmarked:learningProgressStore?.get('bookmark',p.id).saved,filterTag:openTagFilter});
   const hintCount=hintTexts(p,'mn').length;$('hint-list').closest('.hints').hidden=priorityLevel(p)==='low'||!hintPanelOpen;$('problem-hints-button').hidden=priorityLevel(p)==='low'||!hintCount;$('problem-hints-button').setAttribute('aria-expanded',String(hintPanelOpen));$('problem-editorial-button').hidden=!p.hasEditorial&&!p.editorial;$('problem-admin-edit').hidden=!problemAdminAllowed;$('problem-admin-edit').href=problemStudioUrl(p.id);$('hint-language').closest('label').hidden=!hintCount;const detailStatus=$('problem-status'),locked=!!(imported&&e.status!=='solved');

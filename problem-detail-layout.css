@@ -144,3 +144,13 @@ html[data-theme=dark] #detail .problem-title-star { color:#e7bd68; }
 }
 #detail .detail-status-options button[aria-selected=true] {background:var(--ui-selected);}
 #detail .detail-status-options button:hover:not(:disabled) {background:var(--ui-hover);}
+
+#detail[data-inline-tools] .problem-page-actions > #problem-link[hidden] {display:none;}
+#detail #submission-actions-2242 {
+  display:grid;gap:6px;flex:1 1 0;min-inline-size:0;
+}
+#detail #submission-actions-2242 button {margin:0;width:100%;white-space:normal;}
+#detail #submission-actions-2242 button[aria-expanded=true] {box-shadow:inset 0 0 0 1px currentColor;}
+#detail #submission-actions-2242 button:disabled {cursor:not-allowed;}
+#detail #submission-actions-2242 small {color:var(--ui-muted);font-size:13px;overflow-wrap:anywhere;}
+#detail[data-inline-tools] #submission-actions-2242 + #problem-bookmark-action {align-self:start;}
